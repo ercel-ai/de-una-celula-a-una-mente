@@ -1,0 +1,26 @@
+  vuelta 9, el mejor hasta ahora 0.576
+  vuelta 19, el mejor hasta ahora 0.630
+  vuelta 29, el mejor hasta ahora 0.685
+  vuelta 39, el mejor hasta ahora 0.685
+  vuelta 49, el mejor hasta ahora 0.692
+  vuelta 59, el mejor hasta ahora 0.692
+  vuelta 69, el mejor hasta ahora 0.702
+  vuelta 79, el mejor hasta ahora 0.707
+  vuelta 89, el mejor hasta ahora 0.707
+  vuelta 99, el mejor hasta ahora 0.707
+  vuelta 109, el mejor hasta ahora 0.708
+  vuelta 119, el mejor hasta ahora 0.713
+  vuelta 129, el mejor hasta ahora 0.713
+  vuelta 139, el mejor hasta ahora 0.713
+  vuelta 149, el mejor hasta ahora 0.713
+  vuelta 159, el mejor hasta ahora 0.713
+  vuelta 169, el mejor hasta ahora 0.713
+  vuelta 179, el mejor hasta ahora 0.713
+  vuelta 189, el mejor hasta ahora 0.713
+  vuelta 199, el mejor hasta ahora 0.713
+altura 0.25 derecho 0.99 desvio lateral en 16 s 1.60
+EXAMEN mano 192 cuerpos nuevos: media 1.00 p10 0.85 p90 1.15 parados 0
+avanzan 5 m en 10 s: 192 de 192
+recien perdida una: media 0.84 parados 1
+empieza volcada: media 0.09 parados 162
+1.29 1.09 0.03 0.71 0.51 -1.09 0.72 0.29 -1.03 0.52 0.13 -0.46 -0.93 

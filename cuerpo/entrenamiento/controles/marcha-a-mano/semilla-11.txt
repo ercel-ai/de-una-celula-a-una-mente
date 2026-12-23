@@ -1,0 +1,11 @@
+gen 0 mejor 0.56
+gen 10 mejor 0.79
+gen 20 mejor 0.81
+gen 30 mejor 0.83
+gen 39 mejor 0.89
+altura 0.43 derecho 0.99 desvio lateral en 16 s 1.09
+EXAMEN mano 192 cuerpos nuevos: media 1.01 p10 0.81 p90 1.24 parados 0
+avanzan 5 m en 10 s: 191 de 192
+recien perdida una: media 0.09 parados 132
+empieza volcada: media 0.12 parados 143
+los 13 numeros: -0.465914 -0.880092 -0.558002 -0.000802 0.007036 -0.878772 0.773051 0.270073 0.955401 -0.416667 -1.091303 -0.251355 -1.014321
