@@ -1,0 +1,6 @@
+nuevo = viejo: true | ms 1362 963
+nuevo = viejo: true | ms 855 704
+nuevo = viejo: true | ms 774 898
+mismos bits con y sin memoria: true madd
+con dibujos/s 392.9 puntos/s 13524 mult/s 34.46 G mult/dibujo 87.7 M
+sin dibujos/s 10.5 puntos/s 384 mult/s 36.35 G mult/dibujo 3467.6 M

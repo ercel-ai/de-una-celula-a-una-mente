@@ -1,0 +1,156 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:44:33 y las 16:07:19 UTC. Dos y tres cuerpos con lento.cpp, a distintas velocidades. «descansa 1/2» es la regla del juego: ellas van a la mitad de velocidad. «escapa siempre» es la fracción de posiciones desde las que no la cogen nunca.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 15:44:33 UTC
+$ [...]
+g++ -O3 -march=native -fopenmp -std=c++17 lento.cpp -o lento
+for P in 0 6 5 4 3; do for K in 2 3; do ./lento 18 11 .3 3 8 $K $P 2; done; done
+--- salida, 15:44:55 UTC (solo las líneas de esta prueba)
+K=2 descansa 1/0 N=151 max=27 escapa siempre=0.0000 media=18.1
+K=2 descansa 1/0 N=144 max=28 escapa siempre=0.0000 media=19.6
+K=3 descansa 1/0 N=151 max=23 escapa siempre=0.0000 media=12.2
+K=3 descansa 1/0 N=144 max=24 escapa siempre=0.0000 media=13.2
+K=2 descansa 1/6 N=151 max=41 escapa siempre=0.0000 media=27.9
+K=2 descansa 1/6 N=144 max=45 escapa siempre=0.0000 media=30.1
+K=3 descansa 1/6 N=151 max=33 escapa siempre=0.0000 media=17.9
+K=3 descansa 1/6 N=144 max=35 escapa siempre=0.0000 media=19.1
+K=2 descansa 1/5 N=151 max=42 escapa siempre=0.0000 media=28.7
+K=2 descansa 1/5 N=144 max=46 escapa siempre=0.0000 media=31.0
+K=3 descansa 1/5 N=151 max=34 escapa siempre=0.0000 media=18.5
+K=3 descansa 1/5 N=144 max=36 escapa siempre=0.0000 media=19.7
+K=2 descansa 1/4 N=151 max=45 escapa siempre=0.0000 media=31.7
+K=2 descansa 1/4 N=144 max=51 escapa siempre=0.0000 media=35.8
+K=3 descansa 1/4 N=151 max=35 escapa siempre=0.0000 media=19.8
+K=3 descansa 1/4 N=144 max=38 escapa siempre=0.0000 media=21.5
+K=2 descansa 1/3 N=151 max=56 escapa siempre=0.0000 media=40.8
+K=2 descansa 1/3 N=144 max=64 escapa siempre=0.0000 media=47.3
+K=3 descansa 1/3 N=151 max=40 escapa siempre=0.0000 media=23.7
+K=3 descansa 1/3 N=144 max=43 escapa siempre=0.0000 media=26.3
+
+### 15:45:00 UTC
+$ for K in 2 3; do ./lento 18 11 .3 3 8 $K 2 3;./lento 18 11 .42 3 12 $K 2 2; ./lento 18 11 .15 3 8 $K 2 2; done; ./lento 22 13 .3 3 8 2 2 3; ./lento 22 13 .3 3 8 2 3 3;  time ./lento 22 13 .3 3 8 3 2 1
+--- salida, 15:45:47 UTC
+K=2 descansa 1/2 N=151 max=20 escapa siempre=0.9827 media=1.2
+K=2 descansa 1/2 N=144 max=32 escapa siempre=0.9771 media=5.4
+K=2 descansa 1/2 N=145 max=33 escapa siempre=0.9798 media=2.8
+K=2 descansa 1/2 N=147 max=39 escapa siempre=0.9795 media=3.1
+K=2 descansa 1/2 N=143 max=30 escapa siempre=0.9773 media=3.6
+K=2 descansa 1/2 N=168 max=20 escapa siempre=0.9847 media=1.2
+K=2 descansa 1/2 N=169 max=18 escapa siempre=0.9855 media=0.9
+K=3 descansa 1/2 N=151 max=61 escapa siempre=0.0000 media=42.8
+K=3 descansa 1/2 N=144 max=63 escapa siempre=0.0000 media=44.2
+K=3 descansa 1/2 N=145 max=61 escapa siempre=0.0000 media=41.9
+K=3 descansa 1/2 N=147 max=59 escapa siempre=0.0000 media=40.9
+K=3 descansa 1/2 N=143 max=59 escapa siempre=0.0000 media=38.7
+K=3 descansa 1/2 N=168 max=59 escapa siempre=0.0000 media=43.3
+K=3 descansa 1/2 N=169 max=59 escapa siempre=0.0000 media=42.3
+K=2 descansa 1/2 N=210 max=45 escapa siempre=0.9885 media=0.9
+K=2 descansa 1/2 N=204 max=63 escapa siempre=0.9858 media=5.4
+K=2 descansa 1/2 N=210 max=64 escapa siempre=0.9851 media=8.8
+K=2 descansa 1/3 N=210 max=45 escapa siempre=0.9809 media=6.9
+K=2 descansa 1/3 N=204 max=79 escapa siempre=0.0000 media=60.7
+K=2 descansa 1/3 N=210 max=83 escapa siempre=0.0000 media=64.7
+K=3 descansa 1/2 N=210 max=83 escapa siempre=0.0000 media=61.8
+
+real	0m15.983s
+user	0m31.209s
+sys	0m0.192s
+
+### 16:02:26 UTC
+$ cd ; for P in 0 2; do timeout 100 nice -n 19 ./lento 18 11 0.2 3 9 3 $P 2; done; timeout 60 nice -n 19 ./lento 18 11 0.2 3 9 2 2 2
+--- salida, 16:02:50 UTC
+K=3 descansa 1/0 N=155 max=23 escapa siempre=0.0000 media=12.3
+K=3 descansa 1/0 N=151 max=26 escapa siempre=0.0000 media=12.8
+K=3 descansa 1/2 N=155 max=61 escapa siempre=0.0000 media=43.2
+K=3 descansa 1/2 N=151 max=63 escapa siempre=0.0000 media=42.6
+K=2 descansa 1/2 N=155 max=18 escapa siempre=0.9836 media=1.0
+K=2 descansa 1/2 N=151 max=63 escapa siempre=0.9713 media=13.3
+
+### 16:04:16 UTC
+$ cd ; for K in 3 2; do timeout 140 nice -n 19 ./lento 18 11 0.2 3 9 $K 2 6; done; timeout 60 nice -n 19 ./lento 18 11 0.32 3 9 3 2 3;  timeout 60 nice -n 19 ./lento 18 11 0.32 3 9 2 2 3; timeout 60 nice -n 19 ./lento 18 11 0.0 3 9 3 2 1
+--- salida, 16:05:12 UTC
+K=3 descansa 1/2 N=155 max=61 escapa siempre=0.0000 media=43.2
+K=3 descansa 1/2 N=151 max=63 escapa siempre=0.0000 media=42.6
+K=3 descansa 1/2 N=158 max=59 escapa siempre=0.0000 media=40.6
+K=3 descansa 1/2 N=159 max=61 escapa siempre=0.0000 media=42.7
+K=3 descansa 1/2 N=156 max=59 escapa siempre=0.0000 media=42.2
+K=3 descansa 1/2 N=158 max=59 escapa siempre=0.0000 media=42.4
+K=2 descansa 1/2 N=155 max=18 escapa siempre=0.9836 media=1.0
+K=2 descansa 1/2 N=151 max=63 escapa siempre=0.9713 media=13.3
+K=2 descansa 1/2 N=158 max=32 escapa siempre=0.9805 media=3.5
+K=2 descansa 1/2 N=159 max=28 escapa siempre=0.9805 media=3.9
+K=2 descansa 1/2 N=156 max=74 escapa siempre=0.9764 media=10.9
+K=2 descansa 1/2 N=158 max=26 escapa siempre=0.9830 media=1.4
+K=3 descansa 1/2 N=146 max=59 escapa siempre=0.0000 media=41.3
+K=3 descansa 1/2 N=144 max=59 escapa siempre=0.0000 media=38.7
+K=3 descansa 1/2 N=146 max=59 escapa siempre=0.0000 media=40.8
+K=2 descansa 1/2 N=146 max=18 escapa siempre=0.9821 media=1.2
+K=2 descansa 1/2 N=144 max=34 escapa siempre=0.9781 media=3.4
+K=2 descansa 1/2 N=146 max=28 escapa siempre=0.9780 media=3.6
+K=3 descansa 1/2 N=198 max=55 escapa siempre=0.0000 media=41.5
+
+### 16:05:18 UTC
+$ [...]
+export OMP_NUM_THREADS=2
+echo "--- 2 y 3 cazadoras, media velocidad"; timeout 60 nice -n 19 lento 18 11 .25 3 10 2 2 8; timeout 90 nice -n 19 lento 18 11 .25 3 10 3 2 4
+echo "--- igual velocidad"; timeout 60 nice -n 19 lento 18 11 .25 3 10 3 0 3; timeout 30 nice -n 19 lento 18 11 .25 3 10 2 0 4
+[...]
+--- salida, 16:05:42 UTC (solo las líneas de esta prueba)
+--- 2 y 3 cazadoras, media velocidad
+K=2 descansa 1/2 N=149 max=23 escapa siempre=0.9818 media=1.9
+K=2 descansa 1/2 N=148 max=140 escapa siempre=0.9039 media=68.6
+K=2 descansa 1/2 N=149 max=26 escapa siempre=0.9820 media=1.4
+K=2 descansa 1/2 N=146 max=40 escapa siempre=0.9794 media=4.2
+K=2 descansa 1/2 N=147 max=41 escapa siempre=0.9794 media=3.8
+K=2 descansa 1/2 N=147 max=42 escapa siempre=0.9809 media=2.8
+K=2 descansa 1/2 N=148 max=26 escapa siempre=0.9807 media=2.1
+K=2 descansa 1/2 N=148 max=32 escapa siempre=0.9788 media=3.4
+K=3 descansa 1/2 N=149 max=61 escapa siempre=0.0000 media=40.1
+K=3 descansa 1/2 N=148 max=59 escapa siempre=0.0000 media=40.2
+K=3 descansa 1/2 N=149 max=59 escapa siempre=0.0000 media=40.4
+K=3 descansa 1/2 N=146 max=61 escapa siempre=0.0000 media=43.2
+--- igual velocidad
+K=3 descansa 1/0 N=149 max=24 escapa siempre=0.0000 media=12.8
+K=3 descansa 1/0 N=148 max=26 escapa siempre=0.0000 media=13.2
+K=3 descansa 1/0 N=149 max=24 escapa siempre=0.0000 media=12.8
+K=2 descansa 1/0 N=149 max=28 escapa siempre=0.0000 media=19.3
+K=2 descansa 1/0 N=148 max=28 escapa siempre=0.0000 media=18.6
+K=2 descansa 1/0 N=149 max=27 escapa siempre=0.0000 media=19.0
+K=2 descansa 1/0 N=146 max=28 escapa siempre=0.0000 media=19.0
+
+### 16:06:34 UTC
+$ cd [carpeta temporal]; export OMP_NUM_THREADS=2; L="timeout 100 nice -n 19 lento"
+echo "2 cazadoras, densidades 0/.12/.35/.45"; $L 18 11 0 3 10 2 2 1; $L 18 11 .12 3 10 2 2 5; $L 18 11 .35 3 12 2 2 5; $L 11 18 .45 3 14 2 2 5; $L 14 14 .3 3 14 2 2 5
+echo "3 cazadoras"; $L 18 11 0 3 10 3 2 1; $L 11 18 .35 3 14 3 2 4; $L 14 14 .12 3 10 3 2 2
+[...]
+--- salida, 16:07:19 UTC (solo las líneas de esta prueba)
+2 cazadoras, densidades 0/.12/.35/.45
+K=2 descansa 1/2 N=198 max=13 escapa siempre=0.9885 media=0.4
+K=2 descansa 1/2 N=173 max=20 escapa siempre=0.9855 media=1.1
+K=2 descansa 1/2 N=175 max=16 escapa siempre=0.9864 media=0.6
+K=2 descansa 1/2 N=171 max=24 escapa siempre=0.9850 media=1.0
+K=2 descansa 1/2 N=173 max=21 escapa siempre=0.9845 media=2.0
+K=2 descansa 1/2 N=174 max=31 escapa siempre=0.9839 media=2.3
+K=2 descansa 1/2 N=147 max=39 escapa siempre=0.9795 media=3.1
+K=2 descansa 1/2 N=143 max=30 escapa siempre=0.9773 media=3.6
+K=2 descansa 1/2 N=142 max=26 escapa siempre=0.9757 media=4.8
+K=2 descansa 1/2 N=144 max=30 escapa siempre=0.9792 media=2.4
+K=2 descansa 1/2 N=143 max=28 escapa siempre=0.9813 media=1.6
+K=2 descansa 1/2 N=146 max=33 escapa siempre=0.9790 media=2.6
+K=2 descansa 1/2 N=141 max=26 escapa siempre=0.9780 media=2.9
+K=2 descansa 1/2 N=144 max=26 escapa siempre=0.9801 media=2.2
+K=2 descansa 1/2 N=143 max=28 escapa siempre=0.9779 media=3.5
+K=2 descansa 1/2 N=139 max=30 escapa siempre=0.9779 media=3.1
+K=2 descansa 1/2 N=140 max=115 escapa siempre=0.9240 media=53.3
+K=2 descansa 1/2 N=146 max=36 escapa siempre=0.9776 media=4.5
+K=2 descansa 1/2 N=140 max=32 escapa siempre=0.9801 media=2.0
+K=2 descansa 1/2 N=140 max=38 escapa siempre=0.9729 media=6.9
+K=2 descansa 1/2 N=138 max=28 escapa siempre=0.9800 media=2.1
+3 cazadoras
+K=3 descansa 1/2 N=198 max=55 escapa siempre=0.0000 media=41.5
+K=3 descansa 1/2 N=146 max=59 escapa siempre=0.0000 media=38.0
+K=3 descansa 1/2 N=141 max=59 escapa siempre=0.0000 media=38.2
+K=3 descansa 1/2 N=144 max=57 escapa siempre=0.0000 media=38.1
+K=3 descansa 1/2 N=143 max=57 escapa siempre=0.0000 media=38.3
+K=3 descansa 1/2 N=173 max=59 escapa siempre=0.0000 media=42.9
+K=3 descansa 1/2 N=169 max=59 escapa siempre=0.0000 media=43.9

@@ -1,0 +1,149 @@
+{
+ "que": "Hecha aparte de las anteriores, en otra máquina y con los motores recompilados desde el código. No las sustituye: dice si se sostienen.",
+ "fecha": "23 de diciembre de 2026, de 18:25 a 19:05 (hora universal)",
+ "maquina": "cuatro núcleos Xeon a 2,8 GHz, sin tarjeta gráfica",
+ "motores": {
+  "que": "Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.",
+  "iguales": [
+   "cuerpo",
+   "decide",
+   "dibujo"
+  ],
+  "bytes": {
+   "cuerpo": 72858,
+   "decide": 41783
+  }
+ },
+ "decide": {
+  "examen": {
+   "que": "30 mundos nuevos (semilla 2026, no usada antes), 1.200 futuros",
+   "gana": 477,
+   "de": 480,
+   "segundos": 15.9,
+   "minimo": 8.4,
+   "directas": 4,
+   "error_calculo_s": 0.7,
+   "publicado": 479
+  },
+  "futuros": {
+   "que": "Cuántos futuros imagina antes de moverse. 10 mundos nuevos (semilla 2026), 16 partidas en cada uno",
+   "ejex": "futuros",
+   "ejey": "partidas ganadas de 160",
+   "x": [
+    1,
+    10,
+    40,
+    200,
+    600
+   ],
+   "y": [
+    9,
+    60,
+    116,
+    149,
+    158
+   ],
+   "segundos": [
+    23.0,
+    29.4,
+    27.0,
+    18.3,
+    18.0
+   ]
+  },
+  "sin_no_repetir": {
+   "problema": "A veces se quedaba dando vueltas entre las mismas posiciones sin cerrar.",
+   "decision": "Al imaginar, volver a una situación ya vista cuenta como perder el tiempo.",
+   "unidad": "partidas ganadas de 160",
+   "nota": "200 futuros, mismos 10 mundos y misma presa perfecta con y sin la regla.",
+   "con": 149,
+   "sin": 125,
+   "casos": 160
+  }
+ },
+ "cuerpo": {
+  "que": "48 cuerpos por caso, repetido con el motor recompilado: salen las mismas cifras que en el registro original",
+  "filas": [
+   {
+    "patas": 6,
+    "normal": 0.83,
+    "sin_mensajes": 0.11,
+    "hielo": 1.17,
+    "cruzado_sin_aprender": 0.09,
+    "cruzado_aprendido_sin_azar": 0.0,
+    "cruzado_aprendido": 0.84
+   },
+   {
+    "patas": 5,
+    "normal": 0.9,
+    "sin_mensajes": 0.1,
+    "hielo": 0.99,
+    "cruzado_sin_aprender": 0.08,
+    "cruzado_aprendido_sin_azar": 0.48,
+    "cruzado_aprendido": 0.91
+   },
+   {
+    "patas": 4,
+    "normal": 0.93,
+    "sin_mensajes": 0.03,
+    "hielo": 0.87,
+    "cruzado_sin_aprender": 0.08,
+    "cruzado_aprendido_sin_azar": 0.64,
+    "cruzado_aprendido": 0.84
+   },
+   {
+    "patas": 3,
+    "normal": 0.27,
+    "sin_mensajes": 0.14,
+    "hielo": 0.41,
+    "cruzado_sin_aprender": 0.17,
+    "cruzado_aprendido_sin_azar": 0.49,
+    "cruzado_aprendido": 0.66
+   },
+   {
+    "patas": 2,
+    "normal": 0.05,
+    "sin_mensajes": 0.07,
+    "hielo": 0.05,
+    "cruzado_sin_aprender": 0.36,
+    "cruzado_aprendido_sin_azar": 0.04,
+    "cruzado_aprendido": 0.17
+   },
+   {
+    "patas": 1,
+    "normal": 0.04,
+    "sin_mensajes": 0.11,
+    "hielo": -0.0,
+    "cruzado_sin_aprender": 0.0,
+    "cruzado_aprendido_sin_azar": 0.01,
+    "cruzado_aprendido": 0.02
+   }
+  ]
+ },
+ "dibujo": {
+  "que": "El examen de 5.120 dibujos, repetido desde los datos de Google descargados de nuevo: los tres ficheros de resultados salen iguales byte a byte. El de 25.600, repetido con el código y los pesos de este repositorio: los cuatro ficheros, también iguales.",
+  "ejex": "% del dibujo visto",
+  "x": [
+   15,
+   25,
+   50,
+   75,
+   100
+  ],
+  "primera": [
+   19.2,
+   31.2,
+   53.7,
+   74.5,
+   80.8
+  ],
+  "tres": [
+   36.8,
+   52.4,
+   76.8,
+   90.3,
+   93.8
+  ],
+  "azar": 0.39
+ }
+}

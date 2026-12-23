@@ -1,0 +1,95 @@
+# Registros del entrenamiento de «decide»
+
+Todo es del 23-12-2026, en horas UTC. Los `.log` y las fotos son los ficheros originales. Los que empiezan por «Salida copiada…» se sacaron por programa de la sesión de trabajo, porque solo salieron en pantalla.
+
+En las órdenes, `r/` es la carpeta de resultados y los números son: minutos, pesos de entrada (`-` es desde cero), futuros por jugada y ritmo.
+
+## Máquina
+4 núcleos, 15 GB de memoria, sin tarjeta gráfica: `maquina/sesion.txt`, mirado al empezar. `maquina/lscpu.txt` se sacó a las 18:28, después de un reinicio; coincide en núcleos y memoria caché con lo mirado al empezar.
+
+## Compilar
+    g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena
+
+- Los arranques b y c y los intentos d a i se compilaron con `-std=c++20`; a, j y los dos afinados, con `c++17`.
+- `examen.cpp` y `capacidad.cpp` llevan las mismas banderas, y `duelo.cpp` también, con `-std=c++20`. `suenos.cpp` va sin `-fopenmp` y con `-DNATIVO`. `lento.cpp` y `dos.cpp`, con `-O3 -march=native -fopenmp -std=c++17`.
+- `D2` vale siempre 32, su valor por defecto. Ninguna orden lo cambia.
+
+## Desde cero hasta r6.bin (20.435 partidas)
+Fueron tres arranques, no uno. Cada uno sigue desde los pesos del anterior, con el contador de pasos a cero.
+
+| | Orden | Registro | Se aprovecha hasta |
+|---|---|---|---|
+| a | `FOTOS=r/foto ./entrena r/a.bin 600 - 126 3e-3` | `desde-cero/a.log` | 9.518 partidas (minuto 6,3 a 6,7 de 11) |
+| b | `FOTOS=r/foto ./entrena r/b.bin 84 r/base.bin 126 1.5e-3` | `desde-cero/b.log` | 16.861, `r5.bin` (minuto 3,8 a 4,2 de 5) |
+| c | `FOTOS=r/foto ./entrena r/c.bin 75 r/base2.bin 126 1e-3` | `desde-cero/c.log` | 20.435, `r6.bin` (minuto 1,8 a 2,1 de 2,7) |
+
+- Los minutos de la orden (600, 84 y 75) son un tope: los tres se pararon a mano. En b y c también marcan cuánto tarda en bajar el ritmo.
+- a y b se estropearon al seguir, y se volvió a unos pesos anteriores. `r3.bin` es de la parte de a que se descartó.
+- El código cambió entre un arranque y otro. Los cambios están en `desde-cero/ordenes.txt`, y el código de a, en `desde-cero/codigo-de-a.txt`.
+
+## Afinar
+| | Orden | Registro | Termina en |
+|---|---|---|---|
+| s | `SOLO=1 MEJ=1.0 ./entrena5 r/s.bin 10 r/base3.bin 210 1.5e-3` | `afinar/s.log` | 30.155 partidas, `s1.bin`; 10 minutos enteros |
+| t | `SOLO=2 MEJ=1.0 ./entrena6 r/t.bin 11 r/base6.bin 250 1.5e-3` | `afinar/t.log` | 41.422 partidas, `s2.bin` = `pesos.bin`; 11 minutos enteros |
+
+`base3` es r6 y `base6` es s1, con el contador a cero. `entrena5` y `entrena6` son versiones de `entrena.cpp`; el `entrena.cpp` de la carpeta es el de `entrena6`. Órdenes completas: `afinar/ordenes.txt`. En total, la línea que acaba en `pesos.bin` suma unos 33 o 34 minutos de entrenamiento. Pesos, partidas y huellas de cada fichero: `linaje.txt`.
+
+## Medir
+Examen final, 160 partidas por semilla contra una presa que juega perfecto:
+
+    ./examen s2.bin 1200 10 16 20261223    → medir/final-20261223.txt
+    ./examen s2.bin 1200 10 16 20261224    → medir/final-20261224.txt
+    ./examen s2.bin 1200 10 16 20261225    → medir/final-20261225.txt
+    ./duelo s2.bin 1200 60 20261223        → medir/final-duelo.txt
+
+**Esas tres semillas ya se habían usado antes para medir r6** (`medir/examen-a.txt`, `-b` y `-c`, mismas órdenes con `r6.bin`). No se usaron para elegir entre s1 y s2.
+
+Antes y después de afinar, con los mismos mundos:
+
+    ./duelo r6.bin 200 64 3      → medir/duelo-r6.txt
+    ./duelo s1.bin 200 64 3      → medir/duelo-s1.txt
+    ./duelo s2.bin 200 64 3      → medir/duelo-s2.txt
+    ./suenos s2.bin 40 200 1 0   → medir/suenos-s2.txt
+
+`suenos` de r6 y s1, y los exámenes cortos con las semillas 5, 20261 y 20262, están en `medir/medidas-de-la-sesion.txt`.
+
+Los pesos no son lo único que cambió: a las 16:44 se añadió la regla de no repetir una situación. Con los mismos pesos (r6) y los mismos 24 mundos, `duelo` contra sí misma pasó del 54,2 % al 95,8 % (`lo-que-salio-mal/medidas-de-la-sesion.txt`).
+
+## Lo que salió mal
+**Seguir entrenando la red entera desde r6.** Siete intentos, `d.log` a `j.log`; órdenes y cambios en `lo-que-salio-mal/ordenes.txt`.
+
+| | Orden | Se midió |
+|---|---|---|
+| d | `./entrena r/d.bin 72 r/base3.bin 126 5e-4` | no |
+| e | `./entrena r/e.bin 70 r/base3.bin 126 8e-4` | no |
+| f | `./entrena2 r/f.bin 70 r/base3.bin 126 8e-4` | sí, como `r8.bin` |
+| g | `./entrena2 r/g.bin 66 r/f.bin 126 7e-4` (sigue desde f) | no |
+| h | `./entrena3 r/h.bin 64 r/base5.bin 126 1e-3` | no |
+| i | `./entrena3 r/i.bin 62 r/base3.bin 126 1.5e-4` | sí, a mitad, como `r9.bin` |
+| j | `OMP_NUM_THREADS=3 ./entrena4 r/j.bin 38 r/base3.bin 126 1.5e-4` | sí |
+
+Las medidas están en `medidas-de-la-sesion.txt`, `duelo-r9.txt`, `duelo-j.txt` y los `examen-*.txt` de esa carpeta. d, e, g y h se descartaron solo por su registro.
+
+**Prueba de capacidad**: `MAPAS=14 ./capacidad x 1 - 40 3e-3` → `lo-que-salio-mal/capacidad.txt`. La red aprende de la solución exacta para saber si le cabe. Esos pesos se tiraron.
+
+**Arranques desde cero abandonados** antes de a: `intentos-anteriores.txt`, `v1-a.log` y `v2-a.log`.
+
+## Dos cuerpos
+La medida a la mitad de velocidad es de `lento.cpp`. `dos.cpp` mide otra cosa, dos cuerpos a la misma velocidad que la presa, y ahí siempre la cogen (`dos-cuerpos/misma-velocidad.txt`).
+
+- `dos-cuerpos/lento.txt`: todas las órdenes y salidas.
+- `dos-cuerpos/los-38-mundos.txt`: las 38 líneas. La presa escapa siempre desde entre el 90,39 % y el 98,85 % de las posiciones. Hay otros 8 mundos medidos aparte, dentro de ese margen.
+- Con tres cuerpos, `lento.cpp` resolvió 28 mundos distintos y el examen final, otros 30: ninguna posición con escape.
+
+## Fotos de los pesos
+`fotos/foto-300`, `-949`, `-3000` y `-9487` son del arranque a, antes del punto en que se dejó, así que están en la línea de `pesos.bin`. El nombre es el umbral; las partidas reales son 535, 977, 3.034 y 9.518.
+
+`fotos/foto-0` no es el principio de ese entrenamiento. Es otra red al azar, sacada después con `./entrena r/z.bin 0.03 - 8 1e-12`.
+
+## Lo que falta
+- La red al azar con la que empezó a: no se guardó.
+- No se puede repetir igual: la semilla del entrenamiento es la hora (`mt(time(0))`).
+- `cerebro.h` tal como estaba en a: no hay copia entera, solo los dos cambios que se le hicieron después (`desde-cero/ordenes.txt`).
+- Los registros de tres arranques parados enseguida (el primero de e, el primero de s y el primero de t): los pisó el siguiente. Del de s quedan cuatro líneas en `afinar/ordenes.txt`.
+- `duelo` de r6 con 1.200 futuros y 100 mundos (17:03): se paró antes de acabar y no dejó salida.

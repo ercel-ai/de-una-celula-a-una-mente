@@ -1,0 +1,132 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:36:25 y las 17:32:46 UTC. Medidas de r5, r6, s1 y s2 que solo quedaron en pantalla, y las órdenes de las que dejaron fichero.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 16:36:25 UTC
+$ [...]
+(OMP_NUM_THREADS=2 ./examen r5.bin 300 1 16 5 > e5 & OMP_NUM_THREADS=2 ./examen r6.bin 300 1 16 5 > e6 & wait); cat e5 e6; date -u
+--- salida, 16:36:36 UTC (solo las líneas de esta prueba)
+r5.bin sims 300 | 1 mapas, 150M posiciones exactas, captura mas larga 58, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 9.54 turnos | jugada perfecta: presa 96.7% (pierde 0.07) cazadoras 66.7% (pierde 1.11)
+  contra presa PERFECTA: caza 50.0% en 133.5 turnos (perfecto 42.2) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 41.0 de 42.2
+  10s
+r6.bin sims 300 | 1 mapas, 150M posiciones exactas, captura mas larga 58, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 7.23 turnos | jugada perfecta: presa 96.7% (pierde 0.07) cazadoras 83.3% (pierde 0.33)
+  contra presa PERFECTA: caza 50.0% en 141.5 turnos (perfecto 42.8) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 40.4 de 42.2
+  11s
+Wed Dec 23 16:36:36 UTC 2026
+
+### 16:45:58 UTC
+$ time ./duelo r6.bin 1200 12
+[...]
+--- salida, 16:46:16 UTC (solo las líneas de esta prueba)
+  contra si misma      caza  91.7%  media  51.4 turnos  mediana 57  p90 65
+  huye al mas lejano   caza 100.0%  media  23.5 turnos  mediana 23  p90 35
+  huye al mas a mano   caza 100.0%  media  33.7 turnos  mediana 35  p90 43
+real	0m18.380s
+user	0m35.204s
+sys	0m0.008s
+
+### 16:55:22 UTC
+$ cp r/i.bin r9.bin; (./duelo r9.bin 200 32 3 > /tmp/d9.txt &); ./duelo r6.bin 200 32 3 > /tmp/d6.txt; sleep 3; cat /tmp/d6.txt; echo; cat /tmp/d9.txt
+[...]
+--- salida, 16:56:00 UTC (solo las líneas de esta prueba)
+  contra si misma      caza  90.6%  media 102.2 turnos  mediana 97  p90 201
+  huye al mas lejano   caza  96.9%  media  30.8 turnos  mediana 27  p90 55
+  huye al mas a mano   caza  96.9%  media  39.8 turnos  mediana 35  p90 81
+
+### 16:59:20 UTC
+$ [...]
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 examen.cpp -o examen 2>&1 | grep -i error; time timeout 100 ./examen r6.bin 600 1 8 20261
+--- salida, 16:59:36 UTC (solo las líneas de esta prueba)
+      r6.bin sims 600 | 1 mapas, 150M posiciones exactas, captura mas larga 56, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 7.35 turnos | jugada perfecta: presa 94.7% (pierde 0.11) cazadoras 60.0% (pierde 1.20)
+  contra presa PERFECTA: caza 100.0% en 86.2 turnos (perfecto 44.2) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 43.5 de 44.2
+  12s
+real	0m12.040s
+user	0m17.651s
+sys	0m0.085s
+
+### 17:03:11 UTC
+$ [...]
+(nice -n 5 ./examen r6.bin 1200 10 16 20261223 > r/examen-a.txt 2>&1; nice -n 5 ./examen r6.bin 1200 10 16 20261224 > r/examen-b.txt 2>&1; nice -n 5 ./examen r6.bin 1200 10 16 20261225 > r/examen-c.txt 2>&1; nice -n 5 ./duelo r6.bin 1200 100 20261223 > r/duelo-final.txt 2>&1) > /dev/null 2>&1 &
+[...]
+
+### 17:06:11 UTC
+$ [...]
+g++ -O3 -march=native -ffast-math -std=c++17 -DNATIVO suenos.cpp -o suenos 2>&1 | grep -i "error" | head; for a in "1 0" "3 0" "6 0" "6 1.5"; do echo "== $a"; ./suenos r6.bin 30 800 $a; done
+[...]
+--- salida, 17:06:27 UTC (solo las líneas de esta prueba)
+== 1 0
+r6.bin: captura 4% en 41.7 turnos | se mueven 92% de lo posible | se alejan 5.1 casillas en 20 turnos | le quedan 59.2, a los 20 43.0, a los 40 36.0 | 83 evaluaciones
+== 3 0
+r6.bin: captura 18% en 45.0 turnos | se mueven 92% de lo posible | se alejan 6.2 casillas en 20 turnos | le quedan 59.2, a los 20 37.5, a los 40 28.9 | 150 evaluaciones
+== 6 0
+r6.bin: captura 33% en 44.7 turnos | se mueven 91% de lo posible | se alejan 6.5 casillas en 20 turnos | le quedan 59.2, a los 20 35.3, a los 40 23.9 | 225 evaluaciones
+== 6 1.5
+r6.bin: captura 18% en 46.1 turnos | se mueven 90% de lo posible | se alejan 5.5 casillas en 20 turnos | le quedan 59.2, a los 20 39.8, a los 40 28.1 | 234 evaluaciones
+
+### 17:10:39 UTC
+$ [...]
+for p in r6.bin r/s.bin; do ./suenos $p 40 200 1 0 & done; wait
+[...]
+--- salida, 17:11:04 UTC (solo las líneas de esta prueba)
+r6.bin: captura 6% en 43.6 turnos | se mueven 90% de lo posible | se alejan 4.9 casillas en 20 turnos | le quedan 59.1, a los 20 44.0, a los 40 36.5 | 83 evaluaciones
+r/s.bin: captura 6% en 42.8 turnos | se mueven 93% de lo posible | se alejan 5.4 casillas en 20 turnos | le quedan 59.1, a los 20 42.0, a los 40 34.6 | 83 evaluaciones
+
+### 17:12:09 UTC
+$ (./duelo /tmp/s1.bin 200 64 3 > /tmp/ds.txt &) ; ./duelo r6.bin 200 64 3 > /tmp/d6.txt; sleep 6; echo r6; cat /tmp/d6.txt; echo s; cat /tmp/ds.txt
+--- salida, 17:14:30 UTC
+r6
+  contra si misma      caza  87.5%  media 101.7 turnos  mediana 95  p90 999
+  huye al mas lejano   caza  92.2%  media  40.4 turnos  mediana 29  p90 149
+  huye al mas a mano   caza  92.2%  media  47.8 turnos  mediana 37  p90 177
+s
+  contra si misma      caza  95.3%  media  87.6 turnos  mediana 79  p90 157
+  huye al mas lejano   caza  98.4%  media  37.3 turnos  mediana 27  p90 61
+  huye al mas a mano   caza  96.9%  media  43.0 turnos  mediana 37  p90 77
+
+### 17:14:36 UTC
+$ date -u +%T; pkill -f "duelo r6.bin 1200"
+[...]
+--- salida, 17:14:38 UTC (solo las líneas de esta prueba)
+17:14:38
+
+### 17:16:09 UTC
+$ [...]
+cp r/s.bin s1.bin; (./duelo s1.bin 200 64 3 > /tmp/ds.txt; ) & (cd ; ./suenos s1.bin 40 200 1 0; ./suenos s1.bin 40 200 6 0) & wait; cat /tmp/ds.txt; ./examen s1.bin 200 2 16 20261 | tail -3; ./examen r6.bin 200 2 16 20261 | tail -3
+--- salida, 17:19:26 UTC (solo las líneas de esta prueba)
+s1.bin: captura 11% en 43.2 turnos | se mueven 95% de lo posible | se alejan 6.7 casillas en 20 turnos | le quedan 59.1, a los 20 37.4, a los 40 30.3 | 82 evaluaciones
+s1.bin: captura 44% en 43.6 turnos | se mueven 94% de lo posible | se alejan 7.3 casillas en 20 turnos | le quedan 59.1, a los 20 32.6, a los 40 18.6 | 221 evaluaciones
+  contra si misma      caza  98.4%  media  70.9 turnos  mediana 63  p90 103
+  huye al mas lejano   caza 100.0%  media  30.4 turnos  mediana 27  p90 47
+  huye al mas a mano   caza 100.0%  media  40.0 turnos  mediana 35  p90 55
+  tiempo que calcula vs real: error medio 7.65 turnos | jugada perfecta: presa 98.5% (pierde 0.03) cazadoras 86.2% (pierde 0.28)
+  contra presa PERFECTA: caza 100.0% en 80.0 turnos (perfecto 41.8) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 40.1 de 41.8
+  9s
+  tiempo que calcula vs real: error medio 8.19 turnos | jugada perfecta: presa 97.0% (pierde 0.09) cazadoras 75.9% (pierde 0.48)
+  contra presa PERFECTA: caza 87.5% en 100.9 turnos (perfecto 41.6) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 40.1 de 41.8
+  8s
+
+### 17:31:12 UTC
+$ [...]
+cp r/t.bin s2.bin; (./duelo s2.bin 200 64 3 > /tmp/ds2.txt; ./suenos s2.bin 40 200 1 0 > /tmp/ss2.txt) & (cd ; ./examen s2.bin 200 2 16 20261 | tail -3; ./examen s1.bin 200 2 16 20262 | tail -3;  ./examen s2.bin 200 2 16 20262 | tail -3) & wait; cat /tmp/ds2.txt /tmp/ss2.txt; date -u +%T
+--- salida, 17:32:34 UTC (solo las líneas de esta prueba)
+  tiempo que calcula vs real: error medio 3.76 turnos | jugada perfecta: presa 98.5% (pierde 0.03) cazadoras 93.1% (pierde 0.14)
+  contra presa PERFECTA: caza 100.0% en 69.7 turnos (perfecto 41.8) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 40.3 de 41.8
+  13s
+  tiempo que calcula vs real: error medio 5.88 turnos | jugada perfecta: presa 96.7% (pierde 0.13) cazadoras 72.2% (pierde 0.61)
+  contra presa PERFECTA: caza 100.0% en 100.9 turnos (perfecto 41.5) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 39.1 de 41.5
+  9s
+  tiempo que calcula vs real: error medio 2.71 turnos | jugada perfecta: presa 98.3% (pierde 0.03) cazadoras 75.0% (pierde 0.56)
+  contra presa PERFECTA: caza 93.8% en 98.8 turnos (perfecto 41.3) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 39.9 de 41.5
+  6s
+  contra si misma      caza  98.4%  media  69.6 turnos  mediana 61  p90 123
+  huye al mas lejano   caza 100.0%  media  25.3 turnos  mediana 25  p90 35
+  huye al mas a mano   caza 100.0%  media  33.9 turnos  mediana 33  p90 43
+s2.bin: captura 18% en 43.2 turnos | se mueven 98% de lo posible | se alejan 7.5 casillas en 20 turnos | le quedan 53.6, a los 20 33.6, a los 40 27.9 | 81 evaluaciones
+17:32:34
+
+### 17:32:46 UTC
+$ [...]
+(for s in 20261223 20261224 20261225; do ./examen s2.bin 1200 10 16 $s > r/final-$s.txt 2>&1; done; ./duelo s2.bin 1200 60 20261223 > r/final-duelo.txt 2>&1) > /dev/null 2>&1 &
+[...]

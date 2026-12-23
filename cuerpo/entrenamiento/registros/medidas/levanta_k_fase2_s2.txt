@@ -1,0 +1,9 @@
+orden: for L in 4 5 6; do node levanta.mjs run/k_fase2.bin 0 $L 1 | cut -c1-150 & node levanta.mjs run/s2_ult.bin .21 $L -1 | cut -c1-150 & done; wait | hora: 2026-12-23 16:53:43 UTC | desde: motor/ | sacado del historial de la sesión
+nota: cuántos de los 48 cuerpos van a más de 0,4 m/s, segundo a segundo; las líneas ya se grabaron recortadas (cut en la propia orden); no se conservan más largas
+
+run/k_fase2.bin patas 4 ruido 0 36 37 43 43 44 43 44 44 45 45 41 43 43 42 44 44 44 44 44 45 45 45 44 43 43 43 41 42 42 42 43 42 43 43 42 43 44 43 43 4
+run/s2_ult.bin patas 5 ruido .21 30 46 45 41 42 45 44 45 45 45 45 46 44 43 45 46 46 43 45 45 46 43 42 45 42 44 45 45 46 46 45 46 45 43 45 46 45 46 45 
+run/k_fase2.bin patas 5 ruido 0 35 41 41 43 44 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 4
+run/k_fase2.bin patas 6 ruido 0 32 35 41 40 41 41 41 41 42 42 42 42 42 42 42 42 42 42 42 42 42 42 42 42 41 42 42 42 42 42 42 42 42 42 42 42 42 42 42 4
+run/s2_ult.bin patas 4 ruido .21 33 45 47 43 42 41 42 43 40 42 46 43 40 42 42 44 41 48 39 37 44 40 44 42 41 46 40 39 43 47 46 46 46 45 41 41 35 43 41 
+run/s2_ult.bin patas 6 ruido .21 31 34 38 42 42 42 42 42 42 42 43 43 42 41 43 43 42 41 42 43 40 42 43 43 42 43 42 43 41 43 43 43 43 43 41 43 43 43 42 

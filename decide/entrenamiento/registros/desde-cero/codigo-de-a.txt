@@ -1,0 +1,107 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, 16:28:01 UTC. Es la salida de «cat entrena.cpp; cat arbol.h»: el código con el que corría el arranque a (la opción GEMELA de arbol.h se añadió a las 16:18:21, con el arranque ya en marcha).
+
+// Entrenamiento desde cero jugando sola: ./entrena salida minutos [entrada] [sims] [lr]
+#define ENTRENA
+#include "arbol.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cmath>
+#include <vector>
+#include <random>
+#include <chrono>
+#include <algorithm>
+#include <memory>
+#include <omp.h>
+using namespace std;
+static Red R; static Red M1,M2,MED; // MED: media movil de los pesos, la que se guarda y juega
+#include "mundos.h"
+typedef Arbol<9000,1400> A;
+struct Pos{ int mapa,ver; Estado s; float pi[21]; float T; bool corte; };
+int main(int ac,char**av){ const char*out=av[1]; double mins=atof(av[2]); const char*in=ac>3?av[3]:"-"; int SIM=ac>4?atoi(av[4]):48; float lr0=ac>5?atof(av[5]):1e-3f; int NT=omp_get_max_threads();
+  mt19937 mt(time(0)); normal_distribution<float> nd; float*p=(float*)&R,*m1=(float*)&M1,*m2=(float*)&M2,*me=(float*)&MED; memset(&R,0,sizeof R);
+  auto ini=[&](float*q,int n,float s){for(int i=0;i<n;i++)q[i]=nd(mt)*s;};
+  ini(R.eS[0],ND*D1,.3);ini(R.eA[0],ND*D1,.3);ini(R.eB[0][0],3*ND*D1,.3);ini(R.eM[0][0],3*64*D1,.3);ini(R.e1[0],64*D1,.1);ini(R.e2[0],20*D1,.1);ini(R.e3[0],32*D1,.1);ini(R.eT[0],3*D1,.2);
+  ini(R.W2[0],D1*D2,sqrt(2./D1));ini(R.Wg[0],D2*DG,sqrt(2./D2));ini(R.W3[0],D2*D2,sqrt(2./D2));ini(R.Ug[0],DG*D2,.05);ini(R.V1[0],4*D2*DV,sqrt(1./D2));ini(R.V2,DV,.02);R.c2=5;ini(R.Q[0][0],2*D2*K,.05);ini(R.kap[0][0],2*ND*K,.2);for(auto&r:R.gat)for(auto&v:r)v=1+nd(mt)*.2;for(auto&r:R.own)for(auto&v:r)v=1+nd(mt)*.2;
+  long it=0; double partidas=0,jugadas=0,evals=0; MED=R; FILE*f; if((f=fopen(in,"rb"))){ if(fread(&MED,sizeof R,1,f)&&fread(&R,sizeof R,1,f)&&fread(&M1,sizeof R,1,f)&&fread(&M2,sizeof R,1,f)&&fread(&it,8,1,f)&&fread(&partidas,8,1,f)&&fread(&jugadas,8,1,f)&&fread(&evals,8,1,f))printf("sigo: %ld pasos, %.0f partidas\n",it,partidas); fclose(f);} 
+  constexpr int NM=3000,CAP=1<<20; vector<Mundo> maps(NM); vector<int> ver(NM,0); vector<Pos> buf(CAP); size_t wb=0,llenos=0; 
+  struct Juego{ int mapa; Estado s; int t,tope; vector<Pos> h; bool vivo=false; }; const int NJ=256; vector<Juego> J(NJ);
+  vector<unique_ptr<A>> T(NT); vector<Base*> BA(NT); for(auto&b:BA)b=(Base*)aligned_alloc(64,sizeof(Base)); vector<Azar> Z(NT); vector<unique_ptr<Traza>> TR(NT); for(int i=0;i<NT;i++){T[i]=make_unique<A>();TR[i]=make_unique<Traza>();Z[i].s=mt()*7919ull+i+1;}
+  vector<Red*> G(NT); for(auto&g:G)g=(Red*)aligned_alloc(64,sizeof(Red));
+  #pragma omp parallel for schedule(dynamic,8)
+  for(int i=0;i<NM;i++)genera(maps[i],Z[omp_get_thread_num()]);
+  int wm=0; auto t0=chrono::steady_clock::now(); auto el=[&]{return chrono::duration<double>(chrono::steady_clock::now()-t0).count();}; double tj=0,te=0; double sT=0,sN=0,sC=0; Perd PT; long np=0; double ult=0,guard=0; int foto=0;
+  const char*fotos=getenv("FOTOS"); 
+  while(el()<mins*60){ double a0=el();
+    // ---- jugar ----
+    for(int i=0;i<12;i++){ // mapas nuevos
+      Mundo&m=maps[wm]; bool libre=true; for(auto&j:J)if(j.vivo&&j.mapa==wm)libre=false; if(libre){genera(m,Z[0]);ver[wm]++;} wm=(wm+1)%NM; }
+    vector<vector<Pos>> sal(NT); double nj=0,npar=0,ne=0;
+    #pragma omp parallel for schedule(dynamic,1) reduction(+:nj,npar,ne,sT,sN,sC)
+    for(int j=0;j<NJ;j++){ int id=omp_get_thread_num(); Juego&g=J[j]; Azar&z=Z[id]; A&t=*T[id]; Traza&tr=*TR[id];
+      Base&BB=*BA[id]; if(g.vivo)prepara(MED,maps[g.mapa],BB); for(int paso=0;paso<16;paso++){ if(!g.vivo){ g.mapa=z.k(NM); Mundo&m=maps[g.mapa]; g.t=0; g.tope=z.k(4)?40:160; g.h.clear(); g.vivo=true; if(z.k(3)==0){int c=z.k(m.N);g.s.h[0]=c;g.s.h[1]=m.v[c][z.k(m.nv[c])];g.s.h[2]=m.v[c][z.k(m.nv[c])];}else for(int i=0;i<3;i++)g.s.h[i]=z.k(m.N); do g.s.p=z.k(m.N);while(g.s.p==g.s.h[0]||g.s.p==g.s.h[1]||g.s.p==g.s.h[2]); g.s.tipo=z.k(3); prepara(MED,m,BB); }
+        const Mundo&m=maps[g.mapa]; auto ev=[&](const Estado&s,float pol[3][7]){ ne++; float v=adelante(MED,m,s,tr,&BB); int q=s.tipo==1?3:1; for(int i=0;i<q;i++)A::blando(tr.lg[i],pol[i],m.nv[q==3?s.h[i]:s.p]); return v; };
+        t.reinicia(m,g.s); t.simula(m,ev); t.ruido(m,z,.25f); int S=g.s.tipo==1?SIM:SIM/7; for(int i=1;i<S;i++)if(t.simula(m,ev)<0)break;
+        Pos P; P.mapa=g.mapa;P.ver=ver[g.mapa];P.s=g.s; float pi[3][7]; t.visitas(pi); memcpy(P.pi,pi,sizeof pi); P.T=t.mejor(); P.corte=false; g.h.push_back(P); nj++;
+        float temp=g.t<8?1.f:.35f; int q=g.s.tipo==1?3:1; int k=0; // elegir bajando por el arbol
+        for(int i=0;i<q;i++){ const Nodo&x=t.a[k]; float w[7],W=0; int b=-1; if(x.h0>=0)for(int c=0;c<x.nh;c++){float n=t.a[x.h0+c].n; W+=w[c]=n>0?powf(n,1/temp):0;} int de=q==3?g.s.h[i]:g.s.p; if(W<=0){ b=z.k(m.nv[de]); if(q==3)g.s.h[i]=m.v[de][b]; k=-1; if(q==3)for(int r=i+1;r<3;r++)g.s.h[r]=m.v[g.s.h[r]][z.k(m.nv[g.s.h[r]])]; break; } float u=z.u()*W; for(b=0;b<x.nh-1;b++){u-=w[b];if(u<0)break;} if(q==3)g.s.h[i]=m.v[de][b];else g.s.p=m.v[de][b]; k=x.h0+b; {float mxn=0;for(int c=0;c<x.nh;c++)mxn=max(mxn,(float)t.a[x.h0+c].n); if(t.a[k].n<.7f*mxn)g.h.back().corte=true;} if(t.a[k].fin&&q==3){break;} }
+        if(g.s.tipo!=1)g.t++; g.s.tipo=(g.s.tipo+1)%3; bool c=g.s.p==g.s.h[0]||g.s.p==g.s.h[1]||g.s.p==g.s.h[2]; bool fin=c||g.t>=g.tope;
+        if(fin){ // objetivo: mezcla del final real y de lo que penso el arbol, hacia atras
+          float v=1; if(!c){v=g.h.back().T; if(g.h.back().s.tipo!=1)v/=GAM;} for(int i=(int)g.h.size()-1;i>=0;i--){ Pos&P=g.h[i]; if(P.s.tipo!=1)v*=GAM; if(P.corte&&!(c&&i==(int)g.h.size()-1))v=P.T; else v=.8f*v+.2f*P.T; P.T=deW(v); sal[id].push_back(P);} npar++; if(g.tope>40){sC+=c; sT+=g.t; sN++;} g.vivo=false; } } }
+    for(auto&v:sal)for(auto&P:v){buf[wb]=P;wb=(wb+1)%CAP;llenos=min(llenos+1,(size_t)CAP);} partidas+=npar;jugadas+=nj;evals+=ne; tj+=el()-a0; double a1=el();
+    if(llenos<20000)continue;
+    // ---- aprender ----
+    int pasos=10; size_t vent=min(llenos,(size_t)(150000+.25*jugadas)); const int B=1024; for(int st=0;st<pasos;st++){ for(auto g:G)memset(g,0,sizeof(Red)); vector<int> idx(B); for(auto&i:idx){do i=(wb+CAP-1-(((u64)mt()*vent)>>32))%CAP;while(buf[i].ver!=ver[buf[i].mapa]);} double lv=0,lp=0,le=0;
+      #pragma omp parallel for schedule(dynamic,16) reduction(+:lv,lp,le)
+      for(int i=0;i<B;i++){int id=omp_get_thread_num();Perd P;const Pos&q=buf[idx[i]];aprende(R,maps[q.mapa],q.s,q.pi,q.T,.5f/B,(q.s.tipo==1?.5f:1.f)/B,*TR[id],*G[id],P);lv+=P.v;lp+=P.p;le+=P.e;}
+      PT.v+=lv/B;PT.p+=lp/B;PT.e+=le/B;np++; it++; float lr=lr0*min(1.,it/300.); double tot=0; float*g0=(float*)G[0];
+      #pragma omp parallel for reduction(+:tot)
+      for(int i=0;i<NPAR;i++){float s=0;for(auto g:G)s+=((float*)g)[i];g0[i]=s;tot+=(double)s*s;} float cl=min(1.,1./(sqrt(tot)+1e-9)); if(!isfinite(tot)){puts("NaN");return 1;} float c1=1-pow(.9,it),c2=1-pow(.999,it),em=min(.998,(it+1.)/(it+10.));
+      #pragma omp parallel for simd
+      for(int i=0;i<NPAR;i++){float g=g0[i]*cl;m1[i]=.9f*m1[i]+.1f*g;m2[i]=.999f*m2[i]+.001f*g*g;p[i]-=lr*(m1[i]/c1/(sqrtf(m2[i]/c2)+1e-8f)+1e-5f*p[i]);me[i]=em*me[i]+(1-em)*p[i];} }
+    te+=el()-a1;
+    auto guarda=[&](const char*n,bool todo){char tmp[300];snprintf(tmp,300,"%s.tmp",n);FILE*f=fopen(tmp,"wb");fwrite(&MED,sizeof R,1,f);if(todo){fwrite(&R,sizeof R,1,f);fwrite(&M1,sizeof R,1,f);fwrite(&M2,sizeof R,1,f);}fwrite(&it,8,1,f);fwrite(&partidas,8,1,f);fwrite(&jugadas,8,1,f);fwrite(&evals,8,1,f);fclose(f);rename(tmp,n);};
+    if(fotos){ static double sig=300; while(partidas>=sig){char n[300];snprintf(n,300,"%s-%.0f",fotos,sig);guarda(n,false);sig*=1.7782794;} }
+    if(el()-ult>20){ printf("%.1fm paso %ld part %.0f evals %.1fM | caza %.3f dur %.1f | v %.4f p %.4f (e %.4f) | %.0f jug/s jugar %.0f%%\n",el()/60,it,partidas,evals/1e6,sC/max(1.,sN),sT/max(1.,sN),PT.v/np,PT.p/np,PT.e/np,jugadas/el(),100*tj/(tj+te)); fflush(stdout); PT=Perd();np=0;sT=sN=sC=0;ult=el(); }
+    if(el()-guard>60){guarda(out,true);guard=el();} if(el()>=mins*60)guarda(out,true); }
+}
+#pragma once
+#include "cerebro.h"
+// Arbol de busqueda. Las tres cazadoras se deciden una detras de otra (tipos internos 1,2,3), asi cada nodo tiene como mucho 7 hijos.
+struct Nodo{ int pa,h0,ev; u8 h[3],p,tipo,nh,fin,prof; float P,suma,v; int n; }; // tipo: 0 presa (luego ellas), 1..3 cazadora 1..3, 4 presa (ellas descansan). ev: indice de la evaluacion con sus politicas
+#ifdef AFINA
+static float ESCALA=5.f,CP=1.3f;
+#else
+constexpr float ESCALA=5.f,CP=1.3f;
+#endif
+static bool GEMELA=false; // con un cuerpo apagado, el tercero repite lo que hace el segundo
+template<int MAXN,int MAXE> struct Arbol{
+  Nodo a[MAXN]; float pol[MAXE][3][7]; int nn,ne; 
+  Estado est(const Nodo&x)const{ Estado s; s.h[0]=x.h[0];s.h[1]=x.h[1];s.h[2]=x.h[2];s.p=x.p;s.tipo=x.tipo==4?2:x.tipo==0?0:1; return s; }
+  void reinicia(const Mundo&m,const Estado&s){ nn=1;ne=0; Nodo&r=a[0]; r=Nodo{}; r.pa=-1;r.h0=-1;r.ev=-1; for(int i=0;i<3;i++)r.h[i]=s.h[i]; r.p=s.p; r.tipo=s.tipo==2?4:s.tipo; r.fin=(s.p==s.h[0]||s.p==s.h[1]||s.p==s.h[2]); }
+  static void blando(const float*l,float*o,int n){ float M=-1e9f,S=0; for(int i=0;i<n;i++)M=fmx(M,l[i]); for(int i=0;i<n;i++)S+=o[i]=expo(l[i]-M); for(int i=0;i<n;i++)o[i]/=S; }
+  // crea los hijos de x; la politica ya esta en pol[x.ev]
+  bool abre(const Mundo&m,int k){ Nodo&x=a[k]; int quien=x.tipo>=1&&x.tipo<=3?x.tipo-1:0, de=x.tipo>=1&&x.tipo<=3?x.h[quien]:x.p, n=quien==2&&x.tipo==3&&GEMELA?1:m.nv[de]; if(nn+n>MAXN)return false; x.h0=nn;x.nh=n; const float*P=pol[x.ev][quien];
+    for(int i=0;i<n;i++){ Nodo&y=a[nn+i]; y=x; y.pa=k;y.h0=-1;y.nh=0;y.n=0;y.suma=0;y.P=P[i];y.ev=-1; int d=n==1&&x.tipo==3&&GEMELA?x.h[1]:m.v[de][i]; if(n==1)y.P=1;
+      if(x.tipo==0){y.p=d;y.tipo=1;y.prof=x.prof+1;y.fin=d==x.h[0]||d==x.h[1]||d==x.h[2];}
+      else if(x.tipo==4){y.p=d;y.tipo=0;y.prof=x.prof+1;y.fin=d==x.h[0]||d==x.h[1]||d==x.h[2];}
+      else { y.h[quien]=d; y.tipo=x.tipo==3?4:x.tipo+1; if(x.tipo<3)y.ev=x.ev; y.fin=d==x.p; } }
+    nn+=n; return true; }
+  template<class Ev> float evalua(int k,Ev&ev){ Nodo&x=a[k]; if(ne>=MAXE)return -1; x.ev=ne; float v=aW(ev(est(x),pol[ne])); ne++; x.v=v; return v; }
+  void ruido(const Mundo&m,Azar&z,float eps){ // sobre las politicas de la raiz
+    Nodo&r=a[0]; if(r.h0<0)return; int q=r.tipo>=1&&r.tipo<=3?3:1; for(int i=0;i<q;i++){float e[7],S=0;for(int j=0;j<7;j++){float u=z.u();u=u*u*u*u;S+=e[j]=u+1e-3f;} int de=q==3?r.h[i]:r.p,n=m.nv[de];S=0;for(int j=0;j<n;j++)S+=e[j];for(int j=0;j<n;j++)pol[r.ev][i][j]=(1-eps)*pol[r.ev][i][j]+eps*e[j]/S;}
+    for(int j=0;j<r.nh;j++)a[r.h0+j].P=pol[r.ev][0][j]; }
+  int elige(int k)const{ const Nodo&x=a[k]; bool ella=x.tipo>=1&&x.tipo<=3; float c=CP*raiz((float)x.n+1), base=fmx(x.n?x.suma/x.n:x.v,1e-6f), inv=1/(base*ESCALA*(1-GAM)); float M=-1e30f;int b=0; float fpu=ella?-.3f:-.3f;
+    for(int i=0;i<x.nh;i++){const Nodo&y=a[x.h0+i]; float s=fpu; if(y.n){float w=y.suma/y.n; if(!ella)w*=GAM; s=(w-base)*inv; if(!ella)s=-s;} s+=c*y.P/(1+y.n); if(s>M){M=s;b=i;}} return x.h0+b; }
+  // una simulacion = un futuro imaginado. Devuelve la hoja, o -1 si ya no cabe
+  template<class Ev> int simula(const Mundo&m,Ev&ev){ int k=0; float v;
+    for(;;){ Nodo&x=a[k]; if(x.fin){v=1;break;} if(x.h0<0){ if(x.ev<0||x.tipo==0||x.tipo==4||(x.tipo==1)){ if(x.ev<0){v=evalua(k,ev);if(v<0)return -1;} else v=x.v; if(!abre(m,k))return -1; break; } if(!abre(m,k))return -1; } k=elige(k); }
+    int hoja=k; while(k>=0){ Nodo&x=a[k]; x.n++; x.suma+=v; int pa=x.pa; if(pa>=0&&(a[pa].tipo==0||a[pa].tipo==4))v*=GAM; k=pa; } return hoja; }
+  // el valor guardado en un nodo es GAM^(turnos que faltan desde ese nodo)
+  float peso(int k=0)const{return a[k].n?a[k].suma/a[k].n:a[k].v;} float valor(int k=0)const{return deW(peso(k));}
+  // lo que vale la raiz siguiendo la mejor jugada, sin el lastre de lo explorado
+  float mejor()const{ int k=0,q=a[0].tipo>=1&&a[0].tipo<=3?3:1; for(int i=0;i<q;i++){int b=a[k].h0>=0?masvisto(k):-1; if(b<0||a[b].n<2)break; k=b;} float w=peso(k); if(k&&q==1)w*=GAM; return w; }
+  int masvisto(int k)const{ const Nodo&x=a[k]; int b=-1; for(int i=0;i<x.nh;i++){const Nodo&y=a[x.h0+i]; if(b<0||y.n>a[b].n||(y.n==a[b].n&&y.P>a[b].P))b=x.h0+i;} return b; }
+  // politica por visitas: presa pi[0]; cazadoras pi[0..2] marginales
+  void visitas(float pi[3][7])const{ for(int i=0;i<3;i++)for(int j=0;j<7;j++)pi[i][j]=0; const Nodo&r=a[0]; if(r.h0<0)return; float S=0; for(int i=0;i<r.nh;i++)S+=a[r.h0+i].n; if(S<=0)return; for(int i=0;i<r.nh;i++)pi[0][i]=a[r.h0+i].n/S; if(!(r.tipo>=1&&r.tipo<=3))return;
+    float s2=0,s3=0; for(int i=0;i<r.nh;i++){const Nodo&x=a[r.h0+i]; if(x.h0>=0)for(int j=0;j<x.nh;j++){const Nodo&y=a[x.h0+j]; pi[1][j]+=y.n;s2+=y.n; if(y.h0>=0)for(int q=0;q<y.nh;q++){pi[2][q]+=a[y.h0+q].n;s3+=a[y.h0+q].n;}}} for(int j=0;j<7;j++){if(s2>0)pi[1][j]/=s2;if(s3>0)pi[2][j]/=s3;} }
+};

@@ -1,0 +1,11 @@
+__pycache__/
+*.o
+*.tmp
+node_modules/
+# lo que producen los entrenamientos y las medidas
+nueva/
+salida/
+dibujo/fuente/datos/raw/
+dibujo/fuente/datos/npz/
+entrenamiento/targets.npz
+entrenamiento/targets.png

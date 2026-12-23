@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" data-fase="una" data-acto="crece">
+<head>
+<meta charset="utf-8">
+<title>Ercel</title>
+<meta name="claude:search" content="Portafolio de inteligencia artificial de Ercel en una sola obra continua, con sus datos detrás. Una célula, que es una red neuronal diminuta, se copia hasta formar un logotipo y un nombre vivos; las letras se deshacen y forman una criatura que aprende a andar, una IA que termina tus dibujos y otra que te caza imaginando futuros. Al final se sobrevuela una ciudad de luces en la que cada luz es un número de esas redes. Todo se toca y corre en el navegador. Azul y luz sobre fondo casi negro, WebGL.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cuerpo.css">
+<link rel="stylesheet" href="dibujo.css">
+<link rel="stylesheet" href="decide.css">
+<link rel="stylesheet" href="respaldo.css">
+</head>
+<body>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<div id="mano" aria-hidden="true"></div>
+
+<header>
+  <h1><svg width="26" height="26" class="globo" viewBox="826 562 276 276" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ercel-globe-grad" x1="826" y1="700" x2="1102" y2="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#81d6f3"></stop><stop offset="1" stop-color="#4385f5"></stop></linearGradient></defs><path fill="url(#ercel-globe-grad)" d="M1051.94,593.61l-79.38,43.77-.06.03,2.05,1.19,13.54,7.82c18.04,10.42,40.22,10.64,58.46.57l35.01-19.32c-7.88-12.84-17.86-24.35-29.62-34.06ZM955.3,637.38l-79.24-43.66c-11.62,9.6-21.47,20.94-29.26,33.56l35.28,19.45c18.23,10.05,40.39,9.83,58.43-.57l14.16-8.17.83-.5-.2-.11ZM826.4,690.33c-.25,3.22-.36,6.46-.36,9.71,0,24.66,6.57,48.35,18.5,68.98,11.9,20.64,29.15,38.22,50.51,50.54,3.47,2,6.99,3.83,10.57,5.46v-34.98c0-34.58-18.81-66.42-49.09-83.11l-30.13-16.6ZM914.69,738.98l-.75-.42v90.06c14.78,5.77,30.34,8.9,45.96,9.35v-38.56c0-21.24-11.33-40.88-29.73-51.5l-15.48-8.94ZM1101.75,690.36l-30.16,16.61c-30.3,16.69-49.11,48.53-49.11,83.12v34.96c3.61-1.66,7.13-3.49,10.6-5.49,21.33-12.32,38.58-29.9,50.51-50.54,11.93-20.64,18.5-44.32,18.5-68.98,0-3.25-.11-6.46-.33-9.68ZM1012.47,739.57h-.03l-14.47,8.35c-18.4,10.62-29.74,30.25-29.74,51.5v38.56c15.62-.44,31.15-3.58,45.93-9.35v-90.06l-1.69,1ZM1085.72,634.89l-32.49,17.91c-18.97,10.46-30.75,30.41-30.75,52.07v19.66l78.33-43.16c-2.22-16.42-7.38-32.15-15.09-46.49ZM842.63,634.47c-7.82,14.45-13.07,30.32-15.31,46.88l78.3,43.16v-20.19c0-21.66-11.78-41.61-30.75-52.07l-32.24-17.77ZM1033.07,580.49c-21.36-12.32-45.18-18.47-69.01-18.47s-47.68,6.16-69.01,18.47c-4.11,2.39-8.04,4.94-11.82,7.66l34.87,19.22c28.52,15.73,63.12,15.73,91.64,0l35-19.3c-3.74-2.72-7.63-5.24-11.68-7.57Z"></path></svg><span>ercel</span></h1>
+  <p id="directo" title="Contado en tu aparato, en el último segundo"><canvas width="112" height="32" aria-hidden="true"></canvas><span><b>0</b> multiplicaciones por segundo<i>, ahora, en tu aparato</i></span></p>
+  <nav>
+    <button id="b-sonido" type="button" aria-pressed="false">Sonido</button>
+    <button id="b-datos" type="button" aria-pressed="false">Los datos</button><button id="b-dentro" type="button" aria-expanded="false" aria-controls="dentro" hidden>Cómo funciona</button>
+  </nav>
+</header>
+
+<main>
+  <div id="voz" aria-live="polite">
+    <p data-de="una">Esto es una inteligencia artificial.<br>Una sola.</p>
+    <p data-de="copia">Se copia. Cada copia solo ve<br>a las ocho que tiene al lado.</p>
+    <p data-de="nombre"><b id="n-vivas">0</b> copias de la misma red.<br>Ninguna sabe que está<br>escribiendo un nombre.</p>
+    <p data-de="hueco">Nadie las dirige.<br>Entre todas saben lo que falta.</p>
+    <p data-de="curada">Se ha curado sola.<br>Y no hay ninguna imagen guardada.</p>
+    <p data-de="sin">La misma red, con el mismo entrenamiento.<br>Pero a esta nunca la rompimos.</p>
+    <p data-de="con">A esta la entrenamos rompiéndola.<br>Por eso aguanta.</p>
+    <p data-de="palabra">Solo le enseñaron letras sueltas.<br>Tu palabra la acaba de cultivar.</p>
+    <p data-de="aprende">Al nacer no sabía escribir.<br>Lleva <b id="n-edad">8 segundos</b> aprendiendo.</p>
+    <p data-de="sabe">Nadie le explicó cómo se hace.<br>Se equivocó hasta que le salió.</p>
+    <p data-de="verso"><b class="n-vivas">0</b> copias escriben a Calderón.<br>Ninguna sabe leer.</p>
+    <p data-de="mutante">Le has cambiado <b id="n-mut">1</b> de sus <span class="n-pesos">8320</span> números.<br><span id="mut-t">Mira qué hacen las demás con eso.</span></p>
+  </div>
+  <p id="pista">Arráncale un trozo</p>
+  <form id="f" autocomplete="off">
+    <label for="palabra">Ahora escribe tú</label>
+    <div>
+      <input id="palabra" name="palabra" maxlength="18" placeholder="Tu nombre" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
+      <button type="submit">Cultivar</button>
+    </div>
+  </form>
+</main>
+
+<button id="quita" type="button" role="switch" aria-checked="false" hidden><i></i><span></span></button>
+
+<p id="fin-voz" aria-live="polite"></p>
+<nav id="ruta" aria-label="Recorrido"></nav>
+
+<section id="dentro" hidden aria-label="Cómo funciona">
+  <button id="b-cerrar" type="button">Cerrar</button>
+  <h2>Este es su ADN</h2>
+  <p id="adn-t"><span class="n-pesos">8320</span> números, más 128 que le dicen qué letra toca. Nadie los escribió: los aprendió. Toca uno, cámbialo y mira el tejido.</p>
+  <canvas id="pesos" width="192" height="44" role="img" aria-label="Los números de la red. Toca uno para cambiarlo."></canvas>
+  <div class="fila"><button id="b-azar" type="button">Cambiar uno al azar</button><button id="b-sanar" type="button" hidden>Devolverle su ADN</button></div>
+  <div id="edad-c" hidden>
+    <h3><label for="edad">Rebobina su aprendizaje</label></h3>
+    <input id="edad" type="range" min="0" max="1" step="0.01" value="1">
+    <p id="edad-t"></p>
+  </div>
+  <h3>Qué está pasando</h3>
+  <p>Acércate con la rueda o con dos dedos y verás las células una a una. En cada paso, cada una mira su estado y el de sus ocho vecinas, y decide cómo cambiar. No sabe dónde está ni cuántas hay. Solo recibe un dato: qué letra toca. Cada letra crece en su parcela, sin ver a las de al lado. La forma, el tamaño y dónde parar los acuerdan entre ellas.</p>
+  <dl>
+    <div><dt>Vivas ahora</dt><dd id="d-vivas">0</dd></div>
+    <div><dt>Pasos dados</dt><dd id="d-pasos">0</dd></div>
+    <div><dt>Multiplicaciones hechas en tu pantalla</dt><dd id="d-ops">0</dd></div>
+  </dl>
+  <h3>Cómo se ha hecho</h3>
+  <p>Entrenada desde cero para esta página, con cuatro núcleos de procesador y sin tarjeta gráfica. Nadie le enseñó nombres ni palabras, solo letras sueltas. Todo ocurre en tu navegador: no hay servidor ni imagen guardada.</p>
+  <p class="cred">La idea de base es de Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020). El entrenamiento, el alfabeto y esta escena son nuevos.</p>
+</section>
+
+<svg id="r-ejes" aria-hidden="true"></svg>
+<div id="respaldo" tabindex="-1" aria-label="Los datos de las cuatro IA"><div id="r-tomas"></div></div>
+<div id="r-dice" role="status" hidden></div>
+<section id="r-tabla" aria-label="Todos los números" hidden></section>
+
+<p id="sin" hidden>Tu navegador no puede ejecutar esta pieza. Ábrela en un móvil u ordenador reciente.</p>
+<!-- primero la portada, para que se vea al instante; las demás piezas llegan mientras tanto y el director las une -->
+<script src="red.js"></script>
+<script src="hitos.js"></script>
+<script src="sin-averias.js"></script>
+<script src="vida.js"></script>
+<script src="cuerpo.js"></script>
+<script src="pesos.js"></script>
+<script src="motor.js"></script>
+<script src="celula.glsl.js"></script>
+<script src="dibujo.js"></script>
+<script src="decide-motor.js"></script>
+<script src="decide-pesos.js"></script>
+<script src="decide.js"></script>
+<script src="obra.js"></script>
+<script src="datos-crece.js"></script>
+<script src="datos-crece-formas.js"></script>
+<script src="datos-cuerpo.js"></script>
+<script src="datos-dibujo.js"></script>
+<script src="datos-decide.js"></script>
+<script src="respaldo.js"></script>
+<script src="escenas.js"></script>
+</body>
+</html>

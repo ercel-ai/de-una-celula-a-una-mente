@@ -1,0 +1,6 @@
+con dibujos/s 324.7 332.1 354.9 248.4 251.9 mediana 324.7 | miles de millones de multiplicaciones/s, mediana 28.4 | madd
+sin dibujos/s 8.8 11.0 7.0 6.9 7.7 mediana 7.7 | miles de millones de multiplicaciones/s, mediana 26.8 | madd
+
+real	1m52.208s
+user	1m52.031s
+sys	0m0.060s

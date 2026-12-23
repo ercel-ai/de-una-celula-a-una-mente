@@ -1,0 +1,9 @@
+orden: nohup ./entrena_r -h 4 -lotes 96 -tics 6e8 -mb 16 -ent .001 -ep 2 -lsm -1.75 -suave .05 -kl .016 -lrmax .004 -lr .002 -ps 1.2 -cur 1e6 -cur0 0 -cable 1e12 -guarda 1e6 -i run/k_fase2.bin -o run/r > run/r.log | hora: 2026-12-23 16:41:02 UTC | desde: motor/ | sacado del historial de la sesión
+nota: lanzado a las 16:39:31 y parado a las 16:41:10; el registro original se sobrescribió. Esto es lo que se leyó a las 16:41:02 con cut -c1-24,85-300 run/r.log, así que faltan las columnas del medio
+
+    20   65.62M   51k/s 1:0.15 2:0.21 3:0.31 4:0.27 5:0.25 6:0.27 suelta 0.098 alt 0.155 dif 1.00 min 0.2
+    40   66.36M   53k/s 1:0.12 2:0.16 3:0.23 4:0.24 5:0.28 6:0.33 suelta 0.128 alt 0.132 dif 1.00 min 0.5
+    60   67.09M   51k/s 1:0.11 2:0.16 3:0.23 4:0.26 5:0.31 6:0.40 suelta 0.178 alt 0.134 dif 1.00 min 0.7
+    80   67.83M   50k/s 1:0.07 2:0.12 3:0.23 4:0.27 5:0.29 6:0.33 suelta 0.187 alt 0.127 dif 1.00 min 1.0
+   100   68.57M   59k/s 1:0.11 2:0.11 3:0.20 4:0.25 5:0.32 6:0.34 suelta 0.188 alt 0.119 dif 1.00 min 1.2
+   120   69.30M   55k/s 1:0.07 2:0.12 3:0.20 4:0.25 5:0.32 6:0.37 suelta 0.201 alt 0.121 dif 1.00 min 1.4

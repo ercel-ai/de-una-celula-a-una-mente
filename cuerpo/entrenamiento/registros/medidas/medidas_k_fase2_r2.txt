@@ -1,0 +1,9 @@
+orden: for L in 6,1 5,2 4 3; do timeout 100 node medidas.mjs run/k_fase2.bin run/r_ult.bin $L & done; wait | hora: 2026-12-23 16:45:03 UTC | desde: motor/ | sacado del historial de la sesión
+nota: primera versión del guion, que medía la columna «con ruido» con .13 en vez de .165; r_ult.bin era en ese momento el de la fase r2, que se descartó
+
+3 normal 0.27 (med 0.06 min -0.00) | sin mensajes 0.14 (med 0.00 min -0.00) | hielo 0.41 (med 0.54 min -0.00) | cruzado sin aprender 0.17 (med 0.12 min -0.00) | cruzado y aprendido 0.00 (med 0.00 min -0.00) con ruido 0.09 (med 0.05 min 0.00)
+4 normal 0.93 (med 0.96 min 0.67) | sin mensajes 0.03 (med 0.00 min -0.00) | hielo 0.87 (med 0.90 min 0.67) | cruzado sin aprender 0.08 (med 0.08 min 0.03) | cruzado y aprendido 0.01 (med 0.00 min -0.00) con ruido 0.09 (med 0.07 min 0.03)
+5 normal 0.90 (med 0.90 min 0.84) | sin mensajes 0.10 (med 0.01 min -0.00) | hielo 0.99 (med 0.97 min 0.86) | cruzado sin aprender 0.08 (med 0.06 min 0.01) | cruzado y aprendido 0.06 (med 0.04 min 0.00) con ruido 0.28 (med 0.25 min 0.09)
+6 normal 0.83 (med 0.82 min 0.77) | sin mensajes 0.11 (med 0.01 min -0.00) | hielo 1.17 (med 1.17 min 1.06) | cruzado sin aprender 0.09 (med 0.07 min 0.02) | cruzado y aprendido 0.11 (med 0.03 min 0.00) con ruido 0.65 (med 0.66 min 0.50)
+2 normal 0.05 (med 0.00 min -0.00) | sin mensajes 0.07 (med 0.05 min -0.00) | hielo 0.05 (med 0.00 min -0.00) | cruzado sin aprender 0.36 (med 0.32 min -0.00) | cruzado y aprendido 0.03 (med 0.00 min -0.00) con ruido 0.06 (med 0.00 min -0.01)
+1 normal 0.04 (med 0.00 min -0.04) | sin mensajes 0.11 (med 0.05 min -0.00) | hielo -0.00 (med -0.00 min -0.05) | cruzado sin aprender 0.00 (med 0.00 min -0.01) | cruzado y aprendido -0.00 (med -0.00 min -0.01) con ruido 0.00 (med 0.00 min -0.01)

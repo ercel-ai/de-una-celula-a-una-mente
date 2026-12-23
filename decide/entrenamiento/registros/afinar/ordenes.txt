@@ -1,0 +1,85 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:59:05 y las 17:32:34 UTC. El código y las órdenes de las dos fases de afinado.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 16:59:05 UTC
+$ python3 - <<'E'
+s=open('entrena.cpp').read()
+a="t.mejorada(pi,pri,1.3f);"; assert a in s
+s=s.replace(a,"if(MEJ>0)t.mejorada(pi,pri,MEJ);else t.visitas(pi);")
+a='const char*fotos=getenv("FOTOS"); '; assert a in s
+s=s.replace(a,a+'const float MEJ=getenv("MEJ")?atof(getenv("MEJ")):0; // 0: objetivo por visitas\n  ')
+open('entrena.cpp','w').write(s)
+E
+[...]
+
+### 17:07:24 UTC
+$ [...]
+python3 - <<'E'
+s=open('entrena.cpp').read()
+a="p[i]-=lr*(i>=q0&&i<q1?.1f:1.f)*(u+3e-4f*p[i]);"; assert a in s
+s=s.replace(a,"p[i]-=lr*(SOLO?(i>=q0&&i<q1?1.f:0.f):(i>=q0&&i<q1?.1f:1.f))*(u+3e-4f*p[i]);")
+a='const float MEJ='; s=s.replace(a,'const bool SOLO=getenv("SOLO"); // SOLO: solo la cabeza que elige jugada; la que calcula el tiempo no se toca\n  '+a,1)
+s=s.replace("q.pi,q.T,.5f/B,","q.pi,q.T,(SOLO?0.f:.5f)/B,")
+open('entrena.cpp','w').write(s)
+E
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena5 2>&1 | grep -i error
+[...]
+(SOLO=1 MEJ=1.0 nohup ./entrena5 r/s.bin 9 r/base3.bin 210 1e-3 > r/s.log 2>&1 &)
+[...]
+tail -2 r/s.log | cut -c1-200
+--- salida, 17:08:02 UTC (solo las líneas de esta prueba)
+tirones 46032 a 48720
+0.5m paso 10 part 20772 evals 79.8M | caza 1.000 dur 43.3 | v 0.2394 p 1.2802 (e 0.9691) | 52639 jug/s jugar 95%
+
+### 17:08:14 UTC
+$ [...]
+tail -4 r/s.log | cut -c1-200
+[...]
+--- salida, 17:08:44 UTC (solo las líneas de esta prueba)
+tirones 46032 a 48720
+0.5m paso 10 part 20772 evals 79.8M | caza 1.000 dur 43.3 | v 0.2394 p 1.2802 (e 0.9691) | 52639 jug/s jugar 95%
+0.8m paso 50 part 20998 evals 81.2M | caza 1.000 dur 49.5 | v 0.2428 p 1.2885 (e 0.9665) | 30916 jug/s jugar 86%
+1.2m paso 90 part 21231 evals 82.6M | caza 1.000 dur 48.3 | v 0.2409 p 1.2962 (e 0.9752) | 21734 jug/s jugar 82%
+
+### 17:08:50 UTC
+$ pkill -f "entrena5 r/s.bin"; sed -i 's/(SOLO?(i>=q0&&i<q1?1.f:0.f)/(SOLO?(i>=q0?1.f:0.f)/' entrena.cpp && g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena5 2>&1 | grep -i error; (SOLO=1 MEJ=1.0 nohup ./entrena5 r/s.bin 10 r/base3.bin 210 1.5e-3 > r/s.log 2>&1 &)
+[...]
+
+### 17:16:09 UTC
+$ [...]
+while pgrep -f "entrena5 r/s.bin" >/dev/null; do sleep 2; done; tail -1 r/s.log | cut -c1-160; cp r/s.bin s1.bin
+[...]
+--- salida, 17:19:26 UTC (solo las líneas de esta prueba)
+9.9m paso 1610 part 29919 evals 135.1M | caza 0.996 dur 47.1 | v 0.2488 p 1.2594 (e 0.9714) | 3629 jug/s jugar 75%
+
+### 17:19:39 UTC
+$ [...]
+python3 - <<'E'
+s=open('entrena.cpp').read()
+a="(i>=q0?1.f:0.f)"; assert a in s
+s=s.replace(a,"(i>=cab0?1.f:0.f)")
+a='const bool SOLO=getenv("SOLO");'; assert a in s
+s=s.replace(a,'const bool SOLO=getenv("SOLO"); const int cab0=SOLO&&atoi(getenv("SOLO"))==2?(float*)&R.V1-(float*)&R:q0;')
+s=s.replace("(SOLO?0.f:.5f)/B","(SOLO&&cab0==q0?0.f:.5f)/B")
+open('entrena.cpp','w').write(s)
+E
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena6 2>&1 | grep -i error
+[...]
+
+### 17:19:50 UTC
+$ sed -i 's/(i>=cab0?1.f:0.f)/(i>=q0?1.f:i>=cab0?.2f:0.f)/' entrena.cpp && g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena6 2>&1 | grep -i error; (SOLO=2 MEJ=1.0 nohup ./entrena6 r/t.bin 11 s1.bin 250 1.5e-3 > r/t.log 2>&1 &)
+[...]
+
+### 17:21:04 UTC
+$ pkill -f "entrena6 r/t.bin"; python3 - <<'E'
+b=bytearray(open('s1.bin','rb').read()); n=48800*4
+b[n:2*n]=b[0:n]; b[2*n:4*n]=bytes(2*n); b[4*n:4*n+8]=bytes(8); open('r/base6.bin','wb').write(b)
+E
+(SOLO=2 MEJ=1.0 nohup ./entrena6 r/t.bin 11 r/base6.bin 250 1.5e-3 > r/t.log 2>&1 &)
+[...]
+
+### 17:31:12 UTC
+$ while pgrep -f "entrena6 r/t.bin" >/dev/null; do sleep 1; done; tail -1 r/t.log | cut -c1-160; cp r/t.bin s2.bin
+[...]
+--- salida, 17:32:34 UTC (solo las líneas de esta prueba)
+11.0m paso 1760 part 41317 evals 210.5M | caza 1.000 dur 45.7 | v 0.1699 p 1.2167 (e 0.9596) | 4432 jug/s jugar 76%

@@ -1,0 +1,7 @@
+orden: (timeout 100 node vuelta.mjs motor/run/k_fase2.bin 24 0 1 | cut -c1-500 & timeout 100 node vuelta.mjs motor/run/k_fase2.bin 24 0 0 | cut -c1-500 & wait) | hora: 2026-12-23 16:45:31 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+nota: el último número de cada orden es 1 si el cuerpo sale al encuentro de la pata y 0 si no; iban a la vez y la salida no dice cuál es cuál. En la misma llamada iba además una foto de la página
+
+vuelven 24 de 24 mediana 5.5 
+0.91 ok 5.5 | 0.93 ok 5.5 | 0.87 ok 5.5 | 1.03 ok 5.5 | 1.06 ok 5.5 | 1.23 ok 5.5 | 1.21 ok 5.5 | 1.08 ok 5.5 | 0.96 ok 5.5 | 0.82 ok 5.5 | 0.96 ok 5.5 | 0.78 ok 5.5 | 1.27 ok 5.5 | 0.80 ok 5.5 | 0.79 ok 5.5 | 1.18 ok 5.5 | 0.83 ok 5.5 | 0.94 ok 5.5 | 1.31 ok 5.5 | 0.97 ok 5.5 | 0.76 ok 5.5 | 1.39 ok 5.5 | 0.81 ok 5.5 | 0.96 ok 5.5
+vuelven 24 de 24 mediana 5.5 
+0.91 ok 6 | 0.93 ok 7 | 0.87 ok 6.5 | 1.03 ok 5.5 | 1.06 ok 5.5 | 1.23 ok 5.5 | 1.21 ok 6 | 1.08 ok 7 | 0.96 ok 5.5 | 0.82 ok 5.5 | 0.96 ok 5.5 | 0.78 ok 6 | 1.27 ok 5.5 | 0.80 ok 5.5 | 0.79 ok 5.5 | 1.18 ok 5.5 | 0.83 ok 13 | 0.94 ok 5.5 | 1.31 ok 5.5 | 0.97 ok 6 | 0.76 ok 6 | 1.39 ok 5.5 | 0.81 ok 6 | 0.96 ok 5.5

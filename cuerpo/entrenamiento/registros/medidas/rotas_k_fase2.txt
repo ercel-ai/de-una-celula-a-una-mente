@@ -1,0 +1,13 @@
+orden: for a in "5 1" "5 2" "6 1" "6 2" "4 1"; do timeout 90 node rotas.mjs run/k_fase2.bin $a & done; wait | hora: 2026-12-23 16:46:09 UTC | desde: motor/ | sacado del historial de la sesión
+nota: cada caso da dos líneas: antes de arrancar y después
+
+4 antes 0.88 med 0.95 parados 1/48
+6 antes 0.84 med 0.84 parados 0/48
+5 antes 0.89 med 0.88 parados 0/48
+4 - 1 0 a 2 s 0.73 med 0.75 parados 2/48 | 2 a 10 s 0.50 med 0.51 parados 7/48
+5 antes 0.89 med 0.88 parados 0/48
+6 antes 0.84 med 0.84 parados 0/48
+6 - 1 0 a 2 s 0.79 med 0.84 parados 0/48 | 2 a 10 s 0.91 med 0.94 parados 1/48
+5 - 2 0 a 2 s 0.70 med 0.66 parados 1/48 | 2 a 10 s 0.44 med 0.53 parados 13/48
+5 - 1 0 a 2 s 0.73 med 0.75 parados 0/48 | 2 a 10 s 0.64 med 0.80 parados 9/48
+6 - 2 0 a 2 s 0.76 med 0.77 parados 0/48 | 2 a 10 s 0.63 med 0.70 parados 9/48

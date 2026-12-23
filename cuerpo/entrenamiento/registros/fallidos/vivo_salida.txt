@@ -1,0 +1,12 @@
+orden: (timeout 100 node vivo.mjs 400 3 .004 .03 .2 60 & timeout 100 node vivo.mjs 400 4 .006 .03 .25 60 & timeout 100 node vivo.mjs 180 2 .003 .03 .2 60 & wait) | hora: 2026-12-23 16:33:29 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+nota: las tres escribieron a la vez y sus números salen mezclados; solo la última (180 criaturas) llegó al final, las otras dos las cortó el tope de 100 segundos
+
+antes 0.71 NP 10805
+vivo 45 MB 44
+antes 0.70 NP 10805
+vivo 100 MB 75
+antes 0.70 NP 10805
+vivo 100 MB 75
+5s:0.36 10s:0.27 5s:0.32 5s:0.31 15s:0.27 20s:0.25 10s:0.22 10s:0.17 25s:0.19 30s:0.17 15s:0.19 15s:0.23 35s:0.17 40s:0.19 20s:0.22 45s:0.18 20s:0.20 50s:0.21 25s:0.27 55s:0.22 25s:0.17 60s:0.20 
+ms por tic: vivir 9.2 aprender 23.8 pasos 224 | 180 2 .003 .03 .2 60
+30s:0.27 30s:0.18 35s:0.26 35s:0.18 40s:0.25 40s:0.20 45s:0.24

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: Si usas algo de aquí, cítalo así.
+title: De una célula a una mente
+type: software
+authors:
+  - name: Ercel
+date-released: 2026-12-23
+abstract: Cuatro redes neuronales pequeñas entrenadas desde cero en CPU, con su código, registros, exámenes y ablaciones.

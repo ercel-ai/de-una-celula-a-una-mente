@@ -1,0 +1,41 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:13:30 y las 16:17:06 UTC. Prueba de capacidad: la red aprendiendo de la solución exacta, solo para saber si cabe en su tamaño; esos pesos se tiraron. Dos veces: antes y después de añadir la tabla eS.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 16:13:30 UTC
+$ cd ; pkill -x entrena
+[...]
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 capacidad.cpp -o capacidad 2>&1 | grep -E " error"; MAPAS=14 ./capacidad x 1 - 40 3e-3 | tail -5
+--- salida, 16:15:03 UTC
+mapas listos
+16s paso 267 v 0.5788 p 2.341 (e 1.712) | vistos err 3.48, a un paso: presa 96% (0.27) ellas 55% (1.44) | NUEVOS err 4.73, a un paso: presa 95% (0.34) ellas 56% (1.56)
+31s paso 531 v 0.2262 p 2.225 (e 1.709) | vistos err 3.10, a un paso: presa 94% (0.24) ellas 70% (1.12) | NUEVOS err 4.66, a un paso: presa 95% (0.27) ellas 61% (1.28)
+46s paso 775 v 0.1808 p 2.196 (e 1.709) | vistos err 2.67, a un paso: presa 94% (0.32) ellas 70% (0.93) | NUEVOS err 4.52, a un paso: presa 93% (0.34) ellas 70% (0.92)
+61s paso 1029 v 0.1617 p 2.192 (e 1.712) | vistos err 2.72, a un paso: presa 96% (0.26) ellas 69% (0.86) | NUEVOS err 4.50, a un paso: presa 96% (0.26) ellas 68% (0.90)
+
+### 16:15:28 UTC
+$ cd ; cp cerebro.h cerebro_v2.h; python3 - <<'E'
+s=open('cerebro.h').read()
+s=s.replace("float eA[ND][D1],eB[3]","float eS[ND][D1],eA[ND][D1],eB[3]").replace("u8 ix[NMAX][10];","u8 ix[NMAX][11];")
+s=s.replace("  int N=m.N,tp=s.tipo; t.N=N; const u8*a=m.D[s.p],*h[3]={m.D[s.h[0]],m.D[s.h[1]],m.D[s.h[2]]}; v16 cero={};","""  int N=m.N,tp=s.tipo; t.N=N; const u8*a=m.D[s.p],*h[3]={m.D[s.h[0]],m.D[s.h[1]],m.D[s.h[2]]}; v16 cero={};
+  // hasta donde llega la presa sin pasar por donde una cazadora llegaria antes
+  u8 seg[NMAX],cola[NMAX],lle[NMAX]; { static const i8 ant[3]={1,2,0}; int k0=ant[tp]; for(int c=0;c<N;c++){int b=mn(h[0][c],mn(h[1][c],h[2][c]))*2-k0; lle[c]=b<0?0:b; seg[c]=255;} int q=0,n=0; cola[n++]=s.p; seg[s.p]=0; while(q<n){int x=cola[q++],d=seg[x]+1; for(int i=1;i<m.nv[x];i++){int y=m.v[x][i]; if(seg[y]==255&&d<lle[y]){seg[y]=d;cola[n++]=y;}}} }""")
+s=s.replace("i[7]=m.s1[c];i[8]=m.s2[c];i[9]=m.s3[c];","i[7]=m.s1[c];i[8]=m.s2[c];i[9]=m.s3[c];i[10]=mn(seg[c],ND-1);")
+s=s.replace("const v16*e[8]={(v16*)R.eA[i[0]]","const v16*e[9]={(v16*)R.eS[i[10]],(v16*)R.eA[i[0]]").replace("e[5][r]+e[6][r]+e[7][r]; x[r]=u>cero?u:cero;} continue;","e[5][r]+e[6][r]+e[7][r]+e[8][r]; x[r]=u>cero?u:cero;} continue;")
+s=s.replace("const v16*e[11]={(v16*)R.eA[i[0]]","const v16*e[12]={(v16*)R.eS[i[10]],(v16*)R.eA[i[0]]").replace("+e[8][r]+e[9][r]+e[10][r]; x[r]","+e[8][r]+e[9][r]+e[10][r]+e[11][r]; x[r]")
+s=s.replace("float*e2[11]={g.eA[i[0]]","float*e2[12]={g.eS[i[10]],g.eA[i[0]]").replace("for(int k=0;k<11;k++)((v16*)e2[k])","for(int k=0;k<12;k++)((v16*)e2[k])")
+open('cerebro.h','w').write(s)
+for f in ['entrena.cpp','capacidad.cpp']:
+    s=open(f).read()
+    if 'R.eS[0]' not in s: s=s.replace("ini(R.eA[0],ND*D1,.3);","ini(R.eS[0],ND*D1,.3);ini(R.eA[0],ND*D1,.3);")
+    open(f,'w').write(s)
+E
+grep -c "tp==1" cerebro.h; g++ -O3 -march=native -ffast-math -std=c++17 grad.cpp -o grad && ./grad | awk '$1==1' | head -4; g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 capacidad.cpp -o capacidad 2>&1 | grep -E " error"; MAPAS=14 ./capacidad x 1 - 40 3e-3 | tail -4
+--- salida, 16:17:06 UTC (solo las líneas de esta prueba)
+1 eA     num    0.0204 ana    0.0247
+1 eM     num    0.0209 ana    0.0251
+1 e1     num    0.0230 ana    0.0230
+1 W2     num   -0.0673 ana   -0.0672
+16s paso 209 v 0.5578 p 2.341 (e 1.711) | vistos err 3.11, a un paso: presa 95% (0.14) ellas 53% (1.40) | NUEVOS err 4.26, a un paso: presa 99% (0.19) ellas 48% (1.15)
+31s paso 417 v 0.1092 p 2.223 (e 1.714) | vistos err 2.32, a un paso: presa 93% (0.15) ellas 68% (0.87) | NUEVOS err 3.78, a un paso: presa 96% (0.20) ellas 66% (0.77)
+46s paso 683 v 0.0832 p 2.185 (e 1.710) | vistos err 2.12, a un paso: presa 95% (0.14) ellas 70% (0.77) | NUEVOS err 3.95, a un paso: presa 95% (0.16) ellas 73% (0.70)
+61s paso 909 v 0.0730 p 2.182 (e 1.712) | vistos err 2.05, a un paso: presa 94% (0.16) ellas 77% (0.61) | NUEVOS err 3.83, a un paso: presa 95% (0.22) ellas 74% (0.68)

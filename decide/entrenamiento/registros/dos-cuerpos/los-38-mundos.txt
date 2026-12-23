@@ -1,0 +1,53 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:45:47 y las 16:07:19 UTC. Son las líneas «K=2 descansa 1/2» de lento.txt, sin repetir mundos: dos cuerpos a la mitad de velocidad que la presa.
+
+### 16:02:26 y 16:04:16 UTC: 9 mundos
+K=2 descansa 1/2 N=155 max=18 escapa siempre=0.9836 media=1.0
+K=2 descansa 1/2 N=151 max=63 escapa siempre=0.9713 media=13.3
+K=2 descansa 1/2 N=158 max=32 escapa siempre=0.9805 media=3.5
+K=2 descansa 1/2 N=159 max=28 escapa siempre=0.9805 media=3.9
+K=2 descansa 1/2 N=156 max=74 escapa siempre=0.9764 media=10.9
+K=2 descansa 1/2 N=158 max=26 escapa siempre=0.9830 media=1.4
+K=2 descansa 1/2 N=146 max=18 escapa siempre=0.9821 media=1.2
+K=2 descansa 1/2 N=144 max=34 escapa siempre=0.9781 media=3.4
+K=2 descansa 1/2 N=146 max=28 escapa siempre=0.9780 media=3.6
+
+### 16:05:18 y 16:06:34 UTC: 29 mundos
+K=2 descansa 1/2 N=149 max=23 escapa siempre=0.9818 media=1.9
+K=2 descansa 1/2 N=148 max=140 escapa siempre=0.9039 media=68.6
+K=2 descansa 1/2 N=149 max=26 escapa siempre=0.9820 media=1.4
+K=2 descansa 1/2 N=146 max=40 escapa siempre=0.9794 media=4.2
+K=2 descansa 1/2 N=147 max=41 escapa siempre=0.9794 media=3.8
+K=2 descansa 1/2 N=147 max=42 escapa siempre=0.9809 media=2.8
+K=2 descansa 1/2 N=148 max=26 escapa siempre=0.9807 media=2.1
+K=2 descansa 1/2 N=148 max=32 escapa siempre=0.9788 media=3.4
+K=2 descansa 1/2 N=198 max=13 escapa siempre=0.9885 media=0.4
+K=2 descansa 1/2 N=173 max=20 escapa siempre=0.9855 media=1.1
+K=2 descansa 1/2 N=175 max=16 escapa siempre=0.9864 media=0.6
+K=2 descansa 1/2 N=171 max=24 escapa siempre=0.9850 media=1.0
+K=2 descansa 1/2 N=173 max=21 escapa siempre=0.9845 media=2.0
+K=2 descansa 1/2 N=174 max=31 escapa siempre=0.9839 media=2.3
+K=2 descansa 1/2 N=147 max=39 escapa siempre=0.9795 media=3.1
+K=2 descansa 1/2 N=143 max=30 escapa siempre=0.9773 media=3.6
+K=2 descansa 1/2 N=142 max=26 escapa siempre=0.9757 media=4.8
+K=2 descansa 1/2 N=144 max=30 escapa siempre=0.9792 media=2.4
+K=2 descansa 1/2 N=143 max=28 escapa siempre=0.9813 media=1.6
+K=2 descansa 1/2 N=146 max=33 escapa siempre=0.9790 media=2.6
+K=2 descansa 1/2 N=141 max=26 escapa siempre=0.9780 media=2.9
+K=2 descansa 1/2 N=144 max=26 escapa siempre=0.9801 media=2.2
+K=2 descansa 1/2 N=143 max=28 escapa siempre=0.9779 media=3.5
+K=2 descansa 1/2 N=139 max=30 escapa siempre=0.9779 media=3.1
+K=2 descansa 1/2 N=140 max=115 escapa siempre=0.9240 media=53.3
+K=2 descansa 1/2 N=146 max=36 escapa siempre=0.9776 media=4.5
+K=2 descansa 1/2 N=140 max=32 escapa siempre=0.9801 media=2.0
+K=2 descansa 1/2 N=140 max=38 escapa siempre=0.9729 media=6.9
+K=2 descansa 1/2 N=138 max=28 escapa siempre=0.9800 media=2.1
+
+### 15:45:00 UTC: otros 8 mundos que no entran en los 38 (dos más de esa tanda ya están arriba)
+K=2 descansa 1/2 N=151 max=20 escapa siempre=0.9827 media=1.2
+K=2 descansa 1/2 N=144 max=32 escapa siempre=0.9771 media=5.4
+K=2 descansa 1/2 N=145 max=33 escapa siempre=0.9798 media=2.8
+K=2 descansa 1/2 N=168 max=20 escapa siempre=0.9847 media=1.2
+K=2 descansa 1/2 N=169 max=18 escapa siempre=0.9855 media=0.9
+K=2 descansa 1/2 N=210 max=45 escapa siempre=0.9885 media=0.9
+K=2 descansa 1/2 N=204 max=63 escapa siempre=0.9858 media=5.4
+K=2 descansa 1/2 N=210 max=64 escapa siempre=0.9851 media=8.8

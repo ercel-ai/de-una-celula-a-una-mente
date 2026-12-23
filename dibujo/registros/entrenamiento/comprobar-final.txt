@@ -1,0 +1,22 @@
+números 2570827
+prueba 0 perdida 7.96819907 pluma 0.25932846 x 3.55831205 y 3.439944 clase 2.84245822 acierto 0.384163209 norma 1.28281818
+prueba 1 perdida 7.49022831 pluma 0.215740318 x 3.3247779 y 3.35964635 clase 2.36025502 acierto 0.477743271 norma 5.89324298
+prueba 2 perdida 7.20255431 pluma 0.233745272 x 3.24853969 y 3.16900344 clase 2.20506367 acierto 0.516882244 norma 2.44354475
+fases (s): generar 0.0, red 0.6, espera 0.1, suma 0.0, optimizador 0.1, espera 0.0 | 31652 fichas en 0.9 s
+ 
+lote 0: pérdida torch 7.967922 propia 7.968199 | dif. relativa total/pluma/x/y/clase/acierto 3.5e-05 3.4e-04 2.1e-05 6.8e-05 4.2e-05 4.5e-04
+   gradientes, peores cosenos: nf.g 0.997500 ent.weight 0.998265 bl.0.n1.g 0.998314 ex.weight 0.998570 | mediana 0.9998497 | error relativo mediano: propio 2.2e-02, torch bf16 3.3e-02
+   escalares t (error relativo propio / torch bf16): 2.0e-02/2.7e-02 1.7e-02/3.6e-02 5.9e-01/5.5e-02 2.5e-02/3.8e-03 7.3e-02/7.2e-02 3.5e-03/2.0e-03
+lote 1: pérdida torch 7.490030 propia 7.490228 | dif. relativa total/pluma/x/y/clase/acierto 2.7e-05 1.3e-04 1.6e-05 1.3e-04 2.5e-04 3.6e-04
+   gradientes, peores cosenos: ec.weight 0.998739 bl.4.o.weight 0.999255 bl.1.o.weight 0.999334 bl.4.b.weight 0.999378 | mediana 0.9999071 | error relativo mediano: propio 1.8e-02, torch bf16 2.6e-02
+   escalares t (error relativo propio / torch bf16): 1.6e-02/4.6e-02 1.1e-02/1.4e-03 8.9e-02/3.9e-02 1.8e-03/3.9e-03 1.8e-01/1.2e-01 6.7e-03/1.1e-03
+lote 2: pérdida torch 7.202788 propia 7.202554 | dif. relativa total/pluma/x/y/clase/acierto 3.2e-05 3.8e-06 1.4e-05 7.0e-05 6.5e-05 1.6e-03
+   gradientes, peores cosenos: nf.g 0.998494 bl.5.a.weight 0.999234 bl.4.o.weight 0.999420 ec.weight 0.999436 | mediana 0.9998535 | error relativo mediano: propio 2.0e-02, torch bf16 2.6e-02
+   escalares t (error relativo propio / torch bf16): 2.6e-02/5.7e-03 1.0e-02/7.3e-03 4.6e-02/1.1e-01 6.3e-02/7.7e-02 4.9e-03/9.1e-03 1.8e-02/8.1e-03
+trabajo/cpp/comprobar.py:10: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  def cos(a,b): a,b=a.double().flatten(),b.double().flatten(); return float(a@b/(a.norm()*b.norm()+1e-300))
+paso 0: error relativo del incremento, AdamW máx 5.7e-06 (bl.5.n1.g) | Muon máx 1.7e-02 (bl.0.qkv.weight) coseno mín 0.999860 | EMA máx 2.1e-10 | frente a Newton-Schulz en float64: propio 1.3e-01, torch 1.3e-01
+paso 1: error relativo del incremento, AdamW máx 4.6e-06 (bl.0.n1.g) | Muon máx 8.3e-03 (bl.0.a.weight) coseno mín 0.999965 | EMA máx 7.5e-10
+paso 2: error relativo del incremento, AdamW máx 6.1e-06 (bl.0.n1.g) | Muon máx 1.0e-02 (bl.0.a.weight) coseno mín 0.999946 | EMA máx 2.6e-08
+FALLOS: 3

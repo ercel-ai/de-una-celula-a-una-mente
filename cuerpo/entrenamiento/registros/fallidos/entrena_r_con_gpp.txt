@@ -1,0 +1,125 @@
+orden: g++ -O3 -march=native -ffast-math -std=c++20 -DW=16 -DROD0=-1.f entrena.cpp -o entrena_r -lpthread 2>&1 | grep -i error | hora: 2026-12-23 16:38:52 UTC | desde: motor/ | sacado del historial de la sesión
+nota: el código usa vectores propios de clang; con g++ no compila
+
+vec.h:14:30: error: '__builtin_elementwise_min' was not declared in this scope
+vec.h:15:30: error: '__builtin_elementwise_max' was not declared in this scope
+vec.h:16:25: error: '__builtin_elementwise_abs' was not declared in this scope
+vec.h:17:26: error: '__builtin_elementwise_sqrt' was not declared in this scope
+vec.h:19:27: error: '__builtin_elementwise_floor' was not declared in this scope
+vec.h:20:29: error: '__builtin_reduce_or' was not declared in this scope; did you mean '__builtin_return'?
+vec.h:21:55: error: invalid types 'vf {aka float}[int]' for array subscript
+vec.h:28:7: error: redefinition of 'V3 operator*(V3, float)'
+cuerpo.h:24:32: error: '__builtin_convertvector' first argument must be an integer or floating vector
+cuerpo.h:25:52: error: invalid types 'vi {aka int}[int]' for array subscript
+cuerpo.h:25:106: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:25:112: error: 'j' was not declared in this scope; did you mean 'jn'?
+cuerpo.h:25:127: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:25:142: error: 'i1' was not declared in this scope; did you mean 'im'?
+cuerpo.h:25:149: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:25:157: error: no match for 'operator*' (operand types are 'double(double) noexcept' and '<unnamed enum>')
+cuerpo.h:25:171: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:25:179: error: no match for 'operator*' (operand types are 'double(double) noexcept' and '<unnamed enum>')
+cuerpo.h:101:34: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:101:94: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:101:103: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:101:112: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:105:33: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:105:44: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:105:55: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:105:66: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:110:68: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:110:81: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:110:96: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:110:112: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:111:65: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:111:77: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:113:149: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:113:170: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:114:10: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:114:36: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:114:68: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:73: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:85: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:97: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:109: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:125: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:138: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:151: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:118:164: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:120:24: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:120:37: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:120:50: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:120:73: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:121:25: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:121:47: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:121:69: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:122:11: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:122:23: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:122:35: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:122:47: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:122:59: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:122:71: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:10: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:21: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:35: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:46: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:60: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:71: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:123:82: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:124:33: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:124:47: error: invalid types 'vf {aka float}[int]' for array subscript
+cuerpo.h:124:61: error: invalid types 'vf {aka float}[int]' for array subscript
+red.h:30:59: error: cannot convert value to a vector
+red.h:54:198: error: subscripted value is neither array nor pointer
+red.h:54:198: error: subscripted value is neither array nor pointer
+red.h:54:198: error: subscripted value is neither array nor pointer
+red.h:54:198: error: subscripted value is neither array nor pointer
+mundo.h:33:71: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:37:150: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:38:35: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:39:48: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:39:62: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:39:169: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:42:79: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:42:119: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:42:164: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:44:20: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:44:37: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:44:125: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:44:130: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:44:135: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:45:13: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:45:27: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:45:41: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:46:67: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:46:89: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:47:90: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:47:126: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:47:140: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:47:153: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:51:39: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:55:116: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:55:139: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:55:162: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:57:90: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:59:25: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:28: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:92: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:109: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:118: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:149: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:183: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:103:199: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:105:39: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:107:125: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:107:144: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:107:163: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:107:182: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:107:224: error: invalid types 'vf {aka float}[int]' for array subscript
+mundo.h:107:241: error: invalid types 'vi {aka int}[int]' for array subscript
+mundo.h:107:271: error: invalid types 'vi {aka int}[int]' for array subscript
+entrena.cpp:36:89: error: invalid types 'vf {aka float}[int]' for array subscript
+entrena.cpp:38:47: error: invalid types 'vi {aka int}[int]' for array subscript
+entrena.cpp:41:182: error: invalid types 'vi {aka int}[int]' for array subscript
+entrena.cpp:55:67: error: invalid types 'vf {aka float}[int]' for array subscript
+entrena.cpp:55:79: error: invalid types 'vf {aka float}[int]' for array subscript

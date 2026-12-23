@@ -1,0 +1,7 @@
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 4.85, clase 2.85
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.22425 med 0.03669 KL 1.7e-04 (con p>1%: 0.291) | x máx 1.08862 med 0.05808 KL 8.6e-04 (con p>1%: 0.296) | y máx 1.23969 med 0.11575 KL 3.3e-03 (con p>1%: 0.552) | clase máx 0.65110 med 0.06239 KL 1.8e-03 (con p>1%: 0.483)
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00001 med 0.00000 KL 9.3e-14 (con p>1%: 0.000) | x máx 0.00003 med 0.00000 KL 5.7e-13 (con p>1%: 0.000) | y máx 0.00003 med 0.00000 KL 2.8e-12 (con p>1%: 0.000) | clase máx 0.00001 med 0.00000 KL 7.9e-13 (con p>1%: 0.000)
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00001 med 0.00000 KL 9.6e-14 (con p>1%: 0.000) | x máx 0.00002 med 0.00000 KL 5.5e-13 (con p>1%: 0.000) | y máx 0.00003 med 0.00000 KL 2.5e-12 (con p>1%: 0.000) | clase máx 0.00001 med 0.00000 KL 8.3e-13 (con p>1%: 0.000)
+motor entero, pesos.js vs PyTorch 6 bits       pluma máx 0.14928 med 0.02696 KL 9.1e-05 (con p>1%: 0.212) | x máx 0.73523 med 0.04341 KL 3.8e-04 (con p>1%: 0.204) | y máx 0.86291 med 0.07482 KL 1.4e-03 (con p>1%: 0.442) | clase máx 0.39393 med 0.04257 KL 7.4e-04 (con p>1%: 0.229)
+motor entero, pesos.js vs PyTorch float32      pluma máx 0.33702 med 0.04724 KL 2.8e-04 (con p>1%: 0.473) | x máx 1.80099 med 0.07318 KL 1.3e-03 (con p>1%: 0.321) | y máx 1.33256 med 0.13884 KL 4.6e-03 (con p>1%: 0.666) | clase máx 0.62544 med 0.07585 KL 2.4e-03 (con p>1%: 0.543)
+versiones enteras idénticas bit a bit: True

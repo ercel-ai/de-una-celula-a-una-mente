@@ -1,0 +1,7 @@
+orden: timeout 100 ./entrena -tics 6e6 -o run/p0 | hora: 2026-12-23 15:50:22 UTC | desde: motor/ | sacado del historial de la sesión
+
+    20    0.74M   42k/s kl 0.0053 lr 0.00300 v 0.0635 sat 0.000 s 0.32 0.32 | patas 1:1.00 2:-0.04 3:0.03 4:0.08 5:0.14 6:0.14 suelta 0.007 alt 0.137 dif 0.02 min 0.3
+    40    1.47M   46k/s kl 0.0042 lr 0.00300 v 0.0405 sat 0.025 s 0.22 0.23 | patas 1:0.00 2:-0.01 3:0.03 4:0.13 5:0.20 6:0.23 suelta -0.000 alt 0.121 dif 0.05 min 0.6
+    60    2.21M   40k/s kl 0.0053 lr 0.00300 v 0.0295 sat 0.042 s 0.16 0.17 | patas 1:-0.04 2:-0.01 3:0.02 4:0.14 5:0.20 6:0.23 suelta 0.002 alt 0.122 dif 0.07 min 0.9
+    80    2.95M   44k/s kl 0.0037 lr 0.00300 v 0.0359 sat 0.057 s 0.14 0.14 | patas 1:0.06 2:-0.01 3:0.02 4:0.10 5:0.19 6:0.21 suelta 0.002 alt 0.113 dif 0.10 min 1.2
+   100    3.69M   39k/s kl 0.0056 lr 0.00300 v 0.0309 sat 0.038 s 0.12 0.12 | patas 1:-0.01 2:-0.00 3:0.03 4:0.12 5:0.16 6:0.19 suelta 0.003 alt 0.127 dif 0.12 min 1.5

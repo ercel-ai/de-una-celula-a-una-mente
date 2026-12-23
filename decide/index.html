@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Una IA que decide</title>
+<meta name="claude:search" content="Una inteligencia artificial con tres cuerpos persigue al visitante, que es una luz naranja, por un tejido de células azules sobre fondo casi negro. Los futuros que imagina antes de cada decisión crecen hacia arriba como un bosque de células. Se puede parar el tiempo, quitarle tiempo de pensar, volver a cuando no sabía jugar y cambiar el mundo. Juego de persecución, aprendizaje por refuerzo, búsqueda en árbol, WebGL.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="decide.css">
+<style>html,body{height:100%;margin:0;background:#05021a;overflow:hidden;overscroll-behavior:none}section{height:100%}</style>
+</head>
+<body>
+<section id="escena"></section>
+<script src="decide-motor.js"></script>
+<script src="decide-pesos.js"></script>
+<script src="decide.js"></script>
+<script>{const p=window.PIEZAS.decide;p.monta(document.getElementById('escena'));p.arranca({solo:true,alAcabar(){}})}</script>
+</body>
+</html>

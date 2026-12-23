@@ -1,0 +1,7 @@
+orden: (node vuelta.mjs motor/run/k_ult.bin 12 .2 1 & node vuelta.mjs motor/run/k_ult.bin 12 .3 0 & wait) | hora: 2026-12-23 16:20:38 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+nota: pesos a mitad de la fase k; imán de .24 metros; iban a la vez y la salida no dice cuál es cuál
+
+vuelven 12 de 12 mediana 3.5 
+0.99 ok 3 | 0.86 ok 3 | 0.79 ok 3 | 1.06 ok 3.5 | 1.20 ok 6.5 | 0.74 ok 8.5 | 0.73 ok 3.5 | 0.90 ok 3 | 1.25 ok 4.5 | 0.85 ok 3 | 1.07 ok 3.5 | 0.88 ok 4
+vuelven 12 de 12 mediana 6 
+0.55 ok 5.5 | 0.61 ok 5.5 | 0.80 ok 6.5 | 0.63 ok 3 | 0.84 ok 6.5 | 0.75 ok 6.5 | 0.93 ok 4 | 0.89 ok 8 | 0.73 ok 6 | 0.55 ok 3 | 0.89 ok 6 | 0.81 ok 6

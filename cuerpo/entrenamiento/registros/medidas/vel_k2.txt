@@ -1,0 +1,9 @@
+orden: node vel.mjs run/k_ult.bin 0 | hora: 2026-12-23 16:24:19 UTC | desde: motor/ | sacado del historial de la sesión
+nota: k_ult.bin a mitad de la fase k2 (44,24 M tics)
+
+patas 1 vel 0.09 -0.00 alt 0.22
+patas 2 vel 0.06 0.00 alt 0.22
+patas 3 vel 0.68 0.75 alt 0.39
+patas 4 vel 0.95 1.05 alt 0.43
+patas 5 vel 0.86 0.98 alt 0.43
+patas 6 vel 0.78 0.92 alt 0.41

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La IA que termina tus dibujos</title>
+<meta name="claude:search" content="Pieza interactiva de inteligencia artificial. Se empieza un dibujo con el dedo o el ratón y una red neuronal pequeña, que corre en el propio navegador, imagina a la vez cientos de maneras de terminarlo y las dibuja en vivo alrededor, con trazos de células azules sobre fondo casi negro. Garabatos, dibujo generativo, Quick Draw, sketch-rnn.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="dibujo.css">
+<style>html,body{height:100%;margin:0;background:#05021a;overflow:hidden;overscroll-behavior:none}#pieza{position:fixed;inset:0}#espera{position:fixed;left:50%;top:44%;width:16px;height:16px;margin:-8px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#eaf7ff,#81d6f3 45%,#4385f5);box-shadow:0 0 26px 6px #4385f58c;animation:late 1.1s ease-in-out infinite alternate;transition:opacity .4s}@keyframes late{from{transform:scale(.7);opacity:.45}}</style>
+</head>
+<body>
+<section id="pieza" aria-label="La IA que termina tus dibujos"></section>
+<i id="espera"></i>
+<script src="pesos.js"></script>
+<script src="motor.js"></script>
+<script src="celula.glsl.js"></script>
+<script src="dibujo.js"></script>
+<script>{
+const s=document.getElementById('pieza'),p=window.PIEZAS.dibujo;
+p.monta(s);p.arranca({});
+const e=document.getElementById('espera');e.style.animation='none';e.style.opacity=0;setTimeout(()=>e.remove(),500);
+document.addEventListener('visibilitychange',()=>document.hidden?p.para():p.arranca({sigue:true}));
+}</script>
+</body>
+</html>

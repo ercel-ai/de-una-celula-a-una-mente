@@ -1,0 +1,2 @@
+suelo_colinas {"media":0.23,"mediana":0.22,"min":-0.03,"max":0.86,"p10":0,"p90":0.52,"casos":192,"parados":91,"caida":0.024}
+suelo_escalones {"media":0.22,"mediana":0.16,"min":-0.01,"max":0.97,"p10":0,"p90":0.57,"casos":192,"parados":106,"caida":0.026}

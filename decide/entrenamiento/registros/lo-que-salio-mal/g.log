@@ -1,0 +1,8 @@
+sigo: 670 pasos, 25054 partidas
+tirones 46032 a 48720
+0.3m paso 710 part 25468 evals 95.2M | caza 1.000 dur 50.0 | v 0.5172 p 1.1668 (e 0.7998) | 89633 jug/s jugar 89%
+0.7m paso 800 part 25870 evals 97.2M | caza 0.962 dur 67.3 | v 0.4524 p 1.3029 (e 0.8008) | 43956 jug/s jugar 76%
+1.0m paso 880 part 26215 evals 98.9M | caza 0.949 dur 69.0 | v 0.3589 p 1.4403 (e 0.7897) | 29956 jug/s jugar 73%
+1.4m paso 1010 part 26694 evals 101.7M | caza 0.852 dur 86.2 | v 0.5969 p 1.8444 (e 0.7664) | 23055 jug/s jugar 71%
+1.7m paso 1090 part 26980 evals 103.4M | caza 0.793 dur 98.2 | v 1.3193 p 2.2062 (e 0.7288) | 18752 jug/s jugar 70%
+2.1m paso 1200 part 27321 evals 105.8M | caza 0.709 dur 108.0 | v 1.4536 p 2.7773 (e 0.6993) | 16083 jug/s jugar 70%

@@ -1,0 +1,1 @@
+s2.bin: captura 18% en 43.2 turnos | se mueven 98% de lo posible | se alejan 7.5 casillas en 20 turnos | le quedan 53.6, a los 20 33.6, a los 40 27.9 | 81 evaluaciones

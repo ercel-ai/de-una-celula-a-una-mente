@@ -1,0 +1,24 @@
+===== 2026-12-23T16:07:19 UTC
+$ chmod +x medir.sh; ../banco.sh ./medir.sh; cat pruebas/medir.log; uptime
+----- salida
+  File "trabajo/cpp/comprobar.py", line 43
+    me=forma(lee(f"{PR}/s{k}.ema")[0],R)
+IndentationError: unexpected indent
+dibujos 20208529 20208529
+números 2570827
+0.0m paso 1 dib 0k 1013/s fich/s 51264 lr 0.01 | 11.970 5.545 1.099 5.436 5.436 0.000
+FIN VAL ciego 7.3820 clase 5.113 acierta 0.024 | dicho 7.5147 157 38834
+fases (s): generar 0.2, red 15.2, espera 3.4, suma 0.3, optimizador 0.8, espera 0.0 | 1663863 fichas en 20.2 s
+ 16:07:43 up 29 min,  0 user,  load average: 3.91, 4.24, 3.20
+
+===== 2026-12-23T16:08:08 UTC
+$ MICROS="256 512 1024 2048 4096" ../banco.sh ./medir.sh; uptime; which perf
+----- salida
+Exit code 1
+micro 256: fases (s): generar 0.0, red 5.9, espera 0.9, suma 0.1, optimizador 0.3, espera 0.0 | 527797 fichas en 7.8 s
+micro 512: fases (s): generar 0.0, red 5.8, espera 1.1, suma 0.1, optimizador 0.3, espera 0.1 | 401424 fichas en 7.9 s
+micro 1024: fases (s): generar 0.0, red 5.5, espera 1.3, suma 0.1, optimizador 0.3, espera 0.0 | 655415 fichas en 7.6 s
+micro 2048: fases (s): generar 0.0, red 5.7, espera 1.2, suma 0.1, optimizador 0.3, espera 0.0 | 696759 fichas en 7.7 s
+micro 4096: fases (s): generar 0.1, red 5.9, espera 0.7, suma 0.1, optimizador 0.3, espera 0.0 | 665932 fichas en 7.6 s
+ 16:08:49 up 30 min,  0 user,  load average: 3.89, 4.14, 3.24
+

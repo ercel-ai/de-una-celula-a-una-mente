@@ -1,0 +1,39 @@
+// El código que se lee aquí es el que corre en la página: recompilado, sale el mismo WebAssembly byte a byte.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { b64, carpeta, constante, hay, lanza, lee, ruta, texto } from './comun.mjs';
+
+const clang = hay('clang++', '--version') ? lanza('clang++', ['--version']).match(/version (\S+?)[ (\n]/)?.[1] : null;
+const sinClang = clang?.startsWith('18.1.3') ? false : `hace falta clang 18.1.3 (hay ${clang ?? 'ninguno'})`;
+const zig = hay('python3', '-c', 'import ziglang') ? lanza('python3', ['-m', 'ziglang', 'version']).trim() : null;
+const sinZig = zig === '0.17.1' ? false : `hace falta «pip install ziglang==0.17.1» (hay ${zig ?? 'ninguno'})`;
+
+function recompila(dir, salida) {
+  const t = path.join(carpeta(), 'f');
+  fs.cpSync(ruta(dir), t, { recursive: true, filter: (f) => !/registros|\.bin$|medidas/.test(f) });
+  fs.mkdirSync(path.join(t, 'web'), { recursive: true });
+  lanza('bash', ['compila.sh'], { cwd: t });
+  return fs.readFileSync(path.join(t, salida));
+}
+
+test('la que anda: cuerpo.wasm sale idéntico', { skip: sinClang }, () => {
+  const publicado = b64(texto('cuerpo/fuentes/motor.js').match(/MOTOR_CUERPO\s*=\s*["'`]([^"'`]+)/)[1]);
+  assert.deepEqual(recompila('cuerpo/entrenamiento', 'cuerpo.wasm'), publicado);
+});
+
+test('la que caza: motor.wasm sale idéntico', { skip: sinClang }, () => {
+  const publicado = b64(constante('decide/decide-motor.js', 'DECIDE_MOTOR'));
+  assert.deepEqual(recompila('decide/entrenamiento', 'web/motor.wasm'), publicado);
+});
+
+test('la que dibuja: las cuatro versiones del motor salen idénticas', { skip: sinZig }, () => {
+  recompila('dibujo/fuente/motor', 'wasm.js').equals(lee('dibujo/fuente/motor/wasm.js')) || assert.fail('wasm.js distinto');
+  assert.equal(constante('dibujo/motor.js', 'WASM_DIBUJO'), constante('dibujo/fuente/motor/wasm.js', 'WASM_DIBUJO'));
+});
+
+test('la obra (web/) lleva las piezas tal como están en sus carpetas', () => {
+  for (const f of ['cuerpo/cuerpo.js', 'dibujo/dibujo.js', 'dibujo/motor.js', 'dibujo/pesos.js', 'decide/decide.js', 'decide/decide-motor.js', 'decide/decide-pesos.js'])
+    assert.ok(lee(f).equals(lee(`web/${path.basename(f)}`)), `${f} no es igual que su copia de web/`);
+});

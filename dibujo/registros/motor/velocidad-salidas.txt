@@ -1,0 +1,214 @@
+===== 2026-12-23T16:07:47 UTC
+$ ../../banco.sh node velozweb.cjs pesos_t0.js; ../../banco.sh node velozweb.cjs pesos_t0.js
+----- salida
+relajado  N=32 11486 fichas/s (11851 sin ruido), 328 dibujos/s, paso mediana 2.80 máx 4.2 ms | prefijo de 20: 1.30 ms, 1 más: 0.10 ms, mapa 1.80 ms/clase | 16.4 MB
+normal    N=32 6695 fichas/s (7272 sin ruido), 188 dibujos/s, paso mediana 4.40 máx 8.9 ms | prefijo de 20: 2.80 ms, 1 más: 0.20 ms, mapa 3.50 ms/clase | 16.5 MB
+dot16     N=32 7833 fichas/s (8000 sin ruido), 226 dibujos/s, paso mediana 4.00 máx 6.1 ms | prefijo de 20: 1.90 ms, 1 más: 0.20 ms, mapa 2.80 ms/clase | 16.5 MB
+relajado  N=32 10813 fichas/s (11851 sin ruido), 313 dibujos/s, paso mediana 2.90 máx 6.0 ms | prefijo de 20: 1.30 ms, 1 más: 0.10 ms, mapa 1.80 ms/clase | 16.4 MB
+normal    N=32 4849 fichas/s (5614 sin ruido), 133 dibujos/s, paso mediana 6.30 máx 12.4 ms | prefijo de 20: 4.40 ms, 1 más: 0.40 ms, mapa 7.50 ms/clase | 16.5 MB
+dot16     N=32 7398 fichas/s (8000 sin ruido), 213 dibujos/s, paso mediana 4.10 máx 10.0 ms | prefijo de 20: 1.90 ms, 1 más: 0.20 ms, mapa 2.80 ms/clase | 16.5 MB
+
+===== 2026-12-23T16:09:02 UTC
+$ pruebas/variantes.sh && ./compila.sh todo && cd pruebas && ../../banco.sh node velozweb.cjs pesos_t0.js v2_3,v2_4,v2_5,v2_6,normal,dot16 32 1.2; ../../banco.sh node velozweb.cjs pesos_t0.js v2_6,v2_5,v2_4,v2_3,dot16,normal 32 1.2
+----- salida
+-rwxr-xr-x 1 root root 42361 Dec 23 16:09 sal/dot16.wasm
+-rwxr-xr-x 1 root root 37795 Dec 23 16:09 sal/float.wasm
+-rwxr-xr-x 1 root root 44802 Dec 23 16:09 sal/normal.wasm
+-rwxr-xr-x 1 root root 43827 Dec 23 16:09 sal/relajado.wasm
+-rwxr-xr-x 1 root root 42544 Dec 23 16:09 sal/v2_3.wasm
+-rwxr-xr-x 1 root root 42748 Dec 23 16:09 sal/v2_4.wasm
+-rwxr-xr-x 1 root root 43314 Dec 23 16:09 sal/v2_5.wasm
+-rwxr-xr-x 1 root root 43827 Dec 23 16:09 sal/v2_6.wasm
+v2_3      N=32 10850 fichas/s (12800 sin ruido), 307 dibujos/s, paso mediana 3.10 máx 4.6 ms | prefijo de 20: 1.40 ms, 1 más: 0.10 ms, mapa 1.90 ms/clase | 16.4 MB
+v2_4      N=32 10504 fichas/s (11034 sin ruido), 298 dibujos/s, paso mediana 3.00 máx 4.8 ms | prefijo de 20: 1.10 ms, 1 más: 0.20 ms, mapa 1.70 ms/clase | 16.4 MB
+v2_5      N=32 11703 fichas/s (13333 sin ruido), 351 dibujos/s, paso mediana 2.70 máx 5.6 ms | prefijo de 20: 1.20 ms, 1 más: 0.10 ms, mapa 1.70 ms/clase | 16.4 MB
+v2_6      N=32 11609 fichas/s (13913 sin ruido), 334 dibujos/s, paso mediana 3.00 máx 5.1 ms | prefijo de 20: 1.00 ms, 1 más: 0.10 ms, mapa 1.40 ms/clase | 16.4 MB
+normal    N=32 5840 fichas/s (5925 sin ruido), 166 dibujos/s, paso mediana 5.50 máx 7.0 ms | prefijo de 20: 2.70 ms, 1 más: 0.20 ms, mapa 4.30 ms/clase | 16.5 MB
+dot16     N=32 9355 fichas/s (10322 sin ruido), 265 dibujos/s, paso mediana 3.20 máx 4.3 ms | prefijo de 20: 1.90 ms, 1 más: 0.20 ms, mapa 2.80 ms/clase | 16.5 MB
+v2_6      N=32 11505 fichas/s (11428 sin ruido), 337 dibujos/s, paso mediana 2.80 máx 6.3 ms | prefijo de 20: 1.20 ms, 1 más: 0.10 ms, mapa 1.80 ms/clase | 16.4 MB
+v2_5      N=32 12205 fichas/s (12800 sin ruido), 368 dibujos/s, paso mediana 2.70 máx 6.0 ms | prefijo de 20: 1.20 ms, 1 más: 0.10 ms, mapa 1.70 ms/clase | 16.4 MB
+v2_4      N=32 11070 fichas/s (11428 sin ruido), 319 dibujos/s, paso mediana 2.90 máx 5.3 ms | prefijo de 20: 1.30 ms, 1 más: 0.10 ms, mapa 1.80 ms/clase | 16.4 MB
+v2_3      N=32 9923 fichas/s (10322 sin ruido), 283 dibujos/s, paso mediana 3.10 máx 6.3 ms | prefijo de 20: 1.30 ms, 1 más: 0.10 ms, mapa 1.90 ms/clase | 16.4 MB
+dot16     N=32 8039 fichas/s (8205 sin ruido), 220 dibujos/s, paso mediana 4.00 máx 6.2 ms | prefijo de 20: 1.50 ms, 1 más: 0.20 ms, mapa 2.20 ms/clase | 16.5 MB
+normal    N=32 5599 fichas/s (5925 sin ruido), 156 dibujos/s, paso mediana 5.50 máx 10.5 ms | prefijo de 20: 2.80 ms, 1 más: 0.20 ms, mapa 4.30 ms/clase | 16.5 MB
+../../banco.sh: line 1: kill: (19864) - No such process
+
+===== 2026-12-23T16:10:57 UTC
+$ pruebas/variantes.sh && cd pruebas && ../../banco.sh node velozweb.cjs pesos_t0.js v2_3,v2_4,v2_5,v2_6 32 1.5; ../../banco.sh node velozweb.cjs pesos_t0.js v2_6,v2_5,v2_4,v2_3 32 1.5
+----- salida
+v2_3      N=32 10493 fichas/s (11851 sin ruido), 309 dibujos/s, paso mediana 2.90 máx 5.9 ms | prefijo de 20: 1.00 ms, 1 más: 0.10 ms, mapa 1.30 ms/clase | 16.4 MB
+v2_4      N=32 14162 fichas/s (15238 sin ruido), 413 dibujos/s, paso mediana 2.10 máx 4.5 ms | prefijo de 20: 0.90 ms, 1 más: 0.10 ms, mapa 1.50 ms/clase | 16.4 MB
+v2_5      N=32 13825 fichas/s (15238 sin ruido), 406 dibujos/s, paso mediana 2.40 máx 3.7 ms | prefijo de 20: 1.10 ms, 1 más: 0.10 ms, mapa 1.50 ms/clase | 16.4 MB
+v2_6      N=32 7188 fichas/s (8205 sin ruido), 201 dibujos/s, paso mediana 4.30 máx 9.0 ms | prefijo de 20: 2.20 ms, 1 más: 0.30 ms, mapa 3.40 ms/clase | 16.4 MB
+v2_6      N=32 9333 fichas/s (10322 sin ruido), 267 dibujos/s, paso mediana 3.20 máx 5.6 ms | prefijo de 20: 1.80 ms, 1 más: 0.10 ms, mapa 2.60 ms/clase | 16.4 MB
+v2_5      N=32 10898 fichas/s (13913 sin ruido), 323 dibujos/s, paso mediana 2.90 máx 5.4 ms | prefijo de 20: 1.20 ms, 1 más: 0.20 ms, mapa 1.30 ms/clase | 16.4 MB
+v2_4      N=32 11840 fichas/s (12800 sin ruido), 349 dibujos/s, paso mediana 2.60 máx 3.9 ms | prefijo de 20: 0.90 ms, 1 más: 0.10 ms, mapa 1.60 ms/clase | 16.4 MB
+v2_3      N=32 10674 fichas/s (11851 sin ruido), 322 dibujos/s, paso mediana 2.90 máx 5.6 ms | prefijo de 20: 1.20 ms, 1 más: 0.20 ms, mapa 1.70 ms/clase | 16.4 MB
+
+===== 2026-12-23T16:11:36 UTC
+$ sed -i 's/-nostdlib/-nostdlib $X/' pruebas/variantes.sh; X=-DPRUEBA pruebas/variantes.sh "4 5"; X=-DPRUEBA pruebas/variantes.sh "4" 1;X=-DPRUEBA pruebas/variantes.sh "4" 3; cd pruebas; ../../banco.sh node partes.cjs pesos_t0.js v2_4,v2_5,v1_4,v3_4; tail -2 ../../v1.log; ps aux | grep -E "entrena" | grep -v grep | cut -c1-150
+----- salida
+v2_4 qkv 40us 88G, o 10us 118G, a 40us 88G, b 50us 71G, xx 40us 79G, | matrices por paso 920us, tronco P0 n0 1200us, tronco P20 n0 1300us, tronco P20 n20 1500us, tronco P20 n60 1950us, tronco P0 n60 2250us, entra 20us elige x64 64us
+v2_5 qkv 50us 71G, o 20us 59G, a 50us 71G, b 60us 59G, xx 40us 79G, | matrices por paso 1160us, tronco P0 n0 1400us, tronco P20 n0 2500us, tronco P20 n20 1500us, tronco P20 n60 2300us, tronco P0 n60 2150us, entra 20us elige x64 64us
+v1_4 qkv 190us 19G, o 60us 20G, a 180us 20G, b 170us 21G, xx 170us 19G, | matrices por paso 3940us, tronco P0 n0 4000us, tronco P20 n0 4150us, tronco P20 n20 4550us, tronco P20 n60 4200us, tronco P0 n60 3750us, entra 40us elige x64 32us
+v3_4 qkv 120us 29G, o 40us 29G, a 120us 29G, b 130us 27G, xx 110us 29G, | matrices por paso 2680us, tronco P0 n0 2700us, tronco P20 n0 2800us, tronco P20 n20 3150us, tronco P20 n60 3550us, tronco P0 n60 2800us, entra 20us elige x64 64us
+15.6m paso 1015 dib 253k 270/s fich/s 11449 lr 0.99 | 7.132 3.418 0.260 3.474 3.398 0.230
+16.8m paso 1024 dib 256k 255/s fich/s 10779 lr 0.97 | 7.146 3.439 0.260 3.481 3.404 0.227
+root      8555  0.0  0.0   3840  2792 ?        S    16:11   0:00 g++ -std=c++17 -O3 -march=sapphirerapids -ffast-math -fno-finite-math-only -w -DPERFI
+root      8558 97.9  1.9 349792 317296 ?       R    16:11   0:04 /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus -quiet -imultiarch x86_64-linux-gnu -D_G
+root      8559  0.0  0.0   3840  2780 ?        S    16:11   0:00 g++ -std=c++17 -O3 -march=sapphirerapids -ffast-math -fno-finite-math-only -w -DPERFI
+root      8561 98.7  1.8 341560 310340 ?       R    16:11   0:04 /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus -quiet -imultiarch x86_64-linux-gnu -D_G
+root      8563  0.0  0.0   3840  2784 ?        S    16:11   0:00 g++ -std=c++17 -O3 -march=sapphirerapids -ffast-math -fno-finite-math-only -w -DPERFI
+root      8564 98.5  1.9 349760 317408 ?       R    16:11   0:04 /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus -quiet -imultiarch x86_64-linux-gnu -D_G
+
+===== 2026-12-23T16:13:02 UTC
+$ X=-DPRUEBA ./compila.sh todo; cd pruebas; ../../banco.sh node partes.cjs pesos_t0.js relajado,madd,mul16,dot16
+----- salida
+43600 sal/dot16.wasm
+37805 sal/float.wasm
+45109 sal/madd.wasm
+46290 sal/mul16.wasm
+44236 sal/relajado.wasm
+239013 wasm.js
+relajado qkv 50us 71G, o 20us 59G, a 50us 71G, b 90us 39G, xx 80us 39G, | matrices por paso 1420us, tronco P0 n0 1450us, tronco P20 n0 1600us, tronco P20 n20 1900us, tronco P20 n60 2300us, tronco P0 n60 1700us, entra 0us elige x64 64us
+madd qkv 190us 19G, o 50us 24G, a 160us 22G, b 90us 39G, xx 150us 21G, | matrices por paso 3240us, tronco P0 n0 2450us, tronco P20 n0 2500us, tronco P20 n20 2800us, tronco P20 n60 3950us, tronco P0 n60 3850us, entra 40us elige x64 64us
+mul16 qkv 150us 24G, o 60us 20G, a 150us 24G, b 140us 25G, xx 140us 23G, | matrices por paso 3280us, tronco P0 n0 4050us, tronco P20 n0 4150us, tronco P20 n20 4450us, tronco P20 n60 4900us, tronco P0 n60 4800us, entra 40us elige x64 64us
+dot16 qkv 110us 32G, o 40us 29G, a 110us 32G, b 120us 29G, xx 160us 20G, | matrices por paso 2600us, tronco P0 n0 2650us, tronco P20 n0 2200us, tronco P20 n20 2400us, tronco P20 n60 2850us, tronco P0 n60 2700us, entra 20us elige x64 64us
+
+===== 2026-12-23T16:13:24 UTC
+$ cd trabajo/motor/pruebas; sed -i 's/return T\[n>>2\]\/k\*1000/return T[0]\/k*1000/; s/,10); if(n!=="xx")/,30); if(n!=="xx")/' partes.cjs; ../../banco.sh node partes.cjs pesos_t0.js relajado,madd,mul16,dot16; S=borrador;  rm -f $S/cr_*; python3 volcado.py $S madd >/dev/null; for f in $S/cr_madd*.bin; do objdump -D -b binary -m i386:x86-64 $f | cut -f1,3 > $S/c.txt; awk '/vpmaddubsw/{n[NR]=1} {l[NR]=$0} END{for(i=1;i<=NR;i++) if(n[i]){c=0;for(j=i;j<i+60;j++)c+=n[j]; if(c>=14){for(j=i-14;j<i+60;j++)print l[j]; exit}}}' $S/c.txt; done
+----- salida
+relajado qkv 53us 66G, o 17us 71G, a 50us 71G, b 57us 62G, xx 47us 68G, | matrices por paso 1153us, tronco P0 n0 1400us, tronco P20 n0 1550us, tronco P20 n20 1850us, tronco P20 n60 2250us, tronco P0 n60 2150us, entra 0us elige x64 32us
+madd qkv 157us 23G, o 53us 22G, a 153us 23G, b 83us 42G, xx 110us 29G, | matrices por paso 2900us, tronco P0 n0 2350us, tronco P20 n0 3050us, tronco P20 n20 3500us, tronco P20 n60 4350us, tronco P0 n60 4250us, entra 20us elige x64 64us
+mul16 qkv 207us 17G, o 60us 20G, a 160us 22G, b 183us 19G, xx 183us 17G, | matrices por paso 4027us, tronco P0 n0 4450us, tronco P20 n0 4550us, tronco P20 n20 4950us, tronco P20 n60 5300us, tronco P0 n60 4300us, entra 20us elige x64 32us
+dot16 qkv 97us 37G, o 33us 35G, a 93us 38G, b 100us 35G, xx 90us 35G, | matrices por paso 2120us, tronco P0 n0 2200us, tronco P20 n0 2400us, tronco P20 n20 2650us, tronco P20 n60 3200us, tronco P0 n60 3050us, entra 0us elige x64 32us
+objdump: 'borrador No such file
+
+===== 2026-12-23T16:14:50 UTC
+$ grep -n "vent" motor.c | cut -c1-170; X=-DPRUEBA ./compila.sh todo; cd pruebas; for i in 1 2; do ../../banco.sh node partes.cjs pesos_t0.js relajado,madd,mul16,dot16; done
+----- salida
+60:typedef struct{ i32 nf,nc; u8*vent; void*p; f32*esc,*bias; i32*cor; }Mat; // cor: suma de cada fila por -128 (solo en el modo 4)
+93:static void forma(int id,int nf,int nc){ Mat*m=M+id; m->nf=nf;m->nc=nc;m->vent=pide(nf/PAN+1);memset(m->vent,16,nf/PAN+1); m->p=pide(SUBE(nf,PAN)*SUBE(nc,16)*sizeof(Pe
+102:FIJO void nucleo(const u32 R,int nc,const f32*x,const f32*w,v4 a[RM][4],int vent){ v4 b[RM][2]; for(u32 r=0;r<R;r++)b[r][0]=b[r][1]=todo4(0);
+107:// sumas en i16 (|x|<=127, |w|<=31): caben `vent` productos seguidos antes de pasar a i32
+108:FIJO void nucleo(const u32 R,int nc,const i16*x,const i8*w,v4 a[RM][4],int vent){ for(u32 r=0;r<R;r++)for(u32 v=0;v<4;v++)a[r][v]=wasm_i32x4_splat(0);
+109:  for(int i=0;i<nc;i+=vent){ v4 b[RM][2]; for(u32 r=0;r<R;r++)b[r][0]=b[r][1]=wasm_i32x4_splat(0);
+110:    for(int j=0;j<vent;j+=2){
+118:FIJO void nucleo(const u32 R,int nc,const i8*x,const i8*w,v4 a[RM][4],int vent){ v4 b[RM][2]; for(u32 r=0;r<R;r++){b[r][0]=a[r][0];b[r][1]=a[r][0];}
+128:FIJO void nucleov(const u32 R,int nc,const i8*x,const i8*w,v4 a[RM][4],const int vent){
+129:  for(int i=0;i<nc;i+=vent){ v4 b[RM][2]; for(u32 r=0;r<R;r++)b[r][0]=b[r][1]=wasm_i32x4_splat(0);
+131:    UNO(0u) UNO(1u) if(vent==16){ UNO(2u) UNO(3u) } w+=8u*vent; x+=(u32)vent*R;
+134:FIJO void nucleo(const u32 R,int nc,const i8*x,const i8*w,v4 a[RM][4],int vent){ if(vent==16)nucleov(R,nc,x,w,a,16); else nucleov(R,nc,x,w,a,8); }
+137:FIJO void nucleo(const u32 R,int nc,const i16*x,const i8*w,v4 a[RM][4],int vent){ v4 b[RM][2]; for(u32 r=0;r<R;r++)b[r][0]=b[r][1]=wasm_i32x4_splat(0);
+164:  for(int p=0;p<m->nf;p+=PAN){ const Peso*w=W+p*ng; int ve=m->vent[p/PAN]; v4 es[4],se[4]; for(int v=0;v<PAN/4;v++){es[v]=carga4(m->esc+p+4*v);se[v]=carga4(m->bias+p+
+330:    int c=0; FI(nc)c+=t[i]; m->cor[F]=-128*c; for(int i=0;i<nc;i+=16)for(int k=0;k<2;k++){int a=0,b=0;for(int j=i;j<nc&&j<i+16;j++)if((j>>1&1)==k){if(t[j]>0)a+=t[j];e
+332:    for(int i=0;i<nc;i+=16){int s=0;for(int j=i;j<nc&&j<i+16;j++)s+=t[j]<0?-t[j]:t[j]; if(s*127>32767)m->vent[F/PAN]=8;}
+342:FUERA(ventanas) int ventanas(void){ int n=0; FI(BASE+4*NL)for(int p=0;p*PAN<M[i].nf;p++)n+=M[i].vent[p]==8; return n; }
+42341 sal/dot16.wasm
+37001 sal/float.wasm
+45463 sal/madd.wasm
+44931 sal/mul16.wasm
+42989 sal/relajado.wasm
+234329 wasm.js
+relajado qkv 53us 66G, o 17us 71G, a 50us 71G, b 60us 59G, xx 47us 68G, | matrices por paso 1173us, tronco P0 n0 1400us, tronco P20 n0 1600us, tronco P20 n20 1850us, tronco P20 n60 1750us, tronco P0 n60 1850us, entra 0us elige x64 32us
+madd qkv 63us 56G, o 23us 51G, a 70us 51G, b 53us 66G, xx 53us 59G, | matrices por paso 1367us, tronco P0 n0 1500us, tronco P20 n0 1650us, tronco P20 n20 2650us, tronco P20 n60 2750us, tronco P0 n60 2650us, entra 0us elige x64 32us
+mul16 qkv 140us 25G, o 40us 29G, a 137us 26G, b 123us 29G, xx 120us 26G, | matrices por paso 2880us, tronco P0 n0 2950us, tronco P20 n0 3050us, tronco P20 n20 3750us, tronco P20 n60 8600us, tronco P0 n60 8300us, entra 60us elige x64 64us
+dot16 qkv 157us 23G, o 57us 21G, a 200us 18G, b 207us 17G, xx 183us 17G, | matrices por paso 4087us, tronco P0 n0 4400us, tronco P20 n0 3650us, tronco P20 n20 3950us, tronco P20 n60 4300us, tronco P0 n60 4200us, entra 20us elige x64 32us
+relajado qkv 40us 88G, o 13us 88G, a 40us 88G, b 43us 82G, xx 47us 68G, | matrices por paso 913us, tronco P0 n0 1450us, tronco P20 n0 1200us, tronco P20 n20 1400us, tronco P20 n60 1750us, tronco P0 n60 1950us, entra 0us elige x64 32us
+madd qkv 87us 41G, o 23us 51G, a 83us 42G, b 73us 48G, xx 67us 47G, | matrices por paso 1733us, tronco P0 n0 1850us, tronco P20 n0 2000us, tronco P20 n20 1750us, tronco P20 n60 2050us, tronco P0 n60 1950us, entra 0us elige x64 32us
+mul16 qkv 140us 25G, o 40us 29G, a 137us 26G, b 123us 29G, xx 120us 26G, | matrices por paso 2880us, tronco P0 n0 2900us, tronco P20 n0 3000us, tronco P20 n20 3250us, tronco P20 n60 4550us, tronco P0 n60 3500us, entra 20us elige x64 32us
+dot16 qkv 87us 41G, o 30us 39G, a 87us 41G, b 90us 39G, xx 77us 41G, | matrices por paso 1913us, tronco P0 n0 2550us, tronco P20 n0 2150us, tronco P20 n20 2450us, tronco P20 n60 2800us, tronco P0 n60 3350us, entra 20us elige x64 64us
+
+===== 2026-12-23T16:15:54 UTC
+$ grep -n "memset\|memcpy" motor.c | cut -c1-120; X=-DPRUEBA ./compila.sh todo; cd pruebas; for i in 1 2; do ../../banco.sh node partes.cjs pesos_t0.js relajado,madd; done
+----- salida
+35:void*memset(void*d,int c,unsigned long n){ __builtin_memset(d,c,n); return d; }
+36:void*memcpy(void*d,const void*s,unsigned long n){ __builtin_memcpy(d,s,n); return d; }
+96:static void forma(int id,int nf,int nc){ Mat*m=M+id; m->nf=nf;m->nc=nc;m->vent=pide(nf/PAN+1);memset(m->vent,16,nf/PA
+98:  memset(m->p,31,SUBE(nf,PAN)*SUBE(nc,16));
+378:FUERA(mapacero) void mapacero(void){ memset(MAPA,0,4096*4); }
+40304 sal/dot16.wasm
+34787 sal/float.wasm
+43426 sal/madd.wasm
+42894 sal/mul16.wasm
+40952 sal/relajado.wasm
+223465 wasm.js
+relajado qkv 50us 71G, o 17us 71G, a 53us 66G, b 43us 82G, xx 37us 86G, | matrices por paso 1053us, tronco P0 n0 1400us, tronco P20 n0 1200us, tronco P20 n20 1650us, tronco P20 n60 1750us, tronco P0 n60 2200us, PASO med 2600 p10 1900us media-bajos 2241us, entra 0us elige x64 0us
+madd qkv 77us 46G, o 17us 71G, a 60us 59G, b 50us 71G, xx 47us 68G, | matrices por paso 1313us, tronco P0 n0 1550us, tronco P20 n0 1550us, tronco P20 n20 1800us, tronco P20 n60 2250us, tronco P0 n60 2700us, PASO med 3000 p10 2300us media-bajos 2556us, entra 0us elige x64 0us
+relajado qkv 40us 88G, o 13us 88G, a 40us 88G, b 47us 76G, xx 33us 95G, | matrices por paso 907us, tronco P0 n0 1150us, tronco P20 n0 1250us, tronco P20 n20 1550us, tronco P20 n60 1850us, tronco P0 n60 1750us, PASO med 2300 p10 1800us media-bajos 1980us, entra 0us elige x64 32us
+madd qkv 57us 62G, o 20us 59G, a 60us 59G, b 67us 53G, xx 63us 50G, | matrices por paso 1347us, tronco P0 n0 1450us, tronco P20 n0 1550us, tronco P20 n20 1850us, tronco P20 n60 2700us, tronco P0 n60 1950us, PASO med 3000 p10 2200us media-bajos 2559us, entra 0us elige x64 32us
+
+===== 2026-12-23T16:16:46 UTC
+$ cd trabajo/motor; sed -i 's/-O3 -msimd128/-O3 -fno-vectorize -fno-slp-vectorize -msimd128/' compila.sh; ./compila.sh todo; cd pruebas; sed -i 's/for v in ("relajado","normal","dot16")/for v in ("relajado","madd","dot16","mul16")/' compara.py; taskset -c 0,1 python3 compara.py ../../t0.pt pesos_t0.js; ../../banco.sh node partes.cjs pesos_t0.js relajado 2>&1 | tail -1 | cut -c1-300; ls -la ../../*.pt; tail -2 ../../v1.log; ps aux | grep -E "entrena" | grep -v grep | cut -c1-150
+----- salida
+36821 sal/dot16.wasm
+31238 sal/float.wasm
+39981 sal/madd.wasm
+38736 sal/mul16.wasm
+37480 sal/relajado.wasm
+204053 wasm.js
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 1.88, clase 1.60
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.05161 med 0.00803 KL 2.8e-05 | x máx 0.11038 med 0.01078 KL 5.6e-05 | y máx 0.23798 med 0.01250 KL 7.9e-05 | clase máx 0.06112 med 0.00557 KL 1.3e-05
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00000 med 0.00000 KL 2.4e-14 | x máx 0.00000 med 0.00000 KL 6.1e-14 | y máx 0.00001 med 0.00000 KL 8.5e-14 | clase máx 0.00000 med 0.00000 KL 1.4e-14
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00000 med 0.00000 KL 2.2e-14 | x máx 0.00000 med 0.00000 KL 6.0e-14 | y máx 0.00001 med 0.00000 KL 8.5e-14 | clase máx 0.00000 med 0.00000 KL 1.4e-14
+motor relajado, pesos.js vs PyTorch 6 bits     pluma máx 0.02034 med 0.00259 KL 3.1e-06 | x máx 0.11023 med 0.00364 KL 8.3e-06 | y máx 0.05077 med 0.00469 KL 1.0e-05 | clase máx 0.02411 med 0.00185 KL 1.4e-06
+motor relajado, pesos.js vs PyTorch float32    pluma máx 0.07195 med 0.00826 KL 3.1e-05 | x máx 0.11733 med 0.01071 KL 5.9e-05 | y máx 0.18903 med 0.01373 KL 9.0e-05 | clase máx 0.05626 med 0.00535 KL 1.2e-05
+motor madd, pesos.js vs PyTorch 6 bits         pluma máx 0.02034 med 0.00259 KL 3.1e-06 | x máx 0.11023 med 0.00364 KL 8.3e-06 | y máx 0.05077 med 0.00469 KL 1.0e-05 | clase máx 0.02411 med 0.00185 KL 1.4e-06
+motor madd, pesos.js vs PyTorch float32        pluma máx 0.07195 med 0.00826 KL 3.1e-05 | x máx 0.11733 med 0.01071 KL 5.9e-05 | y máx 0.18903 med 0.01373 KL 9.0e-05 | clase máx 0.05626 med 0.00535 KL 1.2e-05
+motor dot16, pesos.js vs PyTorch 6 bits        pluma máx 0.02034 med 0.00259 KL 3.1e-06 | x máx 0.11023 med 0.00364 KL 8.3e-06 | y máx 0.05077 med 0.00469 KL 1.0e-05 | clase máx 0.02411 med 0.00185 KL 1.4e-06
+motor dot16, pesos.js vs PyTorch float32       pluma máx 0.07195 med 0.00826 KL 3.1e-05 | x máx 0.11733 med 0.01071 KL 5.9e-05 | y máx 0.18903 med 0.01373 KL 9.0e-05 | clase máx 0.05626 med 0.00535 KL 1.2e-05
+motor mul16, pesos.js vs PyTorch 6 bits        pluma máx 0.02034 med 0.00259 KL 3.1e-06 | x máx 0.11023 med 0.00364 KL 8.3e-06 | y máx 0.05077 med 0.00469 KL 1.0e-05 | clase máx 0.02411 med 0.00185 KL 1.4e-06
+motor mul16, pesos.js vs PyTorch float32       pluma máx 0.07195 med 0.00826 KL 3.1e-05 | x máx 0.11733 med 0.01071 KL 5.9e-05 | y máx 0.18903 med 0.01373 KL 9.0e-05 | clase máx 0.05626 med 0.00535 KL 1.2e-05
+versiones enteras idénticas bit a bit: True
+ERROR e.solomat is not a function
+-rw-r--r-- 1 root root 10099685 Dec 23 15:47 ../../t0.pt
+15.6m paso 1015 dib 253k 270/s fich/s 11449 lr 0.99 | 7.132 3.418 0.260 3.474 3.398 0.230
+16.8m paso 1024 dib 256k 255/s fich/s 10779 lr 0.97 | 7.146 3.439 0.260 3.481 3.404 0.227
+root      8632  226 19.7 4648676 3245892 ?     Rl   16:11  11:17 ./entrenador --min 94 --sal trabajo/corre/v2 --tren ../cpp/tren.bin --examen .
+
+===== 2026-12-23T16:21:56 UTC
+$ ../../banco.sh node velozweb.cjs ../pesos.js; ../../banco.sh node veloz.cjs ../pesos.js; uptime; tail -1 ../../corre/v2.log
+----- salida
+relajado  N=32 10603 fichas/s (16842 sin ruido), 363 dibujos/s, paso mediana 2.50 máx 8.7 ms | prefijo de 20: 0.80 ms, 1 más: 0.10 ms, mapa 1.60 ms/clase | 16.5 MB
+madd      N=32 9196 fichas/s (16000 sin ruido), 316 dibujos/s, paso mediana 3.00 máx 8.3 ms | prefijo de 20: 1.60 ms, 1 más: 0.20 ms, mapa 2.10 ms/clase | 16.5 MB
+dot16     N=32 5619 fichas/s (8421 sin ruido), 186 dibujos/s, paso mediana 4.80 máx 21.5 ms | prefijo de 20: 1.90 ms, 1 más: 0.20 ms, mapa 3.90 ms/clase | 16.5 MB
+mul16     N=32 4361 fichas/s (6530 sin ruido), 137 dibujos/s, paso mediana 6.60 máx 15.6 ms | prefijo de 20: 3.10 ms, 1 más: 0.20 ms, mapa 4.40 ms/clase | 16.5 MB
+float     N=32 2745 fichas/s (4102 sin ruido), 92 dibujos/s, paso mediana 11.90 máx 18.8 ms | prefijo de 20: 4.60 ms, 1 más: 0.70 ms, mapa 6.50 ms/clase | 58.8 MB
+relajado  N=32 4524 fichas/s (7196 sin ruido) 144 dibujos/s paso 7.07 ms (máx 11.7) prefijo de 20: 3.29 ms, 1 más: 0.25 ms, mapa 4.88 ms/clase memoria 16.5 MB
+madd      N=32 6648 fichas/s (10710 sin ruido) 223 dibujos/s paso 4.81 ms (máx 12.1) prefijo de 20: 2.08 ms, 1 más: 0.16 ms, mapa 2.75 ms/clase memoria 16.5 MB
+dot16     N=32 5074 fichas/s (6829 sin ruido) 167 dibujos/s paso 6.31 ms (máx 12.1) prefijo de 20: 3.23 ms, 1 más: 0.30 ms, mapa 4.14 ms/clase memoria 16.5 MB
+mul16     N=32 4071 fichas/s (6253 sin ruido) 129 dibujos/s paso 7.86 ms (máx 13.7) prefijo de 20: 5.02 ms, 1 más: 0.35 ms, mapa 7.70 ms/clase memoria 16.5 MB
+float     N=32 1988 fichas/s (2845 sin ruido) 63 dibujos/s paso 16.09 ms (máx 28.2) prefijo de 20: 5.61 ms, 1 más: 0.63 ms, mapa 9.38 ms/clase memoria 58.8 MB
+ 16:22:34 up 44 min,  0 user,  load average: 5.27, 5.03, 4.03
+   VAL ciego 6.9235 clase 2.590 acierta 0.388 | dicho 6.9542
+
+===== 2026-12-23T16:39:20 UTC
+$ sed -n '/## Cómo está hecho/,$p' LEEME.md; cd pruebas; nice taskset -c 0,1 python3 compara.py foto.bin ../pesos.js; ../../banco.sh node velozweb.cjs ../pesos.js relajado,madd,dot16,mul16,float 32 2.5; ../../banco.sh node veloz.cjs ../pesos.js relajado,madd,dot16,float 32 2.5; uptime
+----- salida
+## Cómo está hecho
+
+- Pesos ±31 (6 bits), con la escala por fila de menor error y un redondeo que compensa cada error con los pesos que faltan, según lo que de
+  verdad entra en cada capa. `hp`, `ep`, `ex`, sesgos y normas van en float32. Activaciones a 8 bits con escala por ficha; todo lo demás (residuo, normas, softmax) en float32. Caché de claves y
+  valores en i8: 0,37 MB por rama de 160 fichas.
+- Cuatro versiones con los mismos bits de salida, elegidas al arrancar: `relajado` (producto escalar i8: VNNI o ARM), `madd`
+  (x86 sin VNNI), `dot16` (x86 sin SIMD relajado) y `mul16` (ARM sin SIMD relajado).
+- Las formas de la red (192, 6 capas, 6 cabezas, 576, 256 clases, 160 fichas) están fijas en `motor.c`; si cambian, se cambian los `#define`
+  y la comprobación del constructor de `Motor`.
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 4.68, clase 2.29
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.22913 med 0.01905 KL 8.3e-05 (con p>1%: 0.190) | x máx 0.70859 med 0.03042 KL 2.6e-04 (con p>1%: 0.124) | y máx 1.16922 med 0.05828 KL 7.4e-04 (con p>1%: 0.256) | clase máx 0.59817 med 0.03071 KL 6.1e-04 (con p>1%: 0.268)
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00000 med 0.00000 KL 3.9e-14 (con p>1%: 0.000) | x máx 0.00002 med 0.00000 KL 2.8e-13 (con p>1%: 0.000) | y máx 0.00002 med 0.00000 KL 4.4e-13 (con p>1%: 0.000) | clase máx 0.00001 med 0.00000 KL 4.6e-13 (con p>1%: 0.000)
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00000 med 0.00000 KL 4.2e-14 (con p>1%: 0.000) | x máx 0.00002 med 0.00000 KL 2.9e-13 (con p>1%: 0.000) | y máx 0.00002 med 0.00000 KL 4.1e-13 (con p>1%: 0.000) | clase máx 0.00001 med 0.00000 KL 4.7e-13 (con p>1%: 0.000)
+motor entero, pesos.js vs PyTorch 6 bits       pluma máx 0.08665 med 0.01224 KL 2.6e-05 (con p>1%: 0.098) | x máx 0.30771 med 0.02614 KL 1.8e-04 (con p>1%: 0.150) | y máx 0.35790 med 0.03679 KL 2.7e-04 (con p>1%: 0.157) | clase máx 0.28906 med 0.03012 KL 5.3e-04 (con p>1%: 0.191)
+motor entero, pesos.js vs PyTorch float32      pluma máx 0.18601 med 0.02294 KL 1.0e-04 (con p>1%: 0.238) | x máx 0.84725 med 0.04028 KL 4.4e-04 (con p>1%: 0.189) | y máx 1.17673 med 0.06952 KL 1.0e-03 (con p>1%: 0.311) | clase máx 0.59793 med 0.04329 KL 1.1e-03 (con p>1%: 0.325)
+versiones enteras idénticas bit a bit: True
+relajado  N=32 11250 fichas/s (17777 sin ruido), 359 dibujos/s, paso mediana 2.30 máx 10.7 ms | prefijo de 20: 1.10 ms, 1 más: 0.10 ms, mapa 1.40 ms/clase | 16.5 MB
+madd      N=32 9535 fichas/s (13333 sin ruido), 307 dibujos/s, paso mediana 2.60 máx 8.9 ms | prefijo de 20: 1.20 ms, 1 más: 0.10 ms, mapa 1.60 ms/clase | 16.5 MB
+dot16     N=32 6799 fichas/s (10000 sin ruido), 221 dibujos/s, paso mediana 3.80 máx 11.0 ms | prefijo de 20: 1.80 ms, 1 más: 0.20 ms, mapa 2.60 ms/clase | 16.5 MB
+mul16     N=32 3772 fichas/s (6956 sin ruido), 122 dibujos/s, paso mediana 8.40 máx 14.6 ms | prefijo de 20: 2.50 ms, 1 más: 0.20 ms, mapa 4.40 ms/clase | 16.6 MB
+float     N=32 3016 fichas/s (5818 sin ruido), 98 dibujos/s, paso mediana 10.70 máx 17.6 ms | prefijo de 20: 4.30 ms, 1 más: 0.60 ms, mapa 5.70 ms/clase | 58.8 MB
+relajado  N=32 5511 fichas/s (7511 sin ruido) 179 dibujos/s paso 5.81 ms (máx 13.4) prefijo de 20: 3.13 ms, 1 más: 0.21 ms, mapa 3.73 ms/clase memoria 16.5 MB
+madd      N=32 7332 fichas/s (12670 sin ruido) 239 dibujos/s paso 4.36 ms (máx 11.9) prefijo de 20: 1.56 ms, 1 más: 0.18 ms, mapa 4.36 ms/clase memoria 16.5 MB
+dot16     N=32 5189 fichas/s (8451 sin ruido) 168 dibujos/s paso 6.17 ms (máx 11.5) prefijo de 20: 3.20 ms, 1 más: 0.40 ms, mapa 5.29 ms/clase memoria 16.5 MB
+float     N=32 2142 fichas/s (3044 sin ruido) 68 dibujos/s paso 14.93 ms (máx 22.6) prefijo de 20: 6.09 ms, 1 más: 0.77 ms, mapa 7.08 ms/clase memoria 58.8 MB
+ 16:40:20 up  1:01,  0 user,  load average: 6.63, 7.04, 5.94
+

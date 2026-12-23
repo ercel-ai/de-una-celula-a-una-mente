@@ -1,0 +1,6 @@
+orden: for r in .27 .15 .07; do node cable.mjs run/r_ult.bin $r 5 -1 | cut -c1-200 & done; wait | hora: 2026-12-23 16:43:54 UTC | desde: motor/ | sacado del historial de la sesión
+nota: las líneas ya se grabaron recortadas (cut en la propia orden); no se conservan más largas
+
+run/r_ult.bin patas 5 ruido .15 0.38 0.29 0.37 0.34 0.39 0.41 0.41 0.42 0.45 0.47 0.50 0.39 0.39 0.53 0.55 0.47 0.44 0.38 0.39 0.45 0.39 0.45 0.43 0.37 0.47 0.37 0.39 0.36 0.36 0.35 0.43 0.42 0.47 0.4
+run/r_ult.bin patas 5 ruido .07 0.36 0.18 0.18 0.10 0.14 0.14 0.15 0.12 0.13 0.15 0.15 0.12 0.08 0.10 0.10 0.08 0.08 0.08 0.08 0.09 0.09 0.09 0.08 0.09 0.11 0.07 0.09 0.06 0.07 0.09 0.11 0.08 0.09 0.0
+run/r_ult.bin patas 5 ruido .27 0.41 0.43 0.66 0.60 0.70 0.72 0.64 0.62 0.66 0.77 0.70 0.69 0.67 0.88 0.89 0.74 0.62 0.57 0.70 0.84 0.79 0.79 0.82 0.78 0.72 0.57 0.65 0.54 0.69 0.77 0.81 0.79 0.79 0.8

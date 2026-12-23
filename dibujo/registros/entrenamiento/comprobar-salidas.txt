@@ -1,0 +1,121 @@
+===== 2026-12-23T16:06:22 UTC
+$ time timeout 200 python3 comprobar.py ../t0.pt
+----- salida
+Exit code 1
+{'d': 192, 'nl': 6, 'nh': 6, 'mlp': 576} 16806 100.44838070869446 {'ent.weight': 0.046142272651195526, 'ec.weight': 0.015925033017992973, 'bl.0.t': 1.0225493907928467, 'bl.0.n1.g': 1.0044368505477905, 'bl.0.n2.g': 1.0112249851226807, 'bl.0.qkv.weight': 0.03631114214658737, 'bl.0.o.weight': 0.00459824176505208, 'bl.0.a.weight': 0.037375420331954956, 'bl.0.b.weight': 0.0029757663141936064, 'nf.g': 1.0226304531097412, 'hp.weight': 0.01213747076690197, 'hp.bias': 0.009237002581357956, 'hc.weight': 0.020477307960391045, 'hc.bias': 0.020578082650899887, 'ep.weight': 0.024584302678704262, 'ax.weight': 0.00632444815710187, 'ax.bias': 0.0053961873054504395, 'ay.weight': 0.004701543599367142, 'ay.bias': 0.0042522745206952095, 'rx.weight': 0.014088026247918606, 'rx.bias': 0.012546899728477001, 'ry.weight': 0.010119257494807243, 'ry.bias': 0.008146886713802814, 'ex.weight': 0.12779809534549713, 'mx.weight': 0.0373062901198864}
+ tensor inesperado ec.weight
+
+Traceback (most recent call last):
+  File "trabajo/cpp/comprobar.py", line 8, in <module>
+    s=subprocess.run([f"{AQUI}/entrenador","--prueba",f"{PR}/p.lotes","--de",f"{PR}/ini.bin","--vuelca",f"{PR}/s","--lr",str(LR),"--hilos",H],capture_output=True,text=True); print(s.stdout,s.stderr); s.check_returncode()
+                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 509, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['trabajo/cpp/entrenador', '--prueba', 'trabajo/cpp/pruebas/p.lotes', '--de', 'trabajo/cpp/pruebas/ini.bin', '--vuelca', 'trabajo/cpp/pruebas/s', '--lr', '0.02', '--hilos', '2']' returned non-zero exit status 1.
+
+real	0m2.025s
+user	0m1.903s
+sys	0m0.207s
+
+===== 2026-12-23T16:06:41 UTC
+$ time timeout 200 python3 comprobar.py pruebas/w.pt
+----- salida
+Exit code 1
+números 2570827
+prueba 0 perdida 10.4320299 pluma 0.449397517 x 3.97481373 y 4.06984585 clase 7.75189143 acierto 0 norma 11.5837157
+prueba 1 perdida 12.5364719 pluma 1.34763159 x 5.1011697 y 4.69598599 clase 5.5667385 acierto 0 norma 71.4886304
+prueba 2 perdida 10.6563662 pluma 0.61933895 x 4.32889944 y 4.33531856 clase 5.49123704 acierto 0 norma 12.3430697
+fases (s): generar 0.0, red 0.6, espera 0.0, suma 0.0, optimizador 0.0, espera 0.0 | 31652 fichas en 0.7 s
+ 
+trabajo/cpp/comprobar.py:16: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ref=[float(l+.25*lc)]+[float(z) for z in ex[:3]]+[float(lc),float(ex[3])]; mio=[float(lin[k][i]) for i in (3,5,7,9,11,13)]
+Traceback (most recent call last):
+  File "trabajo/cpp/comprobar.py", line 17, in <module>
+    dif=[abs(a-b)/abs(b) for a,b in zip(mio,ref)]; mal+=max(dif[:5])>1e-3
+         ~~~~~~~~^~~~~~~
+ZeroDivisionError: float division by zero
+
+real	0m5.040s
+user	0m6.884s
+sys	0m1.068s
+
+===== 2026-12-23T16:06:52 UTC
+$ cd trabajo/cpp; sed -i 's|abs(a-b)/abs(b) for|abs(a-b)/max(abs(b),1e-9) for|; s|float(l+.25\*lc)\]|float((l+.25*lc).detach())]|; s|\[float(z) for z in ex\[:3\]\]+\[float(lc)|[float(z.detach()) for z in ex[:3]]+[float(lc.detach())|' comprobar.py; time timeout 200 python3 comprobar.py pruebas/w.pt | grep -v "^prueba"
+----- salida
+trabajo/cpp/comprobar.py:41: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  er=lambda a,b,c: float((a-b).norm()/((b-c).norm()+1e-30))
+números 2570827
+fases (s): generar 0.0, red 0.5, espera 0.2, suma 0.0, optimizador 0.1, espera 0.0 | 31652 fichas en 0.8 s
+ 
+lote 0: pérdida torch 10.432169 propia 10.432030 | dif. relativa total/pluma/x/y/clase/acierto 1.3e-05 6.6e-05 1.0e-05 1.1e-05 1.3e-05 0.0e+00
+   gradientes: peor coseno bl.0.t 0.858795 (err 1.4e-01) bl.1.t 0.962176 (err 3.8e-02) bl.4.t 0.992172 (err 7.8e-03) bl.2.t 0.995436 (err 4.6e-03) bl.5.t 0.997040 (err 3.0e-03) | mediana 0.9999957
+lote 1: pérdida torch 12.538263 propia 12.536472 | dif. relativa total/pluma/x/y/clase/acierto 1.4e-04 2.6e-05 3.4e-04 3.1e-05 2.2e-05 0.0e+00
+   gradientes: peor coseno bl.2.t 0.984425 (err 1.6e-02) bl.5.t 0.994986 (err 5.0e-03) bl.4.t 0.998085 (err 1.9e-03) bl.0.t 0.998669 (err 1.3e-03) bl.3.t 0.999637 (err 3.6e-04) | mediana 0.9999969
+lote 2: pérdida torch 10.655958 propia 10.656366 | dif. relativa total/pluma/x/y/clase/acierto 3.8e-05 2.2e-04 7.8e-05 2.1e-05 1.7e-05 0.0e+00
+   gradientes: peor coseno bl.0.t 0.997624 (err 2.4e-03) bl.4.t 0.998390 (err 1.6e-03) bl.1.t 0.999157 (err 8.4e-04) bl.2.t 0.999696 (err 3.0e-04) bl.5.t 0.999885 (err 1.1e-04) | mediana 0.9999964
+paso 0: error relativo del incremento, AdamW máx 3.2e-06 (bl.5.n1.g) | Muon máx 1.8e-02 (bl.3.qkv.weight) coseno mín 0.999845 | EMA máx 8.8e-04 | frente a Newton-Schulz en float64: propio 2.6e-01, torch 2.6e-01
+paso 1: error relativo del incremento, AdamW máx 4.2e-06 (bl.5.n2.g) | Muon máx 6.9e-03 (bl.2.o.weight) coseno mín 0.999977 | EMA máx 1.0e-03
+paso 2: error relativo del incremento, AdamW máx 7.3e-06 (nf.g) | Muon máx 1.1e-02 (bl.5.b.weight) coseno mín 0.999944 | EMA máx 1.1e-03
+FALLOS: 5
+
+real	0m12.617s
+user	0m17.131s
+sys	0m1.946s
+
+===== 2026-12-23T16:07:47 UTC
+$ timeout 250 python3 comprobar.py pruebas/w.pt | grep -v "^prueba"; ps aux --sort=-%cpu | head -5 | cut -c1-140
+----- salida
+trabajo/cpp/comprobar.py:10: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  def cos(a,b): a,b=a.double().flatten(),b.double().flatten(); return float(a@b/(a.norm()*b.norm()+1e-300))
+números 2570827
+fases (s): generar 0.0, red 0.5, espera 0.0, suma 0.0, optimizador 0.1, espera 0.0 | 31652 fichas en 0.6 s
+ 
+lote 0: pérdida torch 10.432169 propia 10.432030 | dif. relativa total/pluma/x/y/clase/acierto 1.3e-05 6.6e-05 1.0e-05 1.1e-05 1.3e-05 0.0e+00
+   gradientes, peores cosenos: ex.weight 0.999983 bl.3.n2.g 0.999991 rx.weight 0.999992 bl.3.a.weight 0.999993 | mediana 0.9999962 | error relativo mediano: propio 3.1e-03, torch bf16 3.8e-03
+   escalares t (error relativo propio / torch bf16): 1.4e-01/3.5e-01 3.8e-02/1.7e-02 4.6e-03/3.4e-03 5.7e-04/1.1e-02 7.8e-03/7.4e-03 3.0e-03/5.4e-03
+lote 1: pérdida torch 12.538263 propia 12.536472 | dif. relativa total/pluma/x/y/clase/acierto 1.4e-04 2.6e-05 3.4e-04 3.1e-05 2.2e-05 0.0e+00
+   gradientes, peores cosenos: bl.2.n2.g 0.999993 bl.1.qkv.weight 0.999993 bl.0.o.weight 0.999993 bl.1.n2.g 0.999993 | mediana 0.9999976 | error relativo mediano: propio 2.5e-03, torch bf16 3.1e-03
+   escalares t (error relativo propio / torch bf16): 1.3e-03/6.5e-03 1.6e-04/5.8e-03 1.6e-02/1.3e-02 3.6e-04/3.4e-03 1.9e-03/2.3e-03 5.0e-03/1.4e-02
+lote 2: pérdida torch 10.655958 propia 10.656366 | dif. relativa total/pluma/x/y/clase/acierto 3.8e-05 2.2e-04 7.8e-05 2.1e-05 1.7e-05 0.0e+00
+   gradientes, peores cosenos: ex.weight 0.999987 bl.2.n1.g 0.999992 bl.5.n2.g 0.999993 bl.3.n1.g 0.999993 | mediana 0.9999973 | error relativo mediano: propio 2.6e-03, torch bf16 3.1e-03
+   escalares t (error relativo propio / torch bf16): 2.4e-03/1.2e-04 8.4e-04/7.1e-04 3.0e-04/1.1e-03 5.0e-05/6.1e-04 1.6e-03/6.3e-04 1.1e-04/1.6e-03
+paso 0: error relativo del incremento, AdamW máx 3.2e-06 (bl.5.n1.g) | Muon máx 1.8e-02 (bl.3.qkv.weight) coseno mín 0.999845 | EMA máx 1.8e-08 | frente a Newton-Schulz en float64: propio 2.6e-01, torch 2.6e-01
+paso 1: error relativo del incremento, AdamW máx 4.2e-06 (bl.5.n2.g) | Muon máx 6.9e-03 (bl.2.o.weight) coseno mín 0.999977 | EMA máx 8.4e-09
+paso 2: error relativo del incremento, AdamW máx 7.3e-06 (nf.g) | Muon máx 1.1e-02 (bl.5.b.weight) coseno mín 0.999944 | EMA máx 2.9e-08
+TODO CUADRA
+USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root     19864  303 57.5 15302076 9479484 ?    Tl   15:51  48:51 python3 entrena.py --min 50 --sal v1
+root      1774 98.2  0.8 1520650480 143836 ?   Sl   16:07   0:02 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64
+root      1710  6.3  0.7 11618564 116864 ?     Sl   16:07   0:00 node velozweb.cjs pesos_t0.js
+root      1721  5.4  0.5 54970332 91208 ?      Ssl  16:07   0:00 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64
+
+===== 2026-12-23T16:14:09 UTC
+$ grep -n "DS=reserva\|TOC(12)\|TOC(13)" red.h | cut -c1-160; ./compila.sh && timeout 250 python3 comprobar.py pruebas/w.pt | grep -v "^prueba"
+----- salida
+109:    AT=reserva<bf>(ML*(NB+32));KT=reserva<bf>(8*512);S=reserva<float>(128*ST);DS=reserva<bf>(128*128);DT=reserva<bf>(128*128);WT=reserva<bf>(128*128);
+360:      TOC(12) *g(TB.T[l])+=dt;
+366:    TOC(13) // entrada
+trabajo/cpp/comprobar.py:10: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  def cos(a,b): a,b=a.double().flatten(),b.double().flatten(); return float(a@b/(a.norm()*b.norm()+1e-300))
+números 2570827
+fases (s): generar 0.0, red 0.8, espera 0.0, suma 0.0, optimizador 0.1, espera 0.0 | 31652 fichas en 1.1 s
+ 
+lote 0: pérdida torch 10.432169 propia 10.432030 | dif. relativa total/pluma/x/y/clase/acierto 1.3e-05 6.6e-05 1.0e-05 1.1e-05 1.3e-05 0.0e+00
+   gradientes, peores cosenos: ex.weight 0.999983 bl.3.n2.g 0.999991 rx.weight 0.999992 bl.3.a.weight 0.999993 | mediana 0.9999960 | error relativo mediano: propio 3.1e-03, torch bf16 3.8e-03
+   escalares t (error relativo propio / torch bf16): 1.3e-01/3.5e-01 3.6e-02/1.7e-02 4.6e-03/3.4e-03 1.5e-04/1.1e-02 8.0e-03/7.4e-03 3.0e-03/5.4e-03
+lote 1: pérdida torch 12.538857 propia 12.539040 | dif. relativa total/pluma/x/y/clase/acierto 1.5e-05 2.1e-04 1.0e-04 8.4e-05 3.1e-05 0.0e+00
+   gradientes, peores cosenos: bl.1.qkv.weight 0.999993 bl.1.n2.g 0.999994 bl.2.a.weight 0.999994 bl.0.o.weight 0.999994 | mediana 0.9999978 | error relativo mediano: propio 2.3e-03, torch bf16 3.0e-03
+   escalares t (error relativo propio / torch bf16): 2.8e-03/3.5e-03 1.4e-03/6.5e-03 7.2e-03/8.5e-03 1.1e-03/5.6e-03 9.9e-03/4.6e-03 2.2e-02/3.6e-02
+lote 2: pérdida torch 10.655760 propia 10.656096 | dif. relativa total/pluma/x/y/clase/acierto 3.2e-05 3.0e-05 6.2e-05 1.5e-05 1.3e-05 0.0e+00
+   gradientes, peores cosenos: ex.weight 0.999989 bl.3.n1.g 0.999992 bl.2.qkv.weight 0.999994 bl.3.qkv.weight 0.999994 | mediana 0.9999976 | error relativo mediano: propio 2.5e-03, torch bf16 2.9e-03
+   escalares t (error relativo propio / torch bf16): 1.6e-03/1.4e-03 2.2e-03/2.0e-03 1.2e-03/1.1e-03 5.0e-04/2.5e-03 5.1e-04/3.8e-04 2.0e-04/1.9e-03
+paso 0: error relativo del incremento, AdamW máx 4.1e-06 (bl.1.n2.g) | Muon máx 7.7e-03 (bl.5.b.weight) coseno mín 0.999971 | EMA máx 1.8e-08 | frente a Newton-Schulz en float64: propio 2.6e-01, torch 2.6e-01
+paso 1: error relativo del incremento, AdamW máx 5.3e-06 (bl.2.n1.g) | Muon máx 1.3e-02 (bl.5.a.weight) coseno mín 0.999920 | EMA máx 6.8e-09
+paso 2: error relativo del incremento, AdamW máx 5.8e-06 (bl.0.n2.g) | Muon máx 1.1e-02 (bl.1.qkv.weight) coseno mín 0.999936 | EMA máx 3.6e-08
+TODO CUADRA
+

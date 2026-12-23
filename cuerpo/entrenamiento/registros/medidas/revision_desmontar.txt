@@ -1,0 +1,18 @@
+orden: for M in con sin; do MODO=$M timeout 60 nice node --input-type=module -e (guion escrito en la propia orden, va entero al final); done | hora: 2026-12-23 17:15:10 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión (revisión aparte)
+nota: con y sin los empujones que da la página a lo que se queda atascado
+
+con empujon desmontar: vuelven 24 mediana 8.9 max 11.9 empujones a patas 5 vuelcos 15
+  manada bajas tras empujar (1.5,3.5,...s) 1/76 1/76 0/76 1/76 0/76 1/76 vuelcos antes 1 despues 0
+sin empujon desmontar: vuelven 24 mediana 8.9 max 20 empujones a patas 0 vuelcos 0
+  manada bajas tras empujar (1.5,3.5,...s) 1/76 0/76 1/76 0/76 0/76 1/76 vuelcos antes 0 despues 0
+
+orden completa:
+for M in con sin; do MODO=$M timeout 60 nice node --input-type=module -e '
+import fs from "fs";const D=process.cwd()+"/";const {MODO}=process.env;let src=fs.readFileSync(D+"cuerpo/obrero.js","utf8");
+src=src.replace("if(reloj-anclas[a+2]>2.6){",MODO==="sin"?"if(false){":"if(reloj-anclas[a+2]>2.6){globalThis.emp++;").replace("if(reloj-anclas[a+2]>plazo){",MODO==="sin"?"if(false){":"if(reloj-anclas[a+2]>plazo){globalThis.vol++;");globalThis.emp=0;globalThis.vol=0;
+(0,eval)(src+";globalThis.OB=OBRERO");const b=fs.readFileSync(D+"motor/run/k_fase2.bin"),w=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+8690*4));
+let u,un=0;globalThis.postMessage=m=>{if(m.q==="cuadro"){u=m;for(const a of m.av)if(a.q==="union")un++}};const wasm=fs.readFileSync(D+"motor/cuerpo.wasm");
+const nuevo=async(i,man)=>{(0,eval)("("+OB+")()");const di=d=>globalThis.onmessage({data:d});await di({q:"crea",wasm,edades:[w,w,w],edad:2,ruido:0,cfg:{prota:true,numero:0,obreros:1,manada:man,semilla:11+i*37,L:5,area:2.6,radio:30,claro:3.1,caidas:.5,tregua:5,vuelve:4.4,espera:.95,iman:.24,tiron:.3,cx:0,cy:0}});return di};
+const t=[];for(let i=0;i<24;i++){const di=await nuevo(i,0);di({q:"luz",p:[3,1],auto:true});di({q:"pasos",n:60+i*7});un=0;di({q:"desmonta"});let k=0;for(;k<300&&un<5;k++)di({q:"pasos",n:3});t.push(un<5?99:+(k/10).toFixed(1))}t.sort((a,b)=>a-b);
+console.log(MODO,"empujon desmontar: vuelven",t.filter(x=>x<99).length,"mediana",t[12],"max",t[23],"empujones a patas",emp,"vuelcos",vol);
+vol=0;const di=await nuevo(3,76);di({q:"luz",p:[40,0],auto:true});di({q:"pasos",n:300});const v0=vol;vol=0;di({q:"onda",p:[0,0],f:4.2,R:30});di({q:"pasos",n:45});const H=()=>{let c=0,n=0;for(let l=1;l<20;l++)for(let k=0;k<4;k++){const q=(l*4+k)*19*8;n++;if(u.b[q+2]<.25)c++}return c+"/"+n};const a=[H()];for(let s=0;s<5;s++){di({q:"pasos",n:60});a.push(H())}console.log("  manada bajas tras empujar (1.5,3.5,...s)",a.join(" "),"vuelcos antes",v0,"despues",vol);process.exit(0)'; done

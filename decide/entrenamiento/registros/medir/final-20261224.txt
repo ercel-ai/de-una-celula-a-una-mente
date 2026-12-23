@@ -1,0 +1,4 @@
+s2.bin sims 1200 | 10 mapas, 1538M posiciones exactas, captura mas larga 60, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 3.16 turnos | jugada perfecta: presa 97.9% (pierde 0.12) cazadoras 82.5% (pierde 0.40)
+  contra presa PERFECTA: caza 100.0% en 77.2 turnos (perfecto 42.3) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 40.8 de 42.3
+  101s

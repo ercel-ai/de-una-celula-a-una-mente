@@ -1,0 +1,116 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:50:04 y las 16:12:08 UTC. Los arranques desde cero que se abandonaron antes del bueno. De los dos primeros solo queda lo que se vio en pantalla; de los otros dos, v1-a.log y v2-a.log.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 15:50:04 UTC
+$ mkdir -p r && FOTOS=r/foto nohup ./entrena r/a.bin 240 - 48 1.5e-3 > r/a.log 2>&1 & sleep 75; cd ; tail -5 r/a.log
+[...]
+--- salida, 15:51:20 UTC (solo las líneas de esta prueba)
+0.7m paso 6 part 303 evals 2.9M | caza 0.571 dur 103.9 | v 0.2504 p 2.6213 (e 1.9616) | 1514 jug/s jugar 97%
+1.1m paso 36 part 384 evals 3.7M | caza 0.605 dur 79.0 | v 0.1831 p 2.6135 (e 1.9561) | 1218 jug/s jugar 85%
+
+### 15:53:01 UTC
+$ cd ; python3 - <<'E'
+s=open('entrena.cpp').read()
+s=s.replace("vector<unique_ptr<A>> T(NT);","vector<unique_ptr<A>> T(NT); vector<Base*> BA(NT); for(auto&b:BA)b=(Base*)aligned_alloc(64,sizeof(Base));")
+s=s.replace("for(int paso=0;paso<12;paso++){ if(!g.vivo){","Base&BB=*BA[id]; if(g.vivo)prepara(MED,maps[g.mapa],BB); for(int paso=0;paso<16;paso++){ if(!g.vivo){")
+s=s.replace("g.s.tipo=z.k(3); }","g.s.tipo=z.k(3); prepara(MED,m,BB); }")
+s=s.replace("adelante(MED,m,s,tr)","adelante(MED,m,s,tr,&BB)")
+open('entrena.cpp','w').write(s)
+E
+(clang++ -O3 -march=native -mprefer-vector-width=512 -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena || g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena) 2>&1 | grep -E "error" ; ls -la entrena; rm -f r/*; FOTOS=r/foto nohup ./entrena r/a.bin 240 - 40 2e-3 > r/a.log 2>&1 & sleep 50; tail -3 r/a.log
+--- salida, 15:53:57 UTC (solo las líneas de esta prueba)
+0.3m paso 48 part 508 evals 3.6M | caza 0.699 dur 83.1 | v 0.2237 p 2.6264 (e 1.9409) | 4338 jug/s jugar 84%
+0.7m paso 144 part 801 evals 6.2M | caza 0.188 dur 141.9 | v 0.1499 p 2.6150 (e 1.9331) | 3756 jug/s jugar 76%
+
+### 15:54:49 UTC
+$ [...]
+tail -2 r/a.log; echo 15 > /proc/self/autogroup; time ./examen r/a.bin 40 1 24; tail -2 r/a.log
+--- salida, 15:56:50 UTC (solo las líneas de esta prueba)
+1.4m paso 348 part 1457 evals 11.7M | caza 0.228 dur 139.2 | v 0.1080 p 2.5560 (e 1.8499) | 3576 jug/s jugar 72%
+1.7m paso 438 part 1756 evals 14.2M | caza 0.261 dur 137.9 | v 0.1068 p 2.5203 (e 1.8243) | 3432 jug/s jugar 71%
+
+### 15:57:06 UTC
+$ cd ; pkill -x entrena; cp r/a.bin /tmp/viejo.bin; python3 - <<'E'
+s=open('entrena.cpp').read()
+s=s.replace("struct Juego{ int mapa; Estado s; int t;","struct Juego{ int mapa; Estado s; int t,tope;")
+s=s.replace("g.t=0; g.h.clear();","g.t=0; g.tope=z.k(4)?40:160; g.h.clear();")
+s=s.replace("g.t>=160","g.t>=g.tope")
+s=s.replace("int pasos=6;","int pasos=10; size_t vent=min(llenos,(size_t)(150000+.25*jugadas));")
+s=s.replace("do i=((u64)mt()*llenos)>>32;while","do i=(wb+CAP-1-(((u64)mt()*vent)>>32))%CAP;while")
+s=s.replace("sC+=c; sT+=g.t; sN++;","if(g.tope>40||c){sC+=c; sT+=g.t; sN++;}")
+open('entrena.cpp','w').write(s)
+E
+sed -i 's/if(g.tope>40||c){sC+=c; sT+=g.t; sN++;}/if(g.tope>40){sC+=c; sT+=g.t; sN++;}/' entrena.cpp
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena 2>&1 | grep -E " error"; rm -f r/*; FOTOS=r/foto nohup ./entrena r/a.bin 240 - 40 2e-3 > r/a.log 2>&1 & sleep 100; cat [salida de la orden anterior]; tail -3 r/a.log
+--- salida, 15:58:49 UTC (solo las líneas de esta prueba)
+1.4m paso 348 part 1457 evals 11.7M | caza 0.228 dur 139.2 | v 0.1080 p 2.5560 (e 1.8499) | 3576 jug/s jugar 72%
+1.7m paso 438 part 1756 evals 14.2M | caza 0.261 dur 137.9 | v 0.1068 p 2.5203 (e 1.8243) | 3432 jug/s jugar 71%
+r/a.bin sims 40 | 1 mapas, 201M posiciones exactas, captura mas larga 56, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 5.77 turnos | jugada perfecta: presa 79.6% (pierde 1.67) cazadoras 34.8% (pierde 3.65)
+  contra presa PERFECTA: caza 0.0% en 0.0 turnos (perfecto 0.0) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 34.7 de 42.4
+  127s
+3.4m paso 906 part 3323 evals 26.9M | caza 0.272 dur 132.9 | v 0.1162 p 2.3678 (e 1.6988) | 3275 jug/s jugar 68%
+3.8m paso 1008 part 3655 evals 29.7M | caza 0.256 dur 139.6 | v 0.1166 p 2.3338 (e 1.6743) | 3279 jug/s jugar 68%
+0.7m paso 260 part 1396 evals 5.4M | caza 0.193 dur 142.5 | v 0.1018 p 2.5824 (e 1.8601) | 3271 jug/s jugar 62%
+1.0m paso 410 part 2025 evals 7.8M | caza 0.159 dur 147.6 | v 0.0943 p 2.5379 (e 1.8240) | 3178 jug/s jugar 60%
+1.4m paso 560 part 2659 evals 10.3M | caza 0.113 dur 146.8 | v 0.0879 p 2.4884 (e 1.7958) | 3104 jug/s jugar 59%
+
+### 16:00:40 UTC
+$ [...]
+(echo 5 > /proc/self/autogroup; ./examen r/a.bin 40 1 16)
+--- salida, 16:01:05 UTC (solo las líneas de esta prueba)
+3.1m paso 1310 part 5819 evals 22.6M | caza 0.161 dur 146.5 | v 0.0554 p 2.2244 (e 1.6606) | 3009 jug/s jugar 58%
+3.5m paso 1450 part 6419 evals 24.8M | caza 0.163 dur 147.8 | v 0.0527 p 2.1849 (e 1.6427) | 2983 jug/s jugar 58%
+r/a.bin sims 40 | 1 mapas, 201M posiciones exactas, captura mas larga 56, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 17.15 turnos | jugada perfecta: presa 91.2% (pierde 0.24) cazadoras 57.1% (pierde 1.86)
+  contra presa PERFECTA: caza 0.0% en 0.0 turnos (perfecto 0.0) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 35.6 de 42.4
+  22s
+
+### 16:08:05 UTC
+$ cd ; pkill -x entrena; mkdir -p v1; mv r/* v1/; python3 - <<'E'
+s=open('cerebro.h').read()
+s=s.replace("struct Azar{","""static float lnat(float x){ union{float f;int i;}u; u.f=x; int e=((u.i>>23)&255)-127; u.i=(u.i&0x7fffff)|0x3f800000; float m=u.f; if(m>1.41421356f){m*=.5f;e++;} float y=(m-1)/(m+1),z=y*y; return e*.693147181f+2*y*(1+z*(.333333333f+z*(.2f+z*(.142857143f+z*.111111111f)))); }
+// valor descontado: w=GAM^T. Promediar w (y no T) hace que un futuro que acaba en captura cuente, aunque otros mil fallen.
+constexpr float GAM=.965f, LG=.0356272f; SIEMPRE float aW(float T){return expo(-LG*T);} SIEMPRE float deW(float w){return fmn(-lnat(fmx(w,1e-9f))/LG,TMAX);}
+struct Azar{""")
+open('cerebro.h','w').write(s)
+s=open('arbol.h').read()
+a=s.index("  int elige(int k)const{"); b=s.index("  // una simulacion")
+s=s[:a]+"""  int elige(int k)const{ const Nodo&x=a[k]; bool ella=x.tipo>=1&&x.tipo<=3; float c=cp*raiz((float)x.n+1), base=fmx(x.n?x.suma/x.n:x.v,1e-6f), inv=1/(base*ESCALA*(1-GAM)); float M=-1e30f;int b=0; float fpu=ella?-.3f:-.3f;
+    for(int i=0;i<x.nh;i++){const Nodo&y=a[x.h0+i]; float s=fpu; if(y.n){float w=y.suma/y.n; if(!ella)w*=GAM; s=(w-base)*inv; if(!ella)s=-s;} s+=c*y.P/(1+y.n); if(s>M){M=s;b=i;}} return x.h0+b; }
+"""+s[b:]
+s=s.replace("if(x.fin){v=0;break;}","if(x.fin){v=1;break;}").replace("v=fmn(v+1,TMAX); k=pa;","v*=GAM; k=pa;")
+s=s.replace("float v=ev(est(x),pol[ne]); ne++; x.v=v; return v;","float v=aW(ev(est(x),pol[ne])); ne++; x.v=v; return v;")
+s=s.replace("""  // el valor guardado en un nodo es «turnos que faltan desde ese nodo»
+  float valor(int k=0)const{return a[k].n?a[k].suma/a[k].n:a[k].v;}""","""  // el valor guardado en un nodo es GAM^(turnos que faltan desde ese nodo)
+  float peso(int k=0)const{return a[k].n?a[k].suma/a[k].n:a[k].v;} float valor(int k=0)const{return deW(peso(k));}
+  // lo que vale la raiz siguiendo la mejor jugada, sin el lastre de lo explorado
+  float mejor()const{ int k=0,q=a[0].tipo>=1&&a[0].tipo<=3?3:1; for(int i=0;i<q;i++){int b=a[k].h0>=0?masvisto(k):-1; if(b<0||a[b].n<2)break; k=b;} float w=peso(k); if(k&&q==1)w*=GAM; return w; }""")
+open('arbol.h','w').write(s)
+s=open('entrena.cpp').read()
+s=s.replace("struct Pos{ int mapa,ver; Estado s; float pi[21]; float T; };","struct Pos{ int mapa,ver; Estado s; float pi[21]; float T; bool corte; };")
+s=s.replace("int S=SIM;","int S=g.s.tipo==1?SIM*2:SIM*5/8;")
+s=s.replace("P.T=t.valor(); g.h.push_back(P);","P.T=t.mejor(); P.corte=false; g.h.push_back(P);")
+s=s.replace("k=x.h0+b; if(t.a[k].fin&&q==3){break;}","k=x.h0+b; {float mxn=0;for(int c=0;c<x.nh;c++)mxn=max(mxn,(float)t.a[x.h0+c].n); if(t.a[k].n<.7f*mxn)g.h.back().corte=true;} if(t.a[k].fin&&q==3){break;}")
+a=s.index("float v=0; if(!c){v=g.h.back().T;"); b=s.index("npar++; sC+=c;") if "npar++; sC+=c;" in s else s.index("npar++;",a)
+s=s[:a]+"""float v=1; if(!c){v=g.h.back().T; if(g.h.back().s.tipo!=1)v/=GAM;} for(int i=(int)g.h.size()-1;i>=0;i--){ Pos&P=g.h[i]; if(P.s.tipo!=1)v*=GAM; if(P.corte&&!(c&&i==(int)g.h.size()-1))v=P.T; else v=.8f*v+.2f*P.T; P.T=deW(v); sal[id].push_back(P);} """+s[b:]
+open('entrena.cpp','w').write(s)
+E
+grep -n "corte" entrena.cpp | cut -c1-200 | head; g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena 2>&1 | grep -E " error"; g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 examen.cpp -o examen 2>&1 | grep -E " error"; FOTOS=r/foto nohup ./entrena r/a.bin 400 - 40 2e-3 > r/a.log 2>&1 & sleep 60; tail -2 r/a.log
+--- salida, 16:09:11 UTC (solo las líneas de esta prueba)
+0.3m paso 100 part 804 evals 3.0M | caza 0.675 dur 77.5 | v 0.2867 p 2.6296 (e 2.0859) | 3455 jug/s jugar 71%
+0.7m paso 210 part 1284 evals 4.9M | caza 0.193 dur 138.6 | v 0.1108 p 2.5976 (e 2.0528) | 2846 jug/s jugar 63%
+
+### 16:11:45 UTC
+$ cd ; cp r/a.bin r2.bin; tail -1 r/a.log; timeout 100 ./examen r2.bin 40 1 16;  timeout 100 ./examen r2.bin 400 1 16 | tail -4; tail -1 r/a.log
+--- salida, 16:12:08 UTC
+3.5m paso 1220 part 5646 evals 22.8M | caza 0.256 dur 138.5 | v 0.0391 p 2.3996 (e 1.9568) | 2550 jug/s jugar 57%
+r2.bin sims 40 | 1 mapas, 201M posiciones exactas, captura mas larga 56, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 4.21 turnos | jugada perfecta: presa 88.2% (pierde 0.59) cazadoras 42.9% (pierde 2.29)
+  contra presa PERFECTA: caza 0.0% en 0.0 turnos (perfecto 0.0) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 34.8 de 42.4
+  6s
+r2.bin sims 400 | 1 mapas, 201M posiciones exactas, captura mas larga 56, escapa siempre 0.000000
+  tiempo que calcula vs real: error medio 3.75 turnos | jugada perfecta: presa 91.2% (pierde 0.35) cazadoras 57.1% (pierde 1.43)
+  contra presa PERFECTA: caza 0.0% en 0.0 turnos (perfecto 0.0) | perseguidoras tontas cazan 0.0% | huyendo de cazadoras PERFECTAS aguanta 36.1 de 42.4
+  17s
+3.8m paso 1320 part 6121 evals 24.5M | caza 0.253 dur 136.1 | v 0.0424 p 2.3795 (e 1.9413) | 2486 jug/s jugar 57%

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aprende a andar</title>
+<meta name="claude:search" content="Pieza interactiva en español. Una criatura en tres dimensiones hecha de células azules de cristal aprende a andar sola entre cientos de compañeras. Cada trozo de su cuerpo ejecuta la misma red neuronal. Se le arranca una pata con el dedo, cambia el paso, y la pata vuelve a buscarla. Aprendizaje por refuerzo, robot con patas, simulador, WebGL.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="cuerpo.css">
+<style>html,body{height:100%;margin:0;background:#05021a;overflow:hidden;overscroll-behavior:none}#cuerpo{position:fixed;inset:0}#cab{position:fixed;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:9px;min-height:44px;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 0 28px;color:#eaf4ff;font:600 17px Archivo,Arial,sans-serif;pointer-events:none}@media(max-width:700px){#cab{padding-left:18px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);font-size:15px}}</style>
+</head>
+<body>
+<div id="cab"><svg width="26" height="26" class="globo" viewBox="826 562 276 276" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="cab-globo" x1="826" y1="700" x2="1102" y2="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#81d6f3"></stop><stop offset="1" stop-color="#4385f5"></stop></linearGradient></defs><path fill="url(#cab-globo)" d="M1051.94,593.61l-79.38,43.77-.06.03,2.05,1.19,13.54,7.82c18.04,10.42,40.22,10.64,58.46.57l35.01-19.32c-7.88-12.84-17.86-24.35-29.62-34.06ZM955.3,637.38l-79.24-43.66c-11.62,9.6-21.47,20.94-29.26,33.56l35.28,19.45c18.23,10.05,40.39,9.83,58.43-.57l14.16-8.17.83-.5-.2-.11ZM826.4,690.33c-.25,3.22-.36,6.46-.36,9.71,0,24.66,6.57,48.35,18.5,68.98,11.9,20.64,29.15,38.22,50.51,50.54,3.47,2,6.99,3.83,10.57,5.46v-34.98c0-34.58-18.81-66.42-49.09-83.11l-30.13-16.6ZM914.69,738.98l-.75-.42v90.06c14.78,5.77,30.34,8.9,45.96,9.35v-38.56c0-21.24-11.33-40.88-29.73-51.5l-15.48-8.94ZM1101.75,690.36l-30.16,16.61c-30.3,16.69-49.11,48.53-49.11,83.12v34.96c3.61-1.66,7.13-3.49,10.6-5.49,21.33-12.32,38.58-29.9,50.51-50.54,11.93-20.64,18.5-44.32,18.5-68.98,0-3.25-.11-6.46-.33-9.68ZM1012.47,739.57h-.03l-14.47,8.35c-18.4,10.62-29.74,30.25-29.74,51.5v38.56c15.62-.44,31.15-3.58,45.93-9.35v-90.06l-1.69,1ZM1085.72,634.89l-32.49,17.91c-18.97,10.46-30.75,30.41-30.75,52.07v19.66l78.33-43.16c-2.22-16.42-7.38-32.15-15.09-46.49ZM842.63,634.47c-7.82,14.45-13.07,30.32-15.31,46.88l78.3,43.16v-20.19c0-21.66-11.78-41.61-30.75-52.07l-32.24-17.77ZM1033.07,580.49c-21.36-12.32-45.18-18.47-69.01-18.47s-47.68,6.16-69.01,18.47c-4.11,2.39-8.04,4.94-11.82,7.66l34.87,19.22c28.52,15.73,63.12,15.73,91.64,0l35-19.3c-3.74-2.72-7.63-5.24-11.68-7.57Z"></path></svg><span>Ercel</span></div>
+<section id="cuerpo"></section>
+<script src="cuerpo.js"></script>
+<script>
+{const c=PIEZAS.cuerpo;c.monta(document.getElementById('cuerpo')).then(v=>v!==false&&c.arranca({solo:new URLSearchParams(location.search).has('solo')}));
+document.addEventListener('visibilitychange',()=>document.hidden?c.pausa():c.sigue())}
+</script>
+</body>
+</html>

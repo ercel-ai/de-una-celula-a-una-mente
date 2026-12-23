@@ -1,0 +1,82 @@
+===== 2026-12-23T15:57:57 UTC
+$ time taskset -c 0,1 python3 pruebas/cuant.py trabajo/t0.pt; python3 exporta.py ../t0.pt pruebas/pesos_t0.js
+----- salida
+float32                            ciego 7.8657 (+0.0000) clase 7.7016 (+0.0000) acierta 0.0181 | dicho 8.0435 (+0.0000)
+pesos 8 bits                       ciego 7.8655 (-0.0002) clase 7.6989 (-0.0027) acierta 0.0182 | dicho 8.0432 (-0.0003)
+pesos 7 bits                       ciego 7.8658 (+0.0001) clase 7.7013 (-0.0002) acierta 0.0183 | dicho 8.0434 (-0.0001)
+pesos 6 bits                       ciego 7.8669 (+0.0013) clase 7.7117 (+0.0101) acierta 0.0182 | dicho 8.0446 (+0.0011)
+pesos 5 bits                       ciego 7.8678 (+0.0021) clase 7.7033 (+0.0017) acierta 0.0183 | dicho 8.0463 (+0.0028)
+pesos 6b + act 8 bits              ciego 7.8667 (+0.0011) clase 7.7100 (+0.0084) acierta 0.0181 | dicho 8.0444 (+0.0010)
+pesos 6b + act 8b, b y o 16b       ciego 7.8669 (+0.0013) clase 7.7122 (+0.0106) acierta 0.0181 | dicho 8.0446 (+0.0011)
+pesos 6b + act 7 bits              ciego 7.8666 (+0.0009) clase 7.7075 (+0.0059) acierta 0.0181 | dicho 8.0442 (+0.0007)
+pesos 6b + act 8b, b 16b           ciego 7.8669 (+0.0012) clase 7.7121 (+0.0105) acierta 0.0181 | dicho 8.0446 (+0.0011)
+float + act 8 bits                 ciego 7.8655 (-0.0002) clase 7.6994 (-0.0021) acierta 0.0181 | dicho 8.0433 (-0.0002)
+
+real	1m6.595s
+user	1m55.346s
+sys	0m12.798s
+Command did not complete within its 120s timeout and was moved to the background (ID: b9472am7f). Output is being written to: borrador If it exits while you are still working you will be notified, but it is terminated when you give your final response and no notification can follow that — so do not end your turn to wait for it; if you need its result, wait for it before giving your final response. It is running now: do not start a second copy while it runs. To check interim output, use Read on that file path.
+Session cwd remains trabajo/; directory changes made by the backgrounded command do not apply to subsequent commands.
+
+===== 2026-12-23T16:17:07 UTC
+$ cd trabajo/motor/pruebas; cp ../../corre/v2.bin foto.bin && taskset -c 0,1 nice python3 ../../corre/a_pt.py foto.bin foto.pt && taskset -c 0,1 nice python3 cuant.py foto.pt; tail -3 ../../corre/v2.log
+----- salida
+foto.pt vistos 254420 fichas 10743022 seg 300
+float32                            ciego 7.0280 (+0.0000) clase 2.9183 (+0.0000) acierta 0.3266 | dicho 7.0900 (+0.0000)
+pesos 8 bits                       ciego 7.0281 (+0.0001) clase 2.9183 (+0.0000) acierta 0.3262 | dicho 7.0901 (+0.0000)
+pesos 7 bits                       ciego 7.0284 (+0.0004) clase 2.9177 (-0.0006) acierta 0.3269 | dicho 7.0902 (+0.0002)
+pesos 6 bits                       ciego 7.0296 (+0.0016) clase 2.9200 (+0.0017) acierta 0.3253 | dicho 7.0916 (+0.0016)
+pesos 5 bits                       ciego 7.0339 (+0.0060) clase 2.9284 (+0.0101) acierta 0.3248 | dicho 7.0950 (+0.0049)
+pesos 6b + act 8 bits              ciego 7.0298 (+0.0018) clase 2.9207 (+0.0024) acierta 0.3250 | dicho 7.0918 (+0.0018)
+pesos 6b + act 8b, b y o 16b       ciego 7.0297 (+0.0017) clase 2.9205 (+0.0022) acierta 0.3253 | dicho 7.0919 (+0.0018)
+pesos 6b + act 7 bits              ciego 7.0306 (+0.0026) clase 2.9210 (+0.0027) acierta 0.3255 | dicho 7.0928 (+0.0028)
+pesos 6b + act 8b, b 16b           ciego 7.0297 (+0.0018) clase 2.9206 (+0.0023) acierta 0.3250 | dicho 7.0918 (+0.0018)
+float + act 8 bits                 ciego 7.0281 (+0.0001) clase 2.9184 (+0.0001) acierta 0.3263 | dicho 7.0903 (+0.0003)
+5.7m paso 1133 dib 285k 835/s fich/s 35140 lr 1.00 | 7.168 3.382 0.262 3.489 3.416 0.237
+6.7m paso 1289 dib 323k 806/s fich/s 33949 lr 1.00 | 7.123 3.326 0.255 3.475 3.392 0.248
+7.7m paso 1451 dib 364k 790/s fich/s 33232 lr 1.00 | 7.137 3.281 0.258 3.481 3.398 0.254
+
+===== 2026-12-23T16:27:08 UTC
+$ cd trabajo/motor/pruebas; cp ../../corre/v2.bin foto.bin; cd ..; nice python3 exporta.py pruebas/foto.bin pesos.js; cd pruebas; nice taskset -c 0,1 python3 cuant.py foto.bin; nice taskset -c 0,1 python3 compara.py foto.bin ../pesos.js | grep -v "madd\|dot16\|mul16"; nice node suena.cjs ../pesos.js dibujos.json .75 && python3 lamina.py dibujos.json lamina_libre.png lamina_circulo.png; nice node muestreo.cjs ../pesos.js 1500
+----- salida
+pesos.js 2.659 MB, 2566080 pesos de 6 bits, 16077 float32
+float32                            ciego 6.8564 (+0.0000) clase 2.4336 (+0.0000) acierta 0.4240 | dicho 6.8790 (+0.0000)
+pesos 8 bits                       ciego 6.8566 (+0.0002) clase 2.4334 (-0.0002) acierta 0.4240 | dicho 6.8794 (+0.0003)
+pesos 7 bits                       ciego 6.8572 (+0.0009) clase 2.4348 (+0.0012) acierta 0.4237 | dicho 6.8799 (+0.0009)
+pesos 6 bits                       ciego 6.8618 (+0.0054) clase 2.4356 (+0.0020) acierta 0.4232 | dicho 6.8835 (+0.0045)
+pesos 5 bits                       ciego 6.8744 (+0.0180) clase 2.4439 (+0.0103) acierta 0.4228 | dicho 6.8961 (+0.0171)
+pesos 6b + act 8 bits              ciego 6.8623 (+0.0059) clase 2.4354 (+0.0018) acierta 0.4226 | dicho 6.8838 (+0.0048)
+pesos 6b + act 8b, b y o 16b       ciego 6.8621 (+0.0057) clase 2.4360 (+0.0024) acierta 0.4226 | dicho 6.8838 (+0.0048)
+pesos 6b + act 7 bits              ciego 6.8631 (+0.0068) clase 2.4369 (+0.0033) acierta 0.4229 | dicho 6.8853 (+0.0063)
+pesos 6b + act 8b, b 16b           ciego 6.8622 (+0.0058) clase 2.4358 (+0.0022) acierta 0.4231 | dicho 6.8840 (+0.0049)
+float + act 8 bits                 ciego 6.8568 (+0.0004) clase 2.4343 (+0.0007) acierta 0.4236 | dicho 6.8796 (+0.0005)
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 4.68, clase 2.29
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.20437 med 0.03418 KL 1.6e-04 | x máx 1.07324 med 0.06172 KL 9.1e-04 | y máx 1.79371 med 0.13413 KL 3.4e-03 | clase máx 0.54760 med 0.05927 KL 2.0e-03
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00000 med 0.00000 KL 3.9e-14 | x máx 0.00002 med 0.00000 KL 2.8e-13 | y máx 0.00002 med 0.00000 KL 4.4e-13 | clase máx 0.00001 med 0.00000 KL 4.6e-13
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00000 med 0.00000 KL 4.5e-14 | x máx 0.00002 med 0.00000 KL 2.8e-13 | y máx 0.00002 med 0.00000 KL 4.0e-13 | clase máx 0.00001 med 0.00000 KL 4.6e-13
+motor relajado, pesos.js vs PyTorch 6 bits     pluma máx 0.08024 med 0.01247 KL 2.5e-05 | x máx 0.32284 med 0.02637 KL 1.8e-04 | y máx 0.38587 med 0.03831 KL 3.0e-04 | clase máx 0.20644 med 0.03018 KL 5.3e-04
+motor relajado, pesos.js vs PyTorch float32    pluma máx 0.19069 med 0.03641 KL 1.8e-04 | x máx 1.04794 med 0.06788 KL 1.1e-03 | y máx 1.83086 med 0.13742 KL 3.6e-03 | clase máx 0.60655 med 0.06678 KL 2.6e-03
+versiones enteras idénticas bit a bit: True
+versión madd
+[ 'puntos de media 67.2', 'puntos de media 50.9' ]
+1500 dibujos, 40.7 fichas de media, 0.0% llegan al tope; sorpresa media 7.171 nats por ficha
+
+===== 2026-12-23T16:32:54 UTC
+$ cd pruebas; nice taskset -c 0,1 python3 cuant.py foto.bin
+----- salida
+12 67822 3.615799
+float32                            ciego 6.8564 (+0.0000) clase 2.4336 (+0.0000) acierta 0.4240 | dicho 6.8790 (+0.0000)
+pesos 8 bits, redondeo simple      ciego 6.8565 (+0.0002) clase 2.4334 (-0.0002) acierta 0.4240 | dicho 6.8793 (+0.0003)
+pesos 8 bits, redondeo fino        ciego 6.8565 (+0.0001) clase 2.4337 (+0.0001) acierta 0.4237 | dicho 6.8791 (+0.0001)
+pesos 7 bits, redondeo simple      ciego 6.8571 (+0.0008) clase 2.4348 (+0.0012) acierta 0.4237 | dicho 6.8797 (+0.0006)
+pesos 7 bits, redondeo fino        ciego 6.8567 (+0.0004) clase 2.4339 (+0.0003) acierta 0.4239 | dicho 6.8793 (+0.0002)
+pesos 6 bits, redondeo simple      ciego 6.8601 (+0.0038) clase 2.4356 (+0.0020) acierta 0.4232 | dicho 6.8819 (+0.0029)
+pesos 6 bits, redondeo fino        ciego 6.8574 (+0.0010) clase 2.4347 (+0.0011) acierta 0.4236 | dicho 6.8804 (+0.0014)
+pesos 5 bits, redondeo simple      ciego 6.8725 (+0.0162) clase 2.4439 (+0.0103) acierta 0.4228 | dicho 6.8940 (+0.0150)
+pesos 5 bits, redondeo fino        ciego 6.8617 (+0.0054) clase 2.4369 (+0.0033) acierta 0.4234 | dicho 6.8845 (+0.0055)
+pesos 6b + act 8 bits              ciego 6.8578 (+0.0014) clase 2.4352 (+0.0016) acierta 0.4235 | dicho 6.8805 (+0.0015)
+pesos 6b + act 8b, b y o 16b       ciego 6.8575 (+0.0012) clase 2.4349 (+0.0013) acierta 0.4236 | dicho 6.8807 (+0.0016)
+pesos 6b + act 7 bits              ciego 6.8588 (+0.0025) clase 2.4353 (+0.0017) acierta 0.4236 | dicho 6.8826 (+0.0035)
+pesos 6b + act 8b, b 16b           ciego 6.8577 (+0.0013) clase 2.4349 (+0.0013) acierta 0.4238 | dicho 6.8807 (+0.0016)
+float + act 8 bits                 ciego 6.8568 (+0.0004) clase 2.4343 (+0.0007) acierta 0.4236 | dicho 6.8796 (+0.0005)
+

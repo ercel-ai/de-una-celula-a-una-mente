@@ -1,0 +1,7 @@
+orden: (node vuelta.mjs motor/run/k_ult.bin 12 .12 1 & node vuelta.mjs motor/run/k_ult.bin 12 .12 0 & wait) | hora: 2026-12-23 16:20:25 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+nota: con la pata lanzada más lejos e imán de .17; iban a la vez y la salida no dice cuál es cuál
+
+vuelven 10 de 12 mediana 6.5 
+0.93 ok 8.5 | 0.70 no d0.9>0.8 ult 0.8 mov 0.3 | 0.69 ok 9 | 0.56 ok 3 | 0.62 ok 7 | 1.04 ok 5.5 | 1.12 ok 7 | 0.13 ok 4.5 | 0.69 ok 6.5 | 0.66 ok 3 | 0.57 no d4.6>0.8 ult 0.9 mov 0.6 | 0.38 ok 6.5
+vuelven 5 de 12 mediana 3 
+0.93 ok 4.5 | 0.70 no d0.9>0.8 ult 0.8 mov 0.4 | 0.69 no d1.4>1.3 ult 1.5 mov 0.4 | 0.56 ok 5 | 0.62 no d1.5>1.4 ult 1.5 mov 0.1 | 1.04 ok 3 | 1.12 ok 3 | 0.13 ok 3 | 0.69 no d1.4>1.3 ult 1.4 mov 0.1 | 0.66 no d0.8>0.7 ult 0.7 mov 0.6 | 0.57 no d1.2>1.1 ult 1.1 mov 0.6 | 0.38 no d1.3>1.3 ult 1.3 mov 0.4

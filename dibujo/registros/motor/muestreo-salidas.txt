@@ -1,0 +1,88 @@
+===== 2026-12-23T16:21:19 UTC
+$ nice node muestreo.cjs ../pesos.js 1500; nice taskset -c 0,1 python3 compara.py foto.pt ../pesos.js
+----- salida
+1500 dibujos, 37.0 fichas de media, 0.0% llegan al tope; sorpresa media 7.270 nats por ficha
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 4.20, clase 2.28
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.14879 med 0.02434 KL 1.3e-04 | x máx 0.72694 med 0.04585 KL 6.3e-04 | y máx 0.82538 med 0.05648 KL 7.3e-04 | clase máx 0.33171 med 0.04618 KL 1.4e-03
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00000 med 0.00000 KL 3.4e-14 | x máx 0.00001 med 0.00000 KL 2.3e-13 | y máx 0.00002 med 0.00000 KL 2.0e-13 | clase máx 0.00001 med 0.00000 KL 3.8e-13
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00000 med 0.00000 KL 3.0e-14 | x máx 0.00001 med 0.00000 KL 2.3e-13 | y máx 0.00002 med 0.00000 KL 2.1e-13 | clase máx 0.00001 med 0.00000 KL 3.8e-13
+motor relajado, pesos.js vs PyTorch 6 bits     pluma máx 0.07273 med 0.00861 KL 1.5e-05 | x máx 0.30561 med 0.02102 KL 1.3e-04 | y máx 0.30224 med 0.02401 KL 1.2e-04 | clase máx 0.16580 med 0.02338 KL 3.3e-04
+motor relajado, pesos.js vs PyTorch float32    pluma máx 0.15830 med 0.02579 KL 1.6e-04 | x máx 0.81755 med 0.05055 KL 7.6e-04 | y máx 0.94034 med 0.06158 KL 8.6e-04 | clase máx 0.34924 med 0.05179 KL 1.7e-03
+motor madd, pesos.js vs PyTorch 6 bits         pluma máx 0.07273 med 0.00861 KL 1.5e-05 | x máx 0.30561 med 0.02102 KL 1.3e-04 | y máx 0.30224 med 0.02401 KL 1.2e-04 | clase máx 0.16580 med 0.02338 KL 3.3e-04
+motor madd, pesos.js vs PyTorch float32        pluma máx 0.15830 med 0.02579 KL 1.6e-04 | x máx 0.81755 med 0.05055 KL 7.6e-04 | y máx 0.94034 med 0.06158 KL 8.6e-04 | clase máx 0.34924 med 0.05179 KL 1.7e-03
+motor dot16, pesos.js vs PyTorch 6 bits        pluma máx 0.07273 med 0.00861 KL 1.5e-05 | x máx 0.30561 med 0.02102 KL 1.3e-04 | y máx 0.30224 med 0.02401 KL 1.2e-04 | clase máx 0.16580 med 0.02338 KL 3.3e-04
+motor dot16, pesos.js vs PyTorch float32       pluma máx 0.15830 med 0.02579 KL 1.6e-04 | x máx 0.81755 med 0.05055 KL 7.6e-04 | y máx 0.94034 med 0.06158 KL 8.6e-04 | clase máx 0.34924 med 0.05179 KL 1.7e-03
+motor mul16, pesos.js vs PyTorch 6 bits        pluma máx 0.07273 med 0.00861 KL 1.5e-05 | x máx 0.30561 med 0.02102 KL 1.3e-04 | y máx 0.30224 med 0.02401 KL 1.2e-04 | clase máx 0.16580 med 0.02338 KL 3.3e-04
+motor mul16, pesos.js vs PyTorch float32       pluma máx 0.15830 med 0.02579 KL 1.6e-04 | x máx 0.81755 med 0.05055 KL 7.6e-04 | y máx 0.94034 med 0.06158 KL 8.6e-04 | clase máx 0.34924 med 0.05179 KL 1.7e-03
+versiones enteras idénticas bit a bit: True
+
+===== 2026-12-23T16:27:08 UTC
+$ cd trabajo/motor/pruebas; cp ../../corre/v2.bin foto.bin; cd ..; nice python3 exporta.py pruebas/foto.bin pesos.js; cd pruebas; nice taskset -c 0,1 python3 cuant.py foto.bin; nice taskset -c 0,1 python3 compara.py foto.bin ../pesos.js | grep -v "madd\|dot16\|mul16"; nice node suena.cjs ../pesos.js dibujos.json .75 && python3 lamina.py dibujos.json lamina_libre.png lamina_circulo.png; nice node muestreo.cjs ../pesos.js 1500
+----- salida
+pesos.js 2.659 MB, 2566080 pesos de 6 bits, 16077 float32
+float32                            ciego 6.8564 (+0.0000) clase 2.4336 (+0.0000) acierta 0.4240 | dicho 6.8790 (+0.0000)
+pesos 8 bits                       ciego 6.8566 (+0.0002) clase 2.4334 (-0.0002) acierta 0.4240 | dicho 6.8794 (+0.0003)
+pesos 7 bits                       ciego 6.8572 (+0.0009) clase 2.4348 (+0.0012) acierta 0.4237 | dicho 6.8799 (+0.0009)
+pesos 6 bits                       ciego 6.8618 (+0.0054) clase 2.4356 (+0.0020) acierta 0.4232 | dicho 6.8835 (+0.0045)
+pesos 5 bits                       ciego 6.8744 (+0.0180) clase 2.4439 (+0.0103) acierta 0.4228 | dicho 6.8961 (+0.0171)
+pesos 6b + act 8 bits              ciego 6.8623 (+0.0059) clase 2.4354 (+0.0018) acierta 0.4226 | dicho 6.8838 (+0.0048)
+pesos 6b + act 8b, b y o 16b       ciego 6.8621 (+0.0057) clase 2.4360 (+0.0024) acierta 0.4226 | dicho 6.8838 (+0.0048)
+pesos 6b + act 7 bits              ciego 6.8631 (+0.0068) clase 2.4369 (+0.0033) acierta 0.4229 | dicho 6.8853 (+0.0063)
+pesos 6b + act 8b, b 16b           ciego 6.8622 (+0.0058) clase 2.4358 (+0.0022) acierta 0.4231 | dicho 6.8840 (+0.0049)
+float + act 8 bits                 ciego 6.8568 (+0.0004) clase 2.4343 (+0.0007) acierta 0.4236 | dicho 6.8796 (+0.0005)
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 4.68, clase 2.29
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.20437 med 0.03418 KL 1.6e-04 | x máx 1.07324 med 0.06172 KL 9.1e-04 | y máx 1.79371 med 0.13413 KL 3.4e-03 | clase máx 0.54760 med 0.05927 KL 2.0e-03
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00000 med 0.00000 KL 3.9e-14 | x máx 0.00002 med 0.00000 KL 2.8e-13 | y máx 0.00002 med 0.00000 KL 4.4e-13 | clase máx 0.00001 med 0.00000 KL 4.6e-13
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00000 med 0.00000 KL 4.5e-14 | x máx 0.00002 med 0.00000 KL 2.8e-13 | y máx 0.00002 med 0.00000 KL 4.0e-13 | clase máx 0.00001 med 0.00000 KL 4.6e-13
+motor relajado, pesos.js vs PyTorch 6 bits     pluma máx 0.08024 med 0.01247 KL 2.5e-05 | x máx 0.32284 med 0.02637 KL 1.8e-04 | y máx 0.38587 med 0.03831 KL 3.0e-04 | clase máx 0.20644 med 0.03018 KL 5.3e-04
+motor relajado, pesos.js vs PyTorch float32    pluma máx 0.19069 med 0.03641 KL 1.8e-04 | x máx 1.04794 med 0.06788 KL 1.1e-03 | y máx 1.83086 med 0.13742 KL 3.6e-03 | clase máx 0.60655 med 0.06678 KL 2.6e-03
+versiones enteras idénticas bit a bit: True
+versión madd
+[ 'puntos de media 67.2', 'puntos de media 50.9' ]
+1500 dibujos, 40.7 fichas de media, 0.0% llegan al tope; sorpresa media 7.171 nats por ficha
+
+===== 2026-12-23T16:37:18 UTC
+$ cd trabajo/motor; ./compila.sh todo; nice python3 exporta.py pruebas/foto.bin pesos.js; cd pruebas; sed -i 's/Q=con_cuantizado(E,6);/Q=con_cuantizado(E,6,entradas(E));/' compara.py; nice taskset -c 0,1 python3 compara.py foto.bin ../pesos.js; nice node elige.cjs; nice node web.cjs 1 32 400; nice node muestreo.cjs ../pesos.js 1500; nice node -e '
+const {red}=require("./nodo.cjs");const r=red("../pesos.js");const p=r.pesos();console.log(Object.keys(p).length,"tensores,",Object.values(p).reduce((a,x)=>a+x.length,0),"números; formas",JSON.stringify(r.formas["bl.0.qkv.weight"]),JSON.stringify(r.formas["ex.weight"]),JSON.stringify(r.formas["bl.0.t"]),r.ES.length,r.ART.length)'
+----- salida
+37172 sal/dot16.wasm
+31585 sal/float.wasm
+40332 sal/madd.wasm
+39087 sal/mul16.wasm
+37831 sal/relajado.wasm
+205925 wasm.js
+pesos.js 2.671 MB, 2563008 pesos de 6 bits, 18957 float32
+fichas comparadas 1704 dibujos 20 | logits: desviación típica de x 4.68, clase 2.29
+PyTorch 6 bits  vs PyTorch float32             pluma máx 0.22913 med 0.01905 KL 8.3e-05 | x máx 0.70859 med 0.03042 KL 2.6e-04 | y máx 1.16922 med 0.05828 KL 7.4e-04 | clase máx 0.59817 med 0.03071 KL 6.1e-04
+motor float32, pesos originales vs PyTorch f32 pluma máx 0.00000 med 0.00000 KL 3.9e-14 | x máx 0.00002 med 0.00000 KL 2.8e-13 | y máx 0.00002 med 0.00000 KL 4.4e-13 | clase máx 0.00001 med 0.00000 KL 4.6e-13
+motor float32, pesos 6 bits vs PyTorch 6 bits  pluma máx 0.00000 med 0.00000 KL 4.2e-14 | x máx 0.00002 med 0.00000 KL 2.9e-13 | y máx 0.00002 med 0.00000 KL 4.1e-13 | clase máx 0.00001 med 0.00000 KL 4.7e-13
+motor relajado, pesos.js vs PyTorch 6 bits     pluma máx 0.08665 med 0.01224 KL 2.6e-05 | x máx 0.30771 med 0.02614 KL 1.8e-04 | y máx 0.35790 med 0.03679 KL 2.7e-04 | clase máx 0.28906 med 0.03012 KL 5.3e-04
+motor relajado, pesos.js vs PyTorch float32    pluma máx 0.18601 med 0.02294 KL 1.0e-04 | x máx 0.84725 med 0.04028 KL 4.4e-04 | y máx 1.17673 med 0.06952 KL 1.0e-03 | clase máx 0.59793 med 0.04329 KL 1.1e-03
+motor madd, pesos.js vs PyTorch 6 bits         pluma máx 0.08665 med 0.01224 KL 2.6e-05 | x máx 0.30771 med 0.02614 KL 1.8e-04 | y máx 0.35790 med 0.03679 KL 2.7e-04 | clase máx 0.28906 med 0.03012 KL 5.3e-04
+motor madd, pesos.js vs PyTorch float32        pluma máx 0.18601 med 0.02294 KL 1.0e-04 | x máx 0.84725 med 0.04028 KL 4.4e-04 | y máx 1.17673 med 0.06952 KL 1.0e-03 | clase máx 0.59793 med 0.04329 KL 1.1e-03
+motor dot16, pesos.js vs PyTorch 6 bits        pluma máx 0.08665 med 0.01224 KL 2.6e-05 | x máx 0.30771 med 0.02614 KL 1.8e-04 | y máx 0.35790 med 0.03679 KL 2.7e-04 | clase máx 0.28906 med 0.03012 KL 5.3e-04
+motor dot16, pesos.js vs PyTorch float32       pluma máx 0.18601 med 0.02294 KL 1.0e-04 | x máx 0.84725 med 0.04028 KL 4.4e-04 | y máx 1.17673 med 0.06952 KL 1.0e-03 | clase máx 0.59793 med 0.04329 KL 1.1e-03
+motor mul16, pesos.js vs PyTorch 6 bits        pluma máx 0.08665 med 0.01224 KL 2.6e-05 | x máx 0.30771 med 0.02614 KL 1.8e-04 | y máx 0.35790 med 0.03679 KL 2.7e-04 | clase máx 0.28906 med 0.03012 KL 5.3e-04
+motor mul16, pesos.js vs PyTorch float32       pluma máx 0.18601 med 0.02294 KL 1.0e-04 | x máx 0.84725 med 0.04028 KL 4.4e-04 | y máx 1.17673 med 0.06952 KL 1.0e-03 | clase máx 0.59793 med 0.04329 KL 1.1e-03
+versiones enteras idénticas bit a bit: True
+con relajado: madd | sin relajado: dot16 | ventanas cortas en madd: 28
+relajado idéntico: true
+madd idéntico: true
+dot16 idéntico: true
+mul16 idéntico: true
+sin relajado idéntico: true números 4698
+sin SIMD: este navegador no admite WebAssembly SIMD
+listo en 67 ms {"tipo":"listo","ramas":32,"version":"relajado","memoria":17301504,"ms":48.299999999813735}
+círculo de 201 muestras -> 17 puntos
+prefijo: ida y vuelta 5.8 ms; en el trabajador 4.0 ms; n 17 nuevas 17 sol 12.7%, tortuga 5.4%, oso 4.3%, mono 4.2%, búho 4.1%
+prefijo con 2 puntos más: nuevas 2 ms 0.40
+1 trabajador(es) x 32 ramas: 400 dibujos en 1184 ms, 11605 fichas/s, 338 dibujos/s; avisos de fin 400 (400 distintos), puntos 13342, mensajes 57, mayor espera entre mensajes 30 ms
+interrumpir con prefijo nuevo: mediana 5.1 ms, máx 7.3 ms
+mapa de 4 clases: 11.2 ms; suma 0.99702 + fin 0.00287 clases sol/tortuga/oso/mono
+atención de la rama 7: pesos 18 suma 1.00000
+mapa de la rama viva: suma 0.99954 | atención a petición 20
+misma semilla sola o en compañía: true
+prefijo vacío: n 0 dibujo de 38 puntos
+1500 dibujos, 41.1 fichas de media, 0.0% llegan al tope; sorpresa media 7.114 nats por ficha
+60 tensores, 2570827 números; formas [576,192] [192,16] [1] 256 256
+

@@ -1,0 +1,72 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:17:18 y las 16:36:36 UTC. Los tres arranques que llevan de cero a r6.bin, con los cambios de código hechos entre uno y otro.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 16:17:18 UTC
+$ [...]
+sed -i 's/int S=g.s.tipo==1?SIM\*2:SIM\*5\/8;/int S=g.s.tipo==1?SIM:SIM\/7;/' entrena.cpp; grep -c "SIM/7" entrena.cpp; g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena 2>&1 | grep -E " error"; for f in examen:-O3 afina:-DAFINA; do g++ -O3 ${f#*:} -march=native -ffast-math -fopenmp -std=c++17 ${f%:*}.cpp -o ${f%:*} 2>&1 | grep " error"; done; FOTOS=r/foto nohup ./entrena r/a.bin 600 - 126 3e-3 > r/a.log 2>&1 &
+[...]
+
+### 16:28:27 UTC
+$ pkill -x entrena; ls r/; cp r/a.log r/a1.log; python3 - <<'E'
+import struct
+b=open('r/foto-9487','rb').read(); n=48800*4; w=b[:n]; t=b[n:]; print(len(b),struct.unpack('<qddd',t))
+it,p,j,e=struct.unpack('<qddd',t)
+open('r/base.bin','wb').write(w+w+bytes(n)+bytes(n)+struct.pack('<qddd',0,p,j,e))
+s=open('entrena.cpp').read()
+s=s.replace("float lr=lr0*min(1.,it/300.);","float lr=lr0*min(1.,it/300.)*(.06+.94*.5*(1+cos(3.14159*min(1.,el()/(mins*60)))));")
+s=s.replace("float cl=min(1.,1./(sqrt(tot)+1e-9));","static double norma=0; double gn=sqrt(tot); if(norma==0)norma=gn; float cl=min({1.,1./(gn+1e-9),2*norma/(gn+1e-9)}); norma+=.02*(min(gn,3*norma)-norma);")
+s=s.replace("{ static double sig=300; while(partidas>=sig)","{ static double sig=0; if(sig==0){sig=300;while(sig<partidas0)sig*=1.7782794;} while(partidas>=sig)")
+s=s.replace("constexpr int NM=3000","const double partidas0=partidas; constexpr int NM=3000")
+open('entrena.cpp','w').write(s)
+c=open('cerebro.h').read()
+c=c.replace("for(int j=0;j<nn;j++)S+=p[j]=expo(t.lg[i][j]-mxl);","float med=0; for(int j=0;j<nn;j++){S+=p[j]=expo(t.lg[i][j]-mxl);med+=t.lg[i][j]/nn;}",1) if "aprende" in c else c
+c=c.replace("float d=(p[j]-o[j])*pp;","float d=(p[j]-o[j]+.004f*(t.lg[i][j]-med))*pp;")
+open('cerebro.h','w').write(c)
+E
+grep -c "004f" cerebro.h; grep -n "med+=" cerebro.h | cut -c1-80; g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena 2>&1 | grep -i error; cp r/a.bin r/a_rota.bin; FOTOS=r/foto nohup ./entrena r/b.bin 84 r/base.bin 126 1.5e-3 > r/b.log 2>&1 & sleep 1; cat r/b.log; date -u
+--- salida, 16:28:32 UTC (solo las líneas de esta prueba)
+195232 (1780, 9518.0, 757760.0, 40276900.0)
+Wed Dec 23 16:28:32 UTC 2026
+
+### 16:32:50 UTC
+$ cp r/b.bin r5.bin
+[...]
+
+### 16:33:39 UTC
+$ date -u; pkill -x entrena; python3 - <<'E'
+import struct
+n=48800*4; b=open('r5.bin','rb').read(); w=b[:n]; it,p,j,e=struct.unpack('<qddd',b[4*n:]); print(it,p)
+import array; a=array.array('f',w); print(max(map(abs,a)))
+open('r/base2.bin','wb').write(w+w+bytes(2*n)+struct.pack('<qddd',0,p,j,e))
+c=open('cerebro.h').read()
+c=c.replace("P.v+=e*e; float ge=2*e*pv;","P.v+=e*e; float ge=2*(e>1?1:e<-1?-1:e)*pv;")
+open('cerebro.h','w').write(c)
+s=open('entrena.cpp').read()
+s=s.replace("p[i]-=lr*(m1[i]/c1/(sqrtf(m2[i]/c2)+1e-8f)+1e-5f*p[i]);","{float u=m1[i]/c1/(sqrtf(m2[i]/c2)+1e-6f);u=u>2.f?2.f:u<-2.f?-2.f:u;p[i]-=lr*(u+3e-4f*p[i]);}")
+open('entrena.cpp','w').write(s)
+E
+grep -c "u>2.f" entrena.cpp; grep -c "e>1?1" cerebro.h; grep -n "TMAX" cerebro.h | head -3 | cut -c1-200; g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena 2>&1 | grep -i error; ls r; FOTOS=r/foto nohup ./entrena r/c.bin 75 r/base2.bin 126 1e-3 > r/c.log 2>&1 &
+[...]
+--- salida, 16:33:44 UTC (solo las líneas de esta prueba)
+Wed Dec 23 16:33:39 UTC 2026
+1090 16861.0
+5.128495216369629
+
+### 16:33:53 UTC
+$ ./entrena r/z.bin 0.03 - 8 1e-12 >/dev/null; python3 - <<'E'
+import struct
+n=48800*4;b=open('r/z.bin','rb').read();print(struct.unpack('<qddd',b[4*n:]))
+open('r/foto-0','wb').write(b[:n]+struct.pack('<qddd',0,0,0,0))
+[...]
+--- salida, 16:33:57 UTC (solo las líneas de esta prueba)
+(10, 399.0, 32768.0, 108133.0)
+
+### 16:36:25 UTC
+$ pkill -x entrena; sleep .3; cp r/c.bin r6.bin; python3 - <<'E'
+import struct
+n=48800*4; b=open('r6.bin','rb').read(); w=b[:n]; it,p,j,e=struct.unpack('<qddd',b[4*n:]); print(it,p)
+open('r/base3.bin','wb').write(w+w+bytes(2*n)+struct.pack('<qddd',0,p,j,e))
+E
+[...]
+--- salida, 16:36:36 UTC (solo las líneas de esta prueba)
+480 20435.0

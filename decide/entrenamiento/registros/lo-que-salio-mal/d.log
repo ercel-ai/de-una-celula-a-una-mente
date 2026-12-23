@@ -1,0 +1,8 @@
+sigo: 0 pasos, 20435 partidas
+0.3m paso 80 part 21342 evals 80.2M | caza 0.995 dur 48.5 | v 0.1622 p 1.7596 (e 1.0756) | 75309 jug/s jugar 78%
+0.7m paso 190 part 22009 evals 82.6M | caza 0.994 dur 57.9 | v 0.1630 p 1.8393 (e 1.0927) | 38460 jug/s jugar 71%
+1.0m paso 290 part 22647 evals 84.7M | caza 1.000 dur 59.6 | v 0.1833 p 2.0446 (e 1.1077) | 25747 jug/s jugar 67%
+1.4m paso 420 part 23459 evals 87.5M | caza 0.954 dur 63.0 | v 0.2029 p 2.1497 (e 1.1107) | 20032 jug/s jugar 67%
+1.7m paso 540 part 24179 evals 90.1M | caza 0.964 dur 64.4 | v 0.2239 p 2.5796 (e 1.1071) | 16550 jug/s jugar 66%
+2.1m paso 620 part 24639 evals 91.8M | caza 0.948 dur 71.2 | v 0.2507 p 2.8265 (e 1.1042) | 13962 jug/s jugar 65%
+2.4m paso 730 part 25262 evals 94.2M | caza 0.919 dur 80.9 | v 0.3752 p 2.9657 (e 1.1015) | 12335 jug/s jugar 65%

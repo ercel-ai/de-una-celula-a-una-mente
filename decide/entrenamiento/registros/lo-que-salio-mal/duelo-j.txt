@@ -1,0 +1,3 @@
+  contra si misma      caza  87.5%  media 106.0 turnos  mediana 107  p90 999
+  huye al mas lejano   caza  95.8%  media  32.9 turnos  mediana 31  p90 61
+  huye al mas a mano   caza 100.0%  media  49.6 turnos  mediana 41  p90 83

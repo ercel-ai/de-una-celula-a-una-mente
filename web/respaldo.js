@@ -1,0 +1,760 @@
+// El respaldo: detrás de la obra, sus datos. La misma materia, las mismas células: cada luz es una prueba que se hizo de verdad.
+// Orden: las luces, utilidades de dibujo, el recorrido (abrir, bajar, volver). Las escenas, con los datos, en escenas.js.
+{
+  const V = window.VIDA,
+    O = window.OBRA;
+  if (V && O) {
+    const { gl, prog, revela } = V,
+      $ = (id) => document.getElementById(id),
+      raiz = document.documentElement,
+      quieto = matchMedia('(prefers-reduced-motion:reduce)').matches,
+      tactil = matchMedia('(hover:none)').matches;
+    const lim = (x, a, b) => Math.min(b, Math.max(a, x)),
+      sale = (x) => {
+        x = lim(x, 0, 1);
+        return x * x * x * (x * (x * 6 - 15) + 10);
+      };
+    // colores en luz lineal; los dos primeros están comprobados para daltónicos
+    const aces = (x) => lim((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0, 1),
+      inv = (y) => {
+        let a = 0,
+          b = 9;
+        for (let i = 0; i < 40; i++) {
+          const m = (a + b) / 2;
+          if (Math.pow(aces(m * 1.12), 1 / 2.2) < y) a = m;
+          else b = m;
+        }
+        return a;
+      }; // deshace el revelado, para que el color en pantalla sea el elegido
+    const lin = (h) =>
+      [1, 3, 5].map((i) =>
+        Math.min(1.15, inv(Math.min(0.97, parseInt(h.slice(i, i + 2), 16) / 255))),
+      );
+    const COLOR = {
+      con: lin('#1f9fd0'),
+      sin: lin('#e0703a'),
+      tuya: [0.62, 0.66, 0.72],
+      suave: lin('#7f95c4'),
+      hielo: lin('#81d6f3'),
+      fondo: lin('#26356e'),
+      brasa: lin('#ffb68a'),
+    };
+
+    // ---------- las luces ----------
+    const MAX = 26200,
+      F = () => new Float32Array(MAX),
+      A = { x: F(), y: F(), r: F(), f: F(), R: F(), G: F(), B: F(), a: F() },
+      D = { x: F(), y: F(), r: F(), f: F(), R: F(), G: F(), B: F(), a: F() },
+      M = { x: F(), y: F(), r: F(), f: F(), R: F(), G: F(), B: F(), a: F() },
+      ret = F(),
+      az = F(),
+      CH = Object.keys(A);
+    for (let i = 0; i < MAX; i++) az[i] = Math.random();
+    let N = 0,
+      T = 0,
+      t0 = -9,
+      DUR = 1.35,
+      vuela = false,
+      arco = 1;
+    const pLuces = prog(
+      `layout(location=0) in vec4 p;layout(location=1) in vec4 c;uniform vec2 pant;uniform float dpr;out vec4 col;flat out vec2 rf;flat out float tam;
+void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c;gl_PointSize=tam;gl_Position=vec4(p.xy/pant*vec2(2,-2)+vec2(-1,1),0,1);if(c.a<.004||p.z<.02)gl_Position=vec4(2,2,2,1);}`,
+      `in vec4 col;flat in vec2 rf;flat in float tam;out vec4 o;void main(){vec2 u=(gl_PointCoord-.5)*tam;float d=length(u),r=rf.x,ra=max(r,.7),k=min(1.,r/.7);k*=k;float w=max(1.1,r*.16);
+ float disco=1.-smoothstep(ra-.6,ra+.6,d),aro=disco*smoothstep(ra-w-.6,ra-w+.6,d),z=sqrt(max(0.,1.-d*d/(ra*ra)));
+ float gr=smoothstep(2.5,7.,r);vec3 c=col.rgb*mix(1.12,.62+.62*z,gr);c+=gr*vec3(.7,.85,1.)*exp(-dot(u/ra-vec2(-.28,-.34),u/ra-vec2(-.28,-.34))*13.)*.22*rf.y;
+ float al=mix(aro,disco,rf.y)*k;float halo=exp(-d*d/(ra*ra*1.7+2.))*.10*rf.y*k;o=vec4((c*al+col.rgb*halo)*col.a,al*col.a);}`,
+    );
+    const vao = gl.createVertexArray(),
+      bL = gl.createBuffer(),
+      buf = new Float32Array(MAX * 8),
+      vao0 = gl.getParameter(gl.VERTEX_ARRAY_BINDING);
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bL);
+    gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
+    for (const i of [0, 1]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
+    }
+    gl.bindVertexArray(vao0);
+    // pon(i, x, y, radio, color, opacidad, llena): adónde va la luz i. Llena = la pasó; solo el contorno = no la pasó
+    const pon = (i, x, y, r, c = 'con', a = 1, f = 1) => {
+      if (i >= MAX) return;
+      const q = COLOR[c] || c;
+      M.x[i] = x;
+      M.y[i] = y;
+      M.r[i] = r;
+      M.R[i] = q[0];
+      M.G[i] = q[1];
+      M.B[i] = q[2];
+      M.a[i] = a;
+      M.f[i] = f;
+    };
+    // reparte las luces que hay entre las que hacen falta: cada columna va a su columna; si faltan, una se divide
+    const reparte = (n) => {
+      const viv = [];
+      for (let i = 0; i < N; i++) if (A.a[i] > 0.01 && A.r[i] > 0.02) viv.push(i);
+      const S = {};
+      if (!viv.length)
+        for (let i = 0; i < MAX; i++) {
+          A.x[i] = innerWidth * (0.2 + 0.6 * Math.random());
+          A.y[i] = innerHeight * 1.05;
+          A.r[i] = 0;
+          A.a[i] = 0;
+          A.R[i] = 0.1;
+          A.G[i] = 0.4;
+          A.B[i] = 0.8;
+          A.f[i] = 1;
+        }
+      const de = viv.length ? viv : [0],
+        ka = de.map((i) => A.x[i] + (Math.random() - 0.5) * innerWidth * 0.1),
+        oa = [...de.keys()].sort((p, q) => ka[p] - ka[q]),
+        ib = [...Array(n).keys()],
+        kb = ib.map((i) => M.x[i] + (Math.random() - 0.5) * 14);
+      ib.sort((p, q) => kb[p] - kb[q]);
+      for (const k of CH) S[k] = A[k].slice();
+      const usa = new Uint8Array(MAX);
+      ib.forEach((i, j) => {
+        const q = de[oa[Math.min(oa.length - 1, Math.floor((j * oa.length) / n))]];
+        for (const k of CH) A[k][i] = S[k][q];
+        if (usa[q] < 255 && usa[q]++) A.a[i] *= 0.5;
+      });
+      // las que sobran se apagan donde están
+      let m = n;
+      if (oa.length > n)
+        for (let j = 0; j < oa.length && m < MAX; j++) {
+          const q = de[oa[j]];
+          if (usa[q]) continue;
+          for (const k of CH) A[k][m] = S[k][q];
+          for (const k of CH) M[k][m] = S[k][q];
+          M.y[m] += 60 + 80 * az[m];
+          M.a[m] = 0;
+          m++;
+        }
+      N = m;
+      for (let i = 0; i < N; i++) {
+        for (const k of CH) D[k][i] = A[k][i];
+        ret[i] = az[i] * 0.35;
+      }
+    };
+    const cambia = (n, dur = 1.35, ar = 1) => {
+      reparte(Math.min(n, MAX));
+      t0 = T;
+      DUR = quieto ? 0.01 : dur;
+      vuela = true;
+      arco = quieto ? 0 : ar;
+    };
+    const S1 = F(),
+      mueve = (dt) => {
+        T += dt;
+        const h = innerHeight,
+          sg = 1 - Math.exp(-dt * 11);
+        if (vuela) {
+          let quedan = false;
+          for (let i = 0; i < N; i++) {
+            const e = lim((T - t0 - ret[i]) / DUR, 0, 1);
+            if (e < 1) quedan = true;
+            S1[i] = e * e * e * (e * (e * 6 - 15) + 10);
+          }
+          for (const k of CH) {
+            const a = A[k],
+              d = D[k],
+              m = M[k];
+            for (let i = 0; i < N; i++) a[i] = d[i] + (m[i] - d[i]) * S1[i];
+          }
+          if (arco)
+            for (let i = 0; i < N; i++) {
+              const s = S1[i];
+              if (s > 0 && s < 1) {
+                const m = 4 * s * (1 - s) * arco,
+                  g = (az[i] - 0.5) * 0.36 * m;
+                A.x[i] -= (M.y[i] - D.y[i]) * g;
+                A.y[i] += (M.x[i] - D.x[i]) * g - m * h * 0.03 * az[(i * 7) % MAX];
+              }
+            }
+          if (!quedan) vuela = false;
+        } else
+          for (const k of CH) {
+            const a = A[k],
+              m = M[k];
+            for (let i = 0; i < N; i++) a[i] += (m[i] - a[i]) * sg;
+          }
+      };
+    const pintaLuces = () => {
+      O.base();
+      for (let i = 0, o = 0; i < N; i++) {
+        buf[o++] = A.x[i];
+        buf[o++] = A.y[i];
+        buf[o++] = A.r[i];
+        buf[o++] = A.f[i];
+        buf[o++] = A.R[i];
+        buf[o++] = A.G[i];
+        buf[o++] = A.B[i];
+        buf[o++] = A.a[i];
+      }
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(pLuces.p);
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bL);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, N * 8);
+      gl.uniform2f(pLuces.u.pant, innerWidth, innerHeight);
+      gl.uniform1f(pLuces.u.dpr, V.RH / innerHeight);
+      gl.drawArrays(gl.POINTS, 0, N);
+      gl.bindVertexArray(vao0);
+      revela(T, 1);
+    };
+
+    // ---------- utilidades de dibujo ----------
+    const num = (x, d = 0) =>
+        x.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: 0 }),
+      esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+    const txt = (x, y, s, { a = 'start', c = '', g = '' } = {}) =>
+        `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${c}" ${g}>${s}</text>`,
+      raya = (x1, y1, x2, y2, c = '') =>
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${c}"/>`;
+
+    // ---------- el recorrido ----------
+    const ESC = [],
+      caja = $('respaldo'),
+      svg = $('r-ejes'),
+      tip = $('r-dice');
+    let abierta = false,
+      e = -1,
+      st = {},
+      tE = 0,
+      z = {},
+      vivo = '',
+      pend = 0,
+      prep = false;
+    const escena = (o) => ESC.push(o),
+      ancha = () => innerWidth > 700;
+    const zona = () => {
+      const s = ESC[e],
+        a = s.el.querySelector('.txt'),
+        p = ancha() ? 28 : 18,
+        al = a.offsetHeight + a.offsetTop,
+        W = innerWidth,
+        H = innerHeight;
+      return {
+        W,
+        H,
+        p,
+        x0: p + (s.margen ?? 0),
+        x1: W - p - (ancha() ? 30 : 0),
+        y0: Math.max(al + (ancha() ? 30 : 22), H * (ancha() ? 0.34 : 0.36)),
+        y1:
+          H -
+          (ancha() ? (s.pie ? 92 : 66) : s.pie ? s.el.querySelector('.pie').offsetHeight + 92 : 92),
+        grande: ancha(),
+      };
+    };
+    const ejes = () => {
+      const s = ESC[e];
+      svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+      svg.innerHTML = s?.ejes ? s.ejes(z, st) : '';
+    };
+    // vuelve a pedir la forma de la escena: tras un mando, un cambio de tamaño o al entrar
+    const forma = (vuelo, ar) => {
+      const s = ESC[e];
+      if (!s?.forma) return;
+      z = zona();
+      const n = s.forma(z, st);
+      if (vuelo) cambia(n, vuelo, ar);
+      else {
+        for (let i = n; i < N; i++) M.a[i] = 0;
+        if (n > N) {
+          for (let i = N; i < n; i++) {
+            for (const k of CH) A[k][i] = M[k][i];
+            A.a[i] = 0;
+          }
+          N = n;
+        }
+      }
+      ejes();
+    };
+    const desvio = () => (ancha() ? Math.round(innerWidth * 0.17) : 0);
+    const celulas = (B, dx = 0) => {
+      const n = Math.min(B.n, 6000),
+        paso = B.n / n;
+      for (let i = 0; i < n; i++) {
+        const j = Math.floor(i * paso),
+          h = B.tono[j];
+        pon(
+          i,
+          B.xyr[j * 3] + dx,
+          B.xyr[j * 3 + 1],
+          Math.max(0.8, B.xyr[j * 3 + 2] * 0.9),
+          [0.01 + 0.1 * h, 0.08 + 0.3 * h, 0.42 + 0.2 * h],
+          0.95,
+        );
+      }
+      return n;
+    };
+    const desdePieza = () => {
+      let C = null;
+      try {
+        C = O.pieza(O.act).entrega?.();
+      } catch (x) {}
+      if (C?.n) {
+        const n = celulas(C, vivo && vivo !== 'crece' ? desvio() : 0);
+        for (let i = 0; i < n; i++) for (const k of CH) A[k][i] = M[k][i];
+        N = n;
+      }
+    };
+    const calla = () => {
+      if (O.secs[O.act]) {
+        O.P[O.act].para();
+        O.secs[O.act].classList.remove('ve');
+      }
+      vivo = '';
+    };
+    const turno = (dt) => {
+      if (!vivo) {
+        const s = ESC[e];
+        tE += dt;
+        if (s?.vive?.(tE, z, st, dt)) ejes();
+        mueve(dt);
+        if (!V.mudo) pintaLuces();
+      } else tE += dt;
+    };
+    // las luces vuelan a la pieza y la pieza sigue viva donde las luces la dejan
+    const tarde = (s) => {
+      clearInterval(tarde.r);
+      if (s?.vivo)
+        tarde.r = setInterval(() => {
+          if (!abierta || ESC[e] !== s) {
+            clearInterval(tarde.r);
+            return;
+          }
+          if (vivo === s.ia) s.late?.(tE, s.st);
+        }, 300);
+    };
+    const alVivo = async (n) => {
+      tarde(ESC[e]);
+      const yo = ++pend;
+      prep = true;
+      const listo = n === 'crece' || (await O.espera(O.monta(n), 9000));
+      if (yo !== pend || !abierta) {
+        prep = false;
+        return;
+      }
+      prep = false;
+      if (!listo) return;
+      if (vivo && vivo !== n) calla();
+      let B = null;
+      if (n !== 'crece') {
+        for (let i = 0; i < 20; i++) {
+          try {
+            B = O.P[n].recibe?.();
+          } catch (x) {
+            break;
+          }
+          if (B?.n) break;
+          if (!i) O.P[n].sigue?.();
+          await new Promise((r) => setTimeout(r, 80));
+          if (yo !== pend || !abierta) return;
+        }
+      } else
+        try {
+          B = O.pieza(n).entrega();
+        } catch (x) {}
+      O.pon(n);
+      if (B?.n) cambia(celulas(B, n === 'crece' ? 0 : desvio()), 1.15);
+      await new Promise((r) => setTimeout(r, quieto ? 20 : 1500));
+      if (yo !== pend || !abierta) return;
+      vivo = n;
+      if (n === 'crece') V.turno = null;
+      else {
+        O.secs[n].classList.add('ve');
+        O.P[n].arranca({
+          solo: true,
+          alAcabar: () => {
+            if (vivo === n && abierta) {
+              O.P[n].para();
+              O.P[n].arranca({ solo: true, alAcabar() {} });
+            }
+          },
+        });
+      }
+    };
+    const entra = (i, como) => {
+      if (i === e && !como) return;
+      const s = ESC[i],
+        antes = ESC[e];
+      if (!s) return;
+      antes?.sal?.(st);
+      if (vivo && !(s.vivo && s.ia === vivo)) {
+        desdePieza();
+        calla();
+        V.turno = turno;
+      } else if (!vivo) pend++;
+      e = i;
+      st = s.st ??= {};
+      tE = 0;
+      tip.hidden = true;
+      svg.classList.remove('ve');
+      raiz.dataset.escena = s.id;
+      ESC.forEach((q, j) => q.el.classList.toggle('ve', j === i));
+      $('r-marca')?.remove();
+      document
+        .querySelectorAll('#ruta [data-n]')
+        .forEach((b) =>
+          b.setAttribute(
+            'aria-current',
+            b.dataset.n === (s.ia || (s.id === 'inicio' ? '' : 'final')),
+          ),
+        );
+      raiz.classList.toggle('r-vivo', !!s.vivo);
+      V.sonar.aire(1.1);
+      s.entra?.(st);
+      if (s.vivo) {
+        z = zona();
+        ejes();
+        if (vivo !== s.ia) {
+          V.turno = turno;
+          alVivo(s.ia);
+        }
+      } else {
+        V.turno = turno;
+        forma(1.35);
+      }
+      clearTimeout(entra.t);
+      entra.t = setTimeout(() => svg.classList.add('ve'), quieto ? 0 : 950);
+    };
+    const cual = () => {
+      const h = caja.clientHeight,
+        y = caja.scrollTop + h * 0.5;
+      let k = 0;
+      ESC.forEach((s, i) => {
+        if (s.el.offsetTop <= y) k = i;
+      });
+      return k;
+    };
+    let quietoT = 0;
+    caja.addEventListener(
+      'scroll',
+      () => {
+        if (!abierta) return;
+        tip.hidden = true;
+        const k = cual();
+        if (k !== e) entra(k);
+      },
+      { passive: true },
+    );
+    const ve = (i, suave) => {
+      const s = ESC[typeof i === 'string' ? ESC.findIndex((q) => q.id === i) : i];
+      if (s)
+        caja.scrollTo({ top: s.el.offsetTop, behavior: suave && !quieto ? 'smooth' : 'instant' });
+    };
+    const monta = () => {
+      if (monta.ya) return;
+      monta.ya = true;
+      for (const s of ESC) {
+        const a = document.createElement('article');
+        a.className = 'toma' + (s.vivo ? ' vivo' : '') + (s.lado ? ' der' : '');
+        a.id = 'r-' + s.id;
+        a.innerHTML = `<div class="txt"><h2>${s.t}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.ley ? `<p class="ley">${s.ley.map(([c, t]) => `<span><i class="k ${c}"></i>${t}</span>`).join('')}</p>` : ''}<div class="mandos"></div></div>${s.pie ? `<p class="pie">${s.pie}</p>` : ''}`;
+        $('r-tomas').append(a);
+        s.el = a;
+        const m = a.querySelector('.mandos');
+        for (const q of s.mandos || []) {
+          if (q.quita) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'quita';
+            b.setAttribute('role', 'switch');
+            b.setAttribute('aria-checked', 'false');
+            b.innerHTML = `<i></i><span>${q.quita[0]}</span>`;
+            b.addEventListener('click', () => {
+              const v = b.getAttribute('aria-checked') !== 'true';
+              b.setAttribute('aria-checked', v);
+              b.lastChild.textContent = q.quita[v ? 1 : 0];
+              q.pon(v, (s.st ??= {}));
+            });
+            m.append(b);
+            q.b = b;
+          } else if (q.boton) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'bot';
+            b.textContent = q.boton;
+            b.addEventListener('click', () => q.pon((s.st ??= {}), b));
+            m.append(b);
+            q.b = b;
+          } else if (q.rango) {
+            const d = document.createElement('label');
+            d.className = 'rango';
+            d.innerHTML = `<span>${q.rango}</span><input type="range" min="${q.min}" max="${q.max}" step="${q.paso}" value="${q.valor}"><output></output>`;
+            const r = d.querySelector('input'),
+              o = d.querySelector('output'),
+              f = () => {
+                o.textContent = q.lee(+r.value);
+                q.pon(+r.value, (s.st ??= {}));
+              };
+            o.textContent = q.lee(+r.value);
+            r.addEventListener('input', f);
+            m.append(d);
+            q.b = r;
+          }
+        }
+        if (s.html) a.querySelector('.txt').insertAdjacentHTML('beforeend', s.html);
+        s.monta?.(a, (s.st ??= {}));
+        if (s.tabla) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'bot nums';
+          b.textContent = 'Todos los números';
+          b.addEventListener('click', () => panel(s));
+          m.append(b);
+        }
+      }
+    };
+    const panel = (s) => {
+      const p = $('r-tabla');
+      p.innerHTML = `<button type="button" class="cierra">Cerrar</button>${s.tabla()}`;
+      p.hidden = false;
+      p.scrollTop = 0;
+      p.querySelector('.cierra').addEventListener('click', () => (p.hidden = true));
+      p.querySelector('.cierra').focus();
+    };
+    const abre = (ia) => {
+      if (abierta || O.yendo) return;
+      abierta = true;
+      monta();
+      if (!monta.con) {
+        monta.con = 1;
+        const io = new ResizeObserver(() => {
+          if (abierta && !ESC[e]?.vivo) forma();
+        });
+        io.observe(caja);
+      }
+      const n = O.act;
+      desdePieza();
+      calla();
+      vivo = '';
+      V.turno = turno;
+      raiz.classList.add('hoja');
+      $('dentro').hidden = true;
+      raiz.classList.remove('con-panel');
+      $('b-datos').textContent = 'Volver a la obra';
+      $('b-datos').setAttribute('aria-pressed', 'true');
+      O.abre?.();
+      e = -1;
+      const i = Math.max(
+        0,
+        ESC.findIndex((s) => s.id === ia || (ia || n) === s.ia),
+      );
+      ve(i);
+      entra(cual(), true);
+      caja.focus({ preventScroll: true });
+    };
+    const cierra = () => {
+      if (!abierta) return;
+      const s = ESC[e],
+        n = s?.ia && O.ACTOS.includes(s.ia) ? s.ia : 'crece';
+      abierta = false;
+      pend++;
+      raiz.classList.remove('hoja', 'r-vivo');
+      delete raiz.dataset.escena;
+      tip.hidden = true;
+      $('r-tabla').hidden = true;
+      svg.classList.remove('ve');
+      $('b-datos').textContent = 'Los datos';
+      $('b-datos').setAttribute('aria-pressed', 'false');
+      if (vivo === n) {
+        O.pon(n);
+        if (n === 'crece') V.turno = null;
+        vivo = '';
+        O.reanuda(n, true);
+        return;
+      }
+      if (vivo) calla();
+      vivo = '';
+      const X = { n: 0, xyr: [], tono: [] };
+      for (let i = 0; i < N; i++)
+        if (A.a[i] > 0.05) {
+          X.xyr.push(A.x[i], A.y[i], A.r[i]);
+          X.tono.push(0.5);
+          X.n++;
+        }
+      O.vuelveDe(n, X);
+    };
+    $('b-datos').addEventListener('click', () => (abierta ? cierra() : abre()));
+    addEventListener('keydown', (ev) => {
+      if (!abierta) return;
+      if (ev.key === 'Escape') {
+        if (!$('r-tabla').hidden) {
+          $('r-tabla').hidden = true;
+          return;
+        }
+        cierra();
+      } else if (
+        ['ArrowDown', 'PageDown', ' '].includes(ev.key) &&
+        !ev.target.closest?.('button,input,summary')
+      ) {
+        ev.preventDefault();
+        ve(Math.min(ESC.length - 1, e + 1), true);
+      } else if (['ArrowUp', 'PageUp'].includes(ev.key) && !ev.target.closest?.('input')) {
+        ev.preventDefault();
+        ve(Math.max(0, e - 1), true);
+      }
+    });
+    // con la pieza corrida, lo que se toca también se corre
+    for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
+      addEventListener(
+        k,
+        (ev) => {
+          if (
+            !abierta ||
+            !vivo ||
+            vivo === 'crece' ||
+            !ev.isTrusted ||
+            !desvio() ||
+            !ev.target.closest?.('.pieza')
+          )
+            return;
+          ev.stopImmediatePropagation();
+          const q = new PointerEvent(k, {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            pointerId: ev.pointerId,
+            pointerType: ev.pointerType,
+            isPrimary: ev.isPrimary,
+            button: ev.button,
+            buttons: ev.buttons,
+            clientX: ev.clientX - desvio(),
+            clientY: ev.clientY,
+            pressure: ev.pressure,
+          });
+          ev.target.dispatchEvent(q);
+        },
+        { capture: true },
+      );
+    // la rueda siempre baja la hoja, también cuando el puntero está sobre una pieza viva
+    addEventListener(
+      'wheel',
+      (ev) => {
+        if (!abierta || caja.contains(ev.target) || ev.target.closest?.('#r-tabla')) return;
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        acum += ev.deltaY * (ev.deltaMode ? 18 : 1);
+        const y = performance.now();
+        if (Math.abs(acum) > 60 && y - acT > 700) {
+          acT = y;
+          ve(lim(e + Math.sign(acum), 0, ESC.length - 1), true);
+          acum = 0;
+        }
+      },
+      { capture: true, passive: false },
+    );
+    let acum = 0,
+      acT = 0;
+    setInterval(() => (acum *= 0.5), 200);
+    // la luz que hay bajo el puntero cuenta qué prueba es
+    const busca = (x, y, m = 18) => {
+      let b = -1,
+        q = m * m;
+      for (let i = 0; i < N; i++) {
+        if (M.a[i] < 0.05) continue;
+        const d = (A.x[i] - x) ** 2 + (A.y[i] - y) ** 2 - A.r[i] * A.r[i] * 0.8;
+        if (d < q) {
+          q = d;
+          b = i;
+        }
+      }
+      return b;
+    };
+    const senala = (ev) => {
+      const s = ESC[e];
+      if (!abierta || !s || s.vivo) return;
+      s.puntero?.(ev.clientX, ev.clientY, st, ev.type, z);
+      if (!s.dice) return;
+      const i = busca(ev.clientX, ev.clientY, tactil ? 26 : 16),
+        h = i < 0 ? '' : s.dice(i, st);
+      if (!h) {
+        tip.hidden = true;
+        return;
+      }
+      tip.innerHTML = h;
+      tip.hidden = false;
+      const w = tip.offsetWidth,
+        x = lim(A.x[i] - w / 2, 10, innerWidth - w - 10),
+        y = A.y[i] - tip.offsetHeight - 14;
+      tip.style.transform = `translate(${x}px,${y < 70 ? A.y[i] + 16 : y}px)`;
+      return i;
+    };
+    caja.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType !== 'touch' && !ev.target.closest('.txt')) senala(ev);
+    });
+    caja.addEventListener('click', (ev) => {
+      if (ev.target.closest('button,input,label,a,summary,.txt')) return;
+      const i = senala(ev);
+      if (i >= 0) ESC[e].toca?.(i, st);
+    });
+    caja.addEventListener('pointerleave', () => (tip.hidden = true));
+    addEventListener('resize', () => {
+      if (abierta)
+        setTimeout(() => {
+          if (ESC[e]?.vivo) {
+            z = zona();
+            ejes();
+          } else forma();
+        }, 150);
+    });
+    window.RESPALDO = {
+      desvio,
+      abre,
+      cierra,
+      ve,
+      escena,
+      ESC,
+      pon,
+      COLOR,
+      txt,
+      raya,
+      num,
+      esc,
+      lim,
+      sale,
+      forma,
+      ejes,
+      ancha,
+      A,
+      M,
+      panel,
+      get N() {
+        return N;
+      },
+      get abierta() {
+        return abierta;
+      },
+      get e() {
+        return e;
+      },
+      get st() {
+        return st;
+      },
+      get z() {
+        return z;
+      },
+      get tE() {
+        return tE;
+      },
+      set tE(v) {
+        tE = v;
+      },
+      get vivo() {
+        return vivo;
+      },
+      get T() {
+        return T;
+      },
+      busca,
+    };
+  }
+}

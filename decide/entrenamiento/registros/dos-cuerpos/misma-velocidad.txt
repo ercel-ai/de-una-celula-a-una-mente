@@ -1,0 +1,41 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:42:27 y las 15:44:05 UTC. Dos cuerpos (dos.cpp) y tres (viable.cpp) a la misma velocidad que la presa: siempre la cogen. No es la regla del juego.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 15:42:27 UTC
+$ [...]
+g++ -O3 -march=native -fopenmp -std=c++17 viable.cpp -o viable && ./viable 18 11 .3 3 8 3 && ./viable 18 11 .42 3 12 3
+--- salida, 15:42:38 UTC (solo las líneas de esta prueba)
+N=140 muros=58 max=24 sinfin=0.0000 juntas(mejor presa)=19.5 max 24 azar=13.0  1.2s
+N=145 muros=53 max=24 sinfin=0.0000 juntas(mejor presa)=19.4 max 24 azar=13.1  1.5s
+N=141 muros=57 max=24 sinfin=0.0000 juntas(mejor presa)=19.5 max 24 azar=13.4  1.3s
+N=143 muros=55 max=24 sinfin=0.0000 juntas(mejor presa)=19.1 max 24 azar=13.4  1.4s
+N=146 muros=52 max=25 sinfin=0.0000 juntas(mejor presa)=19.5 max 25 azar=12.9  2.2s
+N=148 muros=50 max=23 sinfin=0.0000 juntas(mejor presa)=18.5 max 23 azar=12.4  2.1s
+
+### 15:42:53 UTC
+$ [...]
+g++ -O3 -march=native -fopenmp -std=c++17 dos.cpp -o dos; for d in ".12 3 8" ".2 3 8" ".3 3 8" ".42 3 12"; do echo "d $d"; ./dos 18 11 $d 4; done; echo; for d in ".2 3 8" ".33 3 8" ".45 5 16"; do timeout 200 ./viable 25 15 $d 1 | tee -a v.txt; done
+--- salida, 15:44:05 UTC (solo las líneas de esta prueba)
+d .12 3 8
+2 cazadoras N=171 max=25 inf=0.000 media finita 15.6
+2 cazadoras N=173 max=24 inf=0.000 media finita 14.6
+2 cazadoras N=170 max=25 inf=0.000 media finita 15.2
+2 cazadoras N=172 max=24 inf=0.000 media finita 14.3
+d .2 3 8
+2 cazadoras N=157 max=28 inf=0.000 media finita 17.9
+2 cazadoras N=157 max=27 inf=0.000 media finita 17.9
+2 cazadoras N=159 max=27 inf=0.000 media finita 16.6
+2 cazadoras N=158 max=26 inf=0.000 media finita 17.7
+d .3 3 8
+2 cazadoras N=140 max=29 inf=0.000 media finita 19.9
+2 cazadoras N=143 max=27 inf=0.000 media finita 18.4
+2 cazadoras N=147 max=27 inf=0.000 media finita 18.2
+2 cazadoras N=141 max=28 inf=0.000 media finita 18.4
+d .42 3 12
+2 cazadoras N=143 max=28 inf=0.000 media finita 19.6
+2 cazadoras N=138 max=28 inf=0.000 media finita 19.3
+2 cazadoras N=146 max=28 inf=0.000 media finita 18.4
+2 cazadoras N=144 max=29 inf=0.000 media finita 19.6
+N=300 muros=75 max=33 sinfin=0.0000 juntas(mejor presa)=25.6 max 33 azar=17.9  21.8s
+N=275 muros=100 max=34 sinfin=0.0000 juntas(mejor presa)=26.6 max 34 azar=18.9  18.5s
+N=265 muros=110 max=35 sinfin=0.0000 juntas(mejor presa)=28.3 max 35 azar=19.4  18.5s

@@ -1,0 +1,41 @@
+Leído por programa el 23-12-2026 a las 18:28:28 UTC de los últimos 32 bytes de cada fichero (<qddd: pasos, partidas, jugadas, evaluaciones). La columna «línea» dice si está en el camino que acaba en s2.bin; esa y el origen salen de las órdenes, no del fichero.
+
+fichero        pasos  partidas   jugadas  evaluaciones  línea  md5                               origen
+r/foto-0           0         0         0             0  no     43017cd9b111a0ac61d7cc8da06d338d  otra red al azar, sacada aparte a las 16:33 (r/z.bin); sus contadores se pusieron a 0 a mano
+r/foto-300        10       535     32768       1740879  sí     7bf8b77d25f8507792bdd152a11b93de  arranque a
+r/foto-533        10       535     32768       1740879  sí     7bf8b77d25f8507792bdd152a11b93de  arranque a; idéntica a foto-300
+r/foto-949       100       977     69632       3710050  sí     084fc409d995f89a9b68c90d986a05cf  arranque a
+r/foto-1687      260      1713    135168       7204784  sí     57c7c2ea337560fb1a4697ac37fec7b3  arranque a
+r/foto-3000      520      3034    241664      12877039  sí     90c9e243e1609cabea5d03a13b9871fa  arranque a
+r/foto-5335      980      5352    430080      22896028  sí     82db26e45cf3a093157761e82f23a789  arranque a
+r2.bin          1430      7624    614400      32693999  sí     257d3f4e26da4eb8cd08cc0e12c67845  copia de a a mitad de camino
+r/foto-9487     1780      9518    757760      40276900  sí     b39d99382fdcd22e1abaccf78263d5ca  arranque a; de aquí sale b
+r3.bin          2510     13719   1056768      56043705  no     2202f5b327db7001a26f1713b6255bdb  arranque a, ya pasado el punto del que sale b
+r/a.bin         2790     14984   1171456      62178586  no     a17e9916c228e90b4e07232cc1671018  arranque a, último guardado; ya estropeado
+r/base.bin         0      9518    757760      40276900  sí     14155d7949f72c5b9793956bd10656af  foto-9487 con el contador de pasos a 0; entrada de b
+r4.bin           830     15146   1126400      59625943  sí     7be216e511fc24ae98d3606dc607979c  copia de b a mitad de camino
+r5.bin          1090     16861   1232896      65199503  sí     0d64a5ea019fd846cd8eb41cf8560f14  arranque b; de aquí sale c
+r/b.bin         1390     18842   1355776      71645067  no     3cbc6fb8210d1d31929a58f3f5a02c9a  arranque b, último guardado
+r/base2.bin        0     16861   1232896      65199503  sí     3a3405f6892ae6df1e64bfb9346a7406  r5 con el contador de pasos a 0; entrada de c
+r/foto-16870      10     17335   1265664      66923643  sí     29c1af035365e01aa888d9e94c7d1aeb  arranque c
+r/c.bin          480     20435   1458176      76978306  sí     bb4392e2860e3f4a32c81777e81de615  arranque c, último guardado
+r6.bin           480     20435   1458176      76978306  sí     bb4392e2860e3f4a32c81777e81de615  copia de c.bin
+r/base3.bin        0     20435   1458176      76978306  sí     0aa2ecfac545c5e9745166c66858e504  r6 con el contador de pasos a 0; entrada de d, e, f, i, j y s
+r/base5.bin        0     20435   1458176      76978306  no     0aa2ecfac545c5e9745166c66858e504  copia de base3; entrada de h
+r/d.bin          610     24578   1736704      91614929  no     9f0817d20f89f91544783ef84c345014  intento d
+r7.bin           610     24578   1736704      91614929  no     9f0817d20f89f91544783ef84c345014  copia de d.bin
+r/base4.bin        0     24578   1736704      91614929  no     fe22d3e84ece05f607a88c11009d4216  r7 a 0; solo sirvió para un arranque de e parado a los pocos segundos
+r/e.bin          320     22807   1617920      85379668  no     53c0224bcf4ff5c5ab7a2fdfabd2598f  intento e
+r/f.bin          670     25054   1761280      92886566  no     d2fa3922567ffb852b50454709288d5c  intento f
+r8.bin           670     25054   1761280      92886566  no     d2fa3922567ffb852b50454709288d5c  copia de f.bin
+r/g.bin         1180     27265   1998848     105359808  no     3d21c6bd6aed668bc5011d48b3bb6107  intento g; sigue desde f.bin
+r/h.bin         1410     26589   2064384     108502228  no     cede5c8bc6fad444d4c33248950f1264  intento h
+r9.bin           850     24951   1835008      96441651  no     25878173f23397a3cbc8eee98b7097c5  copia de i en el paso 850
+r/i.bin         1310     26992   2023424     106238214  no     cd3a29ab014d605ff75142e54c5311b0  intento i, último guardado
+r/j.bin          620     23702   1740800      91611318  no     e7d5676ccf4e56f0e488d3a2d000376c  intento j
+r/s.bin         1650     30155   2162688     136530556  sí     9349660b0bed1ec6de33ea410d7f6d8d  afinado SOLO=1, desde base3
+s1.bin          1650     30155   2162688     136530556  sí     9349660b0bed1ec6de33ea410d7f6d8d  copia de s.bin
+r/base6.bin        0     30155   2162688     136530556  sí     ee9b99a7d1635e46e12765d1a228f1c1  s1 con el contador de pasos a 0; entrada de t
+r/t.bin         1780     41422   2920448     211363884  sí     d4062957342bbb338e64b87374d62fa1  afinado SOLO=2, desde base6
+s2.bin          1780     41422   2920448     211363884  sí     d4062957342bbb338e64b87374d62fa1  copia de t.bin; es pesos.bin
+pesos.bin       1780     41422   2920448     211363884  sí     d4062957342bbb338e64b87374d62fa1  el de la carpeta entrenamiento

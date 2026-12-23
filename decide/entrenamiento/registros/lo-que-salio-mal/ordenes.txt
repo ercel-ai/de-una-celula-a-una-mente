@@ -1,0 +1,133 @@
+Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:36:45 y las 17:03:11 UTC. Los siete intentos de seguir entrenando la red entera desde r6 (d a j), con los cambios de código de cada uno.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+
+### 16:36:45 UTC
+$ (FOTOS=r/foto nohup ./entrena r/d.bin 72 r/base3.bin 126 5e-4 > r/d.log 2>&1 &)
+[...]
+
+### 16:39:16 UTC
+$ grep -o "^[0-9.]*m\|caza.*jug/s" r/d.log | paste - - | cut -c1-90|tail -2; cp r/d.bin r7.bin; pkill -x entrena; grep -n "Q\[2\]\|float eS\|float loc" cerebro.h | cut -c1-300; python3 - <<'E'
+s=open('entrena.cpp').read()
+s=s.replace("u=u>2.f?2.f:u<-2.f?-2.f:u;p[i]-=lr*(u+3e-4f*p[i]);}","u=u>2.f?2.f:u<-2.f?-2.f:u;p[i]-=lr*(i>=q0&&i<q1?.1f:1.f)*(u+3e-4f*p[i]);}")
+s=s.replace("const double partidas0=partidas;","const double partidas0=partidas; const int q0=(float*)&R.Q-(float*)&R,q1=(float*)&R.loc-(float*)&R; printf(\"tirones %d a %d\\n\",q0,q1);")
+open('entrena.cpp','w').write(s)
+import struct
+n=48800*4; b=open('r7.bin','rb').read(); w=b[:n]; it,p,j,e=struct.unpack('<qddd',b[4*n:]); print(it,p)
+open('r/base4.bin','wb').write(w+w+bytes(2*n)+struct.pack('<qddd',0,p,j,e))
+E
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena 2>&1 | grep -i error; (FOTOS=r/foto nohup ./entrena r/e.bin 70 r/base4.bin 126 8e-4 > r/e.log 2>&1 &); date -u
+--- salida, 16:39:19 UTC (solo las líneas de esta prueba)
+2.1m	caza 0.948 dur 71.2 | v 0.2507 p 2.8265 (e 1.1042) | 13962 jug/s
+2.4m	caza 0.919 dur 80.9 | v 0.3752 p 2.9657 (e 1.1015) | 12335 jug/s
+610 24578.0
+Wed Dec 23 16:39:19 UTC 2026
+
+### 16:39:25 UTC
+$ pkill -x entrena; rm -f r/foto-30000; (FOTOS=r/foto nohup ./entrena r/e.bin 70 r/base3.bin 126 8e-4 > r/e.log 2>&1 &)
+[...]
+
+### 16:40:40 UTC
+$ python3 - <<'E'
+s=open('arbol.h').read()
+a='''  // politica mejorada: la que ya tenia la red, corregida por lo que la busqueda ha descubierto (turnos ganados o perdidos con cada jugada). Si todas valen igual, no cambia nada
+  void mejorada(float pi[3][7],const float pri[3][7],float beta)const{ for(int i=0;i<3;i++)for(int j=0;j<7;j++)pi[i][j]=0; int k=0,q=a[0].tipo>=1&&a[0].tipo<=3?3:1; for(int i=0;i<q;i++){ const Nodo*x=k>=0?&a[k]:nullptr; float l[7]; int n=7; if(!x||x->h0<0||x->n<2){for(int j=0;j<7;j++)pi[i][j]=pri[i][j];k=-1;continue;} n=x->nh; float base=fmx(x->suma/x->n,1e-6f),inv=1/(base*(1-GAM));
+      for(int j=0;j<n;j++){const Nodo&y=a[x->h0+j]; float ad=0; if(y.n){float w=y.suma/y.n; if(q==1)w*=GAM; ad=(w-base)*inv; if(q==1)ad=-ad; ad*=y.n/(y.n+1.5f); ad=ad>6?6:ad<-6?-6:ad;} l[j]=lnat(pri[i][j]+1e-6f)+beta*ad;} blando(l,pi[i],n); k=masvisto(k); } }
+};'''
+i=s.rindex("};"); s=s[:i]+a+s[i+2:]
+open('arbol.h','w').write(s)
+t=open('entrena.cpp').read()
+t=t.replace("t.reinicia(m,g.s); t.simula(m,ev); t.ruido(m,z,.25f);","t.reinicia(m,g.s); t.simula(m,ev); float pri[3][7]; memcpy(pri,t.pol[t.a[0].ev],sizeof pri); t.ruido(m,z,.25f);")
+t=t.replace("t.visitas(pi); memcpy(P.pi","t.mejorada(pi,pri,1.3f); memcpy(P.pi")
+open('entrena.cpp','w').write(t)
+E
+grep -n "lnat" cerebro.h | head -2 | cut -c1-200; g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena2 2>&1 | grep -i error; grep -o "^[0-9.]*m\|caza.*jug/s" r/e.log | paste - - | cut -c1-90|tail -2;  pkill -x entrena; (FOTOS=r/foto nohup ./entrena2 r/f.bin 70 r/base3.bin 126 8e-4 > r/f.log 2>&1 &) ; date -u; sleep 50; grep -o "^[0-9.]*m\|caza.*jug/s" r/f.log | paste - - | cut -c1-90
+--- salida, 16:41:34 UTC (solo las líneas de esta prueba)
+0.7m	caza 0.995 dur 58.8 | v 0.2053 p 1.8318 (e 1.1004) | 38269 jug/s
+1.0m	caza 0.956 dur 61.2 | v 0.4050 p 2.1521 (e 1.1183) | 26498 jug/s
+Wed Dec 23 16:40:44 UTC 2026
+0.3m	caza 1.000 dur 50.4 | v 0.1658 p 1.2843 (e 0.9263) | 74498 jug/s
+0.7m	caza 0.988 dur 58.3 | v 0.1931 p 1.2896 (e 0.9296) | 38793 jug/s
+
+### 16:43:05 UTC
+$ python3 - <<'E'
+t=open('entrena.cpp').read()
+assert "v=.8f*v+.2f*P.T" in t and "z.k(4)?40:160" in t
+t=t.replace("v=.8f*v+.2f*P.T","v=.92f*v+.08f*P.T").replace("z.k(4)?40:160","z.k(2)?60:160").replace("if(g.tope>40)","if(g.tope>60)")
+open('entrena.cpp','w').write(t)
+E
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena2 2>&1 | grep -i error; pkill -x entrena2; sleep .5; ls -la r/f.bin; (FOTOS=r/foto nohup ./entrena2 r/g.bin 66 r/f.bin 126 7e-4 > r/g.log 2>&1 &)
+[...]
+
+### 16:44:38 UTC
+$ python3 - <<'E'
+s=open('arbol.h').read()
+s=s.replace("template<int MAXN,int MAXE> struct Arbol{","""// Quien caza nunca necesita pasar dos veces por la misma situacion: repetirla es no avanzar. Aqui se apuntan las que ya han ocurrido
+static u32 clave(const u8*h,int p){ int a=h[0],b=h[1],c=h[2],q; if(a>b){q=a;a=b;b=q;} if(b>c){q=b;b=c;c=q;} if(a>b){q=a;a=b;b=q;} return (u32)a|(u32)b<<8|(u32)c<<16|(u32)p<<24; }
+struct Historia{ u32 t[3][512]; int n[3]; Historia(){limpia();} void limpia(){for(int k=0;k<3;k++){n[k]=0;for(int i=0;i<512;i++)t[k][i]=~0u;}} static u32 sitio(u32 k){return k*2654435769u>>23;}
+  void mete(const Estado&s){ int k=s.tipo; if(n[k]>380)return; u32 c=clave(s.h,s.p),i=sitio(c); while(t[k][i]!=~0u){if(t[k][i]==c)return;i=(i+1)&511;} t[k][i]=c;n[k]++; }
+  bool hay(int k,u32 c)const{ u32 i=sitio(c); while(t[k][i]!=~0u){if(t[k][i]==c)return true;i=(i+1)&511;} return false; } };
+constexpr float NUNCA=.0139f; // GAM^120: lo mas parecido a no cazarla jamas
+template<int MAXN,int MAXE> struct Arbol{ const Historia*his=nullptr;
+  bool repite(int padre,const Nodo&y)const{ if(!his||y.fin)return false; u32 c=clave(y.h,y.p); if(his->hay(y.tipo==4?2:y.tipo,c))return true; for(int k=padre,i=0;k>=0&&i<40;k=a[k].pa,i++)if(a[k].tipo==y.tipo&&clave(a[k].h,a[k].p)==c)return true; return false; }""")
+s=s.replace("y.fin=d==x.p; } }","y.fin=d==x.p; } if((y.tipo<=1||y.tipo==4)&&repite(k,y))y.fin=2; }")
+s=s.replace("if(x.fin){v=1;break;}","if(x.fin){v=x.fin==2?NUNCA:1;break;}")
+open('arbol.h','w').write(s)
+d=open('duelo.cpp').read()
+d=d.replace("int n=0; auto fin=","int n=0; static thread_local Historia*H=new Historia; H->limpia(); H->mete(s); t->his=getenv(\"SINHIS\")?nullptr:H; auto fin=").replace("s.tipo=(s.tipo+1)%3; }","s.tipo=(s.tipo+1)%3; H->mete(s); }")
+open('duelo.cpp','w').write(d)
+E
+[...]
+
+### 16:45:19 UTC
+$ python3 - <<'E'
+t=open('entrena.cpp').read()
+def r(a,b):
+    global t
+    assert a in t,a[:60]; t=t.replace(a,b,1)
+r("vector<Pos> h; bool vivo=false; };","vector<Pos> h; Historia H; bool vivo=false; };")
+r("g.s.tipo=z.k(3); prepara(MED,m,BB); }","g.s.tipo=z.k(3); prepara(MED,m,BB); g.H.limpia(); g.H.mete(g.s); }")
+r("t.reinicia(m,g.s); t.simula(m,ev);","t.his=&g.H; t.reinicia(m,g.s); t.simula(m,ev);")
+r("g.s.tipo=(g.s.tipo+1)%3; bool c=","g.s.tipo=(g.s.tipo+1)%3; g.H.mete(g.s); bool c=")
+r("v=.92f*v+.08f*P.T","v=.88f*v+.12f*P.T")
+open('entrena.cpp','w').write(t)
+E
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena3 2>&1 | grep -i error; pkill -x entrena2; cp r/base3.bin r/base5.bin; (FOTOS=r/foto nohup ./entrena3 r/h.bin 64 r/base5.bin 126 1e-3 > r/h.log 2>&1 &)
+[...]
+e=open('examen.cpp').read()
+e=e.replace("Estado s=ini; int n=0; while(n<300){","Estado s=ini; int n=0; static thread_local Historia*H=new Historia; H->limpia();H->mete(s);t->his=H; while(n<300){").replace("s.tipo=(s.tipo+1)%3; if(fin(s))break; } if(fin(s)){w++","s.tipo=(s.tipo+1)%3; H->mete(s); if(fin(s))break; } t->his=nullptr; if(fin(s)){w++")
+open('examen.cpp','w').write(e)
+[...]
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 examen.cpp -o examen 2>&1 | grep -i error
+[...]
+
+### 16:50:25 UTC
+$ sed -i 's/ Historia(){limpia();} void limpia/ void limpia/' arbol.h && sed -i 's/struct Historia{ u32 t\[3\]\[512\]; int n\[3\];/struct Historia{ u32 t[3][512]; int n[3]; \/\/ sin constructor: en WebAssembly se repetiria en cada llamada\n /' arbol.h && sed -n 16,20p arbol.h
+[...]
+
+### 16:51:11 UTC
+$ pkill -x entrena3
+[...]
+
+### 16:51:35 UTC
+$ cd  && g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o entrena3 2>&1 | grep -i error; rm -f r/foto-30000 r/foto-53348; ls r | grep foto | tr '\n' ' '; (nohup ./entrena3 r/i.bin 62 r/base3.bin 126 1.5e-4 > r/i.log 2>&1 &)
+[...]
+
+### 16:57:10 UTC
+$ kill 7700
+[...]
+
+### 16:59:05 UTC
+$ python3 - <<'E'
+s=open('entrena.cpp').read()
+a="t.mejorada(pi,pri,1.3f);"; assert a in s
+s=s.replace(a,"if(MEJ>0)t.mejorada(pi,pri,MEJ);else t.visitas(pi);")
+a='const char*fotos=getenv("FOTOS"); '; assert a in s
+s=s.replace(a,a+'const float MEJ=getenv("MEJ")?atof(getenv("MEJ")):0; // 0: objetivo por visitas\n  ')
+open('entrena.cpp','w').write(s)
+E
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena4 2>&1 | grep -i error; (OMP_NUM_THREADS=3 nohup ./entrena4 r/j.bin 38 r/base3.bin 126 1.5e-4 > r/j.log 2>&1 &)
+[...]
+
+### 17:03:11 UTC
+$ pkill -f "entrena4 r/j.bin"
+[...]

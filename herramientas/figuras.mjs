@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Dibuja las figuras de la documentación a partir de los datos.js de cada pieza y de los registros.
+//   node herramientas/figuras.mjs            escribe docs/figuras/*.svg
+//   node herramientas/figuras.mjs --mira     falla si alguna no está al día
+import fs from 'node:fs';
+import { datos, ruta, texto } from '../pruebas/comun.mjs';
+
+const FONDO = '#0a0423';
+const TINTA = '#eaf4ff';
+const SUAVE = '#9db4dc';
+const RAYA = '#2a2550';
+const AZUL = '#3f7fe8';
+const BRASA = '#d9783f';
+const LETRA = 'system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif';
+
+const n1 = (x) => Math.round(x * 10) / 10;
+const es = (x) => String(x).replace('.', ',');
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const t = (x, y, s, { c = SUAVE, w = 400, z = 13, a = 'start' } = {}) =>
+  `<text x="${n1(x)}" y="${n1(y)}" fill="${c}" font-size="${z}" font-weight="${w}" text-anchor="${a}">${esc(s)}</text>`;
+const linea = (x1, y1, x2, y2, c = RAYA, w = 1, d = '') =>
+  `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${d && ` stroke-dasharray="${d}"`}/>`;
+const punto = (x, y, c, r = 4) =>
+  `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" stroke="${FONDO}" stroke-width="2"/>`;
+const camino = (p, c) =>
+  `<path d="M${p.map(([x, y]) => `${n1(x)} ${n1(y)}`).join('L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+const barra = (x, y, w, h, c) => {
+  const r = Math.min(4, w / 2);
+  return w < 1
+    ? `<rect x="${x}" y="${n1(y)}" width="1.5" height="${h}" fill="${c}"/>`
+    : `<path d="M${x} ${n1(y)}h${n1(w - r)}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${n1(w - r)}z" fill="${c}"/>`;
+};
+const clave = (x, y, pares) =>
+  pares.map(([c, s], i) => `<circle cx="${x + 5 + i * 190}" cy="${y - 4}" r="5" fill="${c}"/>${t(x + 16 + i * 190, y, s, { c: TINTA })}`).join('');
+const hoja = (w, h, titulo, sub, dentro) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(titulo)}" font-family="${LETRA}">
+<rect width="${w}" height="${h}" rx="6" fill="${FONDO}"/>
+${t(28, 38, titulo, { c: TINTA, w: 600, z: 18 })}
+${t(28, 60, sub)}
+${dentro}
+</svg>
+`;
+
+/** Una gráfica de líneas en un hueco. series: [{x, y, c, nombre}] */
+function ejes({ x0, y0, w, h, series, ejex, ejey, ymax, xmax, log = false, marcasY, marcasX, final = (v) => es(v) }) {
+  const X = Math.max(...series.flatMap((s) => s.x));
+  xmax ??= X;
+  const fx = log ? (v) => x0 + (w * Math.log(v + 1)) / Math.log(xmax + 1) : (v) => x0 + (w * v) / xmax;
+  const fy = (v) => y0 + h - (h * v) / ymax;
+  let o = '';
+  for (const m of marcasY) o += linea(x0, fy(m), x0 + w, fy(m)) + t(x0 - 8, fy(m) + 4, es(m), { a: 'end', z: 12 });
+  for (const m of marcasX) o += t(fx(m), y0 + h + 18, es(m), { a: 'middle', z: 12 });
+  o += t(x0, y0 - 12, ejey, { z: 12 }) + t(x0 + w, y0 + h + 36, ejex, { a: 'end', z: 12 });
+  for (const s of series) {
+    const p = s.x.map((v, i) => [fx(v), fy(s.y[i])]);
+    o += camino(p, s.c);
+    if (s.puntos) o += p.map((q) => punto(...q, s.c)).join('');
+    const f = p.at(-1);
+    o += punto(...f, s.c) + t(f[0] + 9, f[1] + 4, `${final(s.y.at(-1))}${s.nombre ? ` ${s.nombre}` : ''}`, { c: TINTA, w: 600 });
+  }
+  return o;
+}
+
+const F = {};
+const cuerpo = datos('cuerpo');
+const decide = datos('decide');
+const dibujo = datos('dibujo');
+
+// ---- aprender: los cuatro registros de entrenamiento ----
+{
+  const letras = [...texto('entrenamiento/registros/' + (fs.existsSync(ruta('entrenamiento/registros/c.log')) ? 'c.log' : 'b.log')).matchAll(/^(\d+) perdida ([\d.eE+-]+)/gm)].map((m) => [m[1] / 1000, m[2] * 1000]);
+  const paneles = [];
+  if (letras.length > 5)
+    paneles.push(['Escribe', { series: [{ x: letras.map((l) => l[0]), y: letras.map((l) => l[1]), c: AZUL }], ejex: 'miles de vueltas', ejey: 'error al dibujar las letras (milésimas)', ymax: 120, marcasY: [0, 60, 120], marcasX: [0, 10, 20, 30], final: (v) => es(n1(v)) }]);
+  const anda = cuerpo.curva[0];
+  paneles.push(['Anda', { series: [{ x: anda.x, y: anda.y, c: AZUL }], ejex: 'minutos', ejey: '% de la velocidad pedida, mientras practica', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 10, 20, 30], final: (v) => `${es(v)} %` }]);
+  const imagina = [dibujo.curva].flat()[0];
+  paneles.push(['Dibuja', { series: [{ x: imagina.x, y: imagina.y, c: AZUL }], ejex: 'minutos', ejey: '% de aciertos, tras cada punto del dibujo', ymax: 60, marcasY: [0, 20, 40, 60], marcasX: [0, 20, 40, 60, 80], xmax: 80, final: (v) => `${es(v)} %` }]);
+  if (decide.curva) {
+    const c = [decide.curva].flat()[0];
+    const tope = Math.max(...c.y) > 100 ? 480 : 100;
+    paneles.push(['Caza', { series: [{ x: c.x, y: c.y, c: AZUL }], ejex: c.ejex, ejey: c.ejey, ymax: tope, marcasY: [0, tope / 2, tope], marcasX: [0, Math.round(Math.max(...c.x) / 2), Math.round(Math.max(...c.x))] }]);
+  }
+  let o = '';
+  paneles.forEach(([nombre, p], i) => {
+    const x0 = 66 + (i % 2) * 460;
+    const y0 = 140 + ((i / 2) | 0) * 250;
+    o += t(x0 - 38, y0 - 34, nombre, { c: TINTA, w: 600, z: 15 }) + ejes({ x0, y0, w: 330, h: 130, ...p });
+  });
+  F.aprender = hoja(920, 100 + Math.ceil(paneles.length / 2) * 250, 'Lo que aprenden, del cuaderno de cada entrenamiento', 'Cada una desde números al azar, en cuatro núcleos y sin tarjeta gráfica.', o);
+}
+
+// ---- quitar: qué pasa al quitar una decisión de ingeniería ----
+{
+  const filas = [];
+  for (const d of decide.decisiones) filas.push(['Caza', d]);
+  for (const d of cuerpo.decisiones) filas.push(['Anda', d]);
+  let o = clave(28, 92, [[AZUL, 'con la decisión'], [BRASA, 'sin ella']]);
+  let y = 128;
+  for (const [pieza, d] of filas) {
+    const max = Math.max(d.con, d.sin, d.casos && d.con > 2 ? d.casos : 1);
+    const frase = d.decision.length > 118 ? `${d.decision.slice(0, 115)}…` : d.decision;
+    o += t(28, y, `${pieza}. ${frase}`, { c: TINTA });
+    o += barra(28, y + 10, (560 * d.con) / max, 14, AZUL) + t(28 + (560 * d.con) / max + 9, y + 22, `${es(d.con)}`, { c: TINTA, w: 600 });
+    o += barra(28, y + 26, (560 * d.sin) / max, 14, BRASA) + t(28 + (560 * d.sin) / max + 9, y + 38, `${es(d.sin)}`, { c: TINTA, w: 600 });
+    o += t(892, y + 30, d.unidad, { a: 'end', z: 12 });
+    y += 72;
+  }
+  F.quitar = hoja(920, y - 8, 'Qué pasa al quitar una decisión', 'La misma red, los mismos casos, con la pieza de ingeniería y sin ella.', o);
+}
+
+// ---- futuros: cuánto gana por imaginar ----
+{
+  const d = decide.dosis;
+  F.futuros = hoja(
+    920, 380, 'Cuántos futuros imagina antes de moverse',
+    `Partidas ganadas de ${d.de} a una presa que corre el doble y juega con la solución exacta.`,
+    ejes({ x0: 76, y0: 118, w: 740, h: 190, log: true, series: [{ x: d.x, y: d.gana, c: AZUL, puntos: true }], ejex: 'futuros imaginados (escala logarítmica)', ejey: 'partidas ganadas', ymax: d.de, marcasY: [0, d.de / 2, d.de], marcasX: d.x }),
+  );
+}
+
+// ---- dibujo: aciertos según lo visto ----
+{
+  const f = dibujo.examen.filas;
+  const x = f.map((q) => +q.que.match(/(\d+) %/)[1]);
+  F.adivina = hoja(
+    920, 380, 'Cuánto adivina según lo que lleva visto del dibujo',
+    `${dibujo.examen.casos.toLocaleString('es')} dibujos que no había visto, de 256 cosas. Al azar acertaría el ${es(dibujo.examen.azar)} %.`,
+    ejes({ x0: 76, y0: 118, w: 640, h: 190, xmax: 100, series: [{ x, y: f.map((q) => q.tres), c: BRASA, puntos: true, nombre: 'entre tres' }, { x, y: f.map((q) => q.valor), c: AZUL, puntos: true, nombre: 'a la primera' }], ejex: '% del dibujo', ejey: '% de aciertos', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 25, 50, 75, 100] }),
+  );
+}
+
+// ---- cuerpo: un punto por cuerpo ----
+{
+  const f = cuerpo.examen.filas;
+  const x0 = 400;
+  const w = 480;
+  const max = 1.5;
+  const h = 26;
+  let o = '';
+  for (const m of [0, 0.5, 1, 1.5]) o += linea(x0 + (w * m) / max, 84, x0 + (w * m) / max, 92 + f.length * h) + t(x0 + (w * m) / max, 110 + f.length * h, es(m), { a: 'middle', z: 12 });
+  o += t(x0 + w, 128 + f.length * h, 'metros por segundo, si se le pide 1', { a: 'end', z: 12 });
+  f.forEach((q, i) => {
+    const y = 102 + i * h;
+    o += t(x0 - 60, y + 4, q.que, { a: 'end' }) + t(x0 - 14, y + 4, q.valor.toFixed(2).replace('.', ','), { a: 'end', c: TINTA, w: 600 });
+    o += `<g fill="${AZUL}" fill-opacity=".45">${q.valores.map((v, k) => `<circle cx="${n1(x0 + (w * Math.max(0, Math.min(max, v))) / max)}" cy="${n1(y - 7 + ((k * 0.618034) % 1) * 14)}" r="1.8"/>`).join('')}</g>`;
+    o += linea(x0 + (w * q.valor) / max, y - 10, x0 + (w * q.valor) / max, y + 10, TINTA, 2);
+  });
+  F.anda = hoja(920, 146 + f.length * h, 'A qué velocidad anda en cada situación', `Cada punto es un cuerpo (${f[0].casos} por fila). La raya es la media.`, o);
+}
+
+const mira = process.argv.includes('--mira');
+fs.mkdirSync(ruta('docs/figuras'), { recursive: true });
+let mal = 0;
+for (const [n, s] of Object.entries(F)) {
+  const p = ruta('docs/figuras', `${n}.svg`);
+  if (mira) {
+    if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) mal++, console.error(`docs/figuras/${n}.svg no está al día`);
+  } else fs.writeFileSync(p, s);
+}
+process.exit(mal ? 1 : 0);
