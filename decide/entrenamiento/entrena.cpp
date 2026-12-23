@@ -109,7 +109,14 @@ int main(int ac, char **av) {
   for (int i = 0; i < NM; i++) genera(maps[i], Z[omp_get_thread_num()]);
   int wm = 0;
   auto t0 = chrono::steady_clock::now();
-  auto el = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+  // RITMO=pasos por minuto: el reloj cuenta pasos, no segundos, y el entrenamiento no depende de lo ocupada que
+  // esté la máquina. PASOS=cuántos pasos dar antes de guardar y acabar.
+  const double RITMO = getenv("RITMO") ? atof(getenv("RITMO")) : 0;
+  const long PASOS = getenv("PASOS") ? atol(getenv("PASOS")) : 0;
+  auto el = [&] {
+    return RITMO ? it * 60 / RITMO
+                 : chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+  };
   double tj = 0, te = 0;
   double sT = 0, sN = 0, sC = 0;
   Perd PT;
@@ -394,6 +401,9 @@ int main(int ac, char **av) {
       guarda(out, true);
       guard = el();
     }
-    if (el() >= mins * 60) guarda(out, true);
+    if (el() >= mins * 60 || (PASOS && it >= PASOS)) {
+      guarda(out, true);
+      break;
+    }
   }
 }

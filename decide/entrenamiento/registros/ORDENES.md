@@ -92,13 +92,18 @@ La medida a la mitad de velocidad es de `lento.cpp`. `dos.cpp` mide otra cosa, d
 ## Fotos de los pesos
 En `fotos/` están todas las redes con las que se midió la curva (`../medidas/c`). `r6.bin` y `s1.bin` van recortadas a la media de los pesos, que es lo que juega; su huella en `linaje.txt` es la del fichero entero.
 
-`fotos/sin-terreno.bin` es la red entrenada sin el terreno, recortada igual. Se entrenó en otra máquina con `desde-cero.sh`, los mismos minutos por fase y una línea cambiada en `cerebro.h`: `i[10] = 0;` en vez de `i[10] = mn(seg[c], ND - 1);`. Para medirla hay que compilar `medir.cpp` con esa misma línea. Durante la última fase la máquina hizo además otras tareas ligeras, alrededor de un minuto. Registro: `medir/sin-terreno.txt`; partidas: `../medidas/sinterreno`.
+`fotos/sin-terreno.bin` es la red entrenada sin el terreno, recortada igual. Se entrenó en otra máquina con `desde-cero.sh`, los mismos minutos por fase y una línea cambiada en `cerebro.h`: `i[10] = 0;` en vez de `i[10] = mn(seg[c], ND - 1);`. Para medirla hay que compilar `medir.cpp` con esa misma línea. Durante la última fase la máquina hizo además otras tareas ligeras, alrededor de un minuto. Registro: `medir/sin-terreno.txt`; partidas: `../medidas/sinterreno`. Esa comparación se tiró: con los mismos minutos dio muchos menos pasos.
+
+`fotos/sin-terreno-igual.bin` es la que vale, con el mismo cambio en `cerebro.h` y los mismos pasos por fase que `pesos.bin`: 1.780, 1.090 y 480 en las tres primeras; 1.630 y 1.760 en las dos últimas, donde la publicada dio 1.650 y 1.780. En total jugó 37.274 partidas contra sí misma; la publicada, 41.422. Las órdenes van al principio de `medir/sin-terreno-igual.txt`. `RITMO` y `PASOS` hacen que el calendario dependa de los pasos y no de lo ocupada que esté la máquina. Partidas: `../medidas/sinterreno-igual`.
+
+`fotos/i.bin` y `fotos/j.bin` son los dos intentos de seguir con la red entera que se midieron en el examen (344 y 426), recortados igual.
 
 `fotos/foto-300`, `-949`, `-3000` y `-9487` son del arranque a, antes del punto en que se dejó, así que están en la línea de `pesos.bin`. El nombre es el umbral; las partidas reales son 535, 977, 3.034 y 9.518.
 
 `fotos/foto-0` no es el principio de ese entrenamiento. Es otra red al azar, sacada después con `./entrena r/z.bin 0.03 - 8 1e-12`.
 
 ## Lo que falta
+- El registro de la segunda red, la de 473 (`nueva.bin` en `medidas/repite`): se entrenó en otra máquina con `desde-cero.sh`. Se conservan sus partidas, sus pesos y cuántos pasos dio en cada fase (`desde-cero/caza-con-1`).
 - La red al azar con la que empezó a: no se guardó.
 - No se puede repetir igual: la semilla del entrenamiento es la hora (`mt(time(0))`).
 - `cerebro.h` tal como estaba en a: no hay copia entera, solo los dos cambios que se le hicieron después (`desde-cero/ordenes.txt`).

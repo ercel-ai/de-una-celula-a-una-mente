@@ -3,7 +3,7 @@
 Todo sale de aquí: la red, la búsqueda, el entrenamiento, las medidas y lo que corre en la página. C++ sin bibliotecas de aprendizaje automático. Cuatro núcleos, sin tarjeta gráfica.
 
 ## La IA
-- `cerebro.h`: la red, 48.800 números, y su gradiente escrito a mano. `python3 gradiente.py pesos.bin` lo comprueba contra diferencias finitas (resultado en `registros/gradiente.txt`).
+- `cerebro.h`: la red, 48.800 números (28 son relleno para alinear la memoria y valen 0), y su gradiente escrito a mano. `python3 gradiente.py pesos.bin` lo comprueba contra diferencias finitas (resultado en `registros/gradiente.txt`).
 - `arbol.h`: imaginar antes de mover. Búsqueda en árbol guiada por la red, como AlphaZero, con tres cuerpos que mueven a la vez. Lleva la regla de no repetir situación (`Historia`).
 - `mundos.h`: el generador de mundos.
 - `motor.cpp`: lo que se compila a WebAssembly para la página. Usa los mismos `cerebro.h` y `arbol.h`.
@@ -12,7 +12,9 @@ Todo sale de aquí: la red, la búsqueda, el entrenamiento, las medidas y lo que
 ## Qué se le da hecho
 La red no ve el mundo en bruto. Para cada sitio, `mira()` (en `cerebro.h`) le da ya calculado: la distancia a cada cuerpo, quién llega antes, el terreno que le queda a la presa antes de que la corten (tabla `eS`), cómo son los huecos de alrededor (`s1`), cuántos sitios hay a dos pasos (`s2`) y la distancia media al resto (`s3`). La búsqueda lleva además la regla de no repetir situación. Una regla escrita a mano que solo mire el terreno y las distancias ya gana 464 de 480 (abajo, en «Medir»).
 
-Cuánto pesa ese dato está medido. Otra red, con la misma receta y los mismos minutos pero sin el terreno (`i[10] = 0` en `mira()`), gana 266 de 480, en 27,9 s de media, y ninguna sin imaginar. Con el terreno, la misma receta da 473. Es un solo entrenamiento de cada. Los CSV están en `medidas/sinterreno`; el registro, en `registros/medir/sin-terreno.txt`. Al acabar de entrenar, contra sí misma cazaba el 99 % de las veces; contra la presa perfecta, el 55 %.
+Cuánto pesa ese dato está medido, y a la segunda. Otra red, con la misma receta y los mismos pasos por fase que la publicada pero sin el terreno (`i[10] = 0` en `mira()`), gana 409 de 480, en 22,5 s de media, y 14 sin imaginar. Otra más sin el dato, entrenada aparte y sola en su máquina, gana 415, en 21,4 s, y también 14 sin imaginar. Con el terreno, 479 la publicada y 473 otra. Son dos y dos, no un promedio. Los CSV están en `medidas/sinterreno-igual` y `medidas/sinterreno-otra`; el registro, en `registros/medir/sin-terreno-igual.txt`; los pesos de la segunda y de la de 473, en `desde-cero/`.
+
+La primera medida dio 266, y con ella se dijo que el terreno pesaba mucho. No valía: se dieron los mismos minutos, pero la máquina iba más cargada y en las fases b y c la red dio 270 y 130 pasos en vez de 1.090 y 480. Casi dos tercios de aquella diferencia eran entrenamiento de menos. Por eso `entrena.cpp` admite ahora `RITMO` (pasos por minuto: el reloj cuenta pasos y no segundos) y `PASOS` (cuántos dar antes de guardar y acabar). La medida vieja se conserva en `medidas/sinterreno`.
 
 ## Entrenar
     bash desde-cero.sh carpeta
@@ -20,7 +22,7 @@ Cuánto pesa ese dato está medido. Otra red, con la misma receta y los mismos m
 Son las cinco fases seguidas, unos 34 minutos: tres con la red entera, cada una desde los pesos de la anterior, y dos que solo afinan las salidas (primero la que elige jugada y luego también la que calcula el tiempo). `a-cero.py` pone el contador a cero entre una y otra.
 
 - La red de la página se hizo así, pero a mano y por tanteo: las dos primeras fases se estropearon al seguir y se volvió a unos pesos anteriores, y el código cambió entre fases. El guion corta antes de que pase. Órdenes originales, registros y lo que salió mal, en `registros/ORDENES.md`.
-- Seguir con la red entera desde unos pesos buenos no la mejoró: se intentó siete veces; tres se midieron entonces, con pocas partidas, y cuatro se pararon al ver que su registro iba a peor. Los dos últimos se midieron después en el examen entero: 344 y 426 de 480, cuando los pesos de partida ganaban 471 (`medidas/f`, `medidas/c` y `medidas/e`). Congelar el tronco y afinar solo las salidas llevó de 471 a 479.
+- Seguir con la red entera desde unos pesos buenos no la mejoró: se intentó siete veces; tres se midieron entonces, con pocas partidas, y cuatro se pararon al ver que su registro iba a peor. Los dos últimos se midieron después en el examen entero: 344 y 426 de 480, cuando los pesos de partida ganaban 471 (`medidas/f`, `medidas/c` y `medidas/e`). Congelar el tronco y afinar solo las salidas bajó la caza de 17,7 a 14,2 segundos en las 470 partidas que ganan las dos. En partidas ganadas, de 471 a 479: casi lo mismo que se mueve el resultado por el redondeo (abajo).
 - La semilla es la hora: volver a lanzarlo da otra red. Hecho una vez en otra máquina, la nueva ganó 473 de las mismas 480 partidas (38 sin imaginar).
 
 ## Medir
@@ -35,18 +37,22 @@ No fiarse de la pérdida: medir jugando.
     python3 datos.py
 
 - Los números de `./medir` son mundos, partidas por mundo y semilla. Detrás, cada jugador: `pesos:futuros`, `directas` o una regla a mano. En los CSV, `s2.bin` es `pesos.bin` y `r/foto-N` es `registros/fotos/foto-N`.
-- Las órdenes de todas las demás carpetas, con su hora: `registros/medir/examen-ordenes.txt`.
+- Las órdenes de casi todas las demás carpetas, con su hora: `registros/medir/examen-ordenes.txt`. De `ajuste2`, `dice`, `repite`, `sinterreno` y `mano` no quedó la hora; ahí se dice cómo se repiten.
 - Quedan fuera los mundos de más de 158 sitios, uno de cada seis de los que salen del generador.
-- `mano.h` tiene los dos rivales escritos a mano. `mano:0:1:.6` es una regla de un paso, sin red ni búsqueda: entre todas las jugadas de las tres, la que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. `mano:1200:1:1` es esa idea dentro de la misma búsqueda. `mano:1200:0:0` es la fuerza bruta: la misma búsqueda a ciegas, con todas las jugadas iguales y el mismo valor para cualquier situación (`medidas/ciegas`). Los pesos se eligieron en otros mundos (`medidas/ajuste`).
+- `mano.h` tiene los dos rivales escritos a mano. `mano:0:1:.6` es una regla de un paso, sin red ni búsqueda: entre todas las jugadas de las tres, la que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. `mano:1200:1:1` es esa idea dentro de la misma búsqueda, con otro peso para la distancia: 440. Con el mismo peso, `mano:1200:1:.6`, gana 426 (`medidas/mano06`). `mano:1200:0:0` es la fuerza bruta: la misma búsqueda a ciegas, con todas las jugadas iguales y el mismo valor para cualquier situación (`medidas/ciegas`). El peso de la regla sin búsqueda se eligió en otros mundos (`medidas/ajuste` y `ajuste2`); los de la que busca, no: 1 y 1 es lo mejor de dos pares probados en los del examen.
 - `datos.py` saca las cifras de los CSV. Las del entrenamiento (partidas, minutos y los puntos de la curva) están copiadas de `registros/linaje.txt` y de los registros.
 - `examen_pagina.mjs` juega las 480 partidas con lo que hay en la página, WebAssembly y los pesos redondeados a 16 bits: gana 476, y 41 sin imaginar. Son 3 menos y 3 más que con el programa nativo.
 - `exacto2.h` es la solución exacta. Usa AVX-512; en un procesador que no lo tenga se compila sola con `resuelve.h`, que da los mismos valores, más despacio y con un solo hilo. `resuelve.h` es también la que lleva la página. `prueba_resuelve.cpp` las compara estado por estado. `lento.cpp` y `viable.cpp` sí necesitan AVX-512.
 - `zonas.cpp`: desde dónde se escapa con dos cuerpos (`./zonas 20261223 8 > medidas/zonas.json`). `mundos_muestra.cpp`: los mundos de ejemplo (`./mundos_muestra 5 12`). `dice.cpp`: lo que la red calcula que va a tardar antes de cada partida, para compararlo con lo que tarda. `duelo.cpp`: contra sí misma. `suenos.cpp`: cuántos futuros imaginados acaban en captura.
 - `capacidad.cpp` y `afina.cpp` (este con `-DAFINA`): pruebas de si la red cabe y de las constantes de la búsqueda. Los pesos publicados no se entrenaron con la solución exacta; `capacidad.cpp` sí entrena con ella. Se usó antes de empezar, para probar qué información darle a la red, y esos pesos se tiraron.
 
+La red también juega sin búsqueda de dos maneras. Con `pesos.bin:0` cada cuerpo elige su jugada por su cuenta, con la salida de la red que propone: 38. Con `uno:pesos.bin` la red valora todas las jugadas de las tres a la vez, un solo movimiento, como hace la regla escrita a mano: 447, en 22,3 s. Lo que añade imaginar 1.200 futuros va de 447 a 479 y de 22,3 a 14,4 s. Se mide con `medidas/unpaso/m3.cpp`: `./m3 medidas/unpaso 10 16 424201 uno:pesos.bin mano:0:1:.6`, y las otras dos semillas.
+
+En otros 30 mundos, medida después y en otra máquina (semilla 2026, `medidas/otrosmundos`), la misma red gana 477 de 480, en 15,9 s de media.
+
 El examen se repite igual, partida a partida, con el mismo compilador y el mismo tipo de procesador. En otro cambian partidas sueltas, porque el redondeo no es idéntico, y el resultado se mueve unas pocas: 479 aquí, 476 en la página, 476 compilado para otro procesador (`-march=x86-64-v4`, `medidas/otroprocesador`) y 474 sin instrucciones FMA (`-mno-fma -ffp-contract=off`, `medidas/sinfma`). Casi todas las derrotas caen en el mismo mundo, el 8 de la semilla 424203.
 
-Las tres semillas cambian los mundos, no el sorteo de las salidas: la partida 3 del mundo 5 empieza en el mismo sitio relativo en las tres. Como el mundo es otro, la partida también: lo que duran dos partidas con el mismo sorteo no se parece (correlación entre −0,02 y 0,08).
+Las tres semillas cambian los mundos, no el sorteo de las salidas: la partida 3 del mundo 5 empieza en el mismo sitio relativo en las tres. Como el mundo es otro, la partida también: quitada la media de cada mundo, lo que duran dos partidas con el mismo sorteo no se parece (correlación entre −0,02 y 0,08).
 
 ## Llevarla al navegador
     mkdir -p web && cp ../index.html ../*.js ../*.css web/

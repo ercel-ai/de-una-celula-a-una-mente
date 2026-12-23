@@ -61,7 +61,7 @@ datos = {
   'unidad': 'segundos hasta cazarla', 'semillas': sorted({k[0] for k in claves}),
   'filas': [
    {'que': 'La red, imaginando 1.200 futuros antes de moverse', 'gana': con, 'de': N, 'segundos': media('s2.bin:1200')},
-   {'que': 'La misma red sola, sin imaginar', 'gana': sola, 'de': N, 'segundos': media('s2.bin:0')},
+   {'que': 'La misma red sola, sin imaginar: cada cuerpo elige por su cuenta', 'gana': sola, 'de': N, 'segundos': media('s2.bin:0')},
    {'que': 'Sin red: los tres van directos a por ella', 'gana': rectas, 'de': N, 'segundos': None}],
   'minimo': minimo,
   'partidas': {'que': 'Una posición por partida, en el mismo orden en las cuatro listas. Segundos hasta cazarla; null si no la cazó en un minuto. «minimo» es lo que tardarían unas cazadoras perfectas contra esa misma presa.',
@@ -71,7 +71,7 @@ datos = {
  'coste': {'minutos': 34, 'nucleos': 4, 'numeros': 48800, 'kb': round(48800 * 2 / 1000), 'nota': '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. Los números, con 16 bits cada uno, son 98 kB. El programa que imagina, otros ' + str(round(PESA / 1000)) + '.'},
  'dado': ['Las reglas y las distancias entre sitios.', 'Quién llega antes a cada sitio.', 'El terreno que le queda a la presa antes de que la corten.', 'La forma del mundo alrededor de cada sitio.', 'Que volver a una situación ya vista es perder el tiempo.'],
  'fuentes': ['La búsqueda guiada por una red que aprende jugando sola es de AlphaZero (Silver y otros, 2018).', 'Enseñar lo que piensa una máquina mientras juega: Thinking Machine, de Martin Wattenberg y Marek Walczak (2004).', 'El juego de policías y ladrones: Nowakowski y Winkler, y Quilliot. Aigner y Fromme (1984) demostraron que, a igual velocidad, tres bastan en un grafo plano.', 'Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan (2010).', 'Los mundos, las partidas y la solución exacta se han generado aquí. No hay datos de nadie.'],
- 'limites': ['No se ha medido contra personas.', 'En la animación, la salida se elige para que la caza dure poco, y la imaginación le vuelve cuando ya la tiene cerca. En el examen no: las tres salen al azar y la presa, donde más aguanta.', 'La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.', 'Solo conoce este juego, en mundos de este tamaño.', 'Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.']}
+ 'limites': ['No se ha medido contra personas.', 'En la animación, la salida se elige para que la caza dure poco, y empieza a imaginar cuando calcula que le falta poco. En el examen no: las tres salen al azar y la presa, donde más aguanta.', 'La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.', 'Solo conoce este juego, en mundos de este tamaño.', 'Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.']}
 # --- cuánto gana según lo que imagina
 X = [(0, 's2.bin:0', E), (10, 's2.bin:10', E), (50, 's2.bin:50', E), (100, 's2.bin:100', E), (200, 's2.bin:200', E), (300, 's2.bin:300', E), (1200, 's2.bin:1200', E), (5000, 's2.bin:5000', D)]
 X = [(x, G(c, R), media(c, R)) for x, c, R in X if completa(R, c)]
@@ -95,16 +95,19 @@ if completa(B, 'r/foto-0:1200') and completa(MANO, rival) and regla:
     datos['cuadro'] = {'pregunta': '¿Qué pone la red y qué pone imaginar?', 'de': N, 'casos': [
         {'red': 'entrenada', 'futuros': 1200, 'gana': con, 'segundos': media('s2.bin:1200'), 'que': 'La red e imaginar'},
         {'red': 'regla a mano', 'futuros': 0, 'gana': G(regla, UNO), 'segundos': media(regla, UNO), 'que': 'Una buena regla escrita a mano, sin imaginar'},
-        {'red': 'regla a mano', 'futuros': 1200, 'gana': G(rival, MANO), 'segundos': media(rival, MANO), 'que': 'Imaginar lo mismo con esa regla'},
-        {'red': 'entrenada', 'futuros': 0, 'gana': sola, 'segundos': media('s2.bin:0'), 'que': 'La red sola'},
+        {'red': 'regla a mano', 'futuros': 1200, 'gana': G(rival, MANO), 'segundos': media(rival, MANO), 'que': 'Imaginar 1.200 futuros con una regla parecida'},
+        {'red': 'entrenada', 'futuros': 0, 'gana': sola, 'segundos': media('s2.bin:0'), 'que': 'La red sola: cada cuerpo elige por su cuenta'},
         {'red': 'sin entrenar', 'futuros': 1200, 'gana': G('r/foto-0:1200', B), 'segundos': None, 'que': 'Imaginar con la red sin entrenar'},
         {'red': None, 'futuros': 0, 'gana': rectas, 'segundos': None, 'que': 'Directas a por ella'}],
-      'nota': 'La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. Sus pesos se eligieron en otros mundos.'}
+      'nota': 'La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos.'}
+UNA = 'uno:pesos.bin' # la red valora cada jugada de las tres a la vez, un solo movimiento, como la regla a mano
+if completa(UNO, UNA) and datos.get('cuadro'):
+    datos['cuadro']['casos'].insert(4, {'red': 'entrenada', 'futuros': 0, 'movimientos': 1, 'gana': G(UNA, UNO), 'segundos': media(UNA, UNO), 'que': 'La red mirando solo el movimiento siguiente, las tres a la vez'})
 CIEGAS = lee('ciegas') # imaginar sin saber nada: todas las jugadas iguales y el mismo valor para cualquier situacion
 if completa(CIEGAS, 'mano:1200:0:0') and datos.get('cuadro'):
-    datos['cuadro']['casos'].insert(-1, {'red': None, 'futuros': 1200, 'gana': G('mano:1200:0:0', CIEGAS), 'segundos': None, 'que': 'Imaginar a ciegas: sin red y sin regla'})
+    datos['cuadro']['casos'].insert(-1, {'red': None, 'futuros': 1200, 'gana': G('mano:1200:0:0', CIEGAS), 'segundos': None, 'que': 'Imaginar a ciegas: sin red ni regla para valorar'})
 dec = datos['decisiones']
-dec.append({'problema': 'Corre la mitad que su presa. Yendo a donde está no llega nunca.', 'decision': 'Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.', 'con': con, 'sin': sola, 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta'})
+dec.append({'problema': 'Corre la mitad que su presa. Yendo a donde está no llega nunca.', 'decision': 'Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.', 'con': con, 'sin': sola, 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', **({'nota': f'Sin imaginar, cada cuerpo elige por su cuenta. Mirando solo el movimiento siguiente, las tres a la vez, la misma red gana {G(UNA, UNO)}.'} if completa(UNO, UNA) else {})})
 if regla:
     n, a, b = ambas('s2.bin:1200', E, regla, UNO)
     dec.append({'problema': 'Una buena regla escrita a mano, cerrarle el terreno, ya caza casi siempre.', 'decision': 'Que aprenda sola a juzgar cada situación, jugando contra sí misma.', 'con': con, 'sin': G(regla, UNO), 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': a, 'segundos_sin': b, 'nota': f'Los segundos son los de las {n} partidas que ganan las dos. La regla no usa la red ni imagina.'})
@@ -113,7 +116,8 @@ if completa(B, 's2.bin:1200:repite'):
 ESTANCO = None; r6 = {**C.get('r6.bin:1200', {}), **R6.get('r6.bin:1200', {})}
 if len(r6) == N and completa(F, 'r/i.bin:1200') and completa(F, 'r/j.bin:1200'):
     g6 = sum(1 for t, _ in r6.values() if t); gi, gj = G('r/i.bin:1200', F), G('r/j.bin:1200', F)
-    ESTANCO = {'t': f'Se estancó en {g6} de {N}, y seguir entrenando la red entera {"la empeoró" if max(gi, gj) < g6 else "no la mejoró"}: dos intentos medidos, {gi} y {gj}. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo.'}
+    q6 = [k for k in claves if r6[k][0] and E['s2.bin:1200'][k][0]]; s6, sf = (seg(sum(R[k][0] for k in q6) / len(q6)) for R in (r6, E['s2.bin:1200']))
+    ESTANCO = {'t': f'Seguir entrenando la red entera {"la empeoró" if max(gi, gj) < g6 else "no la mejoró"}: de {g6} partidas ganadas de {N} a {gi} y {gj}, en los dos intentos medidos. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: caza en {str(sf).replace(".", ",")} segundos en vez de {str(s6).replace(".", ",")}.'}
 # --- la curva: la misma prueba a la red en distintos momentos de su entrenamiento
 hitos = [('r/foto-300', 535), ('r/foto-949', 977), ('r/foto-1687', 1713), ('r/foto-3000', 3034), ('r/foto-5335', 5352), ('r/foto-9487', 9518), ('r/foto-16870', 17335), ('r6.bin', 20435), ('s1.bin', 30155)]
 if all(completa(C, h + ':1200', 160) for h, _ in hitos):
@@ -142,14 +146,18 @@ datos['falla'].append({'t': f'Caza, pero no por el camino más corto: tarda {com
 PAG = lee('pagina'); OTRA = lee('repite'); FMA = lee('sinfma'); V4 = lee('otroprocesador')
 if completa(OTRA, 'nueva.bin:1200') and completa(OTRA, 'nueva.bin:0'):
     datos['examen']['repetido'] = {'que': 'Otra red, entrenada desde cero con la misma receta y en otra máquina, en las mismas partidas. Es una repetición, no un promedio', 'imaginando': G('nueva.bin:1200', OTRA), 'sola': G('nueva.bin:0', OTRA), 'de': N, 'segundos': media('nueva.bin:1200', OTRA)}
-CIEGA = lee('sinterreno'); ciega = next((c for c in CIEGA if c.endswith(':1200') and completa(CIEGA, c)), None) # entrenada sin darle el terreno (tabla eS)
+CIEGA = lee('sinterreno-igual'); CORTA = lee('sinterreno'); CIEGB = lee('sinterreno-otra'); ciega = next((c for c in CIEGA if c.endswith(':1200') and completa(CIEGA, c)), None) # entrenada sin darle el terreno (tabla eS)
 if ciega:
     c0 = ciega.replace(':1200', ':0')
-    datos['examen']['sin_terreno'] = {'que': 'Otra red con la misma receta, entrenada desde cero sin darle calculado el terreno que le queda a la presa, en las mismas partidas. Es una sola red', 'imaginando': G(ciega, CIEGA), 'sola': G(c0, CIEGA) if completa(CIEGA, c0) else None, 'de': N, 'segundos': media(ciega, CIEGA)}
-    if 'repetido' in datos['examen']: # misma receta y mismos minutos: solo cambia ese dato
-        x = datos['examen']['sin_terreno']; y = datos['examen']['repetido']; n, a, b = ambas('nueva.bin:1200', OTRA, ciega, CIEGA)
-        datos['decisiones'][1:2] = [{'problema': f'Con las distancias, quién llega antes y la forma del mundo no bastaba: se le escapan {N - x["imaginando"]} de {N}.', 'decision': 'Darle calculado el terreno que le queda a la presa antes de que la corten.', 'con': y['imaginando'], 'sin': x['imaginando'], 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': a, 'segundos_sin': b, 'nota': f'Dos redes entrenadas desde cero con la misma receta y los mismos minutos. Solo cambia ese dato. Una de cada, no un promedio. Los segundos son los de las {n} partidas que ganan las dos.'}]
-        datos['dado'][2] = f'El terreno que le queda a la presa antes de que la corten. Pesa mucho: sin él, otra red entrenada igual gana {x["imaginando"]} de {N}.'
+    datos['examen']['sin_terreno'] = {'que': 'Otra red entrenada desde cero con la misma receta y los mismos pasos que la publicada, pero sin darle calculado el terreno que le queda a la presa, en las mismas partidas. Es una sola red', 'imaginando': G(ciega, CIEGA), 'sola': G(c0, CIEGA) if completa(CIEGA, c0) else None, 'de': N, 'segundos': media(ciega, CIEGA)}
+    if completa(CIEGB, 'sin2.bin:1200'): datos['examen']['sin_terreno'].update(que='Dos redes entrenadas desde cero con la misma receta que la publicada, pero sin darles calculado el terreno que le queda a la presa, en las mismas partidas', otra=G('sin2.bin:1200', CIEGB), otra_sola=G('sin2.bin:0', CIEGB), otra_segundos=media('sin2.bin:1200', CIEGB))
+    if completa(CORTA, 'sin-terreno.bin:1200'): # misma receta y mismos pasos por fase: solo cambia ese dato
+        x = datos['examen']['sin_terreno']; corta = G('sin-terreno.bin:1200', CORTA); n, a, b = ambas('s2.bin:1200', E, ciega, CIEGA); rep = datos['examen'].get('repetido', {}).get('imaginando'); ot = x.get('otra')
+        datos['decisiones'][1:2] = [{'problema': f'Con las distancias, quién llega antes y la forma del mundo no bastaba: se le escapan {N - x["imaginando"]} de {N}.', 'decision': 'Darle calculado el terreno que le queda a la presa antes de que la corten.', 'con': con, 'sin': x['imaginando'], 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': a, 'segundos_sin': b, 'nota': f'Redes entrenadas desde cero con la misma receta. Con el dato, {con} y {rep}; sin él, {x["imaginando"]} y {ot}. Son cuatro entrenamientos, no un promedio. La primera vez medimos {corta}, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad. Los segundos son los de las {n} partidas que ganan las dos.'}]
+        datos['dado'][2] = f'El terreno que le queda a la presa antes de que la corten. Ayuda: sin él, dos redes entrenadas igual ganan {x["imaginando"]} y {ot} de {N}.'
+OTROS = lee('otrosmundos')
+if completa(OTROS, 's2.bin:1200'):
+    datos['examen']['otros_mundos'] = {'que': 'La misma red en otros 30 mundos, medida después y en otra máquina (semilla 2026)', 'imaginando': G('s2.bin:1200', OTROS), 'de': N, 'segundos': media('s2.bin:1200', OTROS)}
 if completa(PAG, 'pagina:1200'):
     datos['limites'].insert(1, f'Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana {G("pagina:1200", PAG)} de {N}.')
     datos['examen']['en_la_pagina'] = {'que': 'Lo mismo con lo que corre en la página: WebAssembly y los números de la red redondeados a 16 bits', 'imaginando': G('pagina:1200', PAG), 'sola': G('pagina:0', PAG), 'de': N}
@@ -175,7 +183,7 @@ print('examen nuevo' if vale else 'examen viejo', con, sola, rectas, 'de', N, '|
 e = datos.get('exacta', {}).get('escapa_con_dos', [])
 q = {(x['red'], x['futuros']): x for x in (datos.get('cuadro') or {}).get('casos', [])}; p = datos['examen'].get('en_la_pagina', {})
 def de(k, v, f=lambda x: x): return f(q[k][v]) if k in q else None
-json.dump({'con': con, 'sola': sola, 'azar': de(('sin entrenar', 1200), 'gana'), 'regla': de(('regla a mano', 0), 'gana'), 'reglaseg': de(('regla a mano', 0), 'segundos', coma), 'mano': de(('regla a mano', 1200), 'gana'), 'pag': p.get('imaginando'), 'pagsola': p.get('sola'), 'otra': datos['examen'].get('repetido', {}).get('imaginando'), 'sinterreno': datos['examen'].get('sin_terreno', {}).get('imaginando'), 'ciegas': de((None, 1200), 'gana'), 'rectas': rectas, 'de': N, 'segundos': coma(media('s2.bin:1200')), 'minimo': coma(minimo), 'error': coma(sum(err) / len(err)), 'siempre': coma(tonto), 'dos': sum(x > .5 for x in e), 'mundos': len(e), 'sitios': int(min(x for x in e if x > .5) * 100), 'millones': round(sum(float(w['posiciones']) for w in W.values()) / len(W) / 1e7) * 10}, open(BASE + '/medido.json', 'w'))
+json.dump({'con': con, 'sola': sola, 'azar': de(('sin entrenar', 1200), 'gana'), 'regla': de(('regla a mano', 0), 'gana'), 'reglaseg': de(('regla a mano', 0), 'segundos', coma), 'mano': de(('regla a mano', 1200), 'gana'), 'pag': p.get('imaginando'), 'pagsola': p.get('sola'), 'otra': datos['examen'].get('repetido', {}).get('imaginando'), 'sinterreno': datos['examen'].get('sin_terreno', {}).get('imaginando'), 'sinterreno2': datos['examen'].get('sin_terreno', {}).get('otra'), 'uno': G(UNA, UNO) if completa(UNO, UNA) else None, 'unoseg': coma(media(UNA, UNO)) if completa(UNO, UNA) else None, 'corta': G('sin-terreno.bin:1200', CORTA) if completa(CORTA, 'sin-terreno.bin:1200') else None, 'ciegas': de((None, 1200), 'gana'), 'otros': datos['examen'].get('otros_mundos', {}).get('imaginando'), 'rectas': rectas, 'de': N, 'segundos': coma(media('s2.bin:1200')), 'minimo': coma(minimo), 'error': coma(sum(err) / len(err)), 'siempre': coma(tonto), 'dos': sum(x > .5 for x in e), 'mundos': len(e), 'sitios': int(min(x for x in e if x > .5) * 100), 'millones': round(sum(float(w['posiciones']) for w in W.values()) / len(W) / 1e7) * 10}, open(BASE + '/medido.json', 'w'))
 if os.path.exists('web/decide.js'):
     import re
     d = open('web/decide.js').read(); d, n = re.subn(r'const MEDIDO=\{[^}]*\};', lambda _: 'const MEDIDO=' + re.sub(r'"(\w+)":', r'\1:', json.dumps(json.load(open(BASE + '/medido.json')), separators=(',', ':'))) + ';', d)

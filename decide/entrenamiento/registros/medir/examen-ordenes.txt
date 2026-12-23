@@ -1,4 +1,4 @@
-Las órdenes del examen que se publica, tal como se lanzaron. Horas UTC del 23-12-2026. «datos/» es «medidas/» en esta carpeta; s2.bin es pesos.bin; r/foto-N son las copias guardadas durante el entrenamiento. medir2 es medir.cpp compilado a las 18:33; medir3, el mismo con la regla de un paso añadida (19:42).
+Las órdenes del examen que se publica, casi todas tal como se lanzaron. Horas UTC del 23-12-2026. «datos/» es «medidas/» en esta carpeta; s2.bin es pesos.bin; r/foto-N son las copias guardadas durante el entrenamiento. medir2 es medir.cpp compilado a las 18:33; medir3, el mismo con la regla de un paso añadida (19:42).
 
 ### 18:33:38. Aquí se escriben por primera vez las semillas 424201, 424202 y 424203, antes de mirar nada con ellas.
 ### Hasta entonces las medidas usaban 20261223, 20261224 y 20261225, ya gastadas.
@@ -19,7 +19,13 @@ for s in 424201 424202 424203; do node examen_pagina.mjs $s > datos/pagina/$s-pa
 for s in 777 778; do ./medir3 datos/ajuste 10 16 $s mano:0:1:0 mano:0:1:.1 mano:0:1:.2 mano:0:1:.3 mano:0:1:.45 mano:0:1:.6; done
 for s in 424201 424202 424203; do ./medir3 datos/unpaso 10 16 $s mano:0:1:.6; done
 
-datos/mano (la misma regla dentro de la búsqueda, con 50, 200, 1.200 y 5.000 futuros) se midió aparte, con el mismo medir.cpp y estas semillas.
+### Sin hora guardada. Con el mismo medir.cpp:
+# datos/mano, una regla parecida dentro de la búsqueda. 1 y 1 es el mejor de dos pares probados aquí (.5 y .5 da 414)
+for s in 424201 424202 424203; do ./medir3 datos/mano 10 16 $s mano:50:1:1 mano:200:1:1 mano:1200:1:1 mano:5000:1:1 mano:1200:.5:.5; done
+# datos/ajuste2, más pesos de la regla de un paso, en otros mundos
+for s in 777 778; do ./medir3 datos/ajuste2 10 16 $s mano:0:1:.8 mano:0:1:1 mano:0:1:1.25; done
+# datos/dice, lo que calcula antes de empezar: dice.cpp. datos/repite: ./medir con los pesos de la otra red, nueva.bin:1200 y nueva.bin:0
+# datos/sinterreno y datos/sinterreno-igual: medir.cpp compilado con i[10] = 0 en cerebro.h
 
 ### De 19:42 a 20:02. El mismo examen, compilado para redondear de otra forma: 474 de 480.
 g++ -O3 -march=native -mno-fma -ffp-contract=off -ffast-math -fopenmp -std=c++17 medir.cpp -o medir_sinfma
@@ -31,3 +37,9 @@ for s in 424201 424202 424203; do ./medir_v4 medidas/otroprocesador 10 16 $s pes
 
 ### 20:25:09. Fuerza bruta: la misma búsqueda a ciegas, con todas las jugadas iguales y el mismo valor para todo: 0 de 480.
 for s in 424201 424202 424203; do ./medir3 datos/ciegas 10 16 $s mano:1200:0:0; done
+
+### 20:39. La misma red en otros 30 mundos, en la máquina del repositorio: 477 de 480.
+./medir medidas/otrosmundos 30 16 2026 pesos.bin:1200
+
+### De 22:15:54 a 22:21:58. Sin el dato del terreno, con los mismos pasos de entrenamiento que la publicada: 409 de 480.
+for s in 424201 424202 424203; do ./medir medidas/sinterreno-igual 10 16 $s sin-terreno-igual.bin:1200 sin-terreno-igual.bin:0; done
