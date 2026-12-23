@@ -45,6 +45,18 @@
 .decide-pista {
   z-index: 1;
 }
+.decide:focus {
+  outline: none;
+}
+.decide-dicho {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .decide-voz {
   position: absolute;
   left: max(28px, env(safe-area-inset-left, 0px));
@@ -410,6 +422,10 @@ html[data-acto] .decide-arriba {
     gap: 18px;
     top: calc(env(safe-area-inset-top, 0px) + 10px);
     right: 18px;
+  }
+  .decide-manda::after {
+    height: min(340px, 52%);
+    background: linear-gradient(#05021a00, #05021ae0 55%);
   }
   .decide-num {
     font-size: 28px;

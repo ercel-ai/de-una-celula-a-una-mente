@@ -9,7 +9,7 @@
 <!--tabla-->
 | | What it does | Size | Training | Exam |
 |---|---|---|---|---|
-| [Writes](entrenamiento/FICHA.md) | Grows a letter from a single cell, and partly heals it when broken | 8,320 parameters plus 128 per shape (36 shapes) | 30,000 steps | grows and is recognised 287 times out of 288 |
+| [Writes](entrenamiento/FICHA.md) | Grows a letter from a single cell, and partly heals it when broken | 8,320 parameters plus 128 per shape (36 shapes) | 30,000 steps | still recognised after losing a piece, 1,870 times out of 2,304 |
 | [Walks](cuerpo/FICHA.md) | A body that learns to walk and puts itself back together | 8,690 parameters | 44 min | 0.9 m/s when asked for 1 (192 bodies) |
 | [Draws](dibujo/FICHA.md) | Finishes what you start drawing, hundreds of ways at once | 2,570,827 parameters | 78 min | 54.5% top-1 over 256 classes from half a drawing (25,600 drawings) |
 | [Hunts](decide/FICHA.md) | Three bodies at half the speed of their prey surround it | 48,800 parameters | 34 min | 479 of 480 against a perfect prey |
@@ -44,9 +44,9 @@ Design decisions were also removed one at a time to see what happens:
 
 - **The walker** is one network of 8,690 parameters copied into every body part. Only the centre knows where to go. The legs find out because each part reads the memory of the parts it touches, so the heading travels down segment by segment to the feet. Cut that wire and all 192 bodies in the exam stop. It was not always so: in the first version the messages were useless, and our own control showed it. The design was changed and trained again.
 - **The drawer** fits in 2.7 MB at 6 bits per weight and makes 325 drawings per second on a single server core, on its own C engine compiled to WebAssembly SIMD; without caching what it has already read it would make 7.7. Before showing a drawing it makes several, rereads them and picks one: a separate judge network recognises 82% of them instead of 44%. Its purpose-built trainer is five times faster than PyTorch on the same machine.
-- **The writer** stores no image: 8,320 shared parameters and 128 more per letter. Each cell only sees its eight neighbours. It is trained by breaking half-grown letters and keeping them alive from one round to the next: 200 steps after a piece is erased, the letter matches its target at 79%. Trained the same way but without the breaking, 68%. Without either, 43%.
+- **The writer** stores no image: 8,320 shared parameters and 128 more per letter. Each cell only sees its eight neighbours. It is trained by breaking letters and keeping them alive from one round to the next. In the exam, tearing a piece off leaves 60% of the target letter; 100 steps later the match is 79%. Trained the same way but without the breaking, 69%. Without either, 53%. Over many more steps they all deform: after 1,900, 81, 76 and 29 out of 100 are still recognised.
 
-![What happens when a piece of the letter is erased](docs/figuras/repara.svg)
+![What happens when a piece of the letter is torn off](docs/figuras/repara.svg)
 
 ![What they learn](docs/figuras/aprender.svg)
 
@@ -58,7 +58,7 @@ The writer's step at 5,000 rounds is when its letters start being damaged. The w
 make prueba
 ```
 
-About a minute, with Node 22, g++, clang 18.1.3 and, for the drawing engine, ziglang 0.17.1. Whatever is missing is skipped and reported. It checks that the code in this repository is the code running on the page (all three engines rebuild **byte for byte**), that the published weights are the ones that came out of training, that the hand-written gradients of three of the trainers match finite differences (the fourth needs a CPU with AMX and was checked against PyTorch, log included), that the networks still pass four small exams, that the walker's training, started again from scratch, goes through the same weights saved that day, that the shader growing the letters computes what the network computes, cell by cell (with Playwright), and that tables and charts quote the same figures as the data.
+About a minute, with Node 22, g++, clang 18.1.3 and, for the drawing engine, ziglang 0.17.1. Whatever is missing is skipped and reported. It checks that the code in this repository is the code running on the page (all three engines, and the letters' in-browser exam, rebuild **byte for byte**), that the published weights are the ones that came out of training, that the hand-written gradients of three of the trainers match finite differences (the fourth needs a CPU with AMX and was checked against PyTorch, log included), that the networks still pass four small exams, that the walker's training, started again from scratch, goes through the same weights saved that day, that the shader growing the letters computes what the network computes, cell by cell (with Playwright), and that tables and charts quote the same figures as the data.
 
 `make web` serves the piece at `http://localhost:8000`.
 

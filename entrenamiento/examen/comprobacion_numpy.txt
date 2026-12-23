@@ -1,0 +1,4 @@
+60 n 144 media 0.904 ± 0.005 bien 0.67
+100 n 144 media 0.918 ± 0.004 bien 0.68
+herida n 144 media 0.612 ± 0.017 bien 0.00
+200 n 144 media 0.793 ± 0.019 bien 0.31

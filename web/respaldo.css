@@ -43,8 +43,8 @@
 .hoja .pieza.ve canvas {
   visibility: visible !important;
 }
-.hoja header::before {
-  opacity: 0;
+html.hoja header::before {
+  opacity: 0 !important;
 }
 .hoja body::after {
   opacity: 0;
@@ -903,4 +903,220 @@ header #b-datos:hover {
 #r-ejes .lt {
   stroke: #e0703a;
   opacity: 0.55;
+}
+
+@media (max-width: 700px) {
+  #r-vivo-decide .cod {
+    max-height: 46px;
+  }
+  #r-vivo-decide.toma.vivo::before {
+    background: linear-gradient(#05021ad9 26%, #05021a00 40%);
+  }
+}
+
+/* teléfono: la figura de las pantallas vivas necesita sitio */
+@media (max-width: 700px) {
+  .toma.vivo .cod {
+    max-height: 104px;
+  }
+  .toma.vivo::before {
+    background: linear-gradient(#05021ad9 26%, #05021a00 52%);
+  }
+  .toma.vivo {
+    touch-action: pan-y;
+  }
+  .pie .bot.nums {
+    position: relative;
+  }
+  .pie .bot.nums::after {
+    content: '';
+    position: absolute;
+    inset: -12px -12px -4px;
+  }
+  #r-perdida > .cifra {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 62px) !important;
+  }
+  #r-perdida > .cifra b {
+    font-size: 34px;
+  }
+}
+/* teléfono bajo */
+@media (max-width: 700px) and (max-height: 640px) {
+  .toma {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 62px);
+  }
+  .toma.vivo {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
+  }
+  .toma h2 {
+    font-size: 25px;
+  }
+  .toma .txt > p {
+    font-size: 15px;
+    line-height: 1.3;
+    margin-top: 7px;
+  }
+  .toma .txt > .ley {
+    gap: 0 14px;
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .mandos {
+    margin-top: 4px;
+  }
+  .bot {
+    min-height: 42px;
+    font-size: 15px;
+  }
+  .pie {
+    font-size: 0;
+  }
+  .pie .bot.nums {
+    font-size: 14px;
+  }
+  .hec div:nth-child(n + 3) {
+    display: none;
+  }
+  .exa {
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .exa li {
+    padding-bottom: 4px;
+  }
+}
+/* teléfono tumbado: texto a la izquierda, figura a la derecha */
+@media (min-width: 701px) and (max-height: 480px) {
+  .toma {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 66px);
+  }
+  .toma .txt,
+  .toma.der .txt,
+  .toma.vivo .txt {
+    max-width: 43vw;
+  }
+  .toma h2 {
+    font-size: 24px;
+  }
+  .toma .txt > p {
+    font-size: 14.5px;
+    line-height: 1.3;
+    margin-top: 7px;
+  }
+  .toma .txt > .ley {
+    gap: 0 14px;
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .mandos {
+    margin-top: 6px;
+  }
+  .rango {
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 0 12px;
+    font-size: 14px;
+  }
+  .rango span {
+    flex: 1;
+  }
+  .rango input {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .bot,
+  .ops .bot {
+    min-height: 42px;
+    font-size: 15px;
+    padding: 0 14px;
+  }
+  .ops {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .pie {
+    font-size: 0;
+    right: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+  }
+  .pie .bot.nums {
+    font-size: 14px;
+    height: 40px;
+    margin: 0;
+  }
+  .hec {
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .hec div {
+    font-size: 12.5px;
+    line-height: 1.22;
+    grid-template-columns: 6em 1fr;
+    gap: 8px;
+  }
+  .cifra,
+  .toma.der > .cifra {
+    display: none;
+  }
+  .baja {
+    display: none !important;
+  }
+  .exa {
+    font-size: 14px;
+    gap: 3px;
+    margin-top: 6px;
+  }
+  .exa li {
+    padding-bottom: 3px;
+  }
+  .toma.vivo .cod {
+    max-height: 92px !important;
+    margin-top: 6px;
+    font-size: 11px;
+  }
+  .toma.vivo .fich {
+    display: none;
+  }
+  #directo .gr {
+    display: none;
+  }
+  #directo .mo {
+    display: inline;
+  }
+  #r-ejes text {
+    font-size: 13px;
+  }
+  #r-ejes text.g {
+    font-size: 15px;
+  }
+  #r-ejes text.p {
+    font-size: 12px;
+  }
+  #ruta span {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) {
+  #r-inicio .pie {
+    padding-left: 92px;
+  }
+}
+
+/* el examen, mientras corre en un teléfono: solo lo que cambia */
+@media (max-width: 700px), (max-height: 480px) {
+  .toma.haz .txt > p,
+  .toma.haz .cr,
+  .toma.haz .exa span small {
+    display: none;
+  }
+  .exa .lz canvas {
+    max-height: 110px;
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+  .exa li:not(.lz) {
+    min-height: 0;
+  }
 }

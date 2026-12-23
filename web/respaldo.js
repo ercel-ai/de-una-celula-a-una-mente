@@ -235,7 +235,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       pend = 0,
       prep = false;
     const escena = (o) => ESC.push(o),
-      ancha = () => innerWidth > 700;
+      ancha = () => innerWidth > 700 && innerHeight > 480,
+      tumb = () => innerWidth > 700 && innerHeight <= 480;
     const zona = () => {
       const s = ESC[e],
         a = s.el.querySelector('.txt'),
@@ -243,6 +244,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         al = a.offsetHeight + a.offsetTop,
         W = innerWidth,
         H = innerHeight;
+      if (tumb()) return { W, H, p, x0: W * 0.5, x1: W - 64, y0: 84, y1: H - 44, grande: false };
       return {
         W,
         H,
@@ -686,6 +688,27 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         },
         { capture: true },
       );
+    if (tactil)
+      for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
+        caja.addEventListener(k, (ev) => {
+          if (!vivo || !ev.isTrusted || ev.target.closest('button,input,label,.cod,.fich')) return;
+          const c = vivo === 'crece' ? $('lienzo') : O.secs[vivo]?.querySelector('canvas');
+          c?.dispatchEvent(
+            new PointerEvent(k, {
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+              pointerId: ev.pointerId,
+              pointerType: ev.pointerType,
+              isPrimary: ev.isPrimary,
+              button: ev.button,
+              buttons: ev.buttons,
+              clientX: ev.clientX,
+              clientY: ev.clientY,
+              pressure: ev.pressure,
+            }),
+          );
+        });
     // la rueda siempre baja la hoja, también cuando el puntero está sobre una pieza viva
     addEventListener(
       'wheel',

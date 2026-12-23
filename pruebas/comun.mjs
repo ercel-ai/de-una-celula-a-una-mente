@@ -55,7 +55,7 @@ export function compila(dir, fuente, opciones = [], compilador = 'g++') {
 /** Los pesos de la que escribe que lleva la página. */
 export const LETRAS = 'red-ercel-30000.bin';
 
-/** Lee la salida de entrenamiento/examen.cpp. */
+/** Lee la salida de entrenamiento/comprueba.cpp. */
 export function examenLetras(fichero = 'resultados/letras.txt') {
   if (!fs.existsSync(ruta(fichero))) return null;
   const t = texto(fichero);

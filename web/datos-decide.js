@@ -4,11 +4,14 @@
   cifras: [
     { v: '479 de 480', que: 'partidas ganadas a una presa que juega perfecto' },
     { v: '38 de 480', que: 'las que gana la misma red si no imagina antes de moverse' },
-    { v: '440 de 480', que: 'las que gana imaginando lo mismo con una buena regla escrita a mano' },
+    {
+      v: '464 de 480',
+      que: 'las que gana la mejor regla escrita a mano que se ha encontrado, sin red',
+    },
   ],
   aprendio: {
     texto:
-      'Nadie le enseñó una jugada. Empezó con números al azar y jugó 41.422 partidas contra sí misma, moviendo ella a los tres cuerpos y también a la presa, en mundos generados al azar. De cada situación aprende dos cosas: qué jugada resultó buena y cuántos turnos faltaban para el final.',
+      'Nadie le enseñó una jugada. Empezó con números al azar y jugó 41.422 partidas contra sí misma, moviendo ella a los tres cuerpos y también a la presa, en mundos generados al azar. De cada situación aprende dos cosas: qué jugada prefirió después de imaginar y cuánto faltaba, según lo que calculó y cómo acabó la partida.',
     muestra: {
       tipo: 'mundos',
       que: 'Doce mundos del generador con el que se entrenó. Rejilla de hexágonos: las filas impares van medio sitio a la derecha. 1 es suelo y 0, hueco.',
@@ -98,7 +101,7 @@
         { x: 20435, t: 'desde aquí afina solo cómo elige' },
         { x: 30155, t: 'y desde aquí, también cómo calcula el tiempo' },
       ],
-      nota: 'Copias guardadas durante el entrenamiento, examinadas todas en las mismas 160 partidas contra la presa perfecta, con 1.200 futuros.',
+      nota: 'Copias guardadas durante el entrenamiento, examinadas todas en las mismas 160 partidas contra la presa perfecta, con 1.200 futuros. El punto 0 es otra red al azar: la de partida no se guardó. Desde las 17.335 partidas este examen ya no distingue cuál es mejor.',
     },
   ],
   cuadro: {
@@ -108,10 +111,17 @@
       { red: 'entrenada', futuros: 1200, gana: 479, segundos: 14.4, que: 'La red e imaginar' },
       {
         red: 'regla a mano',
+        futuros: 0,
+        gana: 464,
+        segundos: 17.9,
+        que: 'Una buena regla escrita a mano, sin imaginar',
+      },
+      {
+        red: 'regla a mano',
         futuros: 1200,
         gana: 440,
         segundos: 22.7,
-        que: 'Imaginar lo mismo con una buena regla escrita a mano',
+        que: 'Imaginar lo mismo con esa regla',
       },
       { red: 'entrenada', futuros: 0, gana: 38, segundos: 29.7, que: 'La red sola' },
       {
@@ -121,18 +131,31 @@
         segundos: null,
         que: 'Imaginar con la red sin entrenar',
       },
+      {
+        red: null,
+        futuros: 1200,
+        gana: 0,
+        segundos: null,
+        que: 'Imaginar a ciegas: sin red y sin regla',
+      },
       { red: null, futuros: 0, gana: 0, segundos: null, que: 'Directas a por ella' },
     ],
-    nota: 'La regla a mano dice que falta más cuantos más sitios alcanza la presa antes que nadie y cuanto más lejos están las tres. Usa la misma búsqueda y los mismos futuros, y sus dos pesos se eligieron en otros mundos.',
+    nota: 'La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. Sus pesos se eligieron en otros mundos.',
   },
   dosis: {
     ejex: 'futuros que imagina antes de cada movimiento',
     ejey: 'partidas ganadas de 480',
-    x: [0, 10, 50, 200, 1200],
-    gana: [38, 200, 384, 460, 479],
-    segundos: [29.7, 27.5, 24.2, 17.8, 14.4],
+    x: [0, 10, 50, 200, 1200, 5000],
+    gana: [38, 200, 384, 460, 479, 479],
+    segundos: [29.7, 27.5, 24.2, 17.8, 14.4, 13.6],
     de: 480,
-    nota: 'Con 0 se mueve por instinto: una sola pasada de la red. Mismas partidas y misma presa perfecta en todos los puntos.',
+    nota: 'Los segundos son la media de las partidas que gana. Con 0 se mueve por instinto: una sola pasada de la red. Mismas partidas y misma presa perfecta en todos los puntos.',
+    a_mano: {
+      que: 'La misma búsqueda con la regla escrita a mano en vez de la red',
+      x: [50, 200, 1200, 5000],
+      gana: [355, 425, 440, 431],
+      segundos: [27.4, 24.7, 22.7, 21.8],
+    },
   },
   decisiones: [
     {
@@ -147,15 +170,16 @@
     },
     {
       problema:
-        'Para imaginar hace falta juzgar cada futuro. Una buena regla escrita a mano ya caza muchas veces.',
-      decision: 'Que aprenda a juzgarlos sola, jugando contra sí misma.',
-      con: 479,
-      sin: 440,
+        'Con las distancias, quién llega antes y la forma del mundo no bastaba: se le escapan 214 de 480.',
+      decision: 'Darle calculado el terreno que le queda a la presa antes de que la corten.',
+      con: 473,
+      sin: 266,
       unidad: 'partidas ganadas de 480',
       casos: 480,
       que: 'partidas ganadas a la presa perfecta',
-      segundos_con: 14.4,
-      segundos_sin: 22.7,
+      segundos_con: 12.2,
+      segundos_sin: 28.0,
+      nota: 'Dos redes entrenadas desde cero con la misma receta y los mismos minutos. Solo cambia ese dato. Una de cada, no un promedio. Los segundos son los de las 262 partidas que ganan las dos.',
     },
     {
       problema: 'Daba vueltas. Volvía a la misma situación y la partida no acababa.',
@@ -165,14 +189,12 @@
       unidad: 'partidas ganadas de 480',
       casos: 480,
       que: 'partidas ganadas a la presa perfecta',
-      segundos_con: 14.4,
-      segundos_sin: 13.3,
     },
   ],
   examen: {
     pregunta: '¿Caza a quien huye jugando perfecto?',
     condiciones:
-      '480 partidas en 30 mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. Las semillas se eligieron antes de mirarlas. Con los mismos mundos se hicieron después las demás comparaciones, y ninguna sirvió para cambiar la red.',
+      '480 partidas en 30 mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. Quedan fuera los mundos de más de 158 sitios, uno de cada seis de los que salen del generador. Las semillas se eligieron antes de mirarlas. Con los mismos mundos se hicieron después las demás comparaciones, y ninguna sirvió para cambiar la red. Los segundos son la media de las partidas que gana.',
     unidad: 'segundos hasta cazarla',
     semillas: [424201, 424202, 424203],
     filas: [
@@ -181,6 +203,12 @@
         gana: 479,
         de: 480,
         segundos: 14.4,
+      },
+      {
+        que: 'Sin red ni imaginación: una buena regla escrita a mano',
+        gana: 464,
+        de: 480,
+        segundos: 17.9,
       },
       { que: 'La misma red sola, sin imaginar', gana: 38, de: 480, segundos: 29.7 },
       { que: 'Sin red: los tres van directos a por ella', gana: 0, de: 480, segundos: null },
@@ -1665,7 +1693,7 @@
       ],
     },
     calculo: {
-      que: 'Segundos que ella calcula que faltan y segundos que faltan de verdad si todos jugaran perfecto. Tres situaciones al azar por partida. «diciendo_siempre» es lo que fallaría quien respondiera siempre lo mismo.',
+      que: 'Segundos que ella calcula que faltan y segundos que faltarían si los dos lados jugaran perfecto. Contra eso se mide, no contra lo que ella tarda, que es más. Tres situaciones al azar por partida. «diciendo_siempre» es lo que fallaría quien respondiera siempre lo mismo.',
       diciendo_siempre: { respuesta: 8.0, error: 1.22 },
       de_mas: 0.67,
       error_medio: 0.78,
@@ -2153,11 +2181,43 @@
         [8.6, 8.2],
         [8.5, 7.6],
       ],
+      al_empezar: {
+        que: 'Lo que calcula antes de empezar cada partida del examen y lo que tarda de verdad, de media en las que gana',
+        calcula: 8.7,
+        tarda: 14.4,
+        dice_de_menos: 0.92,
+      },
+    },
+    repetido: {
+      que: 'Otra red, entrenada desde cero con la misma receta y en otra máquina, en las mismas partidas. Es una repetición, no un promedio',
+      imaginando: 473,
+      sola: 38,
+      de: 480,
+      segundos: 12.9,
+    },
+    sin_terreno: {
+      que: 'Otra red con la misma receta, entrenada desde cero sin darle calculado el terreno que le queda a la presa, en las mismas partidas. Es una sola red',
+      imaginando: 266,
+      sola: 0,
+      de: 480,
+      segundos: 27.9,
+    },
+    en_la_pagina: {
+      que: 'Lo mismo con lo que corre en la página: WebAssembly y los números de la red redondeados a 16 bits',
+      imaginando: 476,
+      sola: 41,
+      de: 480,
+    },
+    otro_redondeo: {
+      que: 'El mismo programa y los mismos números, compilado sin instrucciones FMA. Redondea de otra forma, cambia cada partida un poco y se ve cuánto se mueve el resultado',
+      gana: 474,
+      de: 480,
+      otro_procesador: 476,
     },
   },
   exacta: {
     texto:
-      'Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: 138 millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en 29 de los 30 mundos se escapa desde más del 91 % de los sitios. En 1, dos bastan.',
+      'Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: 138 millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en 29 de los 30 mundos se escapa desde más del 91 % de las posiciones, si mueve ella primero. En 1, dos bastan.',
     escapa_con_dos: [
       0.9745, 0.9631, 0.9768, 0.9777, 0.0, 0.9827, 0.957, 0.9161, 0.9728, 0.9774, 0.9676, 0.9582,
       0.9586, 0.9765, 0.9726, 0.9759, 0.9749, 0.9805, 0.941, 0.9791, 0.9802, 0.9696, 0.9783, 0.9768,
@@ -2238,19 +2298,27 @@
     },
     { t: 'Caza, pero no por el camino más corto: tarda 14,4 segundos de media y bastaban 8,1.' },
     {
-      t: 'Al calcular cuánto queda falla 0,8 segundos de media, casi siempre por decir de más. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.',
+      t: 'Cree que juega mejor de lo que juega: antes de empezar calcula 8,7 segundos y tarda 14,4. En el 92 % de las partidas dice de menos.',
+    },
+    {
+      t: 'Al calcular cuánto quedaría si los dos jugaran perfecto falla 0,8 segundos de media. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.',
+    },
+    {
+      t: 'Se estancó en 471 de 480, y seguir entrenando la red entera la empeoró: dos intentos medidos, 344 y 426. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo.',
     },
   ],
   coste: {
     minutos: 34,
     nucleos: 4,
     numeros: 48800,
-    kb: 95,
-    nota: '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. Los números, con 16 bits cada uno, son 95 kB. El programa que imagina, otros 42.',
+    kb: 98,
+    nota: '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. Los números, con 16 bits cada uno, son 98 kB. El programa que imagina, otros 42.',
   },
   dado: [
     'Las reglas y las distancias entre sitios.',
     'Quién llega antes a cada sitio.',
+    'El terreno que le queda a la presa antes de que la corten. Pesa mucho: sin él, otra red entrenada igual gana 266 de 480.',
+    'La forma del mundo alrededor de cada sitio.',
     'Que volver a una situación ya vista es perder el tiempo.',
   ],
   fuentes: [
@@ -2262,6 +2330,8 @@
   ],
   limites: [
     'No se ha medido contra personas.',
+    'Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.',
+    'El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.',
     'En la animación, la salida se elige para que la caza dure poco, y la imaginación le vuelve cuando ya la tiene cerca. En el examen no: las tres salen al azar y la presa, donde más aguanta.',
     'La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.',
     'Solo conoce este juego, en mundos de este tamaño.',

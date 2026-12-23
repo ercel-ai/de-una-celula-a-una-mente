@@ -142,7 +142,7 @@ ${CELULA}
 }`;
     const VIDA_GLSL = `${ENTRA}uniform highp usampler2D gen;${SALIDA}
 void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint pa=texelFetch(gen,c,0).b;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 q=c+ivec2(i,j);if(q.x<0||q.y<0||q.x>=t.x||q.y>=t.y||texelFetch(gen,q,0).b!=pa)continue;v=max(v,texelFetch(x0,q,0).r);}
- float k=v>.10?1.:0.;o0=clamp(texelFetch(x0,c,0),-9.,9.)*k;o1=clamp(texelFetch(x1,c,0),-9.,9.)*k;o2=clamp(texelFetch(x2,c,0),-9.,9.)*k;o3=clamp(texelFetch(x3,c,0),-9.,9.)*k;}`;
+ float k=v>.10?1.:0.;o0=clamp(texelFetch(x0,c,0),-64.,64.)*k;o1=clamp(texelFetch(x1,c,0),-64.,64.)*k;o2=clamp(texelFetch(x2,c,0),-64.,64.)*k;o3=clamp(texelFetch(x3,c,0),-64.,64.)*k;}`;
     let pPaso = prog(PLENO, PASO_GLSL),
       pVida = prog(PLENO, VIDA_GLSL),
       umbral = 0.1;
@@ -1443,6 +1443,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       const t = palabra === VERSO ? MARCA : palabra;
       escribe(t);
       vuelve = !si;
+      fase('');
     };
     // ---------- sonido (solo si se pide) ----------
     const sonar = {

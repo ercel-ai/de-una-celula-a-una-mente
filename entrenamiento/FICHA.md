@@ -13,4 +13,4 @@
 
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 
-**Ficheros.** `nca.cpp` es el entrenador, `targets.py` las formas, `exporta.py` y `exporta_hitos.py` pasan los números a la página, `mira.py` los prueba con numpy y `examen.cpp` los examina. Los registros y las órdenes, en [`registros/ORDENES.md`](registros/ORDENES.md).
+**Ficheros.** `nca.cpp` es el entrenador, `targets.py` las formas, `exporta.py` y `exporta_hitos.py` pasan los números a la página, `mira.py` los prueba con numpy. El examen, con sus 2.304 heridas, está en [`examen/`](examen/LEEME.md), y `comprueba.cpp` es otro más corto, escrito aparte. Los registros y las órdenes, en [`registros/ORDENES.md`](registros/ORDENES.md).

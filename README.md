@@ -9,7 +9,7 @@
 <!--tabla-->
 | | Qué hace | Tamaño | Entrenamiento | Examen |
 |---|---|---|---|---|
-| [Escribe](entrenamiento/FICHA.md) | De una célula hace crecer una letra, y la recompone en parte si se rompe | 8.320 números y 128 por forma (36 formas) | 30.000 vueltas | crece y se reconoce 287 veces de 288 |
+| [Escribe](entrenamiento/FICHA.md) | De una célula hace crecer una letra, y la recompone en parte si se rompe | 8.320 números y 128 por forma (36 formas) | 30.000 vueltas | tras arrancarle un trozo se sigue reconociendo 1.870 veces de 2.304 |
 | [Anda](cuerpo/FICHA.md) | Un cuerpo que aprende a andar y se vuelve a montar | 8.690 números | 44 minutos | va a 0,9 m/s si se le pide 1 (192 cuerpos) |
 | [Dibuja](dibujo/FICHA.md) | Termina de cientos de maneras lo que empiezas | 2.570.827 números | 78 minutos | con medio dibujo acierta el 54,5 % entre 256 cosas (25.600 dibujos) |
 | [Caza](decide/FICHA.md) | Tres cuerpos a la mitad de velocidad que su presa la rodean | 48.800 números | 34 minutos | 479 de 480 contra una presa perfecta |
@@ -44,9 +44,9 @@ También se han ido quitando decisiones, una a una, para ver qué pasa:
 
 - **La que anda** es una sola red de 8.690 números copiada en cada pieza del cuerpo. Hacia dónde ir solo lo sabe el centro. Las patas se enteran porque cada pieza lee la memoria de las que toca, y así el rumbo baja de tramo en tramo hasta los pies. Si se corta ese cable se paran los 192 cuerpos del examen. No siempre fue así: en la primera versión los mensajes sobraban, y lo descubrió un control hecho por nosotros. Se cambió el diseño y se entrenó otra vez. Está contado en [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md#los-mensajes-sobraban).
 - **La que dibuja** cabe en 2,7 MB y hace 325 dibujos por segundo en un solo núcleo de servidor. Sin guardar lo que ya ha leído haría 7,7. Antes de enseñar un dibujo hace varios, los relee y elige: otra red, que hace de juez, reconoce el 82 % en vez del 44 %. Y su entrenador, escrito a medida, va cinco veces más rápido que PyTorch en la misma máquina.
-- **La que escribe** no guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas. Se entrena rompiendo letras a medio hacer y dejándolas vivas de una vuelta a otra: 200 pasos después de borrarle un trozo, la letra coincide en un 79 % con la que toca. Entrenada igual pero sin romperlas, en un 68 %. Sin ninguna de las dos cosas, en un 43 %.
+- **La que escribe** no guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas. Se entrena rompiendo letras y dejándolas vivas de una vuelta a otra. En el examen, arrancarle un trozo la deja en un 60 % de la letra que toca; 100 pasos después coincide en un 79 %. Entrenada igual pero sin romperlas, en un 69 %. Sin ninguna de las dos cosas, en un 53 %. Con muchos más pasos todas se deforman: a los 1.900 se siguen reconociendo 81, 76 y 29 de cada 100.
 
-![Lo que pasa al borrarle un trozo a la letra](docs/figuras/repara.svg)
+![Lo que pasa al arrancarle un trozo a la letra](docs/figuras/repara.svg)
 
 ![Lo que aprenden](docs/figuras/aprender.svg)
 
@@ -60,7 +60,7 @@ make prueba
 
 Tarda alrededor de un minuto y necesita Node 22, g++, clang 18.1.3 y, para el motor de los dibujos, ziglang 0.17.1. Lo que falte se salta y se dice. Comprueba que:
 
-1. El código de este repositorio es el que corre en la página: los tres motores, recompilados, salen **iguales byte a byte**.
+1. El código de este repositorio es el que corre en la página: los tres motores y el examen de las letras, recompilados, salen **iguales byte a byte**.
 2. Los pesos de la página son los que salieron de los entrenamientos.
 3. Las derivadas escritas a mano de tres de los entrenadores son correctas, comparadas con diferencias finitas. El de los dibujos necesita un procesador con AMX: se comparó aparte con PyTorch (ver [Límites](docs/LIMITES.md)).
 4. Las redes siguen sabiendo hacer lo suyo: cuatro exámenes en pequeño.

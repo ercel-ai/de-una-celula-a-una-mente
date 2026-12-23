@@ -6,6 +6,7 @@
 |---|---|
 | ver la obra | un navegador con WebGL2 |
 | `make prueba` | Linux, Node 22, g++ 13, clang 18.1.3 con lld, Python 3 |
+| rehacer las cifras de la que escribe desde sus registros | además, numpy y Pillow |
 | comparar el programa de la tarjeta gráfica con la red | Playwright con Chromium (`npm install playwright && npx playwright install chromium`) |
 | recompilar el motor de los dibujos | `pip install ziglang==0.17.1` (con otras versiones no sale el mismo fichero) |
 | examinar la que escribe y la que caza | AVX-512 |
@@ -19,6 +20,11 @@ En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 ## Exámenes grandes
 
 ```
+# La que escribe: 2.304 heridas (unos minutos)
+cd entrenamiento/examen
+g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o examen
+./examen ../red-ercel-30000.bin 64 con.csv AB 1
+
 # La que anda: 192 cuerpos por caso (minuto y medio). mide_todo.sh repite todas las medidas
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # iguales
@@ -57,7 +63,7 @@ Los tiempos son en cuatro núcleos. Cada guion sigue las fases del entrenamiento
 cd entrenamiento && python3 targets.py            # dibuja las formas con la letra Archivo y el logotipo
 g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46
 mkdir -p momentos && ./corre46.sh                 # escribe c.bin (la de la página) y s.bin (sin averías)
-g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 examen.cpp -o examen && ./examen c.bin
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba && ./comprueba c.bin
 ```
 
 **La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh`) y entrenar 78 minutos. `motor/exporta.py` los redondea para la página. Órdenes exactas en `dibujo/registros/ORDENES.md`.

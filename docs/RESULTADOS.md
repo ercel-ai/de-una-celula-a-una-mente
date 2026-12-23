@@ -6,39 +6,53 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ## La que escribe
 
-**¿Se parece lo que crece a la letra que le toca?** 36 formas, 8 veces cada una, desde una sola célula. A los 200 pasos se le borra un círculo de 8 células de radio y se la deja seguir. «Parecido» es la parte de la letra que coincide: 1 es calcada. «La reconoce»: veces que se parece más a su forma que a cualquiera de las otras 35. Programa: `entrenamiento/examen.cpp`, que tiene la red escrita otra vez, aparte del entrenador.
+![Lo que pasa al arrancarle un trozo](figuras/repara.svg)
 
-| Pasos | Parecido | En una de cada diez, menos de | La reconoce |
-|---|---|---|---|
-| 24 | 0,42 | 0,25 | 161 de 288 |
-| 48 | 0,86 | 0,74 | 286 de 288 |
-| 96 | 0,92 | 0,86 | 288 de 288 |
-| 200 | 0,91 | 0,85 | 287 de 288 |
-| 201, recién borrado | 0,61 | 0,39 | 256 de 288 |
-| 224 | 0,75 | 0,58 | 262 de 288 |
-| 248 | 0,79 | 0,67 | 267 de 288 |
-| 296 | 0,79 | 0,7 | 268 de 288 |
-| 400 | 0,79 | 0,65 | 264 de 288 |
-| 1.000 | 0,73 | 0,51 | 258 de 288 |
-| 3.000 | 0,57 | 0,3 | 218 de 288 |
+**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Las tres redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.
 
-![Lo que pasa al borrarle un trozo](figuras/repara.svg)
+| Caso | Parecido | En una de cada diez, menos de | 0,90 o más | Aún se reconoce |
+|---|---|---|---|---|
+| Recién crecida, paso 100 | 0,91 | 0,86 | 1.601 de 2.304 |  |
+| Recién herida: lo que quedaría si la red no hiciera nada | 0,6 | 0,3 | 2 de 2.304 |  |
+| 100 pasos después de la herida | 0,79 | 0,59 | 714 de 2.304 | 2.131 de 2.304 |
+| 1.900 pasos después de la herida | 0,63 | 0,33 | 67 de 2.304 | 1.870 de 2.304 |
+| Paso 2.000 sin haberla tocado | 0,73 | 0,52 | 143 de 2.304 |  |
+| Sin averías ni memoria larga: recién crecida | 0,89 | 0,83 | 970 de 2.304 |  |
+| Sin averías ni memoria larga: 100 pasos después de la herida | 0,53 | 0,01 | 35 de 2.304 | 1.788 de 2.304 |
+| Sin averías ni memoria larga: 1.900 pasos después | 0,25 | 0 | 0 de 2.304 | 669 de 2.304 |
+| Sin averías ni memoria larga: paso 2.000 sin haberla tocado | 0,34 | 0 | 0 de 2.304 |  |
+| Con memoria larga, sin averías: recién crecida | 0,93 | 0,87 | 1.884 de 2.304 |  |
+| Con memoria larga, sin averías: 100 pasos después de la herida | 0,69 | 0,32 | 395 de 2.304 | 2.058 de 2.304 |
+| Con memoria larga, sin averías: 1.900 pasos después | 0,57 | 0,01 | 141 de 2.304 | 1.756 de 2.304 |
+| Con memoria larga, sin averías: paso 2.000 sin haberla tocado | 0,8 | 0,59 | 560 de 2.304 |  |
 
-**Quitando cosas al entrenarla.** Las tres redes comparten las 5.000 primeras vueltas y tienen las mismas en total. «Memoria larga» es dejar las letras vivas de una vuelta a otra, en vez de empezar siempre de una célula. «Averías», borrarles trozos mientras practican.
+«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras 35. Es una medida más blanda, añadida después de ver la red anterior y antes de medir estas. Las tres redes comparten las 5.000 primeras vueltas y tienen 30.000 en total. Programa y casos, en [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md).
 
-| Pasos | Con las dos (la de la página) | Memoria, sin averías | Sin ninguna |
-|---|---|---|---|
-| 24 | 0,42 | 0,46 | 0,49 |
-| 48 | 0,86 | 0,88 | 0,93 |
-| 96 | 0,92 | 0,92 | 0,9 |
-| 200 | 0,91 | 0,92 | 0,74 |
-| 201, recién borrado | 0,61 | 0,61 | 0,5 |
-| 224 | 0,75 | 0,67 | 0,57 |
-| 248 | 0,79 | 0,69 | 0,56 |
-| 296 | 0,79 | 0,69 | 0,5 |
-| 400 | 0,79 | 0,68 | 0,43 |
-| 1.000 | 0,73 | 0,62 | 0,29 |
-| 3.000 | 0,57 | 0,54 | 0,21 |
+### Qué se quita y qué pasa
+
+| Decisión | Con | Sin | Unidad | Casos |
+|---|---|---|---|---|
+| Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó. | 0,8 | 0,34 | parecido (1 es idéntica) | 2.304 |
+| Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir. | 0,79 | 0,69 | parecido (1 es idéntica) | 2.304 |
+| Primero solo crecer, 5.000 vueltas. Después, las averías. | 0,82 | 0,12 | parecido (1 es idéntica) | 288 |
+
+*Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.* La que lleva memoria larga aquí no ha visto averías: solo cambia una cosa.
+
+*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. No sale gratis: sin tocarla, en el paso 2.000 la que vio averías se conserva peor, 0,73 frente a 0,80.
+
+*Primero solo crecer, 5.000 vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.
+
+**Otro examen, escrito aparte.** `entrenamiento/comprueba.cpp` tiene la red programada otra vez, sin instrucciones especiales, y otras heridas: un círculo de 8 células de radio en el paso 200, en 288 letras por red. Doscientos pasos después, el parecido es 0,79 en la red de la página, 0,68 en la de memoria larga sin averías y 0,43 en la que no tiene ninguna de las dos. Las salidas enteras, en `resultados/letras*.txt`.
+
+### Dónde falla
+
+- Se va deformando con el tiempo. En el paso 2.000 el parecido medio baja a 0,63, casi lo que dejó la herida, y solo 67 de 2.304 llegan a 0,90. Sin tocarla, 0,73 y 143. Al entrenar casi nunca vivió tanto: como mucho 2 de cada 100 correcciones le llegaron con más de 1.000 pasos vividos, según el sorteo repetido aparte.
+- 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
+- El logotipo nunca le sale perfecto: 0,83 recién crecido, y ninguna de las 64 veces llega a 0,90. Curado, 0,76. En el paso 2.000, 0,70.
+- Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos practicaron, saca 0,90; la que solo aprendió a crecer, 0,94.
+- Las averías le quitan aguante. Con memoria larga y sin averías se conserva mejor: sin tocarla, 0,80 en el paso 2.000 frente a 0,73. Y tras la herida son más las que acaban en 0,90 o más: 141 de 2.304 frente a 67, aunque de media queda peor, 0,57 frente a 0,63.
+- Las peores letras al final: L 0,34, C 0,50, N 0,51, ¿ 0,52, D 0,53, Y 0,55.
+- Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,70; con radio de 4 a 6, a 0,86.
 
 ## La que anda
 
@@ -93,7 +107,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 | 20 % | 0,02 | 192 de 192 |
 | 0 % | 0 | 192 de 192 |
 
-**Entrenadas sin poder hablarse.** Otra red que nunca pudo hablarse: la misma primera parte y las mismas 8 millones de decisiones después de quitarles el rumbo a las patas. No llega a ninguna parte, porque sin mensajes sus patas no tienen cómo saber adónde ir. La que sí puede hablarse, con esas mismas decisiones, ya iba a 0,95 m/s.
+**Entrenadas sin poder hablarse.** Otra red que nunca pudo hablarse: la misma primera parte y los mismos 8 millones de decisiones después de quitarles el rumbo a las patas. No llega a ninguna parte, porque sin mensajes sus patas no tienen cómo saber adónde ir. La que sí puede hablarse, con esas mismas decisiones, ya iba a 0,95 m/s.
 
 **La primera versión.** En la primera versión a cada pieza se le decía hacia dónde ir. Para comprobar si los mensajes servían, entrenamos desde cero dos redes con la misma receta, una con ellos y otra sin ellos. La que nunca se habló andaba parecido, 0,97 frente a 0,95 m/s, y aguantaba mejor perder una pata: 0,83 frente a 0,78. Los mensajes sobraban. Por eso cambiamos el diseño: ahora el rumbo solo lo sabe el centro. Es una sola red de cada tipo.
 
@@ -174,9 +188,9 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 | Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce. | 82,3 | 43,7 | % de dibujos que reconoce otra IA | 1.024 |
 | Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador. | 2.533 | 463 | dibujos leídos por segundo |  |
 
-*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.
+*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador hace las mismas cuentas por segundo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.
 
-*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
+*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. En un ordenador de seis núcleos o más la página hace 32 intentos de su idea favorita; en un móvil, 24 como mucho. En la película, 32.
 
 *Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Uno detrás de otro, solos en la máquina. En cuatro minutos el programa propio leyó 607.943 dibujos y PyTorch, unos 107.000. A PyTorch se le cuenta el ritmo ya en marcha, sin el arranque, con torch.compile y precisión bf16. Con los mismos dibujos, los dos calculan el mismo error, con diferencias de 3 por 100.000.
 

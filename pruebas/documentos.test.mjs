@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { carpeta, lanza, RAIZ, ruta, texto } from './comun.mjs';
+import { avx512, carpeta, datos, hay, lanza, RAIZ, ruta, texto } from './comun.mjs';
 
 for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs'])
   test(`docs/ está al día con los datos (${f})`, () => {
@@ -13,7 +13,7 @@ for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs'])
   });
 
 test('los enlaces de los documentos llevan a algún sitio', () => {
-  const docs = fs.globSync('{*.md,docs/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md}', { cwd: RAIZ });
+  const docs = fs.globSync('{*.md,docs/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md}', { cwd: RAIZ });
   assert.ok(docs.length > 8);
   for (const d of docs)
     for (const [, a] of texto(d).matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g))
@@ -25,4 +25,24 @@ test('la que caza: su datos.js sale otra vez, igual, de las partidas guardadas',
   for (const f of ['datos.py', 'medidas']) fs.cpSync(ruta('decide/entrenamiento', f), path.join(d, f), { recursive: true });
   lanza('python3', ['datos.py'], { cwd: d });
   assert.equal(fs.readFileSync(path.join(d, 'datos.js'), 'utf8'), texto('decide/datos.js'));
+});
+
+const sinPython = !avx512 ? 'hace falta AVX-512' : !hay('python3', '-c', 'import numpy, PIL') ? 'hacen falta numpy y Pillow' : false;
+test('la que escribe: sus cifras salen otra vez, iguales, de los registros y de los 2.304 casos', { skip: sinPython }, () => {
+  const t = path.join(carpeta(), 'e');
+  fs.cpSync(ruta('entrenamiento'), t, { recursive: true });
+  fs.cpSync(ruta('marca'), path.join(t, '../marca'), { recursive: true });
+  const d = path.join(t, 'examen');
+  lanza('python3', ['targets.py'], { cwd: t });
+  lanza('g++', ['-O3', '-march=native', '-ffast-math', '-fno-finite-math-only', '-fopenmp', '-w', 'examen.cpp', '-o', 'examen'], { cwd: d });
+  lanza('python3', ['resume.py', 'casos_con.csv', 'casos_sin.csv', 'otro.json', 'casos_memoria.csv'], { cwd: d });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(d, 'otro.json'), 'utf8')), JSON.parse(texto('entrenamiento/examen/examen.json')));
+  lanza('python3', ['datos_crece.py'], { cwd: d });
+  // Se comparan las cifras y los dibujos, no las explicaciones. Los dibujos del paso 2.000 dependen de cómo redondee cada procesador.
+  const cifras = (x) => JSON.parse(JSON.stringify(x, (k, v) => (typeof v === 'string' && (k === 'final' || (k !== 'v' && v.length < 2000)) ? undefined : v)));
+  const { tercera, ...pagina } = datos('entrenamiento', 'web/datos-crece.js');
+  assert.deepEqual(cifras(datos('entrenamiento', path.relative(RAIZ, path.join(d, 'datos.js')))), cifras(pagina));
+  const casos = JSON.parse(texto('entrenamiento/examen/examen.json'));
+  for (const [red, k] of [['nada', 'sin'], ['memoria', 'memoria'], ['todo', 'con']])
+    assert.equal(tercera.filas.find((f) => f.red === red).seReconoce, casos[k].herida_en_100.paso_2000.se_lee_pct);
 });

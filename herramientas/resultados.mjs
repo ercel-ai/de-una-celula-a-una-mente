@@ -26,12 +26,13 @@ const comun = (d) => {
 };
 const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?? [])]));
 
-const examen = examenLetras();
-pon('## La que escribe', `**¿Se parece lo que crece a la letra que le toca?** ${examen.formas} formas, ${examen.veces} veces cada una, desde una sola célula. A los 200 pasos se le borra un círculo de 8 células de radio y se la deja seguir. «Parecido» es la parte de la letra que coincide: 1 es calcada. «La reconoce»: veces que se parece más a su forma que a cualquiera de las otras ${examen.formas - 1}. Programa: \`entrenamiento/examen.cpp\`, que tiene la red escrita otra vez, aparte del entrenador.`,
-  tabla(['Pasos', 'Parecido', 'En una de cada diez, menos de', 'La reconoce'], examen.filas.map((f) => [f.paso === 201 ? '201, recién borrado' : f.paso, f.parecido, f.p10, `${es(f.bien)} de ${es(f.de)}`])));
-const [recuerda, sinNada] = ['letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`));
-pon('![Lo que pasa al borrarle un trozo](figuras/repara.svg)', '**Quitando cosas al entrenarla.** Las tres redes comparten las 5.000 primeras vueltas y tienen las mismas en total. «Memoria larga» es dejar las letras vivas de una vuelta a otra, en vez de empezar siempre de una célula. «Averías», borrarles trozos mientras practican.',
-  tabla(['Pasos', 'Con las dos (la de la página)', 'Memoria, sin averías', 'Sin ninguna'], examen.filas.map((f, i) => [f.paso === 201 ? '201, recién borrado' : f.paso, f.parecido, recuerda.filas[i].parecido, sinNada.filas[i].parecido])));
+const [vista, enSegunda] = [letras.examen, ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`))];
+pon('## La que escribe', '![Lo que pasa al arrancarle un trozo](figuras/repara.svg)', `**${vista.pregunta}** ${vista.condiciones.replace(/ «min» y «max»[^.]*\./, '').replace('Las dos redes reciben', 'Las tres redes reciben')}`,
+  tabla(['Caso', 'Parecido', 'En una de cada diez, menos de', '0,90 o más', 'Aún se reconoce'], vista.filas.map((f) => [f.que, f.valor, f.min, `${es(f.bien)} de ${es(f.casos)}`, f.seLee ? `${es(f.seLee)} de ${es(f.casos)}` : ''])),
+  '«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras 35. Es una medida más blanda, añadida después de ver la red anterior y antes de medir estas. Las tres redes comparten las 5.000 primeras vueltas y tienen 30.000 en total. Programa y casos, en [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md).');
+comun(letras);
+const alPaso = (n) => enSegunda.map((x) => es(x.filas.find((f) => f.paso === n).parecido));
+pon(`**Otro examen, escrito aparte.** \`entrenamiento/comprueba.cpp\` tiene la red programada otra vez, sin instrucciones especiales, y otras heridas: un círculo de 8 células de radio en el paso 200, en ${enSegunda[0].formas * enSegunda[0].veces} letras por red. Doscientos pasos después, el parecido es ${alPaso(400)[0]} en la red de la página, ${alPaso(400)[1]} en la de memoria larga sin averías y ${alPaso(400)[2]} en la que no tiene ninguna de las dos. Las salidas enteras, en \`resultados/letras*.txt\`.`);
 if (letras?.falla) fallos(letras);
 
 pon('## La que anda', '![Un punto por cuerpo](figuras/anda.svg)', `**${cuerpo.examen.pregunta}** ${cuerpo.examen.condiciones}`,

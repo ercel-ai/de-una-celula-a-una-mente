@@ -1,0 +1,106 @@
+CON
+  herida_en_100 paso_100                       n 2304 media 0.914 p10 0.86 p50 0.92 p90 0.97 bien 1601 (69.5%) >=.8 98.0% >=.7 99.4% pérdida 0.0067 se lee 99.9 repuesto None
+  herida_en_100 paso_200                       n 2304 media 0.786 p10 0.59 p50 0.87 p90 0.94 bien 714 (31.0%) >=.8 69.4% >=.7 82.1% pérdida 0.0155 se lee 92.5 repuesto 0.7758
+  herida_en_100 paso_300                       n 2304 media 0.781 p10 0.59 p50 0.86 p90 0.93 bien 634 (27.5%) >=.8 67.8% >=.7 81.8% pérdida 0.0165 se lee 92.1 repuesto 0.7871
+  herida_en_100 paso_500                       n 2304 media 0.763 p10 0.55 p50 0.84 p90 0.92 bien 436 (18.9%) >=.8 62.1% >=.7 79.3% pérdida 0.0196 se lee 91.5 repuesto 0.7898
+  herida_en_100 paso_750                       n 2304 media 0.737 p10 0.50 p50 0.81 p90 0.91 bien 284 (12.3%) >=.8 53.7% >=.7 73.7% pérdida 0.0239 se lee 90.1 repuesto 0.7871
+  herida_en_100 paso_1000                      n 2304 media 0.712 p10 0.46 p50 0.78 p90 0.89 bien 197 (8.6%) >=.8 45.1% >=.7 68.4% pérdida 0.0289 se lee 88.1 repuesto 0.7833
+  herida_en_100 paso_1500                      n 2304 media 0.666 p10 0.39 p50 0.73 p90 0.87 bien 98 (4.3%) >=.8 32.7% >=.7 55.9% pérdida 0.0398 se lee 85.0 repuesto 0.7769
+  herida_en_100 paso_2000                      n 2304 media 0.625 p10 0.33 p50 0.68 p90 0.86 bien 67 (2.9%) >=.8 23.9% >=.7 45.7% pérdida 0.0509 se lee 81.2 repuesto 0.7695
+  herida_en_100 linea_base_herida_sin_actuar   n 2304 media 0.600 p10 0.30 p50 0.66 p90 0.81 bien 2 (0.1%) >=.8 11.2% >=.7 38.1% pérdida 0.0438 se lee None repuesto None
+   arrasadas {'que': 'heridas que no dejan ninguna célula visible', 'casos': 119, 'vuelven': 0}
+  sin_herida    paso_30                        n 2304 media 0.590 p10 0.39 p50 0.60 p90 0.78 bien 60 (2.6%) >=.8 8.1% >=.7 21.7% pérdida 0.0535 se lee 80.1 repuesto None
+  sin_herida    paso_40                        n 2304 media 0.782 p10 0.61 p50 0.81 p90 0.91 bien 283 (12.3%) >=.8 54.2% >=.7 82.9% pérdida 0.0238 se lee 92.8 repuesto None
+  sin_herida    paso_50                        n 2304 media 0.873 p10 0.76 p50 0.89 p90 0.95 bien 939 (40.8%) >=.8 87.2% >=.7 94.7% pérdida 0.0120 se lee 99.4 repuesto None
+  sin_herida    paso_60                        n 2304 media 0.899 p10 0.83 p50 0.91 p90 0.96 bien 1379 (59.9%) >=.8 93.1% >=.7 98.9% pérdida 0.0092 se lee 99.7 repuesto None
+  sin_herida    paso_66                        n 2304 media 0.904 p10 0.84 p50 0.91 p90 0.96 bien 1485 (64.5%) >=.8 94.3% >=.7 99.0% pérdida 0.0085 se lee 99.7 repuesto None
+  sin_herida    paso_80                        n 2304 media 0.910 p10 0.86 p50 0.92 p90 0.96 bien 1563 (67.8%) >=.8 95.5% >=.7 99.2% pérdida 0.0075 se lee 99.7 repuesto None
+  sin_herida    paso_100                       n 2304 media 0.914 p10 0.86 p50 0.92 p90 0.97 bien 1601 (69.5%) >=.8 98.0% >=.7 99.4% pérdida 0.0067 se lee 99.9 repuesto None
+  sin_herida    paso_200                       n 2304 media 0.909 p10 0.85 p50 0.92 p90 0.96 bien 1514 (65.7%) >=.8 97.1% >=.7 99.5% pérdida 0.0066 se lee 100.0 repuesto None
+  sin_herida    paso_300                       n 2304 media 0.897 p10 0.83 p50 0.90 p90 0.95 bien 1242 (53.9%) >=.8 95.4% >=.7 98.9% pérdida 0.0076 se lee 100.0 repuesto None
+  sin_herida    paso_500                       n 2304 media 0.873 p10 0.80 p50 0.89 p90 0.94 bien 883 (38.3%) >=.8 89.6% >=.7 96.9% pérdida 0.0100 se lee 99.5 repuesto None
+  sin_herida    paso_750                       n 2304 media 0.845 p10 0.75 p50 0.87 p90 0.93 bien 572 (24.8%) >=.8 81.1% >=.7 93.9% pérdida 0.0134 se lee 99.0 repuesto None
+  sin_herida    paso_1000                      n 2304 media 0.820 p10 0.70 p50 0.85 p90 0.92 bien 388 (16.8%) >=.8 71.4% >=.7 90.1% pérdida 0.0171 se lee 97.2 repuesto None
+  sin_herida    paso_1500                      n 2304 media 0.770 p10 0.60 p50 0.81 p90 0.90 bien 214 (9.3%) >=.8 53.0% >=.7 77.3% pérdida 0.0261 se lee 95.2 repuesto None
+  sin_herida    paso_2000                      n 2304 media 0.727 p10 0.52 p50 0.77 p90 0.88 bien 143 (6.2%) >=.8 39.7% >=.7 65.4% pérdida 0.0360 se lee 92.7 repuesto None
+  herida_en_60  paso_60                        n 2304 media 0.899 p10 0.83 p50 0.91 p90 0.96 bien 1379 (59.9%) >=.8 93.1% >=.7 98.9% pérdida 0.0092 se lee 99.7 repuesto None
+  herida_en_60  paso_160                       n 2304 media 0.788 p10 0.58 p50 0.87 p90 0.94 bien 771 (33.5%) >=.8 69.8% >=.7 82.6% pérdida 0.0154 se lee 92.2 repuesto 0.7872
+  herida_en_60  paso_260                       n 2304 media 0.784 p10 0.58 p50 0.87 p90 0.94 bien 705 (30.6%) >=.8 68.9% >=.7 82.1% pérdida 0.0163 se lee 92.1 repuesto 0.7968
+  herida_en_60  paso_560                       n 2304 media 0.754 p10 0.53 p50 0.83 p90 0.92 bien 406 (17.6%) >=.8 60.1% >=.7 77.5% pérdida 0.0211 se lee 90.2 repuesto 0.7979
+  herida_en_60  linea_base_herida_sin_actuar   n 2304 media 0.588 p10 0.28 p50 0.64 p90 0.80 bien 1 (0.0%) >=.8 9.3% >=.7 33.7% pérdida 0.0459 se lee None repuesto None
+   arrasadas {'que': 'heridas que no dejan ninguna célula visible', 'casos': 118, 'vuelven': 0}
+   {'radio': [4, 6], 'casos': 567, 'base': 0.722, 'paso_200': 0.8576, 'paso_2000': 0.689, 'bien_200': 283, 'bien_2000': 29, 'repuesto': 0.8819}
+   {'radio': [6, 8], 'casos': 573, 'base': 0.6423, 'paso_200': 0.8195, 'paso_2000': 0.6477, 'bien_200': 200, 'bien_2000': 19, 'repuesto': 0.8167}
+   {'radio': [8, 10], 'casos': 603, 'base': 0.5547, 'paso_200': 0.767, 'paso_2000': 0.6048, 'bien_200': 157, 'bien_2000': 11, 'repuesto': 0.7487}
+   {'radio': [10, 12], 'casos': 561, 'base': 0.4819, 'paso_200': 0.7006, 'paso_2000': 0.5608, 'bien_200': 74, 'bien_2000': 8, 'repuesto': 0.6432}
+   peores [('´', 0.8757, 0.0266, 0.0677, 0.0437), ('.', 0.9858, 0.0272, 0.0763, 0.0601), ('˜', 0.9459, 0.1943, 0.3366, 0.2863), ('L', 0.8846, 0.5928, 0.8281, 0.3391), ('C', 0.7728, 0.5956, 0.7214, 0.5045), ('N', 0.9074, 0.6895, 0.8525, 0.5087), ('¿', 0.8847, 0.4674, 0.7727, 0.5219), ('D', 0.9011, 0.6992, 0.8387, 0.5335)]
+   mejores [('?', 0.77), ('U', 0.772), ('Z', 0.7827), ('T', 0.7882), ('S', 0.8196), ('F', 0.8404)]
+SIN
+  herida_en_100 paso_100                       n 2304 media 0.890 p10 0.83 p50 0.89 p90 0.94 bien 970 (42.1%) >=.8 94.7% >=.7 100.0% pérdida 0.0101 se lee 100.0 repuesto None
+  herida_en_100 paso_200                       n 2304 media 0.534 p10 0.01 p50 0.66 p90 0.84 bien 35 (1.5%) >=.8 18.0% >=.7 44.7% pérdida 0.0565 se lee 77.6 repuesto 0.6058
+  herida_en_100 paso_300                       n 2304 media 0.460 p10 0.00 p50 0.53 p90 0.78 bien 7 (0.3%) >=.8 7.6% >=.7 24.3% pérdida 0.0787 se lee 69.0 repuesto 0.5732
+  herida_en_100 paso_500                       n 2304 media 0.378 p10 0.00 p50 0.41 p90 0.70 bien 0 (0.0%) >=.8 2.4% >=.7 10.0% pérdida 0.1095 se lee 54.0 repuesto 0.543
+  herida_en_100 paso_750                       n 2304 media 0.328 p10 0.00 p50 0.35 p90 0.64 bien 0 (0.0%) >=.8 0.7% >=.7 5.0% pérdida 0.1317 se lee 42.8 repuesto 0.5228
+  herida_en_100 paso_1000                      n 2304 media 0.300 p10 0.00 p50 0.31 p90 0.60 bien 0 (0.0%) >=.8 0.4% >=.7 3.4% pérdida 0.1462 se lee 36.8 repuesto 0.5076
+  herida_en_100 paso_1500                      n 2304 media 0.268 p10 0.00 p50 0.26 p90 0.56 bien 0 (0.0%) >=.8 0.1% >=.7 2.5% pérdida 0.1634 se lee 31.8 repuesto 0.489
+  herida_en_100 paso_2000                      n 2304 media 0.247 p10 0.00 p50 0.24 p90 0.54 bien 0 (0.0%) >=.8 0.2% >=.7 1.8% pérdida 0.1745 se lee 29.0 repuesto 0.4702
+  herida_en_100 linea_base_herida_sin_actuar   n 2304 media 0.584 p10 0.30 p50 0.64 p90 0.78 bien 0 (0.0%) >=.8 6.6% >=.7 32.5% pérdida 0.0466 se lee None repuesto None
+   arrasadas {'que': 'heridas que no dejan ninguna célula visible', 'casos': 120, 'vuelven': 0}
+  sin_herida    paso_30                        n 2304 media 0.675 p10 0.51 p50 0.69 p90 0.82 bien 64 (2.8%) >=.8 13.3% >=.7 48.2% pérdida 0.0398 se lee 91.8 repuesto None
+  sin_herida    paso_40                        n 2304 media 0.869 p10 0.77 p50 0.88 p90 0.94 bien 813 (35.3%) >=.8 85.1% >=.7 96.8% pérdida 0.0118 se lee 99.3 repuesto None
+  sin_herida    paso_50                        n 2304 media 0.929 p10 0.89 p50 0.93 p90 0.97 bien 1911 (82.9%) >=.8 99.9% >=.7 100.0% pérdida 0.0051 se lee 100.0 repuesto None
+  sin_herida    paso_60                        n 2304 media 0.940 p10 0.90 p50 0.94 p90 0.97 bien 2107 (91.4%) >=.8 99.8% >=.7 100.0% pérdida 0.0042 se lee 100.0 repuesto None
+  sin_herida    paso_66                        n 2304 media 0.939 p10 0.90 p50 0.94 p90 0.97 bien 2093 (90.8%) >=.8 99.9% >=.7 100.0% pérdida 0.0042 se lee 100.0 repuesto None
+  sin_herida    paso_80                        n 2304 media 0.926 p10 0.89 p50 0.93 p90 0.96 bien 1874 (81.3%) >=.8 99.8% >=.7 100.0% pérdida 0.0056 se lee 100.0 repuesto None
+  sin_herida    paso_100                       n 2304 media 0.890 p10 0.83 p50 0.89 p90 0.94 bien 970 (42.1%) >=.8 94.7% >=.7 100.0% pérdida 0.0101 se lee 100.0 repuesto None
+  sin_herida    paso_200                       n 2304 media 0.741 p10 0.56 p50 0.75 p90 0.87 bien 116 (5.0%) >=.8 29.0% >=.7 73.0% pérdida 0.0368 se lee 99.4 repuesto None
+  sin_herida    paso_300                       n 2304 media 0.659 p10 0.46 p50 0.67 p90 0.83 bien 32 (1.4%) >=.8 15.8% >=.7 41.6% pérdida 0.0581 se lee 95.5 repuesto None
+  sin_herida    paso_500                       n 2304 media 0.542 p10 0.32 p50 0.56 p90 0.78 bien 17 (0.7%) >=.8 6.9% >=.7 19.4% pérdida 0.0902 se lee 80.2 repuesto None
+  sin_herida    paso_750                       n 2304 media 0.460 p10 0.18 p50 0.48 p90 0.72 bien 1 (0.0%) >=.8 4.2% >=.7 11.8% pérdida 0.1154 se lee 64.1 repuesto None
+  sin_herida    paso_1000                      n 2304 media 0.416 p10 0.00 p50 0.43 p90 0.69 bien 1 (0.0%) >=.8 2.9% >=.7 9.3% pérdida 0.1315 se lee 56.5 repuesto None
+  sin_herida    paso_1500                      n 2304 media 0.366 p10 0.00 p50 0.40 p90 0.64 bien 1 (0.0%) >=.8 1.1% >=.7 6.2% pérdida 0.1519 se lee 48.7 repuesto None
+  sin_herida    paso_2000                      n 2304 media 0.335 p10 0.00 p50 0.36 p90 0.61 bien 0 (0.0%) >=.8 1.2% >=.7 5.4% pérdida 0.1652 se lee 44.9 repuesto None
+  herida_en_60  paso_60                        n 2304 media 0.940 p10 0.90 p50 0.94 p90 0.97 bien 2107 (91.4%) >=.8 99.8% >=.7 100.0% pérdida 0.0042 se lee 100.0 repuesto None
+  herida_en_60  paso_160                       n 2304 media 0.560 p10 0.00 p50 0.72 p90 0.86 bien 83 (3.6%) >=.8 30.2% >=.7 52.0% pérdida 0.0493 se lee 77.3 repuesto 0.6024
+  herida_en_60  paso_260                       n 2304 media 0.475 p10 0.00 p50 0.58 p90 0.80 bien 8 (0.3%) >=.8 10.2% >=.7 30.3% pérdida 0.0724 se lee 69.1 repuesto 0.5681
+  herida_en_60  paso_560                       n 2304 media 0.360 p10 0.00 p50 0.39 p90 0.68 bien 0 (0.0%) >=.8 1.5% >=.7 9.0% pérdida 0.1164 se lee 49.9 repuesto 0.5285
+  herida_en_60  linea_base_herida_sin_actuar   n 2304 media 0.617 p10 0.31 p50 0.68 p90 0.82 bien 8 (0.3%) >=.8 15.6% >=.7 43.4% pérdida 0.0418 se lee None repuesto None
+   arrasadas {'que': 'heridas que no dejan ninguna célula visible', 'casos': 120, 'vuelven': 0}
+   {'radio': [4, 6], 'casos': 567, 'base': 0.7006, 'paso_200': 0.6312, 'paso_2000': 0.2825, 'bien_200': 16, 'bien_2000': 0, 'repuesto': 0.7426}
+   {'radio': [6, 8], 'casos': 573, 'base': 0.6276, 'paso_200': 0.5728, 'paso_2000': 0.2729, 'bien_200': 6, 'bien_2000': 0, 'repuesto': 0.6594}
+   {'radio': [8, 10], 'casos': 603, 'base': 0.5395, 'paso_200': 0.5025, 'paso_2000': 0.2326, 'bien_200': 10, 'bien_2000': 0, 'repuesto': 0.5612}
+   {'radio': [10, 12], 'casos': 561, 'base': 0.47, 'paso_200': 0.4309, 'paso_2000': 0.201, 'bien_200': 3, 'bien_2000': 0, 'repuesto': 0.461}
+   peores [('´', 0.8742, 0.0267, 0.0145, 0.0), ('¿', 0.8915, 0.4711, 0.5163, 0.0), ('.', 0.9991, 0.0273, 0.0056, 0.0), ('r', 0.9001, 0.44, 0.3475, 0.0), ('I', 0.9543, 0.508, 0.4504, 0.0136), ('˜', 0.8674, 0.1896, 0.1083, 0.0384), ('c', 0.8774, 0.6142, 0.4894, 0.0746), ('Y', 0.8947, 0.5806, 0.4424, 0.1187)]
+   mejores [('T', 0.3911), ('⊕', 0.3953), ('R', 0.418), ('L', 0.4333), ('K', 0.4911), ('B', 0.5001)]
+MEMORIA
+  herida_en_100 paso_100                       n 2304 media 0.925 p10 0.87 p50 0.93 p90 0.97 bien 1884 (81.8%) >=.8 98.0% >=.7 98.6% pérdida 0.0055 se lee 99.7 repuesto None
+  herida_en_100 paso_200                       n 2304 media 0.692 p10 0.32 p50 0.78 p90 0.92 bien 395 (17.1%) >=.8 47.0% >=.7 63.4% pérdida 0.0275 se lee 89.3 repuesto 0.4636
+  herida_en_100 paso_300                       n 2304 media 0.678 p10 0.24 p50 0.78 p90 0.92 bien 393 (17.1%) >=.8 45.8% >=.7 61.6% pérdida 0.0295 se lee 88.0 repuesto 0.481
+  herida_en_100 paso_500                       n 2304 media 0.657 p10 0.14 p50 0.76 p90 0.92 bien 329 (14.3%) >=.8 41.8% >=.7 59.1% pérdida 0.0328 se lee 84.0 repuesto 0.4903
+  herida_en_100 paso_750                       n 2304 media 0.636 p10 0.10 p50 0.74 p90 0.91 bien 265 (11.5%) >=.8 38.4% >=.7 55.9% pérdida 0.0362 se lee 81.7 repuesto 0.4919
+  herida_en_100 paso_1000                      n 2304 media 0.620 p10 0.05 p50 0.72 p90 0.90 bien 219 (9.5%) >=.8 34.4% >=.7 53.2% pérdida 0.0392 se lee 80.3 repuesto 0.4903
+  herida_en_100 paso_1500                      n 2304 media 0.593 p10 0.02 p50 0.68 p90 0.88 bien 177 (7.7%) >=.8 28.2% >=.7 47.5% pérdida 0.0449 se lee 78.3 repuesto 0.4849
+  herida_en_100 paso_2000                      n 2304 media 0.569 p10 0.01 p50 0.65 p90 0.87 bien 141 (6.1%) >=.8 23.0% >=.7 42.4% pérdida 0.0504 se lee 76.2 repuesto 0.4793
+  herida_en_100 linea_base_herida_sin_actuar   n 2304 media 0.606 p10 0.30 p50 0.66 p90 0.81 bien 5 (0.2%) >=.8 12.3% >=.7 41.0% pérdida 0.0429 se lee None repuesto None
+   arrasadas {'que': 'heridas que no dejan ninguna célula visible', 'casos': 118, 'vuelven': 0}
+  sin_herida    paso_30                        n 2304 media 0.626 p10 0.43 p50 0.65 p90 0.80 bien 69 (3.0%) >=.8 10.2% >=.7 30.5% pérdida 0.0494 se lee 84.7 repuesto None
+  sin_herida    paso_40                        n 2304 media 0.815 p10 0.67 p50 0.85 p90 0.92 bien 453 (19.7%) >=.8 72.0% >=.7 87.5% pérdida 0.0203 se lee 93.1 repuesto None
+  sin_herida    paso_50                        n 2304 media 0.891 p10 0.82 p50 0.91 p90 0.96 bien 1329 (57.7%) >=.8 92.4% >=.7 95.6% pérdida 0.0100 se lee 99.3 repuesto None
+  sin_herida    paso_60                        n 2304 media 0.911 p10 0.85 p50 0.92 p90 0.96 bien 1669 (72.4%) >=.8 94.3% >=.7 98.2% pérdida 0.0078 se lee 99.7 repuesto None
+  sin_herida    paso_66                        n 2304 media 0.916 p10 0.86 p50 0.93 p90 0.97 bien 1753 (76.1%) >=.8 94.6% >=.7 98.3% pérdida 0.0072 se lee 99.7 repuesto None
+  sin_herida    paso_80                        n 2304 media 0.922 p10 0.87 p50 0.93 p90 0.97 bien 1840 (79.9%) >=.8 96.7% >=.7 98.4% pérdida 0.0062 se lee 99.8 repuesto None
+  sin_herida    paso_100                       n 2304 media 0.925 p10 0.87 p50 0.93 p90 0.97 bien 1884 (81.8%) >=.8 98.0% >=.7 98.6% pérdida 0.0055 se lee 99.7 repuesto None
+  sin_herida    paso_200                       n 2304 media 0.922 p10 0.86 p50 0.93 p90 0.97 bien 1835 (79.6%) >=.8 97.1% >=.7 98.5% pérdida 0.0055 se lee 99.7 repuesto None
+  sin_herida    paso_300                       n 2304 media 0.916 p10 0.85 p50 0.93 p90 0.97 bien 1729 (75.0%) >=.8 96.3% >=.7 98.5% pérdida 0.0063 se lee 99.4 repuesto None
+  sin_herida    paso_500                       n 2304 media 0.901 p10 0.82 p50 0.91 p90 0.97 bien 1386 (60.2%) >=.8 93.8% >=.7 98.4% pérdida 0.0080 se lee 98.8 repuesto None
+  sin_herida    paso_750                       n 2304 media 0.882 p10 0.79 p50 0.90 p90 0.96 bien 1071 (46.5%) >=.8 88.4% >=.7 97.4% pérdida 0.0104 se lee 98.9 repuesto None
+  sin_herida    paso_1000                      n 2304 media 0.866 p10 0.74 p50 0.88 p90 0.96 bien 934 (40.5%) >=.8 82.3% >=.7 94.5% pérdida 0.0130 se lee 99.1 repuesto None
+  sin_herida    paso_1500                      n 2304 media 0.832 p10 0.66 p50 0.86 p90 0.95 bien 679 (29.5%) >=.8 71.8% >=.7 85.8% pérdida 0.0183 se lee 98.7 repuesto None
+  sin_herida    paso_2000                      n 2304 media 0.803 p10 0.59 p50 0.83 p90 0.94 bien 560 (24.3%) >=.8 63.6% >=.7 80.5% pérdida 0.0236 se lee 97.8 repuesto None
+   {'radio': [4, 6], 'casos': 567, 'base': 0.7298, 'paso_200': 0.8059, 'paso_2000': 0.6772, 'bien_200': 190, 'bien_2000': 63, 'repuesto': 0.6025}
+   {'radio': [6, 8], 'casos': 573, 'base': 0.649, 'paso_200': 0.7399, 'paso_2000': 0.6121, 'bien_200': 109, 'bien_2000': 40, 'repuesto': 0.5063}
+   {'radio': [8, 10], 'casos': 603, 'base': 0.5608, 'paso_200': 0.6497, 'paso_2000': 0.5258, 'bien_200': 68, 'bien_2000': 25, 'repuesto': 0.4034}
+   {'radio': [10, 12], 'casos': 561, 'base': 0.4859, 'paso_200': 0.5744, 'paso_2000': 0.4604, 'bien_200': 28, 'bien_2000': 13, 'repuesto': 0.3337}
+   peores [('´', 0.9057, 0.0246, 0.0122, 0.0), ('.', 0.9996, 0.0273, 0.0347, 0.0326), ('˜', 0.943, 0.2011, 0.1784, 0.089), ('Y', 0.9392, 0.615, 0.6879, 0.3757), ('O', 0.8868, 0.69, 0.687, 0.4309), ('c', 0.9339, 0.6507, 0.6908, 0.4425), ('Q', 0.8757, 0.6928, 0.71, 0.4467), ('r', 0.943, 0.4639, 0.5828, 0.4495)]
+   mejores [('E', 0.7278), ('W', 0.7352), ('⊕', 0.7353), ('B', 0.7605), ('P', 0.7689), ('R', 0.7707)]
+{'casos': 2304, 'mejor_con': 2057, 'mejor_sin': 127, 'iguales': 120} {'200': {'casos': 2304, 'mejor_con': 1699, 'mejor_memoria': 480, 'iguales': 125}, '2000': {'casos': 2304, 'mejor_con': 1267, 'mejor_memoria': 916, 'iguales': 121}}

@@ -3,7 +3,7 @@
 //   node herramientas/figuras.mjs            escribe docs/figuras/*.svg
 //   node herramientas/figuras.mjs --mira     falla si alguna no está al día
 import fs from 'node:fs';
-import { datos, examenLetras, ruta, texto } from '../pruebas/comun.mjs';
+import { datos, ruta, texto } from '../pruebas/comun.mjs';
 
 const FONDO = '#0a0423';
 const TINTA = '#eaf4ff';
@@ -42,14 +42,14 @@ ${dentro}
 `;
 
 /** Una gráfica de líneas en un hueco. series: [{x, y, c, nombre}] */
-function ejes({ x0, y0, w, h, series, ejex, ejey, ymax, xmax, log = false, marcasY, marcasX, final = (v) => es(v) }) {
+function ejes({ x0, y0, w, h, series, ejex, ejey, ymax, xmax, log = false, marcasY, marcasX, miles = false, final = (v) => es(v) }) {
   const X = Math.max(...series.flatMap((s) => s.x));
   xmax ??= X;
   const fx = log ? (v) => x0 + (w * Math.log(v + 1)) / Math.log(xmax + 1) : (v) => x0 + (w * v) / xmax;
   const fy = (v) => y0 + h - (h * v) / ymax;
   let o = '';
   for (const m of marcasY) o += linea(x0, fy(m), x0 + w, fy(m)) + t(x0 - 8, fy(m) + 4, es(m), { a: 'end', z: 12 });
-  for (const m of marcasX) o += t(fx(m), y0 + h + 18, es(m), { a: 'middle', z: 12 });
+  for (const m of marcasX) o += t(fx(m), y0 + h + 18, miles ? m.toLocaleString('es', { useGrouping: 'always' }) : es(m), { a: 'middle', z: 12 });
   o += t(x0, y0 - 12, ejey, { z: 12 }) + t(x0 + w, y0 + h + 36, ejex, { a: 'end', z: 12 });
   for (const s of series) {
     const p = s.x.map((v, i) => [fx(v), fy(s.y[i])]);
@@ -65,13 +65,14 @@ const F = {};
 const cuerpo = datos('cuerpo');
 const decide = datos('decide');
 const dibujo = datos('dibujo');
+const letras = datos('entrenamiento', 'web/datos-crece.js');
 
 // ---- aprender: los cuatro registros de entrenamiento ----
 {
-  const letras = [...texto('entrenamiento/registros/' + (fs.existsSync(ruta('entrenamiento/registros/c.log')) ? 'c.log' : 'b.log')).matchAll(/^(\d+) perdida ([\d.eE+-]+)/gm)].map((m) => [m[1] / 1000, m[2] * 1000]);
+  const error = [...texto('entrenamiento/registros/' + (fs.existsSync(ruta('entrenamiento/registros/c.log')) ? 'c.log' : 'b.log')).matchAll(/^(\d+) perdida ([\d.eE+-]+)/gm)].map((m) => [m[1] / 1000, m[2] * 1000]);
   const paneles = [];
-  if (letras.length > 5)
-    paneles.push(['Escribe', { series: [{ x: letras.map((l) => l[0]), y: letras.map((l) => l[1]), c: AZUL }], ejex: 'miles de vueltas', ejey: 'error al dibujar las letras (milésimas)', ymax: 120, marcasY: [0, 60, 120], marcasX: [0, 10, 20, 30], final: (v) => es(n1(v)) }]);
+  if (error.length > 5)
+    paneles.push(['Escribe', { series: [{ x: error.map((l) => l[0]), y: error.map((l) => l[1]), c: AZUL }], ejex: 'miles de vueltas', ejey: 'error al dibujar las letras (milésimas)', ymax: 120, marcasY: [0, 60, 120], marcasX: [0, 10, 20, 30], final: (v) => es(n1(v)) }]);
   const anda = cuerpo.curva[0];
   paneles.push(['Anda', { series: [{ x: anda.x, y: anda.y, c: AZUL }], ejex: 'minutos', ejey: '% de la velocidad pedida, mientras practica', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 10, 20, 30, 40], final: (v) => `${es(v)} %` }]);
   const imagina = [dibujo.curva].flat()[0];
@@ -96,6 +97,7 @@ const dibujo = datos('dibujo');
   const filas = [];
   for (const d of decide.decisiones) filas.push(['Caza', d]);
   for (const d of cuerpo.decisiones) filas.push(['Anda', d]);
+  for (const d of letras.decisiones) filas.push(['Escribe', d]);
   let o = clave(28, 92, [[AZUL, 'con la decisión'], [BRASA, 'sin ella']]);
   let y = 128;
   for (const [pieza, d] of filas) {
@@ -131,15 +133,18 @@ const dibujo = datos('dibujo');
   );
 }
 
-// ---- letras: cuánto se recomponen tras borrarles un trozo ----
+// ---- letras: cuánto se recomponen tras arrancarles un trozo ----
 {
-  const hasta = (f) => examenLetras(f).filas.filter((q) => q.paso <= 400);
-  const [con, recuerda, sin] = ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => hasta(`resultados/${f}.txt`));
-  const serie = (f, c, nombre) => ({ x: [0, ...f.map((q) => q.paso)], y: [0, ...f.map((q) => q.parecido * 100)], c, puntos: true, nombre });
+  const v = letras.trayectoria;
+  const crece = (f) => f.filter((q) => q[0] <= v.herida).map((q) => [q[0], 100 * q[1]]);
+  const serie = (antes, despues, c, nombre) => {
+    const p = [[0, 0], ...crece(antes), [v.herida + 1, 100 * v.recienHerida], ...despues.filter((q) => q[0] > v.herida).map((q) => [q[0], 100 * q[1]])];
+    return { x: p.map((q) => q[0]), y: p.map((q) => q[1]), c, nombre };
+  };
   F.repara = hoja(
-    920, 380, 'Lo que pasa al borrarle un trozo a la letra',
-    'En qué parte coincide con la letra que le toca. A los 200 pasos se le borra un círculo. 288 letras por red.',
-    ejes({ x0: 76, y0: 118, w: 560, h: 190, series: [serie(sin, BRASA, '% sin averías ni memoria larga'), serie(recuerda, SUAVE, '% sin averías'), serie(con, AZUL, '% la de la página')], ejex: 'pasos', ejey: '% que coincide', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 100, 200, 300, 400], final: (v) => es(Math.round(v)) }),
+    920, 450, 'Lo que pasa al arrancarle un trozo a la letra',
+    `En qué parte coincide con la letra que le toca. En el paso ${v.herida} se le arranca un trozo. ${letras.examen.filas[0].casos.toLocaleString('es', { useGrouping: 'always' })} letras por red.`,
+    ejes({ x0: 76, y0: 118, w: 560, h: 260, series: [serie(v.sinSinHerida, v.sin, BRASA, '% sin averías ni memoria larga'), serie(v.memoriaSinHerida, v.memoria, SUAVE, '% sin averías'), serie(v.conSinHerida, v.con, AZUL, '% la de la página')], ejex: 'pasos', ejey: '% que coincide', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 500, 1000, 1500, 2000], final: (x) => es(Math.round(x)), miles: true }),
   );
 }
 

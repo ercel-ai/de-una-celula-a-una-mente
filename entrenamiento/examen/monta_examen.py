@@ -1,0 +1,2 @@
+# python3 monta_examen.py examen.json : mete el motor compilado y el gasto medido en escribe-examen.js
+import base64,json,sys; J=json.load(open(sys.argv[1])); s=open('plantilla-examen.js').read().replace('@@WASM@@',base64.b64encode(open('nav.wasm','rb').read()).decode()).replace('@@OPS@@',str(J['con']['multiplicaciones_por_caso']+J['sin']['multiplicaciones_por_caso'])); assert '@@' not in s; open('escribe-examen.js','w').write(s)

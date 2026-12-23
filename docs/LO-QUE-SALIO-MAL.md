@@ -74,7 +74,9 @@ Registros: `dibujo/registros/juez/`.
 
 La primera red con el logotipo se entrenó con averías desde el principio. Algunas letras se apagaron y no volvieron a encenderse: borrarle un trozo a una hoja que aún no sabe crecer no enseña nada. Tras 2.800 vueltas el error seguía en 0,085. Se empezó otra vez, con 5.000 vueltas sin averías antes de la primera, y en la misma vuelta iba ya por 0,02.
 
-Registros: `entrenamiento/registros/intento-fallido/`.
+Es una tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.
+
+Registros: `entrenamiento/registros/intento-fallido/` y `entrenamiento/examen/orden_*.csv.gz`.
 
 ## La página recortaba lo que el entrenador no
 

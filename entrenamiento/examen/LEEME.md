@@ -1,0 +1,34 @@
+# El examen de la que escribe
+
+Una letra crece 100 pasos desde una célula. Se le arranca un disco de 4 a 12 células de radio, con el centro al azar sobre ella, y se la deja sola hasta el paso 2.000. Son 36 formas y 64 heridas en cada una: 2.304 casos por red. Las tres redes reciben las mismas heridas y el mismo azar.
+
+El umbral de «bien», 0,90 de parecido, se fijó antes de medir ninguna red: [`UMBRAL.md`](UMBRAL.md). La otra medida, si la letra aún se reconoce, es más blanda. Se añadió después de ver la red anterior y antes de medir estas.
+
+| Fichero | Qué es |
+|---|---|
+| `examen.cpp`, `nucleo.h` | el examen y la red, solo hacia delante |
+| `nav.cpp`, `plantilla-examen.js`, `monta_examen.py` | el mismo núcleo para el navegador: es el que se lanza desde la página (`web/escribe-examen.js`) |
+| `casos_con.csv.gz`, `casos_memoria.csv.gz`, `casos_sin.csv.gz` | caso a caso: la red de la página, la que tiene memoria larga sin averías y la que no tiene ninguna de las dos |
+| `resume.py` | de los casos a `examen.json` y `resumen.txt` |
+| `hitos/` | un examen más corto en cada momento guardado del entrenamiento |
+| `orden_desde_cero.csv.gz`, `orden_despues.csv.gz` | empezar con averías o empezar sin ellas |
+| `datos_crece.py`, `frases.py`, `dibuja.py` | de todo lo anterior a `web/datos-crece.js` |
+| `comprueba_numpy.py`, `comprobacion_numpy.txt` | la misma red escrita aparte en numpy |
+| `compara_web.py`, `web1.json`, `web99.json`, `comprobacion_web_*.json` | el examen del navegador contra este, caso a caso |
+| `edades.py`, `edades.json` | cuántos pasos seguidos llega a vivir una letra mientras se entrena |
+
+```bash
+g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o examen
+./examen ../red-ercel-30000.bin 64 con.csv AB 1          # unos minutos por red, con cuatro núcleos
+python3 resume.py casos_con.csv casos_sin.csv examen.json casos_memoria.csv
+(cd .. && python3 targets.py) && python3 datos_crece.py  # escribe datos.js: las cifras de la página
+```
+
+Con otro procesador los casos empiezan iguales y se van separando pasados unos cientos de pasos, porque cada uno redondea a su manera. Lo repetimos en otra máquina con 576 heridas por red. Cien pasos después de la herida son idénticos casi todos los casos; en el paso 2.000, uno de cada seis. Las medias se mueven como mucho dos milésimas y las que se reconocen pasan de 465, 439 y 163 a 461, 431 y 164.
+
+`nucleo.h` recorta a ±9 lo que guarda cada célula, como hacía la página cuando se midió. Ahora la página recorta a ±64, que no se alcanza nunca. Con ese tope, en 576 heridas, las medias tampoco cambian: 0,782 cien pasos después y 0,621 en el paso 2.000, las mismas que con ±9.
+
+```bash
+clang++ --target=wasm32 -O3 -msimd128 -ffast-math -fno-finite-math-only -std=c++17 -nostdlib -fno-exceptions -fno-rtti -fno-builtin-memset -fno-builtin-memcpy -fvisibility=hidden -Wl,--no-entry -Wl,--export-dynamic -Wl,--export-memory -Wl,-z,stack-size=262144 -Wl,--strip-all nav.cpp -o nav.wasm
+python3 monta_examen.py examen.json                      # escribe escribe-examen.js
+```

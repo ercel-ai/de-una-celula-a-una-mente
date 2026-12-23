@@ -315,7 +315,11 @@
         ejes(z, st) {
           return (st.r || [])
             .filter((q) => q[2])
-            .map((q) => txt(q[0], q[1], q[2], { c: z.grande ? '' : 'p' }))
+            .map((q) =>
+              z.grande
+                ? txt(q[0], q[1], q[2])
+                : txt(q[0] + q[3] / 2, q[1], q[2], { a: 'middle', c: 'p' }),
+            )
             .join('');
         },
       });
@@ -333,15 +337,20 @@
         } catch (e) {}
       };
     dato('crece', (D) => {
-      const c = D.ensayo;
+      const c = D.ensayoLee,
+        nm = D.casos?.nombres,
+        re = D.casos?.repeticiones || 64;
       return (
         c && {
           n: 'Escribe',
           a: c.valoresCon,
           b: c.valoresSin,
-          falta: 'sin romperla al entrenar',
-          u: c.unidad || 'letras siguen bien',
-          caso: c.caso || ((k) => ''),
+          falta: 'si solo practica crecer',
+          fm: 'solo crecer',
+          u: 'heridas y aún se reconocen',
+          um: 'aguantan',
+          caso: (k) =>
+            `${/^.$/.test(nm[(k / re) | 0]) ? 'Letra ' + nm[(k / re) | 0] : nm[(k / re) | 0][0].toUpperCase() + nm[(k / re) | 0].slice(1)}, herida ${(k % re) + 1}<br>1.900 pasos después <b>${c.valoresCon[k] ? 'se reconoce' : 'no se reconoce'}</b><br>Si solo practicó crecer, <b>${c.valoresSin[k] ? 'se reconoce' : 'no se reconoce'}</b>`,
         }
       );
     });
@@ -353,6 +362,7 @@
         a: d.valoresCon.map((x) => x >= v),
         b: d.valoresSin.map((x) => x >= v),
         falta: 'con el cable cortado',
+        fm: 'sin cable',
         u: 'avanzan 5 metros en 10 segundos',
         um: 'avanzan 5 m',
         caso: (k) =>
@@ -380,6 +390,7 @@
         b: p.red_sola.map((x) => x != null),
         falta: 'sin imaginar',
         u: 'partidas ganadas',
+        um: 'ganadas',
         caso: (k) => {
           const q = (x) => (x == null ? 'se le escapó' : `la cazó en ${num(x, 1)} s`);
           return `Partida ${k + 1}<br>Imaginando, <b>${q(p.imaginando[k])}</b><br>Sin imaginar, <b>${q(p.red_sola[k])}</b>`;
@@ -393,7 +404,7 @@
     }
     const depositos = (L, z, st, cual) => {
       const q = L.length,
-        co = z.grande ? q : 2,
+        co = z.grande || q === 3 ? q : 2,
         fi = Math.ceil(q / co),
         W = (z.x1 - z.x0) / co,
         H = (z.y1 - z.y0 - (z.grande ? 64 : 0)) / fi,
@@ -446,20 +457,30 @@
             R.forma();
           },
         },
+        { boton: 'Examínalas tú', pon: () => R.ve('cierre') },
       ],
       forma(z, st) {
         return depositos(DEP, z, st, (d) => [st.s ? d.b : d.a, st.s ? 'sin' : 'con']);
       },
       dice: (i, st) => casoDe(i, st),
+      pie:
+        DEP[0]?.ia === 'crece'
+          ? 'La que escribe: le arrancamos un trozo y 1.900 pasos después lo que queda se parece más a su forma que a las otras 35. Casi idénticas quedan 67; sin esa práctica, ninguna.'
+          : '',
       ejes(z, st) {
         let s = '';
         for (const [x, y, w, d, v] of st.d || [])
           s +=
-            txt(x, y + (z.grande ? 34 : 22), `${d.n}${st.s ? ', ' + d.falta : ''}`, { c: 'g' }) +
+            txt(
+              x,
+              y + (z.grande ? 34 : 22),
+              `${d.n}${st.s ? ', ' + ((!z.grande && d.fm) || d.falta) : ''}`,
+              { c: 'g' },
+            ) +
             txt(
               x,
               y + (z.grande ? 60 : 41),
-              `${num(v)}${d.solo ? '' : ' de ' + num(d.total)} ${z.grande ? d.u : d.um || d.u}`,
+              `${num(v)}${d.solo ? '' : ' de ' + num(d.total)} ${z.grande && w > 330 ? d.u : d.um || d.u}`,
             );
         return s;
       },
@@ -495,8 +516,8 @@
         });
       escena({
         id: 'cuaderno',
-        t: `${CD.totales.total} entrenamientos en un día. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
-        p: 'Este es el cuaderno entero: cada curva es una red aprendiendo de verdad. Toca una y verás qué probamos y su registro.',
+        t: `${CD.totales.total} arranques en un día. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
+        p: 'Este es el cuaderno entero: cada curva es una red aprendiendo de verdad, o un tramo de ella. Toca una y verás qué probamos y su registro.',
         ley: [
           ['', 'llegó a la obra'],
           ['h', 'para comparar'],
@@ -507,7 +528,7 @@
             co = z.grande ? 17 : 9,
             G = IA.map((n) => E.filter((e) => e.ia === n)),
             filas = G.map((g) => Math.ceil(g.length / co)),
-            hu = z.grande ? 10 : 24,
+            hu = z.grande ? 10 : 19,
             W = (z.x1 - z.x0 - iz) / co,
             H = (z.y1 - z.y0 + (z.grande ? 40 : 10) - hu * 4) / filas.reduce((a, b) => a + b, 0);
           let y = z.y0 - (z.grande ? 6 : 0),
@@ -522,7 +543,7 @@
               const x0 = z.x0 + iz + W * (j % co),
                 y0 = y + H * Math.floor(j / co),
                 an = W - (z.grande ? 18 : 9),
-                al = H - (z.grande ? 20 : 11);
+                al = H - (z.grande ? 20 : 4);
               let a = Math.min(...e.y),
                 b = Math.max(...e.y);
               if (e.mejor === 'bajo') {
@@ -584,15 +605,15 @@
           );
           if (tipo === 'click' && c) abreE(c[4]);
         },
-        pie: `Entre todas, ${num(CD.totales.minutos / 60, 1)} horas de cálculo en cuatro núcleos de procesador por máquina, sin tarjeta gráfica.`,
+        pie: `Sumando lo que duró cada una, ${num(CD.totales.minutos / 60, 1)} horas. Algunas corrieron a la vez, a dos núcleos. Sin tarjeta gráfica.`,
       });
     }
 
     // ================= la que escribe =================
     const L = DT.crece;
     hecha('crece', {
-      t: `${num(V.NP || 8320)} números, copiados en cada célula.`,
-      p: 'Esta es la red entera: cada luz es un número suyo. Nadie lleva el dibujo completo.',
+      t: `${num(V.NP || 8320)} números iguales para todas y 128 por letra.`,
+      p: `Esta es la red entera, ${num((V.NP || 8320) + 128 * (RED?.usadas?.length || 36))} números: cada luz es uno. Ninguna célula lleva el dibujo completo.`,
       filas: [
         ['Recibe', 'lo que llevan ella y sus ocho vecinas'],
         ['Decide', 'cuánto cambia en el siguiente paso'],
@@ -616,7 +637,7 @@
           ],
           [
             {
-              t: g ? 'lo que cambia' : 'cambia',
+              t: 'cambia',
               n: 2048,
               c: 16,
               v: w && ((i) => w[6272 + ((i / 16) | 0) * 16 + (i % 16)]),
@@ -624,7 +645,7 @@
           ],
           [
             {
-              t: g ? `un gen por letra` : 'un gen por letra',
+              t: g ? 'una columna por letra' : 'su letra',
               n: n * 128,
               c: n,
               v: w && ((i) => w[8320 + (i % n) * 128 + ((i / n) | 0)]),
@@ -645,16 +666,45 @@
         },
         HI = L.hitos.map((h) => ({ v: h.v, l: des(h.g) })),
         RG = L.registro,
-        NOM = {
-          nada: 'Sin averías ni memoria larga',
-          memoria: 'Con memoria larga, sin averías',
-          todo: 'Con memoria larga y con averías',
-        },
+        NOM = { nada: 'Solo crecer', memoria: 'Crecer y durar', todo: 'Crecer, durar y rehacerse' },
         VI = L.vidas
           .filter((v, _, t) => v.vueltas >= 0.99 * Math.max(...t.map((q) => q.vueltas)))
           .map((v) => ({ ...v, pasos: v.pasos.map((q) => ({ ...q, l: des(q.g) })) }));
+      const T3 = L.tercera?.filas;
       const tabL = () =>
-        `<h3>La que escribe</h3>${L.examen ? ficha({ ...L, frase: '' }).replace('<h3></h3>', '') : ''}<h4>Parecido del logotipo con el de verdad, según los pasos vividos</h4>${tabla(
+        `<h3>La que escribe</h3>${
+          L.examen
+            ? `<p>${esc(L.examen.condiciones)}</p>${tabla(
+                ['Caso', 'Parecido medio', 'Llegan a 0,90'],
+                L.examen.filas.map((f) => [
+                  esc(f.que),
+                  num(f.valor, 2),
+                  `${num(f.bien)}\u00a0de\u00a0${num(f.casos)}`,
+                ]),
+              )}${ficha({ ...L, frase: '' }).replace('<h3></h3>', '')}`
+            : ''
+        }${
+          T3
+            ? `<h4>${esc(L.tercera.que)}</h4>${tabla(
+                [
+                  'Red',
+                  'Parecido 100 pasos después',
+                  'Parecido 1.900 después',
+                  'Aún se reconoce',
+                  'Repone de lo arrancado',
+                  'Parecido sin tocarla',
+                ],
+                T3.map((f) => [
+                  f.que,
+                  num(f.parecido100, 2),
+                  num(f.parecido2000, 2),
+                  num(f.seReconoce) + ' %',
+                  f.red === 'nada' ? 'crece también fuera' : num(f.repuesto * 100) + ' %',
+                  num(f.sinTocar2000, 2),
+                ]),
+              )}`
+            : ''
+        }<h4>Parecido del logotipo con el de verdad, según los pasos vividos</h4>${tabla(
           ['Red', ...VI[0].pasos.filter((q) => q.iou != null).map((q) => num(q.p))],
           VI.map((v) => [
             NOM[v.red],
@@ -738,8 +788,10 @@
       escena({
         ia: 'crece',
         id: 'rota',
-        t: 'Se cura porque la entrenamos rompiéndola.',
-        p: `La misma red, el mismo tiempo y el mismo azar. Solo cambia cómo aprendió. A ${VI.length > 2 ? 'las tres' : 'las dos'} les arrancamos el mismo trozo en el paso 100 y las dejamos vivir.`,
+        t: T3
+          ? 'Vivir más le enseñó a durar. Romperla, a curarse.'
+          : 'No basta con enseñarle a crecer.',
+        p: `La misma red, las mismas vueltas y el mismo azar; solo cambia lo que practicó.${T3 ? ` De lo arrancado, la que nunca rompimos repone ${num(T3[1].repuesto * 100)} de cada 100 células. La que sí, ${num(T3[2].repuesto * 100)}.` : ''}`,
         forma(z, st) {
           const f = VI.length,
             co = VI[0].pasos.length,
@@ -754,7 +806,7 @@
               const x = z.x0 + iz + (W * (k + 0.5)) / co - s * 20,
                 y = z.y0 + H * j + (z.grande ? 0 : 18);
               if (!j) st.q.push([x + s * 20, q.p]);
-              i = celulas(q.l, x, y, s, i, v.red === 'todo' ? null : 'sin');
+              i = celulas(q.l, x, y, s, i, v.red === 'nada' ? 'sin' : null);
             }),
           );
           st.H = H;
@@ -781,10 +833,10 @@
             if (z.grande) {
               const [a, b] =
                 v.red === 'nada'
-                  ? ['Sin averías', 'ni memoria larga']
+                  ? ['Practicó', 'solo crecer']
                   : v.red === 'memoria'
-                    ? ['Con memoria larga', 'sin averías']
-                    : ['Con averías', 'y memoria larga'];
+                    ? ['Practicó', 'crecer y durar']
+                    : ['Practicó crecer,', 'durar y rehacerse'];
               s +=
                 txt(z.x0, y + st.s * 18, a, { c: 'g' }) +
                 txt(z.x0, y + st.s * 18 + 23, b, { c: 'g' }) +
@@ -793,7 +845,15 @@
           });
           return s;
         },
-        pie: 'Memoria larga: en vez de empezar siempre de cero, sigue viviendo de una práctica a la siguiente. Averías: un tercio de las veces se le borra un trozo.',
+        pie: `Durar: sigue viviendo de una práctica a la siguiente. Rehacerse: desde la vuelta 5.000, a una de cada cuatro le borramos un trozo.${
+          T3
+            ? ` Con 2.304 heridas, 1.900 pasos después aún se reconocen ${T3.map((f) =>
+                num(f.seReconoce),
+              )
+                .join(', ')
+                .replace(/, (\d+)$/, ' y $1')} de cada 100.`
+            : ''
+        }`,
         tabla: tabL,
       });
     }
@@ -834,16 +894,35 @@
           ['Decide', 'hacia dónde doblarse y qué recordar'],
           [
             'Aprendió',
-            `probando, ${esc(C.cifras[0].v)} cuerpos a la vez. Sin ejemplos: solo un premio por avanzar`,
+            `probando, ${esc(C.cifras[0].v)} cuerpos a la vez. Sin ejemplos: con premios por avanzar, ir derecha y levantar los pies. Al final, imitándose a sí misma con menos pistas`,
           ],
           [
             'Costó',
             `${coste(C.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(C.coste.kb)} kB`,
           ],
-          ['Le dimos hecho', 'hacia dónde está la luz y un imán que engancha las patas'],
+          [
+            'Le dimos hecho',
+            'hacia dónde está la luz, que solo lo sabe el centro, una postura de reposo y un imán que engancha las patas',
+          ],
         ],
-        col: (q) => {
+        col: (q, g) => {
           const w = LAS(q);
+          if (!g)
+            return [
+              [{ t: 'siente', n: 32 * 48, c: 24, v: de(w, 0) }],
+              [{ t: 'recuerda', n: 24 * 48, c: 24, v: de(w, 1536) }],
+              [{ t: 'oye', n: 24 * 48, c: 24, v: de(w, 2688), quita: 1 }],
+              [{ t: 'y oye', n: 24 * 48, c: 24, v: de(w, 3840), quita: 1 }],
+              [
+                {
+                  t: 'piensa',
+                  n: 48 * 49,
+                  c: 24,
+                  v: w && ((i) => w[i < 48 ? 4992 + i : 5040 + i - 48]),
+                },
+              ],
+              [{ t: 'hace', n: 26 * 49 + 24, c: 24, v: w && ((i) => w[7392 + i]) }],
+            ];
           return [
             [
               { t: 'lo que siente', n: 32 * 48, c: 48, v: de(w, 0) },
@@ -863,20 +942,23 @@
           ];
         },
       });
-      const dc = d.desdeCero;
-      if (dc?.valoresSin) {
+      const dc = d.desdeCero,
+        PV = d.primeraVersion;
+      if (dc?.valoresSin && PV?.valoresSin) {
         const B3 = [
-            ['Esta red', 'con sus mensajes', d.valoresCon, 'con'],
-            ['La misma', 'con el cable cortado', d.valoresSin, 'sin'],
-            ['Otra red', 'que nunca tuvo cable', dc.valoresSin, 'hielo'],
+            ['Primera versión', 'con mensajes', PV.valoresCon, 'con'],
+            ['Primera versión', 'entrenada muda', PV.valoresSin, 'sin'],
+            ['La de ahora', 'con mensajes', d.valoresCon, 'con'],
+            ['La de ahora', 'entrenada muda', dc.valoresSin, 'sin'],
           ],
           S = 10,
-          me = B3.map((b) => media(b[2]) * 10);
+          NB = B3.length,
+          me = B3.map((b) => Math.max(0, media(b[2]) * 10));
         escena({
           ia: 'cuerpo',
           id: 'carrera',
-          t: 'Creíamos que hablarse era imprescindible. No lo es.',
-          p: `Si a esta le cortas el cable, se hunde. Pero otra, entrenada muda desde el primer día, también anda${((q) => (q && q.sin > q.con ? ', y aguanta mejor perder una pata' : ''))(dc.pruebas?.find((q) => /perdida una/i.test(q.que)))}. La primera usa los mensajes porque aprendió con ellos.`,
+          t: 'Hablarse no servía de nada. La rehicimos.',
+          p: 'En la primera versión cada pata sabía adónde ir, y una red entrenada muda andaba igual. Ahora solo lo sabe el centro: sin mensajes no dan un paso.',
           mandos: [
             {
               boton: 'Repetir la carrera',
@@ -887,8 +969,8 @@
           ],
           forma(z, st) {
             const iz = z.grande ? 230 : 0,
-              hu = z.grande ? 14 : 30,
-              al = (z.y1 - z.y0 - hu * 3) / 3;
+              hu = z.grande ? 12 : 26,
+              al = (z.y1 - z.y0 - hu * NB) / NB;
             st.X = (m) => z.x0 + iz + 20 + ((z.x1 - z.x0 - iz - 20) * m) / 12.6;
             st.al = al;
             st.hu = hu;
@@ -896,7 +978,7 @@
             let i = 0;
             B3.forEach(([, , v, c], b) =>
               v.forEach((x, k) =>
-                pon(i++, st.X(0), st.y[b] + ((k + 0.5) / v.length) * al, z.grande ? 3.3 : 2.3, c),
+                pon(i++, st.X(0), st.y[b] + ((k + 0.5) / v.length) * al, z.grande ? 3.1 : 2.1, c),
               ),
             );
             st.n = i;
@@ -917,23 +999,18 @@
                 txt(st.X(m), z.y1 + 24, m ? `${m} m` : '0', { a: 'middle' });
             B3.forEach((b, k) => {
               const y = st.y[k];
-              s +=
-                z.grande && st.al < 72
-                  ? txt(z.x0, y + st.al * 0.5 - 4, b[0], { c: 'g' }) +
-                    txt(z.x0, y + st.al * 0.5 + 15, `${b[1]}, ${num(me[k], 1)} m`)
-                  : z.grande
-                    ? txt(z.x0, y + st.al * 0.5 - 14, b[0], { c: 'g' }) +
-                      txt(z.x0, y + st.al * 0.5 + 8, b[1]) +
-                      txt(z.x0, y + st.al * 0.5 + 30, `${num(me[k], 1)} m de media`)
-                    : txt(z.x0, y - 8, `${b[0]}, ${b[1]}: ${num(me[k], 1)} m`);
+              s += z.grande
+                ? txt(z.x0, y + st.al * 0.5 - 4, b[0], { c: 'g' }) +
+                  txt(z.x0, y + st.al * 0.5 + 15, `${b[1]}, ${num(me[k], 1)} m`)
+                : txt(z.x0, y - 7, `${b[0]}, ${b[1]}: ${num(me[k], 1)} m`);
             });
             return s;
           },
           dice(i, st) {
             let b = 0;
-            while (b < 3 && i >= B3[b][2].length) i -= B3[b++][2].length;
-            return b < 3
-              ? `Cuerpo ${i + 1}<br><b>${num(B3[b][2][i] * 10, 1)} m</b> en diez segundos`
+            while (b < NB && i >= B3[b][2].length) i -= B3[b++][2].length;
+            return b < NB
+              ? `Cuerpo ${i + 1}<br><b>${num(Math.max(0, B3[b][2][i] * 10), 1)} m</b> en diez segundos`
               : '';
           },
           pie: `Cada luz es un cuerpo del examen, ${n} por grupo, y acaba donde acabó. Por el camino va a su velocidad media.`,
@@ -975,7 +1052,7 @@
         ia: 'cuerpo',
         id: 'aprende-andar',
         t: `${esc(C.cifras[1].v).replace(' ', '\u00a0')} de práctica en ${num(C.coste.minutos)}\u00a0minutos.`,
-        p: `Es la suma de ${num(+C.cifras[0].v)} cuerpos que practicaban a la vez. Nadie les enseñó a andar: se premiaba avanzar. Así se movían en cada momento.`,
+        p: `Es la suma de ${num(+C.cifras[0].v)} cuerpos que practicaban a la vez. Nadie les enseñó a andar. En el minuto 35 dejamos de decirles a las patas adónde ir: se paran, y aprenden a contárselo.`,
         forma(z, st) {
           st.b = MO(z).length * porCuerpo;
           this.vive(R.tE, z, st);
@@ -1044,7 +1121,7 @@
             s +=
               txt(cx(z, 0) - 10, cy(z, y) + 5, y, { a: 'end' }) +
               (y ? raya(cx(z, 0), cy(z, y), z.x1, cy(z, y)) : '');
-          s += txt(z.x1, cy(z, 0) - 10, '% de la velocidad que se le pide', { a: 'end' });
+          s += txt(cx(z, z.grande ? 11 : 9), cy(z, 0) - 10, '% de la velocidad que se le pide');
           mo.forEach((m, j) => {
             const ox = z.x0 + (W * (j + 0.5)) / mo.length,
               oy = z.y0 + al;
@@ -1052,19 +1129,20 @@
               txt(
                 ox,
                 oy + 14,
-                m.min < 1 ? `${Math.round(m.min * 60)} segundos` : `minuto ${Math.round(m.min)}`,
+                m.min < 1
+                  ? `${Math.round(m.min * 60)} segundo${Math.round(m.min * 60) > 1 ? 's' : ''}`
+                  : `minuto ${Math.round(m.min)}`,
                 { a: 'middle', c: z.grande ? 'g' : '' },
               ) + txt(ox, oy + (z.grande ? 36 : 30), avanza(m), { a: 'middle' });
           });
-          if (z.grande)
-            [0, 1].forEach((q, k) => {
-              const m = cu.marcas[q];
-              if (m)
-                s +=
-                  raya(cx(z, m.x), cy(z, 100), cx(z, m.x), cy(z, 0), 'b') +
-                  txt(cx(z, m.x) + 7, cy(z, 0) - 10, esc(m.t), { c: 'p' });
-            });
-          for (const x of [0, 10, 20, 30])
+          {
+            const m = cu.marcas[0];
+            if (m)
+              s +=
+                raya(cx(z, m.x), cy(z, 100), cx(z, m.x), cy(z, 0), 'b') +
+                (z.grande ? txt(cx(z, m.x) - 8, cy(z, 0) - 10, esc(m.t), { a: 'end' }) : '');
+          }
+          for (const x of [0, 10, 20, 30, 40])
             if (x <= cu.x.at(-1))
               s += txt(cx(z, x), cy(z, 0) + 20, x ? `${x} min` : '0', {
                 a: x ? 'middle' : 'start',
@@ -1085,8 +1163,10 @@
         .map((q) => C.examen.filas.find((f) => f.que === q))
         .concat(C.examen.filas.filter((f) => f.que !== '5 patas' && f.valores?.length))
         .filter(Boolean);
-      const eleg = () => {
-        const pal = [/^5 patas$/, /cruzad/i, /cruzad/i, /perdida una/i, /escal/i, /perdidas tres/i],
+      const eleg = (g) => {
+        const pal = g
+            ? [/^5 patas$/, /cruzad/i, /cruzad/i, /perdida una/i, /escal/i, /perdidas tres/i]
+            : [/^5 patas$/, /cruzad/i, /cruzad/i, /perdidas tres/i],
           s = [];
         for (const p of pal) {
           const f = filas.find((x) => p.test(x.que) && !s.includes(x));
@@ -1098,10 +1178,10 @@
       escena({
         ia: 'cuerpo',
         id: 'falla-andar',
-        t: `Le cruzamos las rodillas. ${num(C.coste.minutosExtra, 1)}\u00a0minutos después volvía a andar.`,
-        p: `Y aquí falla: si pierde tres patas de golpe, ${PE?.parados} de ${PE?.casos} casi se paran. Son seis de sus ${C.examen.filas.length} pruebas, las peores incluidas. Se le pide un metro por segundo.`,
+        t: `Le cruzamos las rodillas. Practicó ${num(C.coste.minutosExtra)}\u00a0minutos y dejó de pararse.`,
+        p: `Y aquí falla: si pierde tres patas de golpe, ${PE?.parados} de ${PE?.casos} casi se paran. Son ${ancha() ? 'seis' : 'cuatro'} de sus ${C.examen.filas.length} pruebas; el resto está en «Todos los números». Se le pide un metro por segundo.`,
         forma(z, st) {
-          const f = (st.f ??= eleg()),
+          const f = (st.f = eleg(z.grande)),
             H = (z.y1 - z.y0) / f.length,
             izq = z.grande ? z.x0 + 330 : z.x0 + 6,
             x = (v) => izq + ((z.x1 - izq) * (v + 0.15)) / 1.6;
@@ -1112,13 +1192,13 @@
           for (let j = 0; j < f.length; j++) {
             const v = f[j].valores,
               y0 = z.y0 + H * (j + (z.grande ? 0.5 : 0.66)),
-              r = z.grande ? 2.9 : 2.1,
+              r = z.grande ? 2.9 : Math.min(2.1, H * 0.045),
               o = [...v.keys()].sort((a, b) => v[a] - v[b]),
               pila = [];
             for (const k of o) {
               const X0 = x(lim(v[k], -0.12, 1.42));
               const alto = Math.max(5, Math.floor((H * (z.grande ? 0.86 : 0.5)) / (r * 1.9)));
-              for (let q = 0; q < alto * 30; q++) {
+              for (let q = 0; q < alto * 99; q++) {
                 const dy = (q % 2 ? 1 : -1) * Math.ceil((q % alto) / 2) * r * 1.9,
                   col = Math.floor(q / alto),
                   X1 = X0 + (col % 2 ? 1 : -1) * Math.ceil(col / 2) * r * 2;
@@ -1126,7 +1206,6 @@
                   !pila.some((p) => Math.abs(p[0] - X1) < r * 1.9 && Math.abs(p[1] - dy) < r * 1.5)
                 ) {
                   pila.push([X1, dy]);
-                  if (pila.length > 170) pila.shift();
                   pon(
                     i,
                     X1,
@@ -1157,7 +1236,7 @@
               q =
                 { '5 patas': 'Sus cinco patas' }[f.que] ||
                 (f.que[0].toUpperCase() + f.que.slice(1))
-                  .replace(/ y 13 min.*/, ', tras practicar')
+                  .replace(/ y \d+ min.*/, ', tras practicar')
                   .replace(/^Recién perdida una$/, 'Recién perdida una pata');
             s += z.grande
               ? txt(z.x0, y - 2, esc(q), { c: 'g' }) +
@@ -1189,7 +1268,10 @@
         escena({
           ia: 'cuerpo',
           id: 'rearma',
-          t: `Desmontada, ${F[0].bien} de cada ${F[0].total} se rehacen solas.`,
+          t:
+            F[0].bien === F[0].total
+              ? `La desmontamos ${F[0].total} veces. Se rehízo sola las ${F[0].total}.`
+              : `Desmontada, ${F[0].bien} de cada ${F[0].total} se rehacen solas.`,
           p: `Sin que el programa las ayude y en menos de medio minuto. Con los mensajes cortados, ${F[1].bien || 'ninguna'}. Con las patas apagadas, ${F[2].bien || 'ninguna'}. Cada luz es un intento.`,
           forma(z, st) {
             const iz = z.grande ? 250 : 0,
@@ -1293,7 +1375,7 @@
       }
       viva(
         'cuerpo',
-        'Nadie lleva el paso. Cada pieza solo oye a las que toca.',
+        'Solo el centro sabe adónde ir. Las patas se lo van contando.',
         'Córtales el cable y mira. Es la misma red, con los mismos números.',
       );
     }
@@ -1387,7 +1469,12 @@
           return [
             [G(/^(ent|ec|ex|ep)\./, 71616, 've', 8)],
             ...[0, 1, 2, 3, 4, 5].map((k) => [
-              G(new RegExp('^bl\\.' + k + '\\.'), 369025, 'capa ' + (k + 1), 20),
+              G(
+                new RegExp('^bl\\.' + k + '\\.'),
+                369025,
+                ancha() ? 'capa ' + (k + 1) : String(k + 1),
+                20,
+              ),
             ]),
             [G(/^(nf|hp|hc|ax|ay|rx|ry|mx)\./, 285061, 'dibuja', 16)],
           ];
@@ -1421,6 +1508,8 @@
             pon: (v, st) => {
               st.j = v;
               tit('pared', TP(v));
+              const q = document.querySelector('#r-pared .rival');
+              if (q) q.textContent = num(I.examen.rival.filas[v].rival);
               R.forma();
             },
           },
@@ -1480,7 +1569,7 @@
             si = (bits[q] >> bitDe(st.j)) & 1;
           return `Era ${esc(cl[0])}. ${si ? '<b>Lo acertó.</b>' : '<b>Falló.</b>'}<br>Con el dibujo entero acierta ${cl[2]} de 100${cl[4][0] ? `; lo confunde con ${esc(I.nombres[cl[4][0][0]])}` : ''}.`;
         },
-        pie: `Son dibujos que el juego de Google dio por buenos.${I.examen.rival ? ` Buscar el más parecido entre ${num(I.examen.rival.guardados)} guardados acierta ${num(I.examen.rival.filas[2].rival)} de cada 100. Ella no guarda ninguno.` : ''}`,
+        pie: `Son dibujos que el juego de Google dio por buenos.${I.examen.rival ? ` Viendo lo mismo, buscar los más parecidos entre ${num(I.examen.rival.guardados)} guardados acierta <span class="rival">${num(I.examen.rival.filas[2].rival)}</span> de cada 100. Ella no guarda ninguno.` : ''}`,
         tabla: tabI,
       });
       // juega tú: un dibujo del examen, al azar, contra ella
@@ -1494,6 +1583,7 @@
         st.k = (Math.random() * mu.length) | 0;
         st.j = 1;
         st.r = null;
+        st.ya = {};
         const m = mu[st.k],
           o = [m.c];
         for (const c of [
@@ -1512,7 +1602,7 @@
         id: 'adivina',
         lado: 1,
         t: '¿Qué es esto?',
-        p: 'Un dibujo del examen, a medias y al azar. Contesta tú y mira qué contestó ella viendo lo mismo.',
+        p: 'Un dibujo del examen, a medias y al azar. Contesta tú. Ella contesta a la vez, viendo lo mismo.',
         html: '<div class="ops"></div><p class="res" aria-live="polite"></p><div class="mandos jue"></div>',
         monta(a, st) {
           st.t = [];
@@ -1545,8 +1635,34 @@
               R.forma(0.9);
             }),
             N = (c) => esc(I.nombres[c]);
+          const piensa = () => {
+            const k = st.k,
+              j = st.j,
+              m = mu[k],
+              f = window.PIEZAS?.dibujo?.mira;
+            if (st.ya[j] || !f) return;
+            let t;
+            st.ya[j] = {};
+            Promise.resolve(st.tibio || f(m.t, m.n[j]))
+              .then(() => {
+                st.tibio = 1;
+                t = performance.now();
+                return f(m.t, m.n[j]);
+              })
+              .then((l) => {
+                if (st.k !== k) return;
+                st.ya[j] = {
+                  c: l[0].clase,
+                  p: l[0].p,
+                  ms: Math.max(1, Math.round(performance.now() - t)),
+                };
+                if (st.r == null && st.j === j) pinta();
+              })
+              .catch(() => {});
+          };
           const pinta = () => {
             const m = mu[st.k];
+            if (st.r == null && document.body) piensa();
             ops.innerHTML = st.o
               .map((c) => `<button type="button" class="bot" data-c="${c}">${N(c)}</button>`)
               .join('');
@@ -1555,7 +1671,7 @@
               b.disabled = st.r != null;
               if (st.r != null) b.classList.add(c === m.c ? 'si' : c === st.r ? 'no' : 'ya');
               b.addEventListener('click', () => {
-                const el = m.r[st.j][0];
+                const el = st.ya[st.j]?.ms ? st.ya[st.j].c : m.r[st.j][0];
                 st.r = c;
                 st.v = st.j;
                 st.t.push(c === m.c);
@@ -1571,10 +1687,13 @@
             }
             mas.hidden = st.r != null || st.j >= 3;
             otro.hidden = st.r == null;
-            const q = st.r != null && m.r[st.v];
+            const y = st.ya[st.r == null ? st.j : st.v],
+              q = st.r != null && (y?.ms ? [y.c, Math.round(y.p * 100)] : m.r[st.v]);
             res.innerHTML =
               st.r == null
-                ? ''
+                ? y?.ms
+                  ? `Ella ya ha contestado, en ${num(y.ms)} ${y.ms > 1 ? 'milisegundos' : 'milisegundo'} y en tu aparato.`
+                  : ''
                 : `Era <b>${N(m.c)}</b>. ${q[0] === m.c ? `Ella acertó, segura al ${q[1]} %.` : `Ella dijo ${N(q[0])}.`}`;
           };
           pinta();
@@ -1735,8 +1854,9 @@
               (z.grande ? txt(z.x0, z.y0 + 6, 'ha visto') : '')
             );
           },
-          pie: 'Arriba, cuántos dibujos había visto hasta entonces.',
-          tabla: tabI,
+          pie: 'Arriba, cuántos dibujos había visto. Los primeros momentos salen de repetir su entrenamiento con las mismas órdenes; los últimos son de esta red.',
+          tabla: () =>
+            tabI() + (AP.nota ? `<h4>De dónde salen los momentos</h4><p>${esc(AP.nota)}</p>` : ''),
         });
       // un juez distinto, que además encontró un fallo nuestro
       const JU = I.decisiones.find((q) => q.filas?.[0]?.intentos);
@@ -1877,7 +1997,7 @@
       viva(
         'dibujo',
         `Sin memoria, ${num(ME.con / ME.sin)} veces menos dibujos.`,
-        'El procesador hace las mismas cuentas con ella y sin ella. Es una técnica conocida: apágala y se ve por qué hace falta.',
+        'Con ella lee tu trazo una vez. Sin ella, lo relee entero para poner cada punto. Es una técnica conocida: apágala y mira.',
       );
     }
 
@@ -1918,49 +2038,107 @@
         filas: [
           ['Recibe', 'a qué distancia está cada sitio de los cuatro cuerpos'],
           ['Decide', 'qué movimiento promete y cuánto falta para cazar'],
-          ['Aprendió', 'jugando contra sí misma. Nunca vio la solución'],
-          ['Costó', `${coste(Q.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa 95 kB`],
-          ['Le dimos hecho', 'las reglas, las distancias y que repetir es perder el tiempo'],
+          ['Aprendió', 'jugando contra sí misma. Nunca entrenó con la solución'],
+          [
+            'Costó',
+            `${coste(Q.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(Q.coste.kb)} kB`,
+          ],
+          [
+            'Le dimos hecho',
+            'reglas, distancias, el terreno que le queda a la presa y que volver a la misma posición no le sirve',
+          ],
         ],
         col: (q) => {
           const w = LAS(q);
           return [
             [{ t: 'lo que ve', n: 30144, c: 92, v: de(w, 0), junta: 2 }],
-            [{ t: ancha() ? 'resumen' : 'entiende', n: 7424, c: 32, v: de(w, 30144), junta: 2 }],
+            [{ t: ancha() ? 'resumen' : 'resume', n: 7424, c: 32, v: de(w, 30144), junta: 2 }],
             [
-              { t: 'cuánto falta', n: 8464, c: 32, v: de(w, 37568), junta: 2 },
+              { t: ancha() ? 'cuánto falta' : 'falta', n: 8464, c: 32, v: de(w, 37568), junta: 2 },
               { t: 'qué mueve', n: 2768, c: 32, v: de(w, 46032), junta: 2 },
             ],
           ];
         },
       });
-      // qué pone la red y qué pone imaginar
+      // el mejor rival que hemos encontrado: una regla escrita a mano
       const CU = Q.cuadro,
-        RE = CU?.casos?.find((c) => /regla/.test(c.red || ''));
+        FU = CU?.casos?.[0].futuros || 1200,
+        RE = CU?.casos?.filter((c) => /regla/.test(c.red || '')).sort((a, b) => b.gana - a.gana)[0],
+        RI = CU?.casos?.find((c) => /regla/.test(c.red || '') && c.futuros),
+        RP = Q.examen.repetido;
       if (RE) {
-        const L3 = [
+        const CG = CU.casos.find((c) => c.red == null && c.futuros > 0),
+          L3 = [
+            ...(CG
+              ? [
+                  {
+                    ...CG,
+                    n: 'Imaginar a ciegas',
+                    nm: 'A ciegas',
+                    k: 'sin',
+                    v: Array.from({ length: CU.de }, (_, i) => i < CG.gana),
+                  },
+                ]
+              : []),
+            {
+              ...RE,
+              n: 'Nuestra mejor regla, a mano',
+              nm: 'Regla a mano',
+              k: [0.13, 0.2, 0.46],
+              v: Array.from({ length: CU.de }, (_, i) => i < RE.gana),
+            },
             {
               ...CU.casos[0],
               n: 'Lo que aprendió sola',
+              nm: 'Lo aprendido',
+              k: 'con',
               v: p.imaginando.map((x) => x != null),
               caso: DEP.find((q) => q.ia === 'decide')?.caso,
             },
-            {
-              ...RE,
-              n: 'Una regla nuestra, a mano',
-              v: Array.from({ length: CU.de }, (_, i) => i < RE.gana),
-            },
-          ].map((c) => ({ ...c, total: CU.de })),
-          CE = CU.casos.find((c) => /sin entrenar/.test(c.red || ''));
+          ].map((c) => ({ ...c, total: CU.de }));
         escena({
           ia: 'decide',
           id: 'regla',
-          t: `Una buena regla escrita a mano gana ${RE.gana}. Lo que aprendió sola, ${CU.casos[0].gana}.`,
-          p: `Las mismas ${CU.de} partidas, la misma búsqueda y los mismos ${num(RE.futuros)} futuros. Solo cambia quién juzga cada futuro. Ella tarda ${num(CU.casos[0].segundos, 1)} segundos en cazar; nuestra regla, ${num(RE.segundos, 1)}.`,
+          t: CG
+            ? `Fuerza bruta a ciegas: ${CG.gana}. Lo que aprendió sola: ${CU.casos[0].gana}.`
+            : `Una buena regla escrita a mano gana ${RE.gana}. Lo que aprendió sola, ${CU.casos[0].gana}.`,
+          p: `${CG ? `Son ${CU.de} partidas. Imaginar los mismos ${num(FU)} futuros sin haber aprendido nada no caza nunca. Nuestra mejor regla escrita a mano ya gana ${RE.gana}.` : ''} Ella gana más y caza antes: ${num(CU.casos[0].segundos, 1)} segundos de media frente a ${num(RE.segundos, 1)}.`,
           forma(z, st) {
-            return depositos(L3, z, st, (d, k) => [d.v, k ? 'sin' : 'con']);
+            return depositos(L3, z, st, (d) => [d.v, d.k]);
           },
           dice: (i, st) => casoDe(i, st),
+          ejes(z, st) {
+            return (st.d || [])
+              .map(
+                ([x, y, w, d]) =>
+                  txt(x, y + (z.grande ? 34 : 20), z.grande ? d.n : d.nm, {
+                    c: z.grande ? 'g' : 'p',
+                  }) +
+                  txt(x, y + (z.grande ? 60 : 38), `${d.gana} de ${d.total}`, {
+                    c: z.grande ? '' : 'g',
+                  }),
+              )
+              .join('');
+          },
+          pie: `La regla hace la jugada que menos sitio le deja a la presa.${RI && RE !== RI ? ` Con ella, imaginar no ayuda: baja a ${RI.gana}.` : ''}${RP ? ` Otra red, entrenada desde cero con la misma receta, gana ${RP.imaginando}.` : ''}`,
+          tabla: tabD,
+        });
+      }
+      // un solo dato de entrada, quitado
+      const ST = Q.examen.sin_terreno;
+      if (ST && RP) {
+        const L2 = [
+          { n: 'Con ese dato', k: 'con', gana: RP.imaginando, total: ST.de },
+          { n: 'Sin él', k: 'sin', gana: ST.imaginando, total: ST.de },
+        ].map((c) => ({ ...c, v: Array.from({ length: c.total }, (_, i) => i < c.gana) }));
+        escena({
+          ia: 'decide',
+          id: 'dato',
+          t: `Le quitamos un solo dato: de ${RP.imaginando} a ${ST.imaginando}.`,
+          p: 'Dos redes entrenadas desde cero con la misma receta y los mismos minutos. A una no le dijimos cuánto terreno le queda a la presa. Elegir qué enseñarle también es ingeniería.',
+          forma(z, st) {
+            return depositos(L2, z, st, (d) => [d.v, d.k]);
+          },
           ejes(z, st) {
             return (st.d || [])
               .map(
@@ -1972,7 +2150,7 @@
               )
               .join('');
           },
-          pie: `${esc(CU.nota)}${CE ? ` Con la red recién nacida, imaginar lo mismo no caza ${CE.gana ? 'casi nunca' : 'ninguna'}.` : ''}`,
+          pie: `Es una red de cada, no un promedio. La de la obra tiene más entrenamiento y gana ${CU?.casos?.[0].gana}. Se ve cuántas gana, no cuáles.`,
           tabla: tabD,
         });
       }
@@ -2119,9 +2297,9 @@
               n + k,
               cx + Math.cos(a) * q,
               cy + Math.sin(a) * q,
-              R2 * (k < F ? 0.0215 : 0.012),
+              R2 * (k < F ? 0.0215 : 0.012) * Math.sqrt(1200 / Math.max(1200, FM)),
               k < F ? 'hielo' : 'fondo',
-              k < F ? 0.8 : 0.55,
+              k < F ? 0.62 : 0.55,
             );
           }
           return n + FM;
@@ -2129,19 +2307,19 @@
         ejes(z, st) {
           return '';
         },
-        pie: 'A la izquierda, las partidas: rellena, ganada; se ve cuántas, no cuáles. El abanico son los futuros que imagina antes de cada paso.',
+        pie: `${ancha() ? 'A la izquierda' : 'Arriba'}, las partidas: rellena, ganada; se ve cuántas, no cuáles. El abanico son los futuros que imagina antes de cada paso.`,
         tabla: tabD,
       });
       // sabe cuánto falta?
       const QV = [Q.curva].flat()[0];
       if (QV?.x?.length > 3) {
         const NP = +(/(\d+)/.exec(QV.ejey) || [0, 160])[1],
-          cual = (z) => (z.grande ? QV.x.map((_, k) => k) : [0, 3, 4, 5, 6, 7, QV.x.length - 1]);
+          cual = (z) => (z.grande ? QV.x.map((_, k) => k) : [0, 4, 5, 6, 7, 8, QV.x.length - 1]);
         escena({
           ia: 'decide',
           id: 'aprende-caza',
           t: 'Imagina lo mismo. Solo cambia lo aprendido.',
-          p: `En cada columna imagina los mismos ${num(D.x.at(-1))} futuros por jugada y juega las mismas ${NP} partidas. Recién nacida no gana ninguna.`,
+          p: `En cada columna imagina los mismos ${num(FU)} futuros por jugada y juega las mismas ${NP} partidas. Recién nacida no gana ninguna.`,
           forma(z, st) {
             const l = cual(z),
               n = l.length,
@@ -2201,7 +2379,7 @@
               ? ''
               : `Tras ${num(QV.x[k])} partidas de práctica<br>gana <b>${QV.y[k]} de ${NP}</b>`;
           },
-          pie: 'Rellena, ganada. Se ve cuántas, no cuáles.',
+          pie: 'Rellena, ganada. Se atascó cerca del final: seguir entrenándola entera la empeoraba. Congelamos lo que ya sabía ver y afinamos solo cómo elige y cómo calcula el tiempo.',
           tabla: () =>
             ficha(
               Q,
@@ -2225,7 +2403,7 @@
           id: 'exacta',
           lado: 1,
           t: 'Contra tres no hay escapatoria. Contra dos, casi siempre.',
-          p: `Lo sabemos porque resolvimos el juego entero, ${esc((/([\d.]+ millones)/.exec(Q.exacta.texto) || [])[1] || 'millones')} de situaciones por mundo. Solo para examinarla: ella nunca vio la solución.`,
+          p: `Lo sabemos porque resolvimos el juego entero, ${esc((/([\d.]+ millones)/.exec(Q.exacta.texto) || [])[1] || 'millones')} de situaciones por mundo. Sirvió para examinarla y para elegir qué datos darle. Nunca para entrenarla.`,
           ley: [
             ['t', 'los cuerpos'],
             ['', 'sale de aquí y cae'],
@@ -2328,6 +2506,7 @@
               ? `De ${n} partidas perdió una. Esta.`
               : `De ${n} partidas perdió ${lost}. Esta es una.`,
           p: 'Un minuto entero rondándola, sin cerrar. Se ve a seis veces su velocidad.',
+          cb: 0,
           cm: 1,
           cifra: (st) => [(st.seg ?? 0) + ' s', ''],
           ley: [
@@ -2348,7 +2527,7 @@
           forma(z, st) {
             const L = ancha()
                 ? [innerWidth * 0.46, 96, innerWidth - 80, innerHeight - 60]
-                : [z.x0, z.y0, z.x1, z.y1],
+                : [z.x0, z.y0, z.x1, z.y1 - (innerWidth > 700 ? 0 : 30)],
               s = Math.min((L[2] - L[0]) / (w + 0.5), (L[3] - L[1]) / (h * 0.87 + 0.3)),
               ox = (L[0] + L[2] - s * (w + 0.5)) / 2 + s * 0.5,
               oy = (L[1] + L[3] - s * h * 0.87) / 2 + s * 0.5;
@@ -2417,7 +2596,7 @@
       viva(
         'decide',
         'Huye de ella.',
-        `Corre la mitad que tú. Antes de cada paso imagina hasta ${num(D.x.at(-1))} futuros. Quítaselos y compara.`,
+        `Corre la mitad que tú. Antes de cada paso imagina hasta ${num(FU)} futuros. Quítaselos y compara.`,
       );
     }
 
@@ -2432,8 +2611,9 @@
         },
         dibujo: () => `${num(cort())} de cada 100`,
         decide: () => {
-          const d = DEP.find((d) => d.ia === 'decide');
-          return `${d.con} de ${d.total}`;
+          const d = DEP.find((d) => d.ia === 'decide'),
+            e = DT.decide.examen.en_la_pagina;
+          return e ? `${e.imaginando} de ${e.de}` : `${d.con} de ${d.total}`;
         },
       },
       cort = () => (DT.dibujo.examen.filas?.length ? DT.dibujo.curva[1].y[2] : 0);
@@ -2444,7 +2624,7 @@
       id: 'cierre',
       lado: 1,
       t: 'Repite el examen tú.',
-      p: 'Con casos nuevos, inventados ahora mismo en tu aparato. Cada luz del logotipo es una prueba tuya. Puedes quitar internet: sigue igual.',
+      p: 'Casi todo con casos sorteados ahora mismo en tu aparato; los dibujos son 512 del examen. Cada luz del logotipo es una prueba tuya. Puedes quitar internet: sigue igual.',
       html: '<ul class="exa"></ul>',
       monta(a, st) {
         st.l = [];
@@ -2496,6 +2676,7 @@
           b.addEventListener('click', async () => {
             if (corre) return st.para();
             corre = true;
+            a.classList.add('haz');
             const mio = ++yo;
             b.textContent = 'Parar';
             st.l = [];
@@ -2521,7 +2702,7 @@
                       s = r.sin,
                       ok = (x, k) =>
                         Array.from({ length: x?.hechos || 0 }, (_, i) => [i < x.bien, k]);
-                    o.innerHTML = `${c.hechos ? num(c.bien) + ' de ' + num(c.hechos) : '…'}${s?.hechos ? `<small>sin su ingeniería, ${num(s.bien)} de ${num(s.hechos)}</small>` : ''}`;
+                    o.innerHTML = `${c.hechos ? num(c.bien) + ' de ' + num(c.hechos) : '…'}${s?.hechos ? `<small>${n === 'dibujo' ? `sin memoria le da tiempo a ${num(s.hechos)}` : `sin su ingeniería, ${num(s.bien)} de ${num(s.hechos)}`}</small>` : ''}`;
                     st.l = base.concat(ok(c, 'con'), ok(s, 'sin'));
                     R.forma();
                   };
@@ -2536,7 +2717,8 @@
                 const r = await va.fin;
                 if (mio !== yo) return;
                 pinta(r);
-                if (r.pregunta)
+                if (r?.error && !r.con?.hechos) o.textContent = 'no ha podido terminar';
+                if (r?.pregunta)
                   li.firstChild.innerHTML = `${O.NOMBRE[n]}<small>${esc(r.pregunta)}</small>`;
               } catch (e) {
                 if (mio !== yo) return;
@@ -2569,8 +2751,8 @@
           n = 1300,
           r = ancha()
             ? Math.min(innerWidth * 0.27, innerHeight * 0.4)
-            : Math.min(innerWidth * 0.36, (z.y1 - z.y0) * 0.48),
-          cx = ancha() ? innerWidth * 0.72 : innerWidth / 2,
+            : Math.max(0, Math.min((z.x1 - z.x0) * 0.39, (z.y1 - z.y0) * 0.48)),
+          cx = ancha() ? innerWidth * 0.72 : (z.x0 + z.x1) / 2,
           cy = ancha() ? innerHeight * 0.52 : z.y1 - r - 6,
           l = st.l || [],
           hay = l.length;
@@ -2614,8 +2796,9 @@
       'adivina',
       'juez',
       'vivo-decide',
+      'regla',
       'hecha-decide',
-      'dosis',
+      'dato',
       'aprende-caza',
       'perdida',
       'exacta',

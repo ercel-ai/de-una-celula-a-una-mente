@@ -1,0 +1,102 @@
+{
+ "semilla": 99,
+ "casos": 144,
+ "filas": [
+  {
+   "red": "con",
+   "momento": "antes",
+   "web": 0.9105,
+   "nativo_mismos": 0.9132,
+   "nativo_todos": 0.9142,
+   "margen95": 0.0048,
+   "bien_web": 66.0,
+   "bien_nativo": 69.5,
+   "dentro": true
+  },
+  {
+   "red": "con",
+   "momento": "herida",
+   "web": 0.6254,
+   "nativo_mismos": 0.5973,
+   "nativo_todos": 0.5999,
+   "margen95": 0.0201,
+   "bien_web": 0.0,
+   "bien_nativo": 0.1,
+   "dentro": false
+  },
+  {
+   "red": "con",
+   "momento": "curada",
+   "web": 0.7968,
+   "nativo_mismos": 0.7845,
+   "nativo_todos": 0.7862,
+   "margen95": 0.0183,
+   "bien_web": 32.6,
+   "bien_nativo": 31.0,
+   "dentro": true
+  },
+  {
+   "red": "con",
+   "momento": "final",
+   "web": 0.6317,
+   "nativo_mismos": 0.6162,
+   "nativo_todos": 0.6255,
+   "margen95": 0.0218,
+   "bien_web": 2.8,
+   "bien_nativo": 2.9,
+   "dentro": true
+  },
+  {
+   "red": "sin",
+   "momento": "antes",
+   "web": 0.8928,
+   "nativo_mismos": 0.8889,
+   "nativo_todos": 0.8905,
+   "margen95": 0.0032,
+   "bien_web": 38.9,
+   "bien_nativo": 42.1,
+   "dentro": true
+  },
+  {
+   "red": "sin",
+   "momento": "herida",
+   "web": 0.6116,
+   "nativo_mismos": 0.5795,
+   "nativo_todos": 0.5841,
+   "margen95": 0.0196,
+   "bien_web": 0.0,
+   "bien_nativo": 0.0,
+   "dentro": false
+  },
+  {
+   "red": "sin",
+   "momento": "curada",
+   "web": 0.5495,
+   "nativo_mismos": 0.5303,
+   "nativo_todos": 0.5342,
+   "margen95": 0.0383,
+   "bien_web": 2.1,
+   "bien_nativo": 1.5,
+   "dentro": true
+  },
+  {
+   "red": "sin",
+   "momento": "final",
+   "web": 0.2398,
+   "nativo_mismos": 0.2617,
+   "nativo_todos": 0.2472,
+   "margen95": 0.025,
+   "bien_web": 0.0,
+   "bien_nativo": 0.0,
+   "dentro": true
+  }
+ ],
+ "se_lee_con": [
+  0.8194,
+  0.8116
+ ],
+ "se_lee_sin": [
+  0.2847,
+  0.2904
+ ]
+}

@@ -28,6 +28,15 @@ test('la que caza: motor.wasm sale idéntico', { skip: sinClang }, () => {
   assert.deepEqual(recompila('decide/entrenamiento', 'web/motor.wasm'), publicado);
 });
 
+test('la que escribe: el examen que se lanza desde la página sale idéntico', { skip: sinClang }, () => {
+  const t = carpeta();
+  for (const f of ['nav.cpp', 'nucleo.h']) fs.copyFileSync(ruta('entrenamiento/examen', f), path.join(t, f));
+  const orden = texto('entrenamiento/examen/LEEME.md').match(/^clang\+\+ (.*nav\.wasm)$/m)[1];
+  lanza('clang++', orden.split(' '), { cwd: t });
+  const publicado = b64(texto('web/escribe-examen.js').match(/MOTOR\s*=\s*["'`]([^"'`]+)/)[1]);
+  assert.deepEqual(fs.readFileSync(path.join(t, 'nav.wasm')), publicado);
+});
+
 test('la que dibuja: las cuatro versiones del motor salen idénticas', { skip: sinZig }, () => {
   recompila('dibujo/fuente/motor', 'wasm.js').equals(lee('dibujo/fuente/motor/wasm.js')) || assert.fail('wasm.js distinto');
   assert.equal(constante('dibujo/motor.js', 'WASM_DIBUJO'), constante('dibujo/fuente/motor/wasm.js', 'WASM_DIBUJO'));
@@ -36,5 +45,6 @@ test('la que dibuja: las cuatro versiones del motor salen idénticas', { skip: s
 test('la obra (web/) lleva las piezas tal como están en sus carpetas', () => {
   for (const f of ['cuerpo/cuerpo.js', 'dibujo/dibujo.js', 'dibujo/motor.js', 'dibujo/pesos.js', 'decide/decide.js', 'decide/decide-motor.js', 'decide/decide-pesos.js', 'cuerpo/cuerpo.css', 'dibujo/dibujo.css', 'decide/decide.css'])
     assert.ok(lee(f).equals(lee(`web/${path.basename(f)}`)), `${f} no es igual que su copia de web/`);
-  for (const p of ['cuerpo', 'dibujo', 'decide']) assert.deepEqual(datos(p, `web/datos-${p}.js`), datos(p), `web/datos-${p}.js no dice lo mismo que ${p}/datos.js`);
+  const plano = (d) => JSON.parse(JSON.stringify(d)); // cada fichero se lee en su propio contexto
+  for (const p of ['cuerpo', 'dibujo', 'decide']) assert.deepEqual(plano(datos(p, `web/datos-${p}.js`)), plano(datos(p)), `web/datos-${p}.js no dice lo mismo que ${p}/datos.js`);
 });

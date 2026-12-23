@@ -17,7 +17,13 @@ decide/entrenamiento/web/
 dibujo/fuente/entrenador/entrenador
 dibujo/fuente/entrenador/*.bin
 entrenamiento/nca46
-entrenamiento/examen
+entrenamiento/comprueba
+entrenamiento/examen/examen
+entrenamiento/examen/_caso.bin
+entrenamiento/examen/datos.js
+entrenamiento/examen/nav.wasm
+entrenamiento/examen/escribe-examen.js
+entrenamiento/examen/con.csv
 entrenamiento/[psmc].bin
 entrenamiento/[psmc].log
 decide/entrenamiento/a-mano/

@@ -487,7 +487,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           );
         else if (this.paso === r.length + 2)
           this.dice(
-            '<b class="firma">ercel</b><br>Cuatro inteligencias artificiales.<br>Entrenadas desde cero.',
+            '<svg class="firma" viewBox="1145 562 531 276" role="img" aria-label="ercel"><use href="#rotulo"/></svg><br>Cuatro inteligencias artificiales.<br>Entrenadas desde cero.<br>Examínalas tú en «Los datos».',
           );
         else this.dice('');
       },
@@ -777,7 +777,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           todo();
           avisa?.(r);
         },
-        { pesosCon: RED, pesosSin: sin, objetivos: ESCRIBE_OBJETIVOS },
+        { pesosCon: RED, pesosSin: sin, objetivos: ESCRIBE_OBJETIVOS, medida: 'lee' },
       );
       return { ...e, lienzo: cv };
     };
@@ -815,7 +815,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           this.hecho = 1;
           V.mano(0, 0, false);
         }
-        const d = V.haySin() ? 13 : 0,
+        const d = V.haySin() ? 15 : 0,
           h = a + b + 8.6;
         if (this.hecho === 1.3 && this.t > h && this.t < h + b) {
           const k = (this.t - h) / b;
@@ -831,8 +831,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         }
         if (this.t > a + b + 5 + d && (this.hecho === 1 || this.hecho === 1.6)) {
           this.hecho = 2;
-          this.t -= d;
-          if (!V.aprende()) this.t += 13;
+          this.t += 13 - d;
         }
         if (this.t > a + b + 20 && this.hecho === 2 && !V.aprendiendo()) {
           this.t = Math.max(a + b + 20, Math.min(this.t, a + b + 20.2));
@@ -923,6 +922,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
       document
         .querySelectorAll('#ruta [data-n]')
         .forEach((b) => b.setAttribute('aria-current', b.dataset.n === act));
+      const c = $('cual');
+      if (c) c.textContent = act === 'final' ? '' : NOMBRE[act];
     };
     const datosFin = () =>
       fin.datos(
@@ -1044,10 +1045,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
     for (const k of ['pointerdown', 'keydown', 'wheel'])
       addEventListener(k, suelta, { capture: true, passive: true });
     $('ruta').innerHTML =
+      '<b id="cual"></b>' +
       ACTOS.map(
         (n) =>
           `<button type="button" data-n="${n}" aria-label="${n === 'final' ? 'Todas juntas' : NOMBRE[n]}"><i></i><span>${n === 'final' ? 'Todas juntas' : NOMBRE[n]}</span></button>`,
-      ).join('') + '<button type="button" id="sigue">Seguir</button>';
+      ).join('') +
+      '<button type="button" id="sigue">Seguir</button>';
     $('ruta').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -1142,7 +1145,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
     requestAnimationFrame(anima);
     // lo que se está calculando ahora mismo, y el interruptor que le quita a cada IA su decisión de ingeniería
     const QUITA = {
-      crece: ['La entrenamos rompiéndola', 'A esta nunca la rompimos'],
+      crece: ['Practicó durar y curarse', 'Solo practicó crecer'],
       cuerpo: ['Sus piezas se hablan', 'Les hemos cortado el cable'],
       dibujo: ['Se acuerda de lo que lleva dibujado', 'Sin memoria: relee todo en cada punto'],
       decide: ['Imagina antes de moverse', 'No imagina: se mueve por instinto'],

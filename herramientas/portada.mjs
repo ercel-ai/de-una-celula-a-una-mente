@@ -2,7 +2,7 @@
 // Escribe las tablas de README.md y README.en.md desde los datos, entre las marcas <!--tabla--> y
 // <!--cuadro-->, y comprueba que las cifras sueltas del texto son las de los datos.
 import fs from 'node:fs';
-import { constante, datos, examenLetras, ruta } from '../pruebas/comun.mjs';
+import { constante, datos, ruta } from '../pruebas/comun.mjs';
 
 const mira = process.argv.includes('--mira');
 const [cuerpo, dibujo, decide] = ['cuerpo', 'dibujo', 'decide'].map((p) => datos(p));
@@ -12,17 +12,18 @@ const [imagina] = decide.decisiones;
 const medio = dibujo.examen.filas[2].valor;
 const anda = cuerpo.examen.filas[0];
 const [memoria, revisa, propio] = dibujo.decisiones;
-const letras = examenLetras().filas.find((f) => f.paso === 200);
+const { examen: vista } = datos('entrenamiento', 'web/datos-crece.js');
+const letras = vista.filas.find((f) => f.que === '1.900 pasos después de la herida');
 
 const filas = {
   'README.md': ['es', [
-    ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la recompone en parte si se rompe', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `crece y se reconoce ${num(letras.bien, 'es')} veces de ${num(letras.de, 'es')}`],
+    ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la recompone en parte si se rompe', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `tras arrancarle un trozo se sigue reconociendo ${num(letras.seLee, 'es')} veces de ${num(letras.casos, 'es')}`],
     ['[Anda](cuerpo/FICHA.md)', 'Un cuerpo que aprende a andar y se vuelve a montar', '8.690 números', `${cuerpo.coste.minutos} minutos`, `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos)`],
     ['[Dibuja](dibujo/FICHA.md)', 'Termina de cientos de maneras lo que empiezas', '2.570.827 números', `${dibujo.coste.minutos} minutos`, `con medio dibujo acierta el ${num(medio, 'es')} % entre 256 cosas (${num(dibujo.examen.casos, 'es')} dibujos)`],
     ['[Caza](decide/FICHA.md)', 'Tres cuerpos a la mitad de velocidad que su presa la rodean', '48.800 números', `${decide.coste.minutos} minutos`, `${imagina.con} de ${imagina.casos} contra una presa perfecta`],
   ]],
   'README.en.md': ['en', [
-    ['[Writes](entrenamiento/FICHA.md)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `grows and is recognised ${num(letras.bien, 'en')} times out of ${num(letras.de, 'en')}`],
+    ['[Writes](entrenamiento/FICHA.md)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `still recognised after losing a piece, ${num(letras.seLee, 'en')} times out of ${num(letras.casos, 'en')}`],
     ['[Walks](cuerpo/FICHA.md)', 'A body that learns to walk and puts itself back together', '8,690 parameters', `${cuerpo.coste.minutos} min`, `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`],
     ['[Draws](dibujo/FICHA.md)', 'Finishes what you start drawing, hundreds of ways at once', '2,570,827 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
     ['[Hunts](decide/FICHA.md)', 'Three bodies at half the speed of their prey surround it', '48,800 parameters', `${decide.coste.minutos} min`, `${imagina.con} of ${imagina.casos} against a perfect prey`],
@@ -46,8 +47,9 @@ const quien = [
 const cuadro = (i) => [
   i === 'es' ? '| Quién decide | Gana, de 480 | Tarda, de media |' : '| Who decides | Wins, out of 480 | Average time |', '|---|---|---|',
   ...quien.map(([es, en, c]) => `| ${i === 'es' ? es : en} | ${c.gana} | ${c.segundos ? `${num(c.segundos, i)} s` : ''} |`)].join('\n');
-// Lo que coincide la letra 200 pasos después de borrarle un trozo: la red de la página, sin averías y sin averías ni memoria larga
-const curada = ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`).filas.find((x) => x.paso === 400).parecido);
+// Lo que coincide la letra 100 pasos después de arrancarle un trozo, y cuántas se reconocen a los 1.900: la red de la página, sin averías y sin averías ni memoria larga
+const nombres = ['', 'Con memoria larga, sin averías: ', 'Sin averías ni memoria larga: '];
+const curada = [...nombres.map((n) => vista.filas.find((f) => f.que === `${n}100 pasos después de la herida`).valor), ...nombres.map((n) => vista.filas.find((f) => f.que.startsWith(`${n}1.900 pasos después`))).map((f) => f.seLee / f.casos), vista.filas[1].valor];
 const segunda = JSON.parse(fs.readFileSync(ruta('resultados/segunda-medida.json'), 'utf8'));
 let mal = 0;
 if (Math.floor(propio.con / propio.sin) !== 5) mal++, console.error('el entrenador propio ya no va cinco veces más rápido que PyTorch');

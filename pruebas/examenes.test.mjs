@@ -101,7 +101,7 @@ test('la que dibuja: 512 dibujos que no ha visto, con el motor y los pesos de la
 });
 
 test('la que escribe: cada forma crece desde una célula y se recompone al borrarle un trozo', { skip: avx512 ? false : 'hace falta AVX-512' }, () => {
-  const p = compila('entrenamiento', 'examen.cpp', ['-fopenmp', '-std=c++20']);
+  const p = compila('entrenamiento', 'comprueba.cpp', ['-fopenmp', '-std=c++20']);
   const sal = lanza(p, [LETRAS, '1', '1', '296'], { cwd: ruta('entrenamiento') });
   const pasos = Object.fromEntries(
     [...sal.matchAll(/^ *(\d+) +([\d.]+) .* (\d+) de (\d+)/gm)].map((m) => [m[1], { parecido: +m[2], bien: +m[3], de: +m[4] }]),
