@@ -19,6 +19,8 @@ En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 ## Exámenes grandes
 
+Cada bloque empieza en la raíz del repositorio.
+
 ```
 # La que escribe: 2.304 heridas (unos minutos)
 cd entrenamiento/examen
@@ -53,20 +55,24 @@ for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/examen/25600/ex$i.json; d
 
 ## Entrenar desde cero
 
+También desde la raíz, cada línea.
+
 ```
 cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutos
 cd cuerpo/entrenamiento && ./entrena_todo.sh         # 44 minutos, y 16 más con las rodillas cruzadas
 ```
 
-Los tiempos son en cuatro núcleos. Cada guion sigue las fases del entrenamiento original y acaba con unos pesos que se pueden examinar con las órdenes de arriba.
+Los tiempos son en máquinas virtuales de cuatro núcleos: Intel Xeon a 2,1 GHz, con AMX, para la que anda y la que dibuja, y a 2,8 GHz para la que caza. Cada guion sigue las fases del entrenamiento original y acaba con unos pesos que se pueden examinar con las órdenes de arriba.
 
-**La que escribe.** 30.000 vueltas. Se entrena a la vez la red de la página y otra igual sin averías, unos 57 minutos las dos:
+**La que escribe.** 30.000 vueltas. Se entrena a la vez la red de la página y otra igual sin averías ni memoria larga, unos 57 minutos las dos:
 
 ```
 cd entrenamiento && python3 targets.py            # dibuja las formas con la letra Archivo y el logotipo
 g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46
-mkdir -p momentos && ./corre46.sh                 # escribe c.bin (la de la página) y s.bin (sin averías)
+mkdir -p momentos && ./corre46.sh                 # escribe c.bin (la de la página) y s.bin (sin averías ni memoria larga)
 g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba && ./comprueba c.bin
 ```
+
+La tercera, con memoria larga y sin averías, sigue desde el mismo punto: `cp nca46 nca46m && ./corre_m.sh` escribe `m.bin`.
 
 **La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh`) y entrenar 78 minutos. `motor/exporta.py` los redondea para la página. Órdenes exactas en `dibujo/registros/ORDENES.md`.

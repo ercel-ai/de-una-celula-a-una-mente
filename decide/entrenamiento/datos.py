@@ -102,12 +102,12 @@ if completa(B, 'r/foto-0:1200') and completa(MANO, rival) and regla:
       'nota': 'La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos.'}
 UNA = 'uno:pesos.bin' # la red valora cada jugada de las tres a la vez, un solo movimiento, como la regla a mano
 if completa(UNO, UNA) and datos.get('cuadro'):
-    datos['cuadro']['casos'].insert(4, {'red': 'entrenada', 'futuros': 0, 'movimientos': 1, 'gana': G(UNA, UNO), 'segundos': media(UNA, UNO), 'que': 'La red mirando solo el movimiento siguiente, las tres a la vez'})
+    datos['cuadro']['casos'].insert(3, {'red': 'entrenada', 'futuros': 0, 'gana': G(UNA, UNO), 'segundos': media(UNA, UNO), 'que': 'La red mirando un solo paso: el mismo trato que la regla', 'paso': 1})
 CIEGAS = lee('ciegas') # imaginar sin saber nada: todas las jugadas iguales y el mismo valor para cualquier situacion
 if completa(CIEGAS, 'mano:1200:0:0') and datos.get('cuadro'):
     datos['cuadro']['casos'].insert(-1, {'red': None, 'futuros': 1200, 'gana': G('mano:1200:0:0', CIEGAS), 'segundos': None, 'que': 'Imaginar a ciegas: sin red ni regla para valorar'})
 dec = datos['decisiones']
-dec.append({'problema': 'Corre la mitad que su presa. Yendo a donde está no llega nunca.', 'decision': 'Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.', 'con': con, 'sin': sola, 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', **({'nota': f'Sin imaginar, cada cuerpo elige por su cuenta. Mirando solo el movimiento siguiente, las tres a la vez, la misma red gana {G(UNA, UNO)}.'} if completa(UNO, UNA) else {})})
+dec.append({'problema': 'Corre la mitad que su presa. Yendo a donde está no llega nunca.', 'decision': 'Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.', 'con': con, 'sin': sola, 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', **({'nota': f'Sin imaginar, cada cuerpo elige por su cuenta. Mirando un solo paso, con las tres a la vez, la misma red gana {G(UNA, UNO)}.'} if completa(UNO, UNA) else {})})
 if regla:
     n, a, b = ambas('s2.bin:1200', E, regla, UNO)
     dec.append({'problema': 'Una buena regla escrita a mano, cerrarle el terreno, ya caza casi siempre.', 'decision': 'Que aprenda sola a juzgar cada situación, jugando contra sí misma.', 'con': con, 'sin': G(regla, UNO), 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': a, 'segundos_sin': b, 'nota': f'Los segundos son los de las {n} partidas que ganan las dos. La regla no usa la red ni imagina.'})

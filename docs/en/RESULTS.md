@@ -32,21 +32,21 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 | Decision | With | Without | Unit | Cases |
 |---|---|---|---|---|
-| Long memory: instead of always starting from one cell, it goes on living from where it was. | 0.8 | 0.34 | match (1 is identical) | 2,304 |
+| Long memory (a sample pool): instead of always starting from one cell, it goes on living from where it was. | 0.8 | 0.34 | match (1 is identical) | 2,304 |
 | Damage: in at most three out of ten practice runs, a disc is erased before going on. | 0.79 | 0.69 | match (1 is identical) | 2,304 |
 | First only growing, for 5,000 steps. Damage comes later. | 0.82 | 0.12 | match (1 is identical) | 288 |
 
-*Long memory: instead of always starting from one cell, it goes on living from where it was.* The one with long memory here has seen no damage: only one thing changes. The one on the page, which has also seen damage, stays at 0.73.
+*Long memory (a sample pool): instead of always starting from one cell, it goes on living from where it was.* The one with long memory here has seen no damage: only one thing changes. The one on the page, which has also seen damage, stays at 0.73.
 
 *Damage: in at most three out of ten practice runs, a disc is erased before going on.* Both have long memory: only the damage changes. Out of every 100 cells torn off, 78 come back, against 46. It is not free: untouched, at step 2,000 the one that saw damage holds up worse, 0.73 against 0.80.
 
 *First only growing, for 5,000 steps. Damage comes later.* The one that started with damage was stopped at step 2,800 and thrown away; it is compared with the other one at step 3,000. It is a single run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly.
 
-**Another exam, written separately.** `entrenamiento/comprueba.cpp` has the network programmed again, without special instructions, and different wounds: a circle with a radius of 8 cells at step 200, on 288 letters per network. Two hundred steps later the match is 0.79 for the network on the page, 0.68 for the one with long memory and no damage, and 0.43 for the one with neither. Full outputs, in `resultados/letras*.txt`.
+**Another exam, written separately.** `entrenamiento/comprueba.cpp` reimplements the network from scratch, with no SIMD intrinsics, and uses different wounds: a circle with a radius of 8 cells at step 200, on 288 letters per network. Two hundred steps later the match is 0.79 for the network on the page, 0.68 for the one with long memory and no damage, and 0.43 for the one with neither. Full outputs, in `resultados/letras*.txt`.
 
 ### Where it fails
 
-- It gets deformed over time. By step 2,000 the average match falls to 0.63, almost what the wound left, and only 67 of 2,304 reach 0.90. Untouched, 0.73 and 143. In training it almost never lived that long: at most 2 out of every 100 corrections reached it with more than 1,000 steps lived (worked out by repeating its draw).
+- It gets deformed over time. By step 2,000 the average match falls to 0.63, almost what the wound left, and only 67 of 2,304 reach 0.90. Untouched, 0.73 and 143. In training it almost never lived that long: at most 2 out of every 100 training updates started from a sheet more than 1,000 steps old (worked out by replaying the random draws).
 - 119 wounds out of 2,304 left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
 - The logo never comes out perfect: 0.83 when just grown, and none of the 64 times does it reach 0.90. Healed, 0.76. At step 2,000, 0.70. That is why in the piece the symbol is nine plates, each with its own cell: 0.94 and 64 out of 64.
 - Learning to heal costs it drawing quality. At step 60, within what both of them practised, it scores 0.90; the one that only learned to grow, 0.94.
@@ -58,7 +58,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ![One dot per body](figures/anda.svg)
 
-**How fast does it go where it is asked to, if it is asked for 1 metre per second?** 192 bodies per case, drawn with seeds not used in practice: size (from 0.85 to 1.15 times), length of each segment (from 0.82 to 1.2), position of each leg, strength (from 0.85 to 1.2) and friction with the ground (from 0.5 to 1.2); weight follows from the measurements. They are within the ranges it practised with. It is a single network, from a single training run: these are 192 different bodies, not 192 networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. With the same randomness in its movements it finished practice with (0.15), which is what the page uses. They get 6 seconds to start and are measured for 10; with legs just lost, from second 2 to second 10 after the loss. "Almost stopped": less than 0.2 m/s towards where they are asked to go. Each dot is a body.
+**How fast does it go where it is asked to, if it is asked for 1 metre per second?** 192 bodies per case, sampled with seeds that were not used in training: size (from 0.85 to 1.15 times), length of each segment (from 0.82 to 1.2), position of each leg, strength (from 0.85 to 1.2) and friction with the ground (from 0.5 to 1.2); mass follows from the dimensions. They are within the ranges it practised with. It is a single network, from a single training run: these are 192 different bodies, not 192 networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. Actions are sampled with the same noise as at the end of training (0.15), which is also what the page uses. They get 6 seconds to start and are measured for 10; with legs just lost, from second 2 to second 10 after the loss. "Almost stopped": less than 0.2 m/s towards where they are asked to go. Each dot is a body.
 
 | Case | Mean (m/s) | Median | Percentile 10 | Percentile 90 | Almost stopped |
 |---|---|---|---|---|---|
@@ -68,9 +68,9 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 | Three just lost | 0.12 | 0.08 | 0.01 | 0.31 | 161 of 192 |
 | No messages between parts | -0.01 | -0.01 | -0.03 | 0.02 | 192 of 192 |
 | With another body's messages | 0.02 | -0.01 | -0.33 | 0.42 | 142 of 192 |
-| Crossed knees, no practice | 0.53 | 0.59 | -0.01 | 0.87 | 39 of 192 |
-| Crossed knees and 16 more minutes of practice | 0.77 | 0.78 | 0.65 | 0.88 | 0 of 192 |
-| 5 legs, no randomness in its movements | 0.7 | 0.71 | 0.46 | 0.9 | 1 of 192 |
+| Reversed knees (they bend the opposite way), no practice | 0.53 | 0.59 | -0.01 | 0.87 | 39 of 192 |
+| Reversed knees and 16 more minutes of practice | 0.77 | 0.78 | 0.65 | 0.88 | 0 of 192 |
+| 5 legs, no action noise | 0.7 | 0.71 | 0.46 | 0.9 | 1 of 192 |
 | 6 legs | 0.89 | 0.88 | 0.77 | 1.01 | 0 of 192 |
 | Born with 4 legs | 0.78 | 0.8 | 0.6 | 0.96 | 0 of 192 |
 | Born with 3 legs | 0.62 | 0.6 | 0.41 | 0.85 | 2 of 192 |
@@ -88,13 +88,13 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 |---|---|---|---|---|
 | Each part reads the memory of the ones it touches, 24 numbers, 30 times per second. The heading reaches the feet segment by segment. | 0.9 | -0.01 | m/s | 192 |
 | For a while the network imitates what it was before, when every part was told where to go. It already knew the movements: it only had to learn to pass the message on. | 0.95 | 0 | m/s | 192 |
-| Nothing new is programmed: it is made to practise again, for 16 minutes, with its knees already crossed. | 0.77 | 0.53 | m/s | 192 |
+| Nothing new is programmed: it is made to practise again, for 16 minutes, with its knees already reversed. | 0.77 | 0.53 | m/s | 192 |
 
 *Each part reads the memory of the ones it touches, 24 numbers, 30 times per second. The heading reaches the feet segment by segment.* It is the same network, already trained, with the wire cut. Without messages, 192 of 192 do not move forward. And it is not enough for something to arrive: with another body's messages it goes at 0.02 m/s.
 
 *For a while the network imitates what it was before, when every part was told where to go. It already knew the movements: it only had to learn to pass the message on.* Same starting network and same number of decisions. Without imitating itself, 192 of 192 almost stop. Loose legs did learn: their first segment is still told the heading. It is one training run of each kind.
 
-*Nothing new is programmed: it is made to practise again, for 16 minutes, with its knees already crossed.* Without practice, 39 of 192 almost stop; afterwards, 0. It gets worse at first, because its randomness is raised so that it tries new things. And in learning this it forgets a good part of what it knew: with its knees the right way round, this network goes at 0.44 m/s. When you uncross them, the page puts the earlier network back.
+*Nothing new is programmed: it is made to practise again, for 16 minutes, with its knees already reversed.* Without practice, 39 of 192 almost stop; afterwards, 0. It gets worse at first, because its randomness is raised so that it tries new things. And in learning this it forgets a good part of what it knew: with its knees the right way round, this network goes at 0.44 m/s. When you put them right, the page puts the earlier network back.
 
 **Turning down the volume of the messages, with the body already walking.** Here the messages are turned down on the move, after 6 seconds of walking, and it is measured from second 2 to second 12 after that.
 
@@ -134,7 +134,7 @@ One wave per leg and 18 numbers searched for in the same physics, with no networ
 | Steps | 0.28 (77) | 0.43 (48) | 0.25 (91) | 0.24 (106) |
 | Ice | 1.1 (0) | 0.92 (0) | 0.74 (1) | 0.96 (0) |
 | Moon gravity | 0.85 (0) | 0.86 (51) | 1.32 (0) | 1.29 (0) |
-| Crossed knees, no practice | 0.53 (39) | 0.54 (45) | -0.09 (169) | -0.04 (140) |
+| Reversed knees (they bend the opposite way), no practice | 0.53 (39) | 0.54 (45) | -0.09 (169) | -0.04 (140) |
 | Starts upside down | 0.88 (3) | 0.11 (165) | 0.55 (0) | 0.82 (3) |
 | Time spent on the ground, with 5 legs | 0% | 0.1% | 75.3% | 27.4% |
 | Time spent on the ground, if it starts upside down | 2.5% | 85.9% | 97.8% | 87.6% |
@@ -164,7 +164,7 @@ Walking does not need a network: the upright gait is faster on flat ground, with
 - With two legs missing, 61 of 192 almost stop.
 - On hills it goes at 0.29 m/s and 64 of 192 almost stop. On steps, at 0.28 and 77.
 - If it loses three legs at once, 161 of 192 almost stop.
-- With no randomness in its movements it is slower: 0.70 m/s instead of 0.90.
+- With no action noise it is slower: 0.70 m/s instead of 0.90.
 - If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds.
 - It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after 9 seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay.
 
@@ -172,9 +172,9 @@ Walking does not need a network: the upright gait is faster on flat ground, with
 
 ![Hits by how much it has seen](figures/adivina.svg)
 
-**Does it guess what it is before you finish drawing it?** 25,600 drawings it has never seen, 100 of each of the 256 things. This measures guessing what it is, not finishing it. They are drawings that Google's game had already accepted. It uses the same 6-bit numbers and the same engine as this page.
+**Does it guess what it is before you finish drawing it?** 25,600 drawings it has never seen, 100 of each of the 256 things. This measures guessing what it is, not finishing it. They are drawings that Google's game had already accepted. It uses the same 6-bit numbers and the same engine as the page.
 
-| What it has seen | Right first time (%) | Among its top three (%) |
+| What it has seen | Top-1 (%) | Top-3 (%) |
 |---|---|---|
 | with 15% of the drawing | 19.4 | 37.1 |
 | with 25% of the drawing | 30.6 | 51.8 |
@@ -182,7 +182,7 @@ Walking does not need a network: the upright gait is faster on flat ground, with
 | with 75% of the drawing | 74.2 | 90.5 |
 | with 100% of the drawing | 80.8 | 94 |
 
-**Searching a million stored drawings for the ones most like what has been drawn so far.** 4,000 drawings of each thing, from the same ones the network was trained on, as 28x28-pixel pictures. "vecino" (neighbour) trusts the closest one; "rival" is the best that comes out of a vote among the 20 or the 50 closest. It is a simple search, not the best possible one. The network stores no drawings: it takes up 1.9 MB.
+**Searching a million stored drawings for the ones most like what has been drawn so far.** 5,120 exam drawings per row. 4,000 drawings of each thing, from the same ones the network was trained on, as 28x28-pixel pictures. The search keeps the best result of a vote among the 20 or the 50 closest; trusting only the closest one does worse. It is a simple search, not the best possible one. The network stores no drawings: it takes up 1.9 MB.
 
 | What it has seen | The network (%) | Searching for the closest (%) |
 |---|---|---|
@@ -192,9 +192,9 @@ Walking does not need a network: the upright gait is faster on flat ground, with
 | with 75% of the drawing | 74.5 | 42.5 |
 | with 100% of the drawing | 80.9 | 48.8 |
 
-**The drawings Google discarded.** The exam only uses drawings that Google's game recognised when they were made. The ones it did not recognise (7 out of every 100) were removed before training. It gets far fewer of those right.
+**The drawings Google discarded.** The exam only uses drawings that Google's game recognised when they were made. The ones it did not recognise (7 out of every 100) were removed before training. It gets far fewer of those right. 5,120 drawings per row.
 
-| What it has seen | Right first time (%) | Among three (%) |
+| What it has seen | Top-1 (%) | Top-3 (%) |
 |---|---|---|
 | with 15% of the drawing | 7.1 | 15.1 |
 | with 25% of the drawing | 10.5 | 21.7 |
@@ -206,15 +206,15 @@ Walking does not need a network: the upright gait is faster on flat ground, with
 
 | Decision | With | Without | Unit | Cases |
 |---|---|---|---|---|
-| Memory. Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point. | 325 | 7.7 | drawings per second | median of five alternating batches |
+| Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point. | 325 | 7.7 | drawings per second | median of five alternating batches |
 | Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best. | 82.3 | 43.7 | % of drawings another AI recognises | 1,024 |
 | Its own training program in C++, with gradients written by hand for this network and this processor. | 2,046 | 813 | drawings read per second |  |
 
-*Memory. Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor works just as hard in both cases. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at 2.1 GHz with the same engine this page uses, 24 drawings at a time.
+*Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at 2.1 GHz with the same engine the page uses, 24 drawings at a time.
 
 *Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The page makes 32 attempts at its favourite idea if the device has six cores or more, and between 16 and 24 if it has fewer.
 
-*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, each alone on the machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482.
+*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482.
 
 | Attempts | Drawings the judge recognises (%) |
 |---|---|
@@ -225,11 +225,11 @@ Walking does not need a network: the upright gait is faster on flat ground, with
 | 64 | 86.4 |
 | the ones made by people | 80.1 |
 
-The judge found a mistake of ours: when choosing, we also rewarded drawings that came out "natural", and that made it worse. With that rule removed, from 75 to 82 out of every 100.
+The judge is another network, with 1,618,016 parameters, trained separately. It only sees a picture of the finished drawing, and its top-1 accuracy on drawings made by people is 79.8% (25,600 drawings). The judge found a mistake of ours: when choosing, we also rewarded drawings that came out "natural", and that made it worse. With that rule removed, from 75 to 82 out of every 100.
 
 ### Where it fails
 
-- With the whole drawing it gets 19 out of 100 wrong. These are 12 mistakes where it was very sure: the surest one for each thing, none repeated, and out of the first 24, 12 picked by hand.
+- With the whole drawing it gets 19 out of 100 wrong.
 - What it recognises worst, with the whole drawing: bear (23 out of 100), potato (31 out of 100), dog (32 out of 100). It mixes them up with things that are drawn almost the same way.
 
 ## The hunter
@@ -238,14 +238,16 @@ The judge found a mistake of ours: when choosing, we also rewarded drawings that
 
 **Does it catch a prey that flees perfectly?** 480 games in 30 worlds it had not seen. The prey runs twice as fast and plays with the exact solution. One-minute limit. Worlds with more than 158 places are left out, one in six of those the generator makes. The seeds were chosen before looking at them. The other comparisons were made afterwards on the same worlds, and none was used to change the network. Seconds are the average over the games it wins.
 
-| Who plays | Wins | Average seconds |
+| Who plays | Wins | Average seconds, when it wins |
 |---|---|---|
 | The network, imagining 1,200 futures before moving | 479 of 480 | 14.4 |
-| No network and no imagining: a good hand-written rule | 464 of 480 | 17.9 |
-| The same network alone, without imagining: each body chooses on its own | 38 of 480 | 29.7 |
+| No network and no search: a good hand-written rule | 464 of 480 | 17.9 |
+| The same network alone, no search: each body chooses on its own | 38 of 480 | 29.7 |
 | No network: all three go straight for it | 0 of 480 | does not catch it |
 
 Perfect hunters would take 8.1 seconds on average. When estimating how long is left before the catch it is off by 0.78 seconds on average (1,440 situations). Always answering "8 seconds" would be off by 1.22.
+
+A future is one simulation of the search, as in AlphaZero: it goes a few moves ahead, reaches a new position, and the network says what it expects from it. No rollouts to the end of the game. A turn is 0.2 seconds.
 
 | Futures per move | Wins | Seconds |
 |---|---|---|
@@ -256,20 +258,20 @@ Perfect hunters would take 8.1 seconds on average. When estimating how long is l
 | 1,200 | 479 of 480 | 14.4 |
 | 5,000 | 479 of 480 | 13.6 |
 
-### What does the network add, and what does imagining add?
+### What does the network add, and what does the search add?
 
 |  | Futures | Wins | Seconds |
 |---|---|---|---|
-| The network and imagining | 1,200 | 479 of 480 | 14.4 |
-| A good hand-written rule, without imagining | 0 | 464 of 480 | 17.9 |
+| The network and its search | 1,200 | 479 of 480 | 14.4 |
+| A good hand-written rule, no search | 0 | 464 of 480 | 17.9 |
 | Imagining 1,200 futures with a similar rule | 1,200 | 440 of 480 | 22.7 |
+| The network looking a single move ahead: the same terms as the rule | 0 | 447 of 480 | 22.3 |
 | The network alone: each body chooses on its own | 0 | 38 of 480 | 29.7 |
-| The network looking only one move ahead, all three at once | 0 | 447 of 480 | 22.3 |
 | Imagining with the untrained network | 1,200 | 0 of 480 |  |
-| Imagining blindly: no network and no rule to judge with | 1,200 | 0 of 480 |  |
+| Blind search: no network and no rule to evaluate positions | 1,200 | 0 of 480 |  |
 | Straight for it | 0 | 0 of 480 |  |
 
-The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without imagining than with it. The weight of the one that does not imagine was chosen on other worlds. The one that imagines weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`).
+The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without searching than with it. The weight of the one without search was chosen on other worlds. The one that searches weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`).
 
 To know whether it plays well, the whole game was solved in every world of the exam: 138 million situations on average. With three bodies played well the prey always falls. With two, in 29 of the 30 worlds it escapes from more than 91% of the positions if it moves first. In 1, two are enough.
 
@@ -281,9 +283,9 @@ To know whether it plays well, the whole game was solved in every world of the e
 | Being handed, already computed, the ground the prey has left before it is cut off. | 479 | 409 | games won out of 480 | 480 |
 | A rule given by hand: repeating a situation counts as never catching it. | 479 | 396 | games won out of 480 | 480 |
 
-*Before each move it imagines 1,200 futures with its own network and chooses from what it sees.* Without imagining, each body chooses on its own. Looking only one move ahead, all three at once, the same network wins 447.
+*Before every move it imagines 1,200 futures with its own network and chooses from what it sees.* With no search, each body chooses on its own. Looking a single move ahead, all three at once, the same network wins 447.
 
-*Being handed, already computed, the ground the prey has left before it is cut off.* Networks trained from scratch with the same recipe. With the fact, 479 and 473; without it, 409 and 415. They are four training runs, not an average. The first time we measured 266, because the one without the fact had been trained less: it was repeated on equal terms. The seconds are those of the 408 games both of them win.
+*Being handed, already computed, the ground the prey has left before it is cut off.* Networks trained from scratch with the same recipe. All of them are in [Trained again from scratch](#trained-again-from-scratch). The first time we measured 266, because the one without the fact had been trained less: it was repeated on equal terms.
 
 ### Where it fails
 
@@ -291,12 +293,12 @@ To know whether it plays well, the whole game was solved in every world of the e
 - It catches the prey, but not by the shortest path: it takes 14.4 seconds on average and 8.1 would be enough.
 - It thinks it plays better than it does: before starting it estimates 8.7 seconds, and it takes 14.4. In 92% of the games it guesses too low.
 - When estimating how long is left if both played perfectly it is off by 0.8 seconds on average. Always answering 8 would be off by 1.2: it is right, but not by much.
-- Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, in the two attempts that were measured. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: it hunts in 14.2 seconds instead of 17.7.
+- Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, in the two attempts measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: it hunts in 14.2 seconds instead of 17.7.
 - It has not been measured against people.
 - The figures come from the measuring program. As it runs on the page, with numbers rounded to 16 bits, it wins 476 of 480.
 - The result moves by a few games depending on how the processor rounds: 479 here, 474 when compiled another way.
-- In the animation, the start is chosen so that the hunt is short, and it begins to imagine when it works out that little is left. Not in the exam: there the three start at random and the prey where it lasts longest.
-- The prey that flees on its own in the animation is moved by the same network, imagining. The perfect prey is only in the exam.
+- In the animation, the start is chosen so that the hunt is short, and it begins to search when it works out that little is left. Not in the exam: there the three start at random and the prey where it lasts longest.
+- The prey that flees on its own in the animation is moved by the same network and search. The perfect prey is only in the exam.
 - It only knows this game, in worlds of this size.
 - The training games cannot be repeated exactly: the clock was used as the seed.
 
@@ -321,10 +323,11 @@ With the recipes in this repository. Other networks come out, with other numbers
 
 The recipe of the page, in full, being handed or not the ground the prey has left, already computed. The ones that are not are still told who gets to each place first. They imagine 1,200 futures, in the same 480 games.
 
-| Network | Is it given the ground? | Practice games | Wins | Seconds | Wins without imagining |
+| Network | Is it given the ground? | Practice games | Wins | Seconds | Wins with no search |
 |---|---|---|---|---|---|
 | The one on the page | yes | 41,422 | 479 | 14.4 | 38 |
 | Repeated | yes | 28,552 | 473 | 12.9 | 38 |
+| Repeated | yes | 40,643 | 480 | 12.7 | 67 |
 | Repeated | no | 37,274 | 409 | 22.5 | 14 |
 | Repeated | no | 38,951 | 415 | 21.4 | 14 |
 
@@ -332,9 +335,9 @@ The fact helps, but it is not everything: without it, on average, 412. The first
 
 ### The walker
 
-Once, in full, with the same commands. In metres per second and, in brackets, how many out of 192 almost stop.
+Once more, from scratch, with the same commands. In metres per second and, in brackets, how many out of 192 almost stop.
 
-| Case | The one on the page | The new one |
+| Case | The one on the page | Repeated |
 |---|---|---|
 | 5 legs | 0.9 (0) | 0.68 (0) |
 | One leg just lost | 0.76 (0) | 0.61 (6) |
@@ -347,6 +350,6 @@ Once, in full, with the same commands. In metres per second and, in brackets, ho
 | Moon gravity | 0.85 (0) | 0.87 (0) |
 | Starts upside down | 0.88 (3) | 0.67 (1) |
 | No messages between parts | -0.01 (192) | 0 (192) |
-| Crossed knees and 16 more minutes of practice | 0.77 (0) | 0.72 (0) |
+| 5 legs, at the end of the first phase | 0.97 (0) | 0.74 (0) |
 
-The new one walks, and it also stops walking when its messages are cut, but it is slower. The gap was already there at the end of the first phase: 0.74 against 0.97. With several threads the order of the sums changes, and each training run ends up somewhere else. With a single repetition we do not know which of the two is the normal one. The weights and the 192 bodies of each case, in `resultados/desde-cero/anda-1/`.
+They all walk, and they all stop if their messages are cut. But they do not all go at the same speed: the one on the page, at 0.9, and the repeated ones, at 0.68. The gap was already there at the end of the first phase. With several threads the order of the sums changes, and each training run ends up somewhere else. With reversed knees and 16 more minutes of practice, the one on the page goes at 0.77 and the repeated one that also practised, at 0.72. The weights and the 192 bodies of each case, in `resultados/desde-cero/`.

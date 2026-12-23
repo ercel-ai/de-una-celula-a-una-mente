@@ -4,7 +4,7 @@ This is what taught us most, with its records.
 
 ## The hunter broke after nine minutes
 
-The first start was winning 88% of its practice games at minute 8. At minute 10, 4%. The loss of the move went from 1.9 to 11. There was already a cap on the size of the gradient. We went back to the weights of minute 6, set a stricter one and halved the learning rate. The second start ended up going off course too and was rolled back again, with new caps on the error and on each step. They delayed the problem, they did not remove it: all three starts were stopped by hand.
+The first start was winning 88% of its practice games at minute 8. At minute 10, 4%. The policy loss went from 1.9 to 11. There was already a cap on the size of the gradient. We went back to the weights of minute 6, set a stricter one and halved the learning rate. The second start ended up going off course too and was rolled back again, with new caps on the error and on each step. They delayed the problem, they did not remove it: all three starts were stopped by hand.
 
 Records: `decide/entrenamiento/registros/desde-cero/`.
 
@@ -48,7 +48,7 @@ Records: `cuerpo/entrenamiento/registros/fallidos/` (x, i, j), `k.log` and `ensa
 
 ## Learning live in the browser
 
-The idea was for the creature to learn to walk again in front of you after its knees were crossed. Tested with the page's own engine: when the first version's knees were crossed it dropped from 0.70 to 0.3 metres per second, and in a minute of practice it did not recover, it ended at 0.2. So the real training was recorded and the page replays it, and says so.
+The idea was for the creature to learn to walk again in front of you after its knees were reversed (bending the opposite way from what they are told). Tested with the page's own engine: when the first version's knees were reversed it dropped from 0.70 to 0.3 metres per second, and in a minute of practice it did not recover, it ended at 0.2. So the real training was recorded and the page replays it, and says so.
 
 Records: `cuerpo/entrenamiento/registros/fallidos/vivo*`.
 

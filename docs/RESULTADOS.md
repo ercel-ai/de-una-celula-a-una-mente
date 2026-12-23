@@ -172,7 +172,7 @@ Para andar no hace falta una red: la marcha erguida va más deprisa en llano, si
 
 ![Aciertos según lo visto](figuras/adivina.svg)
 
-**¿Adivina qué es antes de que acabes de dibujarlo?** 25.600 dibujos que nunca ha visto, 100 de cada una de las 256 cosas. Mide adivinar qué es, no terminarlo. Son dibujos que el juego de Google ya había dado por buenos. Usa los mismos números de 6 bits y el mismo motor que esta página.
+**¿Adivina qué es antes de que acabes de dibujarlo?** 25.600 dibujos que nunca ha visto, 100 de cada una de las 256 cosas. Mide adivinar qué es, no terminarlo. Son dibujos que el juego de Google ya había dado por buenos. Usa los mismos números de 6 bits y el mismo motor que la página.
 
 | Lo que ha visto | Acierta a la primera (%) | Entre sus tres primeras (%) |
 |---|---|---|
@@ -182,7 +182,7 @@ Para andar no hace falta una red: la marcha erguida va más deprisa en llano, si
 | con el 75 % del dibujo | 74,2 | 90,5 |
 | con el 100 % del dibujo | 80,8 | 94 |
 
-**Buscar, entre un millón de dibujos guardados, los que más se parecen a lo que lleva dibujado.** 4.000 dibujos de cada cosa, de los mismos con los que entrenó la red, como fotos de 28x28 puntos. «vecino» es fiarse del más parecido; «rival», lo mejor que sale votando entre los 20 o los 50 más parecidos. Es una búsqueda sencilla, no la mejor posible. La red no guarda ningún dibujo: ocupa 1,9 MB.
+**Buscar, entre un millón de dibujos guardados, los que más se parecen a lo que lleva dibujado.** 5.120 dibujos del examen por fila. 4.000 dibujos de cada cosa, de los mismos con los que entrenó la red, como fotos de 28x28 puntos. La búsqueda se queda con lo mejor que sale votando entre los 20 o los 50 más parecidos; fiarse solo del más parecido da menos. Es una búsqueda sencilla, no la mejor posible. La red no guarda ningún dibujo: ocupa 1,9 MB.
 
 | Lo que ha visto | La red (%) | Buscar el más parecido (%) |
 |---|---|---|
@@ -192,7 +192,7 @@ Para andar no hace falta una red: la marcha erguida va más deprisa en llano, si
 | con el 75 % del dibujo | 74,5 | 42,5 |
 | con el 100 % del dibujo | 80,9 | 48,8 |
 
-**Los dibujos que Google descartó.** El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron. Los que no reconoció (7 de cada 100) se quitaron antes de entrenar. Con esos acierta mucho menos.
+**Los dibujos que Google descartó.** El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron. Los que no reconoció (7 de cada 100) se quitaron antes de entrenar. Con esos acierta mucho menos. 5.120 dibujos por fila.
 
 | Lo que ha visto | Acierta a la primera (%) | Entre tres (%) |
 |---|---|---|
@@ -210,7 +210,7 @@ Para andar no hace falta una red: la marcha erguida va más deprisa en llano, si
 | Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce. | 82,3 | 43,7 | % de dibujos que reconoce otra IA | 1.024 |
 | Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador. | 2.046 | 813 | dibujos leídos por segundo |  |
 
-*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.
+*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa la página, 24 dibujos a la vez.
 
 *Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
 
@@ -225,11 +225,11 @@ Para andar no hace falta una red: la marcha erguida va más deprisa en llano, si
 | 64 | 86,4 |
 | los de las personas | 80,1 |
 
-El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibujo saliera «natural», y eso lo empeoraba. Quitada esa regla, de 75 a 82 de cada 100.
+El juez es otra red, de 1.618.016 números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el 79,8 % de 25.600 dibujos de personas. El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibujo saliera «natural», y eso lo empeoraba. Quitada esa regla, de 75 a 82 de cada 100.
 
 ### Dónde falla
 
-- Con el dibujo entero falla 19 de cada 100. Estos son 12 fallos en los que estaba muy segura: el más seguro de cada cosa, sin repetir ninguna, y de los 24 primeros, 12 elegidos a mano.
+- Con el dibujo entero falla 19 de cada 100.
 - Lo que peor reconoce, con el dibujo entero: oso (23 de 100), patata (31 de 100), perro (32 de 100). Lo confunde con cosas que se dibujan casi igual.
 
 ## La que caza
@@ -247,6 +247,8 @@ El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibu
 
 Unas cazadoras perfectas tardarían 8,1 segundos de media. Al calcular cuánto falta para cazarla se equivoca en 0,78 segundos de media (1.440 situaciones). Contestando siempre «8 segundos» se equivocaría en 1,22.
 
+Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jugadas, llega a una posición nueva y la red dice qué espera de ella. No se juega hasta el final. Un turno son 0,2 segundos.
+
 | Futuros por movimiento | Gana | Segundos |
 |---|---|---|
 | 0 | 38 de 480 | 29,7 |
@@ -263,8 +265,8 @@ Unas cazadoras perfectas tardarían 8,1 segundos de media. Al calcular cuánto f
 | La red e imaginar | 1.200 | 479 de 480 | 14,4 |
 | Una buena regla escrita a mano, sin imaginar | 0 | 464 de 480 | 17,9 |
 | Imaginar 1.200 futuros con una regla parecida | 1.200 | 440 de 480 | 22,7 |
+| La red mirando un solo paso: el mismo trato que la regla | 0 | 447 de 480 | 22,3 |
 | La red sola: cada cuerpo elige por su cuenta | 0 | 38 de 480 | 29,7 |
-| La red mirando solo el movimiento siguiente, las tres a la vez | 0 | 447 de 480 | 22,3 |
 | Imaginar con la red sin entrenar | 1.200 | 0 de 480 |  |
 | Imaginar a ciegas: sin red ni regla para valorar | 1.200 | 0 de 480 |  |
 | Directas a por ella | 0 | 0 de 480 |  |
@@ -281,9 +283,9 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 | Darle calculado el terreno que le queda a la presa antes de que la corten. | 479 | 409 | partidas ganadas de 480 | 480 |
 | Una regla dada a mano: repetir una situación cuenta como no cazarla nunca. | 479 | 396 | partidas ganadas de 480 | 480 |
 
-*Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.* Sin imaginar, cada cuerpo elige por su cuenta. Mirando solo el movimiento siguiente, las tres a la vez, la misma red gana 447.
+*Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.* Sin imaginar, cada cuerpo elige por su cuenta. Mirando un solo paso, con las tres a la vez, la misma red gana 447.
 
-*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Con el dato, 479 y 473; sin él, 409 y 415. Son cuatro entrenamientos, no un promedio. La primera vez medimos 266, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad. Los segundos son los de las 408 partidas que ganan las dos.
+*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Todas están en [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero). La primera vez medimos 266, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad.
 
 ### Dónde falla
 
@@ -325,6 +327,7 @@ La receta de la página, entera, dándole o no calculado el terreno que le queda
 |---|---|---|---|---|---|
 | La de la página | sí | 41.422 | 479 | 14,4 | 38 |
 | Repetida | sí | 28.552 | 473 | 12,9 | 38 |
+| Repetida | sí | 40.643 | 480 | 12,7 | 67 |
 | Repetida | no | 37.274 | 409 | 22,5 | 14 |
 | Repetida | no | 38.951 | 415 | 21,4 | 14 |
 
@@ -332,9 +335,9 @@ El dato ayuda, pero no lo es todo: sin él, de media, 412. La primera vez medimo
 
 ### La que anda
 
-Una vez, entera, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+Una vez más, desde cero, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
 
-| Caso | La de la página | La nueva |
+| Caso | La de la página | Repetida |
 |---|---|---|
 | 5 patas | 0,9 (0) | 0,68 (0) |
 | Recién perdida una | 0,76 (0) | 0,61 (6) |
@@ -347,6 +350,6 @@ Una vez, entera, con las mismas órdenes. En metros por segundo y, entre parént
 | Gravedad de la Luna | 0,85 (0) | 0,87 (0) |
 | Empieza volcada | 0,88 (3) | 0,67 (1) |
 | Sin mensajes entre piezas | -0,01 (192) | 0 (192) |
-| Rodillas cruzadas y 16 minutos más de práctica | 0,77 (0) | 0,72 (0) |
+| 5 patas, al acabar la primera fase | 0,97 (0) | 0,74 (0) |
 
-La nueva anda y también deja de andar si se le cortan los mensajes, pero va más despacio. La diferencia ya estaba al acabar la primera fase: 0,74 frente a 0,97. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con una sola repetición no sabemos cuál de las dos es la normal. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/anda-1/`.
+Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a 0,9, y las repetidas, a 0,68. La diferencia ya estaba al acabar la primera fase. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a 0,77 y la repetida que también practicó, a 0,72. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/`.

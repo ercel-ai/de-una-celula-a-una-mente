@@ -24,6 +24,7 @@ const PAREJAS = [
   ['README.md', 'README.en.md'],
   ['docs/INGENIERIA.md', 'docs/en/ENGINEERING.md'],
   ['docs/LIMITES.md', 'docs/en/LIMITS.md'],
+  ['AVISOS.md', 'docs/en/CREDITS.md'],
   ['docs/LO-QUE-SALIO-MAL.md', 'docs/en/WHAT-WENT-WRONG.md'],
   ['docs/REPRODUCIR.md', 'docs/en/REPRODUCE.md'],
   ['docs/COMO-SE-HIZO.md', 'docs/en/HOW-IT-WAS-MADE.md'],

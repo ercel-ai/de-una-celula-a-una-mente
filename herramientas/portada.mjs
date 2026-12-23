@@ -23,10 +23,10 @@ const filas = {
     ['[Caza](decide/FICHA.md)', 'Tres cuerpos a la mitad de velocidad que su presa la rodean', '48.800 números', `${decide.coste.minutos} minutos`, `${imagina.con} de ${imagina.casos} contra una presa perfecta`],
   ]],
   'README.en.md': ['en', [
-    ['[Writes](entrenamiento/FICHA.md)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `still recognised after losing a piece, ${num(letras.seLee, 'en')} times out of ${num(letras.casos, 'en')}`],
-    ['[Walks](cuerpo/FICHA.md)', 'A body that learns to walk and puts itself back together', '8,690 parameters', `${cuerpo.coste.minutos} min`, `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`],
-    ['[Draws](dibujo/FICHA.md)', 'Finishes what you start drawing, hundreds of ways at once', '2,570,827 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
-    ['[Hunts](decide/FICHA.md)', 'Three bodies at half the speed of their prey surround it', '48,800 parameters', `${decide.coste.minutos} min`, `${imagina.con} of ${imagina.casos} against a perfect prey`],
+    ['[Writes](docs/en/MODEL-CARDS.md#the-writer)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `still recognised after losing a piece, ${num(letras.seLee, 'en')} times out of ${num(letras.casos, 'en')}`],
+    ['[Walks](docs/en/MODEL-CARDS.md#the-walker)', 'A body that learns to walk and puts itself back together', '8,690 parameters', `${cuerpo.coste.minutos} min`, `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`],
+    ['[Draws](docs/en/MODEL-CARDS.md#the-drawer)', 'Finishes what you start drawing, hundreds of ways at once', '2,570,827 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
+    ['[Hunts](docs/en/MODEL-CARDS.md#the-hunter)', 'Three bodies at half the speed of their prey surround it', '48,800 parameters', `${decide.coste.minutos} min`, `${imagina.con} of ${imagina.casos} against a perfect prey`],
   ]],
 };
 const cabecera = {
@@ -34,7 +34,7 @@ const cabecera = {
   en: '| | What it does | Size | Training | Exam |\n|---|---|---|---|---|',
 };
 // Quién decide y cuánto gana, sobre las mismas partidas
-const caso = (red, futuros) => decide.cuadro.casos.find((c) => c.red === red && c.futuros === futuros);
+const caso = (red, futuros) => decide.cuadro.casos.find((c) => c.red === red && c.futuros === futuros && !c.paso);
 const mano = { ...caso('regla a mano', 0), de: decide.cuadro.de };
 // La misma red, valorando de golpe todas las jugadas de las tres y sin mirar más allá: el trato que recibe la regla a mano
 const unPaso = partidas('resultados/un-paso')['pesos.bin:uno'];
@@ -48,7 +48,7 @@ const quien = [
   ['**1.200 futuros con la red entrenada**', '**1,200 futures with the trained network**', caso('entrenada', 1200)],
 ];
 const cuadro = (i) => [
-  i === 'es' ? '| Quién decide | Gana, de 480 | Tarda, de media |' : '| Who decides | Wins, out of 480 | Average time |', '|---|---|---|',
+  i === 'es' ? '| Quién decide | Gana, de 480 | Tarda de media, si gana |' : '| Who decides | Wins, out of 480 | Average time, when it wins |', '|---|---|---|',
   ...quien.map(([es, en, c]) => `| ${i === 'es' ? es : en} | ${c.gana} | ${c.segundos ? `${num(Math.round(10 * c.segundos) / 10, i)} s` : ''} |`)].join('\n');
 // La que caza entrenada otra vez desde cero, con el dato del terreno y sin él
 const [conTerreno, sinTerreno] = ['con', 'sin'].map((c) => repetidas(c).map((x) => x.con.gana));
@@ -58,10 +58,18 @@ const terreno = {
   es: `Las que reciben el dato ganan ${junta([deLaPagina, ...conTerreno], 'y')} partidas de 480; las que no, ${junta(sinTerreno, 'y')}.`,
   en: `The networks that get the fact win ${junta([deLaPagina, ...conTerreno], 'and')} games out of 480; the ones that do not, ${junta(sinTerreno, 'and')}.`,
 };
-const ponTerreno = (s, i) => s.replace(/<!--terreno-->[\s\S]*?<!--\/terreno-->/g, `<!--terreno-->${terreno[i]}<!--/terreno-->`);
+// La que anda, entera otra vez desde cero
+const otras = fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith('anda-')).sort()
+  .map((d) => JSON.parse(fs.readFileSync(ruta('resultados/desde-cero', d, 'examen.json'), 'utf8')).sorteados_5.media);
+const veces = { es: ['una vez', 'dos veces', 'tres veces', 'cuatro veces'], en: ['once', 'twice', 'three times', 'four times'] };
+const andan = {
+  es: `Y la de la página es una buena tirada: entrenada ${veces.es[otras.length - 1]} más desde cero, va a ${junta(otras.map((x) => num(x, 'es')), 'y')}.`,
+  en: `And the one on the page is a good run: trained ${otras.length > 1 ? `${veces.en[otras.length - 1]} more` : 'once more'} from scratch, it goes at ${junta(otras.map((x) => num(x, 'en')), 'and')}.`,
+};
+const ponTerreno = (s, i) => s.replace(/<!--anda-->[\s\S]*?<!--\/anda-->/g, `<!--anda-->${andan[i]}<!--/anda-->`).replace(/<!--terreno-->[\s\S]*?<!--\/terreno-->/g, `<!--terreno-->${terreno[i]}<!--/terreno-->`);
 // Lo que coincide la letra 100 pasos después de arrancarle un trozo, y cuántas se reconocen a los 1.900: la red de la página, sin averías y sin averías ni memoria larga
 const nombres = ['', 'Con memoria larga, sin averías: ', 'Sin averías ni memoria larga: '];
-const curada = [...nombres.map((n) => vista.filas.find((f) => f.que === `${n}100 pasos después de la herida`).valor), ...nombres.map((n) => vista.filas.find((f) => f.que.startsWith(`${n}1.900 pasos después`))).map((f) => f.seLee / f.casos), vista.filas[1].valor];
+const curada = [...nombres.map((n) => vista.filas.find((f) => f.que === `${n}100 pasos después de la herida`).valor), ...nombres.map((n) => vista.filas.find((f) => f.que.startsWith(`${n}1.900 pasos después`))).map((f) => f.seLee / f.casos), vista.filas[1].valor, letras.valor];
 const erguida = JSON.parse(fs.readFileSync(ruta('cuerpo/entrenamiento/controles/marcha-18/medidas/erguida.json'), 'utf8')).sorteados_5.media;
 let mal = 0;
 for (const [f, i] of [['docs/INGENIERIA.md', 'es'], ['decide/FICHA.md', 'es'], ['docs/en/ENGINEERING.md', 'en'], ['docs/en/MODEL-CARDS.md', 'en']]) {

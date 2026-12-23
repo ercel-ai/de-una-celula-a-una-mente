@@ -27,10 +27,10 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Type | A network with memory, copied into every part of the body. Each copy hears the ones it touches, and only the one at the centre knows where to go |
 | Size | 8,690 parameters (17 kB) |
 | Learned from | Practice in our own simulated physics: random bodies, grounds and pushes. It has never seen anyone walk |
-| Training | PPO from scratch. 1,536 bodies at once, 96 million decisions, 44 minutes. For the first 35 it used two of the four cores. With crossed knees, 41 million more, in 16 minutes |
+| Training | PPO from scratch. 1,536 bodies at once, 96 million decisions, 44 minutes. For the first 35 it used two of the four cores. With reversed knees (every knee bends the opposite way from what it is told), 41 million more, in 16 minutes |
 | Exam | [Results](RESULTS.md#the-walker) |
 
-**Where it fails.** Born with two legs it cannot walk. If it loses two at once, a third of the bodies almost stop; if it loses three, most of them. On hills and steps, a third or more. With no randomness in its movements it is slower. And learning to walk with crossed knees makes it forget a good part of what it knew: they are two networks.
+**Where it fails.** Born with two legs it cannot walk. If it loses two at once, a third of the bodies almost stop; if it loses three, most of them. On hills and steps, a third or more. With no action noise it is slower. And learning to walk with reversed knees makes it forget a good part of what it knew: they are two networks.
 
 **What it is handed.** At the centre, the direction of the light, and a push from the program if it gets stuck. For the loose leg, where its body is and a magnet that attaches from close by.
 
@@ -43,8 +43,8 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | What it does | Looks at the start of a drawing, guesses what it may be and finishes it in hundreds of ways |
 | Type | Transformer with 6 layers and a width of 192 that draws point by point |
 | Size | 2,570,827 parameters, almost all at 6 bits. On the page, one character per parameter: 2.7 MB |
-| Learned from | 20.2 million scribbles of 256 things from Google's Quick, Draw! (CC BY 4.0). The last 1,000 of each thing are not trained on |
-| Training | From scratch, 78 minutes and 6.2 million drawings seen, 4 cores with AMX, no graphics card |
+| Learned from | Scribbles drawn at random from 20.2 million, of 256 things, from Google's Quick, Draw! (CC BY 4.0). The last 1,000 of each thing are not trained on |
+| Training | From scratch, 78 minutes and 6.2 million drawings seen, less than a third of them. 4 cores with AMX, no graphics card. The machine was busy with other work, so it went slower than in [Results](RESULTS.md#the-drawer) |
 | Exam | [Results](RESULTS.md#the-drawer) |
 
 **Where it fails.** With things that are drawn almost the same way: bears, potatoes and dogs. It knows nothing outside those 256 things. It has not seen very complicated drawings either: those with more than 100 points or 24 strokes were removed when preparing the data. It draws like the scribbles it learned from, made in 20 seconds.
@@ -58,7 +58,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | | |
 |---|---|
 | What it does | Moves three bodies that run at half the speed of their prey, and surrounds it |
-| Type | A network that evaluates the situation and a tree search that uses it to imagine futures |
+| Type | A network that evaluates the situation and a tree search that uses it to look ahead |
 | Size | 48,800 parameters (98 kB; 130 on the page, which carries them as text) |
 | Learned from | 41,422 games against itself, in randomly generated worlds. It has not seen anyone play |
 | Training | From scratch, 34 minutes along the line that ends in this network. With what was discarded, more than an hour. 4 cores |
@@ -66,6 +66,6 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 
 **Where it fails.** It does not hunt by the shortest path. A hand-written rule, with no network and no search, wins 464 of the 480 games; the network's advantage is in the ones left and in the time. On the page, with the parameters rounded to 16 bits, it wins 476 and not 479. It only knows this game and worlds of this size. It has not been measured against people.
 
-**What it is handed.** The rules, the distances between places, who gets to each one first, how much ground the prey has left, the shape of the world around each place, and that going back to a situation already seen is a waste of time. The ground helps. <!--terreno-->The networks that get the fact win 479 and 473 games out of 480; the ones that do not, 409 and 415.<!--/terreno-->
+**What it is handed.** The rules, the distances between places, who gets to each one first, how much ground the prey has left, the shape of the world around each place, and that going back to a situation already seen is a waste of time. The ground helps. <!--terreno-->The networks that get the fact win 479, 473 and 480 games out of 480; the ones that do not, 409 and 415.<!--/terreno-->
 
 **Files.** In [`decide/entrenamiento/`](../../decide/FICHA.md): `cerebro.h` (network and gradients), `arbol.h` (search), `exacto2.h` (exact solution, only for the exam), `mano.h` (the hand-written rules it is compared with), `entrena.cpp`, `medir.cpp`, `desde-cero.sh` (repeat it). Details in [`LEEME.md`](../../decide/entrenamiento/LEEME.md). Logs and commands, in [`registros/ORDENES.md`](../../decide/entrenamiento/registros/ORDENES.md).

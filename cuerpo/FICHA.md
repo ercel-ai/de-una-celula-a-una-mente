@@ -6,7 +6,7 @@
 | Tipo | Una red con memoria, copiada en cada pieza del cuerpo. Cada copia oye a las que toca, y solo la del centro sabe hacia dónde ir |
 | Tamaño | 8.690 números (17 kB) |
 | Aprendió con | Práctica en una física simulada propia: cuerpos, suelos y empujones al azar. No ha visto a nadie andar |
-| Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 96 millones de decisiones, 44 minutos. Los 35 primeros usó dos de los cuatro núcleos. Con las rodillas cruzadas, 41 millones más, en 16 minutos |
+| Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 96 millones de decisiones, 44 minutos. Los 35 primeros usó dos de los cuatro núcleos. Con las rodillas cruzadas (todas doblan al revés de lo que se les pide), 41 millones más, en 16 minutos |
 | Examen | [Resultados](../docs/RESULTADOS.md#la-que-anda) |
 
 **Dónde falla.** Con dos patas de nacimiento no sabe andar. Si pierde dos de golpe, un tercio de los cuerpos casi se paran; si pierde tres, la mayoría. En colinas y escalones, un tercio o más. Sin nada de azar en los gestos va más despacio. Y al aprender a andar con las rodillas cruzadas olvida buena parte de lo anterior: son dos redes.

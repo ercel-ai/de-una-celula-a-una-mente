@@ -14,7 +14,8 @@ const decide = datos('decide');
 const dibujo = datos('dibujo');
 const otra = JSON.parse(texto('resultados/segunda-medida.json'));
 const o = [];
-const pon = (...l) => o.push(l.join('\n\n'), '');
+// «Esta página» y las figuras de los fallos son de la obra: aquí no están
+const pon = (...l) => o.push(l.join('\n\n').replaceAll('esta página', 'la página'), '');
 
 pon('# Resultados', '<!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->',
   'Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son también los que enseña la página. Cada una lleva cuántos casos hay detrás y en qué condiciones se midió.');
@@ -22,10 +23,10 @@ pon('# Resultados', '<!-- Lo escribe herramientas/resultados.mjs. No editar a ma
 const letras = datos('entrenamiento', 'web/datos-crece.js');
 const comun = (d) => {
   pon('### Qué se quita y qué pasa', tabla(['Decisión', 'Con', 'Sin', 'Unidad', 'Casos'], d.decisiones.map((x) => [x.decision, x.con, x.sin, x.unidad, x.casos])));
-  // La última frase de esa nota habla de una escena de la página, que aquí no está
-  for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${x.nota.replace(/ La cifra al minuto 4 es .*$/, '')}`);
+  // La última frase de dos de esas notas habla de una escena o de unas cifras de la página, que aquí no están
+  for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${x.nota.replace(/ (La cifra al minuto 4 es|Los segundos son los de las) .*$/, '').replace(/ Con el dato, .*? no un promedio\./, ' Todas están en [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero).')}`);
 };
-const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?? [])]));
+const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?? [])].map((x) => (x.t ?? x).replace(/ Estos son \d+ fallos .*$/, ''))));
 
 const [vista, enSegunda] = [letras.examen, ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`))];
 pon('## La que escribe', '![Lo que pasa al arrancarle un trozo](figuras/repara.svg)', `**${vista.pregunta}** ${vista.condiciones.replace(/ «min» y «max»[^.]*\./, '').replace('Las dos redes reciben', 'Las tres redes reciben')}`,
@@ -61,16 +62,18 @@ fallos(cuerpo);
 pon('## La que dibuja', '![Aciertos según lo visto](figuras/adivina.svg)', `**${dibujo.examen.pregunta}** ${dibujo.examen.condiciones}`,
   tabla(['Lo que ha visto', 'Acierta a la primera (%)', 'Entre sus tres primeras (%)'], dibujo.examen.filas.map((f) => [f.que, f.valor, f.tres])));
 const { rival, descartados } = dibujo.examen;
-if (rival) pon(`**${rival.que}.** ${rival.nota}`, tabla(['Lo que ha visto', 'La red (%)', 'Buscar el más parecido (%)'], rival.filas.map((f) => [f.que, f.red, f.rival])));
-if (descartados) pon(`**Los dibujos que Google descartó.** ${descartados.t}`, tabla(['Lo que ha visto', 'Acierta a la primera (%)', 'Entre tres (%)'], descartados.filas.map((f) => [f.que, f.valor, f.tres])));
+if (rival) pon(`**${rival.que}.** ${es(rival.casos)} dibujos del examen por fila. ${rival.nota.replace(/«vecino» es[^.]*\./, 'La búsqueda se queda con lo mejor que sale votando entre los 20 o los 50 más parecidos; fiarse solo del más parecido da menos.')}`, tabla(['Lo que ha visto', 'La red (%)', 'Buscar el más parecido (%)'], rival.filas.map((f) => [f.que, f.red, f.rival])));
+if (descartados) pon(`**Los dibujos que Google descartó.** ${descartados.t} ${es(descartados.casos)} dibujos por fila.`, tabla(['Lo que ha visto', 'Acierta a la primera (%)', 'Entre tres (%)'], descartados.filas.map((f) => [f.que, f.valor, f.tres])));
 comun(dibujo);
 const revisa = dibujo.decisiones.find((d) => d.juez);
-if (revisa) pon(tabla(['Intentos', 'Dibujos que reconoce el juez (%)'], [...revisa.filas.map((f) => [f.intentos, f.valor]), ['los de las personas', revisa.personas]]), revisa.descubrio.t);
+if (revisa) pon(tabla(['Intentos', 'Dibujos que reconoce el juez (%)'], [...revisa.filas.map((f) => [f.intentos, f.valor]), ['los de las personas', revisa.personas]]),
+  `El juez es otra red, de ${es(revisa.juez.numeros)} números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el ${es(revisa.juez.acierta)} % de ${es(revisa.juez.casos)} dibujos de personas. ${revisa.descubrio.t}`);
 fallos(dibujo);
 
 pon('## La que caza', '![Partidas ganadas según los futuros](figuras/futuros.svg)', `**${decide.examen.pregunta}** ${decide.examen.condiciones}`,
   tabla(['Quién juega', 'Gana', 'Segundos de media'], decide.examen.filas.map((f) => [f.que, `${f.gana} de ${f.de}`, f.segundos ?? 'no la caza'])),
   `Unas cazadoras perfectas tardarían ${es(decide.examen.minimo)} segundos de media. Al calcular cuánto falta para cazarla se equivoca en ${es(decide.examen.calculo.error_medio)} segundos de media (${es(decide.examen.calculo.casos)} situaciones). Contestando siempre «${es(decide.examen.calculo.diciendo_siempre.respuesta)} segundos» se equivocaría en ${es(decide.examen.calculo.diciendo_siempre.error)}.`,
+  'Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jugadas, llega a una posición nueva y la red dice qué espera de ella. No se juega hasta el final. Un turno son 0,2 segundos.',
   tabla(['Futuros por movimiento', 'Gana', 'Segundos'], decide.dosis.x.map((x, i) => [x, `${decide.dosis.gana[i]} de ${decide.dosis.de}`, decide.dosis.segundos[i]])),
   `### ${decide.cuadro.pregunta}`, tabla(['', 'Futuros', 'Gana', 'Segundos'], decide.cuadro.casos.map((c) => [c.que, c.futuros, `${c.gana} de ${decide.cuadro.de}`, c.segundos])),
   `${decide.cuadro.nota} Está en \`decide/entrenamiento/mano.h\`, y sus partidas, una a una, en \`decide/entrenamiento/medidas/\` (\`unpaso/\` y \`mano/\`).`,
@@ -92,7 +95,7 @@ pon('## Segunda medida', otra.que, `Hecha el ${otra.fecha}, en ${otra.maquina}. 
 const [con, sin] = ['con', 'sin'].map(repetidas);
 const media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 const seg = (c) => (c.gana ? c.segundos.toLocaleString('es', { maximumFractionDigits: 1 }) : '');
-const otraVez = (n) => ['Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'][n - 1];
+const otraVez = (n) => ['Una vez', 'Dos veces', 'Tres veces', 'Cuatro veces', 'Cinco veces'][n - 1];
 const deLaPagina = { con: decide.examen.filas[0], sola: decide.examen.filas[2], partidas: decide.curva[0].x.at(-1) };
 const filaCaza = (q, t) => (x) => [q, t, x.partidas, x.con.gana, seg(x.con), x.sola.gana];
 pon('## Entrenadas otra vez desde cero', 'Con las recetas de este repositorio. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.',
@@ -100,12 +103,37 @@ pon('## Entrenadas otra vez desde cero', 'Con las recetas de este repositorio. S
   tabla(['Red', '¿Recibe el terreno?', 'Partidas de práctica', 'Gana', 'Segundos', 'Gana sin imaginar'],
     [filaCaza('La de la página', 'sí')(deLaPagina), ...con.map(filaCaza('Repetida', 'sí')), ...sin.map(filaCaza('Repetida', 'no'))]),
   `El dato ayuda, pero no lo es todo: sin él, de media, ${es(Math.round(media(sin.map((c) => c.con.gana))))}. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en \`resultados/desde-cero/\` y \`decide/entrenamiento/medidas/sinterreno-igual/\`.`);
-const nueva = JSON.parse(texto('resultados/desde-cero/anda-1/examen.json'));
-const fase1 = JSON.parse(texto('resultados/desde-cero/anda-1/primera-fase.json'));
-const filasAnda = [...casos.filter(([k]) => k !== 'cruz'), ['sin', 'Sin mensajes entre piezas'], ['cruz2', 'Rodillas cruzadas y 16 minutos más de práctica']];
-pon('### La que anda', 'Una vez, entera, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.',
-  tabla(['Caso', 'La de la página', 'La nueva'], filasAnda.map(([k, q]) => [q, ...[red, nueva].map((x) => va(x[k] ?? x[`sorteados_${k}`]))])),
-  `La nueva anda y también deja de andar si se le cortan los mensajes, pero va más despacio. La diferencia ya estaba al acabar la primera fase: ${es(fase1.nueva.media)} frente a ${es(fase1.original.media)}. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con una sola repetición no sabemos cuál de las dos es la normal. Los pesos y los 192 cuerpos de cada caso, en \`resultados/desde-cero/anda-1/\`.`);
+const repeticiones = (clase) =>
+  fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith(`${clase}-`)).sort().map((d) => `resultados/desde-cero/${d}`);
+const enumera = (l) => l.map((x) => es(x)).join(', ').replace(/, ([^,]*)$/, ' y $1');
+const columnas = (l) => l.map((_, i) => (l.length > 1 ? `Repetida ${i + 1}` : 'Repetida'));
+
+const andan = repeticiones('anda').map((d) => ({ ...JSON.parse(texto(`${d}/examen.json`)), fase1: JSON.parse(texto(`${d}/primera-fase.json`)) }));
+const filasAnda = [...casos.filter(([k]) => k !== 'cruz'), ['sin', 'Sin mensajes entre piezas']];
+const original = andan[0].fase1.original;
+const practicaron = andan.filter((x) => x.sorteados_cruz2);
+pon('### La que anda', `${otraVez(andan.length)} más, desde cero, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.`,
+  tabla(['Caso', 'La de la página', ...columnas(andan)], [
+    ...filasAnda.map(([k, q]) => [q, ...[red, ...andan].map((x) => va(x[k] ?? x[`sorteados_${k}`]))]),
+    ['5 patas, al acabar la primera fase', va(original), ...andan.map((x) => va(x.fase1.nueva))]]),
+  `Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a ${es(red.sorteados_5.media)}, y las repetidas, a ${enumera(andan.map((x) => x.sorteados_5.media))}. La diferencia ya estaba al acabar la primera fase. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio.${practicaron.length ? ` Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a ${es(red.sorteados_cruz2.media)} y la repetida que también practicó, a ${enumera(practicaron.map((x) => x.sorteados_cruz2.media))}.` : ''} Los pesos y los 192 cuerpos de cada caso, en \`resultados/desde-cero/\`.`);
+
+const escriben = repeticiones('escribe').map((d) => JSON.parse(texto(`${d}/examen.json`)));
+if (escriben.length) {
+  const a = JSON.parse(texto('entrenamiento/examen/examen.json')).con.herida_en_100;
+  const pagina = { herida: a.linea_base_herida_sin_actuar.media, ...Object.fromEntries([100, 200, 2000].map((p) => [`paso_${p}`, { media: a[`paso_${p}`].media, llegan_a_0_90: a[`paso_${p}`].bien, se_reconocen: Math.round((a[`paso_${p}`].se_lee_pct * a[`paso_${p}`].casos) / 100) }])) };
+  const todas = [pagina, ...escriben];
+  const pct = (x) => es(+(100 * x).toFixed(1));
+  pon('### La que escribe', `${otraVez(escriben.length)} más, desde cero, con las mismas órdenes, y el mismo examen: ${es(a.paso_100.casos)} heridas. En tanto por ciento de parecido con la forma que toca.`,
+    tabla(['Momento', 'La de la página', ...columnas(escriben)], [
+      ['Recién crecida', ...todas.map((x) => pct(x.paso_100.media))],
+      ['Recién herida', ...todas.map((x) => pct(x.herida))],
+      ['100 pasos después', ...todas.map((x) => pct(x.paso_200.media))],
+      ['1.900 pasos después', ...todas.map((x) => pct(x.paso_2000.media))],
+      ['Se reconocen, 1.900 pasos después', ...todas.map((x) => `${es(x.paso_2000.se_reconocen)} de ${es(a.paso_100.casos)}`)],
+      ['Llegan a 0,90, 1.900 pasos después', ...todas.map((x) => x.paso_2000.llegan_a_0_90)]]),
+    'Los pesos y las heridas, una a una, en `resultados/desde-cero/`.');
+}
 
 const s = o.join('\n').replace(/\n{3,}/g, '\n\n');
 const p = ruta('docs/RESULTADOS.md');

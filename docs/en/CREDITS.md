@@ -1,0 +1,61 @@
+# Ideas, data and typeface by others
+
+## Data
+
+**The Quick, Draw! Dataset**, published by Google, Inc. under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence. <https://github.com/googlecreativelab/quickdraw-dataset>
+
+The drawer was trained on those drawings. This repository holds about 26,000 of them, converted to another format: the ones in the exams, in `dibujo/registros/examen/`, and about 500 examples in `dibujo/datos.js` and its copy `web/datos-dibujo.js`.
+
+## Typeface
+
+**Archivo**, by Omnibus-Type, under the [SIL Open Font License 1.1](https://openfontlicense.org/). <https://github.com/Omnibus-Type/Archivo>
+
+The letter shapes the writer learns are drawn with it. The file, with its licence, is in `entrenamiento/fonts/`. The page loads it from Google Fonts.
+
+## Ideas
+
+| Piece | Work |
+|---|---|
+| Writer | A. Mordvintsev, E. Randazzo, E. Niklasson and M. Levin. *Growing Neural Cellular Automata*. Distill, 2020 |
+| Walker | D. Pathak, C. Lu, T. Darrell, P. Isola and A. Efros. *Learning to Control Self-Assembling Morphologies*. NeurIPS 2019 |
+| Walker | W. Huang, I. Mordatch and D. Pathak. *One Policy to Control Them All*. ICML 2020 |
+| Walker | J. Schulman et al. *Proximal Policy Optimization Algorithms*. 2017 |
+| Walker | N. Rudin et al. *Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning*. CoRL 2021 |
+| Walker | M. Yim et al. *Towards robotic self-reassembly after explosion*. IROS 2007 |
+| Walker | M. Macklin et al. *Small Steps in Physics Simulation*. SCA 2019 |
+| Walker | E. Catto. *Solver2D*. 2024 |
+| Drawer | D. Ha and D. Eck. *A Neural Representation of Sketch Drawings*. 2017 |
+| Drawer | A. Vaswani et al. *Attention Is All You Need*. 2017 |
+| Drawer | J. Su et al. *RoFormer* (rotary positions). 2021 |
+| Drawer | E. Frantar et al. *GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*. 2022 (the rounding to 6 bits) |
+| Drawer | K. Jordan et al. *Muon*. 2024. I. Loshchilov and F. Hutter. *AdamW*. 2019 |
+| Hunter | D. Silver et al. *A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play* (AlphaZero). Science, 2018 |
+| Hunter | I. Danihelka et al. *Policy improvement by planning with Gumbel*. ICLR 2022 |
+| Hunter | R. Nowakowski and P. Winkler, 1983. A. Quilliot, 1978. M. Aigner and M. Fromme, 1984. The game of cops and robbers |
+| Hunter | F. V. Fomin, P. A. Golovach, J. Kratochvíl, N. Nisse and K. Suchan. *Pursuing a fast robber on a graph*. Theoretical Computer Science, 2010 |
+| Hunter | M. Wattenberg and M. Walczak. *Thinking Machine*. 2004 |
+
+The code copies none of these works.
+
+### Close work
+
+These do things similar to ours, and almost all of them before us. We did not start from them, but anyone who wants to place this repository should know them.
+
+| Piece | Work | What it shares |
+|---|---|---|
+| Writer | A. Hernandez Ruiz, A. Vilalta and F. Moreno-Noguer. [*Neural Cellular Automata Manifold*](https://arxiv.org/abs/2006.12155). CVPR 2021 | one network makes many images, and a code says which. It is what we call a gene here |
+| Writer | R. B. Palm, M. González-Duque, S. Sudhakaran and S. Risi. [*Variational Neural Cellular Automata*](https://arxiv.org/abs/2201.12360). 2022 | a model that generates many shapes from a vector |
+| Writer | S. Sudhakaran, E. Najarro and S. Risi. [*Goal-Guided Neural Cellular Automata*](https://arxiv.org/abs/2205.06806). 2022 | telling the cells, while they grow, what is wanted from them |
+| Writer | M.-M. Catrina, I. C. Plajer and A. Baicoianu. [*Multi-Texture Synthesis through Signal Responsive Neural Cellular Automata*](https://arxiv.org/abs/2407.05991). 2024 | a signal in each cell chooses between several textures |
+| Writer | E. Pajouheshgar et al. [*Neural Cellular Automata: From Cells to Pixels*](https://arxiv.org/abs/2506.22899). 2025 | automata with a much higher resolution than ours |
+| Walker | A. Gupta, L. Fan, S. Ganguli and L. Fei-Fei. [*MetaMorph: Learning Universal Controllers with Transformers*](https://arxiv.org/abs/2203.11931). ICLR 2022 | one network moves many different bodies |
+| Drawer | L. Sampaio Ferraz Ribeiro, T. Bui, J. Collomosse and M. Ponti. [*Sketchformer*](https://arxiv.org/abs/2002.10381). 2020 | a transformer for stroke drawings |
+| Drawer | A. Tiwari, S. Biswas and J. Lladós. [*SketchGPT*](https://arxiv.org/abs/2405.03099). 2024 | drawing and finishing drawings by predicting what comes next |
+
+## Tools
+
+GCC, Clang and LLVM, Zig, Node, Playwright, numpy, Pillow, orjson, PyTorch and JAX, only for compiling, preparing data, rounding the drawer's weights and checking. None of them ships with the page.
+
+## Brand
+
+The Ercel name and its logo (`marca/`, and its copy inside the page) belong to Ercel.

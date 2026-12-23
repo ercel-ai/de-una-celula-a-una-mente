@@ -6,14 +6,14 @@
 - Que «entiendan» o «quieran» algo. Son redes de entre 8.000 y 2,6 millones de números, buenas en una sola cosa.
 - Que la que anda sea un robot. Vive en una física simulada.
 - Que para andar haga falta una red. Una marcha escrita a mano, con 18 números, va más deprisa ([RESULTADOS.md](RESULTADOS.md#contra-una-marcha-escrita-a-mano)).
-- Que PyTorch sea 2,5 veces más lento en general. Lo es la mejor versión que conseguimos de esta red, en ese procesador y con esos lotes. Alguien que lo conozca mejor quizá le saque más.
+- Que PyTorch sea 2,5 veces más lento en general. Vale para la mejor versión de esta red que conseguimos en PyTorch, en ese procesador y con esos lotes. Alguien que lo conozca mejor quizá le saque más.
 - Que nuestro entrenador de letras sea más rápido que JAX. Hay una prueba con las dos versiones, pero no en igualdad de condiciones.
 
 ## Lo que se les da hecho
 
 - **La que anda**: al centro, la dirección de la luz; y un empujón del programa si se atasca. A la pata suelta, además, dónde está su cuerpo y un imán que engancha de cerca, y desde más lejos pasados 9 segundos.
 - **La que caza**: las reglas, las distancias entre sitios, quién llega antes a cada uno, el terreno que le queda a la presa, la forma del mundo alrededor de cada sitio y que volver a una situación ya vista es perder el tiempo. Con esos datos, una regla escrita a mano ya gana 464 de 480.
-- **La que dibuja**: dibujos que el juego de Google ya había dado por buenos. Los garabatos que nadie reconocería no están ni en la práctica ni en el examen; con los que Google descartó acierta el 19,1 % a la primera (ver [RESULTADOS.md](RESULTADOS.md#la-que-dibuja)). Tampoco están los más complicados: los de más de 100 puntos o 24 trazos se quitaron al preparar los datos.
+- **La que dibuja**: dibujos que el juego de Google ya había dado por buenos. Los garabatos que nadie reconocería no están ni en la práctica ni en el examen; con los que Google descartó, a medio dibujo, acierta el 19,1 % en vez del 54,5 % (ver [RESULTADOS.md](RESULTADOS.md#la-que-dibuja)). Tampoco están los más complicados: los de más de 100 puntos o 24 trazos se quitaron al preparar los datos.
 
 ## Lo que no se ha probado
 
@@ -22,10 +22,11 @@
 - El motor de la que escribe, que en la página corre en la tarjeta gráfica (GLSL), solo se ha comparado con la red en un navegador sin tarjeta gráfica (`pruebas/navegador.test.mjs`).
 - Entrenar otras redes de la que dibuja sin cada una de sus partes, como se ha hecho con las otras tres. En ella solo se han quitado la memoria y la relectura, con la red ya entrenada.
 - Repetir casi todos los controles. Solo el del terreno, en la que caza, se ha entrenado varias veces. En los demás, cada red de comparación es un solo entrenamiento.
+- Compararlas con los resultados publicados de otros. La que dibuja solo se compara con buscar el dibujo más parecido; la que escribe, con ella misma sin alguna de sus partes; la que anda y la que caza, además, con reglas escritas a mano por nosotros.
 
 ## Lo que no se puede repetir igual
 
 - **Los entrenamientos.** En tres de las cuatro las semillas salieron del reloj. En la que anda eran fijas. Y en todas, con varios hilos, cambia el orden de las sumas. Repetirlos da otra red parecida, no la misma. La de la que anda, repetida entera, salió peor: 0,68 metros por segundo en vez de 0,90. Los exámenes sí se repiten igual, con dos salvedades. El de la que caza solo sale idéntico con el mismo compilador y el mismo tipo de procesador: compilado de otras dos maneras gana 474 y 476 de 480, en vez de 479. En el de la que escribe los casos empiezan iguales y se separan pasados unos cientos de pasos; las medias no cambian (ver [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md)).
 - **El entrenador de los dibujos** necesita un procesador con AMX y bf16 (Intel Sapphire Rapids o posterior). El examen y el motor, no.
 - **La base de la que caza** salió de tres arranques entre los que cambió el código. `desde-cero.sh` sigue la misma receta con el código final.
-- **Las derivadas del entrenador de los dibujos**, con la red ya entrenada, no pasan la comprobación más estricta. El peor de los 60 bloques de números tiene un coseno de 0,9975 con PyTorch en 32 bits, y se pedía 0,999; la mediana es 0,9999. Casi todo parece redondeo de 16 bits: el error mediano, un 2 %, es menor que el de PyTorch con los mismos bits, un 3 %. Pero queda una derivada suelta, de las seis que ajustan la atención, con un 59 % de error en uno de los tres lotes, y no sabemos por qué.
+- **Las derivadas del entrenador de los dibujos**, con la red ya entrenada, no pasan la comprobación más estricta. El peor de los 60 bloques de números tiene un coseno de 0,9975 con PyTorch en 32 bits, y se pedía 0,999; la mediana es 0,9999. Casi todo parece redondeo de 16 bits: el error mediano, un 2 %, es menor que el de PyTorch con los mismos bits, un 3 %. Pero queda la derivada de un solo número, uno de los seis que ajustan la atención (hay uno por capa), con un 59 % de error en uno de los tres lotes, y no sabemos por qué.

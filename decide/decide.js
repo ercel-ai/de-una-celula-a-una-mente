@@ -420,7 +420,10 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
         DEM(MEDIDO.regla),
       ],
       ['Una regla parecida, imaginando 1.200 futuros', DEM(MEDIDO.mano)],
-      ['La red mirando solo el movimiento siguiente, las tres a la vez', DEM(MEDIDO.uno)],
+      [
+        'La red mirando un solo paso, con las tres a la vez: el mismo trato que la regla',
+        DEM(MEDIDO.uno),
+      ],
       ['La red sola, sin imaginar: cada cuerpo elige por su cuenta', DEM(MEDIDO.sola)],
       [
         'Fuerza bruta: imaginar 1.200 futuros a ciegas, sin red ni regla para valorar',
@@ -430,7 +433,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
       [
         'Lo que tarda de media. Con la regla a mano, ' +
           MEDIDO.reglaseg +
-          '; mirando un movimiento, ' +
+          '; la red mirando un paso, ' +
           MEDIDO.unoseg +
           '. El mínimo posible es ' +
           MEDIDO.minimo,
@@ -496,8 +499,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     });
   const nada = () => ({ n: 0, xyr: new Float32Array(0), tono: new Float32Array(0) });
 
-  // se monta por trozos, uno por fotograma, para que lo que haya en pantalla no dé un tirón
-  function* monta(sec, rehaz) {
+  // se monta a ratos (calma.js), como la que dibuja: pausa() cede el hilo cuando toca y corta si ya no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
+  async function monta(sec, rehaz, pausa, tirar) {
     const Q = new URLSearchParams(location.search),
       PRUEBA = Q.has('prueba'),
       calmado = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -537,8 +540,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="enciende">Vuelven a ser tres.<br>Otra vez puede rodearte.</p>
 <p data-de="cero">Una red como ella, antes de su primera partida.<br>Imagina, pero no entiende nada.</p>
 <p data-de="edad">Aquí llevaba <b class="decide-par">0</b> partidas<br>jugadas contra sí misma.</p>
-<p data-de="sin">Sin imaginar, va por instinto.<br>Así le gana a una presa perfecta ${MEDIDO.sola} de ${MEDIDO.de}.</p>
-<p data-de="con">Vuelve a imaginar: 1.200 futuros por jugada.<br>Así le gana a una presa perfecta ${MEDIDO.con} de ${MEDIDO.de}.</p>
+<p data-de="sin">Sin imaginar, va por instinto.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.sola} de ${MEDIDO.de} veces.</p>
+<p data-de="con">Vuelve a imaginar: 1.200 futuros por jugada.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.con} de ${MEDIDO.de} veces.</p>
 <p data-de="sinx">Sin imaginar, va por instinto.<br>Hace lo primero que le sale.</p>
 <p data-de="conx">Vuelve a imaginar:<br>1.200 futuros antes de cada jugada.</p>
 <p data-de="quieto">Has parado el tiempo.<br>Arrastra para verla desde otro lado.</p>
@@ -594,43 +597,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         entrega: nada,
       };
     }
+    tirar.push(() => gl.getExtension('WEBGL_lose_context')?.loseContext());
+    await pausa();
 
     // ---------- tarjeta gráfica ----------
     const CAB =
       '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
-    // primero se encargan todos los programas y luego se recogen: preguntar por uno a medias para la página
-    const aparte = gl.getExtension('KHR_parallel_shader_compile'),
-      encarga = (v, f) => {
-        const p = gl.createProgram();
-        for (const [t, s] of [
-          [gl.VERTEX_SHADER, v],
-          [gl.FRAGMENT_SHADER, f],
-        ]) {
-          const h = gl.createShader(t);
-          gl.shaderSource(h, CAB + s);
-          gl.compileShader(h);
-          gl.attachShader(p, h);
-        }
-        gl.linkProgram(p);
-        return p;
-      };
-    const recoge = (p) => {
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
-        throw new Error(
-          gl.getProgramInfoLog(p) +
-            gl
-              .getAttachedShaders(p)
-              .map((h) => gl.getShaderInfoLog(h))
-              .join(''),
-        );
-      const u = {},
-        n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-      for (let i = 0; i < n; i++) {
-        const a = gl.getActiveUniform(p, i);
-        u[a.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, a.name);
-      }
-      return { p, u };
-    };
+    const prog = (v, f) => CALMA.programa(gl, CAB + v, CAB + f); // se piden todos juntos y se rematan al final, cuando la tarjeta los tiene
     const tex = (w, h) => {
       const x = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, x);
@@ -652,39 +625,22 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.uniform1i(p.u[n], u);
     };
-    const crudos = [
-      [VCEL, FCEL],
-      [VHILO, FHILO],
-      [VHEB, FHEB],
-      [PLENO, FFONDO],
-      [PLENO, FBAJA],
-      [PLENO, FSUBE],
-      [PLENO, FFIN],
-    ].map((q) => encarga(...q));
-    gl.flush();
-    yield;
-    for (
-      let i = 0;
-      aparte &&
-      i < 240 &&
-      !crudos.every((p) => gl.getProgramParameter(p, aparte.COMPLETION_STATUS_KHR));
-      i++
-    )
-      yield;
-    const hechos = [];
-    for (const p of crudos) {
-      hechos.push(recoge(p));
-      if (!aparte) yield;
-    }
-    const [pCel, pHilo, pHeb, pFondo, pBaja, pSube, pFin] = hechos;
-    yield;
+    const pCel = prog(VCEL, FCEL),
+      pHilo = prog(VHILO, FHILO),
+      pHeb = prog(VHEB, FHEB),
+      pFondo = prog(PLENO, FFONDO),
+      pBaja = prog(PLENO, FBAJA),
+      pSube = prog(PLENO, FSUBE),
+      pFin = prog(PLENO, FFIN);
     const MAXH = 12000,
       dh = new Float32Array(MAXH * 12),
       vacio = gl.createVertexArray(),
       MAXI = 22000,
       datos = new Float32Array(MAXI * 8);
     let ni = 0,
-      nh = 0;
+      nh = 0,
+      calor = true;
+    await pausa();
     const vaoH = gl.createVertexArray(),
       bufH = gl.createBuffer();
     gl.bindVertexArray(vaoH);
@@ -770,8 +726,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         b /= 2;
       }
     };
+    await pausa();
 
-    yield;
+    await pausa();
     // ---------- mundo ----------
     const VX = [
       [
@@ -1266,6 +1223,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       }
     };
     // ---------- hebras ----------
+    await pausa();
     const MOV = CW < 700,
       NHEB = MOV ? 240 : 640,
       SEG = MOV ? 72 : 112,
@@ -1428,7 +1386,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       if (si && !ac) {
         const C = window.AudioContext || window.webkitAudioContext;
         if (!C) return;
-        ac = new C();
+        ac = window.AUDIO?.decide || new C();
         const g = (v) => {
             const q = ac.createGain();
             q.gain.value = v;
@@ -3096,7 +3054,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       );
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n.nTej);
       gl.blendFunc(gl.ONE, gl.ONE);
-      if (maxH) {
+      if (maxH || calor) {
         gl.bindVertexArray(vaoE);
         gl.useProgram(pHeb.p);
         const h = pHeb.u;
@@ -3110,7 +3068,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         gl.uniform1f(h.brillo, brillo);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, maxH * SEG);
       }
-      if (nh) {
+      if (nh || calor) {
         gl.bindVertexArray(vaoH);
         gl.bindBuffer(gl.ARRAY_BUFFER, bufH);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, dh, 0, nh * 12);
@@ -3775,6 +3733,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     $('.decide-oido').addEventListener('click', () => ponSonido(!oido));
     const corta = new AbortController(),
       oye = { signal: corta.signal };
+    tirar.push(() => {
+      corta.abort();
+      w?.terminate();
+    });
     sec.tabIndex = -1;
     sec.addEventListener(
       'pointermove',
@@ -3827,6 +3789,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     );
     $('.decide-texto').innerHTML = cuenta(FOTOS, es);
     $('.decide-tp').textContent = es(FOTOS[nEdad - 1].partidas);
+    await pausa();
     // repite el examen aquí mismo; mientras dura, la obra espera quieta para dejarle los núcleos
     let prueba = null;
     const reanuda = () => {
@@ -3900,14 +3863,16 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     );
 
     // ---------- arranque ----------
-    yield;
+    await CALMA.listos(gl, [pCel, pHilo, pHeb, pFondo, pBaja, pSube, pFin]);
+    await pausa();
     medidas();
     if (CW / CH < 0.8) {
       W = 11;
       A = 18;
     }
+    await pausa();
     usa(genera());
-    yield;
+    await pausa();
     encuadra();
     const planta = () => {
       const j = planos.juego;
@@ -3923,6 +3888,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       });
     };
     planta();
+    await pausa();
     const inicio = {
       t: 'inicio',
       wasm: DECIDE_MOTOR,
@@ -4156,66 +4122,14 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         },
         manda,
       };
-    // el primer dibujo de cada programa también cuesta: uno por fotograma, antes de que haga falta y sin que se vea
-    const estrena = [
-      () => {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f);
-        gl.viewport(0, 0, RW, RH);
-        gl.disable(gl.BLEND);
-        gl.bindVertexArray(vacio);
-        gl.useProgram(pFondo.p);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      },
-      () => {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.bindVertexArray(vao);
-        gl.useProgram(pCel.p);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
-      },
-      () => {
-        gl.blendFunc(gl.ONE, gl.ONE);
-        gl.bindVertexArray(vaoE);
-        gl.useProgram(pHeb.p);
-        liga(pHeb, 'est', 0, texE);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
-      },
-      () => {
-        gl.bindVertexArray(vaoH);
-        gl.useProgram(pHilo.p);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
-      },
-      () => {
-        gl.disable(gl.BLEND);
-        gl.bindVertexArray(vacio);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, niv[0].f);
-        gl.viewport(0, 0, niv[0].w, niv[0].h);
-        gl.useProgram(pBaja.p);
-        liga(pBaja, 's', 0, hdr.t);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.enable(gl.BLEND);
-        gl.useProgram(pSube.p);
-        liga(pSube, 's', 0, niv[1].t);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      },
-      () => {
-        gl.disable(gl.BLEND);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, RW, RH);
-        gl.useProgram(pFin.p);
-        liga(pFin, 's', 0, hdr.t);
-        liga(pFin, 'b', 1, niv[0].t);
-        gl.uniform1f(pFin.u.velo, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      },
-    ];
-    if (!PRUEBA)
-      for (const f of estrena) {
-        yield;
-        f();
-        gl.flush();
-      }
+    // un dibujo de cada clase, en pequeño, antes de que se vea: así la tarjeta lo tiene todo hecho al llegar
+    await CALMA.calienta(
+      gl,
+      () => pinta(0),
+      () => !corre,
+    );
+    calor = false;
+    await pausa();
     return yo;
   }
 
@@ -4361,7 +4275,9 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
         col =
           an < 520
             ? Math.min(6, Math.ceil(total / 2))
-            : Math.min(12, Math.max(6, Math.ceil(total / 2))),
+            : innerHeight <= 820
+              ? Math.min(12, Math.max(8, total))
+              : Math.min(12, Math.max(6, Math.ceil(total / 2))),
         fil = Math.ceil(total / col),
         hu = an < 520 ? 6 : 10,
         ca = (an - hu * (col - 1)) / col,
@@ -4481,7 +4397,7 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
       pinta(t);
     });
     const url = URL.createObjectURL(new Blob([EXAMINA], { type: 'text/javascript' })),
-      wasm = Uint8Array.from(atob(DECIDE_EXAMEN), (c) => c.charCodeAt(0)),
+      wasm = CALMA.abre(DECIDE_EXAMEN),
       num = pesos()[0].valores;
     for (let i = 0; i < Math.min(obreros, total); i++) {
       let x;
@@ -4503,7 +4419,7 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
 
   const pesos = () => {
     const f = RED_DECIDE.fotos[RED_DECIDE.fotos.length - 1],
-      q = Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0)),
+      q = CALMA.abre(f.b64),
       e = f.bits === 8 ? new Int8Array(q.buffer) : new Int16Array(q.buffer),
       v = new Float32Array(e.length);
     let o = 0;
@@ -4513,7 +4429,10 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
     }
     return [{ nombre: 'decide', valores: v }];
   };
-  let vivo = null; // el código que se enseña es el que se compiló: exporta.py lo copia de las fuentes
+  let vivo = null,
+    montando = null,
+    mia = 0,
+    deshaz = []; // el código que se enseña es el que se compiló: exporta.py lo copia de las fuentes
   const codigo = () => [
     {
       titulo: 'Imaginar antes de moverse',
@@ -4536,81 +4455,43 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
       texto: DECIDE_CODIGO.red,
     },
   ];
-  // lo que pidan antes de que esté montada se guarda: arranca en cuanto lo esté
-  let tanda = 0,
-    espero = null,
-    donde = null;
-  const deja = () => {
-    tanda++;
-    espero = null;
-    if (vivo) vivo.quita();
-    else if (donde) {
-      try {
-        donde
-          .querySelector('canvas')
-          ?.getContext('webgl2')
-          ?.getExtension('WEBGL_lose_context')
-          ?.loseContext();
-      } catch {}
-      donde.replaceChildren();
-      donde.classList.remove('decide');
-    }
-    vivo = donde = null;
-  };
-  const pon = (s) => {
-    deja();
-    donde = s;
-    s.tabIndex = -1;
-    const mia = tanda,
-      trozos = monta(s, (o) => {
-        pon(s);
-        if (o) empieza(o);
-      }); // si el aparato pierde la imagen y la recupera, se monta de nuevo
-    const acaba = (v) => {
-      vivo = v;
-      const o = espero;
-      espero = null;
-      if (o) vivo.arranca(o);
-    };
-    if (new URLSearchParams(location.search).has('prueba')) {
-      let r;
-      do r = trozos.next();
-      while (!r.done);
-      acaba(r.value);
-      return Promise.resolve(true);
-    }
-    return new Promise((bien, mal) => {
-      let ult = 0;
-      const paso = () => {
-          if (mia !== tanda) return bien(false);
-          try {
-            const r = trozos.next();
-            if (!r.done) return luego();
-            acaba(r.value);
-            bien(true);
-          } catch (e) {
-            deja();
-            mal(e);
-          }
-        },
-        luego = () => {
-          let ya = false;
-          const f = () => {
-            if (!ya) {
-              ya = true;
-              paso();
-            }
+  const quita = () => {
+      mia++;
+      montando = null;
+      for (const f of deshaz.splice(0)) f();
+      vivo?.quita();
+      vivo = null;
+    },
+    pon = (s) =>
+      (montando ??= (async () => {
+        const yo = ++mia,
+          tirar = (deshaz = [
+            () => {
+              s.replaceChildren();
+              s.classList.remove('decide', 'decide-manda', 'decide-rota');
+            },
+          ]),
+          pausa = async () => {
+            if (CALMA.harta) await CALMA.cede();
+            if (yo !== mia) throw 'fuera';
           };
-          requestAnimationFrame(() => setTimeout(f));
-          setTimeout(f, document.hidden ? 0 : 80);
-        };
-      paso();
-    });
-  };
-  const empieza = (o) => {
-    if (vivo) vivo.arranca(o);
-    else if (donde) espero = o || {};
-  };
+        try {
+          vivo = await monta(
+            s,
+            async (o) => {
+              quita();
+              if ((await pon(s)) !== false && o) vivo.arranca(o);
+            },
+            pausa,
+            tirar,
+          );
+          tirar.length = 0;
+        } catch (e) {
+          for (const f of tirar.splice(0)) f();
+          if (e !== 'fuera') throw e;
+          return false;
+        }
+      })()); // si el aparato pierde la imagen y la recupera, se monta de nuevo
   window.PIEZAS.decide = {
     sin(si) {
       return vivo?.sin(si);
@@ -4627,15 +4508,16 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
       vivo?.dentro?.(si);
     },
     monta: pon,
-    arranca: empieza,
+    arranca(o) {
+      vivo?.arranca(o);
+    },
     para() {
-      espero = null;
       vivo?.para();
     },
     sonido(v) {
       vivo?.sonido?.(v);
     },
-    quita: deja,
+    quita,
     recibe() {
       return vivo?.recibe() || nada();
     },
