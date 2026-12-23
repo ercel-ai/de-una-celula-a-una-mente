@@ -1,0 +1,15 @@
+22:02:26
+C++ propio | fases (s): generar 0.0, red 23.1, espera 8.6, suma 0.5, optimizador 1.4, espera 0.0 | 2538615 fichas en 33.5 s
+PyTorch, 4 procesos, atención a mano, compilado | {'procs': 4, 'micro': 1, 'comp': 1, 'fija': 1, 'n': 80, 'cal': 80, 'at': 'mano', 'ff': 1, 'f32': 0} | 813 dib/s 34917 fichas/s pérdida 7.3276
+PyTorch, 4 procesos, scaled_dot_product_attention, compilado | {'procs': 4, 'micro': 1, 'comp': 1, 'fija': 1, 'n': 80, 'cal': 80, 'at': 'sdpa', 'ff': 1, 'f32': 0} | 445 dib/s 19087 fichas/s pérdida 7.3209
+22:05:46
+C++ propio | fases (s): generar 0.1, red 21.2, espera 3.1, suma 0.4, optimizador 1.2, espera 0.0 | 2538615 fichas en 25.9 s
+PyTorch, 4 procesos, atención a mano, compilado | {'procs': 4, 'micro': 1, 'comp': 1, 'fija': 1, 'n': 80, 'cal': 80, 'at': 'mano', 'ff': 1, 'f32': 0} | 709 dib/s 30426 fichas/s pérdida 7.3276
+PyTorch, 4 procesos, scaled_dot_product_attention, compilado | {'procs': 4, 'micro': 1, 'comp': 1, 'fija': 1, 'n': 80, 'cal': 80, 'at': 'sdpa', 'ff': 1, 'f32': 0} | 584 dib/s 25069 fichas/s pérdida 7.3209
+22:08:42
+C++ propio | fases (s): generar 0.0, red 24.9, espera 2.2, suma 0.4, optimizador 1.3, espera 0.0 | 2538615 fichas en 28.9 s
+PyTorch, 4 procesos, atención a mano, compilado | {'procs': 4, 'micro': 1, 'comp': 1, 'fija': 1, 'n': 80, 'cal': 80, 'at': 'mano', 'ff': 1, 'f32': 0} | 915 dib/s 39304 fichas/s pérdida 7.3276
+PyTorch, 4 procesos, scaled_dot_product_attention, compilado | {'procs': 4, 'micro': 1, 'comp': 1, 'fija': 1, 'n': 80, 'cal': 80, 'at': 'sdpa', 'ff': 1, 'f32': 0} | 506 dib/s 21736 fichas/s pérdida 7.3209
+PyTorch, 1 proceso de 4 hilos, como entrena.py | {'at': 'mano', 'comp': 'din', 'hilos': 4, 'opt': 'base', 'n': 80, 'cal': 80, 'tok': 11000, 'perfil': False} | 482 dib/s  20704 fichas/s  red 455 ms  opt 56 ms  calentar 52 s  pérdida 7.3172
+PyTorch, 1 proceso de 4 hilos, scaled_dot_product_attention | {'at': 'sdpa', 'comp': 'din', 'hilos': 4, 'opt': 'base', 'n': 80, 'cal': 80, 'tok': 11000, 'perfil': False} | 289 dib/s  12430 fichas/s  red 784 ms  opt 67 ms  calentar 76 s  pérdida 7.3154
+fin

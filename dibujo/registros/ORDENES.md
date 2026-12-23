@@ -32,13 +32,22 @@ La semilla sale del reloj, así que repetirlo da una red parecida, no la misma.
 
 ### PyTorch contra el programa propio (`entrenamiento/ritmo/`)
 
-18:45 UTC. `mide.sh` lanza uno detrás de otro, solos en la máquina, con la misma red, los mismos datos y lotes de 11.000 puntos. PyTorch va con torch.compile y bf16.
+**La que vale: `ritmo/2/`, 22:02 a 22:15 UTC.** `mide2.sh` pasa los mismos 80 lotes (19.707 dibujos, lotes de 11.000 puntos) por el programa en C++ y por PyTorch, uno detrás de otro y tres vueltas alternas. Fuente en `fuente/entrenador/pytorch/`.
 
-- PyTorch (`torch.log`): de 58.000 a 172.000 dibujos entre los minutos 2,3 y 6,4, 463 por segundo. No se cuenta el arranque, que incluye compilar.
-- Programa propio (`propio.log`): 607.943 dibujos en 4 minutos, 2.533 por segundo.
-- Al minuto 4, PyTorch llevaba unos 107.000 (interpolando entre 86.000 al 3,3 y 116.000 al 4,3).
+| quién | dibujos por segundo, tres vueltas | mediana |
+|---|---|---|
+| programa propio (59.121 dibujos en 33,5, 25,9 y 28,9 s) | 1.765, 2.283, 2.046 | 2.046 |
+| PyTorch, 4 procesos, atención a mano, compilado | 813, 709, 915 | 813 |
+| PyTorch, 4 procesos, `scaled_dot_product_attention`, compilado | 445, 584, 506 | 506 |
+| PyTorch, 1 proceso de 4 hilos, como `entrena.py` | 482 (una vuelta) | |
+| PyTorch, 1 proceso de 4 hilos, `scaled_dot_product_attention` | 289 (una vuelta) | |
 
-Durante la parte de PyTorch se hizo en la máquina una descarga de diez segundos con prioridad mínima. No se nota en el registro.
+- Son 2,5 veces, tanto con las medianas como con las mejores vueltas (2.283 contra 915). La máquina es compartida y las vueltas varían: por eso se dan las tres. Durante las dos primeras hubo lecturas de ficheros a la vez.
+- A PyTorch no se le cuentan ni la compilación ni la primera pasada por los lotes. Al programa propio no se le quita nada.
+- PyTorch no usa `scaled_dot_product_attention` porque aquí va más despacio: secuencias cortas (unas 43 fichas) en las que su vuelta atrás no aprovecha AMX. La misma primera pérdida en las variantes de cuatro procesos: 11,97662.
+- Durante el entrenamiento de verdad el ritmo medio fue menor (6,2 millones de dibujos en 78 minutos, 1.325 por segundo) porque la máquina hacía otras cosas a la vez.
+
+**Medida anterior, retirada (`mide.sh`, `torch.log`, `propio.log`, 18:45 UTC):** 2.533 contra 463, con los datos de verdad y cuatro minutos cada uno. No era justa: PyTorch iba con `entrena.py`, en un solo proceso y sin afinar.
 
 ## Examen (`examen/`)
 
