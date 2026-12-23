@@ -1,7 +1,7 @@
 // Los números de cada red: cuántos son, y que los de la página son los del entrenamiento.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { b64, constante, desempaca, flotantes, lee, LETRAS } from './comun.mjs';
+import { b64, constante, desempaca, flotantes, lee, LETRAS, texto } from './comun.mjs';
 
 /** Mayor diferencia entre los pesos de la página y los del entrenamiento, en escalones de redondeo. */
 function escalones(pagina, original, bloques) {
@@ -20,8 +20,9 @@ test('la que anda: 8.690 números, los mismos que salieron del entrenamiento', (
     assert.equal(w.length, 8690);
     assert.ok(escalones(w, flotantes(lee(fichero)), edad.k) <= 0.7, fichero);
   };
-  compara(red.edades.at(-1), 'cuerpo/entrenamiento/k_fase2.bin');
-  compara(red.cruz.at(-1), 'cuerpo/entrenamiento/s3_ult.bin');
+  const { final, cruz } = JSON.parse(texto('cuerpo/entrenamiento/RED.json'));
+  compara(red.edades.at(-1), `cuerpo/entrenamiento/${final}`);
+  compara(red.cruz.at(-1), `cuerpo/entrenamiento/${cruz}`);
 });
 
 test('la que caza: 48.800 números, los mismos que salieron del entrenamiento', () => {

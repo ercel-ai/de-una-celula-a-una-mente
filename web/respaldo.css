@@ -572,6 +572,7 @@
 }
 
 header #b-datos {
+  white-space: nowrap;
   background: var(--hielo);
   color: #0a0423;
   font-weight: 700;

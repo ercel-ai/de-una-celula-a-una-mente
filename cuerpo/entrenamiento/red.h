@@ -178,7 +178,8 @@ static double HECHAS =
 static float NERVIO = 1.00f;  // 1: se oyen entre ellas. 0: mensajes cortados
 
 // Lo que oye una pieza: la memoria de la que la sujeta y la de las que cuelgan
-// de ella. Ninguna ve el cuerpo entero, y no hay nadie al mando.
+// de ella. Hacia dónde hay que ir solo lo sabe el centro: a las patas les tiene
+// que llegar por aquí, de tramo en tramo.
 static void escucha(int b, int L, const vf s[][MEM], const vf *unida,
                     vf *arriba, vf *abajo) {
   for (int k = 0; k < MEM; k++) arriba[k] = abajo[k] = F(0);

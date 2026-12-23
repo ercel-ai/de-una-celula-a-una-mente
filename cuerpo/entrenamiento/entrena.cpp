@@ -19,7 +19,7 @@ static inline vf mix_(float a, float b, vf t) {
 }  // los trozos sueltos se comparan entre sí, no con los que andan
 struct Rollo {
   vf s0[NB][MEM], obs[T][NB][SENT], pv[T + 1][NB][PV], att[T][NB], a[T][NB][2], lp[T][NB],
-      v[T + 1][NB], r[T][NB], adv[T][NB], ret[T][NB], mu[T][NB][2];
+      v[T + 1][NB], r[T][NB], adv[T][NB], ret[T][NB], mu[T][NB][2], mt[T][NB][2], st[NB][MEM];
   vf fin[T];
 };
 static int NH = 4;
@@ -47,6 +47,26 @@ int main(int c, char** v) {
   };
   NERVIO = arg("-nervio", 1);
   RUMBO = arg("-rumbo", 1);
+  const double cie0 = arg("-cie0", 0), cie1 = arg("-cie1", 0), cieA = arg("-ciea", 0),
+               cieB = arg("-cieb",
+                          1);  // de tics cieA a cieB, la parte de mundos «ciegos» va de cie0 a cie1
+  // segunda parte: a las patas se les deja de decir hacia dónde ir. Durante «imi» decisiones imita
+  // a la red que era antes, que sí lo sabía; luego sigue practicando sola
+  static Pesos MA;
+  const std::string maestro = args("-maestro", "");
+  const double imiN = arg("-imi", 0), imiA = arg("-imi0", 0), imiB = arg("-imib", 1),
+               imiX = arg("-imax", 1), imiM = arg("-imin", 0);
+  const float imiS = arg("-imis", 1);
+  const bool mudoM = arg("-mnervio", 1) < .5;
+  double imi = 0;
+  if (maestro.size()) {
+    FILE* f = fopen(maestro.c_str(), "rb");
+    if (!f || fread((float*)&MA, 4, NP, f) != NP) {
+      puts("no puedo leer al maestro");
+      return 1;
+    }
+    fclose(f);
+  }
   const bool JUNTA =
       arg("-junta", 0) > 0;  // ensayos: sin mensajes; una sola normalización para todos
   NH = (int)arg("-h", 4);
@@ -105,7 +125,7 @@ int main(int c, char** v) {
   }
   struct Hilo {
     Pesos G;
-    double kl, nk, pl, vl, en, sat;
+    double kl, nk, pl, vl, en, sat, ei[2], en2[2], em[2];
     Paso z[T];
   };
   std::vector<std::unique_ptr<Hilo>> H(NH);
@@ -127,6 +147,9 @@ int main(int c, char** v) {
     md.suelo = u;
     md.rotura = std::min(1., .6 + u);
     md.empuje = u;
+    CIEGAS = cie1 > 0
+                 ? cie0 + (cie1 - cie0) * std::min(1., std::max(0., (tics - cieA) / (cieB - cieA)))
+                 : 0;
     md.cable = std::min(1., std::max(0., (tics - cab0) / 4e6));
     if (tics >= prox) {
       char b[256];
@@ -135,6 +158,8 @@ int main(int c, char** v) {
       prox = arg("-guarda", 0) > 0 ? tics + arg("-guarda", 0) * (prim += prim * .35 + .02)
                                    : std::max(tics * 1.25, 1e5);
     }
+    if (maestro.size() && imiN > 0)
+      imi = std::min(imiX, std::max(imiM, 1 - std::max(0., tics - tics0 - imiA) / imiN));
     float sg[2] = {expf(P.ls[0]), expf(P.ls[1])};
     paral(NL, [&](int l, int h) {
       Mundo& m = *M[l];
@@ -151,6 +176,17 @@ int main(int c, char** v) {
         valora(P, m.c.L, m.pv, zz);
         memcpy(r.v[t], zz.v, sizeof zz.v);
         memcpy(r.mu[t], mu, sizeof mu);
+        if (imi > 0) {
+          static thread_local Paso zm;
+          vf ob[NB][SENT], s2[NB][MEM], at[NB];
+          memcpy(ob, m.obs, sizeof ob);
+          for (int b = 0; b < n; b++) {
+            at[b] = mudoM ? F(0) : m.c.att[b];
+            for (int x = 0; x < 3; x++) ob[b][3 + x] = m.guia[b][x];
+          }
+          piensa(MA, m.c.L, ob, at, r.st, s2, r.mt[t], zm);
+          memcpy(r.st, s2, sizeof s2);
+        }
         for (int b = 0; b < n; b++) {
           r.lp[t][b] = F(0);
           for (int x = 0; x < 2; x++) {
@@ -174,6 +210,9 @@ int main(int c, char** v) {
         m.mide();
         for (int b = 0; b < n; b++) r.r[t][b] = sel(mal, F(-1), clampv(m.rec[b], -1, 1));
         r.fin[t] = sel(f, F(1), F(0));
+        if (imi > 0)
+          for (int b = 0; b < n; b++)
+            for (int k = 0; k < MEM; k++) r.st[b][k] *= F(1) - r.fin[t];
         vi corte = f & ~mal;
         if (alguno(corte)) {  // se acaba el tiempo, no la vida: se añade lo que valía seguir
           vf s2[NB][MEM];
@@ -246,6 +285,9 @@ int main(int c, char** v) {
           memset(&h->G, 0, sizeof(Pesos));
           h->kl = h->nk = h->pl = h->vl = h->en = h->sat = 0;
         }
+        if (e == 0 && mb == 0)
+          for (auto& h : H)
+            for (int q = 0; q < 2; q++) h->ei[q] = h->en2[q] = h->em[q] = 0;
         float is2[2] = {expf(-2 * P.ls[0]), expf(-2 * P.ls[1])};
         paral(a1 - a0, [&](int i, int hh) {
           Hilo& h = *H[hh];
@@ -277,7 +319,19 @@ int main(int c, char** v) {
               vi lib = ((A > F(0)) & (ra < F(1.2f))) | ((A <= F(0)) & (ra > F(.8f)));
               vf g = sel(lib, -A * ra, F(0)) * w * (float)(1 / na);
               for (int x = 0; x < 2; x++) {
-                dm[t][b][x] = g * d[x] * is2[x];
+                dm[t][b][x] = g * d[x] * is2[x] * (float)(1 - imi);
+                if (imi > 0) {
+                  vf u = r.pv[t][b][0], ee = mu[b][x] - r.mt[t][b][x];
+                  for (int q = 0; q < 2; q++) {
+                    vf ww = w * (q ? u : F(1) - u);
+                    h.ei[q] += suma(ee * ee * ww);
+                    h.em[q] += suma(r.mt[t][b][x] * r.mt[t][b][x] * ww);
+                    h.en2[q] += suma(ww);
+                  }
+                }
+                if (imi > 0)
+                  dm[t][b][x] += clampv(mu[b][x] - r.mt[t][b][x], -1, 1) * w * mix_(imiS, 1, jun) *
+                                 (float)(imi * imiB * is2[x] / na);
                 h.G.ls[x] += suma(g * (d[x] * d[x] * is2[x] - F(1))) - (float)(ent * suma(w) / na);
                 vf ex = mu[b][x] - clampv(mu[b][x], -1, 1);
                 dm[t][b][x] += ex * w * (float)(.02 / na);
@@ -347,10 +401,11 @@ int main(int c, char** v) {
         for (int x = 0; x < 2; x++) P.ls[x] = fminf(fmaxf(P.ls[x], (float)lsm), 0.f);
       }
       double k = kls / nks;
-      if (k > kl0 * 2.5) break;
+      if (k > kl0 * 2.5 && imi <= .05) break;
     }
     double k = kls / nks;
-    if (k > kl0 * 1.6)
+    if (imi > .05) {
+    } else if (k > kl0 * 1.6)
       lr = std::max(lrmin, lr / 1.4);
     else if (k < kl0 * .6)
       lr = std::min(lrmax, lr * 1.2);
@@ -375,6 +430,19 @@ int main(int c, char** v) {
       for (int i = 1; i < 7; i++) printf(" %d:%.2f", i, an[i] ? av[i] / an[i] : 0.);
       printf(" suelta %.3f alt %.3f dif %.2f min %.1f\n", ns ? as / ns : 0, al / nl, u,
              (y - t0) / 60);
+      if (imi > 0) {
+        double a[6] = {};
+        for (auto& h : H)
+          for (int q = 0; q < 2; q++) {
+            a[q] += h->ei[q];
+            a[2 + q] += h->em[q];
+            a[4 + q] += h->en2[q];
+          }
+        printf(
+            "       imita %.2f: error sueltas %.4f de %.4f (n %.0f), unidas %.4f de %.4f (n "
+            "%.0f)\n",
+            imi, a[0] / a[4], a[2] / a[4], a[4], a[1] / a[5], a[3] / a[5], a[5]);
+      }
       fflush(stdout);
       tl = y;
       guarda(sal + "_ult.bin");

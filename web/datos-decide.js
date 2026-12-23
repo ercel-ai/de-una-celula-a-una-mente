@@ -4,7 +4,7 @@
   cifras: [
     { v: '479 de 480', que: 'partidas ganadas a una presa que juega perfecto' },
     { v: '38 de 480', que: 'las que gana la misma red si no imagina antes de moverse' },
-    { v: '0 de 480', que: 'las que gana imaginando lo mismo pero con la red sin entrenar' },
+    { v: '440 de 480', que: 'las que gana imaginando lo mismo con una buena regla escrita a mano' },
   ],
   aprendio: {
     texto:
@@ -88,15 +88,42 @@
       ],
     },
   },
+  curva: [
+    {
+      x: [0, 535, 977, 1713, 3034, 5352, 9518, 17335, 20435, 30155, 41422],
+      y: [0, 0, 1, 1, 10, 63, 149, 160, 156, 160, 160],
+      ejex: 'partidas jugadas contra sí misma',
+      ejey: 'partidas ganadas de 160',
+      marcas: [
+        { x: 20435, t: 'desde aquí afina solo cómo elige' },
+        { x: 30155, t: 'y desde aquí, también cómo calcula el tiempo' },
+      ],
+      nota: 'Copias guardadas durante el entrenamiento, examinadas todas en las mismas 160 partidas contra la presa perfecta, con 1.200 futuros.',
+    },
+  ],
   cuadro: {
-    pregunta: '¿Gana la red o gana la fuerza bruta?',
+    pregunta: '¿Qué pone la red y qué pone imaginar?',
     de: 480,
     casos: [
-      { red: 'entrenada', futuros: 1200, gana: 479, que: 'La red e imaginar' },
-      { red: 'entrenada', futuros: 0, gana: 38, que: 'La red sola' },
-      { red: 'al azar', futuros: 1200, gana: 0, que: 'Imaginar con una red sin entrenar' },
-      { red: null, futuros: 0, gana: 0, que: 'Ni red ni imaginar: directas a por ella' },
+      { red: 'entrenada', futuros: 1200, gana: 479, segundos: 14.4, que: 'La red e imaginar' },
+      {
+        red: 'regla a mano',
+        futuros: 1200,
+        gana: 440,
+        segundos: 22.7,
+        que: 'Imaginar lo mismo con una buena regla escrita a mano',
+      },
+      { red: 'entrenada', futuros: 0, gana: 38, segundos: 29.7, que: 'La red sola' },
+      {
+        red: 'sin entrenar',
+        futuros: 1200,
+        gana: 0,
+        segundos: null,
+        que: 'Imaginar con la red sin entrenar',
+      },
+      { red: null, futuros: 0, gana: 0, segundos: null, que: 'Directas a por ella' },
     ],
+    nota: 'La regla a mano dice que falta más cuantos más sitios alcanza la presa antes que nadie y cuanto más lejos están las tres. Usa la misma búsqueda y los mismos futuros, y sus dos pesos se eligieron en otros mundos.',
   },
   dosis: {
     ejex: 'futuros que imagina antes de cada movimiento',
@@ -117,6 +144,18 @@
       unidad: 'partidas ganadas de 480',
       casos: 480,
       que: 'partidas ganadas a la presa perfecta',
+    },
+    {
+      problema:
+        'Para imaginar hace falta juzgar cada futuro. Una buena regla escrita a mano ya caza muchas veces.',
+      decision: 'Que aprenda a juzgarlos sola, jugando contra sí misma.',
+      con: 479,
+      sin: 440,
+      unidad: 'partidas ganadas de 480',
+      casos: 480,
+      que: 'partidas ganadas a la presa perfecta',
+      segundos_con: 14.4,
+      segundos_sin: 22.7,
     },
     {
       problema: 'Daba vueltas. Volvía a la misma situación y la partida no acababa.',
@@ -1626,7 +1665,9 @@
       ],
     },
     calculo: {
-      que: 'Segundos que ella calcula que faltan y segundos que faltan de verdad si todos jugaran perfecto. Tres situaciones al azar por partida.',
+      que: 'Segundos que ella calcula que faltan y segundos que faltan de verdad si todos jugaran perfecto. Tres situaciones al azar por partida. «diciendo_siempre» es lo que fallaría quien respondiera siempre lo mismo.',
+      diciendo_siempre: { respuesta: 8.0, error: 1.22 },
+      de_mas: 0.67,
       error_medio: 0.78,
       error_9_de_cada_10: 1.6,
       casos: 1440,
@@ -2197,7 +2238,7 @@
     },
     { t: 'Caza, pero no por el camino más corto: tarda 14,4 segundos de media y bastaban 8,1.' },
     {
-      t: 'Al calcular cuánto queda se equivoca en 0,8 segundos de media. En una de cada diez situaciones, en más de 1,6.',
+      t: 'Al calcular cuánto queda falla 0,8 segundos de media, casi siempre por decir de más. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.',
     },
   ],
   coste: {
@@ -2216,7 +2257,7 @@
     'La búsqueda guiada por una red que aprende jugando sola es de AlphaZero (Silver y otros, 2018).',
     'Enseñar lo que piensa una máquina mientras juega: Thinking Machine, de Martin Wattenberg y Marek Walczak (2004).',
     'El juego de policías y ladrones: Nowakowski y Winkler, y Quilliot. Aigner y Fromme (1984) demostraron que, a igual velocidad, tres bastan en un grafo plano.',
-    'Cazadores más lentos que su presa: Moldenhauer y Sturtevant (2009).',
+    'Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan (2010).',
     'Los mundos, las partidas y la solución exacta se han generado aquí. No hay datos de nadie.',
   ],
   limites: [

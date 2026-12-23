@@ -12,6 +12,37 @@
 #include <cstring>
 #include <cstdio>
 using std::vector;
+#ifndef __AVX512F__ // procesadores sin AVX-512: los mismos valores con resuelve.h, más despacio (un solo hilo)
+#include "resuelve.h"
+#include <memory>
+struct Exacto {
+  std::unique_ptr<Resuelve> R = std::make_unique<Resuelve>();
+  u8 *mem;
+  int maxT = 0;
+  double estados = 0, escapa = 0;
+  Exacto(const Mundo &m) {
+    mem = (u8 *)aligned_alloc(64, Resuelve::memoria(m.N));
+    if (!R->empieza(m, mem)) fprintf(stderr, "este mundo no cabe\n"), exit(1);
+    while (R->paso());
+    double f = 0;
+    for (int c = 0; c < m.N; c++)
+      for (int b = 0; b <= c; b++)
+        for (int a = 0; a <= b; a++)
+          for (int p = 0; p < m.N; p++)
+            for (int tipo = 0; tipo < 3; tipo += 2) {
+              Estado s;
+              s.h[0] = a, s.h[1] = b, s.h[2] = c, s.p = p, s.tipo = tipo;
+              int v = R->t(s);
+              estados++;
+              if (v == 255) f++;
+              else maxT = mx(maxT, v);
+            }
+    escapa = f / estados;
+  }
+  int t(const Estado &s) const { return R->t(s); }
+  ~Exacto() { free(mem); }
+};
+#else
 struct Exacto {
   const Mundo &m;
   int N, E, maxT = 0;
@@ -169,3 +200,4 @@ struct Exacto {
     free(S);
   }
 };
+#endif

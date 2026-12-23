@@ -41,7 +41,7 @@
     };
 
     // ---------- las luces ----------
-    const MAX = 26200,
+    const MAX = 36000,
       F = () => new Float32Array(MAX),
       A = { x: F(), y: F(), r: F(), f: F(), R: F(), G: F(), B: F(), a: F() },
       D = { x: F(), y: F(), r: F(), f: F(), R: F(), G: F(), B: F(), a: F() },
@@ -425,6 +425,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       svg.classList.remove('ve');
       raiz.dataset.escena = s.id;
       ESC.forEach((q, j) => q.el.classList.toggle('ve', j === i));
+      if (s.ia)
+        setTimeout(() => {
+          if (abierta && ESC[e] === s && !prep) O.alivia([s.ia, ESC[i + 1]?.ia, vivo]);
+        }, 2500);
       $('r-marca')?.remove();
       document
         .querySelectorAll('#ruta [data-n]')

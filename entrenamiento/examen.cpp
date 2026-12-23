@@ -2,7 +2,7 @@
 // que además comprueba que nca.cpp hace lo que dice.
 //
 //   g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 examen.cpp -o examen
-//   ./examen red-30000.bin [repeticiones=8] [semilla=1] [pasos=3000]
+//   ./examen red-ercel-30000.bin [repeticiones=8] [semilla=1] [pasos=3000]
 //
 // Cada forma crece desde una sola célula. A los 200 pasos se le borra un círculo de 8 células de radio,
 // centrado en una célula suya al azar, y se la deja seguir. Se mira:

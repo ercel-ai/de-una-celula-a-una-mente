@@ -29,16 +29,20 @@ const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?
 const examen = examenLetras();
 pon('## La que escribe', `**¿Se parece lo que crece a la letra que le toca?** ${examen.formas} formas, ${examen.veces} veces cada una, desde una sola célula. A los 200 pasos se le borra un círculo de 8 células de radio y se la deja seguir. «Parecido» es la parte de la letra que coincide: 1 es calcada. «La reconoce»: veces que se parece más a su forma que a cualquiera de las otras ${examen.formas - 1}. Programa: \`entrenamiento/examen.cpp\`, que tiene la red escrita otra vez, aparte del entrenador.`,
   tabla(['Pasos', 'Parecido', 'En una de cada diez, menos de', 'La reconoce'], examen.filas.map((f) => [f.paso === 201 ? '201, recién borrado' : f.paso, f.parecido, f.p10, `${es(f.bien)} de ${es(f.de)}`])));
-const sinNada = examenLetras('resultados/letras-sin-averias.txt');
-if (sinNada) pon('**La misma red, entrenada igual y el mismo número de vueltas, pero sin averías ni memoria larga.**',
-  tabla(['Pasos', 'Con', 'Sin'], examen.filas.map((f, i) => [f.paso === 201 ? '201, recién borrado' : f.paso, f.parecido, sinNada.filas[i].parecido])));
+const [recuerda, sinNada] = ['letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`));
+pon('![Lo que pasa al borrarle un trozo](figuras/repara.svg)', '**Quitando cosas al entrenarla.** Las tres redes comparten las 5.000 primeras vueltas y tienen las mismas en total. «Memoria larga» es dejar las letras vivas de una vuelta a otra, en vez de empezar siempre de una célula. «Averías», borrarles trozos mientras practican.',
+  tabla(['Pasos', 'Con las dos (la de la página)', 'Memoria, sin averías', 'Sin ninguna'], examen.filas.map((f, i) => [f.paso === 201 ? '201, recién borrado' : f.paso, f.parecido, recuerda.filas[i].parecido, sinNada.filas[i].parecido])));
 if (letras?.falla) fallos(letras);
 
 pon('## La que anda', '![Un punto por cuerpo](figuras/anda.svg)', `**${cuerpo.examen.pregunta}** ${cuerpo.examen.condiciones}`,
-  tabla(['Caso', 'Media (m/s)', 'Mediana', 'Percentil 10', 'Percentil 90', 'Casi parados'], cuerpo.examen.filas.map((f) => [f.que, f.valor, f.mediana, f.p10, f.p90, `${f.parados} de ${f.casos}`])));
+  tabla(['Caso', 'Media (m/s)', 'Mediana', 'Percentil 10', 'Percentil 90', 'Casi parados'], [...cuerpo.examen.filas].sort((a, b) => /^Las mismas/.test(a.que) - /^Las mismas/.test(b.que)).map((f) => [f.que, f.valor, f.mediana, f.p10, f.p90, `${f.parados} de ${f.casos}`])));
 comun(cuerpo);
-const dc = cuerpo.decisiones.find((d) => d.desdeCero)?.desdeCero;
-if (dc) pon('**Un control que matiza lo anterior.** ' + dc.nota, tabla(['Redes entrenadas desde cero (m/s)', 'Con mensajes', 'Sin mensajes', 'Cuerpos'], dc.pruebas.map((p) => [p.que, p.con, p.sin, p.casos])));
+const habla = cuerpo.decisiones.find((d) => d.primeraVersion);
+pon('**Bajando el volumen de los mensajes, con el cuerpo ya andando.** ' + habla.notaGrados,
+  tabla(['Volumen', 'Velocidad (m/s)', 'Casi parados'], habla.grados.map((g) => [`${es(g.oye * 100)} %`, g.v, `${g.parados} de ${g.casos}`])));
+pon('**Entrenadas sin poder hablarse.** ' + habla.desdeCero.nota);
+pon('**La primera versión.** ' + habla.primeraVersion.nota,
+  tabla(['Primera versión, dos redes desde cero (m/s)', 'Con mensajes', 'Sin mensajes', 'Cuerpos'], habla.primeraVersion.pruebas.map((p) => [p.que, p.con, p.sin, p.casos])));
 pon('### Volver a montarse', tabla(['Prueba', 'Lo consigue', 'Mediana (s)', 'Peor (s)', 'Nota'], cuerpo.examen.montaje.map((m) => [m.que, `${m.bien} de ${m.total}`, m.mediana ?? '', m.max ?? '', m.nota])));
 fallos(cuerpo);
 
@@ -57,7 +61,7 @@ pon('## La que caza', '![Partidas ganadas según los futuros](figuras/futuros.sv
   `Unas cazadoras perfectas tardarían ${es(decide.examen.minimo)} segundos de media. Al calcular cuánto falta para cazarla se equivoca en ${es(decide.examen.calculo.error_medio)} segundos de media (${es(decide.examen.calculo.casos)} situaciones). Contestando siempre «${es(decide.examen.calculo.diciendo_siempre.respuesta)} segundos» se equivocaría en ${es(decide.examen.calculo.diciendo_siempre.error)}.`,
   tabla(['Futuros por movimiento', 'Gana', 'Segundos'], decide.dosis.x.map((x, i) => [x, `${decide.dosis.gana[i]} de ${decide.dosis.de}`, decide.dosis.segundos[i]])),
   `### ${decide.cuadro.pregunta}`, tabla(['', 'Futuros', 'Gana', 'Segundos'], decide.cuadro.casos.map((c) => [c.que, c.futuros, `${c.gana} de ${decide.cuadro.de}`, c.segundos])),
-  `${decide.cuadro.nota} Está en \`decide/entrenamiento/mano.h\`, y sus partidas, una a una, en \`decide/entrenamiento/medidas/mano/\`.`,
+  `${decide.cuadro.nota} Está en \`decide/entrenamiento/mano.h\`, y sus partidas, una a una, en \`decide/entrenamiento/medidas/\` (\`unpaso/\` y \`mano/\`).`,
   decide.exacta.texto);
 comun(decide);
 fallos(decide);
@@ -73,6 +77,9 @@ pon('## Segunda medida', otra.que, `Hecha el ${otra.fecha}, en ${otra.maquina}. 
     `La que dibuja. ${otra.dibujo.que}`,
   ]));
 if (otra.desde_cero) pon('## Entrenadas otra vez desde cero', otra.desde_cero.que, tabla(otra.desde_cero.cabecera, otra.desde_cero.filas), otra.desde_cero.nota);
+
+const st = otra.sin_terreno;
+if (st) pon('## Sin una pista', `${st.que} Imaginando 1.200 futuros gana ${st.gana} de ${st.de}, en ${es(st.segundos)} segundos de media; sin imaginar, ${st.sola}. ${st.nota} Las partidas, en \`resultados/sin-terreno/\`.`);
 
 const s = o.join('\n').replace(/\n{3,}/g, '\n\n');
 const p = ruta('docs/RESULTADOS.md');

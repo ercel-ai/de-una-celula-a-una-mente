@@ -14,8 +14,8 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 `entrenamiento/nca.cpp`. Un autómata celular neuronal. La hoja son 40 × 40 células. Cada una guarda 16 números y en cada paso mira los suyos y los de sus ocho vecinas, los pasa por la misma red y se cambia un poco. Todas llevan el gen de su letra, pero ninguna sabe en qué sitio de la hoja está ni ve más allá de sus vecinas.
 
 - **Un gen por letra.** La red es común (8.320 números). Lo que cambia de una letra a otra son 128 números que se suman a la capa del medio (`Par::G`). Por eso todas las formas caben en tan poco, y por eso se pueden mezclar dos letras.
-- **Memoria larga.** No se entrena siempre desde la semilla. Hay 16 hojas por forma que siguen vivas de una vuelta a la siguiente, así que la red aprende a mantener la letra, no solo a hacerla (`X`, el depósito).
-- **Averías.** A las hojas que mejor van se les borra un círculo antes de seguir. Así aprende a repararse. Empiezan en la vuelta 400: si se borra una hoja que aún no hace nada, no queda nada de lo que aprender.
+- **Memoria larga.** No se entrena siempre desde la semilla. Pasado el principio, hay 16 hojas por forma que siguen vivas de una vuelta a la siguiente, así que la red aprende a mantener la letra, no solo a hacerla (`X`, el depósito).
+- **Averías.** A las hojas que mejor van se les borra un círculo antes de seguir. Así aprende a repararse. Las 5.000 primeras vueltas van sin averías ni memoria larga: si se rompe una hoja que aún no hace nada, la letra puede quedarse muerta para siempre (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)). Desde ese punto se entrenaron otras redes iguales sin averías, para ver qué cambia.
 - **Solo se calcula lo vivo.** En cada paso se apunta qué células cambian y la ida y la vuelta trabajan solo con esas (`Tape::idx`).
 - **Paso normalizado por bloque.** Los cuatro bloques de números tienen gradientes de tamaños muy distintos tras 66 pasos. Cada uno se normaliza por separado antes de Adam.
 
@@ -24,11 +24,13 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 `cuerpo/entrenamiento/`. Un núcleo y hasta seis patas de tres tramos, en una física propia.
 
 - **Una red por pieza, la misma en todas** (`red.h`). 8.690 números. Lee 32 sentidos, su memoria de 24 números y la memoria de las piezas que toca. Saca su memoria nueva y dos ángulos. Con dos patas o con seis, la red no cambia de tamaño.
+- **El rumbo, solo en el centro** (`mundo.h`, `sabe`). A las patas no se les dice hacia dónde ir. Se lo tiene que contar el centro, de pieza en pieza, 30 veces por segundo. En una pata suelta lo sabe su primer tramo.
+- **Aprender a contárselo imitándose** (`entrena.cpp`, `-maestro`). Primero practica con el rumbo dicho a todas y sin hablarse. Luego se quita el rumbo a las patas, y durante un rato la red imita a la que era antes: los movimientos ya los sabía, le faltaba el mensaje. Con las mismas decisiones y sin imitarse, va a 0,00 metros por segundo en vez de 0,95.
 - **Física en coordenadas máximas** (`cuerpo.h`). Cada pieza es un sólido suelto y las articulaciones son fuerzas que las juntan. Es más caro que lo habitual, pero arrancar una pata es solo dejar de aplicar una unión, y volver a ponerla, aplicarla otra vez.
 - **Dieciséis mundos a la vez en cada instrucción** (`vec.h`). Los datos van ordenados por mundo, así que física, red y derivadas avanzan de 16 en 16. En el navegador, de 4 en 4 con el mismo código.
 - **Aprender hacia atrás en el tiempo** (`entrena.cpp`). PPO con memoria: el gradiente cruza varias decisiones y también las piezas vecinas.
-- **Red con memoria, y premios repartidos.** Premia avanzar hacia donde se pide y castiga caer, arrastrar las rodillas y los gestos bruscos. Las patas sueltas practican en sus propios mundos y se puntúan aparte. Ese último cambio pareció decisivo y luego no lo fue tanto (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)).
-- **Dificultad que sube.** Empieza en llano y sin empujones, que llegan poco a poco. Desde el principio alguna pata se rompe, y a partir del minuto 6, muchas más.
+- **Red con memoria, y premios repartidos.** Premia avanzar hacia donde se pide y castiga caer, arrastrar las rodillas y los gestos bruscos. Las patas sueltas practican en sus propios mundos y se puntúan aparte.
+- **Dificultad que sube.** Empieza en llano y sin empujones, que llegan poco a poco. Patas rotas hay desde el principio, y cada vez más.
 - **Rodillas cruzadas.** El mismo programa parte de la red que anda, le invierte las rodillas y sigue. La página reproduce ese entrenamiento, porque practicando en directo, con el motor de la página, no llegaba a mejorar (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)).
 
 ## La que dibuja
@@ -45,7 +47,8 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 
 `decide/entrenamiento/`. Tres cuerpos a la mitad de velocidad que su presa, en un mundo de hexágonos que cambia cada vez.
 
-- **La red valora y la búsqueda decide** (`cerebro.h`, `arbol.h`). La red mira el mundo y dice qué jugada le gusta y cuántos turnos faltan. La búsqueda usa eso para imaginar 1.200 futuros y elegir. La red sola gana 38 partidas de 480; con la búsqueda, 479. La misma búsqueda con una regla escrita a mano en vez de la red gana 440 y tarda más (`mano.h`).
+- **La red valora y la búsqueda decide** (`cerebro.h`, `arbol.h`). La red mira el mundo y dice qué jugada le gusta y cuántos turnos faltan. La búsqueda usa eso para imaginar 1.200 futuros y elegir. La red sola gana 38 partidas de 480; con la búsqueda, 479. La misma búsqueda con una regla escrita a mano en vez de la red gana 440; una regla mejor, sin búsqueda, 464 y tarda más (`mano.h`).
+- **Elegir qué se le enseña** (`cerebro.h`, `mira`). La red no ve el mundo en bruto: para cada sitio recibe las distancias, quién llega antes y el terreno que le queda a la presa. Ese último dato decide mucho. Otra red entrenada con la misma receta y sin él gana 266 partidas de 480.
 - **Tres que mueven a la vez, en fila.** Si las tres eligen a la vez hay hasta 343 jugadas. Decididas una detrás de otra dentro del árbol, cada paso tiene como mucho 7.
 - **Promediar lo que queda, no los turnos.** El valor es 0,965 elevado a los turnos que faltan. Un futuro que acaba en captura cuenta aunque otros muchos no acaben.
 - **No repetir.** Quien caza bien nunca necesita pasar dos veces por la misma situación. Con esa regla en la búsqueda gana 479 partidas de 480; sin ella, 396.

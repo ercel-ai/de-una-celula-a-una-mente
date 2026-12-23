@@ -129,7 +129,7 @@ layout(location=0) in vec4 seg;layout(location=1) in vec4 dat;
 out vec2 lp;flat out float Lp,sp0,px,hu,luz,act,fun,sem,punta;
 void main(){int e;vec4 S;float s0,ord=0.;
  if(modo==1){int i=gl_InstanceID%nU;e=gl_InstanceID/nU;S=texelFetch(tru,ivec2(i,0),0);s0=texelFetch(tru,ivec2(i,1),0).x;}
- else{S=seg;s0=dat.x;ord=dat.y;e=int(dat.z);}
+ else{S=seg;s0=dat.x;ord=dat.y;e=int(dat.z);}bool ajeno=modo!=1&&s0<0.;if(ajeno)s0=-1.-s0;
  vec4 a0=texelFetch(ent,ivec2(e,0),0),a1=texelFetch(ent,ivec2(e,1),0),a2=texelFetch(ent,ivec2(e,2),0);
  if(modo==3){if(e!=fe||dat.w!=a2.z){gl_Position=vec4(2,2,2,1);return;}a0=vec4(fan.xy,1.,fan.z);a1=vec4(.55,.62,fan.w,fcur);}
  float cur=modo==2?999.:a1.w,rev=modo==1?1.:clamp(cur-ord,0.,1.);fun=modo==2?a2.w*velo:a1.z*velo;
@@ -139,7 +139,7 @@ void main(){int e;vec4 S;float s0,ord=0.;
  if(max(abs(sa.x)-h.x,abs(sa.y)-h.y)>60.*pu+40.)return;
  vec2 d=sb-sa;float l=length(d);d=l>1e-4?d/l:vec2(1,0);float g=1.+1.6/rp;vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);
  vec2 q=vec2(mix(-rp*g,l+rp*g,c.x),(c.y*2.-1.)*rp*g);gl_Position=vec4((sa+d*q.x+vec2(-d.y,d.x)*q.y)/h,0,1);
- lp=q/rp;Lp=l/rp;sp0=s0*pu/rp;px=rp;float lej=smoothstep(3.2,1.2,R*pu);hu=modo==1?mix(1.02,.72,lej):mix(a1.x,min(1.,a1.x+.34),lej);luz=a1.y*(modo==1?mix(1.1,.42,lej):mix(1.12,1.75,lej))*min(1.,.35+.65*R*pu/minpx);act=modo==1?0.:1.3*exp(-max(0.,cur-ord-1.)*.42);punta=float(rev<1.);sem=a2.x;}`,
+ lp=q/rp;Lp=l/rp;sp0=s0*pu/rp;px=rp;float lej=smoothstep(3.2,1.2,R*pu);hu=ajeno?1.02:modo==1?mix(1.02,.72,lej):mix(a1.x,min(1.,a1.x+.34),lej);luz=a1.y*(modo==1?mix(1.1,.42,lej):mix(1.12,1.75,lej))*min(1.,.35+.65*R*pu/minpx);act=modo==1||ajeno?0.:1.3*exp(-max(0.,cur-ord-1.)*.42);punta=float(rev<1.);sem=a2.x;}`,
       `${GLSL_CELULA}
 in vec2 lp;flat in float Lp,sp0,px,hu,luz,act,fun,sem,punta;uniform float t;out vec4 o;
 vec3 tono(float h){vec3 c=mix(vec3(.05,.08,.75),vec3(.07,.28,1.),smoothstep(0.,.42,h));c=mix(c,vec3(.26,.74,1.),smoothstep(.36,.80,h));return mix(c,vec3(.80,.95,1.),.85*smoothstep(.86,1.05,h));}
@@ -566,7 +566,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         datos = RED_DIBUJO.datos;
       let al = {},
         tanda = 0,
-        recuerda = true;
+        recuerda = true,
+        deExamen = null;
       const nuevo = (ramas) => {
         const w = new Worker(url);
         w.postMessage({ tipo: 'iniciar', pesos: datos, wasm: WASM_DIBUJO, ramas });
@@ -575,10 +576,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         w.addEventListener('message', apunta);
         return w;
       };
-      // El pulso: cada mensaje de un trabajador trae las multiplicaciones que ha hecho desde el anterior. Se suman las del último segundo
+      // El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha hecho desde el anterior. Se suman las del último segundo
       const golpes = [],
         apunta = ({ data: d, target: w }) => {
-          if (d.ops > 0) golpes.push([performance.now(), d.ops, w]);
+          if (d.ops > 0) golpes.push([performance.now(), d.ops, w, d.acabados || 0]);
         };
       const pulso = () => {
         const t = performance.now() - 1000;
@@ -587,6 +588,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         golpes.splice(0, i);
         return {
           ops: golpes.reduce((s, g) => s + g[1], 0),
+          dibujos: golpes.reduce((s, g) => s + g[3], 0),
           hilos: new Set(golpes.map((g) => g[2])).size,
         };
       };
@@ -620,6 +622,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         w.onmessage = ({ data: d }) => {
           if (d.tipo === 'error') return console.log('mente', d.mensaje, d.de || '');
           if (d.v !== tanda) return;
+          if (d.tipo === 'examinado') return deExamen(d);
           if (d.tipo === 'puntos') {
             const p = d.datos;
             for (let i = 0; i < p.length; i += 5) llega(p[i], d.v, p[i + 1], p[i + 2], p[i + 3]);
@@ -675,13 +678,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         idea.hecho = true;
         clearTimeout(idea.reloj);
         const l = idea.dibujos,
-          acabados = l.filter((d) => d.soltura !== undefined);
-        const media = acabados.reduce((s, d) => s + d.soltura, 0) / Math.max(1, acabados.length);
-        for (const d of l)
-          if (d.nota !== undefined)
-            // y que le salga natural
-            d.nota = Math.min(1, d.nota * Math.exp(0.3 * ((d.soltura ?? -9) - media)));
-        const puesto = (d) => d.nota ?? (d.soltura !== undefined ? -1 : -2);
+          puesto = (d) => d.nota ?? (d.soltura !== undefined ? -1 : -2);
         l.sort((a, b) => puesto(b) - puesto(a));
         for (const d of l) cand.delete(d.id);
         al.juicio(idea, l[0]);
@@ -835,6 +832,22 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           mir = { id, tanda: t, red, pts, c, i: 0, k: ++kMir, mapas: [], mira: [] };
           pasoMirada();
         },
+        examen(lista, t, hecho) {
+          tanda = t;
+          cand.clear();
+          cola = [];
+          deExamen = hecho;
+          manos.forEach((w, i) => {
+            w.libre = false;
+            w.postMessage({
+              tipo: 'examen',
+              v: t,
+              lista: lista
+                .filter((_, k) => k % manos.length === i)
+                .map((q) => ({ id: q.id, puntos: plano(q.puntos) })),
+            });
+          });
+        },
         // quita o devuelve la memoria a todos los trabajadores, también a mitad de un dibujo
         memoria(si) {
           recuerda = si;
@@ -859,6 +872,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           URL.revokeObjectURL(url);
         },
         trabajadores: NT,
+        ramas: RAMAS,
         ritmo: () => manos.reduce((s, w) => s + (w.ritmo || 0), 0),
         ocupada: () => manos.some((w) => !w.libre),
       };
@@ -1066,7 +1080,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
     const ultima = () => (red.length ? red[red.length - 1] : [128, 128, 1]);
     let red = []; // las fichas de tu dibujo, como las ve la red
-    const pon = (e, x, y, pl) => {
+    const pon = (e, x, y, pl, ajeno) => {
       const o = e.n++;
       if (!pl) {
         if (hoy.n < CAPS) {
@@ -1076,7 +1090,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           d[i + 1] = e.py;
           d[i + 2] = x;
           d[i + 3] = y;
-          d[i + 4] = e.arc;
+          d[i + 4] = ajeno ? -1 - e.arc : e.arc;
           d[i + 5] = o;
           d[i + 6] = e.i;
           d[i + 7] = e.gen;
@@ -1482,6 +1496,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       return l;
     };
     const limpia = () => {
+      const habia = !!muro;
+      muro = null;
+      midiendo = false;
+      cuentaTodo = 0;
       for (const c of cel)
         if (!c.muere) {
           c.muere = 0.5;
@@ -1506,7 +1524,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       for (const e of ents) {
         e.tf = 0;
         vacia(e);
+        if (habia) e.c = -1;
       }
+      if (habia) nE = 0;
       kHalo = 0;
       lejosA = 0;
       prob = new Float32Array(NC).fill(1 / NC);
@@ -1721,6 +1741,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         return c;
       };
     const pide = (txt) => {
+      if (muro) return false;
       const c = busca(txt),
         ll = llano(txt);
       parecido =
@@ -1790,7 +1811,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
     // Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo lo dibujado: las mismas multiplicaciones
     // por segundo y unas cuarenta veces menos dibujos. Los que están a medias siguen donde iban
-    let olvida = false,
+    let muro = null,
+      olvida = false,
       conMando = false,
       tSin = 0,
       hSin = 0,
@@ -1974,6 +1996,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const guion = (dt) => {
       dtA = dt;
       repasa();
+      cuentaExamen();
       if (peli) {
         if (typeof dormir === 'number') {
           dormir -= dt;
@@ -2189,8 +2212,16 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       }
       // con el ratón encima de una idea, se ve en grande sobre tu trazo antes de elegirla
       {
-        const q =
-          encima && raton.hay && encima.fin && lejos < 0.3 && !trazando && !(ia && ia.e === encima)
+        const q = muro
+          ? encima?.fin
+            ? encima
+            : muro.ve
+          : encima &&
+              raton.hay &&
+              encima.fin &&
+              lejos < 0.3 &&
+              !trazando &&
+              !(ia && ia.e === encima)
             ? encima
             : null;
         if (q && fan.e !== q) {
@@ -2424,6 +2455,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         n = vertical ? 5 : 8,
         l = [];
       if (encima && encima.c >= 0) l.push(encima);
+      if (muro?.ve && !encima) l.push(muro.ve);
       if (lejos < 0.35)
         for (let i = 0; i < nE; i++) {
           const e = ents[i];
@@ -2461,14 +2493,18 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         let r = rot.find((r) => r.e === e) || rot.find((r) => !r.e);
         if (!r) continue;
         r.e = e;
-        if (r.c !== e.c) {
-          r.c = e.c;
-          r.s.textContent = ES[e.c];
-          r.an = ES[e.c].length * 7.4 + 8;
+        const tx = muro ? (e.bien ? ES[e.c] : `dice ${ES[e.dice]}, era ${ES[e.c]}`) : ES[e.c];
+        if (r.c !== tx) {
+          r.c = tx;
+          r.s.textContent = tx;
+          r.an = tx.length * 7.4 + 8;
         }
-        r.s.classList.toggle('dibujo-uno', e === encima || e.k === 0);
+        r.s.classList.toggle('dibujo-uno', e === encima || e.k === 0 || !!muro);
         e.yb = e.yb === undefined ? bajo(e) : e.yb + (bajo(e) - e.yb) * 0.12;
-        const p = aVentana(e.x, e.y - e.s * (e.yb - 128), e.z, c),
+        const p =
+            muro && e === muro.ve && !encima
+              ? aVentana(0, -128, 0, c)
+              : aVentana(e.x, e.y - e.s * (e.yb - 128), e.z, c),
           q = lim(p[0], 40, AN - 40);
         r.s.style.transform = `translate(${q.toFixed(1)}px,${(p[1] + 9).toFixed(1)}px) translate(-50%,0)`;
         const pisa = hay.some(
@@ -2722,7 +2758,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         acabaTrazo();
         return;
       }
-      if (q.e) {
+      if (muro) {
+        if (!q.e && zoom < 1.01 && !exa) boton(false);
+      } else if (q.e) {
         tocaVisitante();
         elige(q.e);
       } else if (lejos > 0.35 && zoom < 1.01 && dentroCentro(q.p)) boton(false);
@@ -2744,7 +2782,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       (ev) => {
         ev.preventDefault();
         const q = donde(ev);
-        if (!red.length || trazando) return;
+        if ((!red.length && !muro) || trazando) return;
         if (lejosA) {
           if (ev.deltaY > 0 && zoom <= 1.001) {
             if (T - tRueda < 1.8) ev.stopPropagation();
@@ -2776,6 +2814,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       else i.select();
     });
     const boton = (v) => {
+      if (muro) {
+        exa?.acaba();
+        limpia();
+        pista(true);
+        di('Dibuja lo que quieras.<br>Con medio trazo ya empieza a imaginar.');
+        return;
+      }
       paseo.x = paseo.y = 0;
       encima = null;
       v ? verTodo() : cerca();
@@ -2785,11 +2830,12 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       tocaVisitante();
       limpia();
       pista(true);
-      di('Dibuja lo que quieras.<br>Con medio trazo le basta.');
+      di('Dibuja lo que quieras.<br>Con medio trazo ya empieza a imaginar.');
     });
     $('otra').addEventListener('click', () => {
       tocaVisitante();
-      otra();
+      if (muro) boton(false);
+      else otra();
     });
     $('todo').addEventListener('click', () => {
       tocaVisitante();
@@ -2807,6 +2853,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     $('panel').innerHTML =
       `<button type="button" class="dibujo-cierra">Cerrar</button><h2>Lo que está pensando</h2><ol></ol>
 <label for="dibujo-temp">Imaginación</label><input id="dibujo-temp" type="range" min="0.2" max="1.4" step="0.02" value="0.62"><div class="dibujo-extremos"><span>Va a lo seguro</span><span>Delira</span></div>
+<div class="dibujo-prueba"><h3>Ponla a prueba</h3><p>Sin memoria relee todo para poner cada punto. En el examen ve medio dibujo de otra persona, que nunca ha visto, y tiene que decir qué es.</p><button type="button" data-q="sin">Quítale la memoria</button><button type="button" data-q="examen">Examínala aquí</button></div>
 <h3>Qué está pasando</h3>
 <p>La red dibuja como tú: decide dónde va la punta del lápiz, un punto detrás de otro. No busca dibujos ni los copia. No tiene ninguno guardado.</p>
 <p>De sus ideas favoritas hace varios dibujos. Luego los mira sin saber qué eran y te enseña el que mejor reconoce.</p>
@@ -2843,7 +2890,30 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
               : tomadas,
         );
     };
+    // dentro de la obra, estos dos mandos los pone la obra
+    $('panel')
+      .querySelector('.dibujo-prueba')
+      .addEventListener('click', (e) => {
+        const q = e.target.dataset.q;
+        if (!q) return;
+        abre(false);
+        if (q === 'examen') examen();
+        else {
+          const si = !olvida;
+          exa?.acaba();
+          if (muro) limpia();
+          tocaVisitante();
+          quitaMemoria(si);
+        }
+      });
     const abre = (v) => {
+      if (v) {
+        const d = $('panel').querySelector('.dibujo-prueba');
+        d.hidden = !!window.OBRA;
+        d.querySelector('button').textContent = olvida
+          ? 'Devuélvele la memoria'
+          : 'Quítale la memoria';
+      }
       $('panel').hidden = !v;
       sec.classList.toggle('dibujo-con-panel', v);
       $('b-dentro').setAttribute('aria-expanded', v);
@@ -2895,6 +2965,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       mente.intentos = Math.round(lim(v, 1, 64));
       clearTimeout(tInt);
       tInt = setTimeout(() => {
+        exa?.acaba();
+        if (muro) limpia();
         tocaVisitante();
         if (!red.length) {
           const q = redonda(DEMOS[0][0]);
@@ -2962,6 +3034,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     let recibido = false;
     // Deja la pieza como nada más abrirse, sin restos de la visita anterior
     const deCero = () => {
+      exa?.acaba();
       if (olvida) {
         olvida = false;
         mente.memoria(true);
@@ -3056,13 +3129,19 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         }
       },
       sin(si) {
-        if (si !== olvida) tocaVisitante();
+        exa?.acaba();
+        if (si !== olvida) {
+          if (muro) limpia();
+          tocaVisitante();
+        }
         quitaMemoria(si);
       },
+      quitado: () => olvida,
       pulso: () => mente.pulso(),
       dentro(si) {
         if (si === $('panel').hidden) abre(si);
       },
+      examen: (a) => examen(a),
       // trozos literales de lo que está corriendo, con un número que se puede tocar
       codigo: () => [
         {
@@ -3155,8 +3234,271 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         },
         api,
       };
+
+    // ---------- el examen, aquí y ahora ----------
+    // 512 dibujos de otras personas que la red no ha visto. De cada uno ve la mitad, dice qué es y lo termina. Primero con memoria y luego sin ella, el mismo tiempo.
+    let exa = null;
+    const cargaExamen = () =>
+      window.EXAMEN_DIBUJO
+        ? Promise.resolve()
+        : new Promise((si, no) => {
+            const s = document.createElement('script');
+            s.src = 'dibujo-examen.js';
+            s.onload = si;
+            s.onerror = () => no(new Error('no se ha podido cargar el examen'));
+            document.head.appendChild(s);
+          });
+    const casosExamen = () => {
+      const b = atob(window.EXAMEN_DIBUJO),
+        o = [];
+      for (let i = 0; i < b.length; ) {
+        const g = (k) => b.charCodeAt(i + k),
+          c = g(0),
+          n = g(1),
+          p = [];
+        for (let k = 0; k < n; k++)
+          p.push([g(2 + 2 * k), g(3 + 2 * k), (g(2 + 2 * n + (k >> 3)) >> (k & 7)) & 1]);
+        i += 2 + 2 * n + Math.ceil(n / 8);
+        // encajado en la hoja como en el examen grande, y cortado a la mitad de su longitud
+        let x0 = 1e9,
+          y0 = 1e9,
+          x1 = -1e9,
+          y1 = -1e9;
+        for (const q of p) {
+          x0 = Math.min(x0, q[0]);
+          y0 = Math.min(y0, q[1]);
+          x1 = Math.max(x1, q[0]);
+          y1 = Math.max(y1, q[1]);
+        }
+        const e = 170 / Math.max(x1 - x0, y1 - y0, 1),
+          f = p
+            .slice(0, 159)
+            .map((q) => [
+              (q[0] - x0) * e + 128 - ((x1 - x0) * e) / 2,
+              (q[1] - y0) * e + 128 - ((y1 - y0) * e) / 2,
+              q[2],
+            ]);
+        let t = 0;
+        const l = f.map((q, k) =>
+          k && !q[2] ? (t += Math.hypot(q[0] - f[k - 1][0], q[1] - f[k - 1][1])) : t,
+        );
+        o.push({ c, f: f.slice(0, l.findIndex((v) => v >= t / 2 - 1e-6) + 1) });
+      }
+      return o;
+    };
+    const examen = (avisa) => {
+      let suelta;
+      const fin = new Promise((r) => (suelta = r)),
+        res = {
+          pregunta: 'Ve medio dibujo que nunca ha visto. ¿Adivina qué es?',
+          unidad: 'aciertos',
+          maneras: mente.ramas,
+          con: { bien: 0, hechos: 0, total: 0 },
+          sin: { bien: 0, hechos: 0, total: 0 },
+        };
+      const acaba = () => {
+        if (!exa || exa.res !== res) return;
+        exa = null;
+        mente.para();
+        if (olvida) {
+          olvida = false;
+          mente.memoria(true);
+        }
+        suelta(res);
+      };
+      exa?.acaba();
+      const yo = (exa = { res, acaba, fase: '', ult: null });
+      const tanda = (cual, casos, tope) =>
+        new Promise((listo) => {
+          const r = res[cual];
+          r.total = casos.length;
+          yo.fase = cual;
+          tandaN++;
+          giraTanda();
+          if (muro) muro.ve = null;
+          yo.ult = null;
+          for (const e of ents) {
+            vacia(e);
+            e.tf = 0;
+            e.c = -1;
+          }
+          nE = Math.min(casos.length, NF);
+          for (let i = 0; i < nE; i++) {
+            const e = ents[i];
+            Object.assign(e, {
+              c: casos[i].c,
+              v: 0,
+              k: i,
+              sit: SIT[i],
+              x: SIT[i].x,
+              y: SIT[i].y,
+              z: SIT[i].z,
+              s: SIT[i].s / 256,
+              tx: SIT[i].x,
+              ty: SIT[i].y,
+              tz: SIT[i].z,
+              ts: (SIT[i].s / 256) * 0.96,
+              tl: 0.5,
+              th: 0.5,
+              ret: 0,
+              edad: 0,
+              fun: 0,
+              tf: 0,
+              gen: ((e.gen || 0) + 1) % 65536,
+              ju: 0,
+            });
+          }
+          const t0 = performance.now();
+          yo.para = () => {
+            clearTimeout(rel);
+            listo(performance.now() - t0);
+          };
+          const rel = setTimeout(yo.para, tope);
+          mente.examen(
+            casos.map((q, i) => ({ id: i, puntos: q.f })),
+            tandaN,
+            (d) => {
+              if (exa !== yo || yo.fase !== cual || performance.now() - t0 > tope) return;
+              const q = casos[d.id],
+                bien = d.dice === q.c;
+              r.hechos++;
+              if (bien) r.bien++;
+              const e = ents[d.id];
+              if (e && d.id < nE) {
+                const p = q.f[0];
+                e.px = p[0];
+                e.py = p[1];
+                for (const w of q.f) pon(e, w[0], w[1], w[2], true);
+                const u = q.f[q.f.length - 1];
+                e.px = u[0];
+                e.py = u[1];
+                for (let k = 0; k < d.pts.length; k += 3)
+                  pon(e, d.pts[k], d.pts[k + 1], d.pts[k + 2]);
+                e.fin = true;
+                e.bien = bien;
+                e.dice = d.dice;
+                e.tf = 1;
+                e.tl = bien ? 1.05 : 0.34;
+                e.th = bien ? 0.62 : 0.12;
+                hechos++;
+                yo.ult = { e, era: q.c, dice: d.dice, bien, seguro: d.seguro };
+              }
+              avisa?.({
+                con: { ...res.con },
+                sin: { ...res.sin },
+                fase: cual,
+                ultimo: { era: ES[q.c], dice: ES[d.dice], bien, seguro: d.seguro },
+              });
+              if (r.hechos >= casos.length) yo.para();
+            },
+          );
+        });
+      (async () => {
+        try {
+          await cargaExamen();
+          if (exa !== yo) return suelta(res);
+          const casos = casosExamen();
+          tocaVisitante();
+          limpia();
+          muro = { ve: null, t: -9 };
+          lejosA = 1;
+          zoom = 1;
+          await new Promise((r) => setTimeout(r, 250));
+          if (exa !== yo) return suelta(res);
+          mente.memoria(true);
+          olvida = false;
+          res.con.total = res.sin.total = casos.length;
+          const ms = await tanda('con', casos, 9000);
+          if (exa !== yo) return suelta(res);
+          res.segundos = ms / 1000;
+          yo.fase = '';
+          await new Promise((r) => setTimeout(r, 1500));
+          if (exa !== yo) return suelta(res);
+          olvida = true;
+          mente.memoria(false);
+          await tanda('sin', casos, ms);
+          if (exa !== yo) return suelta(res);
+          yo.fase = 'fin';
+          di(
+            `${cuantos(res.con.hechos)} dibujos en ${res.segundos.toFixed(0)} segundos: acierta ${miles(res.con.bien)}.<br>Sin memoria, solo ${cuantos(res.sin.hechos)} dibujos.`,
+          );
+          acaba();
+        } catch (x) {
+          console.log('examen', x.message);
+          res.error = x.message;
+          if (exa === yo) exa = null;
+          suelta(res);
+        }
+      })();
+      return {
+        fin,
+        corta() {
+          const mia = exa === yo;
+          acaba();
+          if (mia && muro) boton(false);
+        },
+      };
+    };
+    const cuentaExamen = () => {
+      if (!exa || !exa.fase || exa.fase === 'fin') return;
+      const r = exa.res[exa.fase];
+      if (muro && exa.ult && T - muro.t > 0.6) {
+        muro.ve = exa.ult.e;
+        muro.t = T;
+      }
+      di(
+        `${exa.fase === 'con' ? `Medio dibujo de otra persona. Dice qué es e imagina ${mente.ramas} finales.` : 'Lo mismo sin memoria, y el mismo tiempo.'}<br>Acierta ${cuantos(r.bien)} de ${miles(r.hechos)}.`,
+      );
+    };
     return api;
   }
+  // Qué cree la red que es un dibujo a medias, calculado al preguntar, con un trabajador aparte. trazos: [[x,y,x,y…]…] en 0..255; n: cuántos puntos ve.
+  // El dibujo se encaja entero en la hoja y luego se corta, igual que en el examen
+  let ojo = null;
+  const mira = (trazos, n = 1e9) => {
+    if (!ojo) {
+      const url = URL.createObjectURL(
+          new Blob(['(' + TRABAJADOR_DIBUJO + ')()'], { type: 'text/javascript' }),
+        ),
+        w = new Worker(url);
+      ojo = { w, fila: [] };
+      w.postMessage({ tipo: 'iniciar', pesos: RED_DIBUJO.datos, wasm: WASM_DIBUJO, ramas: 1 });
+      w.onmessage = ({ data: d }) => {
+        if (d.tipo === 'clases') ojo.fila.shift()(d.probs);
+      };
+    }
+    const p = [];
+    for (const t of trazos)
+      for (let i = 0; i < t.length; i += 2) p.push([t[i], t[i + 1], i ? 0 : 1]);
+    const X = p.map((q) => q[0]),
+      Y = p.map((q) => q[1]),
+      a = Math.min(...X),
+      b = Math.min(...Y),
+      c = Math.max(...X),
+      d = Math.max(...Y),
+      e = 170 / Math.max(c - a, d - b, 1),
+      f = new Float32Array(3 * Math.min(n, p.length, 159));
+    for (let i = 0; 3 * i < f.length; i++)
+      f.set(
+        [
+          (X[i] - a) * e + 128 - ((c - a) * e) / 2,
+          (Y[i] - b) * e + 128 - ((d - b) * e) / 2,
+          p[i][2],
+        ],
+        3 * i,
+      );
+    return new Promise((si) => {
+      ojo.fila.push((pr) =>
+        si(
+          [...pr.keys()]
+            .sort((x, y) => pr[y] - pr[x])
+            .slice(0, 3)
+            .map((k) => ({ clase: k, nombre: RED_DIBUJO.ES[k], p: pr[k] })),
+        ),
+      );
+      ojo.w.postMessage({ tipo: 'prefijo', v: 1, puntos: f });
+    });
+  };
   window.PIEZAS.dibujo = {
     monta(s) {
       if (!P) P = monta(s);
@@ -3184,14 +3526,21 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     sin(si) {
       P?.sin(!!si);
     },
+    quitado() {
+      return !!P?.quitado();
+    },
     pulso() {
-      return P ? P.pulso() : { ops: 0, hilos: 0 };
+      return P ? P.pulso() : { ops: 0, hilos: 0, dibujos: 0 };
     },
     codigo() {
       return P ? P.codigo() : [];
     },
     dentro(si) {
       P?.dentro(!!si);
+    },
+    mira,
+    examen(avisa) {
+      return P ? P.examen(avisa) : { fin: Promise.resolve(null), corta() {} };
     },
   };
 })();

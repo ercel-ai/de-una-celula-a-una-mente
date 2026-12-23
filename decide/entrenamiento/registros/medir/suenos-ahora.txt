@@ -1,0 +1,2 @@
+Con el motor.cpp que se entrega: ./suenos pesos.bin 40 200
+s2.bin: captura 52% en 44.1 turnos | se mueven 95% de lo posible | se alejan 7.5 casillas en 20 turnos | le quedan 53.6, a los 20 31.9, a los 40 17.5 | 217 evaluaciones

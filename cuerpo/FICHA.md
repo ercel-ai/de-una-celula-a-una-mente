@@ -3,14 +3,14 @@
 | | |
 |---|---|
 | Qué hace | Mueve un cuerpo de tres a seis patas hacia donde se le pide. Si pierde una pata, cambia el paso, y la pata suelta vuelve |
-| Tipo | Una red con memoria, copiada en cada pieza del cuerpo. Cada copia oye a las que toca |
+| Tipo | Una red con memoria, copiada en cada pieza del cuerpo. Cada copia oye a las que toca, y solo la del centro sabe hacia dónde ir |
 | Tamaño | 8.690 números (17 kB) |
 | Aprendió con | Práctica en una física simulada propia: cuerpos, suelos y empujones al azar. No ha visto a nadie andar |
-| Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 64,9 millones de decisiones, 32 minutos, 4 núcleos. Con las rodillas cruzadas, 31 millones más |
+| Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 96 millones de decisiones, 44 minutos. Los 35 primeros usó dos de los cuatro núcleos. Con las rodillas cruzadas, 41 millones más, en 16 minutos |
 | Examen | [Resultados](../docs/RESULTADOS.md#la-que-anda) |
 
-**Dónde falla.** Con dos patas de nacimiento no sabe andar, y con tres la mitad de los cuerpos casi se paran. En colinas y escalones, la mitad de los cuerpos casi se paran. Con las rodillas cruzadas necesita un punto de azar en los gestos.
+**Dónde falla.** Con dos patas de nacimiento no sabe andar. Si pierde dos de golpe, un tercio de los cuerpos casi se paran; si pierde tres, la mayoría. En colinas y escalones, más de un tercio. Sin nada de azar en los gestos va más despacio. Y al aprender a andar con las rodillas cruzadas olvida buena parte de lo anterior: son dos redes.
 
-**Lo que se le da hecho.** La dirección de la luz, y un empujón del programa si se atasca. A la pata suelta, dónde está su cuerpo y un imán que engancha de cerca.
+**Lo que se le da hecho.** Al centro, la dirección de la luz, y un empujón del programa si se atasca. A la pata suelta, dónde está su cuerpo y un imán que engancha de cerca.
 
-**Ficheros.** En `entrenamiento/`: `cuerpo.h` (física), `red.h` (red y derivadas), `mundo.h` (mundos y premios), `entrena.cpp` (aprendizaje), `web.cpp` (motor de la página), `desde-cero.sh` (repetirlo). En `fuentes/`, la escena. Registros y órdenes, en [`entrenamiento/registros/ORDENES.md`](entrenamiento/registros/ORDENES.md).
+**Ficheros.** En `entrenamiento/`: `cuerpo.h` (física), `red.h` (red y derivadas), `mundo.h` (mundos y premios), `entrena.cpp` (aprendizaje), `web.cpp` (motor de la página), `entrena_todo.sh` (repetirlo), `mide_todo.sh` (repetir las medidas), `RED.json` (qué fichero de pesos es cada cosa). `version1/` es la red anterior, con su motor y sus medidas. En `fuentes/`, la escena. Registros y órdenes, en [`entrenamiento/registros/ORDENES.md`](entrenamiento/registros/ORDENES.md).

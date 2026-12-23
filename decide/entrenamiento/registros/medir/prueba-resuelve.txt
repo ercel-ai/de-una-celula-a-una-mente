@@ -1,0 +1,20 @@
+18x11 N=146 maxT= 58 nunca=0 |  155M estados, 0 diferencias | 0.62 s (exacto2 9.30 s)
+11x18 N=148 maxT= 54 nunca=0 |  164M estados, 0 diferencias | 0.62 s (exacto2 8.91 s)
+18x11 N=138 maxT= 58 nunca=0 |  124M estados, 0 diferencias | 0.57 s (exacto2 7.23 s)
+11x18 N=150 maxT= 58 nunca=0 |  173M estados, 0 diferencias | 0.60 s (exacto2 8.99 s)
+18x11 N=138 maxT= 64 nunca=0 |  124M estados, 0 diferencias | 0.59 s (exacto2 7.08 s)
+11x18 N=137 maxT= 56 nunca=0 |  120M estados, 0 diferencias | 0.37 s (exacto2 4.94 s)
+18x11 N=146 maxT= 60 nunca=0 |  155M estados, 0 diferencias | 0.54 s (exacto2 8.04 s)
+11x18 N=143 maxT= 58 nunca=0 |  143M estados, 0 diferencias | 0.41 s (exacto2 6.20 s)
+18x11 N=140 maxT= 56 nunca=0 |  131M estados, 0 diferencias | 0.46 s (exacto2 6.23 s)
+11x18 N=141 maxT= 58 nunca=0 |  135M estados, 0 diferencias | 0.38 s (exacto2 5.57 s)
+18x11 N=148 maxT= 58 nunca=0 |  164M estados, 0 diferencias | 0.50 s (exacto2 7.53 s)
+11x18 N=139 maxT= 56 nunca=0 |  128M estados, 0 diferencias | 0.36 s (exacto2 5.58 s)
+16x12 N=147 maxT= 56 nunca=0 |  159M estados, 0 diferencias | 0.53 s (exacto2 8.15 s)
+14x14 N=141 maxT= 58 nunca=0 |  135M estados, 0 diferencias | 0.44 s (exacto2 6.47 s)
+18x11 N= 78 maxT= 50 nunca=0 |   13M estados, 0 diferencias | 0.04 s (exacto2 0.50 s)
+11x18 N= 78 maxT= 50 nunca=0 |   13M estados, 0 diferencias | 0.04 s (exacto2 0.46 s)
+17x13 N=113 maxT= 56 nunca=0 |   56M estados, 0 diferencias | 0.20 s (exacto2 2.58 s)
+18x11 N=198 no cabe: rechazado
+22x11 N=242 no cabe: rechazado
+17 mundos, 2091228360 estados, 0 diferencias

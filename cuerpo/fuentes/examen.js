@@ -8,7 +8,7 @@ function EXAMINADOR() {
     META = 5; // aprueba quien avanza 5 metros en esos 10 segundos (se le pide 1 metro por segundo)
   onmessage = async (e) => {
     try {
-      const { wasm, red, semilla, total, limite } = e.data,
+      const { wasm, red, azar, semilla, total, limite } = e.data,
         t0 = performance.now();
       const X = (
           await WebAssembly.instantiate(wasm, {
@@ -42,7 +42,7 @@ function EXAMINADOR() {
             return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
           }; // los mismos cuerpos para las dos pruebas
           X.crea(0, L, 0, semilla + g, 0);
-          X.ponRuido(0, 0);
+          X.ponRuido(0, azar);
           X.ponNervio(0, nervio);
           for (let k = 0; k < 4; k++) {
             X.mundo(0, k, 0.5 + 0.7 * u(), 9.81);

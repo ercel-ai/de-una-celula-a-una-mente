@@ -22,13 +22,17 @@ La búsqueda no distinguía entre acercarse y pasar otra vez por el mismo sitio.
 
 ## «La fuerza bruta no gana ninguna» no era verdad
 
-La primera versión de este repositorio decía que buscar sin la red no ganaba nada. Lo que se había medido era buscar con una red de números al azar, que solo mete ruido. Con una regla escrita a mano en su lugar, la misma búsqueda gana 440 de las 480 partidas. La red sigue ganando más, 479, y más deprisa. Pero la diferencia es esa, no todo o nada.
+La primera versión de este repositorio decía que buscar sin la red no ganaba nada. Lo que se había medido era buscar con una red de números al azar, que solo mete ruido. Con una regla escrita a mano en su lugar, la misma búsqueda gana 440 de las 480 partidas.
 
-En bruto: `decide/entrenamiento/medidas/mano/`.
+Y tampoco era ese el mejor rival. Una regla parecida pero sin búsqueda, que elige de golpe la jugada de los tres que más terreno le quita a la presa, gana 464. Buscar con ella la empeora. La red sigue ganando más, 479, y más deprisa. Pero la diferencia es esa, no todo o nada.
+
+La lección: antes de decir que algo es imprescindible, poner en su lugar el mejor sustituto barato que se nos ocurra, no ruido.
+
+En bruto: `decide/entrenamiento/medidas/`.
 
 ## Creímos saber qué arregló la pata suelta
 
-Durante doce minutos una pata suelta avanzaba a 6 milímetros por segundo. Se puntuó a las patas sueltas aparte de los cuerpos que andan y llegó a 0,33 metros por segundo. Parecía la causa. Pero a la vez habían cambiado el premio y los castigos de la pata, cuántos mundos había solo con patas sueltas y cinco ajustes más. Al repetirlo desde cero quitando solo la puntuación aparte, la pata también aprendía. No sabemos qué lo arregló, ni si bastaba con más tiempo.
+En la primera versión, durante doce minutos una pata suelta avanzaba a 6 milímetros por segundo. Se puntuó a las patas sueltas aparte de los cuerpos que andan y llegó a 0,33 metros por segundo. Parecía la causa. Pero a la vez habían cambiado el premio y los castigos de la pata, cuántos mundos había solo con patas sueltas y cinco ajustes más. Al repetirlo desde cero quitando solo la puntuación aparte, la pata también aprendía. No sabemos qué lo arregló, ni si bastaba con más tiempo.
 
 La lección es cambiar una cosa cada vez, y repetir desde cero antes de contar una causa.
 
@@ -36,13 +40,23 @@ Registros: `cuerpo/entrenamiento/registros/fallidos/` (x, i, j), `k.log` y `ensa
 
 ## Aprender en directo en el navegador
 
-La idea era que la criatura volviera a aprender a andar delante de ti al cruzarle las rodillas. Probado con el mismo motor de la página: al cruzárselas caía de 0,70 a 0,3 metros por segundo, y en un minuto de práctica no remontaba, acababa en 0,2. Así que se grabó el entrenamiento de verdad y la página lo reproduce, y así se dice.
+La idea era que la criatura volviera a aprender a andar delante de ti al cruzarle las rodillas. Probado con el mismo motor de la página: al cruzárselas a la primera versión caía de 0,70 a 0,3 metros por segundo, y en un minuto de práctica no remontaba, acababa en 0,2. Así que se grabó el entrenamiento de verdad y la página lo reproduce, y así se dice.
 
 Registros: `cuerpo/entrenamiento/registros/fallidos/vivo*`.
 
-## Los mensajes no eran imprescindibles
+## Los mensajes sobraban
 
-Al cortar los mensajes entre piezas, la red que anda casi se para. Parecía la prueba de que hacían falta. Se entrenaron otras redes desde cero, con mensajes y sin ellos, y la que nunca los tuvo también aprende a andar: en llano va algo más despacio (0,82 metros por segundo contra 0,93) y aguanta mejor perder una pata (0,82 contra 0,58). La conclusión correcta es más modesta: esta red aprendió a coordinarse así. Están todas las medidas en [RESULTADOS.md](RESULTADOS.md#la-que-anda).
+En la primera versión, al cortar los mensajes entre piezas la red casi se paraba. Parecía la prueba de que hacían falta. Se entrenaron otras dos redes desde cero, 64,9 millones de decisiones cada una, una con mensajes y otra sin ellos. La que nunca se habló andaba igual, 0,97 metros por segundo contra 0,95, y aguantaba mejor perder una pata, 0,83 contra 0,78. A cada pieza se le decía hacia dónde ir, así que hablarse no servía de nada.
+
+En vez de contarlo de otra manera se cambió el problema: el rumbo solo lo sabe el centro. Ahora otra red que nunca pudo hablarse no va a ninguna parte, y la que sí puede, con las mismas decisiones, va a 0,95. Es un entrenamiento de cada tipo.
+
+La primera versión, entera: `cuerpo/entrenamiento/version1/`. Las medidas: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
+
+## Quitarles el rumbo a las patas, a la primera, no funcionó
+
+Sin decírselo desde el primer día, a los 5 millones de decisiones no se movía. Quitándoselo de golpe a la que ya andaba, cayó a 0,11 de lo que se le pedía. Imitando a la que era antes funcionó, pero no a la primera: en un intento, por un fallo nuestro, las patas sueltas tampoco sabían el rumbo; en el siguiente, al acabar de imitar empezó a olvidar y bajó de 0,71 a 0,49. Se volvió al punto bueno y se siguió con pasos más cortos, sin dejar nunca de imitar del todo.
+
+Registros: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `hab`, `hab2`, `pru`).
 
 ## PyTorch se quedaba corto
 
@@ -55,6 +69,18 @@ Registros: `dibujo/registros/entrenamiento/ritmo/`.
 La que dibuja hace varios intentos y enseña el mejor. Al elegir se premiaba también que el dibujo le hubiera salido natural. Parecía sensato. Una red aparte, que solo ve el dibujo acabado, dijo lo contrario: con esa regla reconocía el 75 %, y sin ella, el 82 %. Se quitó.
 
 Registros: `dibujo/registros/juez/`.
+
+## Romper las letras antes de tiempo las mata
+
+La primera red con el logotipo se entrenó con averías desde el principio. Algunas letras se apagaron y no volvieron a encenderse: borrarle un trozo a una hoja que aún no sabe crecer no enseña nada. Tras 2.800 vueltas el error seguía en 0,085. Se empezó otra vez, con 5.000 vueltas sin averías antes de la primera, y en la misma vuelta iba ya por 0,02.
+
+Registros: `entrenamiento/registros/intento-fallido/`.
+
+## La página recortaba lo que el entrenador no
+
+Al comparar célula a célula el programa de la tarjeta gráfica con la red, no salía igual. La página recortaba a más o menos 9 los números que guarda cada célula y el entrenador no, y al crecer pasan de ahí. No se notaba en la calidad de las letras, pero la página no hacía exactamente lo que se había entrenado. Se subió el tope a 64, que no se alcanza nunca, y ahora una prueba compara los dos.
+
+En las pruebas: `pruebas/navegador.test.mjs`.
 
 ## La máquina se apagó
 

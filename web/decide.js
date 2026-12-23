@@ -369,11 +369,14 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     con: 479,
     sola: 38,
     azar: 0,
+    mano: 440,
+    manoseg: '22,7',
     rectas: 0,
     de: 480,
     segundos: '14,4',
     minimo: '8,1',
     error: '0,8',
+    siempre: '1,2',
     dos: 29,
     mundos: 30,
     sitios: 91,
@@ -382,13 +385,25 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
   const EXAMEN = {
     filas: [
       ['Imaginando 1.200 futuros antes de cada movimiento', MEDIDO.con + ' de ' + MEDIDO.de],
+      [
+        'Imaginando lo mismo, pero con una buena regla escrita a mano',
+        MEDIDO.mano + ' de ' + MEDIDO.de,
+      ],
       ['La misma red sola, sin imaginar', MEDIDO.sola + ' de ' + MEDIDO.de],
-      ...(MEDIDO.azar === null
-        ? []
-        : [['Imaginando con una red sin entrenar', MEDIDO.azar + ' de ' + MEDIDO.de]]),
+      ['Imaginando con la red sin entrenar', MEDIDO.azar + ' de ' + MEDIDO.de],
       ['Tres que van directos a por ella, sin red', MEDIDO.rectas + ' de ' + MEDIDO.de],
-      ['Lo que tarda de media. El mínimo posible es ' + MEDIDO.minimo, MEDIDO.segundos + ' s'],
-      ['Su error medio al calcular cuánto te queda', MEDIDO.error + ' s'],
+      [
+        'Lo que tarda de media. Con la regla a mano, ' +
+          MEDIDO.manoseg +
+          '. El mínimo posible es ' +
+          MEDIDO.minimo,
+        MEDIDO.segundos + ' s',
+      ],
+      [
+        'Su error medio al calcular cuánto queda. Diciendo siempre lo mismo sería de ' +
+          MEDIDO.siempre,
+        MEDIDO.error + ' s',
+      ],
     ],
     nota:
       'Partidas ganadas a una presa que juega perfecto, con la solución exacta, en ' +
@@ -413,7 +428,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <h3>Qué se le da hecho</h3>
 <p>Las reglas, las distancias entre sitios, quién llega antes a cada uno y que volver a una posición ya vista es perder el tiempo. Cómo se rodea a alguien que corre más que tú, no.</p>
 <p>Esa solución exacta no se usó para entrenarla. Solo para examinarla.</p>
-<p class="decide-cred">Enseñar el pensamiento de una máquina mientras juega es idea de Martin Wattenberg y Marek Walczak, en <a href="https://www.bewitched.com/chess.html" target="_blank" rel="noopener">Thinking Machine</a> (2004). La búsqueda con red propia viene de AlphaZero (Silver y otros, 2018). El juego de policías y ladrones es de Nowakowski, Winkler y Quilliot; Aigner y Fromme demostraron en 1984 que, a igual velocidad, tres bastan en un grafo plano. Cazadores más lentos que su presa: Moldenhauer y Sturtevant, 2009.</p>`;
+<p class="decide-cred">Enseñar el pensamiento de una máquina mientras juega es idea de Martin Wattenberg y Marek Walczak, en <a href="https://www.bewitched.com/chess.html" target="_blank" rel="noopener">Thinking Machine</a> (2004). La búsqueda con red propia viene de AlphaZero (Silver y otros, 2018). El juego de policías y ladrones es de Nowakowski, Winkler y Quilliot; Aigner y Fromme demostraron en 1984 que, a igual velocidad, tres bastan en un grafo plano. Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan, 2010.</p>`;
   };
 
   const suave = (x) => {

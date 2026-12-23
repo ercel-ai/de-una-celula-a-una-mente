@@ -3,10 +3,14 @@
 // arma: se desmonta entera. vuelta: se le arranca una pata (cuerpos de 4, 5 y 6 patas).
 // mudo: se cortan los mensajes en ese momento. apaga: la red de las patas arrancadas deja de mover sus músculos.
 // red=fichero de pesos: otra red. siempremudo=1: sin mensajes desde el principio, para la red que nunca los tuvo.
+// guiada=1: a cada pieza se le dice hacia dónde ir, como en la primera versión.
 // ayuda=0: sin empujones a la que se atasca y con el imán fijo a medio metro. lejos: el cuerpo se va tras una luz a 500 metros y no espera a su pata.
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-const D = process.env.RAIZ || fileURLToPath(new URL('.', import.meta.url));
+const D = fileURLToPath(new URL('.', import.meta.url)),
+  hay = (x) => fs.existsSync(D + x),
+  MO = D + (hay('motor') ? 'motor/' : ''),
+  CU = D + (hay('cuerpo') ? 'cuerpo/' : '../fuentes/');
 const O = { casos: 100, brio: 0.95, ayuda: 1 };
 for (const a of process.argv.slice(2)) {
   const [k, v] = a.split('=');
@@ -14,9 +18,9 @@ for (const a of process.argv.slice(2)) {
 }
 const arma = O.prueba === 'arma',
   LIM = arma ? 30 : 40;
-(0, eval)(fs.readFileSync(D + 'cuerpo/obrero.js', 'utf8') + ';globalThis.OB=OBRERO');
-const wasm = fs.readFileSync(D + 'motor/cuerpo.wasm'),
-  b = fs.readFileSync(D + (O.red || 'motor/run/k_fase2.bin')),
+(0, eval)(fs.readFileSync(CU + 'obrero.js', 'utf8') + ';globalThis.OB=OBRERO');
+const wasm = fs.readFileSync(MO + 'cuerpo.wasm'),
+  b = fs.readFileSync(MO + (O.red || JSON.parse(fs.readFileSync(MO + 'RED.json')).final)),
   w = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + 8690 * 4));
 let u,
   t = 0,
@@ -45,8 +49,9 @@ for (let i = 0; i < O.casos; i++) {
     q: 'crea',
     wasm,
     edades: [w, w, w],
+    guiadas: O.guiada ? [1, 1, 1] : [],
     edad: 2,
-    ruido: 0,
+    ruido: O.azar ?? 0.15,
     cfg: {
       prota: true,
       numero: 0,

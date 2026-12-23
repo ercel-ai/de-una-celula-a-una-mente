@@ -9,8 +9,8 @@
 <!--tabla-->
 | | Qué hace | Tamaño | Entrenamiento | Examen |
 |---|---|---|---|---|
-| [Escribe](entrenamiento/FICHA.md) | De una célula hace crecer una letra, y la repara | 8.320 números y 128 por forma (31 formas) | 30.000 vueltas | crece y se reconoce 247 veces de 248 |
-| [Anda](cuerpo/FICHA.md) | Un cuerpo que aprende a andar y se vuelve a montar | 8.690 números | 32 minutos | va a 0,9 m/s si se le pide 1 (192 cuerpos) |
+| [Escribe](entrenamiento/FICHA.md) | De una célula hace crecer una letra, y la recompone en parte si se rompe | 8.320 números y 128 por forma (36 formas) | 30.000 vueltas | crece y se reconoce 287 veces de 288 |
+| [Anda](cuerpo/FICHA.md) | Un cuerpo que aprende a andar y se vuelve a montar | 8.690 números | 44 minutos | va a 0,9 m/s si se le pide 1 (192 cuerpos) |
 | [Dibuja](dibujo/FICHA.md) | Termina de cientos de maneras lo que empiezas | 2.570.827 números | 78 minutos | con medio dibujo acierta el 54,5 % entre 256 cosas (25.600 dibujos) |
 | [Caza](decide/FICHA.md) | Tres cuerpos a la mitad de velocidad que su presa la rodean | 48.800 números | 34 minutos | 479 de 480 contra una presa perfecta |
 <!--/tabla-->
@@ -26,12 +26,15 @@ Se puede medir. La que caza juega contra una presa que corre el doble y que usa 
 |---|---|---|
 | Nadie: van derechas a por ella | 0 |  |
 | La red, sin imaginar | 38 | 29,7 s |
-| 1.200 futuros con una red sin entrenar | 0 |  |
+| 1.200 futuros a ciegas, sin red ni regla | 0 |  |
 | 1.200 futuros con una regla escrita a mano | 440 | 22,7 s |
+| Una regla escrita a mano, sin imaginar | 464 | 17,9 s |
 | **1.200 futuros con la red entrenada** | 479 | 14,4 s |
 <!--/cuadro-->
 
-Calcular no basta: imaginar 1.200 futuros con una red que no sabe nada no gana ninguna. La red sola, casi ninguna. El rival serio es una buena regla escrita a mano: con la misma búsqueda gana 440. La red, jugando contra sí misma, aprendió algo mejor. Pierde una de 480 y caza en 14,4 segundos en vez de 22,7.
+La fuerza bruta, imaginar 1.200 futuros a ciegas, no gana ninguna. La red sola, casi ninguna. Pero el rival serio no son esos dos. Es una buena regla escrita a mano, quitarle terreno a la presa y acercarse, que gana 464 sin imaginar nada. Lo que la red y la búsqueda ponen encima es el final: pierden una de 480 en vez de 16, y cazan en 14,4 segundos en vez de 17,9. En la página gana 476, porque lleva los números de la red redondeados para que pese menos.
+
+La red no conoce esa regla. Aprendió jugando contra sí misma. Eso sí, recibe ya calculado el dato en que la regla se apoya: el terreno que le queda a la presa. Se entrenó otra con la misma receta y el mismo tiempo, pero sin ese dato, y gana 266. O sea que buena parte del mérito está en elegir qué se le enseña.
 
 Este juego es pequeño y también se puede resolver entero a fuerza de cálculo, unos 140 millones de situaciones por mundo. Esa solución está aquí, mueve a la presa y sirve para poner nota. La red no la usa.
 
@@ -39,11 +42,13 @@ En la que caza y en la que anda se han quitado las decisiones una a una, para ve
 
 ![Con la decisión y sin ella](docs/figuras/quitar.svg)
 
-- **La que anda** es una sola red de 8.690 números copiada en cada pieza del cuerpo. Nadie manda: cada pieza lee la memoria de las que toca. Si se corta ese cable, casi se para. Y un control que no nos favorece: otra red entrenada desde el principio sin mensajes también aprende a andar, algo más despacio en llano y mejor cuando pierde una pata. Está contado en [Resultados](docs/RESULTADOS.md#la-que-anda).
+- **La que anda** es una sola red de 8.690 números copiada en cada pieza del cuerpo. Hacia dónde ir solo lo sabe el centro. Las patas se enteran porque cada pieza lee la memoria de las que toca, y así el rumbo baja de tramo en tramo hasta los pies. Si se corta ese cable se paran los 192 cuerpos del examen. No siempre fue así: en la primera versión los mensajes sobraban, y lo descubrió un control hecho por nosotros. Se cambió el diseño y se entrenó otra vez. Está contado en [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md#los-mensajes-sobraban).
 - **La que dibuja** cabe en 2,7 MB y hace 325 dibujos por segundo en un solo núcleo de servidor. Sin guardar lo que ya ha leído haría 7,7. Antes de enseñar un dibujo hace varios, los relee y elige: otra red, que hace de juez, reconoce el 82 % en vez del 44 %. Y su entrenador, escrito a medida, va cinco veces más rápido que PyTorch en la misma máquina.
-- **La que escribe** no guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas.
+- **La que escribe** no guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas. Se entrena rompiendo letras a medio hacer y dejándolas vivas de una vuelta a otra: 200 pasos después de borrarle un trozo, la letra coincide en un 79 % con la que toca. Entrenada igual pero sin romperlas, en un 68 %. Sin ninguna de las dos cosas, en un 43 %.
 
 ![Lo que aprenden](docs/figuras/aprender.svg)
+
+El escalón de la que escribe, a las 5.000 vueltas, es cuando se le empiezan a romper las letras. La caída de la que anda, en el minuto 35, cuando se deja de decir a las patas hacia dónde ir.
 
 ## Compruébalo
 
@@ -57,8 +62,9 @@ Tarda alrededor de un minuto y necesita Node 22, g++, clang 18.1.3 y, para el mo
 2. Los pesos de la página son los que salieron de los entrenamientos.
 3. Las derivadas escritas a mano de tres de los entrenadores son correctas, comparadas con diferencias finitas. El de los dibujos necesita un procesador con AMX: se comparó aparte con PyTorch (ver [Límites](docs/LIMITES.md)).
 4. Las redes siguen sabiendo hacer lo suyo: cuatro exámenes en pequeño.
-5. El entrenamiento de la que anda, vuelto a lanzar desde cero, pasa por los mismos pesos que se guardaron aquel día (el primer medio minuto).
-6. Las tablas y las figuras dicen las mismas cifras que los datos.
+5. El entrenamiento de la que anda, vuelto a lanzar desde cero, pasa por los mismos pesos que se guardaron aquel día (los primeros segundos).
+6. El programa que hace crecer las letras en la tarjeta gráfica calcula lo mismo que la red, comparado célula a célula en un navegador (si está Playwright).
+7. Las tablas y las figuras dicen las mismas cifras que los datos.
 
 Para verlo funcionando, `make web` y abre `http://localhost:8000`.
 

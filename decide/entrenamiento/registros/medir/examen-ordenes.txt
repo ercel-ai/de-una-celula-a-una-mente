@@ -1,0 +1,33 @@
+Las órdenes del examen que se publica, tal como se lanzaron. Horas UTC del 23-12-2026. «datos/» es «medidas/» en esta carpeta; s2.bin es pesos.bin; r/foto-N son las copias guardadas durante el entrenamiento. medir2 es medir.cpp compilado a las 18:33; medir3, el mismo con la regla de un paso añadida (19:42).
+
+### 18:33:38. Aquí se escriben por primera vez las semillas 424201, 424202 y 424203, antes de mirar nada con ellas.
+### Hasta entonces las medidas usaban 20261223, 20261224 y 20261225, ya gastadas.
+for s in 424201 424202 424203; do ./medir2 datos/examen 10 16 $s s2.bin:1200 s2.bin:0 s2.bin:10 s2.bin:50 s2.bin:200 directas; done
+for s in 424201 424202 424203; do ./medir2 datos/b 10 16 $s r/foto-0:1200 r/foto-0:0 s2.bin:1200:repite; done
+./medir2 datos/c 10 16 424201 r/foto-300:1200 r/foto-949:1200 r/foto-1687:1200 r/foto-3000:1200 r/foto-5335:1200 r/foto-9487:1200 r/foto-16870:1200 r6.bin:1200 s1.bin:1200
+for s in 424201 424202 424203; do ./medir2 datos/d 10 16 $s s2.bin:5000; done
+for s in 424202 424203; do ./medir2 datos/e 10 16 $s r6.bin:1200; done
+for s in 424201 424202 424203; do ./medir2 datos/f 10 16 $s r/i.bin:1200 r/j.bin:1200; done
+
+### 18:42:50. En cola detrás de las anteriores. Con 200 futuros y sin la regla de no repetir: 381 de 480 (con ella, 460).
+for s in 424201 424202 424203; do ./medir2 datos/g 10 16 $s s2.bin:200:repite; done
+
+### 18:50:42. Lo mismo, con lo que corre en la página (WebAssembly y pesos de 16 bits).
+for s in 424201 424202 424203; do node examen_pagina.mjs $s > datos/pagina/$s-partidas.csv; done
+
+### 19:43:11. La regla a mano de un paso: su peso, en otros mundos; y el examen con 0,6, el primero que se probó.
+for s in 777 778; do ./medir3 datos/ajuste 10 16 $s mano:0:1:0 mano:0:1:.1 mano:0:1:.2 mano:0:1:.3 mano:0:1:.45 mano:0:1:.6; done
+for s in 424201 424202 424203; do ./medir3 datos/unpaso 10 16 $s mano:0:1:.6; done
+
+datos/mano (la misma regla dentro de la búsqueda, con 50, 200, 1.200 y 5.000 futuros) se midió aparte, con el mismo medir.cpp y estas semillas.
+
+### De 19:42 a 20:02. El mismo examen, compilado para redondear de otra forma: 474 de 480.
+g++ -O3 -march=native -mno-fma -ffp-contract=off -ffast-math -fopenmp -std=c++17 medir.cpp -o medir_sinfma
+for s in 424201 424202 424203; do ./medir_sinfma medidas/sinfma 10 16 $s pesos.bin:1200; done
+
+### 20:16. El mismo examen, compilado para otro procesador, este con FMA: 476 de 480.
+g++ -O3 -march=x86-64-v4 -ffast-math -fopenmp -std=c++17 medir.cpp -o medir_v4
+for s in 424201 424202 424203; do ./medir_v4 medidas/otroprocesador 10 16 $s pesos.bin:1200; done
+
+### 20:25:09. Fuerza bruta: la misma búsqueda a ciegas, con todas las jugadas iguales y el mismo valor para todo: 0 de 480.
+for s in 424201 424202 424203; do ./medir3 datos/ciegas 10 16 $s mano:1200:0:0; done

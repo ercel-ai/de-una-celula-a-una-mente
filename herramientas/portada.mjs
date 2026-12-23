@@ -16,13 +16,13 @@ const letras = examenLetras().filas.find((f) => f.paso === 200);
 
 const filas = {
   'README.md': ['es', [
-    ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la repara', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `crece y se reconoce ${num(letras.bien, 'es')} veces de ${num(letras.de, 'es')}`],
+    ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la recompone en parte si se rompe', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `crece y se reconoce ${num(letras.bien, 'es')} veces de ${num(letras.de, 'es')}`],
     ['[Anda](cuerpo/FICHA.md)', 'Un cuerpo que aprende a andar y se vuelve a montar', '8.690 números', `${cuerpo.coste.minutos} minutos`, `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos)`],
     ['[Dibuja](dibujo/FICHA.md)', 'Termina de cientos de maneras lo que empiezas', '2.570.827 números', `${dibujo.coste.minutos} minutos`, `con medio dibujo acierta el ${num(medio, 'es')} % entre 256 cosas (${num(dibujo.examen.casos, 'es')} dibujos)`],
     ['[Caza](decide/FICHA.md)', 'Tres cuerpos a la mitad de velocidad que su presa la rodean', '48.800 números', `${decide.coste.minutos} minutos`, `${imagina.con} de ${imagina.casos} contra una presa perfecta`],
   ]],
   'README.en.md': ['en', [
-    ['[Writes](entrenamiento/FICHA.md)', 'Grows a letter from a single cell, and heals it', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `grows and is recognised ${num(letras.bien, 'en')} times out of ${num(letras.de, 'en')}`],
+    ['[Writes](entrenamiento/FICHA.md)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `grows and is recognised ${num(letras.bien, 'en')} times out of ${num(letras.de, 'en')}`],
     ['[Walks](cuerpo/FICHA.md)', 'A body that learns to walk and puts itself back together', '8,690 parameters', `${cuerpo.coste.minutos} min`, `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`],
     ['[Draws](dibujo/FICHA.md)', 'Finishes what you start drawing, hundreds of ways at once', '2,570,827 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
     ['[Hunts](decide/FICHA.md)', 'Three bodies at half the speed of their prey surround it', '48,800 parameters', `${decide.coste.minutos} min`, `${imagina.con} of ${imagina.casos} against a perfect prey`],
@@ -34,17 +34,21 @@ const cabecera = {
 };
 // Quién decide y cuánto gana, sobre las mismas partidas
 const caso = (red, futuros) => decide.cuadro.casos.find((c) => c.red === red && c.futuros === futuros);
-const mano = caso('regla a mano', 1200);
+const mano = { ...caso('regla a mano', 0), de: decide.cuadro.de };
 const quien = [
   ['Nadie: van derechas a por ella', 'Nobody: they run straight at it', caso(null, 0)],
   ['La red, sin imaginar', 'The network, no search', caso('entrenada', 0)],
-  ['1.200 futuros con una red sin entrenar', '1,200 futures with an untrained network', caso('sin entrenar', 1200)],
-  ['1.200 futuros con una regla escrita a mano', '1,200 futures with a hand-written rule', mano],
+  ['1.200 futuros a ciegas, sin red ni regla', '1,200 blind futures, no network and no rule', caso(null, 1200)],
+  ['1.200 futuros con una regla escrita a mano', '1,200 futures with a hand-written rule', caso('regla a mano', 1200)],
+  ['Una regla escrita a mano, sin imaginar', 'A hand-written rule, no search', mano],
   ['**1.200 futuros con la red entrenada**', '**1,200 futures with the trained network**', caso('entrenada', 1200)],
 ];
 const cuadro = (i) => [
   i === 'es' ? '| Quién decide | Gana, de 480 | Tarda, de media |' : '| Who decides | Wins, out of 480 | Average time |', '|---|---|---|',
   ...quien.map(([es, en, c]) => `| ${i === 'es' ? es : en} | ${c.gana} | ${c.segundos ? `${num(c.segundos, i)} s` : ''} |`)].join('\n');
+// Lo que coincide la letra 200 pasos después de borrarle un trozo: la red de la página, sin averías y sin averías ni memoria larga
+const curada = ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`).filas.find((x) => x.paso === 400).parecido);
+const segunda = JSON.parse(fs.readFileSync(ruta('resultados/segunda-medida.json'), 'utf8'));
 let mal = 0;
 if (Math.floor(propio.con / propio.sin) !== 5) mal++, console.error('el entrenador propio ya no va cinco veces más rápido que PyTorch');
 for (const [f, [idioma, t]] of Object.entries(filas)) {
@@ -53,7 +57,7 @@ for (const [f, [idioma, t]] of Object.entries(filas)) {
   s = s.replace(/<!--cuadro-->[\s\S]*?<!--\/cuadro-->/, `<!--cuadro-->\n${cuadro(idioma)}\n<!--/cuadro-->`);
   if (!mira) fs.writeFileSync(ruta(f), s);
   else if (s !== antes) mal++, console.error(`la tabla de ${f} no está al día: node herramientas/portada.mjs`);
-  const sueltas = [memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, mano.gana, num(mano.segundos, idioma)];
+  const sueltas = [segunda.sin_terreno.gana, ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
   for (const c of sueltas) if (!new RegExp(`\\b${c}\\b`).test(s)) mal++, console.error(`${f} no dice ${c}, y es la cifra de los datos`);
 }
 process.exit(mal ? 1 : 0);

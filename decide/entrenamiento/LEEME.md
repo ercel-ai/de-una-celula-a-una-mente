@@ -3,45 +3,58 @@
 Todo sale de aquí: la red, la búsqueda, el entrenamiento, las medidas y lo que corre en la página. C++ sin bibliotecas de aprendizaje automático. Cuatro núcleos, sin tarjeta gráfica.
 
 ## La IA
-- `cerebro.h`: la red, 48.800 números, y su gradiente escrito a mano (`grad.cpp` y `grad2.cpp` lo comprueban).
+- `cerebro.h`: la red, 48.800 números, y su gradiente escrito a mano. `python3 gradiente.py pesos.bin` lo comprueba contra diferencias finitas (resultado en `registros/gradiente.txt`).
 - `arbol.h`: imaginar antes de mover. Búsqueda en árbol guiada por la red, como AlphaZero, con tres cuerpos que mueven a la vez. Lleva la regla de no repetir situación (`Historia`).
 - `mundos.h`: el generador de mundos.
 - `motor.cpp`: lo que se compila a WebAssembly para la página. Usa los mismos `cerebro.h` y `arbol.h`.
 - `pesos.bin`: la red que está en la página.
 
+## Qué se le da hecho
+La red no ve el mundo en bruto. Para cada sitio, `mira()` (en `cerebro.h`) le da ya calculado: la distancia a cada cuerpo, quién llega antes, el terreno que le queda a la presa antes de que la corten (tabla `eS`), cómo son los huecos de alrededor (`s1`), cuántos sitios hay a dos pasos (`s2`) y la distancia media al resto (`s3`). La búsqueda lleva además la regla de no repetir situación. Una regla escrita a mano que solo mire el terreno y las distancias ya gana 464 de 480 (abajo, en «Medir»).
+
 ## Entrenar
-    g++ -O3 -march=native -ffast-math -fopenmp -std=c++17 entrena.cpp -o entrena
-    ./entrena salida.bin minutos entrada.bin futuros ritmo
+    bash desde-cero.sh carpeta
 
-Desde cero, la entrada es `-`. La red de la página salió de tres arranques seguidos y dos afinados:
+Son las cinco fases seguidas, unos 34 minutos: tres con la red entera, cada una desde los pesos de la anterior, y dos que solo afinan las salidas (primero la que elige jugada y luego también la que calcula el tiempo). `a-cero.py` pone el contador a cero entre una y otra.
 
-    FOTOS=r/foto ./entrena r/a.bin 600 - 126 3e-3          # desde cero; los minutos son un tope, se paró a mano
-    FOTOS=r/foto ./entrena r/b.bin 84 r/base.bin 126 1.5e-3
-    FOTOS=r/foto ./entrena r/c.bin 75 r/base2.bin 126 1e-3
-    SOLO=1 MEJ=1.0 ./entrena r/s.bin 10 r/base3.bin 210 1.5e-3   # solo la parte que elige jugada
-    SOLO=2 MEJ=1.0 ./entrena r/t.bin 11 r/base6.bin 250 1.5e-3   # y luego también la que calcula el tiempo
-
-Son unos 34 minutos en total. Seguir con la red entera desde unos pesos buenos no la mejoró en ninguno de los siete intentos. Los registros originales, las órdenes exactas y lo que salió mal están en `registros/ORDENES.md`.
+- La red de la página se hizo así, pero a mano y por tanteo: las dos primeras fases se estropearon al seguir y se volvió a unos pesos anteriores, y el código cambió entre fases. El guion corta antes de que pase. Órdenes originales, registros y lo que salió mal, en `registros/ORDENES.md`.
+- Seguir con la red entera desde unos pesos buenos no la mejoró: se intentó siete veces; tres se midieron entonces, con pocas partidas, y cuatro se pararon al ver que su registro iba a peor. Los dos últimos se midieron después en el examen entero: 344 y 426 de 480, cuando los pesos de partida ganaban 471 (`medidas/f`, `medidas/c` y `medidas/e`). Congelar el tronco y afinar solo las salidas llevó de 471 a 479.
+- La semilla es la hora: volver a lanzarlo da otra red. Hecho una vez en otra máquina, la nueva ganó 473 de las mismas 480 partidas (38 sin imaginar).
 
 ## Medir
 No fiarse de la pérdida: medir jugando.
-- `medir.cpp`: el examen grande. Partida a partida, contra una presa que juega con la solución exacta, con la red que se quiera y los futuros que se quieran. Escribe los CSV de `medidas/`.
 
-      g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medir.cpp -o medir
-      mkdir -p carpeta && ./medir carpeta 10 16 424201 pesos.bin:1200 pesos.bin:0 directas
+`medir.cpp` es el examen. Partida a partida, contra una presa que juega con la solución exacta. Con esto salen los CSV de `medidas/examen` y, de ellos, `datos.js`:
 
-- `mano.h`: el rival. La misma búsqueda y los mismos futuros, con un valor escrito a mano en vez de la red (`./medir carpeta 10 16 424201 mano:1200:1:1`). Los dos pesos se eligieron en otros mundos.
-- `datos.py`: de esos CSV saca `datos.js`. Ninguna cifra se escribe a mano.
-- `examen_web.cpp` y `resuelve.h`: el mismo examen dentro del navegador. `resuelve.h` da los mismos valores que `exacto2.h` (`prueba_resuelve.cpp`: 2.334 millones de comparaciones, ninguna distinta) en medio segundo y un solo hilo. `examen_pagina.mjs` juega las 480 partidas con lo que hay en la página.
-- `duelo.cpp`: contra sí misma y contra quien huye. `suenos.cpp`: cuántos futuros imaginados acaban en captura.
-- `exacto2.h`: la solución exacta del juego, con tres cuerpos. `lento.cpp`: con dos a la mitad de velocidad. `zonas.cpp`: desde dónde se escapa. La solución exacta solo se usa para examinar, nunca para entrenar.
-- `capacidad.cpp` y `afina.cpp` (este con `-DAFINA`): pruebas de si la red cabe y de las constantes de la búsqueda.
+    g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medir.cpp -o medir
+    for s in 424201 424202 424203; do
+      ./medir medidas/examen 10 16 $s pesos.bin:1200 pesos.bin:0 pesos.bin:10 pesos.bin:50 pesos.bin:200 directas
+    done
+    python3 datos.py
+
+- Los números de `./medir` son mundos, partidas por mundo y semilla. Detrás, cada jugador: `pesos:futuros`, `directas` o una regla a mano. En los CSV, `s2.bin` es `pesos.bin` y `r/foto-N` es `registros/fotos/foto-N`.
+- Las órdenes de todas las demás carpetas, con su hora: `registros/medir/examen-ordenes.txt`.
+- Quedan fuera los mundos de más de 158 sitios, uno de cada seis de los que salen del generador.
+- `mano.h` tiene los dos rivales escritos a mano. `mano:0:1:.6` es una regla de un paso, sin red ni búsqueda: entre todas las jugadas de las tres, la que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. `mano:1200:1:1` es esa idea dentro de la misma búsqueda. `mano:1200:0:0` es la fuerza bruta: la misma búsqueda a ciegas, con todas las jugadas iguales y el mismo valor para cualquier situación (`medidas/ciegas`). Los pesos se eligieron en otros mundos (`medidas/ajuste`).
+- `datos.py` saca las cifras de los CSV. Las del entrenamiento (partidas, minutos y los puntos de la curva) están copiadas de `registros/linaje.txt` y de los registros.
+- `examen_pagina.mjs` juega las 480 partidas con lo que hay en la página, WebAssembly y los pesos redondeados a 16 bits: gana 476, y 41 sin imaginar. Son 3 menos y 3 más que con el programa nativo.
+- `exacto2.h` es la solución exacta. Usa AVX-512; en un procesador que no lo tenga se compila sola con `resuelve.h`, que da los mismos valores, más despacio y con un solo hilo. `resuelve.h` es también la que lleva la página. `prueba_resuelve.cpp` las compara estado por estado. `lento.cpp` y `viable.cpp` sí necesitan AVX-512.
+- `zonas.cpp`: desde dónde se escapa con dos cuerpos (`./zonas 20261223 8 > medidas/zonas.json`). `mundos_muestra.cpp`: los mundos de ejemplo (`./mundos_muestra 5 12`). `dice.cpp`: lo que la red calcula que va a tardar antes de cada partida, para compararlo con lo que tarda. `duelo.cpp`: contra sí misma. `suenos.cpp`: cuántos futuros imaginados acaban en captura.
+- `capacidad.cpp` y `afina.cpp` (este con `-DAFINA`): pruebas de si la red cabe y de las constantes de la búsqueda. Los pesos publicados no se entrenaron con la solución exacta; `capacidad.cpp` sí entrena con ella. Se usó antes de empezar, para probar qué información darle a la red, y esos pesos se tiraron.
+
+El examen se repite igual, partida a partida, con el mismo compilador y el mismo tipo de procesador. En otro cambian partidas sueltas, porque el redondeo no es idéntico, y el resultado se mueve unas pocas: 479 aquí, 476 en la página, 476 compilado para otro procesador (`-march=x86-64-v4`, `medidas/otroprocesador`) y 474 sin instrucciones FMA (`-mno-fma -ffp-contract=off`, `medidas/sinfma`). Casi todas las derrotas caen en el mismo mundo, el 8 de la semilla 424203.
+
+Las tres semillas cambian los mundos, no el sorteo de las salidas: la partida 3 del mundo 5 empieza en el mismo sitio relativo en las tres. Como el mundo es otro, la partida también: lo que duran dos partidas con el mismo sorteo no se parece (correlación entre −0,02 y 0,08).
 
 ## Llevarla al navegador
-    ./compila.sh
-    python3 exporta.py pesos.bin fotos...
+    mkdir -p web && cp ../index.html ../*.js ../*.css web/
+    bash compila.sh
+    F=registros/fotos; python3 exporta.py pesos.bin $F/foto-0 $F/foto-300 $F/foto-949 $F/foto-3000 $F/foto-9487
+    cp web/decide-motor.js web/decide-pesos.js ../
 
 `exporta.py` mete el motor y las redes en la página, y copia los dos trozos de código que se enseñan tal cual, de las marcas `<ver … ver>` de `arbol.h` y `cerebro.h`.
 
-## Lo que no se puede repetir igual
-El entrenamiento usa la hora como semilla: volver a lanzarlo da otra red parecida, no la misma. El examen sí se repite igual.
+`pruebas/` son las del navegador. Se lanzan desde aquí, leen la página de `web/` y dejan sus fotos en `fotos/`:
+
+    npm install playwright && npx playwright install chromium && mkdir -p fotos
+    node pruebas/api.mjs; node pruebas/flujo.mjs

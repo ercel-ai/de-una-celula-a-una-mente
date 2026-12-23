@@ -1,5 +1,7 @@
 # Órdenes del entrenamiento
 
+Aviso: lo que sigue, hasta el apartado «La red de ahora», cuenta la primera versión. Sus programas, pesos y medidas están en `../version1/` (`hitos/` y `medidas_nuevas/`, también). La red de la página se explica al final.
+
 Todo ocurrió el 23 de diciembre de 2026. Las horas son UTC. Las órdenes están copiadas del historial de la consola y se lanzan dentro de `motor/`, salvo que se diga otra cosa. Solo se ha quitado lo que no cambia el resultado: `nohup`, el `&` final, los filtros de errores y las esperas de menos de un segundo.
 
 Máquina: cuatro núcleos, sin tarjeta gráfica (`lscpu.txt`). Compilador: Ubuntu clang 18.1.3. Con g++ no compila (`fallidos/entrena_r_con_gpp.txt`).
@@ -264,3 +266,29 @@ timeout 40 ./rod1 -h 2 -lotes 62 -tics 6e8 -mb 8 -ent .001 -ep 1 -lsm -1.4 -suav
 - Las pruebas de cuestas al azar se repitieron: antes, los cuerpos empezaban a una altura que no era la de su suelo.
 - Los grados de mensajes y el corte en marcha se repitieron con 192 cuerpos sorteados (antes, 48 copias del mismo).
 - `d_ensayos_l.json`: las dos redes entrenadas desde cero hasta 64,9 millones de decisiones, con mensajes (`conM`) y sin ellos (`sinM`). La que nunca tuvo mensajes anda casi igual en llano y aguanta mejor perder una pata.
+
+## La red de ahora (desde las 20:10, hora universal)
+
+La red de la página ya no es la de arriba. La anterior, con sus programas, sus pesos y sus medidas, está entera en `version1/`.
+
+**Por qué se cambió.** Al comparar dos redes entrenadas desde cero, una con mensajes entre piezas y otra sin ellos, la que nunca se habló andaba igual. A cada pieza se le decía hacia dónde ir, así que hablarse sobraba. En la nueva, el rumbo solo lo sabe el centro (y, en una pata suelta, su primer tramo). Las demás tienen que enterarse por los mensajes.
+
+**Cómo se entrenó.** Todas las órdenes, seguidas, en `entrena_todo.sh`. Los nombres de los pesos que se usaron aquí:
+
+| Tramo | Decisiones | Pesos | Cuaderno | Qué cambia |
+|---|---|---|---|---|
+| 1 | 0 a 64,9 M | `ensayos/run/sin`, `sinL`, `sinM` | `registros/ensayos/` | a cada pieza se le dice el rumbo, sin mensajes |
+| 2 | 64,9 a 72,9 M | `centro/run2/hab2` | `registros/centro/hab2.log` | el rumbo, solo al centro; imita a la red del tramo 1 |
+| 2 | 72,9 a 86 M | `centro/run2/pru` | `registros/centro/pru.log` | lo mismo, corrigiéndose a pasos más cortos |
+| 2 | 86 a 96 M | `centro/run2/fin` | `registros/centro/fin.log` | menos azar en los gestos. Es la red de la página |
+| 3 | 96 a 137 M | `centro/run2/cz`, `cz1`, `cz2`, `cz3`, `cz4` | `registros/centro/cz*.log` | rodillas cruzadas |
+
+`hab2` se lanzó hasta 85 M, pero al acabar de imitar empezó a olvidar (de 0,71 a 0,49 en el cuaderno). Se volvió al punto de 72,9 M y de ahí sale `pru`. Lo de después de ese punto está descartado y sigue en el cuaderno.
+
+**Lo que se probó y no valió**, en `registros/centro/`: `desde_cero_con.log`, sin decirle el rumbo a las patas desde el primer día (a los 5 millones de decisiones no se movía); `con.log`, quitárselo de golpe sin imitar (cayó a 0,11); `hab.log`, imitar con un fallo nuestro (a las patas sueltas no se les daba el rumbo ni en su primer tramo); `cs.log`, practicar con las rodillas cruzadas sin subirle el azar (a los 12 millones de decisiones se quedó en 0,32 metros por segundo, por debajo de donde empezó).
+
+**Con qué se compara.** `calla`: el tramo 2 hasta 72,9 M, sin poder hablarse. `sola`: el mismo tramo, hablándose, sin imitar. Las dos salen de `sinM` y se miden contra `hab2` en 72,9 M (`centro/primera.sh`).
+
+**Cómo se mide.** `mide_todo.sh` repite todas las medidas y vuelve a escribir `tabla.json`, `red.js` y `datos.js`. Las cifras de la página salen de `registros/medidas_nuevas/`. Se mide con el azar en los gestos con el que acabó de practicar (0,15), que es el que lleva la página; sin nada de azar va más despacio y está medido aparte (`sorteados_seco`).
+
+**Compilar.** `compila.sh` da el mismo `cuerpo.wasm`, byte a byte, que lleva dentro `../fuentes/motor.js`.

@@ -724,7 +724,68 @@ void main(){int i=gl_VertexID;float m=abs(w);
     };
 
     // ---------- la portada, como una pieza más ----------
+    // el examen de la portada: crece, se le arranca un trozo y se la deja sola 1.900 pasos. Con la red entera y con la que nunca se rompió
+    const examenCrece = (avisa) => {
+      const us = RED.usadas,
+        q = RED.bloques.slice(0, 3).map((b) => b[0]),
+        z = new Int16Array(Uint8Array.from(atob(SIN_AVERIAS.b), (c) => c.charCodeAt(0)).buffer),
+        sin = new Float32Array(RED.bloques.reduce((a, b) => a + b[0], 0));
+      let o = 0;
+      q.forEach((n, i) => {
+        for (let j = 0; j < n; j++) sin[o + j] = z[o + j] * SIN_AVERIAS.e[i];
+        o += n;
+      });
+      us.forEach((l, k) => {
+        for (let j = 0; j < RED.H; j++)
+          sin[o + l * RED.H + j] = z[o + k * RED.H + j] * SIN_AVERIAS.e[3];
+      });
+      const cv = document.createElement('canvas'),
+        L = 44;
+      cv.width = L * 18;
+      cv.height = 0;
+      cv.style.width = '100%';
+      cv.setAttribute('role', 'img');
+      cv.setAttribute(
+        'aria-label',
+        'Las letras del examen al acabar: arriba, con su ingeniería; debajo, sin ella',
+      );
+      const x = cv.getContext('2d');
+      let total = 0,
+        hechos = [];
+      const pinta = (d, cx, cy) => {
+          const m = x.createImageData(40, 40);
+          for (let k = 0; k < 1600; k++) {
+            const h = d.tono[k] / 255;
+            m.data.set([67 + h * 62, 133 + h * 81, 245 - h * 2, d.alfa[k]], k * 4);
+          }
+          x.putImageData(m, cx, cy);
+        },
+        todo = () => {
+          const f = Math.max(1, Math.ceil(total / 18));
+          if (cv.height !== f * L * 2 + 8 * (f - 1)) cv.height = f * L * 2 + 8 * (f - 1);
+          hechos.forEach((c, i) => {
+            const X = (i % 18) * L,
+              Y = Math.floor(i / 18) * (L * 2 + 8);
+            pinta(c.con, X, Y);
+            pinta(c.sin, X, Y + L);
+          });
+        };
+      const e = ESCRIBE_EXAMEN.examen(
+        (r) => {
+          total = r.con.total;
+          hechos.push({ con: r.caso.con.dibujos.final, sin: r.caso.sin.dibujos.final });
+          todo();
+          avisa?.(r);
+        },
+        { pesosCon: RED, pesosSin: sin, objetivos: ESCRIBE_OBJETIVOS },
+      );
+      return { ...e, lienzo: cv };
+    };
     const crece = {
+      examen:
+        window.SIN_AVERIAS && window.ESCRIBE_EXAMEN && window.ESCRIBE_OBJETIVOS
+          ? examenCrece
+          : null,
       codigo: () => V.codigo(),
       sin: (si) => V.sin(si),
       quitado: () => V.quitado(),
@@ -754,12 +815,17 @@ void main(){int i=gl_VertexID;float m=abs(w);
           this.hecho = 1;
           V.mano(0, 0, false);
         }
-        const d = V.haySin() ? 10.5 : 0;
+        const d = V.haySin() ? 13 : 0,
+          h = a + b + 8.6;
+        if (this.hecho === 1.3 && this.t > h && this.t < h + b) {
+          const k = (this.t - h) / b;
+          V.mano(innerWidth * (0.3 + 0.38 * k), innerHeight * (0.26 + 0.26 * k), true);
+        } else if (this.hecho === 1.3 && this.t >= h + b) V.mano(0, 0, false);
         if (d && this.t > a + b + 5 && this.hecho === 1) {
           this.hecho = 1.3;
           V.sin(true);
         }
-        if (this.t > a + b + 11.5 && this.hecho === 1.3) {
+        if (this.t > a + b + 14 && this.hecho === 1.3) {
           this.hecho = 1.6;
           V.sin(false);
         }
@@ -1229,7 +1295,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
         P[n].arranca({ solo, alAcabar: pasa });
       };
     };
+    // en un móvil, bajando la hoja, solo se queda en memoria la pieza que se ve
+    const alivia = (q) => {
+      if (pequeno) for (const m of [...montadas.keys()]) if (!q.includes(m)) suelta1(m);
+    };
     window.OBRA = {
+      alivia,
       quitale,
       quitada,
       QUITA,

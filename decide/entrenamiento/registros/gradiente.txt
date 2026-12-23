@@ -1,0 +1,25 @@
+$ python3 gradiente.py pesos.bin   (cada tabla de la red: 24 situaciones, una dirección al azar en cada una)
+eS     coseno 0.9999 razon 0.9955  max|w| 1.90
+eA     coseno 0.9989 razon 0.9981  max|w| 1.18
+eB     coseno 0.9998 razon 1.0022  max|w| 1.29
+eM     coseno 0.9999 razon 1.0024  max|w| 1.38
+e1     coseno 0.9999 razon 0.9963  max|w| 0.84
+e2     coseno 0.9986 razon 1.0047  max|w| 1.21
+e3     coseno 0.9995 razon 0.9885  max|w| 0.71
+eT     coseno 0.9995 razon 0.9952  max|w| 0.95
+W2     coseno 1.0000 razon 1.0015  max|w| 0.74
+b2     coseno 0.9996 razon 0.9983  max|w| 0.15
+Wg     coseno 1.0000 razon 1.0008  max|w| 1.29
+bg     coseno 0.9992 razon 1.0184  max|w| 0.60
+W3     coseno 1.0000 razon 0.9992  max|w| 0.80
+Ug     coseno 1.0000 razon 1.0002  max|w| 0.96
+b3     coseno 0.9988 razon 1.0183  max|w| 0.16
+V1     coseno 1.0000 razon 1.0000  max|w| 0.89
+c1     coseno 1.0000 razon 1.0000  max|w| 0.73
+V2     coseno 1.0000 razon 1.0000  max|w| 0.26
+Q      coseno 1.0000 razon 1.0012  max|w| 1.13
+kap    coseno 1.0000 razon 1.0000  max|w| 0.97
+gat    coseno 1.0000 razon 1.0000  max|w| 1.72
+own    coseno 1.0000 razon 1.0000  max|w| 2.18
+loc    coseno 1.0000 razon 1.0013  max|w| 0.80
+quieta coseno 0.9972 razon 1.0012  max|w| 0.28

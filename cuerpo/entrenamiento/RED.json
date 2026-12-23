@@ -1,0 +1,482 @@
+{
+ "final": "centro/run2/fin_fin.bin",
+ "cruz": "centro/run2/cz4_fin.bin",
+ "calla": "centro/run2/calla_fin.bin",
+ "base": [
+  [
+   0,
+   0
+  ],
+  [
+   16.04,
+   8.5
+  ],
+  [
+   37.01,
+   18.3
+  ],
+  [
+   64.88,
+   35.4
+  ],
+  [
+   72.92,
+   38.0
+  ],
+  [
+   86.0,
+   41.5
+  ],
+  [
+   96.0,
+   44.1
+  ]
+ ],
+ "baseCruz": [
+  [
+   96.03,
+   0
+  ],
+  [
+   103.4,
+   4.1
+  ],
+  [
+   113,
+   7.9
+  ],
+  [
+   120,
+   10.3
+  ],
+  [
+   127.03,
+   12.7
+  ],
+  [
+   137.0,
+   15.7
+  ]
+ ],
+ "curva": [
+  {
+   "f": "ensayos/run/sin_00000036864.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000110592.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000147456.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000184320.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000258048.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000331776.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000442368.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000552960.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000700416.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00000884736.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00001105920.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00001400832.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00001769472.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00002211840.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00002764800.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00003465216.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00004349952.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00005455872.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00006819840.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00008552448.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00010690560.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00013381632.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_fin.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sinL_00025067520.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sinL_fin.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sinM_00046264320.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sinM_00057839616.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sinM_fin.bin",
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "centro/run2/hab2_00064954368.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00064991232.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00065064960.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00065138688.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00065249280.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00065396736.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00065581056.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00065839104.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00066170880.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00066650112.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00067276800.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00068124672.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00069267456.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00070815744.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/hab2_00072916992.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00073285632.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00073506816.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00073801728.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00074244096.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00074833920.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00075644928.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00076750848.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00078262272.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00080326656.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/pru_00083128320.bin",
+   "rumbo": 0,
+   "nervio": 1
+  },
+  {
+   "f": "centro/run2/fin_fin.bin",
+   "rumbo": 0,
+   "nervio": 1
+  }
+ ],
+ "hab": [
+  "hab2_00064917504.bin",
+  "hab2_00064954368.bin",
+  "hab2_00064991232.bin",
+  "hab2_00065064960.bin",
+  "hab2_00065138688.bin",
+  "hab2_00065249280.bin",
+  "hab2_00065396736.bin",
+  "hab2_00065581056.bin",
+  "hab2_00065839104.bin",
+  "hab2_00066170880.bin",
+  "hab2_00066650112.bin",
+  "hab2_00067276800.bin",
+  "hab2_00068124672.bin",
+  "hab2_00069267456.bin",
+  "hab2_00070815744.bin",
+  "hab2_00072916992.bin"
+ ],
+ "curvaCruz": [
+  "centro/run2/cz_00096030720.bin",
+  "centro/run2/cz_00096067584.bin",
+  "centro/run2/cz_00096141312.bin",
+  "centro/run2/cz_00096251904.bin",
+  "centro/run2/cz_00096399360.bin",
+  "centro/run2/cz_00096620544.bin",
+  "centro/run2/cz_00096915456.bin",
+  "centro/run2/cz_00097357824.bin",
+  "centro/run2/cz_00097947648.bin",
+  "centro/run2/cz_00098758656.bin",
+  "centro/run2/cz_00099864576.bin",
+  "centro/run2/cz_00101376000.bin",
+  "centro/run2/cz1_00103403520.bin",
+  "centro/run2/cz1_00105431040.bin",
+  "centro/run2/cz1_00110149632.bin",
+  "centro/run2/cz2_00113025024.bin",
+  "centro/run2/cz2_00115052544.bin",
+  "centro/run2/cz2_00119771136.bin",
+  "centro/run2/cz3_00120029184.bin",
+  "centro/run2/cz3_00122056704.bin",
+  "centro/run2/cz3_00126775296.bin",
+  "centro/run2/cz3_fin.bin",
+  "centro/run2/cz4_00129060864.bin",
+  "centro/run2/cz4_00133779456.bin",
+  "centro/run2/cz4_fin.bin"
+ ],
+ "posturas": [
+  {
+   "f": "ensayos/run/sin_00000036864.bin",
+   "ruido": 0.485,
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00002211840.bin",
+   "ruido": 0.301,
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_00005455872.bin",
+   "ruido": 0.301,
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "ensayos/run/sin_fin.bin",
+   "ruido": 0.301,
+   "rumbo": 1,
+   "nervio": 0
+  },
+  {
+   "f": "centro/run2/fin_fin.bin",
+   "ruido": 0.15,
+   "rumbo": 0,
+   "nervio": 1
+  }
+ ],
+ "cuadernos": [
+  [
+   "ensayos/run/sin.log",
+   0,
+   99
+  ],
+  [
+   "ensayos/run/sinL.log",
+   8.5,
+   99
+  ],
+  [
+   "ensayos/run/sinM.log",
+   18.3,
+   99
+  ],
+  [
+   "centro/run2/hab2.log",
+   35.4,
+   72.95
+  ],
+  [
+   "centro/run2/pru.log",
+   38.0,
+   99
+  ],
+  [
+   "centro/run2/fin.log",
+   41.5,
+   99
+  ]
+ ],
+ "corte": 35.4,
+ "hablan": 8.0,
+ "pelicula": [
+  "ensayos/run/sin_00000036864.bin",
+  "ensayos/run/sin_00000147456.bin",
+  "ensayos/run/sin_00000258048.bin",
+  "ensayos/run/sin_00000442368.bin",
+  "ensayos/run/sin_00000700416.bin",
+  "ensayos/run/sin_00001105920.bin",
+  "ensayos/run/sin_00002211840.bin",
+  "ensayos/run/sin_00003465216.bin",
+  "ensayos/run/sin_00005455872.bin",
+  "ensayos/run/sin_00010690560.bin",
+  "ensayos/run/sin_fin.bin",
+  "ensayos/run/sinL_fin.bin",
+  "ensayos/run/sinM_fin.bin"
+ ],
+ "peliculaCruz": [
+  "centro/run2/cz_00096399360.bin",
+  "centro/run2/cz_00099864576.bin",
+  "centro/run2/cz1_00105431040.bin",
+  "centro/run2/cz2_00113025024.bin",
+  "centro/run2/cz2_00115052544.bin",
+  "centro/run2/cz2_00119771136.bin",
+  "centro/run2/cz3_fin.bin",
+  "centro/run2/cz4_fin.bin"
+ ],
+ "marcas": [
+  {
+   "x": 35.4,
+   "t": "el rumbo, solo para el centro"
+  },
+  {
+   "x": 41.5,
+   "t": "menos azar en los gestos"
+  }
+ ],
+ "fecha": "23 de diciembre de 2026",
+ "fechaCruz": "23 de diciembre de 2026",
+ "notaCoste": "44 minutos son los tramos que quedaron en la red final. En los 35 primeros usó dos de los cuatro núcleos: en los otros dos se entrenaba a la vez una red de comparación. No cuentan los intentos descartados, que están en los registros. Con las rodillas cruzadas usó tres núcleos, y al final los cuatro."
+}

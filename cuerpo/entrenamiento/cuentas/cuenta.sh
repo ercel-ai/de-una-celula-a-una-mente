@@ -1,7 +1,7 @@
 #!/bin/bash
 # Cuenta las multiplicaciones que hace el motor en una decisión: se compila igual que el de la página y, junto a cada
 # multiplicación, se apunta una más (cuatro si es de cuatro números a la vez). Uso: bash cuentas/cuenta.sh  (desde entrenamiento/)
-F="--target=wasm32 -O3 -msimd128 -mbulk-memory -ffast-math -std=c++20 -nostdlib -fno-exceptions -fno-rtti -Iweb_inc -DW=4 -DSUELTAS=0.f -Wno-deprecated-enum-float-conversion -fvisibility=hidden"
+F="--target=wasm32 -O3 -msimd128 -mbulk-memory -ffast-math -std=c++20 -nostdlib -fno-exceptions -fno-rtti -Iweb_inc -DW=4 -DSUELTAS=0.f -DRUMBO0=0.f -Wno-deprecated-enum-float-conversion -fvisibility=hidden"
 clang++ $F -S -emit-llvm web.cpp -o cuentas/web.ll
 python3 - <<'P'
 import re

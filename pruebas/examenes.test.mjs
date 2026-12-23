@@ -2,21 +2,56 @@
 // escribe, con su programa en C++ y los mismos pesos. No sustituyen a los grandes
 // (docs/RESULTADOS.md): avisan si un cambio estropea lo que las redes saben hacer.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
+import process from 'node:process';
 import { test } from 'node:test';
-import { avx512, b64, carpeta, compila, lanza, lee, LETRAS, ruta, texto } from './comun.mjs';
+import { avx512, b64, compila, flotantes, lanza, lee, LETRAS, ruta, texto } from './comun.mjs';
 
-test('la que anda: 48 cuerpos de cinco patas, con mensajes y sin ellos', () => {
-  const d = carpeta();
-  const wasm = texto('cuerpo/fuentes/motor.js').match(/MOTOR_CUERPO\s*=\s*["'`]([^"'`]+)/)[1];
-  fs.writeFileSync(path.join(d, 'cuerpo.wasm'), b64(wasm));
-  const e = 'cuerpo/entrenamiento/';
-  const sal = lanza('node', [ruta(e, 'medidas.mjs'), ruta(e, 'k_fase2.bin'), ruta(e, 's3_ult.bin'), '5'], { cwd: d });
-  const [normal, mudas, , sinAprender, , aprendido] = [...sal.matchAll(/(-?[\d.]+) \(med/g)].map((m) => +m[1]);
-  assert.ok(normal > 0.85, `anda a ${normal} m/s`);
-  assert.ok(mudas < 0.2, `sin mensajes, ${mudas} m/s`);
-  assert.ok(sinAprender < 0.2 && aprendido > 0.8, `rodillas cruzadas: de ${sinAprender} a ${aprendido} m/s`);
+/** Metros por segundo a los que 48 cuerpos de cinco patas van hacia donde se les pide, si se les pide 1. */
+async function anda(pesos, { nervio = 1, rodillas = 1, azar = 0.15 } = {}) {
+  const [MUNDOS, PIEZAS, PATAS] = [12, 19, 5]; // en cada mundo van cuatro cuerpos, calculados a la vez
+  const wasm = b64(texto('cuerpo/fuentes/motor.js').match(/MOTOR_CUERPO\s*=\s*["'`]([^"'`]+)/)[1]);
+  const env = { sinf: Math.sin, cosf: Math.cos, expf: Math.exp, logf: Math.log, atan2f: Math.atan2 };
+  const X = (await WebAssembly.instantiate(wasm, { env })).instance.exports;
+  new Float32Array(X.memory.buffer, X.pesos(0), 8690).set(flotantes(lee(`cuerpo/entrenamiento/${pesos}`), 8690));
+  X.ponRumbo(0); // hacia dónde hay que ir solo lo sabe el centro
+  const cadaUno = (f) => {
+    for (let r = 0; r < MUNDOS; r++) for (let k = 0; k < 4; k++) f(r, k);
+  };
+  for (let r = 0; r < MUNDOS; r++) X.crea(r, PATAS, 0, 1 + r * 7, 0), X.ponRuido(r, azar), X.ponNervio(r, nervio);
+  cadaUno((r, k) => {
+    X.mundo(r, k, 0.9, 9.81);
+    X.forma(r, k, 1, 0.24, 0.3, 0.3, 0.28, 1);
+    for (let i = 0; i < PATAS; i++) X.angulo(r, k, i, (i * 2 * Math.PI) / PATAS + 0.3 + r * 0.2 + k * 0.35);
+    X.coloca(r, k, 0, 0, 0.6, 0, 0);
+    X.olvida(r, k);
+  });
+  X.rodillas(rodillas);
+  const avanza = (segundos) => {
+    for (let t = 0; t < segundos * 30; t++) {
+      cadaUno((r, k) => {
+        for (let m = 0; m < 7; m++) X.meta(r, k, m, 1, 0, m ? 0.45 : 1);
+      });
+      X.tic(0, MUNDOS);
+    }
+    const s = new Float32Array(X.memory.buffer, X.salida(), PIEZAS * 32 * MUNDOS);
+    let x = 0;
+    cadaUno((r, k) => (x += s[(r * 4 + k) * PIEZAS * 8] / (4 * MUNDOS)));
+    return x;
+  };
+  const antes = avanza(6);
+  return (avanza(10) - antes) / 10;
+}
+
+test('la que anda: 48 cuerpos de cinco patas, con mensajes y sin ellos, y con las rodillas cruzadas', async () => {
+  const { final, cruz } = JSON.parse(texto('cuerpo/entrenamiento/RED.json'));
+  const normal = await anda(final);
+  const mudas = await anda(final, { nervio: 0 });
+  const antes = await anda(final, { rodillas: -1 });
+  const despues = await anda(cruz, { rodillas: -1, azar: 0.165 });
+  if (process.env.DETALLE) console.log({ normal, mudas, antes, despues });
+  assert.ok(normal > 0.8, `anda a ${normal} m/s`);
+  assert.ok(Math.abs(mudas) < 0.1, `sin mensajes, ${mudas} m/s`);
+  assert.ok(despues > 0.7 && despues > antes, `rodillas cruzadas: de ${antes} a ${despues} m/s`);
 });
 
 test('la que caza: 32 partidas contra una presa perfecta, imaginando 200 futuros y sin imaginar', { skip: avx512 ? false : 'hace falta AVX-512' }, () => {

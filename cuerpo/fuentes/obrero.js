@@ -198,15 +198,18 @@ function OBRERO() {
     }
     pon();
   }
+  // en la primera parte del entrenamiento a todas las piezas se les decía hacia dónde ir y no se hablaban; en la segunda solo lo sabe el centro
+  let guiadas = [];
   function pon() {
+    const g = guiadas[edad];
+    X.ponRumbo(g ? 1 : 0);
+    X.ponNervio(0, g ? 0 : nervio);
     for (let l = 0; l < nl; l++) {
       X.ponEdad(l, edad);
-      X.ponNervio(l, l === 0 && cfg.prota ? nervio : nervioM);
       X.ponRuido(l, ruido);
     }
   }
-  let nervioM = 1,
-    ruido = 0;
+  let ruido = 0;
   const dist = (a, b) =>
     Math.hypot(sal[a] - sal[b], sal[a + 1] - sal[b + 1], sal[a + 2] - sal[b + 2]);
   const extremo = (l, k, j, s) => {
@@ -500,7 +503,7 @@ function OBRERO() {
     }
   }
   // multiplicaciones de la física por criatura y decisión: siempre las mismas, contadas una a una con cuentas/cuenta.sh
-  const FIS = (L) => 2617 + 22449 * L;
+  const FIS = (L) => 2617 + 22458 * L;
   let porLote = [],
     cuentas = 0;
   let ayuda = true; // con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados 9 segundos. Sin ella, como en el examen, nada de eso
@@ -717,6 +720,7 @@ function OBRERO() {
       X = mod.instance.exports;
       const B = X.memory.buffer;
       H = new Float32Array(B, X.suelo(), 128 * 128);
+      guiadas = m.guiadas || [];
       m.edades.forEach((e, i) => new Float32Array(B, X.pesos(i), X.npesos()).set(e));
       sal = new Float32Array(B, X.salida());
       mem = new Float32Array(B, X.memoria(), NB * 28);
@@ -804,7 +808,6 @@ function OBRERO() {
     }, // solo para el control: una pata sin red
     nervio(m) {
       nervio = m.v;
-      nervioM = m.v;
       pon();
     },
     ayuda(m) {

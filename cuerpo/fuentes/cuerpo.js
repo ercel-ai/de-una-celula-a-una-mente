@@ -98,7 +98,7 @@ window.PIEZAS.cuerpo = (() => {
 <div class="cuerpo-pie"><div class="cuerpo-voz" aria-live="polite">
 <p data-f="nace">Acaba de nacer.<br>Nadie le ha enseñado a andar.</p>
 <p data-f="muchas">Practicaron <b>1536</b> a la vez.<br>Aprende uno, aprenden todos.</p>
-<p data-f="anda">Cada trozo es la misma IA.<br>Andan porque se hablan.</p>
+<p data-f="anda">Solo el centro ve la luz.<br>Se lo cuenta a las patas.</p>
 <p data-f="rota">Le falta una pata.<br>Cambia el paso ella sola.</p>
 <p data-f="desmonta">La has desmontado entera.<br>Cada pata lleva la misma IA.</p>
 <p data-f="sola">Desmontada entera.<br>Cada pata lleva la misma IA.</p>
@@ -107,13 +107,13 @@ window.PIEZAS.cuerpo = (() => {
 <p data-f="busca">La pata lleva la misma IA.<br>Va a buscar a su cuerpo.</p>
 <p data-f="unida">Se han encontrado.<br>Vuelven a ser uno.</p>
 <p data-f="tumbo">Los has empujado a todos.<br>Mira cómo se recuperan.</p>
-<p data-f="mudos">Sin mensajes entre trozos.<br>Cada uno va por su cuenta.</p>
-<p data-f="apenas">Casi no se oyen.<br>Cada uno va por su cuenta.</p>
+<p data-f="mudos">Sin mensajes entre trozos.<br>Las patas no saben adónde ir.</p>
+<p data-f="apenas">Casi no se oyen.<br>Las patas no saben adónde ir.</p>
 <p data-f="medias">Se oyen a medias.<br>Les cuesta andar.</p>
 <p data-f="oyen">Vuelven los mensajes.<br>Y vuelven a andar.</p>
 <p data-f="hielo">Ahora pisan hielo.<br>Nadie se lo ha dicho.</p>
-<p data-f="suelo">El suelo ha cambiado.<br>Solo notan el que tienen debajo.</p>
-<p data-f="cruce">Les has cruzado las rodillas.<br>Lo que sabían ya no les sirve.</p>
+<p data-f="suelo">El suelo ha cambiado.<br>Solo notan el que pisan.</p>
+<p data-f="cruce">Les has cruzado las rodillas.<br>Así no habían practicado nunca.</p>
 <p data-f="otravez">Así volvieron a practicar.<br>Ya suman <b class="cuerpo-mas"></b> más.</p>
 <p data-f="alreves">Andan con las rodillas al revés.<br>Lo han aprendido otra vez.</p>
 <p data-f="edad">Así andaban con <b class="cuerpo-ed"></b><br>de práctica entre todos.</p>
@@ -122,14 +122,14 @@ window.PIEZAS.cuerpo = (() => {
 <div class="cuerpo-botones"><button type="button" data-b="desmonta">Desmontarla</button><button type="button" data-b="onda">Empujar</button><button type="button" data-b="suelo" aria-pressed="false">Colinas</button><button type="button" data-b="hielo" aria-pressed="false">Hielo</button><button type="button" data-b="cables" aria-pressed="false">Cruzar cables</button></div></div></div>
 <section class="cuerpo-dentro" hidden aria-label="Cómo funciona"><button type="button" class="cuerpo-cerrar" data-b="cerrar">Cerrar</button>
 <h2>Córtale los nervios</h2>
-<p>Cada trozo del cuerpo ejecuta la misma red neuronal: <span class="cuerpo-np"></span> números. Hay <span class="cuerpo-copias"></span> copias en este cuerpo. Cada copia siente su postura, su velocidad, su esfuerzo y el suelo que tiene debajo. Se le dice hacia dónde ir y a qué velocidad. Sabe qué pieza es, cuánto mide, qué acaba de pedir a sus músculos y qué lleva enganchado. Lo demás se lo cuentan los trozos a los que está unida. Las patas no se hablan entre sí: todo pasa por el centro, que lleva la misma red.</p>
+<p>Cada trozo del cuerpo ejecuta la misma red neuronal: <span class="cuerpo-np"></span> números. Hay <span class="cuerpo-copias"></span> copias en este cuerpo. Cada copia siente su postura, su velocidad, su esfuerzo y el suelo que tiene debajo. Sabe qué pieza es, cuánto mide, qué acaba de pedir a sus músculos y qué lleva enganchado. Lo demás se lo cuentan los trozos a los que está unida. Hacia dónde hay que ir solo lo sabe el centro: a las patas les llega de tramo en tramo. Y todas, el centro también, llevan la misma red.</p>
 <button type="button" class="cuerpo-gordo" data-b="nervio" aria-pressed="false">Cortar los mensajes</button>
 <h3>Quién pisa y cuándo</h3><canvas class="cuerpo-paso" role="img" aria-label="Apoyos de cada pata en los últimos seis segundos"></canvas>
 <p class="cuerpo-pasot">Una línea por pata, encendida mientras pisa. Arranca una y mira cómo las demás se reparten el turno. Ahora avanza a <span class="cuerpo-vel">0,0</span> metros por segundo.</p>
 <h3>Ponle otras patas</h3><div class="cuerpo-fila" role="group" aria-label="Número de patas"><button type="button" data-p="3">3</button><button type="button" data-p="4">4</button><button type="button" data-p="5" aria-pressed="true">5</button><button type="button" data-p="6">6</button><button type="button" data-g="1" aria-pressed="false">Gravedad de la Luna</button></div>
 <h3>Qué se ha medido</h3><div class="cuerpo-tabla"></div>
 <h3>Cómo se ha hecho</h3><div class="cuerpo-hecho"></div>
-<p class="cuerpo-cred">La idea de repetir la misma red en cada pieza del cuerpo es de Pathak y otros (NeurIPS 2019) y de Huang, Mordatch y Pathak (ICML 2020). Hablar solo con los vecinos, como en la portada, de Mordvintsev y otros (Distill, 2020). Se entrena con PPO, un método que prueba, puntúa y corrige la red a pasos cortos, de Schulman y otros (2017), con muchas copias a la vez, como Rudin y otros (2021). La física sigue los pasos pequeños de Macklin y otros (2019) y las uniones blandas de Erin Catto (2024). Robots reales que se rehacen tras un golpe: Yim y otros (2007).</p></section>`;
+<p class="cuerpo-cred">La idea de repetir la misma red en cada pieza del cuerpo es de Pathak y otros (NeurIPS 2019) y de Huang, Mordatch y Pathak (ICML 2020). Imitar a una red que sabe más, para arreglarse con menos, de Lee y otros (Science Robotics, 2020). Hablar solo con los vecinos, como en la portada, de Mordvintsev y otros (Distill, 2020). Se entrena con PPO, un método que prueba, puntúa y corrige la red a pasos cortos, de Schulman y otros (2017), con muchas copias a la vez, como Rudin y otros (2021). La física sigue los pasos pequeños de Macklin y otros (2019) y las uniones blandas de Erin Catto (2024). Robots reales que se rehacen tras un golpe: Yim y otros (2007).</p></section>`;
   const $ = (s) => sec.querySelector(s),
     $$ = (s) => sec.querySelectorAll(s);
   const textoEdad = (t) => {
@@ -249,6 +249,7 @@ window.PIEZAS.cuerpo = (() => {
           q: 'crea',
           wasm,
           edades,
+          guiadas: TODAS.map((e) => !!e.g),
           edad: 0,
           ruido: RED_CUERPO.edades[0].r,
           cfg: {
@@ -436,7 +437,7 @@ window.PIEZAS.cuerpo = (() => {
     todos({
       q: 'edad',
       v: i,
-      ruido: cruzado ? (i > BASE ? TODAS[i].r : 0) : i < F ? TODAS[i].r * (1 - (0.75 * i) / F) : 0,
+      ruido: i >= BASE ? TODAS[i].r : TODAS[i].r * (1 - (0.75 * i) / BASE),
     });
     const x = cruzado && i > BASE ? textoEdad(TODAS[i].t - TODAS[BASE].t) : '';
     $$('.cuerpo-ed').forEach((e) => (e.textContent = textoEdad(TODAS[i].t)));
@@ -762,7 +763,10 @@ window.PIEZAS.cuerpo = (() => {
         tira: est.tira || 0,
       };
     } else est.dedo = null;
-    est.voz += (nervio - est.voz) * (1 - Math.exp(-dt * (nervio < est.voz ? 9 : 4)));
+    {
+      const v = TODAS[edad].g ? 0 : nervio;
+      est.voz += (v - est.voz) * (1 - Math.exp(-dt * (v < est.voz ? 9 : 4)));
+    } // antes de aprender a hablarse no hay mensajes que ver
     esc.pinta(est, dt);
     est.saludo = 0;
     est.pisadas.length = 0;
@@ -1591,6 +1595,7 @@ window.PIEZAS.cuerpo = (() => {
           w.postMessage({
             wasm: bin(MOTOR_CUERPO),
             red: edades[BASE],
+            azar: TODAS[BASE].r,
             semilla,
             total,
             limite: 15000,

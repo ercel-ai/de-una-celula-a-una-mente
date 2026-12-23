@@ -16,3 +16,12 @@ decide/entrenamiento/medir
 decide/entrenamiento/web/
 dibujo/fuente/entrenador/entrenador
 dibujo/fuente/entrenador/*.bin
+entrenamiento/nca46
+entrenamiento/examen
+entrenamiento/[psmc].bin
+entrenamiento/[psmc].log
+decide/entrenamiento/a-mano/
+decide/entrenamiento/salida/
+decide/entrenamiento/fotos/
+cuerpo/entrenamiento/nueva/
+cuerpo/entrenamiento/entrena_[ab]

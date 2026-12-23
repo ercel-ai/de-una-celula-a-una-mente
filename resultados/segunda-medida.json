@@ -1,6 +1,6 @@
 {
  "que": "Hecha aparte de las anteriores, en otra máquina y con los motores recompilados desde el código. No las sustituye: dice si se sostienen.",
- "fecha": "23 de diciembre de 2026, de 18:25 a 19:40 (hora universal)",
+ "fecha": "23 de diciembre de 2026, de 18:25 a 20:40 (hora universal)",
  "maquina": "cuatro núcleos Xeon a 2,8 GHz, sin tarjeta gráfica",
  "motores": {
   "que": "Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.",
@@ -10,7 +10,7 @@
    "dibujo"
   ],
   "bytes": {
-   "cuerpo": 74344,
+   "cuerpo": 75289,
    "decide": 41727
   }
  },
@@ -62,63 +62,7 @@
   }
  },
  "cuerpo": {
-  "que": "48 cuerpos por caso, repetido con el motor recompilado: salen las mismas cifras que en el registro original",
-  "filas": [
-   {
-    "patas": 6,
-    "normal": 0.83,
-    "sin_mensajes": 0.11,
-    "hielo": 1.17,
-    "cruzado_sin_aprender": 0.09,
-    "cruzado_aprendido_sin_azar": 0.0,
-    "cruzado_aprendido": 0.84
-   },
-   {
-    "patas": 5,
-    "normal": 0.9,
-    "sin_mensajes": 0.1,
-    "hielo": 0.99,
-    "cruzado_sin_aprender": 0.08,
-    "cruzado_aprendido_sin_azar": 0.48,
-    "cruzado_aprendido": 0.91
-   },
-   {
-    "patas": 4,
-    "normal": 0.93,
-    "sin_mensajes": 0.03,
-    "hielo": 0.87,
-    "cruzado_sin_aprender": 0.08,
-    "cruzado_aprendido_sin_azar": 0.64,
-    "cruzado_aprendido": 0.84
-   },
-   {
-    "patas": 3,
-    "normal": 0.27,
-    "sin_mensajes": 0.14,
-    "hielo": 0.41,
-    "cruzado_sin_aprender": 0.17,
-    "cruzado_aprendido_sin_azar": 0.49,
-    "cruzado_aprendido": 0.66
-   },
-   {
-    "patas": 2,
-    "normal": 0.05,
-    "sin_mensajes": 0.07,
-    "hielo": 0.05,
-    "cruzado_sin_aprender": 0.36,
-    "cruzado_aprendido_sin_azar": 0.04,
-    "cruzado_aprendido": 0.17
-   },
-   {
-    "patas": 1,
-    "normal": 0.04,
-    "sin_mensajes": 0.11,
-    "hielo": -0.0,
-    "cruzado_sin_aprender": 0.0,
-    "cruzado_aprendido_sin_azar": 0.01,
-    "cruzado_aprendido": 0.02
-   }
-  ]
+  "que": "192 cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte"
  },
  "dibujo": {
   "que": "El examen de 5.120 dibujos, repetido desde los datos de Google descargados de nuevo: los tres ficheros de resultados salen iguales byte a byte. El de 25.600, repetido con el código y los pesos de este repositorio: los cuatro ficheros, también iguales.",
@@ -166,5 +110,13 @@
    ]
   ],
   "nota": "Es una repetición de cada una, no un promedio."
+ },
+ "sin_terreno": {
+  "que": "La que caza, entrenada desde cero con la misma receta y el mismo tiempo, pero sin darle calculado el terreno que le queda a la presa. Sí se le sigue dando quién llega antes a cada sitio.",
+  "gana": 266,
+  "de": 480,
+  "segundos": 27.9,
+  "sola": 0,
+  "nota": "Es un solo entrenamiento."
  }
 }

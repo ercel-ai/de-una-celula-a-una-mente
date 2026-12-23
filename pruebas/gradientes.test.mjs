@@ -39,7 +39,7 @@ test('la que caza: 24 bloques, con números al azar y con los entrenados', () =>
 });
 
 test('la que anda: 400 números al azar, cuatro decisiones hacia atrás en el tiempo', { skip: hay('clang++', '--version') ? false : 'hace falta clang' }, () => {
-  const p = compila('cuerpo/entrenamiento', 't2.cpp', ['-std=c++20', ...(avx512 ? [] : ['-DW=4'])], 'clang++');
+  const p = compila('cuerpo/entrenamiento', 'gradiente.cpp', ['-std=c++20', ...(avx512 ? [] : ['-DW=4'])], 'clang++');
   const peor = +lanza(p, []).match(/error max ([\d.]+)/)[1];
   assert.ok(peor < 0.02, `error relativo máximo ${peor}`);
 });

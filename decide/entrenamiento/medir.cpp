@@ -12,6 +12,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <sys/stat.h>
 #include "mundos.h"
 typedef Arbol<120000, 20000> A;
 struct Config {
@@ -100,6 +101,7 @@ int main(int ac, char **av) {
     }
     C.push_back(c);
   }
+  mkdir(dir.c_str(), 0755); // si ya existe, no pasa nada
   std::string base = dir + "/" + std::to_string(semilla);
   FILE *fp = fopen((base + "-partidas.csv").c_str(), "w"),
        *fs = fopen((base + "-calculo.csv").c_str(), "w"),
@@ -157,6 +159,25 @@ int main(int ac, char **av) {
           t->simula(*m, ev);
           for (int i = 1; i < K.futuros; i++)
             if (t->simula(*m, ev) < 0) break;
+        };
+        // la regla a mano sin búsqueda: de todas las jugadas de las tres, la que mejor deja las cosas, sin repetir
+        auto unpaso = [&](Estado &s) {
+          float mejor = 1e9f;
+          Estado b = s;
+          for (int i = 0; i < m->nv[s.h[0]]; i++)
+            for (int j = 0; j < m->nv[s.h[1]]; j++)
+              for (int k = 0; k < m->nv[s.h[2]]; k++) {
+                Estado e = s;
+                e.h[0] = m->v[s.h[0]][i];
+                e.h[1] = m->v[s.h[1]][j];
+                e.h[2] = m->v[s.h[2]][k];
+                e.tipo = 2;
+                if (!fin(e) && H->hay(2, clave(e.h, e.p))) continue;
+                float v = fin(e) ? -1 : K.valor.turnos(*m, e);
+                if (v < mejor) mejor = v, b = e;
+              }
+          b.tipo = s.tipo;
+          s = b;
         };
         auto cazadoras = [&](Estado &s) {
           piensa(s);
@@ -220,7 +241,7 @@ int main(int ac, char **av) {
             s.tipo = y.k(3);
           } while (fin(s));
           int o = X.t(s);
-          if (o == 255 || !(K.red || K.mano)) continue;
+          if (o == 255 || !(K.red || (K.mano && K.futuros))) continue;
           piensa(s);
           S[c * NG + g].push_back({t->valor(), o});
         }
@@ -240,7 +261,8 @@ int main(int ac, char **av) {
         apunta();
         while (n < 300) {
           if (s.tipo == 1) {
-            if (K.red || K.mano) cazadoras(s);
+            if (K.mano && !K.futuros) unpaso(s);
+            else if (K.red || K.mano) cazadoras(s);
             else directas(s);
           } else {
             n++;

@@ -11,6 +11,9 @@ const [, , salida, parte] = process.argv,
   ajeno = fs.existsSync('controles/ajeno.wasm')
     ? await WebAssembly.compile(fs.readFileSync('controles/ajeno.wasm'))
     : null;
+// el azar de cada gesto con el que acabó de practicar cada red: se examina con él, y así va también en la página
+const AZ = 0.15,
+  AZC = 0.165;
 const lee = (f) => {
   const b = fs.readFileSync(f);
   return { w: new Float32Array(b.buffer, b.byteOffset, 8690), tics: b.readDoubleLE(b.length - 8) };
@@ -41,13 +44,14 @@ async function abre(
     mu = 0.9,
     g = 9.81,
     rod = 1,
-    ruido = 0,
+    ruido = AZ,
     nervio = 1,
     suelo,
     azarFormas,
     volcada,
     mezcla,
     otro,
+    rumbo = 0,
     r = R,
   } = {},
 ) {
@@ -55,6 +59,7 @@ async function abre(
     B = X.memory.buffer;
   new Float32Array(B, X.pesos(0), 8690).set(red);
   const u = azar(90210 + L * 101);
+  X.ponRumbo(rumbo);
   for (let q = 0; q < r; q++) {
     X.crea(q, L, 0, 1 + q * 7, 0);
     X.ponRuido(q, ruido);
@@ -214,8 +219,8 @@ async function nervios(red, v) {
   c.anda(300);
   return resume(vel(a, c.lee(), 10));
 }
-async function arrastra(red, nervio = 1) {
-  const c = await abre(red, { nervio });
+async function arrastra(red, nervio = 1, rumbo = 0) {
+  const c = await abre(red, { nervio, rumbo });
   for (let r = 0; r < R; r++)
     for (let k = 0; k < 4; k++) for (let i = 0; i < 5; i++) c.X.suelta(r, k, 1 + i * 3);
   c.anda(60);
@@ -237,22 +242,11 @@ const quiere = (p) => !parte || parte === p,
     console.log(k, JSON.stringify(v, (q, x) => (q === 'valores' ? undefined : x)).slice(0, 300));
     fs.writeFileSync(salida, JSON.stringify(res));
   };
-// minutos de reloj de cada tramo que quedó en la red final, según la última línea de su cuaderno
-const base = [
-    [0, 0],
-    [8.11, 5.7],
-    [16.96, 10],
-    [20.64, 12],
-    [36.86, 18],
-    [64.88, 32.2],
-  ],
-  cruz = [
-    [64.88, 0],
-    [72.25, 2.7],
-    [81.84, 6.6],
-    [88.47, 10.2],
-    [95.85, 13.5],
-  ];
+// La red final (F), la de las rodillas cruzadas (C) y la que nunca pudo hablarse (K). Sus fases y minutos están en RED.json
+const FA = JSON.parse(fs.readFileSync('RED.json')),
+  F = lee(FA.final).w,
+  C = fs.existsSync(FA.cruz) ? lee(FA.cruz).w : F,
+  K = fs.existsSync(FA.calla) ? lee(FA.calla).w : F;
 const min = (tab, t) => {
   for (let i = 1; i < tab.length; i++)
     if (t <= tab[i][0] || i === tab.length - 1) {
@@ -261,27 +255,18 @@ const min = (tab, t) => {
     }
 };
 if (quiere('curva')) {
-  const f = [
-      ...fs
-        .readdirSync('run')
-        .filter((x) => /^k_\d+\.bin$/.test(x))
-        .sort(),
-      'maestra_anda.bin',
-      'k_fase1.bin',
-      'k_fase2.bin',
-    ]
-      .map((x) => ({ x, ...lee('run/' + x) }))
-      .sort((a, b) => a.tics - b.tics),
-    c = [];
-  for (const p of f) {
-    const s = await sigue(p.w),
-      r = await rompe(p.w, 1),
-      a = await arrastra(p.w);
+  const c = [];
+  for (const { f, rumbo, nervio } of FA.curva) {
+    const p = lee(f),
+      z = { rumbo, nervio },
+      s = await sigue(p.w, z),
+      r = await rompe(p.w, 1, z),
+      a = await arrastra(p.w, nervio, rumbo);
     c.push({
-      fichero: p.x,
+      fichero: f.split('/').pop(),
       tics: p.tics,
-      min: min(base, p.tics / 1e6),
-      dias: red2(p.tics / 30 / 86400),
+      min: min(FA.base, p.tics / 1e6),
+      parte: rumbo ? 1 : 2,
       v: s.media,
       p10: s.p10,
       p90: s.p90,
@@ -293,73 +278,41 @@ if (quiere('curva')) {
     console.log(JSON.stringify(c.at(-1)));
   }
   echo('curva', c);
-  const g = [
-      'k_fase2',
-      ...fs
-        .readdirSync('run')
-        .filter((x) => /^r_\d+\.bin$/.test(x))
-        .map((x) => x.slice(0, -4)),
-      'r_fase1',
-      's1_00074280960',
-      's1_00078999552',
-      's1_ult',
-      's2_00083865600',
-      's2_ult',
-      's3_00090501120',
-      's3_ult',
-    ]
-      .map((x) => ({ x, ...lee('run/' + x + '.bin') }))
-      .filter(
-        (p) =>
-          !/^r_/.test(p.x) ||
-          (p.tics <= 72.3e6 &&
-            fs.statSync('run/' + p.x + '.bin').mtimeMs <=
-              fs.statSync('run/r_fase1.bin').mtimeMs + 1000),
-      )
-      .sort((a, b) => a.tics - b.tics),
-    d = [];
-  for (const p of g) {
-    const s = await sigue(p.w, { rod: -1, ruido: 0.165 }),
-      z = await sigue(p.w, { rod: -1 });
+}
+if (quiere('cruzadas')) {
+  const d = [];
+  for (const f of FA.curvaCruz.filter((f) => fs.existsSync(f))) {
+    const p = lee(f),
+      s = await sigue(p.w, { rod: -1, ruido: AZC });
     d.push({
-      fichero: p.x + '.bin',
+      fichero: f.split('/').pop(),
       tics: p.tics,
-      min: min(cruz, p.tics / 1e6),
+      min: min(FA.baseCruz, p.tics / 1e6),
       v: s.media,
       p10: s.p10,
       p90: s.p90,
-      sinazar: z.media,
     });
     console.log(JSON.stringify(d.at(-1)));
   }
   echo('cruzadas', d);
 }
-const F = lee('run/k_fase2.bin').w,
-  C = lee('run/s3_ult.bin').w;
 if (quiere('controles')) {
   const o = { azarFormas: true, r: 48 };
   echo('ajenos', await sigue(F, { ...o, otro: true }));
   echo('sin', await sigue(F, { ...o, nervio: 0 }));
   echo('mezcla', await sigue(F, { ...o, suelo: 'colinas', mezcla: true }));
   echo('mezcla_sin', await sigue(F, { ...o, suelo: 'colinas', mezcla: true, nervio: 0 }));
-  // la red de las rodillas cruzadas, con las rodillas bien; y con seis patas y sin azar
-  echo('cruz_vuelta', await sigue(C, o));
-  echo('cruz_vuelta_azar', await sigue(C, { ...o, ruido: 0.165 }));
-  echo('cruz6_seco', await sigue(C, { ...o, L: 6, rod: -1 }));
-  echo('cruz6', await sigue(C, { ...o, L: 6, rod: -1, ruido: 0.165 }));
-  // la red del minuto 12, antes de cambiar los ajustes de las patas sueltas
-  const Q = lee('run/maestra_anda.bin').w;
-  echo('min12', await sigue(Q, o));
-  echo('min12_una', await rompe(Q, 1, o));
-  echo('min12_colinas', await sigue(Q, { ...o, suelo: 'colinas' }));
+  // la que nunca pudo hablarse: la misma primera parte y las mismas decisiones después, sin mensajes
+  echo('calla', await sigue(K, { ...o, nervio: 0 }));
+  echo('calla_una', await rompe(K, 1, { ...o, nervio: 0 }));
+  // la red de las rodillas cruzadas, con las rodillas bien; y con seis patas
+  echo('cruz_vuelta', await sigue(C, { ...o, ruido: AZC }));
+  echo('cruz6', await sigue(C, { ...o, L: 6, rod: -1, ruido: AZC }));
   // el mismo cuerpo con distinto roce
   for (const m of [0.16, 0.3, 0.5, 0.8, 1.2]) echo('roce_' + m, await sigue(F, { ...o, mu: m }));
 }
 if (quiere('examen'))
-  for (const [n, az] of [
-    ['iguales', false],
-    ['sorteados', true],
-  ]) {
+  for (const [n, az] of [['sorteados', true]]) {
     const o = { azarFormas: az, r: az ? 48 : 12 };
     for (const L of [6, 5, 4, 3, 2, 1]) echo(n + '_' + L, await sigue(F, { ...o, L }));
     echo(n + '_quita1', await rompe(F, 1, o));
@@ -367,8 +320,9 @@ if (quiere('examen'))
     echo(n + '_quita3', await rompe(F, 3, o));
     echo(n + '_sin', await sigue(F, { ...o, nervio: 0 }));
     echo(n + '_cruz', await sigue(F, { ...o, rod: -1 }));
-    echo(n + '_cruz2', await sigue(C, { ...o, rod: -1, ruido: 0.165 }));
-    echo(n + '_cruz2seco', await sigue(C, { ...o, rod: -1 }));
+    echo(n + '_cruz2', await sigue(C, { ...o, rod: -1, ruido: AZC }));
+    echo(n + '_cruz2seco', await sigue(C, { ...o, rod: -1, ruido: 0 }));
+    echo(n + '_seco', await sigue(F, { ...o, ruido: 0 }));
     echo(n + '_hielo', await sigue(F, { ...o, mu: 0.16 }));
     echo(n + '_luna', await sigue(F, { ...o, g: 1.62 }));
     echo(n + '_volcada', await sigue(F, { ...o, volcada: true }));
@@ -376,25 +330,23 @@ if (quiere('examen'))
 if (quiere('ensayos')) {
   const T = 'ensayos/run/',
     o = { azarFormas: true, r: 48 };
-  for (const [n, f, nervio] of (process.argv[4] || '')
+  for (const [n, f, nervio, ru] of (process.argv[4] || '')
     .split(',')
     .filter(Boolean)
     .map((x) => x.split(':'))) {
-    const w = lee(T + f + '.bin').w,
-      q = { ...o, nervio: +nervio };
+    const w = lee((f.includes('/') ? '' : T) + f + '.bin').w,
+      q = { ...o, nervio: +nervio, rumbo: +(ru || 0) };
     echo(n, {
       anda: await sigue(w, q),
-      conAzar: await sigue(w, { ...q, ruido: 0.3 }),
+      seco: await sigue(w, { ...q, ruido: 0 }),
       una: await rompe(w, 1, q),
       dos: await rompe(w, 2, q),
       tres: await sigue(w, { ...q, L: 3 }),
       colinas: await sigue(w, { ...q, suelo: 'colinas' }),
       volcada: await sigue(w, { ...q, volcada: true }),
       cruz: await sigue(w, { ...q, rod: -1 }),
-      unaAzar: await rompe(w, 1, { ...q, ruido: 0.165 }),
-      dosAzar: await rompe(w, 2, { ...q, ruido: 0.165 }),
       cuestas: await sigue(w, { ...q, suelo: 'colinas', mezcla: true }),
-      pata: await arrastra(w, +nervio),
+      pata: await arrastra(w, +nervio, +(ru || 0)),
     });
   }
 }
@@ -428,21 +380,21 @@ const LAR = [0.15, 0.15, 0.14],
   };
 if (quiere('posturas')) {
   const P = [];
-  for (const [x, tab, ruido] of [
-    ['k_00000036864', base, 0.484],
-    ['k_00002211840', base, 0.247],
-    ['k_00005455872', base, 0.247],
-    ['k_00015851520', base, 0.247],
-    ['k_fase2', base, 0.15],
-  ]) {
-    const { w, tics } = lee('run/' + x + '.bin'),
-      c = await abre(w, { r: 1, ruido }),
+  for (const { f, ruido, rumbo, nervio } of FA.posturas) {
+    const { w, tics } = lee(f),
+      c = await abre(w, { r: 1, ruido, rumbo, nervio }),
       t = [];
     c.anda(45);
     c.anda(120, (i) => {
       if (i % 4 === 0) t.push(articula(c.sal(), 0, 5));
     });
-    P.push({ fichero: x + '.bin', min: min(tab, tics / 1e6), azar: ruido, fps: 7.5, cuadros: t });
+    P.push({
+      fichero: f.split('/').pop(),
+      min: min(FA.base, tics / 1e6),
+      azar: ruido,
+      fps: 7.5,
+      cuadros: t,
+    });
   }
   echo('posturas', P);
   // la que peor sale con dos patas menos: mismos cuerpos que en la prueba de dos patas

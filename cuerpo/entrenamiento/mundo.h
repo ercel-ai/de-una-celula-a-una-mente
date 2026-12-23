@@ -77,8 +77,16 @@ struct Suelos {
 struct Mando {
   float suelo = 0, rotura = 0, empuje = 0, cable = 0;
 };  // dificultad, 0..1
-static float RUMBO = 1.f;  // 1: todas las piezas saben hacia dónde ir. 0: solo el centro
-struct Mundo {             // W mundos con el mismo número de patas
+#ifndef RUMBO0
+#  define RUMBO0 1.f
+#endif
+static float
+    RUMBO = RUMBO0,
+    CIEGAS =
+        // RUMBO 1: todas las piezas saben hacia dónde ir; 0: solo el centro. CIEGAS: al practicar,
+    // en qué parte de los mundos solo lo sabe el centro
+    0.f;
+struct Mundo {  // W mundos con el mismo número de patas
   Cuerpo c;
   Azar z;
   vf s[NB][MEM];
@@ -118,6 +126,9 @@ struct Mundo {             // W mundos con el mismo número de patas
       if (b > j) c.att[b][k] = 1;
   }
   void nace(int k) {
+#ifndef __wasm__
+    rumbo[k] = CIEGAS > 0 && z.f() < CIEGAS ? 0 : RUMBO;
+#endif
     Forma& F_ = f[k];
     float e = z.r(.85f, 1.15f);
     F_.esc = e;
@@ -247,10 +258,14 @@ struct Mundo {             // W mundos con el mismo número de patas
   // demás se lo tienen que contar (salvo con RUMBO=1)
   vf sabe(int b) {
     if (!b) return F(1);
-    return nivel(b) == 0 ? sel(c.att[b] > F(.5f), F(RUMBO), F(1)) : F(RUMBO);
+    return nivel(b) == 1 ? sel(c.att[b] > F(.5f), rumbo, F(1)) : rumbo;
   }
+  vf rumbo, guia[NB][3];
   void mide() {
     int n = c.nb(), L = c.L;
+#ifdef __wasm__
+    rumbo = F(RUMBO);
+#endif
     enlazada[0] = F(1);
     for (int b = 1; b < n; b++) enlazada[b] = enlazada[padre(b)] * c.att[b];
     // velocidad del conjunto al que pertenece cada trozo: sube y baja por el árbol
@@ -293,14 +308,15 @@ struct Mundo {             // W mundos con el mismo número de patas
       V3 d;
       vf r;
       metaDe(b, d, r);
-      V3 g = rotT(q, d * (r * sabe(b))), up = rotT(q, v3(F(0), F(0), F(1))), v = rotT(q, c.v[b]),
+      V3 g = rotT(q, d * r), up = rotT(q, v3(F(0), F(0), F(1))), v = rotT(q, c.v[b]),
          w = rotT(q, c.w[b]);
       o[0] = up.x;
       o[1] = up.y;
       o[2] = up.z;
-      o[3] = g.x;
-      o[4] = g.y;
-      o[5] = g.z;
+      guia[b][0] = g.x;
+      guia[b][1] = g.y;
+      guia[b][2] = g.z;
+      for (int x = 0; x < 3; x++) o[3 + x] = guia[b][x] * sabe(b);
       o[6] = v.x * .7f;
       o[7] = v.y * .7f;
       o[8] = v.z * .7f;

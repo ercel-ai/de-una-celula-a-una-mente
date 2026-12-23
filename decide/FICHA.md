@@ -9,8 +9,8 @@
 | Entrenamiento | Desde cero, 34 minutos en la línea que acaba en esta red. Con lo descartado, más de una hora. 4 núcleos |
 | Examen | [Resultados](../docs/RESULTADOS.md#la-que-caza) |
 
-**Dónde falla.** No caza por el camino más corto. Solo conoce este juego y mundos de este tamaño. No se ha medido contra personas.
+**Dónde falla.** No caza por el camino más corto. Una regla escrita a mano, sin red ni búsqueda, gana 464 de las 480 partidas; la ventaja de la red está en las que faltan y en el tiempo. En la página, con los números redondeados a 16 bits, gana 476 y no 479. Solo conoce este juego y mundos de este tamaño. No se ha medido contra personas.
 
-**Lo que se le da hecho.** Las reglas, las distancias entre sitios, quién llega antes a cada uno y que volver a una situación ya vista es perder el tiempo.
+**Lo que se le da hecho.** Las reglas, las distancias entre sitios, quién llega antes a cada uno, el terreno que le queda a la presa, la forma del mundo alrededor de cada sitio y que volver a una situación ya vista es perder el tiempo. El terreno pesa mucho: otra red, entrenada igual y sin él, gana 266 de 480.
 
-**Ficheros.** En `entrenamiento/`: `cerebro.h` (red y derivadas), `arbol.h` (búsqueda), `exacto2.h` (solución exacta, solo para examinar), `mano.h` (la regla escrita a mano con la que se compara), `entrena.cpp`, `medir.cpp`, `desde-cero.sh` (repetirlo). El detalle, en [`entrenamiento/LEEME.md`](entrenamiento/LEEME.md). Registros y órdenes, en [`entrenamiento/registros/ORDENES.md`](entrenamiento/registros/ORDENES.md).
+**Ficheros.** En `entrenamiento/`: `cerebro.h` (red y derivadas), `arbol.h` (búsqueda), `exacto2.h` (solución exacta, solo para examinar), `mano.h` (las reglas escritas a mano con las que se compara), `entrena.cpp`, `medir.cpp`, `desde-cero.sh` (repetirlo). El detalle, en [`entrenamiento/LEEME.md`](entrenamiento/LEEME.md). Registros y órdenes, en [`entrenamiento/registros/ORDENES.md`](entrenamiento/registros/ORDENES.md).

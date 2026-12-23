@@ -66,7 +66,14 @@ int main(int ac, char **av) {
         fread(&M2, sizeof R, 1, f) && fread(&it, 8, 1, f) && fread(&partidas, 8, 1, f) &&
         fread(&jugadas, 8, 1, f) && fread(&evals, 8, 1, f))
       printf("sigo: %ld pasos, %.0f partidas\n", it, partidas);
+    else {
+      fprintf(stderr, "%s no guarda un entrenamiento entero (las fotos son solo la red)\n", in);
+      return 1;
+    }
     fclose(f);
+  } else if (strcmp(in, "-")) {
+    fprintf(stderr, "no se puede abrir %s; para empezar de cero, pon -\n", in);
+    return 1;
   }
   const double partidas0 = partidas;
   const int q0 = (float *)&R.Q - (float *)&R, q1 = (float *)&R.loc - (float *)&R;
@@ -342,6 +349,10 @@ int main(int ac, char **av) {
       char tmp[300];
       snprintf(tmp, 300, "%s.tmp", n);
       FILE *f = fopen(tmp, "wb");
+      if (!f) {
+        fprintf(stderr, "no se puede escribir en %s\n", tmp);
+        exit(1);
+      }
       fwrite(&MED, sizeof R, 1, f);
       if (todo) {
         fwrite(&R, sizeof R, 1, f);

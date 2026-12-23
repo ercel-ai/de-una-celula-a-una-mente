@@ -636,7 +636,25 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           if (mapa[i] > 2) q++;
         }
         vivas = v;
-        vecindad = Math.min(W * A, v * 1.35);
+        let nv = 0; // echan cuentas las que tienen a alguien vivo al lado, ellas incluidas
+        const fila = W * 4;
+        for (let y = 0; y < A; y++)
+          for (let x = 0; x < W; x++) {
+            let h = 0;
+            for (let j = -1; j < 2 && !h; j++) {
+              const b = y + j;
+              if (b < 0 || b >= A) continue;
+              for (let i = -1; i < 2; i++) {
+                const a = x + i;
+                if (a >= 0 && a < W && mapa[b * fila + a * 4] > 25) {
+                  h = 1;
+                  break;
+                }
+              }
+            }
+            nv += h;
+          }
+        vecindad = nv;
         return;
       }
       gl.disable(gl.BLEND);
@@ -1054,7 +1072,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       modo === 'una'
         ? 0
         : sinEs && !cola
-          ? 34
+          ? paso < ultima + 60
+            ? 34
+            : 70
           : vuelve && !cola && paso < ultima + 60
             ? 30
             : leccion && !cola
@@ -1332,18 +1352,14 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         const x = +ed.value,
           i = Math.min(N - 1, Math.floor(x)),
           k = x - i,
-          v = Math.exp(Math.log(HITOS[i].v) * (1 - k) + Math.log(HITOS[i + 1].v) * k),
-          m = HITOS[i].m * (1 - k) + HITOS[i + 1].m * k;
-        const seg = Math.max(1, Math.round(m * 60)),
-          e = $('n-edad');
-        e.textContent =
-          m < 1 ? `${seg} segundos` : m < 1.95 ? '1 minuto' : `${Math.round(m)} minutos`;
+          v = Math.exp(Math.log(HITOS[i].v) * (1 - k) + Math.log(HITOS[i + 1].v) * k);
+        const q = v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100,
+          n = q.toLocaleString('es-ES', { useGrouping: 'always' });
+        $('n-edad').textContent = n + ' vueltas';
         $('edad-t').textContent =
           x >= N
-            ? `Ahora mismo: ${Math.round(HITOS[N].m)} minutos de entrenamiento, ${HITOS[N].v.toLocaleString('es-ES')} rondas de prueba y error.`
-            : m < 1
-              ? `A los ${Math.max(1, Math.round(m * 60))} segundos de empezar, tras ${Math.round(v).toLocaleString('es-ES')} rondas.`
-              : `A los ${m < 10 ? m.toLocaleString('es-ES', { maximumFractionDigits: 1 }) : Math.round(m)} minutos, tras ${(Math.round(v / 50) * 50).toLocaleString('es-ES')} rondas.`;
+            ? `Ahora mismo: ${HITOS[N].v.toLocaleString('es-ES', { useGrouping: 'always' })} vueltas de prueba y error.`
+            : `En la vuelta ${n} de ${HITOS[N].v.toLocaleString('es-ES', { useGrouping: 'always' })}.`;
       };
       // pone la red como estaba en ese momento; entre dos momentos guardados, mezcla los números de ambos
       ponEdad = (x, mira = true) => {
@@ -1699,7 +1715,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     });
     cv.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      location.reload();
+      if (navigator.onLine) location.reload();
+      else addEventListener('online', () => location.reload(), { once: true });
     });
 
     // ---------- lo que usa el director (obra.js) ----------

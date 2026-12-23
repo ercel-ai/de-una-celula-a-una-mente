@@ -12,6 +12,7 @@ En las órdenes, `r/` es la carpeta de resultados y los números son: minutos, p
 
 - Los arranques b y c y los intentos d a i se compilaron con `-std=c++20`; a, j y los dos afinados, con `c++17`.
 - `examen.cpp` y `capacidad.cpp` llevan las mismas banderas, y `duelo.cpp` también, con `-std=c++20`. `suenos.cpp` va sin `-fopenmp` y con `-DNATIVO`. `lento.cpp` y `dos.cpp`, con `-O3 -march=native -fopenmp -std=c++17`.
+- `entrena.cpp`, `medir.cpp`, `exacto2.h` y `compila.sh` llevan cambios hechos después (19:55), y ninguno toca el entrenamiento ni el examen: avisan si falta un fichero, crean la carpeta de salida y compilan sin AVX-512.
 - `D2` vale siempre 32, su valor por defecto. Ninguna orden lo cambia.
 
 ## Desde cero hasta r6.bin (20.435 partidas)
@@ -36,7 +37,9 @@ Fueron tres arranques, no uno. Cada uno sigue desde los pesos del anterior, con 
 `base3` es r6 y `base6` es s1, con el contador a cero. `entrena5` y `entrena6` son versiones de `entrena.cpp`; el `entrena.cpp` de la carpeta es el de `entrena6`. Órdenes completas: `afinar/ordenes.txt`. En total, la línea que acaba en `pesos.bin` suma unos 33 o 34 minutos de entrenamiento. Pesos, partidas y huellas de cada fichero: `linaje.txt`.
 
 ## Medir
-Examen final, 160 partidas por semilla contra una presa que juega perfecto:
+**El examen que se publica** es el de las semillas 424201, 424202 y 424203: 480 partidas, 30 mundos, `medir.cpp`. Las semillas se escribieron a las 18:33:38, antes de mirar nada con ellas y con la red ya terminada (17:32). Órdenes, con hora: `medir/examen-ordenes.txt`. Partidas, una a una: `../medidas/`.
+
+El primer examen fue este, 160 partidas por semilla contra una presa que juega perfecto:
 
     ./examen s2.bin 1200 10 16 20261223    → medir/final-20261223.txt
     ./examen s2.bin 1200 10 16 20261224    → medir/final-20261224.txt
@@ -51,6 +54,8 @@ Antes y después de afinar, con los mismos mundos:
     ./duelo s1.bin 200 64 3      → medir/duelo-s1.txt
     ./duelo s2.bin 200 64 3      → medir/duelo-s2.txt
     ./suenos s2.bin 40 200 1 0   → medir/suenos-s2.txt
+
+`suenos-s2.txt` es de un `motor.cpp` anterior, que soñaba una vez en lugar de elegir entre seis. Con el que se entrega, la misma red caza en el 52 % de los futuros que enseña, no en el 18 %: `medir/suenos-ahora.txt`.
 
 `suenos` de r6 y s1, y los exámenes cortos con las semillas 5, 20261 y 20262, están en `medir/medidas-de-la-sesion.txt`.
 
@@ -71,7 +76,9 @@ Los pesos no son lo único que cambió: a las 16:44 se añadió la regla de no r
 
 Las medidas están en `medidas-de-la-sesion.txt`, `duelo-r9.txt`, `duelo-j.txt` y los `examen-*.txt` de esa carpeta. d, e, g y h se descartaron solo por su registro.
 
-**Prueba de capacidad**: `MAPAS=14 ./capacidad x 1 - 40 3e-3` → `lo-que-salio-mal/capacidad.txt`. La red aprende de la solución exacta para saber si le cabe. Esos pesos se tiraron.
+Los dos últimos se midieron más tarde en el examen que se publica, con sus pesos finales: i gana 344 de 480 y j, 426. r6, de donde salían, 471 (`medidas/f`; r6 está en `medidas/c` y `medidas/e`).
+
+**Prueba de capacidad**: `MAPAS=14 ./capacidad x 1 - 40 3e-3` → `lo-que-salio-mal/capacidad.txt`. La red aprende de la solución exacta para saber si le cabe. Esos pesos se tiraron. Se hizo dos veces, y entre una y otra (16:15:28) se añadió a la entrada de la red el terreno que le queda a la presa antes de que la corten, la tabla `eS` de `cerebro.h`: el error en mundos nuevos bajó de 4,50 a 3,83 turnos. O sea, la solución exacta no entrenó la red que se publica, pero sí ayudó a decidir qué información recibe.
 
 **Arranques desde cero abandonados** antes de a: `intentos-anteriores.txt`, `v1-a.log` y `v2-a.log`.
 
@@ -83,6 +90,8 @@ La medida a la mitad de velocidad es de `lento.cpp`. `dos.cpp` mide otra cosa, d
 - Con tres cuerpos, `lento.cpp` resolvió 28 mundos distintos y el examen final, otros 30: ninguna posición con escape.
 
 ## Fotos de los pesos
+En `fotos/` están todas las redes con las que se midió la curva (`../medidas/c`). `r6.bin` y `s1.bin` van recortadas a la media de los pesos, que es lo que juega; su huella en `linaje.txt` es la del fichero entero.
+
 `fotos/foto-300`, `-949`, `-3000` y `-9487` son del arranque a, antes del punto en que se dejó, así que están en la línea de `pesos.bin`. El nombre es el umbral; las partidas reales son 535, 977, 3.034 y 9.518.
 
 `fotos/foto-0` no es el principio de ese entrenamiento. Es otra red al azar, sacada después con `./entrena r/z.bin 0.03 - 8 1e-12`.
@@ -93,3 +102,8 @@ La medida a la mitad de velocidad es de `lento.cpp`. `dos.cpp` mide otra cosa, d
 - `cerebro.h` tal como estaba en a: no hay copia entera, solo los dos cambios que se le hicieron después (`desde-cero/ordenes.txt`).
 - Los registros de tres arranques parados enseguida (el primero de e, el primero de s y el primero de t): los pisó el siguiente. Del de s quedan cuatro líneas en `afinar/ordenes.txt`.
 - `duelo` de r6 con 1.200 futuros y 100 mundos (17:03): se paró antes de acabar y no dejó salida.
+
+## Pruebas de la página, 23-dic por la noche
+Una revisión con casos raros encontró fallos y se corrigieron: frases con cifras que no tocaban con dos cuerpos o con una red a medio entrenar, un examen dejado a medias que contaba mal, la obra parada al girar el móvil y la imagen perdida si el navegador suelta la tarjeta gráfica. En `pruebas/` están las del recorrido normal; los casos raros se probaron aparte.
+
+Las rutas `` que salen en los registros son las de la máquina donde se entrenó. Se dejan como salieron.

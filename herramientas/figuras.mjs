@@ -3,7 +3,7 @@
 //   node herramientas/figuras.mjs            escribe docs/figuras/*.svg
 //   node herramientas/figuras.mjs --mira     falla si alguna no está al día
 import fs from 'node:fs';
-import { datos, ruta, texto } from '../pruebas/comun.mjs';
+import { datos, examenLetras, ruta, texto } from '../pruebas/comun.mjs';
 
 const FONDO = '#0a0423';
 const TINTA = '#eaf4ff';
@@ -73,7 +73,7 @@ const dibujo = datos('dibujo');
   if (letras.length > 5)
     paneles.push(['Escribe', { series: [{ x: letras.map((l) => l[0]), y: letras.map((l) => l[1]), c: AZUL }], ejex: 'miles de vueltas', ejey: 'error al dibujar las letras (milésimas)', ymax: 120, marcasY: [0, 60, 120], marcasX: [0, 10, 20, 30], final: (v) => es(n1(v)) }]);
   const anda = cuerpo.curva[0];
-  paneles.push(['Anda', { series: [{ x: anda.x, y: anda.y, c: AZUL }], ejex: 'minutos', ejey: '% de la velocidad pedida, mientras practica', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 10, 20, 30], final: (v) => `${es(v)} %` }]);
+  paneles.push(['Anda', { series: [{ x: anda.x, y: anda.y, c: AZUL }], ejex: 'minutos', ejey: '% de la velocidad pedida, mientras practica', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 10, 20, 30, 40], final: (v) => `${es(v)} %` }]);
   const imagina = [dibujo.curva].flat()[0];
   paneles.push(['Dibuja', { series: [{ x: imagina.x, y: imagina.y, c: AZUL }], ejex: 'minutos', ejey: '% de aciertos, tras cada punto del dibujo', ymax: 60, marcasY: [0, 20, 40, 60], marcasX: [0, 20, 40, 60, 80], xmax: 80, final: (v) => `${es(v)} %` }]);
   if (decide.curva) {
@@ -100,7 +100,7 @@ const dibujo = datos('dibujo');
   let y = 128;
   for (const [pieza, d] of filas) {
     const max = Math.max(d.con, d.sin, d.casos && d.con > 2 ? d.casos : 1);
-    const frase = d.decision.length > 118 ? `${d.decision.slice(0, 115)}…` : d.decision;
+    const frase = d.decision.split('. ')[0].replace(/\.$/, '') + '.';
     o += t(28, y, `${pieza}. ${frase}`, { c: TINTA });
     o += barra(28, y + 10, (560 * d.con) / max, 14, AZUL) + t(28 + (560 * d.con) / max + 9, y + 22, `${es(d.con)}`, { c: TINTA, w: 600 });
     o += barra(28, y + 26, (560 * d.sin) / max, 14, BRASA) + t(28 + (560 * d.sin) / max + 9, y + 38, `${es(d.sin)}`, { c: TINTA, w: 600 });
@@ -116,7 +116,7 @@ const dibujo = datos('dibujo');
   F.futuros = hoja(
     920, 380, 'Cuántos futuros imagina antes de moverse',
     `Partidas ganadas de ${d.de} a una presa que corre el doble y juega con la solución exacta.`,
-    ejes({ x0: 76, y0: 118, w: 740, h: 190, log: true, series: [{ x: d.x, y: d.gana, c: AZUL, puntos: true }], ejex: 'futuros imaginados (escala logarítmica)', ejey: 'partidas ganadas', ymax: d.de, marcasY: [0, d.de / 2, d.de], marcasX: d.x }),
+    ejes({ x0: 76, y0: 118, w: d.a_mano ? 640 : 740, h: 190, log: true, series: [...(d.a_mano ? [{ x: d.a_mano.x, y: d.a_mano.gana, c: BRASA, puntos: true, nombre: 'con una regla a mano' }] : []), { x: d.x, y: d.gana, c: AZUL, puntos: true, nombre: d.a_mano && 'con la red' }], ejex: 'futuros imaginados (escala logarítmica)', ejey: 'partidas ganadas', ymax: d.de, marcasY: [0, d.de / 2, d.de], marcasX: d.x }),
   );
 }
 
@@ -131,11 +131,25 @@ const dibujo = datos('dibujo');
   );
 }
 
+// ---- letras: cuánto se recomponen tras borrarles un trozo ----
+{
+  const hasta = (f) => examenLetras(f).filas.filter((q) => q.paso <= 400);
+  const [con, recuerda, sin] = ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => hasta(`resultados/${f}.txt`));
+  const serie = (f, c, nombre) => ({ x: [0, ...f.map((q) => q.paso)], y: [0, ...f.map((q) => q.parecido * 100)], c, puntos: true, nombre });
+  F.repara = hoja(
+    920, 380, 'Lo que pasa al borrarle un trozo a la letra',
+    'En qué parte coincide con la letra que le toca. A los 200 pasos se le borra un círculo. 288 letras por red.',
+    ejes({ x0: 76, y0: 118, w: 560, h: 190, series: [serie(sin, BRASA, '% sin averías ni memoria larga'), serie(recuerda, SUAVE, '% sin averías'), serie(con, AZUL, '% la de la página')], ejex: 'pasos', ejey: '% que coincide', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 100, 200, 300, 400], final: (v) => es(Math.round(v)) }),
+  );
+}
+
 // ---- cuerpo: un punto por cuerpo ----
 {
-  const f = cuerpo.examen.filas;
-  const x0 = 400;
-  const w = 480;
+  // «Las mismas colinas» van detrás de las colinas
+  const mismas = (q) => /^Las mismas/.test(q.que);
+  const f = [...cuerpo.examen.filas.filter((q) => !mismas(q)), ...cuerpo.examen.filas.filter(mismas)];
+  const x0 = 450;
+  const w = 430;
   const max = 1.5;
   const h = 26;
   let o = '';

@@ -2,8 +2,9 @@
 //   node examen_pagina.mjs semilla > medidas/pagina/semilla.csv
 import fs from 'fs';
 const sem = +process.argv[2];
-const RED = new Function(fs.readFileSync('web/decide-pesos.js', 'utf8') + ';return RED_DECIDE')(),
-  DE = new Function(fs.readFileSync('web/decide-motor.js', 'utf8') + ';return DECIDE_EXAMEN')();
+const D = fs.existsSync('web/decide-pesos.js') ? 'web/' : '../';
+const RED = new Function(fs.readFileSync(D + 'decide-pesos.js', 'utf8') + ';return RED_DECIDE')(),
+  DE = new Function(fs.readFileSync(D + 'decide-motor.js', 'utf8') + ';return DECIDE_EXAMEN')();
 const {
   instance: { exports: m },
 } = await WebAssembly.instantiate(Buffer.from(DE, 'base64'));
