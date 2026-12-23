@@ -34,17 +34,19 @@ It can be measured. The hunter plays against a prey that is twice as fast and fo
 
 Brute force, imagining 1,200 futures blindly, wins no games. The network alone wins almost none. But those two are not the serious rival. That is a good hand-written rule, take ground from the prey and close in, which wins 464 with no search at all. What the network and the search add is the last stretch: they lose one game in 480 instead of 16, and catch the prey in 14.4 seconds instead of 17.9. The page itself wins 476, because there the parameters are rounded to weigh less.
 
-The network was never told that rule. It learned by playing against itself. It is, however, handed the fact the rule relies on, already computed: how much ground the prey has left. Another one, trained with the same recipe and the same time but without it, wins 266. So a good part of the credit lies in choosing what to show it.
+The network was never told that rule. It learned by playing against itself. It is, however, handed the fact the rule relies on, already computed: how much ground the prey has left. To measure its weight, two more were trained from scratch with the same recipe and the same time. With it, 473 wins; without it, 266. So a good part of the credit lies in choosing what to show it.
 
 This game is small, and it can also be solved outright by sheer computation, about 140 million positions per world. That solution is here too: it drives the prey and grades the exam. The network does not use it.
 
-In the hunter and the walker, design decisions were removed one at a time to see what happens:
+Design decisions were also removed one at a time to see what happens:
 
 ![With and without each decision](docs/figuras/quitar.svg)
 
 - **The walker** is one network of 8,690 parameters copied into every body part. Only the centre knows where to go. The legs find out because each part reads the memory of the parts it touches, so the heading travels down segment by segment to the feet. Cut that wire and all 192 bodies in the exam stop. It was not always so: in the first version the messages were useless, and our own control showed it. The design was changed and trained again.
 - **The drawer** fits in 2.7 MB at 6 bits per weight and makes 325 drawings per second on a single server core, on its own C engine compiled to WebAssembly SIMD; without caching what it has already read it would make 7.7. Before showing a drawing it makes several, rereads them and picks one: a separate judge network recognises 82% of them instead of 44%. Its purpose-built trainer is five times faster than PyTorch on the same machine.
 - **The writer** stores no image: 8,320 shared parameters and 128 more per letter. Each cell only sees its eight neighbours. It is trained by breaking half-grown letters and keeping them alive from one round to the next: 200 steps after a piece is erased, the letter matches its target at 79%. Trained the same way but without the breaking, 68%. Without either, 43%.
+
+![What happens when a piece of the letter is erased](docs/figuras/repara.svg)
 
 ![What they learn](docs/figuras/aprender.svg)
 

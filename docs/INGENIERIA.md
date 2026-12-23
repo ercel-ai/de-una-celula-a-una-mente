@@ -15,7 +15,7 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 
 - **Un gen por letra.** La red es común (8.320 números). Lo que cambia de una letra a otra son 128 números que se suman a la capa del medio (`Par::G`). Por eso todas las formas caben en tan poco, y por eso se pueden mezclar dos letras.
 - **Memoria larga.** No se entrena siempre desde la semilla. Pasado el principio, hay 16 hojas por forma que siguen vivas de una vuelta a la siguiente, así que la red aprende a mantener la letra, no solo a hacerla (`X`, el depósito).
-- **Averías.** A las hojas que mejor van se les borra un círculo antes de seguir. Así aprende a repararse. Las 5.000 primeras vueltas van sin averías ni memoria larga: si se rompe una hoja que aún no hace nada, la letra puede quedarse muerta para siempre (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)). Desde ese punto se entrenaron otras redes iguales sin averías, para ver qué cambia.
+- **Averías.** A las hojas que mejor van se les borra un círculo antes de seguir. Así aprende a repararse. Las 5.000 primeras vueltas van sin averías ni memoria larga: si se rompe una hoja que aún no hace nada, la letra puede quedarse muerta para siempre (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)). Desde ese punto se entrenaron otras dos redes, una sin averías y otra sin averías ni memoria larga: 200 pasos después de romperlas coinciden en un 68 y un 43 %; la de la página, en un 79 %.
 - **Solo se calcula lo vivo.** En cada paso se apunta qué células cambian y la ida y la vuelta trabajan solo con esas (`Tape::idx`).
 - **Paso normalizado por bloque.** Los cuatro bloques de números tienen gradientes de tamaños muy distintos tras 66 pasos. Cada uno se normaliza por separado antes de Adam.
 
@@ -47,12 +47,12 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 
 `decide/entrenamiento/`. Tres cuerpos a la mitad de velocidad que su presa, en un mundo de hexágonos que cambia cada vez.
 
-- **La red valora y la búsqueda decide** (`cerebro.h`, `arbol.h`). La red mira el mundo y dice qué jugada le gusta y cuántos turnos faltan. La búsqueda usa eso para imaginar 1.200 futuros y elegir. La red sola gana 38 partidas de 480; con la búsqueda, 479. La misma búsqueda con una regla escrita a mano en vez de la red gana 440; una regla mejor, sin búsqueda, 464 y tarda más (`mano.h`).
-- **Elegir qué se le enseña** (`cerebro.h`, `mira`). La red no ve el mundo en bruto: para cada sitio recibe las distancias, quién llega antes y el terreno que le queda a la presa. Ese último dato decide mucho. Otra red entrenada con la misma receta y sin él gana 266 partidas de 480.
+- **La red valora y la búsqueda decide** (`cerebro.h`, `arbol.h`). La red mira el mundo y dice qué jugada le gusta y cuántos turnos faltan. La búsqueda usa eso para imaginar 1.200 futuros y elegir. La red sola gana 38 partidas de 480; con la búsqueda, 479. La misma búsqueda con una regla escrita a mano en vez de la red gana 440. Una regla que elige de golpe la mejor jugada de las tres, sin búsqueda, gana 464 y tarda más en cazar (`mano.h`).
+- **Elegir qué se le enseña** (`cerebro.h`, `mira`). La red no ve el mundo en bruto: para cada sitio recibe las distancias, quién llega antes y el terreno que le queda a la presa. Ese último dato decide mucho. Entrenada otra vez desde cero con la misma receta, gana 473 partidas de 480 con él y 266 sin él.
 - **Tres que mueven a la vez, en fila.** Si las tres eligen a la vez hay hasta 343 jugadas. Decididas una detrás de otra dentro del árbol, cada paso tiene como mucho 7.
 - **Promediar lo que queda, no los turnos.** El valor es 0,965 elevado a los turnos que faltan. Un futuro que acaba en captura cuenta aunque otros muchos no acaben.
 - **No repetir.** Quien caza bien nunca necesita pasar dos veces por la misma situación. Con esa regla en la búsqueda gana 479 partidas de 480; sin ella, 396.
-- **Un examen con la respuesta exacta** (`exacto2.h`). El juego se resuelve entero hacia atrás, unos 140 millones de situaciones por mundo. Esa solución mueve a la presa en el examen y dice cuánto se tardaría jugando perfecto. No se usó para entrenar esta red. Sí en una prueba aparte, para saber si le cabía el juego, y esos pesos se tiraron.
+- **Un examen con la respuesta exacta** (`exacto2.h`). El juego se resuelve entero hacia atrás, unos 140 millones de situaciones por mundo. Esa solución mueve a la presa en el examen y dice cuánto se tardaría jugando perfecto. No se usó para entrenar esta red. Sí en una prueba anterior, para saber si le cabía el juego y qué información darle. De ahí salió darle el terreno. Esos pesos se tiraron.
 - **Afinar sin estropear.** Seguir con la red entera no la mejoró en ninguno de los siete intentos. Congelar el tronco y afinar primero la salida que elige jugada, y luego la que calcula el tiempo, la mejoró (`SOLO=1`, `SOLO=2`).
 
 ## La obra

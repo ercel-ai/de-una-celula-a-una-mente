@@ -12,6 +12,8 @@ Todo sale de aquí: la red, la búsqueda, el entrenamiento, las medidas y lo que
 ## Qué se le da hecho
 La red no ve el mundo en bruto. Para cada sitio, `mira()` (en `cerebro.h`) le da ya calculado: la distancia a cada cuerpo, quién llega antes, el terreno que le queda a la presa antes de que la corten (tabla `eS`), cómo son los huecos de alrededor (`s1`), cuántos sitios hay a dos pasos (`s2`) y la distancia media al resto (`s3`). La búsqueda lleva además la regla de no repetir situación. Una regla escrita a mano que solo mire el terreno y las distancias ya gana 464 de 480 (abajo, en «Medir»).
 
+Cuánto pesa ese dato está medido. Otra red, con la misma receta y los mismos minutos pero sin el terreno (`i[10] = 0` en `mira()`), gana 266 de 480, en 27,9 s de media, y ninguna sin imaginar. Con el terreno, la misma receta da 473. Es un solo entrenamiento de cada. Los CSV están en `medidas/sinterreno`; el registro, en `registros/medir/sin-terreno.txt`. Al acabar de entrenar, contra sí misma cazaba el 99 % de las veces; contra la presa perfecta, el 55 %.
+
 ## Entrenar
     bash desde-cero.sh carpeta
 

@@ -18,7 +18,8 @@
 - En teléfonos ni tarjetas gráficas reales. Solo en los motores de Chrome, Firefox y Safari sin tarjeta gráfica.
 - La que caza, contra personas.
 - El motor de la que escribe, que en la página corre en la tarjeta gráfica (GLSL), solo se ha comparado con la red en un navegador sin tarjeta gráfica (`pruebas/navegador.test.mjs`).
-- Quitar las decisiones de la que escribe y de la que dibuja una a una, como se ha hecho con las otras dos. En la que dibuja se ha quitado la memoria y la relectura; no se han entrenado otras redes sin cada parte.
+- Entrenar otras redes de la que dibuja sin cada una de sus partes, como se ha hecho con las otras tres. En ella solo se han quitado la memoria y la relectura, con la red ya entrenada.
+- Repetir los controles. Cada red de comparación es un solo entrenamiento, no un promedio de varios.
 
 ## Lo que no se puede repetir igual
 

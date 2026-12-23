@@ -34,17 +34,19 @@ Se puede medir. La que caza juega contra una presa que corre el doble y que usa 
 
 La fuerza bruta, imaginar 1.200 futuros a ciegas, no gana ninguna. La red sola, casi ninguna. Pero el rival serio no son esos dos. Es una buena regla escrita a mano, quitarle terreno a la presa y acercarse, que gana 464 sin imaginar nada. Lo que la red y la búsqueda ponen encima es el final: pierden una de 480 en vez de 16, y cazan en 14,4 segundos en vez de 17,9. En la página gana 476, porque lleva los números de la red redondeados para que pese menos.
 
-La red no conoce esa regla. Aprendió jugando contra sí misma. Eso sí, recibe ya calculado el dato en que la regla se apoya: el terreno que le queda a la presa. Se entrenó otra con la misma receta y el mismo tiempo, pero sin ese dato, y gana 266. O sea que buena parte del mérito está en elegir qué se le enseña.
+La red no conoce esa regla. Aprendió jugando contra sí misma. Eso sí, recibe ya calculado el dato en que la regla se apoya: el terreno que le queda a la presa. Para saber cuánto pesa se entrenaron otras dos desde cero, con la misma receta y el mismo tiempo. Con el dato gana 473; sin él, 266. O sea que buena parte del mérito está en elegir qué se le enseña.
 
 Este juego es pequeño y también se puede resolver entero a fuerza de cálculo, unos 140 millones de situaciones por mundo. Esa solución está aquí, mueve a la presa y sirve para poner nota. La red no la usa.
 
-En la que caza y en la que anda se han quitado las decisiones una a una, para ver qué pasa:
+También se han ido quitando decisiones, una a una, para ver qué pasa:
 
 ![Con la decisión y sin ella](docs/figuras/quitar.svg)
 
 - **La que anda** es una sola red de 8.690 números copiada en cada pieza del cuerpo. Hacia dónde ir solo lo sabe el centro. Las patas se enteran porque cada pieza lee la memoria de las que toca, y así el rumbo baja de tramo en tramo hasta los pies. Si se corta ese cable se paran los 192 cuerpos del examen. No siempre fue así: en la primera versión los mensajes sobraban, y lo descubrió un control hecho por nosotros. Se cambió el diseño y se entrenó otra vez. Está contado en [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md#los-mensajes-sobraban).
 - **La que dibuja** cabe en 2,7 MB y hace 325 dibujos por segundo en un solo núcleo de servidor. Sin guardar lo que ya ha leído haría 7,7. Antes de enseñar un dibujo hace varios, los relee y elige: otra red, que hace de juez, reconoce el 82 % en vez del 44 %. Y su entrenador, escrito a medida, va cinco veces más rápido que PyTorch en la misma máquina.
 - **La que escribe** no guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas. Se entrena rompiendo letras a medio hacer y dejándolas vivas de una vuelta a otra: 200 pasos después de borrarle un trozo, la letra coincide en un 79 % con la que toca. Entrenada igual pero sin romperlas, en un 68 %. Sin ninguna de las dos cosas, en un 43 %.
+
+![Lo que pasa al borrarle un trozo a la letra](docs/figuras/repara.svg)
 
 ![Lo que aprenden](docs/figuras/aprender.svg)
 

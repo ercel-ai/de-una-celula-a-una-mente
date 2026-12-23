@@ -241,10 +241,10 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 | Decisión | Con | Sin | Unidad | Casos |
 |---|---|---|---|---|
 | Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve. | 479 | 38 | partidas ganadas de 480 | 480 |
-| Que aprenda sola a juzgar cada situación, jugando contra sí misma. | 479 | 464 | partidas ganadas de 480 | 480 |
+| Darle calculado el terreno que le queda a la presa antes de que la corten. | 473 | 266 | partidas ganadas de 480 | 480 |
 | Una regla dada a mano: repetir una situación cuenta como no cazarla nunca. | 479 | 396 | partidas ganadas de 480 | 480 |
 
-*Que aprenda sola a juzgar cada situación, jugando contra sí misma.* Los segundos son los de las 463 partidas que ganan las dos. La regla no usa la red ni imagina.
+*Darle calculado el terreno que le queda a la presa antes de que la corten.* Dos redes entrenadas desde cero con la misma receta y los mismos minutos. Solo cambia ese dato. Una de cada, no un promedio. Los segundos son los de las 262 partidas que ganan las dos.
 
 ### Dónde falla
 
@@ -268,7 +268,7 @@ Hecha aparte de las anteriores, en otra máquina y con los motores recompilados 
 Hecha el 23 de diciembre de 2026, de 18:25 a 20:40 (hora universal), en cuatro núcleos Xeon a 2,8 GHz, sin tarjeta gráfica. Los datos, en [`resultados/segunda-medida.json`](../resultados/segunda-medida.json).
 
 - Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.
-- La que caza, 30 mundos nuevos (semilla 2026, no usada antes), 1.200 futuros: gana 477 de 480, en 15,9 s de media (mínimo posible, 8,4). Yendo directas, sin red, ganan 1.
+- La que caza, 30 mundos nuevos (semilla 2026, no usada antes), 1.200 futuros: gana 477 de 480, en 15,9 s de media (mínimo posible, 8,4). Yendo directas, sin red, ganan 1. Cada partida, en `resultados/semilla-2026/`.
 - La que caza, cuántos futuros imagina antes de moverse. 10 mundos nuevos (semilla 2026), 16 partidas en cada uno: con 1, 10, 40, 200, 600 futuros gana 9, 60, 116, 149, 158 de 160.
 - La que caza, sin la regla de no repetir situación: 125 de 160 en vez de 149. 200 futuros, mismos 10 mundos y misma presa perfecta con y sin la regla.
 - La que anda, 192 cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte.
@@ -287,4 +287,4 @@ Es una repetición de cada una, no un promedio.
 
 ## Sin una pista
 
-La que caza, entrenada desde cero con la misma receta y el mismo tiempo, pero sin darle calculado el terreno que le queda a la presa. Sí se le sigue dando quién llega antes a cada sitio. Imaginando 1.200 futuros gana 266 de 480, en 27,9 segundos de media; sin imaginar, 0. Es un solo entrenamiento. Las partidas, en `resultados/sin-terreno/`.
+La que caza, entrenada desde cero con la misma receta y el mismo tiempo, pero sin darle calculado el terreno que le queda a la presa. Sí se le sigue dando quién llega antes a cada sitio. Imaginando 1.200 futuros gana 266 de 480, en 27,9 segundos de media; sin imaginar, 0. Es un solo entrenamiento. Las partidas, en `decide/entrenamiento/medidas/sinterreno/`.

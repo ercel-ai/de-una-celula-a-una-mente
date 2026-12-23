@@ -6,9 +6,9 @@ import { test } from 'node:test';
 import { b64, carpeta, constante, datos, hay, lanza, lee, ruta, texto } from './comun.mjs';
 
 const clang = hay('clang++', '--version') ? lanza('clang++', ['--version']).match(/version (\S+?)[ (\n]/)?.[1] : null;
-const sinClang = clang?.startsWith('18.1.3') ? false : `hace falta clang 18.1.3 (hay ${clang ?? 'ninguno'})`;
+const sinClang = clang?.startsWith('18.1.3') ? false : `hace falta clang 18.1.3 (${clang ? 'hay ' + clang : 'no está instalado'})`;
 const zig = hay('python3', '-c', 'import ziglang') ? lanza('python3', ['-m', 'ziglang', 'version']).trim() : null;
-const sinZig = zig === '0.17.1' ? false : `hace falta «pip install ziglang==0.17.1» (hay ${zig ?? 'ninguno'})`;
+const sinZig = zig === '0.17.1' ? false : `hace falta «pip install ziglang==0.17.1» (${zig ? 'hay ' + zig : 'no está instalado'})`;
 
 function recompila(dir, salida) {
   const t = path.join(carpeta(), 'f');

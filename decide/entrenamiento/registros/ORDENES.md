@@ -92,6 +92,8 @@ La medida a la mitad de velocidad es de `lento.cpp`. `dos.cpp` mide otra cosa, d
 ## Fotos de los pesos
 En `fotos/` están todas las redes con las que se midió la curva (`../medidas/c`). `r6.bin` y `s1.bin` van recortadas a la media de los pesos, que es lo que juega; su huella en `linaje.txt` es la del fichero entero.
 
+`fotos/sin-terreno.bin` es la red entrenada sin el terreno, recortada igual. Se entrenó en otra máquina con `desde-cero.sh`, los mismos minutos por fase y una línea cambiada en `cerebro.h`: `i[10] = 0;` en vez de `i[10] = mn(seg[c], ND - 1);`. Para medirla hay que compilar `medir.cpp` con esa misma línea. Durante la última fase la máquina hizo además otras tareas ligeras, alrededor de un minuto. Registro: `medir/sin-terreno.txt`; partidas: `../medidas/sinterreno`.
+
 `fotos/foto-300`, `-949`, `-3000` y `-9487` son del arranque a, antes del punto en que se dejó, así que están en la línea de `pesos.bin`. El nombre es el umbral; las partidas reales son 535, 977, 3.034 y 9.518.
 
 `fotos/foto-0` no es el principio de ese entrenamiento. Es otra red al azar, sacada después con `./entrena r/z.bin 0.03 - 8 1e-12`.

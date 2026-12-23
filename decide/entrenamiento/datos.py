@@ -146,6 +146,10 @@ CIEGA = lee('sinterreno'); ciega = next((c for c in CIEGA if c.endswith(':1200')
 if ciega:
     c0 = ciega.replace(':1200', ':0')
     datos['examen']['sin_terreno'] = {'que': 'Otra red con la misma receta, entrenada desde cero sin darle calculado el terreno que le queda a la presa, en las mismas partidas. Es una sola red', 'imaginando': G(ciega, CIEGA), 'sola': G(c0, CIEGA) if completa(CIEGA, c0) else None, 'de': N, 'segundos': media(ciega, CIEGA)}
+    if 'repetido' in datos['examen']: # misma receta y mismos minutos: solo cambia ese dato
+        x = datos['examen']['sin_terreno']; y = datos['examen']['repetido']; n, a, b = ambas('nueva.bin:1200', OTRA, ciega, CIEGA)
+        datos['decisiones'][1:2] = [{'problema': f'Con las distancias, quién llega antes y la forma del mundo no bastaba: se le escapan {N - x["imaginando"]} de {N}.', 'decision': 'Darle calculado el terreno que le queda a la presa antes de que la corten.', 'con': y['imaginando'], 'sin': x['imaginando'], 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': a, 'segundos_sin': b, 'nota': f'Dos redes entrenadas desde cero con la misma receta y los mismos minutos. Solo cambia ese dato. Una de cada, no un promedio. Los segundos son los de las {n} partidas que ganan las dos.'}]
+        datos['dado'][2] = f'El terreno que le queda a la presa antes de que la corten. Pesa mucho: sin él, otra red entrenada igual gana {x["imaginando"]} de {N}.'
 if completa(PAG, 'pagina:1200'):
     datos['limites'].insert(1, f'Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana {G("pagina:1200", PAG)} de {N}.')
     datos['examen']['en_la_pagina'] = {'que': 'Lo mismo con lo que corre en la página: WebAssembly y los números de la red redondeados a 16 bits', 'imaginando': G('pagina:1200', PAG), 'sola': G('pagina:0', PAG), 'de': N}

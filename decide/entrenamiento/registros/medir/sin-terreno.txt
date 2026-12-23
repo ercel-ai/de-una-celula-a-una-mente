@@ -1,0 +1,31 @@
+entrena.cpp: In function 'int main(int, char**)':
+entrena.cpp:343:29: warning: '.tmp' directive output may be truncated writing 4 bytes into a region of size between 1 and 300 [-Wformat-truncation=]
+  343 |       snprintf(tmp, 300, "%s.tmp", n);
+      |                             ^~~~
+In file included from /usr/include/stdio.h:980,
+                 from /usr/include/c++/13/cstdio:42,
+                 from entrena.cpp:4:
+In function 'int snprintf(char*, size_t, const char*, ...)',
+    inlined from 'main(int, char**)::<lambda(const char*, bool)>' at entrena.cpp:343:15,
+    inlined from 'int main(int, char**)' at entrena.cpp:367:15:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:35: note: '__builtin___snprintf_chk' output between 5 and 304 bytes into a destination of size 300
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   56 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+== a, 400 s
+6.5m paso 1300 part 4299 evals 30.3M | caza 0.438 dur 117.8 | v 0.1037 p 2.3819 (e 1.9964) | 1471 jug/s jugar 65%
+nueva/a.bin: 1270 pasos, 4200 partidas -> nueva/a0.bin
+== b, 255 s
+4.0m paso 260 part 5373 evals 37.7M | caza 0.635 dur 107.8 | v 0.1822 p 2.1665 (e 1.7708) | 2938 jug/s jugar 67%
+nueva/b.bin: 270 pasos, 5425 partidas -> nueva/b0.bin
+== c, 135 s
+2.0m paso 120 part 6203 evals 42.7M | caza 0.759 dur 91.1 | v 0.2753 p 2.0195 (e 1.5699) | 6572 jug/s jugar 76%
+nueva/c.bin: 130 pasos, 6242 partidas -> nueva/c0.bin
+== s, 700 s
+9.8m paso 1550 part 14166 evals 100.4M | caza 0.953 dur 59.1 | v 0.3900 p 1.7235 (e 1.4272) | 2495 jug/s jugar 75%
+nueva/s.bin: 1580 pasos, 14313 partidas -> nueva/s0.bin
+== t, 760 s
+10.8m paso 1950 part 25945 evals 184.5M | caza 0.992 dur 49.2 | v 0.3296 p 1.4806 (e 1.1708) | 3559 jug/s jugar 76%

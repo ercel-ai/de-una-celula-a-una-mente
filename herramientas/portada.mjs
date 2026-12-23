@@ -57,7 +57,7 @@ for (const [f, [idioma, t]] of Object.entries(filas)) {
   s = s.replace(/<!--cuadro-->[\s\S]*?<!--\/cuadro-->/, `<!--cuadro-->\n${cuadro(idioma)}\n<!--/cuadro-->`);
   if (!mira) fs.writeFileSync(ruta(f), s);
   else if (s !== antes) mal++, console.error(`la tabla de ${f} no está al día: node herramientas/portada.mjs`);
-  const sueltas = [segunda.sin_terreno.gana, ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
+  const sueltas = [segunda.sin_terreno.gana, decide.examen.repetido.imaginando, ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
   for (const c of sueltas) if (!new RegExp(`\\b${c}\\b`).test(s)) mal++, console.error(`${f} no dice ${c}, y es la cifra de los datos`);
 }
 process.exit(mal ? 1 : 0);

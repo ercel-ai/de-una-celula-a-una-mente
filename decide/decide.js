@@ -375,7 +375,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     pag: 476,
     pagsola: 41,
     otra: 473,
-    sinterreno: null,
+    sinterreno: 266,
     ciegas: 0,
     rectas: 0,
     de: 480,
@@ -450,7 +450,12 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p><button type="button" class="decide-examina">Repetir el examen en tu aparato</button></p>
 <div class="decide-tuyo" aria-live="polite" hidden><p></p></div>
 <h3>Qué se le da hecho</h3>
-<p>Las reglas, las distancias, quién llega antes a cada sitio, el terreno que le queda a la presa antes de que la corten, la forma del mundo alrededor de cada sitio y que volver a una posición ya vista es perder el tiempo. Qué jugada hacer con todo eso, no.</p>
+<p>Las reglas, las distancias, quién llega antes a cada sitio, el terreno que le queda a la presa antes de que la corten, la forma del mundo alrededor de cada sitio y que volver a una posición ya vista es perder el tiempo. Qué jugada hacer con todo eso, no.</p>${
+      MEDIDO.sinterreno != null
+        ? `
+<p>El terreno pesa mucho. Otra red, entrenada igual pero sin ese dato, gana ${DEM(MEDIDO.sinterreno)}. Elegir qué enseñarle también es parte del trabajo.</p>`
+        : ''
+    }
 <p>Sus números no se entrenaron con la solución exacta. Sirvió para examinarla y, antes de empezar, para probar qué información darle.</p>
 <p class="decide-cred">Enseñar el pensamiento de una máquina mientras juega es idea de Martin Wattenberg y Marek Walczak, en <a href="https://www.bewitched.com/chess.html" target="_blank" rel="noopener">Thinking Machine</a> (2004). La búsqueda con red propia viene de AlphaZero (Silver y otros, 2018). El juego de policías y ladrones es de Nowakowski, Winkler y Quilliot; Aigner y Fromme demostraron en 1984 que, a igual velocidad, tres bastan en un grafo plano. Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan, 2010.</p>`;
   };

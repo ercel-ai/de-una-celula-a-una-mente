@@ -70,7 +70,7 @@ const f = otra.decide.futuros;
 pon('## Segunda medida', otra.que, `Hecha el ${otra.fecha}, en ${otra.maquina}. Los datos, en [\`resultados/segunda-medida.json\`](../resultados/segunda-medida.json).`,
   lista([
     otra.motores.que,
-    `La que caza, ${otra.decide.examen.que}: gana ${otra.decide.examen.gana} de ${otra.decide.examen.de}, en ${es(otra.decide.examen.segundos)} s de media (mínimo posible, ${es(otra.decide.examen.minimo)}). Yendo directas, sin red, ganan ${otra.decide.examen.directas}.`,
+    `La que caza, ${otra.decide.examen.que}: gana ${otra.decide.examen.gana} de ${otra.decide.examen.de}, en ${es(otra.decide.examen.segundos)} s de media (mínimo posible, ${es(otra.decide.examen.minimo)}). Yendo directas, sin red, ganan ${otra.decide.examen.directas}. Cada partida, en \`resultados/semilla-2026/\`.`,
     `La que caza, ${f.que.toLowerCase()}: con ${f.x.join(', ')} futuros gana ${f.y.join(', ')} de 160.`,
     `La que caza, sin la regla de no repetir situación: ${otra.decide.sin_no_repetir.sin} de 160 en vez de ${otra.decide.sin_no_repetir.con}. ${otra.decide.sin_no_repetir.nota}`,
     `La que anda, ${otra.cuerpo.que}.`,
@@ -79,7 +79,7 @@ pon('## Segunda medida', otra.que, `Hecha el ${otra.fecha}, en ${otra.maquina}. 
 if (otra.desde_cero) pon('## Entrenadas otra vez desde cero', otra.desde_cero.que, tabla(otra.desde_cero.cabecera, otra.desde_cero.filas), otra.desde_cero.nota);
 
 const st = otra.sin_terreno;
-if (st) pon('## Sin una pista', `${st.que} Imaginando 1.200 futuros gana ${st.gana} de ${st.de}, en ${es(st.segundos)} segundos de media; sin imaginar, ${st.sola}. ${st.nota} Las partidas, en \`resultados/sin-terreno/\`.`);
+if (st) pon('## Sin una pista', `${st.que} Imaginando 1.200 futuros gana ${st.gana} de ${st.de}, en ${es(st.segundos)} segundos de media; sin imaginar, ${st.sola}. ${st.nota} Las partidas, en \`decide/entrenamiento/medidas/sinterreno/\`.`);
 
 const s = o.join('\n').replace(/\n{3,}/g, '\n\n');
 const p = ruta('docs/RESULTADOS.md');
