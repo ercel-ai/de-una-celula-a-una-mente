@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:42:27 y las 15:44:05 UTC. Dos cuerpos (dos.cpp) y tres (viable.cpp) a la misma velocidad que la presa: siempre la cogen. No es la regla del juego.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 15:42:27 y las 15:44:05 UTC. Dos cuerpos (dos.cpp) y tres (viable.cpp) a la misma velocidad que la presa: siempre la cogen. No es la regla del juego.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 15:42:27 UTC
 $ [...]

@@ -35,19 +35,19 @@ D=dict(
   formatoPared="25.600 letras de base64: 100 seguidas por clase, en el orden de «nombres». Cada letra son 6 bits; los 5 bajos dicen si acertó con el 15, 25, 50, 75 y 100 %",pared=pared,
   formatoMuestra="c: clase; t: trazos; n: puntos vistos en cada corte (15, 25, 50, 75 y 100 %), contando todos los trazos seguidos; r: en cada corte, [clase, seguridad en %] de sus tres primeras respuestas, seguidas",muestra=[dict(c=x["c"],t=x["t"],n=x["n"],r=x["r"]) for x in m["m"]]),
  falla=[],
- coste=dict(minutos=78,nucleos=4,numeros=2570827,kb=round(os.path.getsize("trabajo/pieza/pesos.js")/1000),dibujos=6200000,maquina="Intel Xeon de servidor a 2,1 GHz, cuatro núcleos, sin tarjeta gráfica"),
+ coste=dict(minutos=78,nucleos=4,numeros=2570827,kb=round(2570827*6/8/1000),dibujos=6200000,maquina="Intel Xeon de servidor a 2,1 GHz, cuatro núcleos, sin tarjeta gráfica"),
  fuentes=["Dibujos: Quick, Draw! Dataset, Google, CC BY 4.0. https://github.com/googlecreativelab/quickdraw-dataset","Una red que continúa dibujos: D. Ha y D. Eck, «A Neural Representation of Sketch Drawings» (sketch-rnn), 2017. https://arxiv.org/abs/1704.03477","El tipo de red: Vaswani y otros, «Attention Is All You Need», 2017. https://arxiv.org/abs/1706.03762"])
-D["decisiones"].append(dict(problema="Con PyTorch, la herramienta habitual, esta red tardaba demasiado en aprender en cuatro núcleos.",decision="Un programa de entrenamiento propio en C++, hecho a la medida de esta red y de este procesador.",con=1939,sin=290,unidad="dibujos aprendidos por segundo",que="la misma red en la misma máquina",nota="«con», media de los últimos 13 minutos de entrenamiento; «sin», el mejor ritmo medio del intento con PyTorch, que se dejó al minuto 17."))
+D["decisiones"].append(dict(problema="Con PyTorch, la herramienta habitual, esta red aprendía demasiado despacio en cuatro núcleos.",decision="Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.",con=2533,sin=463,unidad="dibujos leídos por segundo",que="la misma red, con los mismos datos y lotes de 11.000 puntos, en la misma máquina",alMinuto4=dict(con=607943,sin=107000),nota="Uno detrás de otro, solos en la máquina. En cuatro minutos el programa propio leyó 607.943 dibujos y PyTorch, unos 107.000. A PyTorch se le cuenta el ritmo ya en marcha, sin el arranque, con torch.compile y precisión bf16. Con los mismos dibujos, los dos calculan el mismo error, con diferencias de 3 por 100.000."))
 for f in ("d_memoria.json","d_juez.json"):
     x=lee(f)
     if x: D["decisiones"].insert(0 if "memoria" in f else 1,x)
 elegidos=["auriculares","taza","farola","helado","polo","gafas","boca","corona","serpiente","pajarita","mariposa","cebra"]
-D["falla"].append(dict(t="Con el dibujo entero falla 19 de cada 100. Estos son 12 de los 24 fallos en que más segura estaba.",muestra=[dict(c=x["c"],dijo=x["r"][4][0],seguridad=x["r"][4][1],t=x["t"]) for x in m["fa"] if ES[x["c"]] in elegidos]))
+D["falla"].append(dict(t="Con el dibujo entero falla 19 de cada 100. Estos son 12 fallos en los que estaba muy segura: el más seguro de cada cosa, sin repetir ninguna, y de los 24 primeros, 12 elegidos a mano.",muestra=[dict(c=x["c"],dijo=x["r"][4][0],seguridad=x["r"][4][1],t=x["t"]) for x in m["fa"] if ES[x["c"]] in elegidos]))
 pe=sorted(range(256),key=lambda c:clases[c][2])[:3]
 D["falla"].append(dict(t="Lo que peor reconoce, con el dibujo entero: "+", ".join(f"{ES[c]} ({clases[c][2]:.0f} de 100)" for c in pe)+". Lo confunde con cosas que se dibujan casi igual."))
 for f,k in (("rival.json","rival"),("aprende.json","aprende"),("descartados.json","descartados"),("intentos.json","intentos")):
     x=lee(f)
     if x: (D["examen"] if k in("rival","descartados") else D)[k]=x
-s="// Datos de «Imagina» para el respaldo. Lo escribe fuente/datos/hazdatos.py a partir de los registros (dibujo/registros). Dibujos: Quick, Draw!, Google, CC BY 4.0\n(window.DATOS??={}).dibujo="+json.dumps(D,ensure_ascii=False,separators=(",",":"))+";\n"
+s="// Datos de «La que dibuja» para el respaldo. Lo escribe fuente/datos/hazdatos.py a partir de los registros (dibujo/registros). Dibujos: Quick, Draw!, Google, CC BY 4.0\n(window.DATOS??={}).dibujo="+json.dumps(D,ensure_ascii=False,separators=(",",":"))+";\n"
 open("datos.js","w").write(s); print(len(s.encode()),top1,top3,xs,ys)
 print({k:len(json.dumps(v,ensure_ascii=False)) for k,v in D.items()}, D["falla"][1]["t"], len(D["falla"][0]["muestra"]))

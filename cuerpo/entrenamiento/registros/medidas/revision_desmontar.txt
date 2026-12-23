@@ -1,4 +1,4 @@
-orden: for M in con sin; do MODO=$M timeout 60 nice node --input-type=module -e (guion escrito en la propia orden, va entero al final); done | hora: 2026-12-23 17:15:10 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión (revisión aparte)
+orden: for M in con sin; do MODO=$M timeout 60 nice node --input-type=module -e (guion escrito en la propia orden, va entero al final); done | hora: 2026-12-23 17:15:10 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola (revisión aparte)
 nota: con y sin los empujones que da la página a lo que se queda atascado
 
 con empujon desmontar: vuelven 24 mediana 8.9 max 11.9 empujones a patas 5 vuelcos 15

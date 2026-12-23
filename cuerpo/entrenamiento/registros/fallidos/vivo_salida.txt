@@ -1,4 +1,4 @@
-orden: (timeout 100 node vivo.mjs 400 3 .004 .03 .2 60 & timeout 100 node vivo.mjs 400 4 .006 .03 .25 60 & timeout 100 node vivo.mjs 180 2 .003 .03 .2 60 & wait) | hora: 2026-12-23 16:33:29 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+orden: (timeout 100 node vivo.mjs 400 3 .004 .03 .2 60 & timeout 100 node vivo.mjs 400 4 .006 .03 .25 60 & timeout 100 node vivo.mjs 180 2 .003 .03 .2 60 & wait) | hora: 2026-12-23 16:33:29 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola
 nota: las tres escribieron a la vez y sus números salen mezclados; solo la última (180 criaturas) llegó al final, las otras dos las cortó el tope de 100 segundos
 
 antes 0.71 NP 10805

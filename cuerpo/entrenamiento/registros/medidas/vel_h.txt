@@ -1,4 +1,4 @@
-orden: for a in 0 .15 .25; do echo "ruido $a"; node vel.mjs run/h_ult.bin $a; done | hora: 2026-12-23 16:09:52 UTC | desde: motor/ | sacado del historial de la sesión
+orden: for a in 0 .15 .25; do echo "ruido $a"; node vel.mjs run/h_ult.bin $a; done | hora: 2026-12-23 16:09:52 UTC | desde: motor/ | sacado del historial de la consola
 nota: velocidad media y mediana con 1, 2, 3, 4, 5 y 6 patas; h_ult.bin a mitad de la fase h
 
 ruido 0

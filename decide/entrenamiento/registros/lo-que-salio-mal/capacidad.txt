@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:13:30 y las 16:17:06 UTC. Prueba de capacidad: la red aprendiendo de la solución exacta, solo para saber si cabe en su tamaño; esos pesos se tiraron. Dos veces: antes y después de añadir la tabla eS.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 16:13:30 y las 16:17:06 UTC. Prueba de capacidad: la red aprendiendo de la solución exacta, solo para saber si cabe en su tamaño; esos pesos se tiraron. Dos veces: antes y después de añadir la tabla eS.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 16:13:30 UTC
 $ cd ; pkill -x entrena

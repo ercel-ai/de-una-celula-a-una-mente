@@ -105,8 +105,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float e=clamp(k*1.5-c.y*
     const NOMBRE = {
         crece: 'La que escribe',
         cuerpo: 'La que anda',
-        dibujo: 'La que imagina',
-        decide: 'La que decide',
+        dibujo: 'La que dibuja',
+        decide: 'La que caza',
       },
       ANCHO = 2048;
     const pLuz = prog(

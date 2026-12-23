@@ -1,4 +1,4 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, 16:28:01 UTC. Es la salida de «cat entrena.cpp; cat arbol.h»: el código con el que corría el arranque a (la opción GEMELA de arbol.h se añadió a las 16:18:21, con el arranque ya en marcha).
+Salida de la consola del 23-12-2026, 16:28:01 UTC. Es la salida de «cat entrena.cpp; cat arbol.h»: el código con el que corría el arranque a (la opción GEMELA de arbol.h se añadió a las 16:18:21, con el arranque ya en marcha).
 
 // Entrenamiento desde cero jugando sola: ./entrena salida minutos [entrada] [sims] [lr]
 #define ENTRENA

@@ -1,4 +1,4 @@
-orden: node vel.mjs run/x_ult.bin .2 | head -3 | hora: 2026-12-23 16:11:49 UTC | desde: motor/ | sacado del historial de la sesión
+orden: node vel.mjs run/x_ult.bin .2 | head -3 | hora: 2026-12-23 16:11:49 UTC | desde: motor/ | sacado del historial de la consola
 
 patas 1 vel 0.06 0.01 alt 0.22
 patas 2 vel 0.26 0.08 alt 0.22

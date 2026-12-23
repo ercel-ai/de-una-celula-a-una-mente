@@ -1,4 +1,4 @@
-orden: run web 0 24; run web 100 24; run quieto 0 24; run quieto_sinempuje 0 24; run luz 0 24; run web_sinempuje 0 24; run web_sinespera 0 24; timeout 40 nice node arma.mjs 100 16 | cut -c1-60 | hora: 2026-12-23 17:14:21 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión (revisión aparte)
+orden: run web 0 24; run web 100 24; run quieto 0 24; run quieto_sinempuje 0 24; run luz 0 24; run web_sinempuje 0 24; run web_sinespera 0 24; timeout 40 nice node arma.mjs 100 16 | cut -c1-60 | hora: 2026-12-23 17:14:21 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola (revisión aparte)
 nota: run es una función escrita en la propia orden; va entera al final. «luz» es el caso en el que el cuerpo no espera y se va tras una luz lejana. En arma.mjs la cadena con las distancias se grabó recortada
 
 web semillas 0 vuelven 24 de 24 mediana 5.5 min 5.1 max 12.3 con empujon 0

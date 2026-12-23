@@ -1,4 +1,4 @@
-orden: node medidas.mjs run/k_fase2.bin run/s3_ult.bin 5 & node medidas.mjs run/k_fase2.bin run/s3_ult.bin 4 & node medidas.mjs run/k_fase2.bin run/s3_ult.bin 6 | hora: 2026-12-23 16:56:51 UTC | desde: motor/ | sacado del historial de la sesión
+orden: node medidas.mjs run/k_fase2.bin run/s3_ult.bin 5 & node medidas.mjs run/k_fase2.bin run/s3_ult.bin 4 & node medidas.mjs run/k_fase2.bin run/s3_ult.bin 6 | hora: 2026-12-23 16:56:51 UTC | desde: motor/ | sacado del historial de la consola
 nota: las tres se lanzaron a la vez, por eso salen desordenadas; se han quitado los avisos de la consola
 
 4 normal 0.93 (med 0.96 min 0.67) | sin mensajes 0.03 (med 0.00 min -0.00) | hielo 0.87 (med 0.90 min 0.67) | cruzado sin aprender 0.08 (med 0.08 min 0.03) | cruzado y aprendido 0.64 (med 0.71 min 0.22) con ruido 0.84 (med 0.84 min 0.74)

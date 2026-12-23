@@ -4,18 +4,18 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 
 ## Lo común
 
-- **Sin bibliotecas de aprendizaje automático.** Las redes y sus derivadas están escritas a mano en C++. PyTorch y JAX solo aparecen para comprobar o como intentos abandonados.
+- **Sin bibliotecas de aprendizaje automático.** Las redes y sus derivadas están escritas a mano en C++. PyTorch solo aparece para comprobar, para redondear a 6 bits los pesos de la que dibuja y en un intento abandonado. JAX, en otro.
 - **El mismo código aprende y se enseña.** `cuerpo/entrenamiento/` y `decide/entrenamiento/` se compilan de dos maneras: con AVX-512 para entrenar y a WebAssembly para la página. No hay una segunda versión que pueda decir otra cosa.
 - **Las derivadas se comprueban.** Un error en una derivada no da un fallo: da una red que aprende peor, y es muy difícil de ver. Por eso se comparan con diferencias finitas. En la que caza se hace en 64 bits, porque en 32 el redondeo tapa las derivadas pequeñas y la comprobación engaña. Ver `pruebas/gradientes.test.mjs`.
-- **Se mide jugando, no por la pérdida.** Varias veces la pérdida mejoró y la red empeoró. Cada pieza tiene un examen con casos que no ha visto.
+- **Se mide jugando, no por la pérdida.** En la que caza hubo redes que calculaban mejor cuánto faltaba y cazaban peor. Cada pieza tiene su examen. En tres son casos que no ha visto; en la que escribe, las mismas letras que aprendió, con otro azar y otras averías.
 
 ## La que escribe
 
-`entrenamiento/nca.cpp`. Un autómata celular neuronal. La hoja son 40 × 40 células. Cada una guarda 16 números y en cada paso mira los suyos y los de sus ocho vecinas, los pasa por la misma red y se cambia un poco. Ninguna sabe qué letra está escribiendo la hoja ni dónde está.
+`entrenamiento/nca.cpp`. Un autómata celular neuronal. La hoja son 40 × 40 células. Cada una guarda 16 números y en cada paso mira los suyos y los de sus ocho vecinas, los pasa por la misma red y se cambia un poco. Todas llevan el gen de su letra, pero ninguna sabe en qué sitio de la hoja está ni ve más allá de sus vecinas.
 
 - **Un gen por letra.** La red es común (8.320 números). Lo que cambia de una letra a otra son 128 números que se suman a la capa del medio (`Par::G`). Por eso todas las formas caben en tan poco, y por eso se pueden mezclar dos letras.
 - **Memoria larga.** No se entrena siempre desde la semilla. Hay 16 hojas por forma que siguen vivas de una vuelta a la siguiente, así que la red aprende a mantener la letra, no solo a hacerla (`X`, el depósito).
-- **Averías.** A las hojas que mejor van se les borra un círculo antes de seguir. Así aprende a repararse.
+- **Averías.** A las hojas que mejor van se les borra un círculo antes de seguir. Así aprende a repararse. Empiezan en la vuelta 400: si se borra una hoja que aún no hace nada, no queda nada de lo que aprender.
 - **Solo se calcula lo vivo.** En cada paso se apunta qué células cambian y la ida y la vuelta trabajan solo con esas (`Tape::idx`).
 - **Paso normalizado por bloque.** Los cuatro bloques de números tienen gradientes de tamaños muy distintos tras 66 pasos. Cada uno se normaliza por separado antes de Adam.
 
@@ -28,30 +28,30 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 - **Dieciséis mundos a la vez en cada instrucción** (`vec.h`). Los datos van ordenados por mundo, así que física, red y derivadas avanzan de 16 en 16. En el navegador, de 4 en 4 con el mismo código.
 - **Aprender hacia atrás en el tiempo** (`entrena.cpp`). PPO con memoria: el gradiente cruza varias decisiones y también las piezas vecinas.
 - **Red con memoria, y premios repartidos.** Premia avanzar hacia donde se pide y castiga caer, arrastrar las rodillas y los gestos bruscos. Las patas sueltas practican en sus propios mundos y se puntúan aparte. Ese último cambio pareció decisivo y luego no lo fue tanto (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)).
-- **Dificultad que sube.** Empieza en llano y con cuerpos enteros. Las cuestas, los empujones y las patas que se rompen llegan poco a poco.
-- **Rodillas cruzadas.** El mismo programa parte de la red que anda, le invierte las rodillas y sigue. La página reproduce ese entrenamiento, porque hacerlo en directo en el navegador era demasiado lento (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)).
+- **Dificultad que sube.** Empieza en llano y sin empujones, que llegan poco a poco. Desde el principio alguna pata se rompe, y a partir del minuto 6, muchas más.
+- **Rodillas cruzadas.** El mismo programa parte de la red que anda, le invierte las rodillas y sigue. La página reproduce ese entrenamiento, porque practicando en directo, con el motor de la página, no llegaba a mejorar (ver [LO-QUE-SALIO-MAL.md](LO-QUE-SALIO-MAL.md)).
 
 ## La que dibuja
 
 `dibujo/fuente/`. Un transformer de 6 capas y 192 de ancho que lee un dibujo punto a punto y decide el siguiente.
 
 - **Una sola red para mirar y para dibujar.** Unas veces entrena sabiendo qué es el dibujo y otras no. A ciegas, adivina. Con una idea dada, la dibuja. Tu trazo se lee una vez y los cientos de finales parten de esa misma lectura.
-- **Entrenador propio** (`entrenador/`). C++ para una red y un procesador concretos: matrices con AMX en 16 bits, el resto en AVX-512, los dibujos seguidos y sin relleno. Las derivadas se compararon con las de PyTorch en 64 bits.
-- **Seis bits por número** (`motor/exporta.py`). Al redondear cada número se corrigen los que faltan de la fila, según lo que de verdad entra en cada capa. La red baja de 10 MB a 2,6.
+- **Entrenador propio** (`entrenador/`). C++ para una red y un procesador concretos: matrices con AMX en 16 bits, el resto en AVX-512, los dibujos seguidos y sin relleno. Las derivadas se compararon con las de PyTorch en 32 bits (ver [LIMITES.md](LIMITES.md)).
+- **Seis bits por número** (`motor/exporta.py`). Al redondear cada número se corrigen los que faltan de la fila, según lo que de verdad entra en cada capa. La red baja de 10 MB a 2,7, contando que la página la lleva como texto.
 - **Motor en C** (`motor/motor.c`). Aritmética de 8 bits en WebAssembly, con cuatro versiones según lo que tenga el procesador. Las cuatro dan los mismos bits de salida, así que un dibujo con la misma semilla sale igual en todas partes.
-- **Se juzga antes de enseñar.** De sus ideas favoritas hace varios dibujos, los vuelve a leer sin saber qué eran y enseña el que mejor reconoce.
+- **Se juzga antes de enseñar.** De sus ideas favoritas hace varios dibujos, los vuelve a leer sin saber qué eran y enseña el que mejor reconoce, contando también que esté acabado.
 
 ## La que caza
 
 `decide/entrenamiento/`. Tres cuerpos a la mitad de velocidad que su presa, en un mundo de hexágonos que cambia cada vez.
 
-- **La red valora y la búsqueda decide** (`cerebro.h`, `arbol.h`). La red mira el mundo y dice qué jugada le gusta y cuántos turnos faltan. La búsqueda usa eso para imaginar 1.200 futuros y elegir. La red sola gana 38 partidas de 480; con la búsqueda, 479.
+- **La red valora y la búsqueda decide** (`cerebro.h`, `arbol.h`). La red mira el mundo y dice qué jugada le gusta y cuántos turnos faltan. La búsqueda usa eso para imaginar 1.200 futuros y elegir. La red sola gana 38 partidas de 480; con la búsqueda, 479. La misma búsqueda con una regla escrita a mano en vez de la red gana 440 y tarda más (`mano.h`).
 - **Tres que mueven a la vez, en fila.** Si las tres eligen a la vez hay hasta 343 jugadas. Decididas una detrás de otra dentro del árbol, cada paso tiene como mucho 7.
 - **Promediar lo que queda, no los turnos.** El valor es 0,965 elevado a los turnos que faltan. Un futuro que acaba en captura cuenta aunque otros muchos no acaben.
 - **No repetir.** Quien caza bien nunca necesita pasar dos veces por la misma situación. Con esa regla en la búsqueda gana 479 partidas de 480; sin ella, 396.
-- **Un examen con la respuesta exacta** (`exacto2.h`). El juego se resuelve entero hacia atrás, unos 140 millones de situaciones por mundo. Esa solución mueve a la presa en el examen y dice cuánto se tardaría jugando perfecto. Nunca se usa para entrenar.
-- **Afinar sin estropear.** Seguir con la red entera la empeoró las siete veces que se intentó. Congelar el tronco y afinar primero la salida que elige jugada, y luego la que calcula el tiempo, la mejoró (`SOLO=1`, `SOLO=2`).
+- **Un examen con la respuesta exacta** (`exacto2.h`). El juego se resuelve entero hacia atrás, unos 140 millones de situaciones por mundo. Esa solución mueve a la presa en el examen y dice cuánto se tardaría jugando perfecto. No se usó para entrenar esta red. Sí en una prueba aparte, para saber si le cabía el juego, y esos pesos se tiraron.
+- **Afinar sin estropear.** Seguir con la red entera no la mejoró en ninguno de los siete intentos. Congelar el tronco y afinar primero la salida que elige jugada, y luego la que calcula el tiempo, la mejoró (`SOLO=1`, `SOLO=2`).
 
 ## La obra
 
-`web/`. Una sola página sin dependencias. Las células de la portada las calcula la tarjeta gráfica con la misma red (WebGL2). Los otros tres motores corren en hilos aparte. `obra.js` pasa las mismas células de una pieza a la siguiente sin cortes.
+`web/`. Una sola página, sin más dependencia que la tipografía, que se carga de Google Fonts. Las células de la portada las calcula la tarjeta gráfica con la misma red (WebGL2). Los otros tres motores corren en hilos aparte. `obra.js` pasa las mismas células de una pieza a la siguiente sin cortes.

@@ -97,7 +97,7 @@ static void grad(const vf* x, int ni, const vf* d, int no, float* G) {
     tras16(tmp, &D[0][b * W], 64 + W);
   }
   constexpr int NI = W == 16 ? 6 : 2;
-  for (int b = 0; b < nv; b += (W == 16 ? 4 : 4)) {
+  for (int b = 0; b < nv; b += 4) {
     int e = nv - b < 4 ? nv - b : 4;
     auto k = [&]<int E>() {
       for (int i = 0; i < ni; i += NI) {

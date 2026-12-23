@@ -1,4 +1,5 @@
-.PHONY: prueba rapida web docs figuras clases
+PUERTO ?= 8000
+.PHONY: prueba rapida web docs
 
 prueba: ## todas las comprobaciones
 	node --test pruebas/*.test.mjs
@@ -6,8 +7,8 @@ prueba: ## todas las comprobaciones
 rapida: ## solo números y documentos
 	node --test pruebas/numeros.test.mjs pruebas/documentos.test.mjs
 
-web: ## la obra, en http://localhost:8000
-	python3 -m http.server 8000 --directory web
+web: ## la obra, en http://localhost:8000 (otro puerto: make web PUERTO=8080)
+	python3 -m http.server $(PUERTO) --directory web
 
 docs: ## vuelve a escribir tablas y figuras desde los datos
 	node herramientas/figuras.mjs

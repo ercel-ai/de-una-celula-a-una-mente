@@ -1,4 +1,4 @@
-orden: for a in "5 1" "5 2" "6 1" "6 2" "4 1"; do timeout 90 node rotas.mjs run/k_fase2.bin $a & done; wait | hora: 2026-12-23 16:46:09 UTC | desde: motor/ | sacado del historial de la sesión
+orden: for a in "5 1" "5 2" "6 1" "6 2" "4 1"; do timeout 90 node rotas.mjs run/k_fase2.bin $a & done; wait | hora: 2026-12-23 16:46:09 UTC | desde: motor/ | sacado del historial de la consola
 nota: cada caso da dos líneas: antes de arrancar y después
 
 4 antes 0.88 med 0.95 parados 1/48

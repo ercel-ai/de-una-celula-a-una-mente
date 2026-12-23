@@ -8,6 +8,11 @@
     const { pon, txt, raya, num, esc, lim, sale, ancha, escena, COLOR } = R,
       K = (c, t) => `<i class="k ${c}"></i>${t}`,
       media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+    const tit = (id, t) => {
+      const h = document.querySelector(`#r-${id} h2`);
+      t = R.pega(t);
+      if (h && h.textContent !== t) h.textContent = t;
+    };
     const rejillaAzar = (n) => {
       const v = [...Array(n).keys()];
       let s = 1;
@@ -21,7 +26,18 @@
     const tabla = (cab, filas) =>
       `<table><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
     const ficha = (d, extra = '') =>
-      `<h3>${esc(d.frase)}</h3>${extra}${d.dado ? `<h4>Lo que se le da hecho</h4><ul>${d.dado.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<h4>Lo que falla</h4><ul>${d.falla.map((x) => `<li>${esc(x.t)}</li>`).join('')}${(d.limites || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h4>Lo que costó</h4><p>${num(d.coste.minutos)} minutos de entrenamiento con ${d.coste.nucleos} núcleos de procesador y sin tarjeta gráfica. ${num(d.coste.numeros)} números, ${num(d.coste.kb)} kB. ${esc(d.coste.nota || '')}</p><h4>De quién es la idea de base</h4><ul>${d.fuentes.map((x) => `<li>${esc(x).replace(/https?:\/\/[^\s]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${u.replace(/^https?:\/\//, '')}</a>`)}</li>`).join('')}</ul>`;
+      `<h3>${esc(d.frase)}</h3>${extra}${d.aprendio?.texto ? `<h4>Con qué aprendió</h4><p>${esc(d.aprendio.texto)}</p>` : ''}${
+        d.decisiones?.length
+          ? `<h4>Decisiones medidas</h4>${tabla(
+              ['Decisión', 'Con', 'Sin'],
+              d.decisiones.map((q) => [
+                `${esc(q.decision)}${q.nota ? `<br><small>${esc(q.nota)}</small>` : ''}`,
+                num(q.con, 2),
+                num(q.sin, 2) + `<br><small>${esc(q.unidad)}</small>`,
+              ]),
+            )}`
+          : ''
+      }${d.dado ? `<h4>Lo que se le da hecho</h4><ul>${d.dado.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<h4>Lo que falla</h4><ul>${d.falla.map((x) => `<li>${esc(x.t)}</li>`).join('')}${(d.limites || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h4>Lo que costó</h4><p>${num(d.coste.minutos)} minutos de entrenamiento con ${d.coste.nucleos} núcleos de procesador y sin tarjeta gráfica. ${num(d.coste.numeros)} números, ${num(d.coste.kb)} kB. ${esc(d.coste.nota || '')}</p><h4>De quién es la idea de base</h4><ul>${d.fuentes.map((x) => `<li>${esc(x).replace(/https?:\/\/[^\s]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${u.replace(/^https?:\/\//, '')}</a>`)}</li>`).join('')}</ul>`;
 
     // una escena con la pieza viva detrás: el interruptor que le quita la ingeniería y el código que está corriendo, con un número que se arrastra
     const viva = (ia, t, p, cual = 0) => {
@@ -51,25 +67,37 @@
           const a = this.el;
           const m = c.mando;
           let h = esc(c.texto).replace(/(^|\n)(\s*\/\/[^\n]*)/g, '$1<span class="c">$2</span>');
+          const nu = m && (/\d*\.?\d+(?=\D*$)/.exec(m.busca) || [m.busca])[0];
           if (m)
-            h = h.replace(
-              esc(m.busca),
-              '<span class="n" role="slider" tabindex="0" aria-label="Arrastra para cambiarlo"></span>',
-            );
+            h = h.replace(esc(m.busca), (x) => {
+              const i = x.lastIndexOf(nu);
+              return (
+                x.slice(0, i) +
+                '<span class="n" role="slider" tabindex="0" aria-label="Arrastra para cambiarlo"></span>' +
+                x.slice(i + nu.length)
+              );
+            });
           a.querySelector('.txt').insertAdjacentHTML(
             'beforeend',
-            `<pre class="cod">${h}</pre><p class="fich">${esc(c.titulo)}. Es el código que está corriendo: ${esc(c.fichero)}${m ? '. Arrastra el número marcado.' : ''}</p>`,
+            `<pre class="cod">${h}</pre><p class="fich">${esc(c.titulo)}${m ? '. Arrastra el número marcado' : ''}. Es el código que está corriendo: ${esc(c.fichero)}</p>`,
           );
           const n = a.querySelector('.n'),
             pre = a.querySelector('.cod');
           if (ancha())
             pre.style.maxHeight =
-              Math.max(120, innerHeight - pre.getBoundingClientRect().top - 78) + 'px';
+              Math.max(
+                120,
+                Math.min(innerHeight * 0.3, innerHeight - pre.getBoundingClientRect().top - 84),
+              ) + 'px';
+          pre.addEventListener('scroll', () =>
+            pre.classList.toggle('fin', pre.scrollTop + pre.clientHeight > pre.scrollHeight - 6),
+          );
+          if (pre.scrollHeight <= pre.clientHeight + 6) pre.classList.add('fin');
           if (!n) return;
           const dec = (String(m.paso).split('.')[1] || '').length,
             w = (v) => {
               const s = (+v).toFixed(dec);
-              return /^\./.test(m.busca) ? s.replace(/^0/, '') : s;
+              return /^\./.test(nu) ? s.replace(/^0/, '') : s;
             };
           let v = m.valor,
             x0 = null,
@@ -140,140 +168,471 @@
         sal(st) {
           st.vuelve?.();
           const b = this.mandos[0]?.b;
-          if (b?.getAttribute('aria-checked') === 'true') b.click();
+          if (b && (O.quitada(ia) || b.getAttribute('aria-checked') === 'true')) {
+            O.quitale(ia, false);
+            b.setAttribute('aria-checked', false);
+            b.lastChild.textContent = O.QUITA[ia][0];
+          }
         },
       });
     };
 
+    // ================= cómo está hecha: la red entera, una luz por número, puesta en el orden en que se calcula =================
+    // col: columnas de bloques, de izquierda a derecha. Cada bloque: rótulo, números, cuántos por fila
+    const redes = {};
+    const hecha = (ia, { t, p, filas, col, por = 1, porM = 1, quita, ola = 1.5 }) => {
+      escena({
+        ia,
+        id: 'hecha-' + ia,
+        lado: 1,
+        t,
+        p,
+        mandos: quita
+          ? [
+              {
+                quita,
+                pon: (v, st) => {
+                  st.s = v;
+                  st.t = v ? 1 : 0;
+                  R.forma();
+                },
+              },
+            ]
+          : [],
+        html: `<dl class="hec">${filas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`,
+        async entra(st) {
+          if (st.pide) return;
+          st.pide = 1;
+          try {
+            if (O.secs[ia] && !(await O.espera(O.monta(ia), 12000))) {
+              st.pide = 0;
+              return;
+            }
+            const q = await O.pieza(ia).pesos();
+            redes[ia] = q;
+            st.li = null;
+            if (R.abierta && R.ESC[R.e] === this) R.forma(0.9);
+          } catch (e) {
+            st.pide = 0;
+          }
+        },
+        forma(z, st) {
+          const po = z.grande ? por : porM,
+            q = redes[ia];
+          if (!st.li || st.po !== po || st.con !== !!q) {
+            st.po = po;
+            st.con = !!q;
+            // de cada grupo de «po» números, la media de su fuerza, con el signo del mayor
+            st.li = col(q, z.grande).map((c) =>
+              c.map((b) => {
+                const n = Math.ceil(b.n / po),
+                  v = new Float32Array(n);
+                if (b.v) {
+                  let m = 0;
+                  for (let i = 0; i < n; i++) {
+                    let a = 0,
+                      g = 0,
+                      k = 0;
+                    for (let j = i * po; j < Math.min(b.n, (i + 1) * po); j++, k++) {
+                      const x = b.v(j);
+                      a += Math.abs(x);
+                      if (Math.abs(x) > Math.abs(g)) g = x;
+                    }
+                    v[i] = (a / k) * Math.sign(g || 1);
+                    m += Math.abs(v[i]);
+                  }
+                  m /= n;
+                  for (let i = 0; i < n; i++) v[i] /= m * 2.2 || 1;
+                }
+                return {
+                  ...b,
+                  n,
+                  v,
+                  c: Math.max(1, Math.round(b.c / (b.junta ? Math.sqrt(po / b.junta) : 1))),
+                  lleno: !!b.v,
+                };
+              }),
+            );
+          }
+          const L = z.grande
+              ? [innerWidth * 0.47, 104, innerWidth - 84, innerHeight - 34]
+              : [z.x0, z.y0 + 4, z.x1, z.y1],
+            hu = z.grande ? 7 : 8,
+            cw = (c) => Math.max(...c.map((b) => b.c)),
+            ch = (c) => c.reduce((a, b) => a + Math.ceil(b.n / b.c) + (b.t === '' ? 2 : hu), 0),
+            W = st.li.reduce((a, c) => a + cw(c), 0) + (st.li.length - 1) * hu * 0.8,
+            H = Math.max(...st.li.map(ch)),
+            s = Math.min((L[2] - L[0]) / W, (L[3] - L[1]) / H);
+          let x = L[0] + (L[2] - L[0] - W * s) / 2,
+            i = 0;
+          st.r = [];
+          st.fr = [];
+          const y0 = L[1] + (L[3] - L[1] - H * s) / 2;
+          for (const c of st.li) {
+            let y = y0 + ((H - ch(c)) / 2) * s * 0;
+            for (const b of c) {
+              y += (b.t === '' ? 2 : hu) * s;
+              st.r.push([x, y - Math.max(5, s * 1.4), b.t, b.c * s]);
+              const off = st.s && b.quita;
+              for (let k = 0; k < b.n; k++) {
+                const f = Math.min(1, Math.abs(b.v[k])),
+                  a = b.lleno ? 0.22 + 0.78 * f : 0.16;
+                pon(
+                  i++,
+                  x + ((k % b.c) + 0.5) * s,
+                  y + (Math.floor(k / b.c) + 0.5) * s,
+                  s * (b.lleno ? 0.2 + 0.26 * f : 0.22),
+                  off ? 'sin' : b.v[k] < 0 ? 'con' : 'hielo',
+                  off ? 0.5 : a,
+                  off ? 0 : 1,
+                );
+              }
+              y += Math.ceil(b.n / b.c) * s;
+            }
+            x += (cw(c) + hu * 0.8) * s;
+          }
+          st.L = [L[0] + (L[2] - L[0] - W * s) / 2, W * s];
+          st.n = i;
+          st.s0 = s;
+          st.m = null;
+          return i;
+        },
+        // la cuenta pasa por la red, de la entrada a la salida
+        vive(t, z, st) {
+          if (!st.n || !st.con || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+          const M = R.M;
+          if (!st.m) {
+            st.m = M.r.slice(0, st.n);
+          }
+          if (t < 1.6) return;
+          const f = st.L[0] + ((((t - 1.6) / ola) % 1.5) - 0.2) * st.L[1],
+            an = st.L[1] * 0.11;
+          for (let i = 0; i < st.n; i++) {
+            const d = Math.abs(M.x[i] - f) / an;
+            M.r[i] = d < 1 ? st.m[i] * (1 + 0.75 * (1 - d) * (1 - d)) : st.m[i];
+          }
+        },
+        ejes(z, st) {
+          return (st.r || [])
+            .filter((q) => q[2])
+            .map((q) => txt(q[0], q[1], q[2], { c: z.grande ? '' : 'p' }))
+            .join('');
+        },
+      });
+    };
+    const de = (q, o) => (q ? (i) => q[o + i] : null),
+      LAS = (q) => q && q[0].valores;
+    const coste = (c) => `${num(c.minutos)} minutos`;
+
     // ================= la entrada: cuatro exámenes, con su ingeniería y sin ella =================
-    const DEP = [];
-    {
-      const a = DT.cuerpo?.examen,
-        b = DT.decide?.examen,
-        c = DT.crece?.ensayo,
-        d = DT.dibujo?.decisiones?.find((q) => /memoria/i.test(q.decision + q.problema)) || {
-          con: 347,
-          sin: 8.6,
-        };
-      if (c)
-        DEP.push({
-          ia: 'crece',
+    const DEP = [],
+      dato = (ia, f) => {
+        try {
+          const d = f(DT[ia]);
+          if (d) DEP.push({ ia, ...d });
+        } catch (e) {}
+      };
+    dato('crece', (D) => {
+      const c = D.ensayo;
+      return (
+        c && {
           n: 'Escribe',
-          total: c.total,
-          con: c.con,
-          sin: c.sin,
+          a: c.valoresCon,
+          b: c.valoresSin,
           falta: 'sin romperla al entrenar',
-          u: 'letras siguen bien',
-        });
-      if (a) {
-        const f = (q) => a.filas.find((x) => q.test(x.que)),
-          x = f(/^5 patas/),
-          y = f(/^sin mensajes/i);
-        if (x && y)
-          DEP.push({
-            ia: 'cuerpo',
-            n: 'Anda',
-            total: x.casos,
-            con: x.casos - x.parados,
-            sin: y.casos - y.parados,
-            falta: 'sin hablarse sus piezas',
-            u: 'cuerpos andan',
-          });
-      }
-      if (d && I0())
-        DEP.push({
-          ia: 'dibujo',
-          n: 'Imagina',
-          total: Math.round(d.con),
-          con: Math.round(d.con),
-          sin: Math.round(d.sin),
+          u: c.unidad || 'letras siguen bien',
+          caso: c.caso || ((k) => ''),
+        }
+      );
+    });
+    dato('cuerpo', (D) => {
+      const d = D.decisiones[0],
+        v = 0.5;
+      return {
+        n: 'Anda',
+        a: d.valoresCon.map((x) => x >= v),
+        b: d.valoresSin.map((x) => x >= v),
+        falta: 'con el cable cortado',
+        u: 'avanzan 5 metros en 10 segundos',
+        um: 'avanzan 5 m',
+        caso: (k) =>
+          `Cuerpo ${k + 1}<br><b>${num(d.valoresCon[k] * 10, 1)} m</b> en diez segundos<br><b>${num(d.valoresSin[k] * 10, 1)} m</b> con el cable cortado`,
+      };
+    });
+    dato('dibujo', (D) => {
+      const d = D.decisiones.find((q) => /memoria/i.test(q.decision));
+      return (
+        d && {
+          n: 'Dibuja',
+          a: Array(Math.round(d.con)).fill(1),
+          b: Array.from({ length: Math.round(d.con) }, (_, i) => i < Math.round(d.sin)),
           falta: 'sin memoria',
           u: 'dibujos por segundo',
           solo: 1,
-        });
-      if (b)
-        DEP.push({
-          ia: 'decide',
-          n: 'Decide',
-          total: b.filas[0].de,
-          con: b.filas[0].gana,
-          sin: b.filas[1].gana,
-          falta: 'sin imaginar',
-          u: 'partidas ganadas',
-        });
+        }
+      );
+    });
+    dato('decide', (D) => {
+      const p = D.examen.partidas;
+      return {
+        n: 'Caza',
+        a: p.imaginando.map((x) => x != null),
+        b: p.red_sola.map((x) => x != null),
+        falta: 'sin imaginar',
+        u: 'partidas ganadas',
+        caso: (k) => {
+          const q = (x) => (x == null ? 'se le escapó' : `la cazó en ${num(x, 1)} s`);
+          return `Partida ${k + 1}<br>Imaginando, <b>${q(p.imaginando[k])}</b><br>Sin imaginar, <b>${q(p.red_sola[k])}</b>`;
+        },
+      };
+    });
+    for (const d of DEP) {
+      d.total = d.a.length;
+      d.con = d.a.filter(Boolean).length;
+      d.sin = d.b.filter(Boolean).length;
     }
-    function I0() {
-      return !!DT.dibujo?.examen;
-    }
+    const depositos = (L, z, st, cual) => {
+      const q = L.length,
+        co = z.grande ? q : 2,
+        fi = Math.ceil(q / co),
+        W = (z.x1 - z.x0) / co,
+        H = (z.y1 - z.y0 - (z.grande ? 64 : 0)) / fi,
+        al = H - (z.grande ? 12 : 62);
+      let i = 0;
+      st.d = [];
+      L.forEach((d, k) => {
+        const an = Math.min(W * (z.grande ? 0.78 : 0.86), z.grande ? 300 : 170),
+          x0 = z.x0 + W * (k % co) + (z.grande ? 0 : 4),
+          y0 = z.y0 + H * Math.floor(k / co) + al,
+          c = Math.max(6, Math.round(Math.sqrt((d.total * an) / (al * 0.94)))),
+          s = an / c,
+          [l, color] = cual(d, k);
+        st.d.push([x0, y0, W, d, l.filter(Boolean).length, i]);
+        for (let j = 0; j < d.total; j++) {
+          const cx = x0 + ((j % c) + 0.5) * s,
+            cy = y0 - (Math.floor(j / c) + 0.5) * s;
+          if (l[j]) pon(i, cx, cy, s * 0.4, color, 1, 1);
+          else
+            pon(
+              i,
+              cx,
+              cy,
+              s * 0.33,
+              color === 'con' ? 'sin' : 'suave',
+              color === 'con' ? 1 : 0.42,
+              0,
+            );
+          i++;
+        }
+      });
+      return i;
+    };
+    const casoDe = (i, st) => {
+      for (const [, , , d, , i0] of st.d || [])
+        if (i >= i0 && i < i0 + d.total) return d.caso?.(i - i0) || '';
+    };
     escena({
       id: 'inicio',
-      t: 'Quítales una sola decisión y se vienen abajo.',
-      p: 'Mismo aparato, mismo examen. Cada luz es una prueba superada; en la que imagina, un dibujo hecho en un segundo. Apaga el interruptor.',
+      t: 'Apaga una sola decisión. Mira qué queda.',
+      p: 'Son cuatro IA nuestras y sus exámenes. Cada luz es una prueba superada; en la que dibuja, un dibujo hecho en un segundo.'.replace(
+        'Son cuatro',
+        DEP.length < 4 ? 'Son tres' : 'Son cuatro',
+      ),
       mandos: [
         {
           quita: ['Con su ingeniería', 'Sin ella'],
           pon: (v, st) => {
             st.s = v;
-            st.t = 0;
             R.forma();
           },
         },
       ],
       forma(z, st) {
-        const q = DEP.length,
-          co = z.grande ? q : 2,
-          fi = Math.ceil(q / co),
-          W = (z.x1 - z.x0) / co,
-          H = (z.y1 - z.y0 - (z.grande ? 64 : 0)) / fi,
-          al = H - (z.grande ? 12 : 62);
-        let i = 0;
-        st.d = [];
-        st.due = [];
-        DEP.forEach((d, k) => {
-          const an = Math.min(W * (z.grande ? 0.74 : 0.86), z.grande ? 300 : 170),
-            x0 = z.x0 + W * (k % co) + (z.grande ? 0 : 4),
-            y0 = z.y0 + H * Math.floor(k / co) + al,
-            c = Math.max(6, Math.round(Math.sqrt((d.total * an) / (al * 0.94)))),
-            s = an / c,
-            v = st.s ? d.sin : d.con,
-            o = ((st.o ??= {})[k] ??= rejillaAzar(d.total));
-          st.d.push([x0, y0, an, d]);
-          let caidas = 0;
-          const fondo = Math.floor((d.total - 1) / c);
-          for (let j = 0; j < d.total; j++) {
-            const si = o[j] < v,
-              cx = j % c,
-              cy = Math.floor(j / c);
-            if (si)
-              pon(i, x0 + (cx + 0.5) * s, y0 - (cy + 0.5) * s, s * 0.4, st.s ? 'sin' : 'con', 1, 1);
-            else pon(i, x0 + (cx + 0.5) * s, y0 - (cy + 0.5) * s, s * 0.3, 'fondo', 0.8, 0);
-            i++;
-          }
-        });
-        return i;
+        return depositos(DEP, z, st, (d) => [st.s ? d.b : d.a, st.s ? 'sin' : 'con']);
       },
+      dice: (i, st) => casoDe(i, st),
       ejes(z, st) {
         let s = '';
-        for (const [x, y, w, d] of st.d || []) {
-          const v = st.s ? d.sin : d.con;
+        for (const [x, y, w, d, v] of st.d || [])
           s +=
             txt(x, y + (z.grande ? 34 : 22), `${d.n}${st.s ? ', ' + d.falta : ''}`, { c: 'g' }) +
             txt(
               x,
               y + (z.grande ? 60 : 41),
-              `${num(v)}${d.solo ? '' : ' de ' + num(d.total)} ${d.u}`,
+              `${num(v)}${d.solo ? '' : ' de ' + num(d.total)} ${z.grande ? d.u : d.um || d.u}`,
             );
-        }
         return s;
       },
-      dice() {
-        return '';
-      },
-      pie: '',
+      html: '<p class="baja" aria-hidden="true">Baja<i></i></p>',
     });
+
+    // ================= el cuaderno: todos los entrenamientos, también los que no salieron =================
+    const CD = DT.cuaderno;
+    if (CD?.entrenamientos?.length) {
+      const E = CD.entrenamientos,
+        IA = ['crece', 'cuerpo', 'dibujo', 'decide'],
+        NI = { crece: 'Escribe', cuerpo: 'Anda', dibujo: 'Dibuja', decide: 'Caza' },
+        PA = {
+          obra: ['con', 'Llegó a la obra'],
+          control: ['hielo', 'Para comparar'],
+          tirado: ['sin', 'A la basura'],
+        },
+        hora = (m) => {
+          const t = 16 * 60 + Math.round(m);
+          return `${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`;
+        };
+      const abreE = (e) =>
+        R.panel({
+          tabla: () =>
+            `<h3>${esc(e.frase)}</h3><p>${NI[e.ia]}. ${PA[e.papel][1]}. ${e.ini != null ? `Empezó a las ${hora(e.ini)}. ` : ''}Duró ${num(e.dura, 1)} minutos.</p>${
+              e.y.length > 1
+                ? tabla(
+                    ['Minuto', esc(e.mide)],
+                    e.x.map((x, i) => [num(x, 1), num(e.y[i], e.mejor === 'bajo' ? 4 : 1)]),
+                  )
+                : ''
+            }<h4>Su registro, tal cual</h4><pre class="cod" style="white-space:pre-wrap;font-size:13px">${esc((e.extracto || []).join('\n'))}</pre>`,
+        });
+      escena({
+        id: 'cuaderno',
+        t: `${CD.totales.total} entrenamientos en un día. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
+        p: 'Este es el cuaderno entero: cada curva es una red aprendiendo de verdad. Toca una y verás qué probamos y su registro.',
+        ley: [
+          ['', 'llegó a la obra'],
+          ['h', 'para comparar'],
+          ['s', 'a la basura'],
+        ],
+        forma(z, st) {
+          const iz = z.grande ? 150 : 0,
+            co = z.grande ? 17 : 9,
+            G = IA.map((n) => E.filter((e) => e.ia === n)),
+            filas = G.map((g) => Math.ceil(g.length / co)),
+            hu = z.grande ? 10 : 24,
+            W = (z.x1 - z.x0 - iz) / co,
+            H = (z.y1 - z.y0 + (z.grande ? 40 : 10) - hu * 4) / filas.reduce((a, b) => a + b, 0);
+          let y = z.y0 - (z.grande ? 6 : 0),
+            i = 0;
+          st.c = [];
+          st.g = [];
+          st.l = [];
+          G.forEach((g, k) => {
+            y += hu;
+            st.g.push([z.x0, y + (z.grande ? Math.min(H, 60) * 0.5 : -7), IA[k], g.length]);
+            g.forEach((e, j) => {
+              const x0 = z.x0 + iz + W * (j % co),
+                y0 = y + H * Math.floor(j / co),
+                an = W - (z.grande ? 18 : 9),
+                al = H - (z.grande ? 20 : 11);
+              let a = Math.min(...e.y),
+                b = Math.max(...e.y);
+              if (e.mejor === 'bajo') {
+                a = Math.log(a);
+                b = Math.log(b);
+              } else if (/%|cada 100/.test(e.mide)) {
+                a = 0;
+                b = 100;
+              }
+              const T = e.x.at(-1) || 1;
+              st.c.push([x0, y0, W, H, e]);
+              const li = [];
+              e.y.forEach((v, q) => {
+                const w = e.mejor === 'bajo' ? Math.log(v) : v,
+                  X =
+                    x0 +
+                    (e.y.length > 1 ? (an * (e.x[q] - e.x[0])) / (T - e.x[0] || 1) : an / 2) +
+                    3,
+                  Y = y0 + al - (al - 4) * (b > a ? (w - a) / (b - a) : 0.5);
+                li.push(X.toFixed(1) + ' ' + Y.toFixed(1));
+                pon(i++, X, Y, z.grande ? 1.7 : 1.2, PA[e.papel][0]);
+              });
+              st.l.push([li.join('L'), e.papel[0]]);
+            });
+            y += H * filas[k];
+          });
+          return i;
+        },
+        ejes(z, st) {
+          return (
+            st.l.map(([d, c]) => `<path d="M${d}" class="l${c}"/>`).join('') +
+            st.g
+              .map(([x, y, n, c]) =>
+                z.grande
+                  ? txt(x, y, NI[n], { c: 'g' }) + txt(x, y + 22, `${c} intentos`)
+                  : txt(x, y, `${NI[n]}, ${c} intentos`),
+              )
+              .join('') +
+            (st.sel
+              ? `<rect x="${st.sel[0] - 6}" y="${st.sel[1] - 6}" width="${st.sel[2] - 4}" height="${st.sel[3] - 2}" fill="none" stroke="#4d62a8"/>`
+              : '')
+          );
+        },
+        puntero(x, y, st, tipo) {
+          const c = st.c?.find(
+            (q) => x >= q[0] - 6 && x < q[0] + q[2] - 6 && y >= q[1] - 6 && y < q[1] + q[3] - 6,
+          );
+          if (c !== st.sel) {
+            st.sel = c;
+            R.ejes();
+          }
+          R.rotulo(
+            c
+              ? `<b>${esc(c[4].frase)}</b><br>${num(c[4].dura, 1)} minutos. ${PA[c[4].papel][1]}.`
+              : '',
+            c ? c[0] + c[2] / 2 : 0,
+            c ? c[1] - 4 : 0,
+            c ? c[1] + c[3] : 0,
+          );
+          if (tipo === 'click' && c) abreE(c[4]);
+        },
+        pie: `Entre todas, ${num(CD.totales.minutos / 60, 1)} horas de cálculo en cuatro núcleos de procesador por máquina, sin tarjeta gráfica.`,
+      });
+    }
 
     // ================= la que escribe =================
     const L = DT.crece;
+    hecha('crece', {
+      t: `${num(V.NP || 8320)} números, copiados en cada célula.`,
+      p: 'Esta es la red entera: cada luz es un número suyo. Nadie lleva el dibujo completo.',
+      filas: [
+        ['Recibe', 'lo que llevan ella y sus ocho vecinas'],
+        ['Decide', 'cuánto cambia en el siguiente paso'],
+        [
+          'Aprendió',
+          'creciendo miles de veces desde una célula y comparándose con la letra. El programa que la entrena es nuestro',
+        ],
+        ['Le dimos hecho', 'qué letra toca y dónde empieza'],
+      ],
+      col: (q, g) => {
+        const w = LAS(q),
+          n = w ? (w.length - 8320) / 128 : 46;
+        return [
+          [
+            {
+              t: 'lo que nota',
+              n: 6272,
+              c: 49,
+              v: w && ((i) => w[(i % 49) * 128 + ((i / 49) | 0)]),
+            },
+          ],
+          [
+            {
+              t: g ? 'lo que cambia' : 'cambia',
+              n: 2048,
+              c: 16,
+              v: w && ((i) => w[6272 + ((i / 16) | 0) * 16 + (i % 16)]),
+            },
+          ],
+          [
+            {
+              t: g ? `un gen por letra` : 'un gen por letra',
+              n: n * 128,
+              c: n,
+              v: w && ((i) => w[8320 + (i % n) * 128 + ((i / n) | 0)]),
+            },
+          ],
+        ];
+      },
+    });
     if (L?.hitos?.length) {
       const des = (g) => {
           const b = atob(g),
@@ -464,74 +823,121 @@
             ]),
           )}`,
         );
-      escena({
-        ia: 'cuerpo',
-        id: 'carrera',
-        t: `Si sus piezas no se hablan, recorre ${num(d.sin * 10, 1)} metros en vez de ${num(d.con * 10, 1)}.`,
-        p: `Cada luz es un cuerpo del examen, ${n} distintos. Diez segundos de verdad.`,
-        ley: [
-          ['', 'hablándose'],
-          ['s', 'los mismos, con el cable cortado'],
+      hecha('cuerpo', {
+        t: `${num(C.coste.numeros)} números, los mismos en cada pieza.`,
+        p: 'Esta es la red entera: cada luz es un número suyo. No hay un cerebro central.',
+        quita: ['Sus piezas se hablan', 'Cable cortado'],
+        filas: [
+          ['Recibe', 'lo que nota su pieza y lo que recuerdan las que toca'],
+          ['Decide', 'hacia dónde doblarse y qué recordar'],
+          [
+            'Aprendió',
+            `probando, ${esc(C.cifras[0].v)} cuerpos a la vez. Sin ejemplos: solo un premio por avanzar`,
+          ],
+          [
+            'Costó',
+            `${coste(C.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(C.coste.kb)} kB`,
+          ],
+          ['Le dimos hecho', 'hacia dónde está la luz y un imán que engancha las patas'],
         ],
-        mandos: [
-          {
-            boton: 'Repetir la carrera',
-            pon: () => {
-              R.tE = 0.4;
-            },
-          },
-        ],
-        forma(z, st) {
-          const h = (z.y1 - z.y0) / n,
-            tam = Math.max(1.5, Math.min(3.4, h * 1.15));
-          let i = 0;
-          for (let k = 0; k < n; k++) {
-            const y = z.y1 - (k + 0.5) * h;
-            for (const [c, v, o] of [
-              ['con', d.valoresCon[ord[k]], 0],
-              ['sin', d.valoresSin[ord[k]], h * 0.45],
-            ])
-              for (let q = 0; q <= S; q++)
-                pon(i++, X(z, 0), y + o, q === S ? tam : tam * 0.55, c, q === S ? 1 : 0, 1);
-          }
-          st.n = i;
-          st.h = h;
-          this.vive(R.tE, z, st);
-          return i;
+        col: (q) => {
+          const w = LAS(q);
+          return [
+            [
+              { t: 'lo que siente', n: 32 * 48, c: 48, v: de(w, 0) },
+              { t: 'lo que recuerda', n: 24 * 48, c: 48, v: de(w, 1536) },
+              { t: 'lo que oye de un lado', n: 24 * 48, c: 48, v: de(w, 2688), quita: 1 },
+              { t: 'y del otro', n: 24 * 48, c: 48, v: de(w, 3840), quita: 1 },
+            ],
+            [
+              {
+                t: 'lo que piensa',
+                n: 48 * 49,
+                c: 48,
+                v: w && ((i) => w[i < 48 ? 4992 + i : 5040 + i - 48]),
+              },
+              { t: 'lo que hace', n: 26 * 49 + 24, c: 48, v: w && ((i) => w[7392 + i]) },
+            ],
+          ];
         },
-        vive(t, z, st) {
-          const s = lim(t - 1.9, 0, S);
-          let i = 0;
-          for (let k = 0; k < n; k++)
-            for (const v of [d.valoresCon[ord[k]], d.valoresSin[ord[k]]])
-              for (let q = 0; q <= S; q++) {
-                const m = q === S ? s : Math.min(s, q);
-                R.M.x[i] = X(z, Math.max(-0.2, v * m));
-                R.M.a[i] = q === S ? 1 : s > q && q ? 0.34 : 0;
-                i++;
-              }
-        },
-        ejes(z) {
-          let s = '';
-          for (let m = 0; m <= 12; m += z.grande ? 1 : 2)
-            s +=
-              raya(X(z, m), z.y0 - 6, X(z, m), z.y1 + 6) +
-              txt(X(z, m), z.y1 + 26, m ? `${m} m` : 'salida', { a: m ? 'middle' : 'start' });
-          return s;
-        },
-        dice(i) {
-          const k = Math.floor(i / (2 * (S + 1))),
-            b = ord[k];
-          return k < n
-            ? `Cuerpo ${b + 1}<br><b>${num(d.valoresCon[b] * 10, 1)} m</b> hablándose<br><b>${num(d.valoresSin[b] * 10, 1)} m</b> con el cable cortado`
-            : '';
-        },
-        pie:
-          'Es la misma red, ya entrenada, a la que se le cortan los mensajes. No basta con que llegue algo: con los mensajes de otro cuerpo, ' +
-          num((d.control?.valor || 0) * 10, 1) +
-          ' metros.',
-        tabla: tabC,
       });
+      const dc = d.desdeCero;
+      if (dc?.valoresSin) {
+        const B3 = [
+            ['Esta red', 'con sus mensajes', d.valoresCon, 'con'],
+            ['La misma', 'con el cable cortado', d.valoresSin, 'sin'],
+            ['Otra red', 'que nunca tuvo cable', dc.valoresSin, 'hielo'],
+          ],
+          S = 10,
+          me = B3.map((b) => media(b[2]) * 10);
+        escena({
+          ia: 'cuerpo',
+          id: 'carrera',
+          t: 'Creíamos que hablarse era imprescindible. No lo es.',
+          p: `Si a esta le cortas el cable, se hunde. Pero otra, entrenada muda desde el primer día${dc.provisional ? ' y menos tiempo' : ''}, también anda: la primera usa los mensajes porque aprendió con ellos.`,
+          mandos: [
+            {
+              boton: 'Repetir la carrera',
+              pon: () => {
+                R.tE = 0.4;
+              },
+            },
+          ],
+          forma(z, st) {
+            const iz = z.grande ? 230 : 0,
+              hu = z.grande ? 14 : 30,
+              al = (z.y1 - z.y0 - hu * 3) / 3;
+            st.X = (m) => z.x0 + iz + 20 + ((z.x1 - z.x0 - iz - 20) * m) / 12.6;
+            st.al = al;
+            st.hu = hu;
+            st.y = B3.map((_, b) => z.y0 + hu * (b + 1) + al * b);
+            let i = 0;
+            B3.forEach(([, , v, c], b) =>
+              v.forEach((x, k) =>
+                pon(i++, st.X(0), st.y[b] + ((k + 0.5) / v.length) * al, z.grande ? 3.3 : 2.3, c),
+              ),
+            );
+            st.n = i;
+            this.vive(R.tE, z, st);
+            return i;
+          },
+          vive(t, z, st) {
+            if (!st.X) return;
+            const s = lim(t - 1.9, 0, S);
+            let i = 0;
+            for (const [, , v] of B3) for (const x of v) R.M.x[i++] = st.X(Math.max(-0.15, x * s));
+          },
+          ejes(z, st) {
+            let s = '';
+            for (let m = 0; m <= 12; m += z.grande ? 1 : 2)
+              s +=
+                raya(st.X(m), z.y0 + 6, st.X(m), z.y1 + 4) +
+                txt(st.X(m), z.y1 + 24, m ? `${m} m` : '0', { a: 'middle' });
+            B3.forEach((b, k) => {
+              const y = st.y[k];
+              s +=
+                z.grande && st.al < 72
+                  ? txt(z.x0, y + st.al * 0.5 - 4, b[0], { c: 'g' }) +
+                    txt(z.x0, y + st.al * 0.5 + 15, `${b[1]}, ${num(me[k], 1)} m`)
+                  : z.grande
+                    ? txt(z.x0, y + st.al * 0.5 - 14, b[0], { c: 'g' }) +
+                      txt(z.x0, y + st.al * 0.5 + 8, b[1]) +
+                      txt(z.x0, y + st.al * 0.5 + 30, `${num(me[k], 1)} m de media`)
+                    : txt(z.x0, y - 8, `${b[0]}, ${b[1]}: ${num(me[k], 1)} m`);
+            });
+            return s;
+          },
+          dice(i, st) {
+            let b = 0;
+            while (b < 3 && i >= B3[b][2].length) i -= B3[b++][2].length;
+            return b < 3
+              ? `Cuerpo ${i + 1}<br><b>${num(B3[b][2][i] * 10, 1)} m</b> en diez segundos`
+              : '';
+          },
+          pie: `Cada luz es un cuerpo del examen, ${n} por grupo, y acaba donde acabó. Por el camino va a su velocidad media.`,
+          tabla: tabC,
+        });
+      }
       // aprender: cinco posturas reales de su entrenamiento sobre la curva
       const mo = C.aprendio.muestra.momentos,
         cu = C.curva[0],
@@ -554,13 +960,19 @@
           B = q[b];
         return A.map((v, i) => v + (B[i] - v) * k);
       };
+      const avanza = (m) => {
+        const a = m.cuadros[0],
+          b = m.cuadros.at(-1),
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]) / 100;
+        return `${num(l, 1)} m en ${num(m.cuadros.length / C.aprendio.muestra.fps)} s`;
+      };
       const cx = (z, x) => z.x0 + 44 + ((z.x1 - z.x0 - 60) * x) / cu.x.at(-1),
-        cy = (z, y) => z.y1 - 26 - ((z.y1 - z.y0) * (z.grande ? 0.44 : 0.36) * y) / 100;
+        cy = (z, y) => z.y1 - 26 - ((z.y1 - z.y0) * (z.grande ? 0.38 : 0.34) * y) / 100;
       escena({
         ia: 'cuerpo',
         id: 'aprende-andar',
-        t: `Aprendió a andar cayéndose. ${esc(C.cifras[1].v)} de práctica en ${num(C.coste.minutos)} minutos.`,
-        p: `No ha visto a nadie andar. ${esc(C.cifras[0].v)} cuerpos probaban a la vez. Así se movía en cada momento, tal como quedó guardada.`,
+        t: `${esc(C.cifras[1].v).replace(' ', '\u00a0')} de práctica en ${num(C.coste.minutos)}\u00a0minutos.`,
+        p: `Nadie le enseñó a andar. ${esc(C.cifras[0].v)} cuerpos probaban a la vez y solo contaba avanzar. Así se movía en cada momento, tal como quedó guardada.`,
         forma(z, st) {
           st.b = mo.length * porCuerpo;
           this.vive(R.tE, z, st);
@@ -635,15 +1047,16 @@
                 ? z.x0 + (W * (j + 0.5)) / mo.length
                 : z.x0 + (W * ((j % 3) + 0.5 + (j > 2 ? 0.5 : 0))) / 3,
               oy = z.grande ? z.y0 + al : z.y0 + al * (j < 3 ? 0.5 : 1.04);
-            s += txt(
-              ox,
-              oy + 14,
-              m.min < 1 ? `${Math.round(m.min * 60)} segundos` : `minuto ${Math.round(m.min)}`,
-              { a: 'middle', c: z.grande ? 'g' : '' },
-            );
+            s +=
+              txt(
+                ox,
+                oy + 14,
+                m.min < 1 ? `${Math.round(m.min * 60)} segundos` : `minuto ${Math.round(m.min)}`,
+                { a: 'middle', c: z.grande ? 'g' : '' },
+              ) + txt(ox, oy + (z.grande ? 36 : 30), avanza(m), { a: 'middle' });
           });
           if (z.grande)
-            [0, 1, 3].forEach((q, k) => {
+            [0, 1].forEach((q, k) => {
               const m = cu.marcas[q];
               if (m)
                 s +=
@@ -663,6 +1076,9 @@
             ? `Minuto ${num(cu.x[k], 1)}<br><b>${num(cu.y[k])} %</b> de lo que se le pide`
             : '';
         },
+        pie: C.aprendio.muestra.azar
+          ? ''
+          : 'La curva se mide mientras practica, con algo de azar en los gestos. Arriba se mueve sin ese azar: por eso al principio está quieta.',
         tabla: tabC,
       });
       // el examen entero, con lo que hace mal
@@ -671,22 +1087,20 @@
         .concat(C.examen.filas.filter((f) => f.que !== '5 patas' && f.valores?.length))
         .filter(Boolean);
       const eleg = () => {
-        const pal = [/^5 patas$/, /pierde una|perdida una|una pata/i, /dos/i, /colina/i, /cruzad/i],
+        const pal = [/^5 patas$/, /cruzad/i, /cruzad/i, /perdida una/i, /escal/i, /perdidas tres/i],
           s = [];
         for (const p of pal) {
           const f = filas.find((x) => p.test(x.que) && !s.includes(x));
           if (f) s.push(f);
         }
-        const g = filas.filter((x) => /cruzad/i.test(x.que) && !s.includes(x))[0];
-        if (g) s.push(g);
         return s;
       };
-      const col = C.examen.filas.find((f) => /colina/i.test(f.que));
+      const PE = C.examen.filas.find((f) => /perdidas tres/i.test(f.que));
       escena({
         ia: 'cuerpo',
         id: 'falla-andar',
-        t: col ? `En colinas, ${col.parados} de ${col.casos} casi se paran.` : 'Dónde falla.',
-        p: 'Este es el examen entero, con lo que hace bien y lo que hace mal. Cada luz es un cuerpo y su velocidad. Se le pide un metro por segundo.',
+        t: `Le cruzamos las rodillas. ${num(C.coste.minutosExtra, 1)}\u00a0minutos después volvía a andar.`,
+        p: `Y aquí falla: si pierde tres patas de golpe, ${PE?.parados} de ${PE?.casos} casi se paran. Son seis de sus ${C.examen.filas.length} pruebas, las peores incluidas. Se le pide un metro por segundo.`,
         forma(z, st) {
           const f = (st.f ??= eleg()),
             H = (z.y1 - z.y0) / f.length,
@@ -699,22 +1113,24 @@
           for (let j = 0; j < f.length; j++) {
             const v = f[j].valores,
               y0 = z.y0 + H * (j + (z.grande ? 0.5 : 0.66)),
-              r = z.grande ? 3.1 : 2.1,
+              r = z.grande ? 2.9 : 2.1,
               o = [...v.keys()].sort((a, b) => v[a] - v[b]),
               pila = [];
             for (const k of o) {
               const X0 = x(lim(v[k], -0.12, 1.42));
-              let q = 0;
-              for (; q < 60; q++) {
-                const dy = (q % 2 ? 1 : -1) * Math.ceil(q / 2) * r * 1.9;
+              const alto = Math.max(5, Math.floor((H * (z.grande ? 0.86 : 0.5)) / (r * 1.9)));
+              for (let q = 0; q < alto * 30; q++) {
+                const dy = (q % 2 ? 1 : -1) * Math.ceil((q % alto) / 2) * r * 1.9,
+                  col = Math.floor(q / alto),
+                  X1 = X0 + (col % 2 ? 1 : -1) * Math.ceil(col / 2) * r * 2;
                 if (
-                  !pila.some((p) => Math.abs(p[0] - X0) < r * 1.9 && Math.abs(p[1] - dy) < r * 1.5)
+                  !pila.some((p) => Math.abs(p[0] - X1) < r * 1.9 && Math.abs(p[1] - dy) < r * 1.5)
                 ) {
-                  pila.push([X0, dy]);
-                  if (pila.length > 70) pila.shift();
+                  pila.push([X1, dy]);
+                  if (pila.length > 170) pila.shift();
                   pon(
                     i,
-                    X0,
+                    X1,
                     y0 + dy,
                     r,
                     (/cruzad/i.test(f[j].que) && f[j].valor < 0.3) || /sin mensajes/.test(f[j].que)
@@ -739,7 +1155,11 @@
               txt(st.x(m), z.y1 + 22, m ? num(m, 1) + ' m/s' : 'parado', { a: 'middle' });
           st.f.forEach((f, j) => {
             const y = z.y0 + st.H * (j + 0.5),
-              q = f.que[0].toUpperCase() + f.que.slice(1);
+              q =
+                { '5 patas': 'Sus cinco patas' }[f.que] ||
+                (f.que[0].toUpperCase() + f.que.slice(1))
+                  .replace(/ y 13 min.*/, ', tras practicar')
+                  .replace(/^Recién perdida una$/, 'Recién perdida una pata');
             s += z.grande
               ? txt(z.x0, y - 2, esc(q), { c: 'g' }) +
                 txt(
@@ -747,12 +1167,7 @@
                   y + 19,
                   `${num(f.valor, 2)} de media. ${f.parados} de ${f.casos} casi parados`,
                 )
-              : txt(
-                  z.x0,
-                  z.y0 + st.H * j + 14,
-                  `${esc(q.replace(/ y 13 min.*/, ', tras practicar'))}: ${num(f.valor, 2)}`,
-                  { c: 'g' },
-                );
+              : txt(z.x0, z.y0 + st.H * j + 14, `${esc(q)}: ${num(f.valor, 2)}`, { c: 'g' });
           });
           return s;
         },
@@ -762,9 +1177,124 @@
             ? `${esc(st.f[q[0]].que)}<br><b>${num(st.f[q[0]].valores[q[1]], 2)} m/s</b>`
             : '';
         },
-        pie: 'Contorno sin rellenar: casi parado, menos de 0,2 metros por segundo.',
+        pie: 'Cada luz es un cuerpo del examen y su velocidad. Sin rellenar: casi parado. Tras practicar se mide con algo de azar en los gestos.',
         tabla: tabC,
       });
+      // desmontarla y mirar cuánto tarda en volver a estar entera
+      const mj = C.examen.montaje;
+      if (mj?.[2]?.valores) {
+        const F = mj.slice(0, 3),
+          R3 = ['Con todo', 'Con los mensajes cortados', 'Con las patas apagadas'],
+          col = ['con', 'sin', 'sin'],
+          tm = 30;
+        escena({
+          ia: 'cuerpo',
+          id: 'rearma',
+          t: `Desmontada, ${F[0].antes.bien} de cada ${F[0].total} se rehacen en ${F[0].antes.hasta} segundos.`,
+          p: F[1].antes.bien
+            ? `Con los mensajes cortados, ${F[1].antes.bien}. Cada luz es un intento.`
+            : 'Con los mensajes cortados, ninguna. Cada luz es un intento.',
+          forma(z, st) {
+            const iz = z.grande ? 250 : 0,
+              pr = z.grande ? 0.25 : 0.5,
+              X = (v) => z.x0 + iz + ((z.x1 - z.x0 - iz - (z.grande ? 150 : 64)) * v) / tm,
+              hu = z.grande ? 22 : 30;
+            // cada banda ocupa lo que pide su pila más alta, y todas las luces son del mismo tamaño
+            const pil = F.map((f) => {
+                const c = {};
+                for (const v of f.valores) c[Math.floor(v / pr)] = (c[Math.floor(v / pr)] || 0) + 1;
+                return Math.max(
+                  12,
+                  Math.ceil((f.total - f.valores.length) / (z.grande ? 8 : 6)),
+                  ...Object.values(c),
+                );
+              }),
+              r = Math.min(
+                z.grande ? 6 : 4.6,
+                (X(pr) - X(0)) * 0.52,
+                (z.y1 - z.y0 - hu * 3) / pil.reduce((a, b) => a + b, 0) / 1.9,
+              );
+            st.X = X;
+            st.y = [];
+            let i = 0,
+              y = z.y0;
+            F.forEach((f, k) => {
+              y += hu + pil[k] * r * 1.9;
+              st.y.push([y, pil[k] * r * 1.9]);
+              const caja = {},
+                l = [...f.valores].sort((a, b) => a - b),
+                q = z.grande ? 8 : 6;
+              for (const v of l) {
+                const b = Math.floor(v / pr),
+                  h = (caja[b] = (caja[b] || 0) + 1);
+                pon(i++, X((b + 0.5) * pr), y - (h - 0.5) * r * 1.9 - 1, r * 0.9, col[k]);
+              }
+              for (let j = 0; j < f.total - l.length; j++)
+                pon(
+                  i++,
+                  X(tm) + (z.grande ? 34 : 16) + ((j % q) + 0.5) * r * 1.9,
+                  y - (Math.floor(j / q) + 0.5) * r * 1.9 - 1,
+                  r * 0.9,
+                  'sin',
+                  1,
+                  0,
+                );
+            });
+            return i;
+          },
+          ejes(z, st) {
+            let s = '';
+            const X = st.X,
+              x9 = X(F[0].antes.hasta),
+              yf = st.y[2][0];
+            s +=
+              `<line class="b" x1="${x9}" x2="${x9}" y1="${z.y0}" y2="${yf}" stroke-dasharray="3 6"/>` +
+              txt(
+                x9 + 8,
+                z.y0 + (z.grande ? 16 : 26),
+                z.grande ? 'desde aquí el imán ayuda cada vez más' : 'desde aquí ayuda el imán',
+                { c: 'p' },
+              );
+            F.forEach((f, k) => {
+              const [y, h] = st.y[k];
+              s += raya(X(0), y, z.x1, y);
+              if (z.grande)
+                s +=
+                  txt(z.x0, y - 24, R3[k], { c: 'g' }) +
+                  txt(z.x0, y - 2, `${f.bien} de ${f.total} en ${f.limite} segundos`);
+              else s += txt(z.x0, y - h - 12, `${R3[k]}: ${f.bien} de ${f.total}`);
+            });
+            for (const v of [0, 10, 20, 30])
+              s += txt(X(v), yf + 20, v + (v === 30 ? ' s' : ''), { a: 'middle' });
+            return s + txt(z.x1, yf + 20, z.grande ? 'no llegó' : 'no', { a: 'end' });
+          },
+          dice(i) {
+            let k = 0,
+              b = 0;
+            while (k < 3 && i >= b + F[k].total) b += F[k++].total;
+            if (k > 2) return '';
+            const l = [...F[k].valores].sort((a, b) => a - b),
+              v = l[i - b];
+            return `${R3[k]}<br>${v == null ? '<b>No llegó</b> en 30 segundos' : `Entera en <b>${num(v, 1)} s</b>`}`;
+          },
+          pie: ancha()
+            ? F[0].nota
+            : 'La dirección hacia el cuerpo y el imán se los damos hechos. A partir de los 9 segundos el imán alcanza más.',
+          tabla: () =>
+            ficha(
+              { ...C },
+              tabla(
+                ['Prueba', 'Lo logran', 'En 9 s', 'Mediana'],
+                mj.map((f) => [
+                  esc(f.que),
+                  `${f.bien} de ${f.total}`,
+                  f.antes ? f.antes.bien : '',
+                  num(f.mediana, 1) + ' s',
+                ]),
+              ),
+            ),
+        });
+      }
       viva(
         'cuerpo',
         'Nadie lleva el paso. Cada pieza solo oye a las que toca.',
@@ -813,11 +1343,77 @@
               ]),
           )}`,
         );
+      const gru = (q, f) => {
+        const l = (q || []).filter((x) => f.test(x.nombre)).map((x) => x.valores),
+          n = l.reduce((a, b) => a + b.length, 0);
+        let k = 0,
+          o = 0;
+        return {
+          n,
+          v:
+            q &&
+            ((i) => {
+              if (i < o) {
+                k = 0;
+                o = 0;
+              }
+              while (i - o >= l[k].length) o += l[k++].length;
+              return l[k][i - o];
+            }),
+        };
+      };
+      hecha('dibujo', {
+        t: `${num(I.coste.numeros)} números para acabar tu dibujo.`,
+        p: ancha()
+          ? 'Esta es la red entera: cada luz son cien números suyos. Es la misma clase de red que mueve a ChatGPT, en pequeño y con dibujos en vez de palabras.'
+          : 'Esta es la red entera: cada luz son seiscientos números suyos.',
+        por: 100,
+        porM: 600,
+        ola: 2.6,
+        filas: [
+          ['Recibe', 'los puntos que llevas dibujados'],
+          ['Decide', 'dónde va el siguiente punto, y cuándo levantar el lápiz'],
+          [
+            'Aprendió',
+            `de ${esc(I.cifras[1].v)} de dibujos hechos por personas. El programa que la entrena es nuestro`,
+          ],
+          [
+            'Costó',
+            `${coste(I.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(I.coste.kb / 1000, 1)} MB`,
+          ],
+          ['Le dimos hecho', 'el nombre de lo que había en cada dibujo'],
+        ],
+        col: (q) => {
+          const G = (f, n, t, c) => {
+            const g = q ? gru(q, f) : { n, v: null };
+            return { t, n: g.n, v: g.v, c, junta: 100 };
+          };
+          return [
+            [G(/^(ent|ec|ex|ep)\./, 71616, 've', 8)],
+            ...[0, 1, 2, 3, 4, 5].map((k) => [
+              G(new RegExp('^bl\\.' + k + '\\.'), 369025, 'capa ' + (k + 1), 20),
+            ]),
+            [G(/^(nf|hp|hc|ax|ay|rx|ry|mx)\./, 285061, 'dibuja', 16)],
+          ];
+        },
+      });
+      const TP = (j) =>
+          `Con ${['el 15 % del', 'un cuarto del', 'medio', 'tres cuartos del', 'todo el'][j]} dibujo, acierta ${num(cur.y[j], 0)} de cada 100.`,
+        CL = I.examen.clases,
+        mej = ordC
+          .slice(0, 3)
+          .map((c) => CL[c][0])
+          .join(', '),
+        peo = ordC
+          .slice(-3)
+          .reverse()
+          .map((c) => CL[c][0])
+          .join(', ');
       escena({
         ia: 'dibujo',
         id: 'pared',
-        t: `Con medio dibujo ya sabe qué es ${num(cur.y[2], 0)} de cada 100 veces.`,
-        p: `Cada luz es un dibujo que nunca había visto: ${num(bits.length)}, cien de cada cosa. Encendida, lo acertó. A ciegas acertaría ${num(bits.length / nc)} en total.`,
+        t: TP(2),
+        p: `Entre ${nc} cosas posibles. Cada luz es un dibujo que nunca había visto; encendida, lo acertó. A ciegas se encenderían ${num(bits.length / nc)}.`,
         mandos: [
           {
             rango: 'Cuánto dibujo le enseñas',
@@ -828,10 +1424,12 @@
             lee: (v) => cortes[v] + ' %',
             pon: (v, st) => {
               st.j = v;
+              tit('pared', TP(v));
               R.forma();
             },
           },
         ],
+        cifra: (st) => [num(st.b), `de ${num(bits.length)}`],
         forma(z, st) {
           const j = bitDe((st.j ??= 2)),
             tr = !z.grande,
@@ -874,13 +1472,9 @@
         },
         ejes(z, st) {
           return z.grande
-            ? txt(z.x0, z.y1 + 24, 'las que mejor reconoce') +
-                txt(z.x1, z.y1 + 24, 'las que peor', { a: 'end' }) +
-                txt((z.x0 + z.x1) / 2, z.y1 + 26, `${num(st.b)} de ${num(bits.length)}`, {
-                  a: 'middle',
-                  c: 'g',
-                })
-            : txt(z.x1, z.y1 + 20, `${num(st.b)} de ${num(bits.length)}`, { a: 'end', c: 'g' });
+            ? txt(z.x0, z.y1 + 24, `las que mejor reconoce: ${esc(mej)}`) +
+                txt(z.x1, z.y1 + 24, `las que peor: ${esc(peo)}`, { a: 'end' })
+            : '';
         },
         dice(i, st) {
           if (i >= bits.length) return '';
@@ -893,126 +1487,184 @@
         pie: 'Esto mide adivinar qué es, no terminarlo. Son dibujos que el juego de Google ya había dado por buenos.',
         tabla: tabI,
       });
-      // juega tú: un dibujo del examen, al azar
-      const mu = I.examen.muestra;
+      // juega tú: un dibujo del examen, al azar, contra ella
+      const mu = I.examen.muestra,
+        baraja = (l) =>
+          l
+            .map((x) => [Math.random(), x])
+            .sort((a, b) => a[0] - b[0])
+            .map((x) => x[1]);
+      const reparteA = (st) => {
+        st.k = (Math.random() * mu.length) | 0;
+        st.j = 1;
+        st.r = null;
+        const m = mu[st.k],
+          o = [m.c];
+        for (const c of [
+          m.r[1][0],
+          m.r[1][2],
+          m.r[1][4],
+          ...CL[m.c][4].map((q) => q[0]),
+          ...CL[m.c][3].map((q) => q[0]),
+          ...baraja([...Array(nc).keys()]),
+        ])
+          if (o.length < 4 && !o.includes(c)) o.push(c);
+        st.o = baraja(o);
+      };
       escena({
         ia: 'dibujo',
         id: 'adivina',
         lado: 1,
-        t: 'Prueba tú. Es más difícil de lo que parece.',
-        p: 'Un dibujo del examen, sacado al azar. Di qué es antes de que lo diga ella.',
-        mandos: [
-          {
-            rango: 'Dibujo a la vista',
-            min: 0,
-            max: 4,
-            paso: 1,
-            valor: 1,
-            lee: (v) => cortes[v] + ' %',
-            pon: (v, st) => {
-              st.j = v;
-              st.ve = false;
-              R.forma();
-            },
-          },
-          {
-            boton: '¿Qué dice ella?',
-            pon: (st) => {
-              st.ve = true;
-              R.ejes();
-            },
-          },
-          {
-            boton: 'Otro dibujo',
-            pon: (st) => {
-              st.k = (Math.random() * mu.length) | 0;
-              st.ve = false;
-              st.j = 1;
-              const r = document.querySelector('#r-adivina input');
-              r.value = 1;
-              r.dispatchEvent(new Event('input'));
+        t: '¿Qué es esto?',
+        p: 'Un dibujo del examen, a medias y al azar. Contesta tú y mira qué contestó ella viendo lo mismo.',
+        html: '<div class="ops"></div><p class="res" aria-live="polite"></p><div class="mandos jue"></div>',
+        monta(a, st) {
+          st.t = [];
+          st.e = [];
+          reparteA(st);
+          const ops = a.querySelector('.ops'),
+            res = a.querySelector('.res'),
+            ju = a.querySelector('.jue'),
+            bot = (t, f, c = '') => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'bot ' + c;
+              b.textContent = t;
+              b.addEventListener('click', f);
+              ju.append(b);
+              return b;
+            };
+          const mas = bot(
+              'Enséñame más',
+              () => {
+                if (st.j < 3) st.j++;
+                pinta();
+                R.forma();
+              },
+              'leve',
+            ),
+            otro = bot('Otro dibujo', () => {
+              reparteA(st);
+              pinta();
               R.forma(0.9);
-            },
-          },
-        ],
+            }),
+            N = (c) => esc(I.nombres[c]);
+          const pinta = () => {
+            const m = mu[st.k];
+            ops.innerHTML = st.o
+              .map((c) => `<button type="button" class="bot" data-c="${c}">${N(c)}</button>`)
+              .join('');
+            for (const b of ops.children) {
+              const c = +b.dataset.c;
+              b.disabled = st.r != null;
+              if (st.r != null) b.classList.add(c === m.c ? 'si' : c === st.r ? 'no' : 'ya');
+              b.addEventListener('click', () => {
+                const el = m.r[st.j][0];
+                st.r = c;
+                st.v = st.j;
+                st.t.push(c === m.c);
+                st.e.push(el === m.c);
+                if (st.t.length > 10) {
+                  st.t.shift();
+                  st.e.shift();
+                }
+                st.j = 4;
+                pinta();
+                R.forma();
+              });
+            }
+            mas.hidden = st.r != null || st.j >= 3;
+            otro.hidden = st.r == null;
+            const q = st.r != null && m.r[st.v];
+            res.innerHTML =
+              st.r == null
+                ? ''
+                : `Era <b>${N(m.c)}</b>. ${q[0] === m.c ? `Ella acertó, segura al ${q[1]} %.` : `Ella dijo ${N(q[0])}.`}`;
+          };
+          pinta();
+        },
         forma(z, st) {
-          st.k ??= (Math.random() * mu.length) | 0;
-          st.j ??= 1;
           const m = mu[st.k],
-            L = ancha()
-              ? Math.min(innerHeight - 190, innerWidth * 0.46)
-              : Math.min(z.x1 - z.x0, (z.y1 - z.y0) * 0.72),
-            ox = ancha() ? innerWidth - 60 - L : (innerWidth - L) / 2,
-            oy = ancha() ? (innerHeight - L) / 2 + 14 : z.y0;
-          st.c = [ox, oy, L];
-          const pts = [];
+            g = ancha(),
+            A = g
+              ? [innerWidth * 0.48, 110, innerWidth - 90, innerHeight - 60]
+              : [z.x0, z.y0, z.x1, z.y1 - 6],
+            ve = m.n[st.j],
+            pts = [];
           let v = 0;
           for (const t of m.t)
             for (let i = 0; i < t.length; i += 2) pts.push([t[i], t[i + 1], i === 0, ++v]);
-          let X = 0,
-            Y = 0;
-          for (const p of pts) {
-            X = Math.max(X, p[0]);
-            Y = Math.max(Y, p[1]);
-          }
-          const e = L / 256,
-            dx = (256 - X) / 2,
-            dy = (256 - Y) / 2,
-            paso = ancha() ? 1.7 : 2.4;
+          const vis = pts.filter((q) => q[3] <= ve),
+            xs = vis.map((q) => q[0]),
+            ys = vis.map((q) => q[1]),
+            x0 = Math.min(...xs),
+            x1 = Math.max(...xs),
+            y0 = Math.min(...ys),
+            y1 = Math.max(...ys),
+            e =
+              Math.min(
+                (A[2] - A[0]) / Math.max(70, x1 - x0),
+                (A[3] - A[1]) / Math.max(70, y1 - y0),
+              ) * 0.82,
+            ox = (A[0] + A[2]) / 2 - ((x0 + x1) / 2) * e,
+            oy = (A[1] + A[3]) / 2 - ((y0 + y1) / 2) * e,
+            paso = (g ? 5.4 : 4.2) / e;
           let i = 0;
           for (let q = 1; q < pts.length; q++) {
             const a = pts[q - 1],
               b = pts[q];
             if (b[2]) continue;
-            const D = Math.hypot(b[0] - a[0], b[1] - a[1]),
-              k = Math.max(1, Math.ceil(D / paso)),
-              si = b[3] <= m.n[st.j];
+            const k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / paso)),
+              si = b[3] <= ve,
+              nu = st.r != null && b[3] > m.n[st.v];
             for (let w = 0; w < k; w++)
               pon(
                 i++,
-                ox + (a[0] + ((b[0] - a[0]) * w) / k + dx) * e,
-                oy + (a[1] + ((b[1] - a[1]) * w) / k + dy) * e,
-                ancha() ? 4.2 : 3,
-                'hielo',
+                ox + (a[0] + ((b[0] - a[0]) * w) / k) * e,
+                oy + (a[1] + ((b[1] - a[1]) * w) / k) * e,
+                g ? 4.6 : 3.2,
+                nu ? 'con' : 'hielo',
                 si ? 1 : 0,
               );
           }
+          st.m = i;
+          const X = g ? 28 + 64 : z.x0 + 58,
+            Y = g ? innerHeight - 96 : z.y0 - 22;
+          st.p = [g ? 28 : z.x0, Y];
+          if (g)
+            for (const [l, d] of [
+              [st.t, 0],
+              [st.e, 34],
+            ])
+              l.forEach((ok, k) =>
+                pon(i++, X + k * 24 + 8, Y + d, 8, ok ? 'con' : 'sin', 1, ok ? 1 : 0),
+              );
           return i;
         },
         ejes(z, st) {
-          if (!st.c) return '';
-          const m = mu[st.k],
-            r = m.r[st.j],
-            [ox, oy, L] = st.c,
-            x = ancha() ? 28 : z.x0,
-            y = ancha() ? innerHeight - 230 : oy + L + 24;
-          if (!st.ve) return '';
-          let s = txt(x, y, 'Ella dice', { c: 'g' });
-          for (let i = 0; i < 3; i++) {
-            const p = r[i * 2 + 1],
-              ok = r[i * 2] === m.c,
-              yy = y + (ancha() ? 34 : 24) * (i + 1);
-            s += txt(x, yy, `${esc(I.nombres[r[i * 2]])}, ${p} % segura`, { c: ok ? 'g' : '' });
-          }
-          s += txt(
-            x,
-            y + (ancha() ? 34 : 24) * 4 + 6,
-            `Era: ${esc(I.nombres[m.c])}. ${r[0] === m.c ? 'Acertó a la primera.' : [r[2], r[4]].includes(m.c) ? 'Entre las tres.' : 'Falló.'}`,
-            { c: 'g' },
-          );
-          return s;
+          if (!st.t?.length) return '';
+          const s = (l) => l.filter(Boolean).length;
+          return ancha()
+            ? txt(st.p[0], st.p[1] + 6, 'Tú', { c: 'g' }) +
+                txt(st.p[0], st.p[1] + 40, 'Ella', { c: 'g' }) +
+                txt(28 + 64 + st.t.length * 24 + 16, st.p[1] + 6, s(st.t), { c: 'g' }) +
+                txt(28 + 64 + st.t.length * 24 + 16, st.p[1] + 40, s(st.e), { c: 'g' })
+            : txt(z.x1, z.y1 + 12, `Tú ${s(st.t)}, ella ${s(st.e)}, de ${st.t.length}`, {
+                a: 'end',
+                c: 'g',
+              });
         },
         tabla: tabI,
       });
       // aprender más deprisa en la misma máquina
-      const de = I.decisiones[0],
+      const de = I.decisiones.find((q) => /programa/i.test(q.decision)),
         c0 = I.curva[0];
-      if (de.justa)
+      if (de?.alMinuto4)
         escena({
           ia: 'dibujo',
           id: 'entrenador',
-          t: `Con la herramienta de siempre no llegábamos. Escribimos otra, ${num(de.con / de.sin, 1)} veces más rápida.`,
-          p: `Cada luz, un dibujo aprendido en un segundo, con la misma red y en la misma máquina.`,
+          t: `Con la herramienta de siempre no llegábamos. Escribimos otra ${num(de.con / de.sin, 1)} veces más rápida.`,
+          p: `Cada luz es un dibujo leído en un segundo, con la misma red y la misma máquina. Debajo, cómo aprendió con la nuestra en ${num(I.coste.minutos)} minutos.`,
           ley: [
             ['s', 'PyTorch, la habitual: ' + num(de.sin)],
             ['', 'la nuestra: ' + num(de.con)],
@@ -1064,17 +1716,14 @@
               ? `Minuto ${c0.x[k]}<br><b>${num(c0.y[k], 1)}</b> de cada 100`
               : '';
           },
-          pie: 'La nuestra, media de los últimos 13 minutos. PyTorch, el mejor ritmo del intento que dejamos en el minuto 17.',
+          pie: `Uno detrás de otro, solos en la máquina. En cuatro minutos la nuestra leyó ${num(de.alMinuto4.con)} dibujos y PyTorch, unos ${num(de.alMinuto4.sin)}.`,
           tabla: tabI,
         });
+      const ME = I.decisiones.find((q) => /memoria/i.test(q.decision));
       viva(
         'dibujo',
-        'La misma fuerza. Sin memoria, cuarenta veces menos dibujos.'.replace(
-          'cuarenta',
-          Math.round((I.memoria?.con || 347) / (I.memoria?.sin || 8.6)),
-        ),
-        'Hace las mismas multiplicaciones por segundo con memoria y sin ella. Quítasela y mira el contador: no baja. Los dibujos, sí.',
-        0,
+        `Sin memoria, ${num(ME.con / ME.sin)} veces menos dibujos.`,
+        'El procesador hace las mismas cuentas con ella y sin ella. Es una técnica conocida: apágala y se ve por qué hace falta.',
       );
     }
 
@@ -1104,19 +1753,102 @@
           )}<p>${esc(Q.exacta.texto)}</p>`,
         );
       const Y = (z, s) => z.y1 - ((z.y1 - z.y0) * s) / 62;
+      hecha('decide', {
+        t: `${num(Q.coste.numeros)} números que miran un mundo nuevo.`,
+        p: ancha()
+          ? 'Esta es la red entera: cada luz son dos números suyos. Pesa menos que una foto.'
+          : 'Esta es la red entera: cada luz son ocho números suyos.',
+        por: 2,
+        porM: 8,
+        ola: 1.7,
+        filas: [
+          ['Recibe', 'a qué distancia está cada sitio de los cuatro cuerpos'],
+          ['Decide', 'qué movimiento promete y cuánto falta para cazar'],
+          ['Aprendió', 'jugando contra sí misma. Nunca vio la solución'],
+          ['Costó', `${coste(Q.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa 95 kB`],
+          ['Le dimos hecho', 'las reglas, las distancias y que repetir es perder el tiempo'],
+        ],
+        col: (q) => {
+          const w = LAS(q);
+          return [
+            [{ t: 'lo que ve', n: 30144, c: 92, v: de(w, 0), junta: 2 }],
+            [{ t: ancha() ? 'resumen' : 'entiende', n: 7424, c: 32, v: de(w, 30144), junta: 2 }],
+            [
+              { t: 'cuánto falta', n: 8464, c: 32, v: de(w, 37568), junta: 2 },
+              { t: 'qué mueve', n: 2768, c: 32, v: de(w, 46032), junta: 2 },
+            ],
+          ];
+        },
+      });
+      // ¿fuerza bruta?
+      const CU = Q.cuadro;
+      if (CU?.casos?.length === 4) {
+        const N4 = [
+            'La red e imaginar',
+            'La red, sin imaginar',
+            'Imaginar, red sin entrenar',
+            'Ni red ni imaginar',
+          ],
+          L4 = CU.casos.map((c, k) => ({
+            ...c,
+            total: CU.de,
+            n: N4[k],
+            v:
+              k === 0
+                ? p.imaginando.map((x) => x != null)
+                : k === 1
+                  ? p.red_sola.map((x) => x != null)
+                  : Array.from({ length: CU.de }, (_, i) => i < c.gana),
+            caso: k < 2 ? DEP.find((q) => q.ia === 'decide')?.caso : null,
+          })),
+          fb = CU.casos[2].gana;
+        escena({
+          ia: 'decide',
+          id: 'fuerza',
+          t: `¿Fuerza bruta? Sola gana ${fb === 0 ? 'cero' : fb} de ${CU.de}.`,
+          p: `Imaginar los mismos ${num(CU.casos[0].futuros)} futuros con una red que no ha aprendido no caza ${fb === 0 ? 'ni una vez' : 'casi nunca'}. Hacen falta las dos cosas.`,
+          forma(z, st) {
+            return depositos(L4, z, st, (d, k) => [d.v, k ? 'sin' : 'con']);
+          },
+          dice: (i, st) => casoDe(i, st),
+          ejes(z, st) {
+            let s = '';
+            for (const [x, y, w, d] of st.d || []) {
+              const t = z.grande ? [d.n] : d.n.length > 20 ? d.n.split(/, | con (?=una)/) : [d.n];
+              s +=
+                txt(
+                  x,
+                  y + (z.grande ? 34 : 20),
+                  z.grande
+                    ? d.n
+                    : esc(d.n.replace('Imaginar, red sin entrenar', 'Imaginar, red sin entrenar')),
+                  { c: z.grande ? 'g' : 'p' },
+                ) +
+                txt(x, y + (z.grande ? 60 : 38), `${d.gana} de ${d.total}`, {
+                  c: z.grande ? '' : 'g',
+                });
+            }
+            return s;
+          },
+          pie: 'Las cuatro juegan las mismas partidas contra una presa que corre el doble y no se equivoca nunca. Las que no llevan red van directas a por ella.',
+          tabla: tabD,
+        });
+      }
+      const CI =
+        lost === 1
+          ? `De ${n} partidas perdió una. Es la de arriba.`
+          : `De ${n} partidas perdió ${lost}. Son las de arriba.`;
       escena({
         ia: 'decide',
         id: 'cielo',
-        t:
-          lost === 1
-            ? `De ${n} partidas perdió una. Es la de arriba.`
-            : `De ${n} partidas perdió ${lost}. Son las de arriba.`,
+        t: CI,
         p: 'Cada luz es una partida contra una presa que corre el doble y no se equivoca nunca. Cuanto más arriba, más tardó en cazarla. En pequeño, lo mínimo posible.',
         mandos: [
           {
             quita: ['Imagina antes de moverse', 'No imagina: se mueve por instinto'],
             pon: (v, st) => {
               st.s = v;
+              tit('cielo', v ? `Sin imaginar gana ${fi[1].gana} de ${n}.` : CI);
               R.forma();
             },
           },
@@ -1158,7 +1890,7 @@
               z.x0,
               z.y1 + 26,
               z.grande
-                ? `De media tarda ${num(fi[0].segundos, 1)} s. Una cazadora perfecta, ${num(Q.examen.minimo, 1)}.`
+                ? `${st.s ? 'Las que caza, en' : 'De media tarda'} ${num(f.segundos, 1)} s. Una cazadora perfecta, ${num(Q.examen.minimo, 1)}.`
                 : `Mínimo posible: ${num(Q.examen.minimo, 1)} s`,
             )
           );
@@ -1175,7 +1907,7 @@
       escena({
         ia: 'decide',
         id: 'dosis',
-        t: `Sola gana ${D.gana[0]}. Imaginando, ${D.gana.at(-1)}.`,
+        t: `Sin imaginar gana ${D.gana[0]} de ${n}. Imaginando, ${D.gana.at(-1)}.`,
         p: `La misma red y las mismas ${n} partidas. Lo único que cambia es cuántos futuros imagina antes de cada movimiento.`,
         mandos: [
           {
@@ -1187,10 +1919,29 @@
             lee: (v) => num(D.x[v]),
             pon: (v, st) => {
               st.j = v;
+              st.mano = 1;
               R.forma();
             },
           },
         ],
+        cm: 1,
+        cifra: (st) => [D.gana[st.j ?? 0], `de ${n} ganadas`],
+        entra(st) {
+          st.mano = 0;
+        },
+        vive(t, z, st) {
+          if (st.mano) return;
+          const j = lim(Math.floor((t - 1.6) / 0.95), 0, D.x.length - 1);
+          if (j !== st.j) {
+            st.j = j;
+            const q = document.querySelector('#r-dosis input');
+            if (q) {
+              q.value = j;
+              q.parentNode.querySelector('output').textContent = num(D.x[j]);
+            }
+            R.forma();
+          }
+        },
         forma(z, st) {
           st.j ??= 0;
           const g = D.gana[st.j],
@@ -1211,55 +1962,185 @@
               si ? 1 : 0,
             );
           }
-          const a = z.grande
-            ? [z.x0 + W + 70, z.x1 - 20, z.y0 + 16, z.y1 - 20]
-            : [z.x0 + 30, z.x1 - 10, z.y0 + H + 44, z.y1 - 8];
-          st.X = (i) => a[0] + ((a[1] - a[0]) * i) / (D.x.length - 1);
-          st.Y = (v) => a[3] - ((a[3] - a[2]) * v) / n;
-          D.gana.forEach((v, i) =>
+          const F = D.x[st.j],
+            FM = D.x.at(-1),
+            R2 = z.grande
+              ? Math.min((z.x1 - z.x0) * 0.21, (innerHeight - 310) * 0.5)
+              : Math.min((z.x1 - z.x0) * 0.3, (z.y1 - z.y0) * 0.24),
+            cx = z.grande ? innerWidth - 84 - R2 - 4 : z.x0 + R2,
+            cy = z.grande ? innerHeight - R2 - 56 : z.y1 - R2 + 4;
+          st.f = [cx, cy, R2];
+          for (let k = 0; k < FM; k++) {
+            const a = k * 2.39996,
+              q = R2 * Math.sqrt((k + 0.5) / FM);
             pon(
-              n + i,
-              st.X(i),
-              st.Y(v),
-              i === st.j ? 9 : 5.5,
-              i === st.j ? 'tuya' : i ? 'con' : 'sin',
-            ),
-          );
-          return n + D.x.length;
+              n + k,
+              cx + Math.cos(a) * q,
+              cy + Math.sin(a) * q,
+              R2 * (k < F ? 0.0215 : 0.012),
+              k < F ? 'hielo' : 'fondo',
+              k < F ? 0.8 : 0.55,
+            );
+          }
+          return n + FM;
         },
         ejes(z, st) {
-          let s =
-            raya(st.X(0), st.Y(0), st.X(D.x.length - 1), st.Y(0)) +
-            raya(st.X(0), st.Y(n), st.X(D.x.length - 1), st.Y(n));
-          s += `<path class="b" d="M${D.gana.map((v, i) => `${st.X(i).toFixed(1)} ${st.Y(v).toFixed(1)}`).join('L')}"/>`;
-          D.x.forEach((x, i) => {
-            s += txt(st.X(i), st.Y(0) + 24, num(x), { a: 'middle' });
-            if (z.grande || i === st.j)
-              s += txt(st.X(i) + (i > 3 ? 0 : 12), st.Y(D.gana[i]) + (i > 3 ? -18 : 6), D.gana[i], {
-                a: i > 3 ? 'middle' : 'start',
-                c: 'g',
-              });
-          });
-          return (
-            s +
-            (z.grande
-              ? txt(
-                  (st.X(0) + st.X(D.x.length - 1)) / 2,
-                  st.Y(0) + 48,
-                  'futuros que imagina antes de cada movimiento',
-                  { a: 'middle' },
-                )
-              : '')
-          );
+          return '';
         },
-        dice(i, st) {
-          return i >= n
-            ? `${num(D.x[i - n])} futuros<br><b>${D.gana[i - n]} de ${n}</b> ganadas`
-            : '';
-        },
-        pie: 'Relleno, ganada. Contorno, perdida. A la izquierda se ve cuántas gana, no cuáles.',
+        pie: 'A la izquierda, las partidas: rellena, ganada; se ve cuántas, no cuáles. El abanico son los futuros que imagina antes de cada paso.',
         tabla: tabD,
       });
+      // sabe cuánto falta?
+      const CC = Q.examen.calculo;
+      if (CC?.pares) {
+        const P = CC.pares.filter((q) => q[0] < 40 && q[1] < 40),
+          mx = Math.ceil(Math.max(...P.flat()) / 5) * 5;
+        escena({
+          ia: 'decide',
+          id: 'calculo',
+          lado: 1,
+          t: 'Sabe cuánto te queda.',
+          p: `Cada luz es un momento de una partida. Le preguntamos cuántos segundos faltan y lo comparamos con la respuesta exacta. Se equivoca en ${num(CC.error_medio, 1)} segundos de media.`,
+          cifra: () => [num(CC.error_medio, 1), 'segundos de error'],
+          forma(z, st) {
+            const g = ancha(),
+              L = g
+                ? Math.min(innerWidth * 0.46, innerHeight - 190)
+                : Math.min(z.x1 - z.x0 - 30, z.y1 - z.y0 - 10),
+              x0 = g ? innerWidth - 90 - L : z.x0 + 26 + (z.x1 - z.x0 - 30 - L) / 2,
+              y0 = g ? innerHeight - 70 : z.y1 - 6;
+            st.X = (v) => x0 + (L * v) / mx;
+            st.Y = (v) => y0 - (L * v) / mx;
+            P.forEach(([a, b], i) =>
+              pon(
+                i,
+                st.X(b) + (((i * 7) % 5) - 2) * 0.7,
+                st.Y(a),
+                g ? 3 : 2.2,
+                Math.abs(a - b) <= 2 ? 'con' : 'sin',
+                0.9,
+              ),
+            );
+            return P.length;
+          },
+          ejes(z, st) {
+            let s =
+              `<line class="h" x1="${st.X(0)}" y1="${st.Y(0)}" x2="${st.X(mx)}" y2="${st.Y(mx)}"/>` +
+              raya(st.X(0), st.Y(0), st.X(mx), st.Y(0)) +
+              raya(st.X(0), st.Y(0), st.X(0), st.Y(mx));
+            for (let v = 0; v <= mx; v += 5)
+              s +=
+                txt(st.X(v), st.Y(0) + 20, v + (v === mx ? ' s' : ''), { a: 'middle' }) +
+                (v ? txt(st.X(0) - 8, st.Y(v) + 5, v, { a: 'end' }) : '');
+            return (
+              s +
+              txt(st.X(mx), st.Y(0) - 10, 'lo que faltaba de verdad', { a: 'end' }) +
+              txt(st.X(0) + 10, st.Y(mx) + 4, 'lo que ella calcula')
+            );
+          },
+          dice(i) {
+            const q = P[i];
+            return q
+              ? `Faltaban <b>${num(q[1], 1)} s</b><br>Ella dijo <b>${num(q[0], 1)} s</b>`
+              : '';
+          },
+          pie: `${num(CC.casos)} momentos al azar, si los cuatro jugaran perfecto. En naranja, los que falla por más de dos segundos.`,
+          tabla: tabD,
+        });
+      }
+      // el examinador: el juego entero, resuelto
+      const EM = Q.exacta?.mundo;
+      if (EM) {
+        const w = EM.ancho,
+          h = EM.alto,
+          mt = Math.max(...EM.tres),
+          dn = Q.exacta.escapa_con_dos.filter((x) => x > 0).length,
+          mm = Q.exacta.escapa_con_dos.length;
+        escena({
+          ia: 'decide',
+          id: 'exacta',
+          lado: 1,
+          t: 'Contra tres no hay escapatoria. Contra dos, casi siempre.',
+          p: `Lo sabemos porque resolvimos el juego entero, ${esc((/([\d.]+ millones)/.exec(Q.exacta.texto) || [])[1] || 'millones')} de situaciones por mundo. Solo para examinarla: ella nunca vio la solución.`,
+          ley: [
+            ['t', 'los cuerpos'],
+            ['', 'sale de aquí y cae'],
+            ['s', 'sale de aquí y se escapa'],
+          ],
+          mandos: [
+            {
+              quita: ['Tres cuerpos', 'Solo dos'],
+              pon: (v, st) => {
+                st.s = v;
+                R.forma();
+              },
+            },
+          ],
+          forma(z, st) {
+            const L = ancha()
+                ? [innerWidth * 0.46, 96, innerWidth - 80, innerHeight - 90]
+                : [z.x0, z.y0, z.x1, z.y1 - 26],
+              s = Math.min((L[2] - L[0]) / (w + 0.5), (L[3] - L[1]) / (h * 0.87 + 0.3)),
+              ox = (L[0] + L[2] - s * (w + 0.5)) / 2 + s * 0.5,
+              oy = ancha() ? (L[1] + L[3] - s * h * 0.87) / 2 + s * 0.5 : L[1] + s * 0.5;
+            st.y = oy + (h - 0.5) * s * 0.87 + (ancha() ? 40 : 24);
+            st.x = (L[0] + L[2]) / 2;
+            st.q = [];
+            let i = 0;
+            for (let c = 0; c < w * h; c++) {
+              if (EM.casillas[c] !== '1') continue;
+              const x = ox + ((c % w) + (Math.floor(c / w) % 2) * 0.5) * s,
+                y = oy + Math.floor(c / w) * s * 0.87,
+                es = st.s && EM.dos[c] === '1',
+                t = EM.tres[c] / mt;
+              st.q.push(c);
+              pon(
+                i++,
+                x,
+                y,
+                s * (es ? 0.36 : 0.2 + 0.2 * (st.s ? 0.8 : t)),
+                es ? 'sin' : 'con',
+                es ? 1 : 0.45 + 0.55 * (st.s ? 1 : t),
+                es ? 0 : 1,
+              );
+            }
+            EM.cuerpos.forEach((c, k) => {
+              const x = ox + ((c % w) + (Math.floor(c / w) % 2) * 0.5) * s,
+                y = oy + Math.floor(c / w) * s * 0.87;
+              pon(i++, x, y, s * 0.46, 'tuya', st.s && k === 2 ? 0 : 1);
+            });
+            return i;
+          },
+          ejes(z, st) {
+            return (
+              txt(
+                st.x,
+                st.y,
+                st.s
+                  ? `Se escapa desde ${EM.escapan} de ${EM.sitios} sitios.`
+                  : `Cae desde los ${EM.sitios} sitios.`,
+                { a: 'middle', c: 'g' },
+              ) +
+              (z.grande
+                ? txt(st.x, st.y + 26, `En ${dn} de los ${mm} mundos del examen, dos no bastan.`, {
+                    a: 'middle',
+                  })
+                : '')
+            );
+          },
+          dice(i, st) {
+            const c = st.q?.[i];
+            return c == null
+              ? ''
+              : st.s
+                ? EM.dos[c] === '1'
+                  ? 'Desde aquí se escapa <b>siempre</b>'
+                  : 'Desde aquí la cogen'
+                : `Jugando perfecto aguanta <b>${num(EM.tres[c] * 0.2, 1)} s</b>`;
+          },
+          tabla: tabD,
+        });
+      }
       // la partida que perdió, jugada entera
       const fm = Q.falla[0].muestra;
       if (fm?.partida?.pasos) {
@@ -1278,8 +2159,13 @@
           ia: 'decide',
           id: 'perdida',
           lado: 1,
-          t: 'Esta es la que se le escapó.',
-          p: 'Un minuto rondándola sin cerrar. Se ve a seis veces su velocidad.',
+          t:
+            lost === 1
+              ? `De ${n} partidas perdió una. Esta.`
+              : `De ${n} partidas perdió ${lost}. Esta es una.`,
+          p: 'Un minuto entero rondándola, sin cerrar. Se ve a seis veces su velocidad.',
+          cm: 1,
+          cifra: (st) => [(st.seg ?? 0) + ' s', ''],
           ley: [
             ['', 'las tres cazadoras'],
             ['s', 'la presa'],
@@ -1311,7 +2197,7 @@
             for (let c = 0; c < w * h; c++)
               if (cas[c] === '1') {
                 const q = st.P(c);
-                pon(i++, q[0], q[1], s * 0.16, 'fondo', 0.9);
+                pon(i++, q[0], q[1], s * 0.44, 'suave', 0.22, 0);
               }
             st.b = i;
             this.vive(R.tE, z, st);
@@ -1325,6 +2211,15 @@
               q = Math.max(0, (t - 1.5) * vel),
               fin = q > g.length + vel * 1.5;
             if (fin) R.tE = 1.2;
+            const sg = Math.min(
+              Math.round(st.g ? fm.ganada.segundos : 60),
+              Math.floor((q / g.length) * (st.g ? fm.ganada.segundos : 60)),
+            );
+            let cam = false;
+            if (sg !== st.seg) {
+              st.seg = sg;
+              cam = true;
+            }
             const a = Math.min(g.length - 1, Math.floor(q)),
               k = Math.min(1, q - a),
               b = Math.min(g.length - 1, a + 1);
@@ -1342,11 +2237,12 @@
                   i,
                   P[0],
                   P[1],
-                  c ? st.s * 0.14 : st.s * (u < 3 ? 0.4 : 0.34),
+                  c ? st.s * (0.17 - 0.009 * c) : st.s * (u < 3 ? 0.42 : 0.36),
                   u < 3 ? 'con' : 'sin',
-                  c ? Math.max(0, 0.5 - c * 0.034) : 1,
+                  c ? Math.max(0, 0.6 - c * 0.042) : 1,
                 );
               }
+            return cam;
           },
           ejes(z, st) {
             return '';
@@ -1356,12 +2252,27 @@
       }
       viva(
         'decide',
-        'Antes de moverse, imagina.',
-        'Corre la mitad que tú. Quítale la imaginación e intenta que te coja.',
+        'Huye de ella.',
+        `Corre la mitad que tú. Antes de cada paso imagina hasta ${num(D.x.at(-1))} futuros. Quítaselos y compara.`,
       );
     }
 
     // ================= todas =================
+    const NUE = {
+        crece: () =>
+          DT.crece?.ensayo &&
+          `${num(DEP.find((d) => d.ia === 'crece').con)} de ${num(DEP.find((d) => d.ia === 'crece').total)}`,
+        cuerpo: () => {
+          const d = DEP.find((d) => d.ia === 'cuerpo');
+          return `${d.con} de ${d.total}`;
+        },
+        dibujo: () => `${num(cort())} de cada 100`,
+        decide: () => {
+          const d = DEP.find((d) => d.ia === 'decide');
+          return `${d.con} de ${d.total}`;
+        },
+      },
+      cort = () => (DT.dibujo.examen.filas?.length ? DT.dibujo.curva[1].y[2] : 0);
     const conEx = ['crece', 'cuerpo', 'dibujo', 'decide'].filter(
       (n) => DT[n]?.fuentes || DT[n]?.hitos,
     );
@@ -1369,10 +2280,10 @@
       id: 'cierre',
       lado: 1,
       t: 'Repite el examen tú.',
-      p: 'Con casos que no ha visto, calculados en tu aparato. Al cargar la página ya está todo aquí: puedes quitar internet y sigue.',
+      p: 'Con casos nuevos, inventados ahora mismo en tu aparato. Cada luz del logotipo es una prueba tuya. Puedes quitar internet: sigue igual.',
       html: '<ul class="exa"></ul>',
       monta(a, st) {
-        st.hechas = 0;
+        st.l = [];
         const u = a.querySelector('.exa'),
           q = conEx.filter((n) => {
             try {
@@ -1388,7 +2299,17 @@
           a.querySelector('h2').textContent = 'No hay ningún servidor.';
         }
         u.innerHTML = q
-          .map((n) => `<li data-n="${n}"><span>${O.NOMBRE[n]}</span><b></b></li>`)
+          .map(
+            (n) =>
+              `<li data-n="${n}"><span>${O.NOMBRE[n]}</span><b class="nue">${(() => {
+                try {
+                  const v = NUE[n]();
+                  return v ? `el nuestro: ${v}` : '';
+                } catch (e) {
+                  return '';
+                }
+              })()}</b></li>`,
+          )
           .join('');
         if (q.length) {
           const b = document.createElement('button');
@@ -1396,47 +2317,70 @@
           b.className = 'bot';
           b.textContent = 'Empezar el examen';
           a.querySelector('.mandos').append(b);
-          let va = null;
+          let va = null,
+            yo = 0,
+            corre = false;
+          st.para = () => {
+            if (!corre) return;
+            corre = false;
+            yo++;
+            va?.corta?.();
+            va = null;
+            b.textContent = 'Empezar el examen';
+            u.querySelectorAll('[data-va]').forEach((x) => delete x.dataset.va);
+          };
           b.addEventListener('click', async () => {
-            if (va) {
-              va.corta?.();
-              va = null;
-              b.textContent = 'Empezar el examen';
-              return;
-            }
+            if (corre) return st.para();
+            corre = true;
+            const mio = ++yo;
             b.textContent = 'Parar';
-            st.hechas = 0;
+            st.l = [];
+            R.forma();
             for (const n of q) {
               const li = u.querySelector(`[data-n=${n}]`),
                 o = li.lastChild;
               li.dataset.va = 1;
+              o.className = '';
               o.textContent = '…';
-              if (O.secs[n] && !(await O.espera(O.monta(n), 9000))) {
+              if (O.secs[n] && !(await O.espera(O.monta(n), 12000))) {
+                if (mio !== yo) return;
                 o.textContent = 'no ha podido cargar';
+                delete li.dataset.va;
                 continue;
               }
+              if (mio !== yo) return;
               try {
-                const base = st.hechas,
+                const base = st.l.slice(),
                   pinta = (r) => {
+                    if (mio !== yo) return;
                     const c = r.con,
-                      s = r.sin;
-                    o.innerHTML =
-                      r.unidad && !Number.isInteger(c.bien)
-                        ? `${num(c.bien, 2)} ${esc(r.unidad)}`
-                        : `${num(c.bien)} de ${num(c.hechos)}${s?.hechos ? `. Sin su ingeniería, ${num(s.bien)} de ${num(s.hechos)}` : ''}`;
-                    st.hechas = base + c.hechos + (s?.hechos || 0);
+                      s = r.sin,
+                      ok = (x, k) =>
+                        Array.from({ length: x?.hechos || 0 }, (_, i) => [i < x.bien, k]);
+                    o.innerHTML = `${c.hechos ? num(c.bien) + ' de ' + num(c.hechos) : '…'}${s?.hechos ? `<small>sin su ingeniería, ${num(s.bien)} de ${num(s.hechos)}</small>` : ''}`;
+                    st.l = base.concat(ok(c, 'con'), ok(s, 'sin'));
                     R.forma();
                   };
                 va = O.pieza(n).examen(pinta);
+                if (va.lienzo) {
+                  u.querySelectorAll('.lz').forEach((x) => x.remove());
+                  const d = document.createElement('li');
+                  d.className = 'lz';
+                  d.append(va.lienzo);
+                  li.after(d);
+                }
                 const r = await va.fin;
-                if (!va) return;
+                if (mio !== yo) return;
                 pinta(r);
-                if (r.pregunta) li.firstChild.textContent = r.pregunta;
+                if (r.pregunta)
+                  li.firstChild.innerHTML = `${O.NOMBRE[n]}<small>${esc(r.pregunta)}</small>`;
               } catch (e) {
+                if (mio !== yo) return;
                 o.textContent = 'no ha podido terminar';
               }
               delete li.dataset.va;
             }
+            corre = false;
             va = null;
             b.textContent = 'Repetirlo';
           });
@@ -1453,29 +2397,66 @@
           }),
         );
       },
+      sal(st) {
+        st.para?.();
+      },
       forma(z, st) {
         const d = O.placas,
-          n = 5200,
+          n = 1300,
           r = ancha()
             ? Math.min(innerWidth * 0.27, innerHeight * 0.4)
-            : Math.min(innerWidth * 0.4, (z.y1 - z.y0) * 0.48),
-          cx = ancha() ? innerWidth * 0.7 : innerWidth / 2,
-          cy = ancha() ? innerHeight * 0.52 : z.y1 - r - 6;
-        const h = Math.min(n, Math.round(((st.hechas || 0) * n) / 600));
+            : Math.min(innerWidth * 0.36, (z.y1 - z.y0) * 0.48),
+          cx = ancha() ? innerWidth * 0.72 : innerWidth / 2,
+          cy = ancha() ? innerHeight * 0.52 : z.y1 - r - 6,
+          l = st.l || [],
+          hay = l.length;
+        st.az ??= rejillaAzar(n);
         for (let i = 0; i < n; i++) {
-          const k = i * 12 * 4,
-            t = (d[k] + 1) / 2;
+          const k = i * 48 * 4,
+            t = (d[k] + 1) / 2,
+            q = l[st.az[i]];
           pon(
             i,
             cx + d[k] * r,
             cy - d[k + 1] * r,
-            r * 0.0125,
-            i < h ? 'tuya' : [0.13 - 0.12 * t, 0.42 - 0.32 * t, 0.62 - 0.1 * t],
-            i < h ? 1 : st.hechas ? 0.55 : 1,
+            r * (q ? 0.024 : 0.019),
+            q ? (q[0] ? 'tuya' : 'sin') : [0.13 - 0.12 * t, 0.42 - 0.32 * t, 0.62 - 0.1 * t],
+            q ? 1 : hay ? 0.38 : 1,
+            q && !q[0] ? 0 : 1,
           );
         }
         return n;
       },
     });
+    // el orden en que se recorren
+    const OR = [
+      'inicio',
+      'cuaderno',
+      'vivo-crece',
+      'hecha-crece',
+      'aprende-letra',
+      'rota',
+      'vivo-cuerpo',
+      'hecha-cuerpo',
+      'aprende-andar',
+      'carrera',
+      ...(C?.examen?.montaje?.revisado ? ['rearma'] : []),
+      'falla-andar',
+      'vivo-dibujo',
+      'hecha-dibujo',
+      'entrenador',
+      'pared',
+      'adivina',
+      'vivo-decide',
+      'hecha-decide',
+      'fuerza',
+      'dosis',
+      'calculo',
+      'perdida',
+      'exacta',
+      'cierre',
+    ];
+    for (let i = R.ESC.length - 1; i >= 0; i--) if (!OR.includes(R.ESC[i].id)) R.ESC.splice(i, 1);
+    R.ESC.sort((a, b) => OR.indexOf(a.id) - OR.indexOf(b.id));
   }
 }

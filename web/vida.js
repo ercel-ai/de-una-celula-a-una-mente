@@ -319,7 +319,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         : V.reduce((l, v, i) => (i % 2 ? (l[l.length - 1] += ' ' + v) : l.push(v), l), []);
     }; // en un aparato justo de fuerza, la primera mitad
     let dims = null,
-      talla = 1; // las palabras largas crecen en una rejilla mayor
+      talla = 1,
+      pide = 0; // las palabras largas crecen en una rejilla mayor
     const rejilla = () => {
       for (const x of resto) {
         gl.deleteTexture(x.t);
@@ -333,7 +334,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       vertical = innerWidth / innerHeight < 0.8;
       if (dims) [W, A] = dims;
       else {
-        W = Math.round((vertical ? 116 : 212) * talla);
+        W = Math.max(Math.round((vertical ? 116 : 212) * talla), pide);
         A = Math.round((vertical ? 164 : 112) * talla);
       }
       for (const e of est) {
@@ -413,20 +414,44 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       return l;
     };
+    // el tejido que hace falta: que ninguna palabra se corte por los lados ni se parta sin necesidad, y que quepan todas las líneas
     const mide1 = (txt) => {
-      const a = vertical ? 116 : 212;
+      const a = vertical ? 116 : 212,
+        b = vertical ? 164 : 112,
+        tope = vertical ? 9 : 14,
+        w = W,
+        h = A,
+        q = Math.min(
+          vertical ? 290 : 440,
+          Math.max(
+            0,
+            ...(txt === MARCA ? parte(txt) : txt.split(' ').filter(Boolean)).map((p) => {
+              const k = Math.ceil([...p].length / tope);
+              return Math.ceil((ancho(p) / k) * (k > 1 ? 1.14 : 1)) + 12;
+            }),
+          ),
+        );
+      let r = [2.2, q];
       for (const t of [1, 1.25, 1.5, 1.8, 2.2]) {
-        const w = W,
-          h = A;
-        W = Math.round(a * t);
-        A = Math.round((vertical ? 164 : 112) * t);
-        const n = parte(txt).length,
-          ok = n <= Math.floor((A - 6) / PASO);
-        W = w;
-        A = h;
-        if (ok) return t;
+        W = Math.max(Math.round(a * t), q);
+        A = Math.round(b * t);
+        if (parte(txt).length <= Math.floor((A - 6) / PASO)) {
+          r = [t, q];
+          break;
+        }
       }
-      return 2.2;
+      W = w;
+      A = h;
+      return r;
+    };
+    const ajusta = (txt) => {
+      const [t, q] = mide1(txt);
+      if (t !== talla || q !== pide || dims) {
+        talla = t;
+        pide = q;
+        dims = null;
+        rejilla();
+      }
     };
     let semillas = [],
       centro1 = [0, 0],
@@ -680,14 +705,25 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
     const lejos = (z) => {
       const asp = RW / RH,
-        m = vertical ? 1.1 : 1.18,
-        hz = z.dy ? 0.8 : vertical ? 0.565 : innerWidth > 700 ? 0.585 : 0.66;
+        m = vertical ? 1.18 : 1.18,
+        hz = z.dy
+          ? 0.8
+          : vertical
+            ? Math.min(0.565, Math.max(0.34, 1 - 385 / innerHeight))
+            : innerWidth > 700
+              ? 0.585
+              : 0.66;
       return Math.max(
         (Math.max(caja[0], vertical ? 84 : 128) * m) / (FOV * asp * z.w),
         (Math.max(caja[1], 40) + 8) / (FOV * hz * z.h),
       );
     };
-    const alturaTexto = () => (vertical ? 0.1 : innerWidth > 700 ? 0.066 : 0.045); // sube el tejido para dejar sitio al texto
+    const alturaTexto = () =>
+      vertical
+        ? Math.min(0.21, Math.max(0.1, 122 / innerHeight))
+        : innerWidth > 700
+          ? 0.066
+          : 0.045; // sube el tejido para dejar sitio al texto
     const raton = { x: 0, y: 0, wx: 0, wy: -200, act: false, ax: 0, ay: 0, hay: false };
     const giros = () => {
       const a = cam.yaw,
@@ -855,6 +891,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       cierra = 0;
     const DUR = { una: 2.4, vuelo: 7.2, verso: 11 };
     const empieza = () => {
+      ajusta(MARCA);
       paso = 0;
       corte = -2;
       ultima = siembra(MARCA, 1, quieto ? 0 : 6.5);
@@ -902,12 +939,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         rejilla();
         return siembra(l, 2, quieto ? 0 : 225 / VERSO.join('').replace(/ /g, '').length);
       }
-      const n = mide1(palabra);
-      if (n !== talla || dims) {
-        talla = n;
-        dims = null;
-        rejilla();
-      }
+      ajusta(palabra);
       return siembra(palabra, 2, ritmo);
     };
     const guion = (dt) => {
@@ -1833,11 +1865,6 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           gl.clear(gl.COLOR_BUFFER_BIT);
         }
         raiz.classList.remove('lista', 'pista');
-        if (talla !== 1 || dims) {
-          talla = 1;
-          dims = null;
-          rejilla();
-        }
         T = 0;
         raton.hay = false;
         raton.wx = 0;

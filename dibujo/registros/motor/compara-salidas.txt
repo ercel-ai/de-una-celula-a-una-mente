@@ -39,7 +39,6 @@ ERROR e.solomat is not a function
 -rw-r--r-- 1 root root 10099685 Dec 23 15:47 ../../t0.pt
 15.6m paso 1015 dib 253k 270/s fich/s 11449 lr 0.99 | 7.132 3.418 0.260 3.474 3.398 0.230
 16.8m paso 1024 dib 256k 255/s fich/s 10779 lr 0.97 | 7.146 3.439 0.260 3.481 3.404 0.227
-root      8632  226 19.7 4648676 3245892 ?     Rl   16:11  11:17 ./entrenador --min 94 --sal trabajo/corre/v2 --tren ../cpp/tren.bin --examen .
 
 ===== 2026-12-23T16:21:19 UTC
 $ nice node muestreo.cjs ../pesos.js 1500; nice taskset -c 0,1 python3 compara.py foto.pt ../pesos.js

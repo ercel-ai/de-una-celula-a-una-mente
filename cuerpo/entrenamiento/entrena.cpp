@@ -46,6 +46,7 @@ int main(int c, char** v) {
     return d;
   };
   NERVIO = arg("-nervio", 1);
+  RUMBO = arg("-rumbo", 1);
   const bool JUNTA =
       arg("-junta", 0) > 0;  // ensayos: sin mensajes; una sola normalización para todos
   NH = (int)arg("-h", 4);

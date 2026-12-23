@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:59:05 y las 17:32:34 UTC. El código y las órdenes de las dos fases de afinado.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 16:59:05 y las 17:32:34 UTC. El código y las órdenes de las dos fases de afinado.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 16:59:05 UTC
 $ python3 - <<'E'

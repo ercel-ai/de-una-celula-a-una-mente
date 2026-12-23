@@ -1,0 +1,19 @@
+fotos (2048000, 784) 7 s
+números 1618016
+0.0 min paso 1 vistos 512 pérdida 5.641
+0.5 min paso 188 vistos 96256 pérdida 2.645
+1.0 min paso 379 vistos 194048 pérdida 1.877
+1.5 min paso 540 vistos 276480 pérdida 1.676
+2.2 min paso 662 vistos 338944 pérdida 1.603
+2.7 min paso 701 vistos 358912 pérdida 1.574
+3.2 min paso 877 vistos 449024 pérdida 1.490
+3.7 min paso 1044 vistos 534528 pérdida 1.456
+4.3 min paso 1165 vistos 596480 pérdida 1.429
+4.8 min paso 1314 vistos 672768 pérdida 1.379
+5.3 min paso 1472 vistos 753664 pérdida 1.349
+5.8 min paso 1656 vistos 847872 pérdida 1.318
+6.3 min paso 1825 vistos 934400 pérdida 1.285
+6.8 min paso 1987 vistos 1017344 pérdida 1.265
+7.3 min paso 2156 vistos 1103872 pérdida 1.241
+7.8 min paso 2324 vistos 1189888 pérdida 1.225
+FIN: con 25.600 dibujos de personas que tampoco ha visto acierta 0.7985, entre tres 0.9299 1221632

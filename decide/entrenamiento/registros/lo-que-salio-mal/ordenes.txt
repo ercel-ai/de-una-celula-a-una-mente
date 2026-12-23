@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:36:45 y las 17:03:11 UTC. Los siete intentos de seguir entrenando la red entera desde r6 (d a j), con los cambios de código de cada uno.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 16:36:45 y las 17:03:11 UTC. Los siete intentos de seguir entrenando la red entera desde r6 (d a j), con los cambios de código de cada uno.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 16:36:45 UTC
 $ (FOTOS=r/foto nohup ./entrena r/d.bin 72 r/base3.bin 126 5e-4 > r/d.log 2>&1 &)

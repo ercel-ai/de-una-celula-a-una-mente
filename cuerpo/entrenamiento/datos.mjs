@@ -95,7 +95,7 @@ async function abre(
         k,
         x,
         y,
-        (suelo ? X.altura(x, y) : 0) + 0.6,
+        (suelo ? X.alturaDe(q, k, x, y) : 0) + 0.6,
         volcada ? q : 0,
         volcada ? 1.2 + ((q * 4 + k) % 7) * 0.6 : 0,
       );
@@ -126,7 +126,7 @@ async function abre(
           p.push({
             x: a[o],
             y: a[o + 1],
-            z: a[o + 2] - (suelo ? X.altura(a[o], a[o + 1]) : 0),
+            z: a[o + 2] - (suelo ? X.alturaDe(q, k, a[o], a[o + 1]) : 0),
             up: 1 - 2 * (a[o + 3] ** 2 + a[o + 4] ** 2),
           });
         }
@@ -182,8 +182,9 @@ async function rompe(red, q, o = {}) {
   return resume(vel(a, c.lee(), 8));
 }
 // se cortan los mensajes en marcha a los 6 s; se devuelven a los 9
-async function corta(red, o = {}) {
-  const c = await abre(red, o),
+async function corta(red) {
+  const c = await abre(red, { azarFormas: true, r: 48 }),
+    R = c.r,
     out = [];
   let p0 = c.lee();
   for (let t = 0; t < 16 * 30; t++) {
@@ -196,15 +197,16 @@ async function corta(red, o = {}) {
       p0 = p;
       out.push([
         red2((t + 1) / 30),
-        red2(v.reduce((a, b) => a + b) / 48),
-        red2(p.reduce((a, b) => a + b.z, 0) / 48),
+        red2(v.reduce((a, b) => a + b) / v.length),
+        red2(p.reduce((a, b) => a + b.z, 0) / v.length),
       ]);
     }
   }
   return out;
 }
 async function nervios(red, v) {
-  const c = await abre(red);
+  const c = await abre(red, { azarFormas: true, r: 48 }),
+    R = c.r;
   c.anda(180);
   for (let r = 0; r < R; r++) c.X.ponNervio(r, v);
   c.anda(60);
@@ -340,6 +342,18 @@ if (quiere('controles')) {
   echo('sin', await sigue(F, { ...o, nervio: 0 }));
   echo('mezcla', await sigue(F, { ...o, suelo: 'colinas', mezcla: true }));
   echo('mezcla_sin', await sigue(F, { ...o, suelo: 'colinas', mezcla: true, nervio: 0 }));
+  // la red de las rodillas cruzadas, con las rodillas bien; y con seis patas y sin azar
+  echo('cruz_vuelta', await sigue(C, o));
+  echo('cruz_vuelta_azar', await sigue(C, { ...o, ruido: 0.165 }));
+  echo('cruz6_seco', await sigue(C, { ...o, L: 6, rod: -1 }));
+  echo('cruz6', await sigue(C, { ...o, L: 6, rod: -1, ruido: 0.165 }));
+  // la red del minuto 12, antes de cambiar los ajustes de las patas sueltas
+  const Q = lee('run/maestra_anda.bin').w;
+  echo('min12', await sigue(Q, o));
+  echo('min12_una', await rompe(Q, 1, o));
+  echo('min12_colinas', await sigue(Q, { ...o, suelo: 'colinas' }));
+  // el mismo cuerpo con distinto roce
+  for (const m of [0.16, 0.3, 0.5, 0.8, 1.2]) echo('roce_' + m, await sigue(F, { ...o, mu: m }));
 }
 if (quiere('examen'))
   for (const [n, az] of [
@@ -414,21 +428,21 @@ const LAR = [0.15, 0.15, 0.14],
   };
 if (quiere('posturas')) {
   const P = [];
-  for (const [x, tab] of [
-    ['k_00000036864', base],
-    ['k_00002211840', base],
-    ['k_00005455872', base],
-    ['k_00015851520', base],
-    ['k_fase2', base],
+  for (const [x, tab, ruido] of [
+    ['k_00000036864', base, 0.484],
+    ['k_00002211840', base, 0.247],
+    ['k_00005455872', base, 0.247],
+    ['k_00015851520', base, 0.247],
+    ['k_fase2', base, 0.15],
   ]) {
     const { w, tics } = lee('run/' + x + '.bin'),
-      c = await abre(w, { r: 1 }),
+      c = await abre(w, { r: 1, ruido }),
       t = [];
     c.anda(45);
     c.anda(120, (i) => {
       if (i % 4 === 0) t.push(articula(c.sal(), 0, 5));
     });
-    P.push({ fichero: x + '.bin', min: min(tab, tics / 1e6), fps: 7.5, cuadros: t });
+    P.push({ fichero: x + '.bin', min: min(tab, tics / 1e6), azar: ruido, fps: 7.5, cuadros: t });
   }
   echo('posturas', P);
   // la que peor sale con dos patas menos: mismos cuerpos que en la prueba de dos patas

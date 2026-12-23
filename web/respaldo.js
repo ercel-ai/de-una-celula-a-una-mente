@@ -206,7 +206,11 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
 
     // ---------- utilidades de dibujo ----------
     const num = (x, d = 0) =>
-        x.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: 0 }),
+        x.toLocaleString('es-ES', {
+          maximumFractionDigits: d,
+          minimumFractionDigits: 0,
+          useGrouping: 'always',
+        }),
       esc = (s) =>
         String(s).replace(
           /[&<>"]/g,
@@ -244,11 +248,17 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         H,
         p,
         x0: p + (s.margen ?? 0),
-        x1: W - p - (ancha() ? 30 : 0),
+        x1: W - (ancha() ? 84 : p),
         y0: Math.max(al + (ancha() ? 30 : 22), H * (ancha() ? 0.34 : 0.36)),
         y1:
           H -
-          (ancha() ? (s.pie ? 92 : 66) : s.pie ? s.el.querySelector('.pie').offsetHeight + 92 : 92),
+          (ancha()
+            ? s.pie || s.tabla
+              ? 92
+              : 66
+            : s.pie || s.tabla
+              ? s.el.querySelector('.pie').offsetHeight + 92
+              : 92),
         grande: ancha(),
       };
     };
@@ -256,6 +266,12 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       const s = ESC[e];
       svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
       svg.innerHTML = s?.ejes ? s.ejes(z, st) : '';
+      const c = s?.cifra?.(st);
+      if (c && s.ci) {
+        if (!ancha()) s.ci.style.bottom = innerHeight - z.y1 + (s.cb || 0) + 'px';
+        s.ci.firstChild.textContent = c[0];
+        s.ci.lastChild.textContent = c[1];
+      }
     };
     // vuelve a pedir la forma de la escena: tras un mando, un cambio de tamaño o al entrar
     const forma = (vuelo, ar) => {
@@ -330,7 +346,17 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
             clearInterval(tarde.r);
             return;
           }
-          if (vivo === s.ia) s.late?.(tE, s.st);
+          if (vivo === s.ia) {
+            s.late?.(tE, s.st);
+            const b = s.mandos?.[0]?.quita && s.mandos[0].b;
+            if (b) {
+              const q = O.quitada(s.ia);
+              if ((b.getAttribute('aria-checked') === 'true') !== q) {
+                b.setAttribute('aria-checked', q);
+                b.lastChild.textContent = O.QUITA[s.ia][q ? 1 : 0];
+              }
+            }
+          }
         }, 300);
     };
     const alVivo = async (n) => {
@@ -450,6 +476,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       if (s)
         caja.scrollTo({ top: s.el.offsetTop, behavior: suave && !quieto ? 'smooth' : 'instant' });
     };
+    const pega = (t) =>
+      t
+        .replace(/(\d[\d.,]*) de (?=\d)/g, '$1\u00a0de\u00a0')
+        .replace(/(\d[\d.,]*) (?=[^\s\d<])/g, '$1\u00a0');
     const monta = () => {
       if (monta.ya) return;
       monta.ya = true;
@@ -457,9 +487,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         const a = document.createElement('article');
         a.className = 'toma' + (s.vivo ? ' vivo' : '') + (s.lado ? ' der' : '');
         a.id = 'r-' + s.id;
-        a.innerHTML = `<div class="txt"><h2>${s.t}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.ley ? `<p class="ley">${s.ley.map(([c, t]) => `<span><i class="k ${c}"></i>${t}</span>`).join('')}</p>` : ''}<div class="mandos"></div></div>${s.pie ? `<p class="pie">${s.pie}</p>` : ''}`;
+        a.innerHTML = `<div class="txt"><h2>${pega(s.t)}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.ley ? `<p class="ley">${s.ley.map(([c, t]) => `<span><i class="k ${c}"></i>${t}</span>`).join('')}</p>` : ''}<div class="mandos"></div></div>${s.cifra ? '<p class="cifra' + (s.cm ? ' cm' : '') + '"><b></b><span></span></p>' : ''}${s.pie || s.tabla ? `<p class="pie${s.pie ? '' : ' solo'}">${s.pie || ''}</p>` : ''}`;
         $('r-tomas').append(a);
         s.el = a;
+        s.ci = a.querySelector('.cifra');
         const m = a.querySelector('.mandos');
         for (const q of s.mandos || []) {
           if (q.quita) {
@@ -509,9 +540,21 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
           b.className = 'bot nums';
           b.textContent = 'Todos los números';
           b.addEventListener('click', () => panel(s));
-          m.append(b);
+          a.querySelector('.pie').append(' ', b);
         }
       }
+    };
+    // rótulo suelto, para lo que no es una luz
+    const rotulo = (h, x, y, y2) => {
+      if (!h) {
+        tip.hidden = true;
+        return;
+      }
+      tip.innerHTML = h;
+      tip.hidden = false;
+      const w = tip.offsetWidth,
+        a = tip.offsetHeight;
+      tip.style.transform = `translate(${lim(x - w / 2, 10, innerWidth - w - 10)}px,${y - a - 8 < 70 ? y2 + 8 : y - a - 8}px)`;
     };
     const panel = (s) => {
       const p = $('r-tabla');
@@ -546,7 +589,11 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       e = -1;
       const i = Math.max(
         0,
-        ESC.findIndex((s) => s.id === ia || (ia || n) === s.ia),
+        ia
+          ? ESC.findIndex((s) => s.id === ia)
+          : n === 'crece' || n === 'final'
+            ? 0
+            : ESC.findIndex((s) => s.id === 'vivo-' + n),
       );
       ve(i);
       entra(cual(), true);
@@ -755,6 +802,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         return T;
       },
       busca,
+      rotulo,
+      pega,
     };
   }
 }

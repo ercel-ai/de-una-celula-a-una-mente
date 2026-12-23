@@ -34,7 +34,8 @@
       tTo = 1,
       finales = 0,
       gasta = 0,
-      rinde = 0;
+      rinde = 0,
+      ajenas = 0;
     const vista = (T, p, n) => new T(mem.buffer, p, n);
     const pesos = (i) => {
       const f = fotos[i],
@@ -98,7 +99,9 @@
     }; // solo cuentan los que llegan a una situación nueva
     // sin imaginar no hay futuros que contar: solo la pasada con la que decide y los turnos que calcula
     const solaVe = (f) =>
-      fut ? {} : { valor: f ? 0 : m.valor(), ops: m.operaciones(), total: total + finales };
+      fut
+        ? {}
+        : { valor: f ? 0 : m.valor(), ops: m.operaciones() - ajenas, total: total + finales };
     // de todos los futuros que siguen en pie, el que acaba cuando la búsqueda calcula que acabará
     const nota = (s) => (s.fin ? 0 : 60) + Math.abs(s.k + s.n - k - m.valor());
     const envia = () => {
@@ -133,7 +136,7 @@
           sims: m.simulaciones(),
           total: total + finales,
           finales,
-          ops: m.operaciones(),
+          ops: m.operaciones() - ajenas,
           ritmo: gasta > 50 ? rinde / gasta : 0,
           nt,
           fl,
@@ -217,11 +220,23 @@
         } else if (d.t === 'vivo') vivo = d.v;
         else if (d.t === 'presa') {
           veces();
-          const p = d.p < 0 ? m.eligepresa() : d.p,
-            f = m.muevepresa(p);
+          let p = d.p;
+          // cuando nadie juega, la presa la lleva la misma red. Si a las cazadoras se les quita la imaginación, a ella no: así huye de verdad. Lo suyo no entra en las cuentas
+          const aparte = p < 0 && !fut;
+          if (aparte) {
+            const o = m.operaciones();
+            m.futuros(300);
+            m.piensa(300);
+            p = m.eligepresa();
+            limita();
+            ajenas += m.operaciones() - o;
+            ev0 = m.evaluaciones();
+          } else if (p < 0) p = m.eligepresa();
+          const f = m.muevepresa(p);
           P = p;
           k++;
           tipo = tipo === 0 ? 1 : 0;
+          if (aparte) m.pon(H[0], H[1], H[2], P, tipo);
           ultimas = m.simulaciones();
           poda();
           cambio = true;
@@ -354,11 +369,14 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     con: 479,
     sola: 38,
     azar: 0,
+    mano: 440,
+    manoseg: '22,7',
     rectas: 0,
     de: 480,
     segundos: '14,4',
     minimo: '8,1',
     error: '0,8',
+    siempre: '1,2',
     dos: 29,
     mundos: 30,
     sitios: 91,
@@ -367,13 +385,25 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
   const EXAMEN = {
     filas: [
       ['Imaginando 1.200 futuros antes de cada movimiento', MEDIDO.con + ' de ' + MEDIDO.de],
+      [
+        'Imaginando lo mismo, pero con una buena regla escrita a mano',
+        MEDIDO.mano + ' de ' + MEDIDO.de,
+      ],
       ['La misma red sola, sin imaginar', MEDIDO.sola + ' de ' + MEDIDO.de],
-      ...(MEDIDO.azar === null
-        ? []
-        : [['Imaginando con una red sin entrenar', MEDIDO.azar + ' de ' + MEDIDO.de]]),
+      ['Imaginando con la red sin entrenar', MEDIDO.azar + ' de ' + MEDIDO.de],
       ['Tres que van directos a por ella, sin red', MEDIDO.rectas + ' de ' + MEDIDO.de],
-      ['Lo que tarda de media. El mínimo posible es ' + MEDIDO.minimo, MEDIDO.segundos + ' s'],
-      ['Su error medio al calcular cuánto te queda', MEDIDO.error + ' s'],
+      [
+        'Lo que tarda de media. Con la regla a mano, ' +
+          MEDIDO.manoseg +
+          '. El mínimo posible es ' +
+          MEDIDO.minimo,
+        MEDIDO.segundos + ' s',
+      ],
+      [
+        'Su error medio al calcular cuánto queda. Diciendo siempre lo mismo sería de ' +
+          MEDIDO.siempre,
+        MEDIDO.error + ' s',
+      ],
     ],
     nota:
       'Partidas ganadas a una presa que juega perfecto, con la solución exacta, en ' +
@@ -398,7 +428,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <h3>Qué se le da hecho</h3>
 <p>Las reglas, las distancias entre sitios, quién llega antes a cada uno y que volver a una posición ya vista es perder el tiempo. Cómo se rodea a alguien que corre más que tú, no.</p>
 <p>Esa solución exacta no se usó para entrenarla. Solo para examinarla.</p>
-<p class="decide-cred">Enseñar el pensamiento de una máquina mientras juega es idea de Martin Wattenberg y Marek Walczak, en <a href="https://www.bewitched.com/chess.html" target="_blank" rel="noopener">Thinking Machine</a> (2004). La búsqueda con red propia viene de AlphaZero (Silver y otros, 2018). El juego de policías y ladrones es de Nowakowski, Winkler y Quilliot; Aigner y Fromme demostraron en 1984 que, a igual velocidad, tres bastan en un grafo plano. Cazadores más lentos que su presa: Moldenhauer y Sturtevant, 2009.</p>`;
+<p class="decide-cred">Enseñar el pensamiento de una máquina mientras juega es idea de Martin Wattenberg y Marek Walczak, en <a href="https://www.bewitched.com/chess.html" target="_blank" rel="noopener">Thinking Machine</a> (2004). La búsqueda con red propia viene de AlphaZero (Silver y otros, 2018). El juego de policías y ladrones es de Nowakowski, Winkler y Quilliot; Aigner y Fromme demostraron en 1984 que, a igual velocidad, tres bastan en un grafo plano. Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan, 2010.</p>`;
   };
 
   const suave = (x) => {
@@ -426,7 +456,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <div class="decide-voz" aria-live="polite">
 <p data-de="tu">La luz naranja eres tú.<br>Los tres cuerpos azules son una sola IA.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
-<p data-de="mente">Corres el doble que ella.<br>Sin imaginar, casi nunca te coge.</p>
+<p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
 <p data-de="preve">Imagina lo que vas a hacer.<br>El anillo es donde cree que te cogerá.</p>
 <p data-de="juego">Huye. Corres el doble que ella.<br>El anillo es donde cree que te cogerá.</p>
 <p data-de="anillo"><b class="decide-tot">0</b> futuros imaginados.<br>Llévale la contraria.</p>
@@ -447,16 +477,16 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="libre2">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Con dos cuerpos no le llega.</p>
 <p data-de="apaga">Le has quitado un cuerpo.<br>Con dos, casi siempre puedes escapar.</p>
 <p data-de="dos">Dos cuerpos, la misma inteligencia.<br>Ahora le falta una pared.</p>
-<p data-de="enciende">Vuelven a ser tres.<br>Ya no tienes adónde ir.</p>
+<p data-de="enciende">Vuelven a ser tres.<br>Otra vez puede rodearte.</p>
 <p data-de="cero">Una red como ella, antes de su primera partida.<br>Imagina, pero no entiende nada.</p>
 <p data-de="edad">Aquí llevaba <b class="decide-par">0</b> partidas<br>jugadas contra sí misma.</p>
-<p data-de="sin">Sin imaginar, va por instinto.<br>Así gana ${MEDIDO.sola} partidas de ${MEDIDO.de}.</p>
-<p data-de="con">Vuelve a imaginar.<br>Así gana ${MEDIDO.con} de ${MEDIDO.de}.</p>
+<p data-de="sin">Sin imaginar, va por instinto.<br>Así le gana a una presa perfecta ${MEDIDO.sola} de ${MEDIDO.de}.</p>
+<p data-de="con">Vuelve a imaginar: 1.200 futuros por jugada.<br>Así le gana a una presa perfecta ${MEDIDO.con} de ${MEDIDO.de}.</p>
 <p data-de="cazadacon">Sin imaginar no llegaba.<br>Imaginando, cazada en <b class="decide-b decide-trs">0</b> segundos.</p>
 <p data-de="cazadapor">Cogida en <b class="decide-b decide-dur">0</b> segundos.<br>Y sin imaginar nada.</p>
 <p data-de="libre3">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Sin imaginar no sabe cerrarte el paso.</p>
 <p data-de="poco">Solo imagina <b class="decide-tope">0</b> futuros antes de moverse.<br>Es más fácil escapar.</p>
-<p data-de="muro">Le has cambiado el mundo.<br>Nunca había visto este. Le da igual.</p>
+<p data-de="muro">Le has cambiado el mundo.<br>Nunca había visto este. Vuelve a pensar.</p>
 </div>
 <p class="decide-aviso">Este navegador no deja pensar a la red.<br>Prueba con otro.</p>
 <p class="decide-pista">Tócala y huye</p>
@@ -942,6 +972,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       fut = 1200,
       futAntes = 1200,
       ensayo = 0,
+      suerte = false,
       vSola = 0,
       tCon = -1,
       mente = 1,
@@ -1452,6 +1483,11 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           p = i;
         }
       }
+      if (suerte && p0 < 0) {
+        h = [azar.k(N), azar.k(N), azar.k(N)];
+        do p = azar.k(N);
+        while (h.some((q) => D[q][p] < 3));
+      } // salida al azar, sin elegir nada
       if (p0 >= 0) {
         p = p0;
         let c1 = 0,
@@ -1466,7 +1502,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         h = [c1, vec[c1][azar.k(vec[c1].length)], vec[c1][azar.k(vec[c1].length)]];
       }
       if (ensayo === 2) fija(futAntes);
-      ensayo = auto && fut ? 1 : 0;
+      ensayo = auto && fut && !suerte ? 1 : 0;
       tCon = -1;
       empieza();
       if (apagada) {
@@ -1502,7 +1538,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         vivo: true,
         fut,
         gemela: apagada,
-        meta: auto ? 40 : 0,
+        meta: auto && !suerte ? 40 : 0,
         cerca: ds.map((_, i) => Math.min(...h.map((q) => D[q][i])) < 3),
       });
     };
@@ -3232,6 +3268,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       arranca(o = {}) {
         if (corre) return;
         corre = true;
+        suerte = !!o.azar;
         desde = T;
         if (oido) ac.resume();
         ta = performance.now();

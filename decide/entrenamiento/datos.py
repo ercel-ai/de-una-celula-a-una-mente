@@ -35,6 +35,9 @@ B = lee('b'); C = lee('c'); D = lee('d'); R6 = lee('e'); F = lee('f'); C0 = lee(
 # error al calcular cuánto queda
 cal = [(float(r['calcula']), int(r['real'])) for f in sorted(glob.glob(f'{BASE}/{EX}/*-calculo.csv')) for r in csv.DictReader(open(f)) if r['config'] == 's2.bin:1200']
 err = sorted(abs(a - b) * TURNO for a, b in cal)
+# con qué comparar ese error: lo que fallaría quien dijera siempre lo mismo (la mediana), sin mirar nada
+medio = sorted(b for _, b in cal)[len(cal) // 2]; tonto = sum(abs(medio - b) for _, b in cal) / len(cal) * TURNO
+larga = sum(a - b for a, b in cal) / len(cal) * TURNO
 datos = {
  'frase': 'Corre la mitad que tú. Te caza imaginando lo que vas a hacer.',
  'cifras': [
@@ -50,7 +53,7 @@ datos = {
  'decisiones': [],
  'examen': {
   'pregunta': '¿Caza a quien huye jugando perfecto?',
-  'condiciones': f'{N} partidas en {len(W)} mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. {"Las semillas se eligieron antes de mirarlas y esta es la primera y única vez que se usan." if vale else ""}'.strip(),
+  'condiciones': f'{N} partidas en {len(W)} mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. {"Las semillas se eligieron antes de mirarlas. Con los mismos mundos se hicieron después las demás comparaciones, y ninguna sirvió para cambiar la red." if vale else ""}'.strip(),
   'unidad': 'segundos hasta cazarla', 'semillas': sorted({k[0] for k in claves}),
   'filas': [
    {'que': 'La red, imaginando 1.200 futuros antes de moverse', 'gana': con, 'de': N, 'segundos': media('s2.bin:1200')},
@@ -59,23 +62,31 @@ datos = {
   'minimo': minimo,
   'partidas': {'que': 'Una posición por partida, en el mismo orden en las cuatro listas. Segundos hasta cazarla; null si no la cazó en un minuto. «minimo» es lo que tardarían unas cazadoras perfectas contra esa misma presa.',
    'minimo': [seg(E['s2.bin:1200'][k][1]) for k in claves], 'imaginando': [seg(E['s2.bin:1200'][k][0]) for k in claves], 'red_sola': [seg(E['s2.bin:0'][k][0]) for k in claves], 'directas': [seg(E['directas'][k][0]) for k in claves]},
-  'calculo': {'que': 'Segundos que ella calcula que faltan y segundos que faltan de verdad si todos jugaran perfecto. Tres situaciones al azar por partida.', 'error_medio': round(sum(err) / len(err), 2), 'error_9_de_cada_10': round(err[int(.9 * len(err))], 1), 'casos': len(err), 'pares': [[round(a * TURNO, 1), round(b * TURNO, 1)] for a, b in cal[::3]]}},
+  'calculo': {'que': 'Segundos que ella calcula que faltan y segundos que faltan de verdad si todos jugaran perfecto. Tres situaciones al azar por partida. «diciendo_siempre» es lo que fallaría quien respondiera siempre lo mismo.', 'diciendo_siempre': {'respuesta': round(medio * TURNO, 1), 'error': round(tonto, 2)}, 'de_mas': round(larga, 2), 'error_medio': round(sum(err) / len(err), 2), 'error_9_de_cada_10': round(err[int(.9 * len(err))], 1), 'casos': len(err), 'pares': [[round(a * TURNO, 1), round(b * TURNO, 1)] for a, b in cal[::3]]}},
  'exacta': None, 'falla': [],
- 'coste': {'minutos': 34, 'nucleos': 4, 'numeros': 48800, 'kb': round((48800 * 2 + PESA) / 1024), 'nota': '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. En la página, la red pesa 95 kB y el programa que imagina, 42.'},
+ 'coste': {'minutos': 34, 'nucleos': 4, 'numeros': 48800, 'kb': round(48800 * 2 / 1024), 'nota': '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. Los números, con 16 bits cada uno, son 95 kB. El programa que imagina, otros ' + str(round(PESA / 1000)) + '.'},
  'dado': ['Las reglas y las distancias entre sitios.', 'Quién llega antes a cada sitio.', 'Que volver a una situación ya vista es perder el tiempo.'],
- 'fuentes': ['La búsqueda guiada por una red que aprende jugando sola es de AlphaZero (Silver y otros, 2018).', 'Enseñar lo que piensa una máquina mientras juega: Thinking Machine, de Martin Wattenberg y Marek Walczak (2004).', 'El juego de policías y ladrones: Nowakowski y Winkler, y Quilliot. Aigner y Fromme (1984) demostraron que, a igual velocidad, tres bastan en un grafo plano.', 'Cazadores más lentos que su presa: Moldenhauer y Sturtevant (2009).', 'Los mundos, las partidas y la solución exacta se han generado aquí. No hay datos de nadie.'],
- 'limites': ['No se ha medido contra personas.', 'Solo conoce este juego, en mundos de este tamaño.', 'Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.']}
+ 'fuentes': ['La búsqueda guiada por una red que aprende jugando sola es de AlphaZero (Silver y otros, 2018).', 'Enseñar lo que piensa una máquina mientras juega: Thinking Machine, de Martin Wattenberg y Marek Walczak (2004).', 'El juego de policías y ladrones: Nowakowski y Winkler, y Quilliot. Aigner y Fromme (1984) demostraron que, a igual velocidad, tres bastan en un grafo plano.', 'Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan (2010).', 'Los mundos, las partidas y la solución exacta se han generado aquí. No hay datos de nadie.'],
+ 'limites': ['No se ha medido contra personas.', 'En la animación, la salida se elige para que la caza dure poco, y la imaginación le vuelve cuando ya la tiene cerca. En el examen no: las tres salen al azar y la presa, donde más aguanta.', 'La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.', 'Solo conoce este juego, en mundos de este tamaño.', 'Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.']}
 # --- cuánto gana según lo que imagina
 X = [(0, 's2.bin:0', E), (10, 's2.bin:10', E), (50, 's2.bin:50', E), (100, 's2.bin:100', E), (200, 's2.bin:200', E), (300, 's2.bin:300', E), (1200, 's2.bin:1200', E), (5000, 's2.bin:5000', D)]
 X = [(x, G(c, R), media(c, R)) for x, c, R in X if completa(R, c)]
 datos['dosis'] = {'ejex': 'futuros que imagina antes de cada movimiento', 'ejey': f'partidas ganadas de {N}', 'x': [x for x, _, _ in X], 'gana': [g for _, g, _ in X], 'segundos': [s for _, _, s in X], 'de': N, 'nota': 'Con 0 se mueve por instinto: una sola pasada de la red. Mismas partidas y misma presa perfecta en todos los puntos.'}
-# --- ¿la IA o la fuerza bruta?
-if completa(B, 'r/foto-0:1200'):
-    datos['cuadro'] = {'pregunta': '¿Gana la red o gana la fuerza bruta?', 'de': N, 'casos': [
-        {'red': 'entrenada', 'futuros': 1200, 'gana': con, 'que': 'La red e imaginar'}, {'red': 'entrenada', 'futuros': 0, 'gana': sola, 'que': 'La red sola'},
-        {'red': 'al azar', 'futuros': 1200, 'gana': G('r/foto-0:1200', B), 'que': 'Imaginar con una red sin entrenar'}, {'red': None, 'futuros': 0, 'gana': rectas, 'que': 'Ni red ni imaginar: directas a por ella'}]}
+# --- qué pone cada parte. El rival de verdad no es una red al azar (eso es buscar guiado por ruido): es la misma
+# búsqueda con un valor escrito a mano (mano.h), con los pesos ajustados en otros mundos
+MANO = lee('mano'); rival = 'mano:1200:1:1'
+if completa(B, 'r/foto-0:1200') and completa(MANO, rival):
+    datos['cuadro'] = {'pregunta': '¿Qué pone la red y qué pone imaginar?', 'de': N, 'casos': [
+        {'red': 'entrenada', 'futuros': 1200, 'gana': con, 'segundos': media('s2.bin:1200'), 'que': 'La red e imaginar'},
+        {'red': 'regla a mano', 'futuros': 1200, 'gana': G(rival, MANO), 'segundos': media(rival, MANO), 'que': 'Imaginar lo mismo con una buena regla escrita a mano'},
+        {'red': 'entrenada', 'futuros': 0, 'gana': sola, 'segundos': media('s2.bin:0'), 'que': 'La red sola'},
+        {'red': 'sin entrenar', 'futuros': 1200, 'gana': G('r/foto-0:1200', B), 'segundos': None, 'que': 'Imaginar con la red sin entrenar'},
+        {'red': None, 'futuros': 0, 'gana': rectas, 'segundos': None, 'que': 'Directas a por ella'}],
+      'nota': 'La regla a mano dice que falta más cuantos más sitios alcanza la presa antes que nadie y cuanto más lejos están las tres. Usa la misma búsqueda y los mismos futuros, y sus dos pesos se eligieron en otros mundos.'}
 dec = datos['decisiones']
 dec.append({'problema': 'Corre la mitad que su presa. Yendo a donde está no llega nunca.', 'decision': 'Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.', 'con': con, 'sin': sola, 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta'})
+if completa(MANO, rival):
+    dec.append({'problema': 'Para imaginar hace falta juzgar cada futuro. Una buena regla escrita a mano ya caza muchas veces.', 'decision': 'Que aprenda a juzgarlos sola, jugando contra sí misma.', 'con': con, 'sin': G(rival, MANO), 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': media('s2.bin:1200'), 'segundos_sin': media(rival, MANO)})
 if completa(B, 's2.bin:1200:repite'):
     dec.append({'problema': 'Daba vueltas. Volvía a la misma situación y la partida no acababa.', 'decision': 'Una regla dada a mano: repetir una situación cuenta como no cazarla nunca.', 'con': con, 'sin': G('s2.bin:1200:repite', B), 'unidad': f'partidas ganadas de {N}', 'casos': N, 'que': 'partidas ganadas a la presa perfecta', 'segundos_con': media('s2.bin:1200'), 'segundos_sin': media('s2.bin:1200:repite', B)})
 r6 = {**C.get('r6.bin:1200', {}), **R6.get('r6.bin:1200', {})}
@@ -86,12 +97,9 @@ if len(r6) == N and completa(F, 'r/i.bin:1200') and completa(F, 'r/j.bin:1200'):
 hitos = [('r/foto-300', 535), ('r/foto-949', 977), ('r/foto-1687', 1713), ('r/foto-3000', 3034), ('r/foto-5335', 5352), ('r/foto-9487', 9518), ('r/foto-16870', 17335), ('r6.bin', 20435), ('s1.bin', 30155)]
 if all(completa(C, h + ':1200', 160) for h, _ in hitos):
     ks = [k for k in claves if k[0] == 424201]; y = [G(h + ':1200', C) for h, _ in hitos] + [sum(1 for k in ks if E['s2.bin:1200'][k][0])]
-    ec = lambda c, d: [abs(float(r['calcula']) - int(r['real'])) * TURNO for r in csv.DictReader(open(f'{BASE}/{d}/424201-calculo.csv')) if r['config'] == c]
-    ee = [ec(h + ':1200', 'c') for h, _ in hitos] + [ec('s2.bin:1200', 'examen')]
-    marcas = [{'x': 20435, 't': 'aquí se estanca'}, {'x': 30155, 't': 'afina solo cómo elige'}, {'x': 41422, 't': 'y cómo calcula el tiempo'}]
-    x = [p for _, p in hitos] + [41422]
-    datos['curva'] = [{'x': x, 'y': y, 'ejex': 'partidas jugadas contra sí misma', 'ejey': 'partidas ganadas de 160', 'marcas': marcas, 'nota': 'Copias guardadas durante el entrenamiento, examinadas todas en las mismas 160 partidas contra la presa perfecta, con 1.200 futuros.'},
-                      {'x': x, 'y': [round(sum(e) / len(e), 2) for e in ee], 'ejex': 'partidas jugadas contra sí misma', 'ejey': 'segundos de error al calcular cuánto queda', 'nota': '480 situaciones al azar por punto, comparadas con la solución exacta.'}]
+    marcas = [{'x': 20435, 't': 'desde aquí afina solo cómo elige'}, {'x': 30155, 't': 'y desde aquí, también cómo calcula el tiempo'}]
+    x = [0] + [p for _, p in hitos] + [41422]; y = [sum(1 for k in ks if B['r/foto-0:1200'][k][0])] + y
+    datos['curva'] = [{'x': x, 'y': y, 'ejex': 'partidas jugadas contra sí misma', 'ejey': 'partidas ganadas de 160', 'marcas': marcas, 'nota': 'Copias guardadas durante el entrenamiento, examinadas todas en las mismas 160 partidas contra la presa perfecta, con 1.200 futuros.'}]
 # --- la solución exacta
 if os.path.exists(BASE + '/zonas.json'):
     z = json.load(open(BASE + '/zonas.json')); esc = [round(float(w['escapa_con_dos']), 4) for w in W.values()]
@@ -110,15 +118,15 @@ else:
     k = max(claves, key=lambda q: E['s2.bin:1200'][q][0]); w = W[k[:2]]; mism = [q for q in claves if q[:2] == k[:2] and q != k]; g = sorted(mism, key=lambda q: E['s2.bin:1200'][q][0])[len(mism) // 2]
     datos['falla'].append({'t': f'La que más le costó: {coma(E["s2.bin:1200"][k][0] * TURNO)} segundos, cuando bastaban {coma(E["s2.bin:1200"][k][1] * TURNO)}.', 'muestra': {'forma': FORMA, 'mundo': {'ancho': int(w['ancho']), 'alto': int(w['alto']), 'casillas': w['casillas']}, 'partida': partida(k), 'ganada': partida(g), 'misma_sin_imaginar': partida(k, 's2.bin:0'), 'misma_directas': partida(k, 'directas')}})
 datos['falla'].append({'t': f'Caza, pero no por el camino más corto: tarda {coma(media("s2.bin:1200"))} segundos de media y bastaban {coma(minimo)}.'})
-datos['falla'].append({'t': f'Al calcular cuánto queda se equivoca en {coma(sum(err) / len(err))} segundos de media. En una de cada diez situaciones, en más de {coma(err[int(.9 * len(err))])}.'})
-if 'casos' in (datos.get('cuadro') or {}): # las tres que cuentan el trabajo: ni la red sola ni la fuerza bruta sola
-    datos['cifras'][2] = {'v': f"{datos['cuadro']['casos'][2]['gana']} de {N}", 'que': 'las que gana imaginando lo mismo pero con la red sin entrenar'}
+datos['falla'].append({'t': f'Al calcular cuánto queda falla {coma(sum(err) / len(err))} segundos de media, casi siempre por decir de más. Respondiendo siempre {es(round(medio * TURNO))} se fallaría {coma(tonto)}: acierta, pero no por mucho.'})
+if 'casos' in (datos.get('cuadro') or {}): # las tres que cuentan el trabajo
+    datos['cifras'][2] = {'v': f"{datos['cuadro']['casos'][1]['gana']} de {N}", 'que': 'las que gana imaginando lo mismo con una buena regla escrita a mano'}
 datos = {k: v for k, v in datos.items() if v is not None}
 open(SALE, 'w').write('// Datos medidos de «decide». Los escribe datos.py a partir de entrenamiento/medidas/*.csv; no se tocan a mano.\n(window.DATOS??={}).decide=' + json.dumps(datos, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print('examen nuevo' if vale else 'examen viejo', con, sola, rectas, 'de', N, '| dosis', list(zip(datos['dosis']['x'], datos['dosis']['gana'])), '| perdidas', perd, '| error', round(sum(err) / len(err), 2), '|', os.path.getsize(SALE) // 1024, 'kB |', [k for k in ('curva', 'cuadro') if k in datos], len(dec))
 # las mismas cifras para la pieza: cambia7.py las pone en decide.js
 e = datos.get('exacta', {}).get('escapa_con_dos', [])
-json.dump({'con': con, 'sola': sola, 'azar': (datos['cuadro']['casos'][2]['gana'] if 'cuadro' in datos else None), 'rectas': rectas, 'de': N, 'segundos': coma(media('s2.bin:1200')), 'minimo': coma(minimo), 'error': coma(sum(err) / len(err)), 'dos': sum(x > .5 for x in e), 'mundos': len(e), 'sitios': int(min(x for x in e if x > .5) * 100), 'millones': round(sum(float(w['posiciones']) for w in W.values()) / len(W) / 1e7) * 10}, open(BASE + '/medido.json', 'w'))
+json.dump({'con': con, 'sola': sola, 'azar': (datos['cuadro']['casos'][3]['gana'] if 'cuadro' in datos else None), 'mano': (datos['cuadro']['casos'][1]['gana'] if 'cuadro' in datos else None), 'manoseg': (coma(datos['cuadro']['casos'][1]['segundos']) if 'cuadro' in datos else None), 'rectas': rectas, 'de': N, 'segundos': coma(media('s2.bin:1200')), 'minimo': coma(minimo), 'error': coma(sum(err) / len(err)), 'siempre': coma(tonto), 'dos': sum(x > .5 for x in e), 'mundos': len(e), 'sitios': int(min(x for x in e if x > .5) * 100), 'millones': round(sum(float(w['posiciones']) for w in W.values()) / len(W) / 1e7) * 10}, open(BASE + '/medido.json', 'w'))
 if os.path.exists('web/decide.js'):
     import re
     d = open('web/decide.js').read(); d, n = re.subn(r'const MEDIDO=\{[^}]*\};', lambda _: 'const MEDIDO=' + re.sub(r'"(\w+)":', r'\1:', json.dumps(json.load(open(BASE + '/medido.json')), separators=(',', ':'))) + ';', d)

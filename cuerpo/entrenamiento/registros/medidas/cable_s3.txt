@@ -1,4 +1,4 @@
-orden: for L in 4 5 6; do node cable.mjs run/s3_ult.bin .165 $L -1 | cut -c1-260 & done | hora: 2026-12-23 16:56:41 UTC | desde: motor/ | sacado del historial de la sesión
+orden: for L in 4 5 6; do node cable.mjs run/s3_ult.bin .165 $L -1 | cut -c1-260 & done | hora: 2026-12-23 16:56:41 UTC | desde: motor/ | sacado del historial de la consola
 nota: las líneas ya se grabaron recortadas (cut en la propia orden); no se conservan más largas
 
 run/s3_ult.bin patas 4 ruido .165 0.82 0.86 0.81 0.99 0.77 0.88 0.90 0.92 0.89 0.88 0.96 0.78 0.81 0.87 0.78 0.75 0.77 0.88 0.79 0.84 0.89 0.82 0.85 0.87 0.85 0.88 0.77 0.87 0.93 0.91 0.99 0.89 0.87 0.81 0.84 0.85 0.84 0.88 0.80 0.79 0.84 0.89 0.89 0.81 0.82 0

@@ -1,4 +1,4 @@
-orden: (node arma.mjs 0 5 .85 & node arma.mjs 5 5 .85 & node arma.mjs 10 5 .85 & wait)| sed 's/ | dist.*;/ ;/' | hora: 2026-12-23 17:12:54 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+orden: (node arma.mjs 0 5 .85 & node arma.mjs 5 5 .85 & node arma.mjs 10 5 .85 & wait)| sed 's/ | dist.*;/ ;/' | hora: 2026-12-23 17:12:54 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola
 nota: segundos en los que vuelve cada una de las cinco patas; detrás del punto y coma, la última distancia anotada entre cada pata y el cuerpo, en metros. El último número de la orden es la fuerza con la que salen despedidas
 
 0 uniones 4.1 4.3 4.4 5.1 5.7 ; 0.4,0.3,0.5,0.3,0.3

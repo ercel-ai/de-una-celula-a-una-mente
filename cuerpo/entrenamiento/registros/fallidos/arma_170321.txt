@@ -1,4 +1,4 @@
-orden: (node arma.mjs 0 5 & node arma.mjs 5 5 & node arma.mjs 10 5 & wait) | sed 's/ | dist.*;/ ;/' | hora: 2026-12-23 17:03:21 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+orden: (node arma.mjs 0 5 & node arma.mjs 5 5 & node arma.mjs 10 5 & wait) | sed 's/ | dist.*;/ ;/' | hora: 2026-12-23 17:03:21 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola
 nota: 14 de 15 enteras a tiempo (la 6 se queda en cuatro patas)
 
 0 uniones 5.7 6.5 8.1 8.8 9 ; 0.3,0.2,0.5,1.1,1.5

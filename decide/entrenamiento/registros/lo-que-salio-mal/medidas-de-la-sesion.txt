@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 16:27:09 y las 17:05:45 UTC. Medidas de los pesos que salieron de esos intentos (r8 = f, r9 = i, r/j) frente a r6, y de r3, el arranque a cuando empezó a estropearse.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 16:27:09 y las 17:05:45 UTC. Medidas de los pesos que salieron de esos intentos (r8 = f, r9 = i, r/j) frente a r6, y de r3, el arranque a cuando empezó a estropearse.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 16:27:09 UTC
 $ [...]

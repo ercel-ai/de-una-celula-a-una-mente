@@ -1,4 +1,4 @@
-orden: node levanta.mjs run/s3_ult.bin .165 5 -1 | cut -c1-160 | hora: 2026-12-23 16:56:41 UTC | desde: motor/ | sacado del historial de la sesión
+orden: node levanta.mjs run/s3_ult.bin .165 5 -1 | cut -c1-160 | hora: 2026-12-23 16:56:41 UTC | desde: motor/ | sacado del historial de la consola
 nota: cuántos de los 48 cuerpos van a más de 0,4 m/s, segundo a segundo; las líneas ya se grabaron recortadas (cut en la propia orden); no se conservan más largas
 
 run/s3_ult.bin patas 5 ruido .165 25 43 46 47 48 48 48 48 48 48 48 48 47 48 48 48 48 48 48 48 48 48 48 48 48 47 48 48 48 48 48 48 48 48 48 47 48 47 48 48 48 48 

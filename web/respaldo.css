@@ -120,6 +120,9 @@
 .k.g {
   background: #7f95c4;
 }
+.k.h {
+  background: #81d6f3;
+}
 .k.v {
   background: none;
   box-shadow: inset 0 0 0 2px #7f95c4;
@@ -623,4 +626,280 @@ header #b-datos:hover {
 .cod {
   scrollbar-width: thin;
   scrollbar-color: #33457f transparent;
+}
+
+.hec {
+  margin: 22px 0 0;
+  display: grid;
+  gap: 12px;
+  max-width: 600px;
+}
+.hec div {
+  display: grid;
+  grid-template-columns: 8.4em 1fr;
+  gap: 16px;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.34;
+}
+.hec div {
+  border: 0;
+  padding: 0;
+}
+.hec dt,
+.hec dd {
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.hec dt {
+  color: var(--suave);
+}
+.hec dd {
+  margin: 0;
+  color: var(--tinta);
+}
+.exa .lz {
+  display: block;
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 700px) {
+  .hec {
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .hec div {
+    font-size: 14px;
+    line-height: 1.28;
+    grid-template-columns: 6.4em 1fr;
+    gap: 10px;
+  }
+}
+
+/* el código se funde donde sigue; bajando dentro se ve entero */
+.cod {
+  -webkit-mask:
+    linear-gradient(90deg, #000 90%, #0000), linear-gradient(#000 calc(100% - 46px), #0000);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #000 90%, #0000), linear-gradient(#000 calc(100% - 46px), #0000);
+  mask-composite: intersect;
+  overscroll-behavior: contain;
+}
+.cod.fin {
+  -webkit-mask: linear-gradient(90deg, #000 90%, #0000);
+  mask: linear-gradient(90deg, #000 90%, #0000);
+}
+@media (hover: hover) {
+  .hoja #ruta [aria-current='true'] span {
+    animation: nombra 3s 0.3s both;
+  }
+}
+@keyframes nombra {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+}
+.toma .txt > .baja {
+  position: absolute;
+  margin: 0;
+  left: 0;
+  top: calc(100svh - 142px);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--hielo);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.baja i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hielo);
+  box-shadow: 0 0 12px #4385f5;
+  animation: cae 1.7s cubic-bezier(0.5, 0, 0.9, 0.6) infinite;
+}
+@keyframes cae {
+  0% {
+    translate: 0 -12px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .baja i {
+    animation: none;
+  }
+}
+
+/* la cifra grande, arriba a la derecha */
+.cifra {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 76px);
+  right: max(84px, env(safe-area-inset-right, 0px));
+  margin: 0;
+  text-align: right;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.ve > .cifra {
+  opacity: 1;
+  transition: opacity 0.6s 0.4s;
+}
+.cifra b {
+  display: block;
+  font-size: clamp(70px, 9.4vw, 168px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.cifra span {
+  display: block;
+  margin-top: 0.5em;
+  font-size: 18px;
+  color: var(--suave);
+}
+.pie .bot.nums {
+  min-height: 0;
+  height: 28px;
+  font-size: 15px;
+  font-weight: 500;
+  margin-left: 8px;
+  pointer-events: auto;
+}
+.pie:empty {
+  display: none;
+}
+/* el juego contra ella */
+.ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+  max-width: 520px;
+}
+.ops .bot {
+  background: #16245c;
+  color: var(--tinta);
+  font-size: 18px;
+  min-height: 52px;
+}
+.ops .bot:hover:enabled {
+  background: #23388a;
+}
+.ops .bot:disabled {
+  cursor: default;
+}
+.ops .bot.si {
+  background: #1f9fd0;
+  color: #05021a;
+}
+.ops .bot.no {
+  background: none;
+  box-shadow: inset 0 0 0 2px #e0703a;
+}
+.ops .bot.ya {
+  background: none;
+  color: #6f86bd;
+}
+.toma .txt > .res {
+  min-height: 1.4em;
+  font-size: 19px;
+  color: var(--tinta);
+}
+.nue {
+  font-weight: 500 !important;
+  color: var(--suave) !important;
+}
+.exa small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--suave);
+  margin-top: 3px;
+}
+.exa b {
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .cifra {
+    top: auto;
+    right: 18px;
+    pointer-events: none;
+  }
+  .cifra:not(.cm) {
+    display: none;
+  }
+  .cifra b {
+    font-size: 52px;
+  }
+  .cifra span {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .pie .bot.nums {
+    font-size: 14px;
+    margin-left: 4px;
+  }
+  .ops {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .ops .bot {
+    font-size: 16px;
+    min-height: 46px;
+    padding: 0 15px;
+  }
+  .pie {
+    font-size: 14px;
+  }
+  #r-ejes text.p {
+    font-size: 12px;
+  }
+  .exa {
+    font-size: 16px;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .exa small {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 701px) {
+  .toma.der > .cifra {
+    top: auto;
+    right: auto;
+    left: max(26px, env(safe-area-inset-left, 0px));
+    bottom: 92px;
+    text-align: left;
+  }
+}
+.pie.solo .bot.nums {
+  margin-left: 0;
+}
+#r-ejes .lo {
+  stroke: #1f9fd0;
+  opacity: 0.6;
+}
+#r-ejes .lc {
+  stroke: #81d6f3;
+  opacity: 0.45;
+}
+#r-ejes .lt {
+  stroke: #e0703a;
+  opacity: 0.55;
 }

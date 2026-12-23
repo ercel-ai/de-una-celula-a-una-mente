@@ -1,6 +1,6 @@
-# Registros de «Imagina»
+# Registros de la que dibuja
 
-Todo del 23 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`lscpu.txt`), sin tarjeta gráfica. Los ficheros están copiados tal cual. Donde se ha extraído algo del historial de la sesión se dice.
+Todo del 23 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`lscpu.txt`), sin tarjeta gráfica. Los ficheros están copiados tal cual. Donde se ha extraído algo del historial de la consola se dice.
 
 ## Entrenamiento (`entrenamiento/`)
 
@@ -15,18 +15,30 @@ Todo del 23 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`l
 
 ```
 # 16:11:59 UTC. valida.lotes tiene que estar en la misma carpeta que el ejecutable
-./entrenador --min 94 --sal corre/v2 --tren ../cpp/tren.bin --examen ../cpp/examen.bin
+./entrenador --min 94 --sal corre/v2 --tren tren.bin --examen examen.bin
 # 17:28:08 UTC. v2-65min.bin es el último v2.bin que se guardó
-./entrenador --min 13.2 --decae --lr 0.0088 --de v2-65min.bin --sal corre/v3 --tren ../cpp/tren.bin --examen ../cpp/examen.bin
+./entrenador --min 13.2 --decae --lr 0.0088 --de v2-65min.bin --sal corre/v3 --tren tren.bin --examen examen.bin
 ```
 
 La reanudación empieza con el optimizador vacío: el punto guardado solo tiene los pesos medios. Los 78 minutos son 64,9 más 13,2. Los minutos 65 a 68 de la primera parte se perdieron y no cuentan. Los pasos (18.553 más 6.083, según las últimas líneas de cada registro) y los dibujos vistos (6,2 millones) tampoco los incluyen.
 
 La semilla sale del reloj, así que repetirlo da una red parecida, no la misma.
 
-`vuelca.py` vuelca lotes iguales para PyTorch y para el entrenador propio. `comprobar-salidas.txt` y `medir-salidas.txt` están extraídos del historial de la sesión, con su hora: son las comprobaciones de aquel momento, con lotes de prueba. `comprobar-final.txt` es la misma comprobación repetida a las 18:23 UTC con los pesos definitivos. Al final dice «FALLOS: 3», uno por lote: el programa pide que el gradiente de cada matriz tenga un coseno mayor de 0,999 con el de PyTorch en float64 y, con la red ya entrenada y los gradientes muy pequeños, la peor de las 60 se queda en 0,9975, 0,9987 y 0,9985. La mediana es 0,9999 y el error relativo mediano (2 %) es menor que el de PyTorch en bf16 (3 %). Las pérdidas coinciden con diferencias relativas de 3 por 100.000. Con los pesos de prueba de las 16:07 y 16:14 pasaba entero («TODO CUADRA»).
+`vuelca.py` vuelca lotes iguales para PyTorch y para el entrenador propio. `comprobar-salidas.txt` y `medir-salidas.txt` están extraídos del historial de la consola, con su hora: son las comprobaciones de aquel momento, con lotes de prueba. `comprobar-final.txt` es la misma comprobación repetida a las 18:23 UTC con los pesos definitivos. Al final dice «FALLOS: 3», uno por lote: el programa pide que el gradiente de cada matriz tenga un coseno mayor de 0,999 con el de PyTorch en 32 bits y, con la red ya entrenada y los gradientes muy pequeños, la peor de las 60 se queda en 0,9975, 0,9987 y 0,9985. La mediana es 0,9999 y el error relativo mediano (2 %) es menor que el de PyTorch en bf16 (3 %). Las pérdidas coinciden con diferencias relativas de 3 por 100.000. Con los pesos de prueba de las 16:07 y 16:14 pasaba entero («TODO CUADRA»).
 
 `aprende/` es una **repetición** hecha después (18:26 UTC), con el mismo programa y las mismas órdenes que la primera parte, solo para guardar fotos de la red al principio, que en la primera no se guardaron. No es la misma tirada.
+
+`aprende/aprende_crudo.json`: el mismo encargo a la red en ocho momentos, al primer intento y con la misma semilla (`respaldo/aprende.js`). Seis salen de la repetición; los dos últimos, de la red definitiva.
+
+### PyTorch contra el programa propio (`entrenamiento/ritmo/`)
+
+18:45 UTC. `mide.sh` lanza uno detrás de otro, solos en la máquina, con la misma red, los mismos datos y lotes de 11.000 puntos. PyTorch va con torch.compile y bf16.
+
+- PyTorch (`torch.log`): de 58.000 a 172.000 dibujos entre los minutos 2,3 y 6,4, 463 por segundo. No se cuenta el arranque, que incluye compilar.
+- Programa propio (`propio.log`): 607.943 dibujos en 4 minutos, 2.533 por segundo.
+- Al minuto 4, PyTorch llevaba unos 107.000 (interpolando entre 86.000 al 3,3 y 116.000 al 4,3).
+
+Durante la parte de PyTorch se hizo en la máquina una descarga de diez segundos con prioridad mínima. No se nota en el registro.
 
 ## Examen (`examen/`)
 
@@ -44,9 +56,35 @@ A las 18:32 UTC se repitió con 25.600 dibujos, 100 por clase (los 20 primeros d
 
 Solo entran dibujos que el juego de Google había reconocido, porque los demás se quitaron al preparar los datos.
 
+### Los que Google descartó (`examen/descartados/`)
+
+El juego no reconoció 7,3 de cada 100 dibujos (contados en 338.951 del principio de los ficheros). Se quitaron al preparar los datos, así que la red no ha visto ninguno. `desc.bin`: 20 de cada cosa, en el formato de `examen25600.bin` (`respaldo/bajades.py`). `exdesc.json`: respuestas (`respaldo/exdesc.js`). A la primera, 7,1 %, 10,5 %, 19,1 %, 25,2 % y 26,6 % con el 15, 25, 50, 75 y 100 % del dibujo.
+
+### Buscar el dibujo más parecido (`examen/rival/`)
+
+`respaldo/rival.py`: 1.024.000 dibujos de entrenamiento guardados como fotos de 28x28, y 5.120 del examen (20 por clase). Se busca por coseno y se vota entre los 1, 20 o 50 más parecidos, siempre con la misma parte del dibujo a los dos lados. Lo mejor de las tres maneras: 6,9 %, 13,2 %, 29,2 %, 42,5 % y 48,8 %. La red, con los mismos 5.120: 19,1 %, 30,9 %, 53,8 %, 74,5 % y 80,9 %.
+
+## Terminar dibujos: el juez distinto (`juez/`)
+
+Todo lo anterior mide adivinar. Esto mide terminar.
+
+1. `respaldo/intentos.js` (19:00 UTC): a 1.024 dibujos no vistos, cuatro por clase, se les deja la primera cuarta parte y la red los termina 64 veces, sabiendo qué tienen que ser. Los ficheros en bruto pesan 21 MB y no se incluyen: por dibujo, `[nota al releerlo, soltura, puntos]` de cada intento.
+2. `respaldo/juez.py 8 8000`: una red convolucional de 1.618.016 números, entrenada 8 minutos con 2.048.000 fotos de dibujos de personas. No comparte nada con la que dibuja. Reconoce el 79,8 % de los 25.600 del examen (`juez.log`; sus pesos no se incluyen).
+3. `respaldo/juzga.py` (`juzga.txt`, `juez_crudo.json`): el juez reconoce el 43,7 % de los primeros intentos y, eligiendo el mejor de 4, 16, 32 y 64, el 66,7 %, 80,5 %, 82,3 % y 86,4 %. De los originales de las personas, el 80,1 %. Uno al azar de los 64, el 46,2 %.
+
+El juez encontró un fallo. Hasta las 19:12 UTC, al elegir se premiaba también que el dibujo le saliera natural a la red (`exp(0,3 · soltura)`). Con esa regla se quedaba en el 75,4 % con 32 intentos y el 75,7 % con 64. `respaldo/barre.py` prueba seis pesos con dos mitades de los casos por separado (`barre.txt`): en las dos, cuanto más pesa, peor. Se quitó de la página.
+
+`raster.py` necesita `pinta.so`: `gcc -O3 -march=native -shared -fPIC raster.c -o pinta.so -lm`.
+
+## El examen en la página
+
+`examen()` de `dibujo.js` usa `dibujo-examen.js` (`respaldo/hazexamen.py`): 512 dibujos, los dos primeros de cada clase del examen grande. Con la mitad de cada uno, el examen grande acierta 288 de 512. En la página, al completar los 512, salen los mismos 288 (comprobado a las 19:17 UTC).
+
+`mira()` da las tres apuestas para un dibujo a medias. En 1.200 casos (240 dibujos de `datos.js`, cinco cortes) coincide siempre con la respuesta guardada.
+
 ## Motor (`motor/`)
 
-Extraído del historial de la sesión, con su orden y su hora:
+Extraído del historial de la consola, con su orden y su hora:
 
 | fichero | qué es |
 |---|---|
@@ -55,5 +93,7 @@ Extraído del historial de la sesión, con su orden y su hora:
 | `compara-final.txt` | motor contra PyTorch con los pesos definitivos: en coma flotante coinciden hasta la quinta cifra; con 6 bits, las cuatro versiones dan los mismos bits |
 | `velocidad-salidas.txt` | puntos por segundo de cada versión. Medido mientras se entrenaba en la misma máquina, así que son cifras por debajo de lo real |
 | `muestreo-salidas.txt` | dibujos de prueba |
+| `memoria.txt` | con y sin memoria: mismos bits, primera medida |
+| `memoria5.txt` | la medida que se cita: cinco tandas alternadas en un núcleo, con la máquina sola (`mide_memoria.js`). Mediana de 325 dibujos por segundo con memoria y 7,7 sin ella |
 
-Los `.py` y `.cjs` son los programas que las producen.
+Los programas que las producen están en `fuente/motor/pruebas/`.

@@ -170,7 +170,7 @@ template <int MAXN, int MAXE> struct Arbol {
           inv = 1 / (base * ESCALA * (1 - GAM));
     float M = -1e30f;
     int b = 0;
-    float fpu = ella ? -.3f : -.3f;
+    const float fpu = -.3f;
     for (int i = 0; i < x.nh; i++) {
       const Nodo &y = a[x.h0 + i];
       float s = fpu;

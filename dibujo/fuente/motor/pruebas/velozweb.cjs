@@ -1,5 +1,5 @@
 // La misma medida que veloz.cjs, dentro de un Web Worker en Chromium
-const { chromium } = require('/opt/node22/lib/node_modules/playwright'),
+const { chromium } = require('playwright'),
   fs = require('fs'),
   { red, wasm, R, Denso } = require('./nodo.cjs');
 const [, , pes, vers = 'relajado,madd,dot16,mul16,float', N = '32', seg = '2'] = process.argv;

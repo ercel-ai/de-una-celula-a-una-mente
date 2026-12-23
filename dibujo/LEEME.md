@@ -1,4 +1,4 @@
-# La IA que termina tus dibujos
+# «La que dibuja»: la IA que termina tus dibujos
 
 Empiezas un dibujo y una red neuronal pequeña imagina a la vez cientos de maneras de acabarlo. Todo ocurre en el navegador, sin servidor.
 
@@ -14,11 +14,15 @@ Empiezas un dibujo y una red neuronal pequeña imagina a la vez cientos de maner
 | `fuente/motor` | el motor en C, la exportación de los pesos y sus comprobaciones |
 | `fuente/pieza` | la escena, por partes (`monta.py` las une en `dibujo.js`) |
 | `fuente/pesos-completos.bin` | los pesos sin comprimir |
+| `datos.js` | las cifras y las muestras que enseña la hoja de respaldo (`fuente/datos/respaldo/hazdatos.py`) |
+| `dibujo-examen.js` | 512 dibujos no vistos, para repetir el examen en el navegador de quien mira |
+| `registros/` | los registros originales de cada entrenamiento y cada prueba, con sus órdenes |
 
 ## La red
 
 - Transformer de 6 capas y 192 de ancho. Lee el dibujo punto a punto y decide el siguiente: o levanta el lápiz, o termina, o sigue en una de las 256 x 256 posiciones de la hoja.
 - Una sola red hace las dos cosas: mirar (a ciegas, qué puede ser) y dibujar (ya con una idea). Tu trazo se lee una vez y todos los dibujos imaginados parten de esa misma lectura. Por eso caben 1.024 a la vez.
+- Memoria: cada dibujo a medias guarda lo que ya ha leído y tu trazo solo se lee una vez, para todos. Sin eso salen los mismos dibujos, bit a bit, pero cada uno cuesta unas 40 veces más multiplicaciones. En la página se le puede quitar y devolver.
 - De sus ideas favoritas hace varios dibujos, los vuelve a leer a ciegas y enseña el que mejor reconoce.
 
 ## Los datos
@@ -27,31 +31,30 @@ Quick, Draw! de Google (licencia CC BY 4.0). 256 cosas, 20,2 millones de garabat
 
 ## El entrenamiento
 
-Desde cero, 78 minutos en un procesador de 4 núcleos y sin tarjeta gráfica. 24.636 pasos y 6,2 millones de dibujos vistos (elegidos al azar, así que alguno se repite).
+Desde cero, 78 minutos con cuatro núcleos de un procesador de servidor (Intel Xeon con AMX, a 2,1 GHz) y sin tarjeta gráfica. 24.636 pasos y 6,2 millones de dibujos vistos (elegidos al azar, así que alguno se repite).
 
 ## El examen
 
-5.120 dibujos que nunca había visto, 20 de cada cosa, con los mismos pesos a 6 bits y el mismo motor que usa la página. Se le enseña solo una parte del dibujo. Al azar acertaría el 0,4 %.
+25.600 dibujos que nunca había visto, 100 de cada cosa, con los mismos pesos a 6 bits y el mismo motor que usa la página. Se le enseña solo una parte del dibujo y tiene que adivinar qué es. Al azar acertaría el 0,4 %. Mide adivinar, no terminar el dibujo. Son dibujos que el juego de Google ya había dado por buenos. Los registros en bruto y las órdenes están en `registros/ORDENES.md`.
 
 | parte del dibujo | acierta a la primera | entre sus tres primeras |
 |---|---|---|
-| 15 % | 19,2 % | 36,8 % |
-| 25 % | 31,2 % | 52,4 % |
-| 50 % | 53,7 % | 76,8 % |
-| 75 % | 74,5 % | 90,3 % |
-| 100 % | 80,8 % | 93,8 % |
+| 15 % | 19,4 % | 37,1 % |
+| 25 % | 30,6 % | 51,8 % |
+| 50 % | 54,5 % | 76,5 % |
+| 75 % | 74,2 % | 90,5 % |
+| 100 % | 80,8 % | 94,0 % |
 
 ## Repetirlo
 
 ```
-fuente/datos/baja.sh            # descarga los garabatos
-python3 fuente/datos/prep.py    # los convierte en puntos
-fuente/entrenador/compila.sh    # necesita un procesador con AMX y AVX-512
+cd fuente/datos && ./baja.sh && python3 prep.py   # descarga los garabatos y los convierte en puntos
+cd ../entrenador && python3 a_bin.py              # los junta en tren.bin y examen.bin
+./compila.sh                                      # necesita un procesador con AMX y AVX-512
 ./entrenador --min 94
-fuente/datos/final.sh           # exporta, examina y monta la página
 ```
 
-Las rutas de los guiones son las de la máquina donde se hizo: hay que cambiarlas.
+Las órdenes exactas, en [`registros/ORDENES.md`](registros/ORDENES.md). El examen grande se repite sin descargar nada: ver [`docs/REPRODUCIR.md`](../docs/REPRODUCIR.md).
 
 ## Trabajo previo
 

@@ -1628,6 +1628,7 @@
         unidad: 's',
         espera: 2.4,
         limite: 30,
+        antes: { hasta: 9, bien: 98, que: 'antes de que el imán empiece a alcanzar más' },
         valores: [
           7, 5.9, 7.4, 6.5, 9, 9.2, 7.9, 7.7, 8.5, 8.6, 7.9, 6.1, 5.4, 9.1, 6.8, 6.7, 7.3, 5.2, 8.6,
           6.9, 5.2, 4.5, 8, 4.3, 5.1, 4.8, 4.8, 5.6, 5.4, 5.9, 4.6, 4.9, 5.7, 5.2, 5.9, 6.2, 5.2,
@@ -1636,7 +1637,28 @@
           4.1, 4.8, 4.9, 4.6, 4.7, 6.9, 5.2, 5.9, 4.1, 5.2, 4.2, 5.2, 5.2, 5.3, 4.9, 5.2, 5.1, 5.7,
           6.9, 5, 4.7, 5, 5.8, 5.6, 4.8, 5.2, 5,
         ],
-        nota: 'Los primeros 2,4 segundos las patas no se pueden enganchar. La dirección hacia el cuerpo y el imán que engancha a medio metro se los damos hechos.',
+        nota: 'Los primeros 2,4 segundos las patas no se pueden enganchar. La dirección hacia el cuerpo y el imán que engancha a medio metro se los damos hechos. A partir de los 9 segundos el imán alcanza cada vez más, hasta 0,9 metros, para que nadie se quede fuera.',
+      },
+      {
+        que: 'Lo mismo, con los mensajes cortados',
+        bien: 82,
+        total: 100,
+        mediana: 22.9,
+        min: 17,
+        max: 29.8,
+        unidad: 's',
+        espera: 2.4,
+        limite: 30,
+        antes: { hasta: 9, bien: 0, que: 'antes de que el imán empiece a alcanzar más' },
+        valores: [
+          22.6, 23.6, 26.3, 27.8, 24.1, 29.8, 29.2, 26.3, 18.8, 21.6, 21.4, 26.3, 26.5, 22.8, 21.4,
+          20.8, 21, 20.3, 18.5, 26, 24.2, 22.6, 18.1, 25, 24.3, 24.5, 25.7, 21.5, 23, 22.9, 19.3,
+          22.5, 26.6, 21.6, 24.3, 19.5, 24.6, 22.9, 18.6, 27.6, 24.8, 17.7, 21.9, 27.2, 22.5, 26.1,
+          26.8, 22.5, 24, 26.7, 17.7, 21.7, 22.5, 26.4, 29.2, 22.7, 22, 26.6, 21.3, 26.4, 17, 20,
+          17.7, 27.1, 19.9, 21.6, 29.2, 20.7, 27.9, 20.9, 27.3, 25.5, 22.2, 23.4, 18.9, 24.4, 21.8,
+          22.9, 23.3, 21.8, 25.6, 23,
+        ],
+        nota: 'La misma red, sin mensajes entre piezas. Ninguna se rehace en los primeros 9 segundos: las que lo logran después es con el imán ensanchado y los empujones del programa.',
       },
       {
         que: 'Lo mismo, con la red de las patas apagada',
@@ -1648,12 +1670,13 @@
         unidad: 's',
         espera: 2.4,
         limite: 30,
+        antes: { hasta: 9, bien: 0, que: 'antes de que el imán empiece a alcanzar más' },
         valores: [
           29.9, 27.3, 26.6, 29.4, 25.8, 25.7, 25.4, 28.7, 23.6, 29, 27.6, 26.7, 29.2, 28, 23.6,
           23.1, 20.7, 26, 28.9, 24.7, 26.6, 25.9, 29.4, 26.3, 26, 29.6, 29.7, 27.1, 22, 23.4, 30,
           25.8, 28.2, 29.7,
         ],
-        nota: 'Control: mismo imán y mismo programa, patas sin red. Los tiempos son de las que lo consiguieron en 30 segundos.',
+        nota: 'Control: mismo imán y mismo programa, patas sin red. Tampoco se rehace ninguna en los primeros 9 segundos. Los tiempos son de las que lo consiguieron en 30.',
       },
       {
         que: 'Le arrancan una pata y la pata vuelve',
@@ -1665,6 +1688,7 @@
         unidad: 's',
         espera: 5,
         limite: 40,
+        antes: { hasta: 9, bien: 97, que: 'antes de que el imán empiece a alcanzar más' },
         valores: [
           5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5,
           5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5,
@@ -1676,6 +1700,26 @@
         nota: 'Los primeros 5 segundos no se puede enganchar. A los 4,4 segundos el cuerpo también va a su encuentro. Mirado cada medio segundo.',
       },
       {
+        que: 'Lo mismo, con los mensajes cortados',
+        bien: 91,
+        total: 100,
+        mediana: 9.2,
+        min: 5.5,
+        max: 17,
+        unidad: 's',
+        espera: 5,
+        limite: 40,
+        antes: { hasta: 9, bien: 45, que: 'antes de que el imán empiece a alcanzar más' },
+        valores: [
+          5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5,
+          5.5, 5.5, 5.5, 5.5, 5.5, 6, 6, 6, 6, 6, 6, 6, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 7,
+          7, 7, 7, 7.5, 8, 9, 9.5, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11.5, 12, 12.5, 12.5, 12.5,
+          12.5, 13, 13, 13, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 14, 14, 14, 14, 14, 14, 14,
+          14.5, 15, 15.5, 15.5, 15.5, 16, 16, 16, 16, 16, 16.5, 16.5, 17,
+        ],
+        nota: 'La misma red, sin mensajes entre piezas.',
+      },
+      {
         que: 'Lo mismo, con la red de esa pata apagada',
         bien: 89,
         total: 100,
@@ -1685,6 +1729,7 @@
         unidad: 's',
         espera: 5,
         limite: 40,
+        antes: { hasta: 9, bien: 19, que: 'antes de que el imán empiece a alcanzar más' },
         valores: [
           5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 7, 7, 7.5, 7.5, 8, 8.5, 8.5, 8.5, 9, 9, 9, 9, 9, 9.5, 9.5,
           10, 10, 10, 10, 10, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 11, 11, 11, 11, 11, 11.5,
@@ -1704,6 +1749,7 @@
         unidad: 's',
         espera: 5,
         limite: 40,
+        antes: { hasta: 9, bien: 31, que: 'antes de que el imán empiece a alcanzar más' },
         valores: [
           5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5,
           5.5, 6, 6, 6, 6, 7.5, 7.5, 8, 8.5, 8.5, 8.5, 8.5, 9, 9.5, 12, 13.5, 13.5, 13.5, 14, 14.5,
@@ -1932,7 +1978,7 @@
       t: 'Si el cuerpo se va tras una luz a 30 metros y no espera a su pata, 14 de 100 no lo alcanzan en 40 segundos.',
     },
     {
-      t: 'No es un robot: vive en una física simulada y se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo, se engancha con un imán y, si algo se atasca, el programa le da un empujón.',
+      t: 'No es un robot: vive en una física simulada y se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados 9 segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja.',
     },
   ],
   coste: {

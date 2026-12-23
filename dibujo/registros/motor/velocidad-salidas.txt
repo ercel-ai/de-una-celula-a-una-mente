@@ -54,12 +54,6 @@ v1_4 qkv 190us 19G, o 60us 20G, a 180us 20G, b 170us 21G, xx 170us 19G, | matric
 v3_4 qkv 120us 29G, o 40us 29G, a 120us 29G, b 130us 27G, xx 110us 29G, | matrices por paso 2680us, tronco P0 n0 2700us, tronco P20 n0 2800us, tronco P20 n20 3150us, tronco P20 n60 3550us, tronco P0 n60 2800us, entra 20us elige x64 64us
 15.6m paso 1015 dib 253k 270/s fich/s 11449 lr 0.99 | 7.132 3.418 0.260 3.474 3.398 0.230
 16.8m paso 1024 dib 256k 255/s fich/s 10779 lr 0.97 | 7.146 3.439 0.260 3.481 3.404 0.227
-root      8555  0.0  0.0   3840  2792 ?        S    16:11   0:00 g++ -std=c++17 -O3 -march=sapphirerapids -ffast-math -fno-finite-math-only -w -DPERFI
-root      8558 97.9  1.9 349792 317296 ?       R    16:11   0:04 /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus -quiet -imultiarch x86_64-linux-gnu -D_G
-root      8559  0.0  0.0   3840  2780 ?        S    16:11   0:00 g++ -std=c++17 -O3 -march=sapphirerapids -ffast-math -fno-finite-math-only -w -DPERFI
-root      8561 98.7  1.8 341560 310340 ?       R    16:11   0:04 /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus -quiet -imultiarch x86_64-linux-gnu -D_G
-root      8563  0.0  0.0   3840  2784 ?        S    16:11   0:00 g++ -std=c++17 -O3 -march=sapphirerapids -ffast-math -fno-finite-math-only -w -DPERFI
-root      8564 98.5  1.9 349760 317408 ?       R    16:11   0:04 /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus -quiet -imultiarch x86_64-linux-gnu -D_G
 
 ===== 2026-12-23T16:13:02 UTC
 $ X=-DPRUEBA ./compila.sh todo; cd pruebas; ../../banco.sh node partes.cjs pesos_t0.js relajado,madd,mul16,dot16
@@ -164,7 +158,6 @@ ERROR e.solomat is not a function
 -rw-r--r-- 1 root root 10099685 Dec 23 15:47 ../../t0.pt
 15.6m paso 1015 dib 253k 270/s fich/s 11449 lr 0.99 | 7.132 3.418 0.260 3.474 3.398 0.230
 16.8m paso 1024 dib 256k 255/s fich/s 10779 lr 0.97 | 7.146 3.439 0.260 3.481 3.404 0.227
-root      8632  226 19.7 4648676 3245892 ?     Rl   16:11  11:17 ./entrenador --min 94 --sal trabajo/corre/v2 --tren ../cpp/tren.bin --examen .
 
 ===== 2026-12-23T16:21:56 UTC
 $ ../../banco.sh node velozweb.cjs ../pesos.js; ../../banco.sh node veloz.cjs ../pesos.js; uptime; tail -1 ../../corre/v2.log

@@ -1,5 +1,5 @@
 // Prueba del trabajador real en Chromium: protocolo, cancelación, mapa, atención y velocidad a través de mensajes
-const { chromium } = require('/opt/node22/lib/node_modules/playwright'),
+const { chromium } = require('playwright'),
   fs = require('fs'),
   R = __dirname + '/..';
 const NT = +(process.argv[2] || 1),

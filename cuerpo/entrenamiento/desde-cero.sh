@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Entrena «La que anda» desde números al azar, con los programas de cada fase tal como eran.
 #   ./desde-cero.sh [carpeta de salida]
-# Unos 32 minutos hasta la red de la página y 13 más con las rodillas cruzadas (4 núcleos, AVX2).
+# Unos 32 minutos hasta la red de la página y 13 más con las rodillas cruzadas (4 núcleos, AVX-512).
 # Cada fase se corta en el mismo número de decisiones que la original. El resultado no será
 # idéntico byte a byte: con varios hilos cambia el orden de las sumas.
 set -euo pipefail

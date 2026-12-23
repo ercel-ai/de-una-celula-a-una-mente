@@ -175,9 +175,14 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
       ult = 0,
       fich = 0,
       t0 = 0;
-    // todo lo que sale lleva la cuenta de multiplicaciones hechas desde el mensaje anterior
+    // todo lo que sale lleva la cuenta de multiplicaciones y dibujos hechos desde el mensaje anterior
+    let acabados = 0,
+      exa = null,
+      caso = null;
     const envia = (o, t) => {
       if (m) o.ops = m.e.multiplicaciones();
+      o.acabados = acabados;
+      acabados = 0;
       postMessage(o, t || []);
     };
     let P = new Float32Array(5 * 4096),
@@ -209,6 +214,10 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
       envia(o, [d.buffer]);
     }
     function olvida() {
+      if (caso) {
+        for (let i = 0; i < m.N; i++) m.e.mata(i);
+        caso = null;
+      }
       if (m)
         for (let i = 0; i < m.N; i++)
           if (hueco[i]) {
@@ -217,6 +226,7 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
           }
       cola = [];
       pos = 0;
+      exa = null;
       porId.clear();
       mapas = [];
       np = 0;
@@ -272,6 +282,7 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
             pesos: (t.at = m.atencion(i, t.n + (f === 1 ? 1 : 0))),
           });
         if (f) {
+          acabados++;
           fines.push({ id: t.id, motivo: f === 1 ? 'pluma' : 'largo', n: t.n, logp: t.lp });
           hueco[i] = null;
           porId.delete(t.id);
@@ -321,12 +332,45 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
         d.buffer,
       ]);
     }
+    // Examen: le llega medio dibujo de otra persona. Dice qué es y lo termina de tantas maneras como ramas tiene. Un paso cada vez, para poder ceder el turno
+    function examina() {
+      if (!caso) {
+        const q = exa.shift();
+        if (!q) {
+          exa = null;
+          return;
+        }
+        m.prefijo(q.puntos);
+        const pr = m.probs();
+        let c = 0;
+        for (let i = 1; i < 256; i++) if (pr[i] > pr[c]) c = i;
+        caso = { id: q.id, dice: c, seguro: pr[c], pts: [] };
+        for (let i = 0; i < m.N; i++) {
+          const h = m.nace({ clase: c, semilla: q.id * 64 + i, temp: 0.62 });
+          if (!i) caso.i0 = h;
+        }
+        return;
+      }
+      const B = m.e.paso();
+      if (!B) {
+        const o = { tipo: 'examinado', v, ...caso };
+        caso = null;
+        envia(o);
+        return;
+      }
+      const S = m.f(3, 6 * B);
+      for (let b = 0; b < 6 * B; b += 6) {
+        if (S[b + 5]) acabados++;
+        if (S[b] === caso.i0 && S[b + 5] !== 1) caso.pts.push(S[b + 1], S[b + 2], S[b + 3]);
+      }
+    }
     function tajada() {
       const a = ahora();
       let hay = true;
       try {
         do {
-          if (mapas.length) mapa();
+          if (exa) examina();
+          else if (mapas.length) mapa();
           else if (!paso()) {
             hay = false;
             break;
@@ -390,6 +434,12 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
             }
             porId.delete(id);
           }
+      },
+      examen(d) {
+        olvida();
+        v = d.v;
+        exa = d.lista;
+        arranca();
       },
       memoria(d) {
         m.memoria(!!d.si);

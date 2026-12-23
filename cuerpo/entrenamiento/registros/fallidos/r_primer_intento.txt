@@ -1,4 +1,4 @@
-orden: nohup ./entrena_r -h 4 -lotes 96 -tics 6e8 -mb 16 -ent .001 -ep 2 -lsm -1.75 -suave .05 -kl .016 -lrmax .004 -lr .002 -ps 1.2 -cur 1e6 -cur0 0 -cable 1e12 -guarda 1e6 -i run/k_fase2.bin -o run/r > run/r.log | hora: 2026-12-23 16:41:02 UTC | desde: motor/ | sacado del historial de la sesión
+orden: nohup ./entrena_r -h 4 -lotes 96 -tics 6e8 -mb 16 -ent .001 -ep 2 -lsm -1.75 -suave .05 -kl .016 -lrmax .004 -lr .002 -ps 1.2 -cur 1e6 -cur0 0 -cable 1e12 -guarda 1e6 -i run/k_fase2.bin -o run/r > run/r.log | hora: 2026-12-23 16:41:02 UTC | desde: motor/ | sacado del historial de la consola
 nota: lanzado a las 16:39:31 y parado a las 16:41:10; el registro original se sobrescribió. Esto es lo que se leyó a las 16:41:02 con cut -c1-24,85-300 run/r.log, así que faltan las columnas del medio
 
     20   65.62M   51k/s 1:0.15 2:0.21 3:0.31 4:0.27 5:0.25 6:0.27 suelta 0.098 alt 0.155 dif 1.00 min 0.2

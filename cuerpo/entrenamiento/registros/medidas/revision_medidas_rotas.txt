@@ -1,4 +1,4 @@
-orden: timeout 40 nice node medidas.mjs run/k_fase2.bin run/s3_ult.bin 5; timeout 30 nice node rotas.mjs run/k_fase2.bin 5 1; timeout 30 nice node rotas.mjs run/k_fase2.bin 5 2 | hora: 2026-12-23 17:14:14 UTC | desde: motor/ | sacado del historial de la sesión (revisión aparte)
+orden: timeout 40 nice node medidas.mjs run/k_fase2.bin run/s3_ult.bin 5; timeout 30 nice node rotas.mjs run/k_fase2.bin 5 1; timeout 30 nice node rotas.mjs run/k_fase2.bin 5 2 | hora: 2026-12-23 17:14:14 UTC | desde: motor/ | sacado del historial de la consola (revisión aparte)
 nota: repetición de las medidas principales; salen las mismas cifras
 
 5 normal 0.90 (med 0.90 min 0.84) | sin mensajes 0.10 (med 0.01 min -0.00) | hielo 0.99 (med 0.97 min 0.86) | cruzado sin aprender 0.08 (med 0.06 min 0.01) | cruzado y aprendido 0.48 (med 0.64 min -0.00) con ruido 0.91 (med 0.92 min 0.83)

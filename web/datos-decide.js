@@ -4,7 +4,7 @@
   cifras: [
     { v: '479 de 480', que: 'partidas ganadas a una presa que juega perfecto' },
     { v: '38 de 480', que: 'las que gana la misma red si no imagina antes de moverse' },
-    { v: '34 minutos', que: 'de entrenamiento, en cuatro núcleos y sin tarjeta gráfica' },
+    { v: '0 de 480', que: 'las que gana imaginando lo mismo pero con la red sin entrenar' },
   ],
   aprendio: {
     texto:
@@ -88,6 +88,16 @@
       ],
     },
   },
+  cuadro: {
+    pregunta: '¿Gana la red o gana la fuerza bruta?',
+    de: 480,
+    casos: [
+      { red: 'entrenada', futuros: 1200, gana: 479, que: 'La red e imaginar' },
+      { red: 'entrenada', futuros: 0, gana: 38, que: 'La red sola' },
+      { red: 'al azar', futuros: 1200, gana: 0, que: 'Imaginar con una red sin entrenar' },
+      { red: null, futuros: 0, gana: 0, que: 'Ni red ni imaginar: directas a por ella' },
+    ],
+  },
   dosis: {
     ejex: 'futuros que imagina antes de cada movimiento',
     ejey: 'partidas ganadas de 480',
@@ -108,11 +118,22 @@
       casos: 480,
       que: 'partidas ganadas a la presa perfecta',
     },
+    {
+      problema: 'Daba vueltas. Volvía a la misma situación y la partida no acababa.',
+      decision: 'Una regla dada a mano: repetir una situación cuenta como no cazarla nunca.',
+      con: 479,
+      sin: 396,
+      unidad: 'partidas ganadas de 480',
+      casos: 480,
+      que: 'partidas ganadas a la presa perfecta',
+      segundos_con: 14.4,
+      segundos_sin: 13.3,
+    },
   ],
   examen: {
     pregunta: '¿Caza a quien huye jugando perfecto?',
     condiciones:
-      '480 partidas en 30 mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. Las semillas se eligieron antes de mirarlas y esta es la primera y única vez que se usan.',
+      '480 partidas en 30 mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. Las semillas se eligieron antes de mirarlas. Con los mismos mundos se hicieron después las demás comparaciones, y ninguna sirvió para cambiar la red.',
     unidad: 'segundos hasta cazarla',
     semillas: [424201, 424202, 424203],
     filas: [
@@ -2183,8 +2204,8 @@
     minutos: 34,
     nucleos: 4,
     numeros: 48800,
-    kb: 136,
-    nota: '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. En la página, la red pesa 95 kB y el programa que imagina, 42.',
+    kb: 95,
+    nota: '34 minutos cuenta la línea que acaba en esta red. Con lo que se descartó por el camino, más de una hora. Los números, con 16 bits cada uno, son 95 kB. El programa que imagina, otros 42.',
   },
   dado: [
     'Las reglas y las distancias entre sitios.',
@@ -2200,6 +2221,8 @@
   ],
   limites: [
     'No se ha medido contra personas.',
+    'En la animación, la salida se elige para que la caza dure poco, y la imaginación le vuelve cuando ya la tiene cerca. En el examen no: las tres salen al azar y la presa, donde más aguanta.',
+    'La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.',
     'Solo conoce este juego, en mundos de este tamaño.',
     'Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.',
   ],

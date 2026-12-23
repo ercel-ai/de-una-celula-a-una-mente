@@ -9,8 +9,8 @@
 | Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 64,9 millones de decisiones, 32 minutos, 4 núcleos. Con las rodillas cruzadas, 31 millones más |
 | Examen | [Resultados](../docs/RESULTADOS.md#la-que-anda) |
 
-**Dónde falla.** Con dos patas de nacimiento no sabe andar. En colinas y escalones, la mitad de los cuerpos casi se paran. Con las rodillas cruzadas necesita un punto de azar en los gestos.
+**Dónde falla.** Con dos patas de nacimiento no sabe andar, y con tres la mitad de los cuerpos casi se paran. En colinas y escalones, la mitad de los cuerpos casi se paran. Con las rodillas cruzadas necesita un punto de azar en los gestos.
 
-**Lo que se le da hecho.** La dirección de la luz. A la pata suelta, dónde está su cuerpo y un imán que engancha de cerca.
+**Lo que se le da hecho.** La dirección de la luz, y un empujón del programa si se atasca. A la pata suelta, dónde está su cuerpo y un imán que engancha de cerca.
 
 **Ficheros.** En `entrenamiento/`: `cuerpo.h` (física), `red.h` (red y derivadas), `mundo.h` (mundos y premios), `entrena.cpp` (aprendizaje), `web.cpp` (motor de la página), `desde-cero.sh` (repetirlo). En `fuentes/`, la escena. Registros y órdenes, en [`entrenamiento/registros/ORDENES.md`](entrenamiento/registros/ORDENES.md).

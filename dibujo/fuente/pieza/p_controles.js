@@ -200,7 +200,9 @@ const alza = (ev) => {
     acabaTrazo();
     return;
   }
-  if (q.e) {
+  if (muro) {
+    if (!q.e && zoom < 1.01 && !exa) boton(false);
+  } else if (q.e) {
     tocaVisitante();
     elige(q.e);
   } else if (lejos > 0.35 && zoom < 1.01 && dentroCentro(q.p)) boton(false);
@@ -222,7 +224,7 @@ cv.addEventListener(
   (ev) => {
     ev.preventDefault();
     const q = donde(ev);
-    if (!red.length || trazando) return;
+    if ((!red.length && !muro) || trazando) return;
     if (lejosA) {
       if (ev.deltaY > 0 && zoom <= 1.001) {
         if (T - tRueda < 1.8) ev.stopPropagation();
@@ -254,6 +256,13 @@ sec.querySelector('form').addEventListener('submit', (ev) => {
   else i.select();
 });
 const boton = (v) => {
+  if (muro) {
+    exa?.acaba();
+    limpia();
+    pista(true);
+    di('Dibuja lo que quieras.<br>Con medio trazo ya empieza a imaginar.');
+    return;
+  }
   paseo.x = paseo.y = 0;
   encima = null;
   v ? verTodo() : cerca();
@@ -263,11 +272,12 @@ $('borra').addEventListener('click', () => {
   tocaVisitante();
   limpia();
   pista(true);
-  di('Dibuja lo que quieras.<br>Con medio trazo le basta.');
+  di('Dibuja lo que quieras.<br>Con medio trazo ya empieza a imaginar.');
 });
 $('otra').addEventListener('click', () => {
   tocaVisitante();
-  otra();
+  if (muro) boton(false);
+  else otra();
 });
 $('todo').addEventListener('click', () => {
   tocaVisitante();
@@ -285,6 +295,7 @@ const INFO = RED_DIBUJO.info || {};
 $('panel').innerHTML =
   `<button type="button" class="dibujo-cierra">Cerrar</button><h2>Lo que está pensando</h2><ol></ol>
 <label for="dibujo-temp">Imaginación</label><input id="dibujo-temp" type="range" min="0.2" max="1.4" step="0.02" value="0.62"><div class="dibujo-extremos"><span>Va a lo seguro</span><span>Delira</span></div>
+<div class="dibujo-prueba"><h3>Ponla a prueba</h3><p>Sin memoria relee todo para poner cada punto. En el examen ve medio dibujo de otra persona, que nunca ha visto, y tiene que decir qué es.</p><button type="button" data-q="sin">Quítale la memoria</button><button type="button" data-q="examen">Examínala aquí</button></div>
 <h3>Qué está pasando</h3>
 <p>La red dibuja como tú: decide dónde va la punta del lápiz, un punto detrás de otro. No busca dibujos ni los copia. No tiene ninguno guardado.</p>
 <p>De sus ideas favoritas hace varios dibujos. Luego los mira sin saber qué eran y te enseña el que mejor reconoce.</p>
@@ -321,7 +332,28 @@ const cifras = () => {
           : tomadas,
     );
 };
+// dentro de la obra, estos dos mandos los pone la obra
+$('panel')
+  .querySelector('.dibujo-prueba')
+  .addEventListener('click', (e) => {
+    const q = e.target.dataset.q;
+    if (!q) return;
+    abre(false);
+    if (q === 'examen') examen();
+    else {
+      const si = !olvida;
+      exa?.acaba();
+      if (muro) limpia();
+      tocaVisitante();
+      quitaMemoria(si);
+    }
+  });
 const abre = (v) => {
+  if (v) {
+    const d = $('panel').querySelector('.dibujo-prueba');
+    d.hidden = !!window.OBRA;
+    d.querySelector('button').textContent = olvida ? 'Devuélvele la memoria' : 'Quítale la memoria';
+  }
   $('panel').hidden = !v;
   sec.classList.toggle('dibujo-con-panel', v);
   $('b-dentro').setAttribute('aria-expanded', v);
@@ -373,6 +405,8 @@ const cambiaIntentos = (v) => {
   mente.intentos = Math.round(lim(v, 1, 64));
   clearTimeout(tInt);
   tInt = setTimeout(() => {
+    exa?.acaba();
+    if (muro) limpia();
     tocaVisitante();
     if (!red.length) {
       const q = redonda(DEMOS[0][0]);
@@ -440,6 +474,7 @@ const listaCelulas = (cuales) => {
 let recibido = false;
 // Deja la pieza como nada más abrirse, sin restos de la visita anterior
 const deCero = () => {
+  exa?.acaba();
   if (olvida) {
     olvida = false;
     mente.memoria(true);
@@ -534,13 +569,19 @@ const api = {
     }
   },
   sin(si) {
-    if (si !== olvida) tocaVisitante();
+    exa?.acaba();
+    if (si !== olvida) {
+      if (muro) limpia();
+      tocaVisitante();
+    }
     quitaMemoria(si);
   },
+  quitado: () => olvida,
   pulso: () => mente.pulso(),
   dentro(si) {
     if (si === $('panel').hidden) abre(si);
   },
+  examen: (a) => examen(a),
   // trozos literales de lo que está corriendo, con un número que se puede tocar
   codigo: () => [
     {

@@ -1,6 +1,6 @@
 # Registros del entrenamiento de «decide»
 
-Todo es del 23-12-2026, en horas UTC. Los `.log` y las fotos son los ficheros originales. Los que empiezan por «Salida copiada…» se sacaron por programa de la sesión de trabajo, porque solo salieron en pantalla.
+Todo es del 23-12-2026, en horas UTC. Los `.log` y las fotos son los ficheros originales. Los que empiezan por «Salida copiada…» se sacaron por programa de la consola, porque solo salieron en pantalla.
 
 En las órdenes, `r/` es la carpeta de resultados y los números son: minutos, pesos de entrada (`-` es desde cero), futuros por jugada y ritmo.
 

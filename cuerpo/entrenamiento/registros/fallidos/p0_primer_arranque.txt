@@ -1,3 +1,3 @@
-orden: timeout 60 ./entrena -tics 3e6 -o run/p0 | hora: 2026-12-23 15:50:11 UTC | desde: motor/ | sacado del historial de la sesión
+orden: timeout 60 ./entrena -tics 3e6 -o run/p0 | hora: 2026-12-23 15:50:11 UTC | desde: motor/ | sacado del historial de la consola
 
 /bin/bash: line 327:  1567 Segmentation fault      timeout 60 ./entrena -tics 3e6 -o run/p0

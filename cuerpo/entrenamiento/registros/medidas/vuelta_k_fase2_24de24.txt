@@ -1,4 +1,4 @@
-orden: (timeout 100 node vuelta.mjs motor/run/k_fase2.bin 24 0 1 | cut -c1-500 & timeout 100 node vuelta.mjs motor/run/k_fase2.bin 24 0 0 | cut -c1-500 & wait) | hora: 2026-12-23 16:45:31 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+orden: (timeout 100 node vuelta.mjs motor/run/k_fase2.bin 24 0 1 | cut -c1-500 & timeout 100 node vuelta.mjs motor/run/k_fase2.bin 24 0 0 | cut -c1-500 & wait) | hora: 2026-12-23 16:45:31 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola
 nota: el último número de cada orden es 1 si el cuerpo sale al encuentro de la pata y 0 si no; iban a la vez y la salida no dice cuál es cuál. En la misma llamada iba además una foto de la página
 
 vuelven 24 de 24 mediana 5.5 

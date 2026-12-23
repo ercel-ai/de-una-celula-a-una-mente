@@ -1,4 +1,4 @@
-orden: g++ -O3 -march=native -ffast-math -std=c++20 -DW=16 -DROD0=-1.f entrena.cpp -o entrena_r -lpthread 2>&1 | grep -i error | hora: 2026-12-23 16:38:52 UTC | desde: motor/ | sacado del historial de la sesión
+orden: g++ -O3 -march=native -ffast-math -std=c++20 -DW=16 -DROD0=-1.f entrena.cpp -o entrena_r -lpthread 2>&1 | grep -i error | hora: 2026-12-23 16:38:52 UTC | desde: motor/ | sacado del historial de la consola
 nota: el código usa vectores propios de clang; con g++ no compila
 
 vec.h:14:30: error: '__builtin_elementwise_min' was not declared in this scope

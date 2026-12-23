@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:44:33 y las 16:07:19 UTC. Dos y tres cuerpos con lento.cpp, a distintas velocidades. «descansa 1/2» es la regla del juego: ellas van a la mitad de velocidad. «escapa siempre» es la fracción de posiciones desde las que no la cogen nunca.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 15:44:33 y las 16:07:19 UTC. Dos y tres cuerpos con lento.cpp, a distintas velocidades. «descansa 1/2» es la regla del juego: ellas van a la mitad de velocidad. «escapa siempre» es la fracción de posiciones desde las que no la cogen nunca.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 15:44:33 UTC
 $ [...]

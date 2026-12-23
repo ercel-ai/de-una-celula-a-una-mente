@@ -368,7 +368,7 @@ int main(int ac, char** av) {
       for (int i = 0; i < 8; i++) r.n();
       if (b == qa || b == qb || -o[b].first > .10f)
         seed(x, L);
-      else if (b >= B - B / 3 && it - it0 * 0 > 400) {
+      else if (b >= B - B / 3 && it > 400) {
         f q = 4 + r.u() * 8, cy = 6 + r.u() * (S - 12), cx = 6 + r.u() * (S - 12);
         for (int i = 0; i < S; i++)
           for (int j = 0; j < S; j++)

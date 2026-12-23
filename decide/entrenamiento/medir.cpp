@@ -2,9 +2,11 @@
 //   ./medir carpeta mapas partidas semilla config...
 //   config: pesos.bin:futuros[:repite]   repite = sin la regla de no volver a una situación ya vista
 //           directas                      sin red: los tres van por el camino más corto a por la presa
+//           mano:futuros[:libres:lejos]   sin red: la misma búsqueda con un valor escrito a mano (mano.h)
 // Mismo orden de azar que examen.cpp: con s2.bin:1200 tienen que salir las mismas partidas.
 #include "arbol.h"
 #include "exacto2.h"
+#include "mano.h"
 #include <bitset>
 #include <cmath>
 #include <map>
@@ -16,7 +18,8 @@ struct Config {
   std::string nombre;
   const Red *red = nullptr;
   int futuros = 0;
-  bool repite = false;
+  bool repite = false, mano = false;
+  AMano valor;
 };
 struct Partida {
   int turnos = 0, minimo = 0;
@@ -78,7 +81,10 @@ int main(int ac, char **av) {
     std::string s = av[i];
     Config c;
     c.nombre = s;
-    if (s != "directas") {
+    if (s.rfind("mano:", 0) == 0) {
+      c.mano = true;
+      sscanf(s.c_str(), "mano:%d:%f:%f", &c.futuros, &c.valor.libres, &c.valor.lejos);
+    } else if (s != "directas") {
       size_t a = s.find(':'), b = s.find(':', a + 1);
       std::string f = s.substr(0, a);
       c.futuros = atoi(s.c_str() + a + 1);
@@ -99,6 +105,7 @@ int main(int ac, char **av) {
        *fs = fopen((base + "-calculo.csv").c_str(), "w"),
        *fm = fopen((base + "-mundos.csv").c_str(), "w"),
        *ft = fopen((base + "-trazas.txt").c_str(), "w");
+  if (!fp || !fs || !fm || !ft) return fprintf(stderr, "no existe la carpeta %s\n", dir.c_str()), 1;
   fprintf(fp, "semilla,mundo,partida,config,turnos,minimo\n");
   fprintf(fs, "semilla,mundo,partida,config,calcula,real\n");
   fprintf(fm, "semilla,mundo,ancho,alto,sitios,posiciones,captura_mas_larga,escapa_con_tres,escapa_"
@@ -133,8 +140,15 @@ int main(int ac, char **av) {
         y.s = (q * 1000003ull + g * 7919ull + 1) * 0x9E3779B97F4A7C15ull | 1;
         for (int i = 0; i < 20; i++) y.n();
         auto ev = [&](const Estado &s, float pol[3][7]) {
-          float v = adelante(*K.red, *m, s, *tr, B);
           int k = s.tipo == 1 ? 3 : 1;
+          if (K.mano) {
+            for (int i = 0; i < k; i++) {
+              int n = m->nv[k == 3 ? s.h[i] : s.p];
+              for (int j = 0; j < n; j++) pol[i][j] = 1.f / n;
+            }
+            return K.valor.turnos(*m, s);
+          }
+          float v = adelante(*K.red, *m, s, *tr, B);
           for (int i = 0; i < k; i++) A::blando(tr->lg[i], pol[i], m->nv[k == 3 ? s.h[i] : s.p]);
           return v;
         };
@@ -206,7 +220,7 @@ int main(int ac, char **av) {
             s.tipo = y.k(3);
           } while (fin(s));
           int o = X.t(s);
-          if (o == 255 || !K.red) continue;
+          if (o == 255 || !(K.red || K.mano)) continue;
           piensa(s);
           S[c * NG + g].push_back({t->valor(), o});
         }
@@ -226,7 +240,7 @@ int main(int ac, char **av) {
         apunta();
         while (n < 300) {
           if (s.tipo == 1) {
-            if (K.red) cazadoras(s);
+            if (K.red || K.mano) cazadoras(s);
             else directas(s);
           } else {
             n++;

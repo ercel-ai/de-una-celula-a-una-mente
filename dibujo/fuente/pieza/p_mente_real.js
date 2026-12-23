@@ -9,7 +9,8 @@ const url = URL.createObjectURL(
   datos = RED_DIBUJO.datos;
 let al = {},
   tanda = 0,
-  recuerda = true;
+  recuerda = true,
+  deExamen = null;
 const nuevo = (ramas) => {
   const w = new Worker(url);
   w.postMessage({ tipo: 'iniciar', pesos: datos, wasm: WASM_DIBUJO, ramas });
@@ -18,10 +19,10 @@ const nuevo = (ramas) => {
   w.addEventListener('message', apunta);
   return w;
 };
-// El pulso: cada mensaje de un trabajador trae las multiplicaciones que ha hecho desde el anterior. Se suman las del último segundo
+// El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha hecho desde el anterior. Se suman las del último segundo
 const golpes = [],
   apunta = ({ data: d, target: w }) => {
-    if (d.ops > 0) golpes.push([performance.now(), d.ops, w]);
+    if (d.ops > 0) golpes.push([performance.now(), d.ops, w, d.acabados || 0]);
   };
 const pulso = () => {
   const t = performance.now() - 1000;
@@ -30,6 +31,7 @@ const pulso = () => {
   golpes.splice(0, i);
   return {
     ops: golpes.reduce((s, g) => s + g[1], 0),
+    dibujos: golpes.reduce((s, g) => s + g[3], 0),
     hilos: new Set(golpes.map((g) => g[2])).size,
   };
 };
@@ -63,6 +65,7 @@ for (const w of manos)
   w.onmessage = ({ data: d }) => {
     if (d.tipo === 'error') return console.log('mente', d.mensaje, d.de || '');
     if (d.v !== tanda) return;
+    if (d.tipo === 'examinado') return deExamen(d);
     if (d.tipo === 'puntos') {
       const p = d.datos;
       for (let i = 0; i < p.length; i += 5) llega(p[i], d.v, p[i + 1], p[i + 2], p[i + 3]);
@@ -108,13 +111,7 @@ const elige = (idea) => {
   idea.hecho = true;
   clearTimeout(idea.reloj);
   const l = idea.dibujos,
-    acabados = l.filter((d) => d.soltura !== undefined);
-  const media = acabados.reduce((s, d) => s + d.soltura, 0) / Math.max(1, acabados.length);
-  for (const d of l)
-    if (d.nota !== undefined)
-      // y que le salga natural
-      d.nota = Math.min(1, d.nota * Math.exp(0.3 * ((d.soltura ?? -9) - media)));
-  const puesto = (d) => d.nota ?? (d.soltura !== undefined ? -1 : -2);
+    puesto = (d) => d.nota ?? (d.soltura !== undefined ? -1 : -2);
   l.sort((a, b) => puesto(b) - puesto(a));
   for (const d of l) cand.delete(d.id);
   al.juicio(idea, l[0]);
@@ -268,6 +265,22 @@ return {
     mir = { id, tanda: t, red, pts, c, i: 0, k: ++kMir, mapas: [], mira: [] };
     pasoMirada();
   },
+  examen(lista, t, hecho) {
+    tanda = t;
+    cand.clear();
+    cola = [];
+    deExamen = hecho;
+    manos.forEach((w, i) => {
+      w.libre = false;
+      w.postMessage({
+        tipo: 'examen',
+        v: t,
+        lista: lista
+          .filter((_, k) => k % manos.length === i)
+          .map((q) => ({ id: q.id, puntos: plano(q.puntos) })),
+      });
+    });
+  },
   // quita o devuelve la memoria a todos los trabajadores, también a mitad de un dibujo
   memoria(si) {
     recuerda = si;
@@ -292,6 +305,7 @@ return {
     URL.revokeObjectURL(url);
   },
   trabajadores: NT,
+  ramas: RAMAS,
   ritmo: () => manos.reduce((s, w) => s + (w.ritmo || 0), 0),
   ocupada: () => manos.some((w) => !w.libre),
 };

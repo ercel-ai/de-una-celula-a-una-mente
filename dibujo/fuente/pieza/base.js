@@ -129,7 +129,7 @@ layout(location=0) in vec4 seg;layout(location=1) in vec4 dat;
 out vec2 lp;flat out float Lp,sp0,px,hu,luz,act,fun,sem,punta;
 void main(){int e;vec4 S;float s0,ord=0.;
  if(modo==1){int i=gl_InstanceID%nU;e=gl_InstanceID/nU;S=texelFetch(tru,ivec2(i,0),0);s0=texelFetch(tru,ivec2(i,1),0).x;}
- else{S=seg;s0=dat.x;ord=dat.y;e=int(dat.z);}
+ else{S=seg;s0=dat.x;ord=dat.y;e=int(dat.z);}bool ajeno=modo!=1&&s0<0.;if(ajeno)s0=-1.-s0;
  vec4 a0=texelFetch(ent,ivec2(e,0),0),a1=texelFetch(ent,ivec2(e,1),0),a2=texelFetch(ent,ivec2(e,2),0);
  if(modo==3){if(e!=fe||dat.w!=a2.z){gl_Position=vec4(2,2,2,1);return;}a0=vec4(fan.xy,1.,fan.z);a1=vec4(.55,.62,fan.w,fcur);}
  float cur=modo==2?999.:a1.w,rev=modo==1?1.:clamp(cur-ord,0.,1.);fun=modo==2?a2.w*velo:a1.z*velo;
@@ -139,7 +139,7 @@ void main(){int e;vec4 S;float s0,ord=0.;
  if(max(abs(sa.x)-h.x,abs(sa.y)-h.y)>60.*pu+40.)return;
  vec2 d=sb-sa;float l=length(d);d=l>1e-4?d/l:vec2(1,0);float g=1.+1.6/rp;vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);
  vec2 q=vec2(mix(-rp*g,l+rp*g,c.x),(c.y*2.-1.)*rp*g);gl_Position=vec4((sa+d*q.x+vec2(-d.y,d.x)*q.y)/h,0,1);
- lp=q/rp;Lp=l/rp;sp0=s0*pu/rp;px=rp;float lej=smoothstep(3.2,1.2,R*pu);hu=modo==1?mix(1.02,.72,lej):mix(a1.x,min(1.,a1.x+.34),lej);luz=a1.y*(modo==1?mix(1.1,.42,lej):mix(1.12,1.75,lej))*min(1.,.35+.65*R*pu/minpx);act=modo==1?0.:1.3*exp(-max(0.,cur-ord-1.)*.42);punta=float(rev<1.);sem=a2.x;}`,
+ lp=q/rp;Lp=l/rp;sp0=s0*pu/rp;px=rp;float lej=smoothstep(3.2,1.2,R*pu);hu=ajeno?1.02:modo==1?mix(1.02,.72,lej):mix(a1.x,min(1.,a1.x+.34),lej);luz=a1.y*(modo==1?mix(1.1,.42,lej):mix(1.12,1.75,lej))*min(1.,.35+.65*R*pu/minpx);act=modo==1||ajeno?0.:1.3*exp(-max(0.,cur-ord-1.)*.42);punta=float(rev<1.);sem=a2.x;}`,
       `${GLSL_CELULA}
 in vec2 lp;flat in float Lp,sp0,px,hu,luz,act,fun,sem,punta;uniform float t;out vec4 o;
 vec3 tono(float h){vec3 c=mix(vec3(.05,.08,.75),vec3(.07,.28,1.),smoothstep(0.,.42,h));c=mix(c,vec3(.26,.74,1.),smoothstep(.36,.80,h));return mix(c,vec3(.80,.95,1.),.85*smoothstep(.86,1.05,h));}
@@ -760,7 +760,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
     const ultima = () => (red.length ? red[red.length - 1] : [128, 128, 1]);
     let red = []; // las fichas de tu dibujo, como las ve la red
-    const pon = (e, x, y, pl) => {
+    const pon = (e, x, y, pl, ajeno) => {
       const o = e.n++;
       if (!pl) {
         if (hoy.n < CAPS) {
@@ -770,7 +770,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           d[i + 1] = e.py;
           d[i + 2] = x;
           d[i + 3] = y;
-          d[i + 4] = e.arc;
+          d[i + 4] = ajeno ? -1 - e.arc : e.arc;
           d[i + 5] = o;
           d[i + 6] = e.i;
           d[i + 7] = e.gen;
@@ -874,6 +874,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     //PINTA
 
     //CONTROLES
+
+    //EXAMEN
     return api;
   }
   //CONTRATO

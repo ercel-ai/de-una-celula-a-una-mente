@@ -1,4 +1,4 @@
-orden: (node vuelta.mjs motor/run/k_ult.bin 12 .12 1 & node vuelta.mjs motor/run/k_ult.bin 12 .12 0 & wait) | hora: 2026-12-23 16:20:25 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+orden: (node vuelta.mjs motor/run/k_ult.bin 12 .12 1 & node vuelta.mjs motor/run/k_ult.bin 12 .12 0 & wait) | hora: 2026-12-23 16:20:25 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola
 nota: con la pata lanzada más lejos e imán de .17; iban a la vez y la salida no dice cuál es cuál
 
 vuelven 10 de 12 mediana 6.5 

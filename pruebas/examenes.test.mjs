@@ -1,10 +1,11 @@
-// Exámenes en pequeño, con lo mismo que corre en la página. No sustituyen a los grandes
+// Exámenes en pequeño. La que anda y la que dibuja, con el motor de la página; la que caza y la que
+// escribe, con su programa en C++ y los mismos pesos. No sustituyen a los grandes
 // (docs/RESULTADOS.md): avisan si un cambio estropea lo que las redes saben hacer.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { b64, carpeta, compila, lanza, lee, LETRAS, ruta, texto } from './comun.mjs';
+import { avx512, b64, carpeta, compila, lanza, lee, LETRAS, ruta, texto } from './comun.mjs';
 
 test('la que anda: 48 cuerpos de cinco patas, con mensajes y sin ellos', () => {
   const d = carpeta();
@@ -18,7 +19,7 @@ test('la que anda: 48 cuerpos de cinco patas, con mensajes y sin ellos', () => {
   assert.ok(sinAprender < 0.2 && aprendido > 0.8, `rodillas cruzadas: de ${sinAprender} a ${aprendido} m/s`);
 });
 
-test('la que caza: 32 partidas contra una presa perfecta, imaginando 200 futuros y sin imaginar', () => {
+test('la que caza: 32 partidas contra una presa perfecta, imaginando 200 futuros y sin imaginar', { skip: avx512 ? false : 'hace falta AVX-512' }, () => {
   const p = compila('decide/entrenamiento', 'examen.cpp', ['-fopenmp', '-std=c++20']);
   const gana = (futuros) =>
     +lanza(p, [ruta('decide/entrenamiento/pesos.bin'), futuros, '2', '16', '2026']).match(/PERFECTA: caza ([\d.]+)%/)[1];
@@ -64,7 +65,7 @@ test('la que dibuja: 512 dibujos que no ha visto, con el motor y los pesos de la
   [22, 46, 73].forEach((min, q) => assert.ok(pct[q] >= min, `con el ${cortes[q] * 100} % del dibujo acierta el ${pct[q].toFixed(1)} %`));
 });
 
-test('la que escribe: cada forma crece desde una célula y se recompone al borrarle un trozo', () => {
+test('la que escribe: cada forma crece desde una célula y se recompone al borrarle un trozo', { skip: avx512 ? false : 'hace falta AVX-512' }, () => {
   const p = compila('entrenamiento', 'examen.cpp', ['-fopenmp', '-std=c++20']);
   const sal = lanza(p, [LETRAS, '1', '1', '296'], { cwd: ruta('entrenamiento') });
   const pasos = Object.fromEntries(

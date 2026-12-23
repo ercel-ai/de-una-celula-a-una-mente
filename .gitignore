@@ -9,3 +9,10 @@ dibujo/fuente/datos/raw/
 dibujo/fuente/datos/npz/
 entrenamiento/targets.npz
 entrenamiento/targets.png
+cuerpo/entrenamiento/cuerpo.wasm
+cuerpo/entrenamiento/run/
+cuerpo/entrenamiento/salida.json
+decide/entrenamiento/medir
+decide/entrenamiento/web/
+dibujo/fuente/entrenador/entrenador
+dibujo/fuente/entrenador/*.bin

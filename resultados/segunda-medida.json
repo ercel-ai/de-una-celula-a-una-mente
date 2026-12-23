@@ -1,6 +1,6 @@
 {
  "que": "Hecha aparte de las anteriores, en otra máquina y con los motores recompilados desde el código. No las sustituye: dice si se sostienen.",
- "fecha": "23 de diciembre de 2026, de 18:25 a 19:05 (hora universal)",
+ "fecha": "23 de diciembre de 2026, de 18:25 a 19:40 (hora universal)",
  "maquina": "cuatro núcleos Xeon a 2,8 GHz, sin tarjeta gráfica",
  "motores": {
   "que": "Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.",
@@ -10,8 +10,8 @@
    "dibujo"
   ],
   "bytes": {
-   "cuerpo": 72858,
-   "decide": 41783
+   "cuerpo": 74344,
+   "decide": 41727
   }
  },
  "decide": {
@@ -21,7 +21,7 @@
    "de": 480,
    "segundos": 15.9,
    "minimo": 8.4,
-   "directas": 4,
+   "directas": 1,
    "error_calculo_s": 0.7,
    "publicado": 479
   },
@@ -145,5 +145,26 @@
    93.8
   ],
   "azar": 0.39
+ },
+ "desde_cero": {
+  "que": "Con las recetas `desde-cero.sh`, en otra máquina. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.",
+  "cabecera": [
+   "",
+   "La de la página",
+   "La nueva"
+  ],
+  "filas": [
+   [
+    "La que caza, imaginando 1.200 futuros",
+    "479 de 480, en 14,4 s de media",
+    "473 de 480, en 12,9 s de media"
+   ],
+   [
+    "La que caza, sin imaginar",
+    "38 de 480",
+    "38 de 480"
+   ]
+  ],
+  "nota": "Es una repetición de cada una, no un promedio."
  }
 }

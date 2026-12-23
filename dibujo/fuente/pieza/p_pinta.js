@@ -125,8 +125,11 @@ const mueveTodo = (dt) => {
   }
   // con el ratón encima de una idea, se ve en grande sobre tu trazo antes de elegirla
   {
-    const q =
-      encima && raton.hay && encima.fin && lejos < 0.3 && !trazando && !(ia && ia.e === encima)
+    const q = muro
+      ? encima?.fin
+        ? encima
+        : muro.ve
+      : encima && raton.hay && encima.fin && lejos < 0.3 && !trazando && !(ia && ia.e === encima)
         ? encima
         : null;
     if (q && fan.e !== q) {
@@ -360,6 +363,7 @@ const rotula = () => {
     n = vertical ? 5 : 8,
     l = [];
   if (encima && encima.c >= 0) l.push(encima);
+  if (muro?.ve && !encima) l.push(muro.ve);
   if (lejos < 0.35)
     for (let i = 0; i < nE; i++) {
       const e = ents[i];
@@ -396,14 +400,18 @@ const rotula = () => {
     let r = rot.find((r) => r.e === e) || rot.find((r) => !r.e);
     if (!r) continue;
     r.e = e;
-    if (r.c !== e.c) {
-      r.c = e.c;
-      r.s.textContent = ES[e.c];
-      r.an = ES[e.c].length * 7.4 + 8;
+    const tx = muro ? (e.bien ? ES[e.c] : `dice ${ES[e.dice]}, era ${ES[e.c]}`) : ES[e.c];
+    if (r.c !== tx) {
+      r.c = tx;
+      r.s.textContent = tx;
+      r.an = tx.length * 7.4 + 8;
     }
-    r.s.classList.toggle('dibujo-uno', e === encima || e.k === 0);
+    r.s.classList.toggle('dibujo-uno', e === encima || e.k === 0 || !!muro);
     e.yb = e.yb === undefined ? bajo(e) : e.yb + (bajo(e) - e.yb) * 0.12;
-    const p = aVentana(e.x, e.y - e.s * (e.yb - 128), e.z, c),
+    const p =
+        muro && e === muro.ve && !encima
+          ? aVentana(0, -128, 0, c)
+          : aVentana(e.x, e.y - e.s * (e.yb - 128), e.z, c),
       q = lim(p[0], 40, AN - 40);
     r.s.style.transform = `translate(${q.toFixed(1)}px,${(p[1] + 9).toFixed(1)}px) translate(-50%,0)`;
     const pisa = hay.some(

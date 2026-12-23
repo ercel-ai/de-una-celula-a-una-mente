@@ -352,6 +352,17 @@ html[data-acto] .decide-arriba {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
+.decide-dentro .decide-examina {
+  scroll-margin-top: 22px;
+  border: 1px solid #3a56b8;
+  border-radius: 999px;
+  padding: 0 20px;
+  min-height: 46px;
+  color: #eaf4ff;
+}
+.decide-dentro .decide-tuyo canvas {
+  margin: 4px 0 10px;
+}
 .decide-dentro .decide-cierra {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 18px);

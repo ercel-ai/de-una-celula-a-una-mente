@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { b64, carpeta, constante, hay, lanza, lee, ruta, texto } from './comun.mjs';
+import { b64, carpeta, constante, datos, hay, lanza, lee, ruta, texto } from './comun.mjs';
 
 const clang = hay('clang++', '--version') ? lanza('clang++', ['--version']).match(/version (\S+?)[ (\n]/)?.[1] : null;
 const sinClang = clang?.startsWith('18.1.3') ? false : `hace falta clang 18.1.3 (hay ${clang ?? 'ninguno'})`;
@@ -34,6 +34,7 @@ test('la que dibuja: las cuatro versiones del motor salen idénticas', { skip: s
 });
 
 test('la obra (web/) lleva las piezas tal como están en sus carpetas', () => {
-  for (const f of ['cuerpo/cuerpo.js', 'dibujo/dibujo.js', 'dibujo/motor.js', 'dibujo/pesos.js', 'decide/decide.js', 'decide/decide-motor.js', 'decide/decide-pesos.js'])
+  for (const f of ['cuerpo/cuerpo.js', 'dibujo/dibujo.js', 'dibujo/motor.js', 'dibujo/pesos.js', 'decide/decide.js', 'decide/decide-motor.js', 'decide/decide-pesos.js', 'cuerpo/cuerpo.css', 'dibujo/dibujo.css', 'decide/decide.css'])
     assert.ok(lee(f).equals(lee(`web/${path.basename(f)}`)), `${f} no es igual que su copia de web/`);
+  for (const p of ['cuerpo', 'dibujo', 'decide']) assert.deepEqual(datos(p, `web/datos-${p}.js`), datos(p), `web/datos-${p}.js no dice lo mismo que ${p}/datos.js`);
 });

@@ -1,4 +1,4 @@
-orden: (node vuelta.mjs motor/run/k_ult.bin 12 .2 1 & node vuelta.mjs motor/run/k_ult.bin 12 .3 0 & wait) | hora: 2026-12-23 16:20:38 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la sesión
+orden: (node vuelta.mjs motor/run/k_ult.bin 12 .2 1 & node vuelta.mjs motor/run/k_ult.bin 12 .3 0 & wait) | hora: 2026-12-23 16:20:38 UTC | desde: la carpeta que contiene motor/ y cuerpo/ | sacado del historial de la consola
 nota: pesos a mitad de la fase k; imán de .24 metros; iban a la vez y la salida no dice cuál es cuál
 
 vuelven 12 de 12 mediana 3.5 

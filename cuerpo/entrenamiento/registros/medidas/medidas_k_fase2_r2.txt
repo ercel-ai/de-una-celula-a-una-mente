@@ -1,4 +1,4 @@
-orden: for L in 6,1 5,2 4 3; do timeout 100 node medidas.mjs run/k_fase2.bin run/r_ult.bin $L & done; wait | hora: 2026-12-23 16:45:03 UTC | desde: motor/ | sacado del historial de la sesión
+orden: for L in 6,1 5,2 4 3; do timeout 100 node medidas.mjs run/k_fase2.bin run/r_ult.bin $L & done; wait | hora: 2026-12-23 16:45:03 UTC | desde: motor/ | sacado del historial de la consola
 nota: primera versión del guion, que medía la columna «con ruido» con .13 en vez de .165; r_ult.bin era en ese momento el de la fase r2, que se descartó
 
 3 normal 0.27 (med 0.06 min -0.00) | sin mensajes 0.14 (med 0.00 min -0.00) | hielo 0.41 (med 0.54 min -0.00) | cruzado sin aprender 0.17 (med 0.12 min -0.00) | cruzado y aprendido 0.00 (med 0.00 min -0.00) con ruido 0.09 (med 0.05 min 0.00)

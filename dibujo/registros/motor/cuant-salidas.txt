@@ -15,8 +15,6 @@ float + act 8 bits                 ciego 7.8655 (-0.0002) clase 7.6994 (-0.0021)
 real	1m6.595s
 user	1m55.346s
 sys	0m12.798s
-Command did not complete within its 120s timeout and was moved to the background (ID: b9472am7f). Output is being written to: borrador If it exits while you are still working you will be notified, but it is terminated when you give your final response and no notification can follow that — so do not end your turn to wait for it; if you need its result, wait for it before giving your final response. It is running now: do not start a second copy while it runs. To check interim output, use Read on that file path.
-Session cwd remains trabajo/; directory changes made by the backgrounded command do not apply to subsequent commands.
 
 ===== 2026-12-23T16:17:07 UTC
 $ cd trabajo/motor/pruebas; cp ../../corre/v2.bin foto.bin && taskset -c 0,1 nice python3 ../../corre/a_pt.py foto.bin foto.pt && taskset -c 0,1 nice python3 cuant.py foto.pt; tail -3 ../../corre/v2.log

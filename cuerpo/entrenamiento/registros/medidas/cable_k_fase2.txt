@@ -1,4 +1,4 @@
-orden: for w in k_fase2 m_ult; do for L in 4 5 6; do node cable.mjs run/$w.bin 0 $L & done; done; wait | hora: 2026-12-23 16:38:22 UTC | desde: motor/ | sacado del historial de la sesión
+orden: for w in k_fase2 m_ult; do for L in 4 5 6; do node cable.mjs run/$w.bin 0 $L & done; done; wait | hora: 2026-12-23 16:38:22 UTC | desde: motor/ | sacado del historial de la consola
 nota: aquí van las tres líneas de k_fase2; las de m_ult están en fallidos/cable_m.txt. Antes de cruzar | cruzadas | sin cruzar otra vez
 
 run/k_fase2.bin patas 4 ruido 0 0.60 0.63 0.90 1.09 1.00 0.93 0.94 0.93 0.89 0.88 0.90 0.90 0.94 0.93 0.93 | 0.54 0.50 0.47 0.25 0.16 0.13 0.11 0.09 0.08 0.13 0.10 0.11 0.09 0.10 0.10 0.11 0.11 0.06 0.08 0.09 0.06 0.07 0.09 0.08 0.10 0.09 0.07 0.09 | 0.44 0.60 0.68 0.83 0.73 0.67 0.79 0.82 0.83 0.76 0.82 0.86 0.87 0.87 0.90 0.94 |

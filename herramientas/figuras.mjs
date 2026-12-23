@@ -78,8 +78,9 @@ const dibujo = datos('dibujo');
   paneles.push(['Dibuja', { series: [{ x: imagina.x, y: imagina.y, c: AZUL }], ejex: 'minutos', ejey: '% de aciertos, tras cada punto del dibujo', ymax: 60, marcasY: [0, 20, 40, 60], marcasX: [0, 20, 40, 60, 80], xmax: 80, final: (v) => `${es(v)} %` }]);
   if (decide.curva) {
     const c = [decide.curva].flat()[0];
-    const tope = Math.max(...c.y) > 100 ? 480 : 100;
-    paneles.push(['Caza', { series: [{ x: c.x, y: c.y, c: AZUL }], ejex: c.ejex, ejey: c.ejey, ymax: tope, marcasY: [0, tope / 2, tope], marcasX: [0, Math.round(Math.max(...c.x) / 2), Math.round(Math.max(...c.x))] }]);
+    const tope = +c.ejey.match(/ de (\d+)/)[1];
+    const miles = c.x.map((x) => x / 1000);
+    paneles.push(['Caza', { series: [{ x: miles, y: c.y, c: AZUL }], ejex: `miles de ${c.ejex}`, ejey: c.ejey, ymax: tope, marcasY: [0, tope / 2, tope], marcasX: [0, 10, 20, 30, 40] }]);
   }
   let o = '';
   paneles.forEach(([nombre, p], i) => {
@@ -87,7 +88,7 @@ const dibujo = datos('dibujo');
     const y0 = 140 + ((i / 2) | 0) * 250;
     o += t(x0 - 38, y0 - 34, nombre, { c: TINTA, w: 600, z: 15 }) + ejes({ x0, y0, w: 330, h: 130, ...p });
   });
-  F.aprender = hoja(920, 100 + Math.ceil(paneles.length / 2) * 250, 'Lo que aprenden, del cuaderno de cada entrenamiento', 'Cada una desde números al azar, en cuatro núcleos y sin tarjeta gráfica.', o);
+  F.aprender = hoja(920, 100 + Math.ceil(paneles.length / 2) * 250, 'Lo que aprenden mientras entrenan', 'Cada una desde números al azar, en cuatro núcleos y sin tarjeta gráfica.', o);
 }
 
 // ---- quitar: qué pasa al quitar una decisión de ingeniería ----
@@ -106,7 +107,7 @@ const dibujo = datos('dibujo');
     o += t(892, y + 30, d.unidad, { a: 'end', z: 12 });
     y += 72;
   }
-  F.quitar = hoja(920, y - 8, 'Qué pasa al quitar una decisión', 'La misma red, los mismos casos, con la pieza de ingeniería y sin ella.', o);
+  F.quitar = hoja(920, y - 8, 'Qué pasa al quitar una decisión', 'Los mismos casos, con la pieza de ingeniería y sin ella.', o);
 }
 
 // ---- futuros: cuánto gana por imaginar ----
@@ -150,12 +151,14 @@ const dibujo = datos('dibujo');
 }
 
 const mira = process.argv.includes('--mira');
+// Algunas carpetas en la nube añaden a las imágenes un sello de procedencia: no cuenta como cambio.
+const sinSello = (t) => t.replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace(/ xmlns:c2pa="[^"]*"/, '');
 fs.mkdirSync(ruta('docs/figuras'), { recursive: true });
 let mal = 0;
 for (const [n, s] of Object.entries(F)) {
   const p = ruta('docs/figuras', `${n}.svg`);
   if (mira) {
-    if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) mal++, console.error(`docs/figuras/${n}.svg no está al día`);
+    if (!fs.existsSync(p) || sinSello(fs.readFileSync(p, 'utf8')).trim() !== s.trim()) mal++, console.error(`docs/figuras/${n}.svg no está al día`);
   } else fs.writeFileSync(p, s);
 }
 process.exit(mal ? 1 : 0);

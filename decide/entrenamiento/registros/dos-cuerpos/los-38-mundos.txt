@@ -1,4 +1,4 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:45:47 y las 16:07:19 UTC. Son las líneas «K=2 descansa 1/2» de lento.txt, sin repetir mundos: dos cuerpos a la mitad de velocidad que la presa.
+Salida de la consola del 23-12-2026, entre las 15:45:47 y las 16:07:19 UTC. Son las líneas «K=2 descansa 1/2» de lento.txt, sin repetir mundos: dos cuerpos a la mitad de velocidad que la presa.
 
 ### 16:02:26 y 16:04:16 UTC: 9 mundos
 K=2 descansa 1/2 N=155 max=18 escapa siempre=0.9836 media=1.0

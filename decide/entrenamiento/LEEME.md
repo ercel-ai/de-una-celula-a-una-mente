@@ -21,15 +21,16 @@ Desde cero, la entrada es `-`. La red de la página salió de tres arranques seg
     SOLO=1 MEJ=1.0 ./entrena r/s.bin 10 r/base3.bin 210 1.5e-3   # solo la parte que elige jugada
     SOLO=2 MEJ=1.0 ./entrena r/t.bin 11 r/base6.bin 250 1.5e-3   # y luego también la que calcula el tiempo
 
-Son unos 34 minutos en total. Seguir con la red entera desde unos pesos buenos la empeora: se intentó siete veces. Los registros originales, las órdenes exactas y lo que salió mal están en `registros/ORDENES.md`.
+Son unos 34 minutos en total. Seguir con la red entera desde unos pesos buenos no la mejoró en ninguno de los siete intentos. Los registros originales, las órdenes exactas y lo que salió mal están en `registros/ORDENES.md`.
 
 ## Medir
 No fiarse de la pérdida: medir jugando.
 - `medir.cpp`: el examen grande. Partida a partida, contra una presa que juega con la solución exacta, con la red que se quiera y los futuros que se quieran. Escribe los CSV de `medidas/`.
 
       g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medir.cpp -o medir
-      ./medir carpeta 10 16 424201 pesos.bin:1200 pesos.bin:0 directas
+      mkdir -p carpeta && ./medir carpeta 10 16 424201 pesos.bin:1200 pesos.bin:0 directas
 
+- `mano.h`: el rival. La misma búsqueda y los mismos futuros, con un valor escrito a mano en vez de la red (`./medir carpeta 10 16 424201 mano:1200:1:1`). Los dos pesos se eligieron en otros mundos.
 - `datos.py`: de esos CSV saca `datos.js`. Ninguna cifra se escribe a mano.
 - `examen_web.cpp` y `resuelve.h`: el mismo examen dentro del navegador. `resuelve.h` da los mismos valores que `exacto2.h` (`prueba_resuelve.cpp`: 2.334 millones de comparaciones, ninguna distinta) en medio segundo y un solo hilo. `examen_pagina.mjs` juega las 480 partidas con lo que hay en la página.
 - `duelo.cpp`: contra sí misma y contra quien huye. `suenos.cpp`: cuántos futuros imaginados acaban en captura.

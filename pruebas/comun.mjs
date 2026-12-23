@@ -3,7 +3,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import process from 'node:process';
 import vm from 'node:vm';
+
+if (+process.versions.node.split('.')[0] < 22) throw new Error(`hace falta Node 22 o posterior (hay ${process.versions.node})`);
 
 export const RAIZ = path.resolve(import.meta.dirname, '..');
 export const ruta = (...p) => path.join(RAIZ, ...p);
@@ -15,9 +18,9 @@ export const constante = (fichero, nombre) =>
   vm.runInNewContext(`${texto(fichero)};${nombre}`, { atob, window: {} });
 
 /** Lee un datos.js y devuelve window.DATOS[pieza]. */
-export const datos = (pieza) => {
+export const datos = (pieza, fichero = `${pieza}/datos.js`) => {
   const w = {};
-  vm.runInNewContext(texto(`${pieza}/datos.js`), { window: w });
+  vm.runInNewContext(texto(fichero), { window: w });
   return w.DATOS[pieza] ?? Object.values(w.DATOS)[0];
 };
 
@@ -51,3 +54,12 @@ export function compila(dir, fuente, opciones = [], compilador = 'g++') {
 
 /** Los pesos de la que escribe que lleva la página. */
 export const LETRAS = ['red-ercel.bin', 'c.bin', 'red-30000.bin'].find((f) => fs.existsSync(ruta('entrenamiento', f)));
+
+/** Lee la salida de entrenamiento/examen.cpp. */
+export function examenLetras(fichero = 'resultados/letras.txt') {
+  if (!fs.existsSync(ruta(fichero))) return null;
+  const t = texto(fichero);
+  const [, formas, veces] = t.match(/: (\d+) formas x (\d+) veces/).map(Number);
+  const filas = [...t.matchAll(/^ *(\d+) +([\d.]+) +([\d.]+) +([\d.]+) +(\d+) de (\d+)/gm)].map((m) => m.slice(1).map(Number));
+  return { formas, veces, filas: filas.map(([paso, parecido, p10, peor, bien, de]) => ({ paso, parecido, p10, peor, bien, de })) };
+}

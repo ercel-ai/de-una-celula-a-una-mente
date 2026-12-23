@@ -184,6 +184,16 @@ EX void traslada(int l, int k, int b, float x, float y, float zz, float vx, floa
   c.v[b].y[k] += vy;
   c.v[b].z[k] += vz;
 }
+EX void ponRumbo(float v) {
+  RUMBO = v;
+}
+// la altura del suelo para una criatura concreta: en las medidas, cada una puede llevar su relieve
+EX float alturaDe(int l, int k, float x, float y) {
+  V3 n;
+  vf h;
+  M[l].c.suelo(v3(F(x), F(y), F(0)), h, n);
+  return h[k];
+}
 EX float altura(float x, float y) {
   V3 n;
   vf h;

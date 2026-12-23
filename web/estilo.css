@@ -970,7 +970,7 @@ h1 span {
   #directo {
     position: absolute;
     left: 18px;
-    top: calc(env(safe-area-inset-top, 0px) + 50px);
+    top: calc(env(safe-area-inset-top, 0px) + 54px);
     margin: 0;
     font-size: 13px;
     gap: 8px;

@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:50:04 y las 16:12:08 UTC. Los arranques desde cero que se abandonaron antes del bueno. De los dos primeros solo queda lo que se vio en pantalla; de los otros dos, v1-a.log y v2-a.log.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 15:50:04 y las 16:12:08 UTC. Los arranques desde cero que se abandonaron antes del bueno. De los dos primeros solo queda lo que se vio en pantalla; de los otros dos, v1-a.log y v2-a.log.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 15:50:04 UTC
 $ mkdir -p r && FOTOS=r/foto nohup ./entrena r/a.bin 240 - 48 1.5e-3 > r/a.log 2>&1 & sleep 75; cd ; tail -5 r/a.log

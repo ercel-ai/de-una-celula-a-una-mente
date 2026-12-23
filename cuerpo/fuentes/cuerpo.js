@@ -98,7 +98,7 @@ window.PIEZAS.cuerpo = (() => {
 <div class="cuerpo-pie"><div class="cuerpo-voz" aria-live="polite">
 <p data-f="nace">Acaba de nacer.<br>Nadie le ha enseñado a andar.</p>
 <p data-f="muchas">Practicaron <b>1536</b> a la vez.<br>Aprende uno, aprenden todos.</p>
-<p data-f="anda">Cada trozo es la misma IA.<br>Andan sin que nadie mande.</p>
+<p data-f="anda">Cada trozo es la misma IA.<br>Andan porque se hablan.</p>
 <p data-f="rota">Le falta una pata.<br>Cambia el paso ella sola.</p>
 <p data-f="desmonta">La has desmontado entera.<br>Cada pata lleva la misma IA.</p>
 <p data-f="sola">Desmontada entera.<br>Cada pata lleva la misma IA.</p>
@@ -112,24 +112,24 @@ window.PIEZAS.cuerpo = (() => {
 <p data-f="medias">Se oyen a medias.<br>Les cuesta andar.</p>
 <p data-f="oyen">Vuelven los mensajes.<br>Y vuelven a andar.</p>
 <p data-f="hielo">Ahora pisan hielo.<br>Nadie se lo ha dicho.</p>
-<p data-f="suelo">El suelo ha cambiado.<br>Solo notan el que pisan.</p>
+<p data-f="suelo">El suelo ha cambiado.<br>Solo notan el que tienen debajo.</p>
 <p data-f="cruce">Les has cruzado las rodillas.<br>Lo que sabían ya no les sirve.</p>
-<p data-f="otravez">Así volvieron a practicar.<br>Ya llevan <b class="cuerpo-mas"></b> más.</p>
+<p data-f="otravez">Así volvieron a practicar.<br>Ya suman <b class="cuerpo-mas"></b> más.</p>
 <p data-f="alreves">Andan con las rodillas al revés.<br>Lo han aprendido otra vez.</p>
-<p data-f="edad">Así andaban con <b class="cuerpo-ed"></b><br>de práctica.</p>
+<p data-f="edad">Así andaban con <b class="cuerpo-ed"></b><br>de práctica entre todos.</p>
 </div>
 <div class="cuerpo-mandos"><label for="cuerpo-edad"><span>Práctica</span><output class="cuerpo-ed" for="cuerpo-edad"></output></label><input id="cuerpo-edad" type="range" min="0" step="1" aria-label="Cuánta práctica llevan">
 <div class="cuerpo-botones"><button type="button" data-b="desmonta">Desmontarla</button><button type="button" data-b="onda">Empujar</button><button type="button" data-b="suelo" aria-pressed="false">Colinas</button><button type="button" data-b="hielo" aria-pressed="false">Hielo</button><button type="button" data-b="cables" aria-pressed="false">Cruzar cables</button></div></div></div>
 <section class="cuerpo-dentro" hidden aria-label="Cómo funciona"><button type="button" class="cuerpo-cerrar" data-b="cerrar">Cerrar</button>
 <h2>Córtale los nervios</h2>
-<p>Cada trozo del cuerpo ejecuta la misma red neuronal: <span class="cuerpo-np"></span> números. Hay <span class="cuerpo-copias"></span> copias en este cuerpo. Cada copia siente su postura, su velocidad, su esfuerzo, el suelo que tiene debajo y hacia dónde está la luz. Sabe qué pieza es y qué lleva enganchado. Y lee la memoria de los trozos a los que está unida. Nada más.</p>
+<p>Cada trozo del cuerpo ejecuta la misma red neuronal: <span class="cuerpo-np"></span> números. Hay <span class="cuerpo-copias"></span> copias en este cuerpo. Cada copia siente su postura, su velocidad, su esfuerzo y el suelo que tiene debajo. Se le dice hacia dónde ir y a qué velocidad. Sabe qué pieza es, cuánto mide, qué acaba de pedir a sus músculos y qué lleva enganchado. Lo demás se lo cuentan los trozos a los que está unida. Las patas no se hablan entre sí: todo pasa por el centro, que lleva la misma red.</p>
 <button type="button" class="cuerpo-gordo" data-b="nervio" aria-pressed="false">Cortar los mensajes</button>
 <h3>Quién pisa y cuándo</h3><canvas class="cuerpo-paso" role="img" aria-label="Apoyos de cada pata en los últimos seis segundos"></canvas>
 <p class="cuerpo-pasot">Una línea por pata, encendida mientras pisa. Arranca una y mira cómo las demás se reparten el turno. Ahora avanza a <span class="cuerpo-vel">0,0</span> metros por segundo.</p>
 <h3>Ponle otras patas</h3><div class="cuerpo-fila" role="group" aria-label="Número de patas"><button type="button" data-p="3">3</button><button type="button" data-p="4">4</button><button type="button" data-p="5" aria-pressed="true">5</button><button type="button" data-p="6">6</button><button type="button" data-g="1" aria-pressed="false">Gravedad de la Luna</button></div>
 <h3>Qué se ha medido</h3><div class="cuerpo-tabla"></div>
 <h3>Cómo se ha hecho</h3><div class="cuerpo-hecho"></div>
-<p class="cuerpo-cred">La idea de repetir la misma red en cada pieza del cuerpo es de Pathak y otros (NeurIPS 2019) y de Huang, Mordatch y Pathak (ICML 2020). Hablar solo con los vecinos, como en la portada, de Mordvintsev y otros (Distill, 2020). Se entrena con PPO, de Schulman y otros (2017), con muchas copias a la vez, como Rudin y otros (2021). La física sigue los pasos pequeños de Macklin y otros (2019) y las uniones blandas de Erin Catto (2024). Robots reales que se rehacen tras un golpe: Yim y otros (2007).</p></section>`;
+<p class="cuerpo-cred">La idea de repetir la misma red en cada pieza del cuerpo es de Pathak y otros (NeurIPS 2019) y de Huang, Mordatch y Pathak (ICML 2020). Hablar solo con los vecinos, como en la portada, de Mordvintsev y otros (Distill, 2020). Se entrena con PPO, un método que prueba, puntúa y corrige la red a pasos cortos, de Schulman y otros (2017), con muchas copias a la vez, como Rudin y otros (2021). La física sigue los pasos pequeños de Macklin y otros (2019) y las uniones blandas de Erin Catto (2024). Robots reales que se rehacen tras un golpe: Yim y otros (2007).</p></section>`;
   const $ = (s) => sec.querySelector(s),
     $$ = (s) => sec.querySelectorAll(s);
   const textoEdad = (t) => {
@@ -239,6 +239,7 @@ window.PIEZAS.cuerpo = (() => {
             manada += m.manada;
             if (!--faltan) {
               cuentas.total = manada + 1;
+              todos({ q: 'nervio', v: nervio });
               si();
             }
           } else if (m.q === 'cuadro') recibeCuadro(m, w);
@@ -443,7 +444,7 @@ window.PIEZAS.cuerpo = (() => {
     $('#cuerpo-edad').value = i;
     $('#cuerpo-edad').setAttribute('aria-valuetext', textoEdad(TODAS[i].t));
     if (deMano && i < F) ponFase('edad');
-    else if (deMano) ponFase(cruzado ? 'alreves' : 'anda');
+    else if (deMano) ponFase(reposo());
   }
   const ponTramo = () => {
     const e = $('#cuerpo-edad');
@@ -472,7 +473,7 @@ window.PIEZAS.cuerpo = (() => {
       suena('union');
     }
     if (habla()) ponFase(habla());
-    else if (habia) ponFase('oyen');
+    else if (habia) ponFase(edad === tope() && ap < 0 ? 'oyen' : reposo());
   }
   // el encuadre abarca al cuerpo y a la pata que vuelve; si nadie toca, la cámara gira muy despacio
   let mezS = 0,
@@ -623,19 +624,24 @@ window.PIEZAS.cuerpo = (() => {
         luz[1] += (y - luz[1]) * Math.min(1, dt * 1.2);
       }
     }
+    // la película corta los mensajes y los devuelve ella, también si alguien toca mientras tanto
+    if (cuentas.corte === 1 && (tocado || (fase === 'mudos' && tf > 2.7))) {
+      cuentas.corte = 2;
+      ponNervio(1);
+    }
     if (peli) {
-      if (fase === 'anda' && tf > 1.8 && !cuentas.corte) {
-        cuentas.corte = 1;
-        ponNervio(0);
-      } else if (fase === 'mudos' && tf > 2.7 && cuentas.corte === 1) {
-        cuentas.corte = 2;
-        ponNervio(1);
-      }
-      if (fase === 'oyen' && tf > 2.7 && !cuentas.sola) {
+      if (
+        modo.azar
+          ? fase === 'anda' && tf > 4.5 && !cuentas.sola
+          : fase === 'oyen' && tf > 2.7 && !cuentas.sola
+      ) {
         cuentas.sola = 1;
         desmon = T;
         ponFase('sola');
         uno({ q: 'desmonta', brio: movilV() ? 0.7 : 0.95 });
+      } else if (!modo.azar && fase === 'anda' && tf > 1.8 && !cuentas.corte) {
+        cuentas.corte = 1;
+        ponNervio(0);
       }
       if (cuentas.sola && !acabado && ((fase === 'entera' && tf > 1.9) || T - T0 > 26)) {
         acabado = true;
@@ -1165,10 +1171,16 @@ window.PIEZAS.cuerpo = (() => {
       accion.dentro();
     },
     nervio() {
-      if (fase) toca();
-      ponNervio(mudo() ? 1 : 0);
+      const v = mudo() ? 1 : 0;
+      elige();
+      ponNervio(v);
     },
   };
+  // quien mira decide sobre los mensajes: la película ya no los toca
+  function elige() {
+    if (cuentas.corte === 1) cuentas.corte = 2;
+    if (fase) toca();
+  }
   const pulsa = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -1425,18 +1437,20 @@ window.PIEZAS.cuerpo = (() => {
         return true;
       });
     },
-    // cada vez que arranca, la historia empieza desde el principio
+    // cada vez que arranca, la historia empieza desde el principio. Con azar:true se ve lo mismo que se examina: nadie corta el cable por ti y a la que se atasca no se la empuja
     arranca(o = {}) {
       if (!esc) {
         if (o.solo && o.alAcabar) setTimeout(o.alAcabar, 2500);
         return;
       }
-      modo = { solo: !!o.solo, alAcabar: o.alAcabar };
-      if (!limpia) reinicia();
+      modo = { solo: !!o.solo, azar: !!o.azar, alAcabar: o.alAcabar };
+      if (!limpia || nervio !== 1) reinicia();
       limpia = false;
       acabado = false;
       T0 = T;
       listo.then(() => {
+        todos({ q: 'ayuda', v: !modo.azar });
+        todos({ q: 'nervio', v: nervio });
         ponFase('nace');
         sigue();
       });
@@ -1490,8 +1504,8 @@ window.PIEZAS.cuerpo = (() => {
       return esc ? mudo() : false;
     }, // ¿tiene ahora mismo el cable cortado?
     sin(si) {
-      if (!esc || mudo() === !!si) return;
-      if (fase) toca();
+      if (!esc || (mudo() === !!si && cuentas.corte !== 1)) return;
+      elige();
       ponNervio(si ? 0 : 1);
     },
     pulso() {
@@ -1522,7 +1536,7 @@ window.PIEZAS.cuerpo = (() => {
             valor: nervio,
             pon(v) {
               if (!esc) return;
-              if (fase) toca();
+              elige();
               ponNervio(v);
             },
           },

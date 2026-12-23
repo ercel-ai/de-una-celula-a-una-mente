@@ -2,13 +2,13 @@
 
 | fichero | qué es |
 |---|---|
-| `pesos.js` | `const RED_DIBUJO={ES,ART,formas,datos,pesos()}`. 2,67 MB, un carácter base64 por peso |
+| `../../pesos.js` | `const RED_DIBUJO={ES,ART,formas,datos,pesos()}`. 2,67 MB, un carácter base64 por peso |
 | `wasm.js` | `const WASM_DIBUJO="…"`: cuatro versiones del motor separadas por comas (206 kB en total) |
 | `trabajador.js` | código del Web Worker (y la clase `Motor`, usable también suelta) |
 | `trazo.js` | `fichasDeTrazos(trazos,{tol,max,abierto})` |
-| `motor.c`, `compila.sh`, `motor.wasm` | fuente y compilación; `motor.wasm` es la versión SIMD128 sin relajar (`./compila.sh`; `./compila.sh todo` añade la versión float32 de pruebas) |
+| `motor.c`, `compila.sh` | fuente y compilación; `motor.wasm` es la versión SIMD128 sin relajar (`./compila.sh`; `./compila.sh todo` añade la versión float32 de pruebas) |
 | `exporta.py` | `python3 exporta.py punto.pt pesos.js` (acepta también el `.bin` del entrenador en C++) |
-| `calib.pt` | lotes con los que `exporta.py` afina el redondeo (los hace `pruebas/calib.py`; sin él, redondeo simple) |
+| `calib.pt` | no se incluye: lotes con los que `exporta.py` afina el redondeo (los hace `pruebas/calib.py`; sin él, redondeo simple) |
 | `pruebas/` | comparación con PyTorch, velocidad, láminas |
 
 ## Pesos

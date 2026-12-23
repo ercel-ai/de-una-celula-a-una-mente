@@ -1,5 +1,5 @@
-Salida copiada por programa de la sesión de trabajo del 23-12-2026, entre las 15:38:59 y las 15:41:37 UTC. Lo que se miró de la máquina al empezar.
-Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca partes de otra tarea que no se copian.
+Salida de la consola del 23-12-2026, entre las 15:38:59 y las 15:41:37 UTC. Lo que se miró de la máquina al empezar.
+Tras «$» va la orden tal como se escribió y, después, su salida. [...] marca líneas que no son de esta prueba.
 
 ### 15:38:59 UTC
 $ [...]

@@ -1,6 +1,6 @@
 # Órdenes del entrenamiento
 
-Todo ocurrió el 23 de diciembre de 2026. Las horas son UTC. Las órdenes están copiadas del historial de la sesión y se lanzan dentro de `motor/`, salvo que se diga otra cosa. Solo se ha quitado lo que no cambia el resultado: `nohup`, el `&` final, los filtros de errores y las esperas de menos de un segundo.
+Todo ocurrió el 23 de diciembre de 2026. Las horas son UTC. Las órdenes están copiadas del historial de la consola y se lanzan dentro de `motor/`, salvo que se diga otra cosa. Solo se ha quitado lo que no cambia el resultado: `nohup`, el `&` final, los filtros de errores y las esperas de menos de un segundo.
 
 Máquina: cuatro núcleos, sin tarjeta gráfica (`lscpu.txt`). Compilador: Ubuntu clang 18.1.3. Con g++ no compila (`fallidos/entrena_r_con_gpp.txt`).
 
@@ -133,7 +133,7 @@ node ../cuerpo/exporta.mjs run/k ../cuerpo/red.js 14 k_fase2.bin r_00065101824,r
 
 `mundo.h` y `entrena.cpp` se fueron editando entre fases. Los que hay en `entrenamiento/` son los de la fase r en adelante. **Con ellos no se repite la base**: tienen rodillas por pata, cables y dos entradas que k_fase2 no tuvo al entrenar.
 
-En `fuentes_por_binario/` están los dos ficheros tal como eran para cada programa, reconstruidos con las ediciones del historial. Al compilarlos con las órdenes de aquí salen los mismos 14 programas, byte a byte. `cuerpo.h`, `red.h` y `vec.h` no cambiaron: valen los de `entrenamiento/`.
+En `fuentes_por_binario/` están los dos ficheros tal como eran para cada programa, reconstruidos con las ediciones del historial. Al compilarlos con las órdenes de aquí salen los mismos 14 programas, byte a byte. `cuerpo.h` y `vec.h` no cambiaron, y `red.h` hace las mismas cuentas: valen los de `entrenamiento/`.
 
 | programa | se usó en | opciones de compilación (además de `-O3 -march=native -ffast-math -std=c++20`) | qué cambia respecto al anterior |
 |---|---|---|---|
@@ -154,7 +154,6 @@ En `fuentes_por_binario/` están los dos ficheros tal como eran para cada progra
 
 De entrena3 a entrena10, solo1 y rod1 llevan además `-Wno-deprecated-enum-float-conversion`, que solo calla un aviso.
 
-- **`mundo_h.h`**: copia de `mundo.h` tal como estaba en la fase h, guardada antes de cambiar el premio de la pata suelta. No la usa ningún programa.
 - **`e10.cpp`**: el `entrena.cpp` de k y k2, pero escribe en el registro cada 10 iteraciones en vez de cada 20. Se hizo para las pruebas cortas ra y rb.
 - El motor de la página (`cuerpo.wasm`) se compila con `compila.sh`. El publicado, con el que se hicieron las medidas desde esa hora, es de las 16:36:10. Comprobado: compilando `entrenamiento/` sale el mismo fichero que lleva `fuentes/motor.js`, byte a byte. Las medidas anteriores usaron versiones previas que no se conservan.
 
@@ -188,7 +187,7 @@ Se pide 1 metro por segundo en suelo llano y se hace la media de 48 cuerpos. Una
 
 Lo que conviene decir al lado:
 
-- **Sin mensajes** quiere decir cortarlos de golpe a una red que aprendió con ellos. En estos registros no hay ninguna red entrenada sin mensajes.
+- **Sin mensajes** quiere decir cortarlos de golpe a una red que aprendió con ellos. Las que sí se entrenaron sin mensajes están en `ensayos/`.
 - **Rodillas cruzadas sin ruido** depende de las patas: 0,64 con cuatro, 0,48 con cinco y 0,00 con seis.
 - **24 de 24** es con el cuerpo quieto o yendo a su encuentro. Si el cuerpo se va tras una luz lejana, vuelven 11 de 24 (`revision_pata_suelta.txt`). Hay además cinco segundos de espera obligada y un imán que engancha la pata cuando llega cerca.
 - **Volver a montarse** usa un empujón de la página a la pata que se atasca. Sin él también volvieron 24 de 24, pero la más lenta tardó 20 segundos en vez de 11,9 (`revision_desmontar.txt`).
@@ -198,7 +197,7 @@ Lo que conviene decir al lado:
 
 ## Lo que no funcionó
 
-En `fallidos/`. Los `.log` son copias de los que hay fuera.
+En `fallidos/`. Ahí están también sus `.log`.
 
 | prueba | qué se probó | qué salió | qué se hizo en su lugar |
 |---|---|---|---|
@@ -252,9 +251,16 @@ timeout 40 ./rod1 -h 2 -lotes 62 -tics 6e8 -mb 8 -ent .001 -ep 1 -lsm -1.4 -suav
 
 ## Añadido a las 18:50 (hora universal)
 
-- `red.h` se reescribió a las 18:29 para poder enseñarlo en la página: líneas cortas y dos funciones separadas (`escucha`, lo que oye una pieza, y `piensa`, lo que decide). Hace las mismas cuentas: `sin.mjs` da la misma salida, línea a línea, con el motor de antes y con el de ahora. Lo que se usó para entrenar sigue en `fuentes_por_binario/`.
+- `red.h` se reescribió a las 18:29 para poder enseñarlo en la página: líneas cortas y dos funciones separadas (`escucha`, lo que oye una pieza, y `piensa`, lo que decide). Hace las mismas cuentas: `sin.mjs` da la misma salida, línea a línea, con el motor de antes y con el de ahora. El de entonces no se conserva.
 - `entrena.cpp` tiene dos opciones nuevas para los ensayos: `-nervio 0` (entrena sin mensajes entre piezas) y `-junta 1` (puntúa a las patas sueltas junto a las demás).
 - `medidas_nuevas/`: salida completa de `datos.mjs`, `arma.mjs`, `vuelta.mjs`, `controles/ajeno.sh` y `cuentas/cuenta.sh`. De ahí salen todas las cifras de `datos.js` y del panel. Los cuerpos se sortean con semillas fijas dentro de los márgenes con los que practicó la red; están escritos en `datos.mjs`.
 - `ensayos/`: cuadernos de las redes entrenadas desde cero para comparar. Orden común en `orden.txt`; programa: `clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -DSUELTAS=.33f -DTOPE_SUELTA=.35f entrena.cpp -o entrena_n`. `con`: con todo. `sin`: `-nervio 0`. `junta`: `-junta 1`. Un 2 al final es otra semilla. L y M son los tramos largos de `largo.sh`.
 - Resultado que no esperábamos: desde cero y con el mismo tiempo, la red sin mensajes no anda peor en llano, y la que puntúa a todas juntas también aprende a mover las patas sueltas.
 - `hitos/`: los pesos de cada momento guardado de los que salen las curvas.
+
+## Añadido a las 19:25 (hora universal)
+
+- `medidas_nuevas/montaje/`: cuánto tarda en rehacerse, medido con `montaje.mjs` andando tras una luz que pasea, con y sin las ayudas del programa. Sustituye a `d_arma*.txt` y `d_vuelta*.txt`: en aquellas pruebas el cuerpo estaba casi siempre parado, los empujones no estaban puestos en las de la pata y una de las de control se lanzó con más fuerza. Los ficheros viejos se quedan para que conste, pero sus cifras no valen.
+- Las pruebas de cuestas al azar se repitieron: antes, los cuerpos empezaban a una altura que no era la de su suelo.
+- Los grados de mensajes y el corte en marcha se repitieron con 192 cuerpos sorteados (antes, 48 copias del mismo).
+- `d_ensayos_l.json`: las dos redes entrenadas desde cero hasta 64,9 millones de decisiones, con mensajes (`conM`) y sin ellos (`sinM`). La que nunca tuvo mensajes anda casi igual en llano y aguanta mejor perder una pata.

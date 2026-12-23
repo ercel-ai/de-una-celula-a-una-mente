@@ -266,7 +266,8 @@ function OBRERO() {
           Math.hypot(sal[q + 8] - x, sal[q + 9] - y) + 0.03,
         );
         if (
-          cerca < 0.24 + cfg.iman + Math.min(0.45, Math.max(0, (reloj - s - 9) * 0.06)) &&
+          cerca <
+            0.24 + cfg.iman + (ayuda ? Math.min(0.45, Math.max(0, (reloj - s - 9) * 0.06)) : 0) &&
           Math.abs(sal[q + 2] - sal[c + 2]) < 0.6
         )
           engancha(i, p);
@@ -502,6 +503,7 @@ function OBRERO() {
   const FIS = (L) => 2617 + 22449 * L;
   let porLote = [],
     cuentas = 0;
+  let ayuda = true; // con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados 9 segundos. Sin ella, como en el examen, nada de eso
   let salto,
     quietas = false,
     cuentaT = 0,
@@ -530,6 +532,7 @@ function OBRERO() {
   let anclas = null,
     plazo = 2.8;
   function reintenta() {
+    if (!ayuda) return;
     const d = cfg.prota ? 1 : 0;
     if (!anclas) anclas = new Float32Array((NM + 7) * 3);
     const mira = (i, l, k, quiere, e) => {
@@ -803,6 +806,10 @@ function OBRERO() {
       nervio = m.v;
       nervioM = m.v;
       pon();
+    },
+    ayuda(m) {
+      ayuda = m.v;
+      anclas = null;
     },
     onda(m) {
       onda(m.p[0], m.p[1], m.f, m.R || 40);

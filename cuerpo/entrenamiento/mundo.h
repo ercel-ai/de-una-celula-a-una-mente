@@ -77,7 +77,8 @@ struct Suelos {
 struct Mando {
   float suelo = 0, rotura = 0, empuje = 0, cable = 0;
 };  // dificultad, 0..1
-struct Mundo {  // W mundos con el mismo número de patas
+static float RUMBO = 1.f;  // 1: todas las piezas saben hacia dónde ir. 0: solo el centro
+struct Mundo {             // W mundos con el mismo número de patas
   Cuerpo c;
   Azar z;
   vf s[NB][MEM];
@@ -242,6 +243,12 @@ struct Mundo {  // W mundos con el mismo número de patas
     return dir;
   }
   vf enlazada[NB];  // 1 si el trozo sigue unido, directa o indirectamente, al centro
+  // quién sabe hacia dónde hay que ir: el centro y, en una pata suelta, su primer tramo. A los
+  // demás se lo tienen que contar (salvo con RUMBO=1)
+  vf sabe(int b) {
+    if (!b) return F(1);
+    return nivel(b) == 0 ? sel(c.att[b] > F(.5f), F(RUMBO), F(1)) : F(RUMBO);
+  }
   void mide() {
     int n = c.nb(), L = c.L;
     enlazada[0] = F(1);
@@ -286,7 +293,7 @@ struct Mundo {  // W mundos con el mismo número de patas
       V3 d;
       vf r;
       metaDe(b, d, r);
-      V3 g = rotT(q, d * r), up = rotT(q, v3(F(0), F(0), F(1))), v = rotT(q, c.v[b]),
+      V3 g = rotT(q, d * (r * sabe(b))), up = rotT(q, v3(F(0), F(0), F(1))), v = rotT(q, c.v[b]),
          w = rotT(q, c.w[b]);
       o[0] = up.x;
       o[1] = up.y;

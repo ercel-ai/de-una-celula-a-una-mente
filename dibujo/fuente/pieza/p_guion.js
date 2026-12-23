@@ -304,6 +304,10 @@ const largo = (t) => {
   return l;
 };
 const limpia = () => {
+  const habia = !!muro;
+  muro = null;
+  midiendo = false;
+  cuentaTodo = 0;
   for (const c of cel)
     if (!c.muere) {
       c.muere = 0.5;
@@ -328,7 +332,9 @@ const limpia = () => {
   for (const e of ents) {
     e.tf = 0;
     vacia(e);
+    if (habia) e.c = -1;
   }
+  if (habia) nE = 0;
   kHalo = 0;
   lejosA = 0;
   prob = new Float32Array(NC).fill(1 / NC);
@@ -542,6 +548,7 @@ const NL = ES.map(llano),
     return c;
   };
 const pide = (txt) => {
+  if (muro) return false;
   const c = busca(txt),
     ll = llano(txt);
   parecido =
@@ -608,7 +615,8 @@ const verTodo = () => {
 };
 // Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo lo dibujado: las mismas multiplicaciones
 // por segundo y unas cuarenta veces menos dibujos. Los que están a medias siguen donde iban
-let olvida = false,
+let muro = null,
+  olvida = false,
   conMando = false,
   tSin = 0,
   hSin = 0,
@@ -792,6 +800,7 @@ const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
 const guion = (dt) => {
   dtA = dt;
   repasa();
+  cuentaExamen();
   if (peli) {
     if (typeof dormir === 'number') {
       dormir -= dt;

@@ -1,4 +1,4 @@
-orden: for L in 3 4 5 6; do node cable.mjs run/r_ult.bin 0 $L -1 & done; wait | hora: 2026-12-23 16:43:48 UTC | desde: motor/ | sacado del historial de la sesión
+orden: for L in 3 4 5 6; do node cable.mjs run/r_ult.bin 0 $L -1 & done; wait | hora: 2026-12-23 16:43:48 UTC | desde: motor/ | sacado del historial de la consola
 nota: r_ult.bin casi al final de la fase r; con -1 las rodillas van cruzadas todo el rato
 
 run/r_ult.bin patas 3 ruido 0 0.20 0.01 0.06 -0.02 0.02 -0.00 0.01 0.00 -0.00 0.02 -0.01 0.00 0.00 0.01 -0.01 0.00 0.00 0.02 -0.01 0.01 -0.00 0.01 0.02 -0.02 0.01 0.00 0.01 0.00 0.00 -0.01 0.01 0.01 0.02 -0.02 0.02 -0.00 -0.01 -0.00 0.03 -0.02 0.02 -0.00 -0.01 0.03 -0.02 0.01 0.01 |
