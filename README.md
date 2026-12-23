@@ -2,6 +2,8 @@
 
 # De una célula a una mente
 
+![Cuatro momentos de la obra, vistos en un navegador: escribe, anda, dibuja y caza](docs/figuras/obra.jpg)
+
 **Ercel.** Cuatro inteligencias artificiales pequeñas, entrenadas desde cero en un procesador de servidor de cuatro núcleos. Una escribe, otra anda, otra termina dibujos y otra caza. Corren en tu navegador, sin servidor. Aquí está todo: el código, los pesos, los registros de cada entrenamiento, los exámenes y lo que salió mal.
 
 [In English](README.en.md) | [Resultados](docs/RESULTADOS.md) | [Cómo está hecho](docs/INGENIERIA.md) | [Repetirlo](docs/REPRODUCIR.md) | [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md) | [Límites](docs/LIMITES.md)

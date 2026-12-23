@@ -2,6 +2,8 @@
 
 # From a cell to a mind
 
+![Four moments of the piece, seen in a browser: it writes, walks, draws and hunts](docs/figuras/obra.jpg)
+
 **Ercel.** Four small AIs trained from scratch on a four-core server CPU. One writes, one walks, one finishes your drawings and one hunts. They run in your browser, with no server. Everything is here: code, weights, the log of every training run, the exams, and what went wrong.
 
 [En español](README.md) | [Results](docs/RESULTADOS.md) | [How it is built](docs/INGENIERIA.md) | [Reproduce it](docs/REPRODUCIR.md) | [What went wrong](docs/LO-QUE-SALIO-MAL.md) | [Limits](docs/LIMITES.md) (documents in Spanish)
