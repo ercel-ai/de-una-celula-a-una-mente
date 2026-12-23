@@ -1,0 +1,19 @@
+tirones 46032 a 48720
+0.4m paso 30 part 477 evals 2.8M | caza 1.000 dur 37.8 | v 0.5341 p 2.6645 (e 2.1380) | 2408 jug/s jugar 88%
+0.7m paso 120 part 845 evals 4.8M | caza 0.531 dur 102.9 | v 0.3718 p 2.6526 (e 2.1537) | 2123 jug/s jugar 77%
+1.0m paso 210 part 1113 evals 6.7M | caza 0.496 dur 111.8 | v 0.2332 p 2.6413 (e 2.1552) | 2022 jug/s jugar 73%
+1.4m paso 310 part 1394 evals 8.9M | caza 0.284 dur 134.8 | v 0.1562 p 2.6110 (e 2.1263) | 1974 jug/s jugar 71%
+1.8m paso 410 part 1681 evals 11.1M | caza 0.312 dur 136.3 | v 0.1326 p 2.6004 (e 2.1252) | 1937 jug/s jugar 70%
+2.1m paso 500 part 1953 evals 13.1M | caza 0.279 dur 136.4 | v 0.1225 p 2.5994 (e 2.1339) | 1916 jug/s jugar 69%
+2.5m paso 590 part 2234 evals 15.0M | caza 0.325 dur 129.1 | v 0.0911 p 2.5709 (e 2.1205) | 1893 jug/s jugar 69%
+2.8m paso 670 part 2459 evals 16.8M | caza 0.315 dur 134.8 | v 0.0765 p 2.5444 (e 2.1066) | 1855 jug/s jugar 68%
+3.2m paso 750 part 2678 evals 18.5M | caza 0.381 dur 130.2 | v 0.0616 p 2.5190 (e 2.0926) | 1830 jug/s jugar 68%
+3.5m paso 830 part 2923 evals 20.3M | caza 0.396 dur 122.9 | v 0.0614 p 2.4970 (e 2.0800) | 1803 jug/s jugar 68%
+3.9m paso 910 part 3178 evals 22.0M | caza 0.462 dur 124.4 | v 0.0564 p 2.4801 (e 2.0726) | 1788 jug/s jugar 68%
+4.2m paso 980 part 3400 evals 23.6M | caza 0.406 dur 119.0 | v 0.0594 p 2.4478 (e 2.0464) | 1742 jug/s jugar 67%
+4.6m paso 1070 part 3696 evals 25.5M | caza 0.480 dur 118.6 | v 0.0567 p 2.4333 (e 2.0370) | 1741 jug/s jugar 67%
+4.9m paso 1180 part 4059 evals 27.9M | caza 0.524 dur 111.7 | v 0.0609 p 2.4230 (e 2.0230) | 1773 jug/s jugar 67%
+5.3m paso 1280 part 4394 evals 30.1M | caza 0.530 dur 111.1 | v 0.0572 p 2.3813 (e 1.9870) | 1788 jug/s jugar 67%
+5.6m paso 1400 part 4817 evals 32.7M | caza 0.566 dur 108.1 | v 0.0584 p 2.3496 (e 1.9566) | 1825 jug/s jugar 66%
+6.0m paso 1490 part 5113 evals 34.6M | caza 0.630 dur 106.5 | v 0.0609 p 2.3247 (e 1.9331) | 1820 jug/s jugar 66%
+6.3m paso 1620 part 5589 evals 37.4M | caza 0.646 dur 103.3 | v 0.0622 p 2.3050 (e 1.9141) | 1857 jug/s jugar 66%

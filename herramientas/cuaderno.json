@@ -1,0 +1,163 @@
+{
+  "corrige": [
+    {
+      "ia": "dibujo",
+      "id": "ritmo-torch",
+      "frase": "PyTorch, tal como lo usamos al principio: 463 dibujos por segundo. Iba sin afinar."
+    },
+    {
+      "ia": "dibujo",
+      "id": "ritmo-propio",
+      "frase": "Nuestro programa: 2.533. Contra PyTorch ya afinado, 2,5 veces más deprisa."
+    }
+  ],
+  "nuevos": [
+    {
+      "ia": "crece",
+      "id": "pieza-1",
+      "papel": "tirado",
+      "entre": [
+        374,
+        382
+      ],
+      "frase": "El logotipo de una pieza sale borroso. Afinar solo sus 128 números no cambia nada.",
+      "registros": [
+        "entrenamiento/placas/una-pieza-A.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "pieza-2",
+      "papel": "tirado",
+      "entre": [
+        374,
+        382
+      ],
+      "frase": "Seguir con la red entera, insistiendo en el logotipo. Tampoco mejora.",
+      "registros": [
+        "entrenamiento/placas/una-pieza-B.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "pieza-3",
+      "papel": "tirado",
+      "entre": [
+        374,
+        382
+      ],
+      "frase": "Lo mismo con pasos más cortos. Se para y se cambia de idea: partirlo en placas.",
+      "registros": [
+        "entrenamiento/placas/una-pieza-C.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "placas",
+      "papel": "obra",
+      "entre": [
+        382,
+        425
+      ],
+      "frase": "El logotipo en nueve placas, cada una como una letra más: ya sale limpio. Es el de la obra.",
+      "registros": [
+        "entrenamiento/placas/c.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "placas-s",
+      "papel": "control",
+      "entre": [
+        382,
+        425
+      ],
+      "frase": "Las nueve placas sin romperlas nunca, para comparar: salen limpias, pero no se curan.",
+      "registros": [
+        "entrenamiento/placas/s.log"
+      ]
+    },
+    {
+      "ia": "cuerpo",
+      "id": "otra-1",
+      "ini": "2026-12-23T20:18:55Z",
+      "papel": "control",
+      "frase": "Toda la receta otra vez, desde cero: anda a 0,68 de 1. La de la obra, a 0,90.",
+      "registros": [
+        "resultados/desde-cero/anda-1/registro/a1.log",
+        "resultados/desde-cero/anda-1/registro/a2.log",
+        "resultados/desde-cero/anda-1/registro/a3.log",
+        "resultados/desde-cero/anda-1/registro/b1.log",
+        "resultados/desde-cero/anda-1/registro/b2.log",
+        "resultados/desde-cero/anda-1/registro/b3.log"
+      ]
+    },
+    {
+      "ia": "decide",
+      "id": "otra-con-1",
+      "ini": "2026-12-23T18:42:48Z",
+      "papel": "control",
+      "frase": "La receta entera otra vez, desde cero: gana 473 de 480. La de la obra, 479.",
+      "registros": [
+        "resultados/desde-cero/caza-con-1/registro/a.log",
+        "resultados/desde-cero/caza-con-1/registro/b.log",
+        "resultados/desde-cero/caza-con-1/registro/c.log",
+        "resultados/desde-cero/caza-con-1/registro/s.log",
+        "resultados/desde-cero/caza-con-1/registro/t.log"
+      ]
+    },
+    {
+      "ia": "decide",
+      "id": "otra-sin-0",
+      "ini": "2026-12-23T19:44:26Z",
+      "papel": "tirado",
+      "frase": "Sin darle el dato del terreno: 266. No valía: la máquina iba cargada y practicó menos.",
+      "registros": [
+        "resultados/cuaderno/caza-sin-reloj/a.log",
+        "resultados/cuaderno/caza-sin-reloj/b.log",
+        "resultados/cuaderno/caza-sin-reloj/c.log",
+        "resultados/cuaderno/caza-sin-reloj/s.log",
+        "resultados/cuaderno/caza-sin-reloj/t.log"
+      ]
+    },
+    {
+      "ia": "decide",
+      "id": "otra-sin-1",
+      "ini": "2026-12-23T21:44:18Z",
+      "papel": "control",
+      "frase": "Sin el terreno, contando pasos y no minutos: gana 409 de 480. Ayuda, pero no lo es todo.",
+      "registros": [
+        "decide/entrenamiento/registros/medir/sin-terreno-igual.txt"
+      ],
+      "seccion": "---- a.log"
+    },
+    {
+      "ia": "decide",
+      "id": "otra-sin-2",
+      "ini": "2026-12-23T22:00:55Z",
+      "papel": "control",
+      "frase": "Sin el terreno, otra vez desde cero: 415 de 480.",
+      "registros": [
+        "resultados/desde-cero/caza-sin-1/registro/a.log",
+        "resultados/desde-cero/caza-sin-1/registro/b.log",
+        "resultados/desde-cero/caza-sin-1/registro/c.log",
+        "resultados/desde-cero/caza-sin-1/registro/s.log",
+        "resultados/desde-cero/caza-sin-1/registro/t.log"
+      ]
+    },
+    {
+      "ia": "decide",
+      "id": "otra-con-2",
+      "ini": "2026-12-23T22:42:05Z",
+      "papel": "control",
+      "frase": "Con el terreno, por tercera vez: gana las 480 de 480.",
+      "registros": [
+        "resultados/desde-cero/caza-con-2/registro/a.log",
+        "resultados/desde-cero/caza-con-2/registro/b.log",
+        "resultados/desde-cero/caza-con-2/registro/c.log",
+        "resultados/desde-cero/caza-con-2/registro/s.log",
+        "resultados/desde-cero/caza-con-2/registro/t.log"
+      ]
+    }
+  ]
+}

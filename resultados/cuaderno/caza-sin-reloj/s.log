@@ -1,0 +1,27 @@
+sigo: 0 pasos, 6242 partidas
+tirones 46032 a 48720
+1.0m paso 10 part 6571 evals 46.1M | caza 1.000 dur 44.0 | v 0.3675 p 1.9838 (e 1.5162) | 13945 jug/s jugar 96%
+1.4m paso 40 part 6701 evals 47.1M | caza 1.000 dur 71.8 | v 0.3576 p 1.9711 (e 1.5372) | 10447 jug/s jugar 90%
+1.7m paso 70 part 6838 evals 48.2M | caza 0.878 dur 81.0 | v 0.3600 p 1.9784 (e 1.5627) | 8288 jug/s jugar 87%
+2.1m paso 110 part 6997 evals 49.6M | caza 0.944 dur 74.0 | v 0.3599 p 1.9700 (e 1.5725) | 6918 jug/s jugar 84%
+2.5m paso 180 part 7320 evals 52.1M | caza 0.922 dur 73.0 | v 0.3655 p 1.9507 (e 1.5723) | 6160 jug/s jugar 83%
+2.8m paso 260 part 7710 evals 54.9M | caza 0.927 dur 65.6 | v 0.3631 p 1.9226 (e 1.5665) | 5564 jug/s jugar 82%
+3.2m paso 330 part 8042 evals 57.4M | caza 0.944 dur 67.7 | v 0.3648 p 1.9001 (e 1.5548) | 5026 jug/s jugar 81%
+3.6m paso 380 part 8302 evals 59.2M | caza 0.935 dur 64.2 | v 0.3603 p 1.8794 (e 1.5397) | 4573 jug/s jugar 80%
+4.0m paso 430 part 8546 evals 61.0M | caza 0.968 dur 57.9 | v 0.3771 p 1.8738 (e 1.5331) | 4226 jug/s jugar 80%
+4.4m paso 500 part 8897 evals 63.4M | caza 0.963 dur 63.2 | v 0.3721 p 1.8537 (e 1.5192) | 3994 jug/s jugar 79%
+4.7m paso 580 part 9292 evals 66.2M | caza 0.964 dur 61.9 | v 0.3636 p 1.8361 (e 1.5046) | 3800 jug/s jugar 79%
+5.1m paso 660 part 9681 evals 69.1M | caza 0.935 dur 65.4 | v 0.3736 p 1.8274 (e 1.5033) | 3632 jug/s jugar 78%
+5.5m paso 730 part 9998 evals 71.5M | caza 0.943 dur 64.3 | v 0.3707 p 1.8206 (e 1.4991) | 3481 jug/s jugar 78%
+5.8m paso 820 part 10446 evals 74.7M | caza 0.929 dur 68.6 | v 0.3666 p 1.8178 (e 1.4997) | 3376 jug/s jugar 78%
+6.2m paso 900 part 10849 evals 77.5M | caza 0.976 dur 58.4 | v 0.3717 p 1.8118 (e 1.4942) | 3267 jug/s jugar 77%
+6.6m paso 970 part 11204 evals 80.0M | caza 0.943 dur 65.1 | v 0.3698 p 1.7987 (e 1.4872) | 3147 jug/s jugar 77%
+6.9m paso 1030 part 11517 evals 82.1M | caza 0.941 dur 61.3 | v 0.3745 p 1.7841 (e 1.4735) | 3048 jug/s jugar 76%
+7.3m paso 1100 part 11877 evals 84.6M | caza 0.947 dur 61.6 | v 0.3770 p 1.7908 (e 1.4797) | 2948 jug/s jugar 76%
+7.7m paso 1160 part 12197 evals 86.7M | caza 0.957 dur 59.4 | v 0.3767 p 1.7738 (e 1.4617) | 2859 jug/s jugar 76%
+8.0m paso 1230 part 12555 evals 89.1M | caza 0.962 dur 61.9 | v 0.3858 p 1.7669 (e 1.4639) | 2784 jug/s jugar 76%
+8.4m paso 1290 part 12863 evals 91.2M | caza 0.973 dur 53.4 | v 0.3890 p 1.7651 (e 1.4585) | 2719 jug/s jugar 76%
+8.8m paso 1350 part 13145 evals 93.4M | caza 0.950 dur 64.2 | v 0.3779 p 1.7418 (e 1.4415) | 2646 jug/s jugar 75%
+9.1m paso 1410 part 13436 evals 95.5M | caza 0.927 dur 69.3 | v 0.3872 p 1.7414 (e 1.4457) | 2591 jug/s jugar 75%
+9.5m paso 1490 part 13863 evals 98.3M | caza 0.930 dur 63.9 | v 0.3841 p 1.7397 (e 1.4455) | 2550 jug/s jugar 75%
+9.8m paso 1550 part 14166 evals 100.4M | caza 0.953 dur 59.1 | v 0.3900 p 1.7235 (e 1.4272) | 2495 jug/s jugar 75%
