@@ -30,6 +30,14 @@ La lección: antes de decir que algo es imprescindible, poner en su lugar el mej
 
 En bruto: `decide/entrenamiento/medidas/`.
 
+## El reloj engañó a una comparación
+
+A la que caza se le da calculado el terreno que le queda a la presa. Para saber cuánto pesa ese dato se entrenó otra igual sin él, con los mismos minutos. Ganó 266 partidas de 480 y se publicó que el dato decidía mucho. Pero la máquina iba cargada: en dos de las cinco fases esa red dio 270 y 130 pasos, y la de la página, 1.090 y 480. Repetida con los mismos pasos gana 409. Otra vez, sola en la máquina, 415. Unos dos tercios de aquella diferencia eran entrenamiento de menos.
+
+La lección: al comparar se igualan los pasos, no los minutos. Y un solo entrenamiento de cada clase no basta para decir cuánto pesa algo.
+
+Registros: `decide/entrenamiento/registros/medir/sin-terreno-igual.txt` y `resultados/desde-cero/`. La medida que no valía: `decide/entrenamiento/medidas/sinterreno/`.
+
 ## Creímos saber qué arregló la pata suelta
 
 En la primera versión, durante doce minutos una pata suelta avanzaba a 6 milímetros por segundo. Se puntuó a las patas sueltas aparte de los cuerpos que andan y llegó a 0,33 metros por segundo. Parecía la causa. Pero a la vez habían cambiado el premio y los castigos de la pata, cuántos mundos había solo con patas sueltas y cinco ajustes más. Al repetirlo desde cero quitando solo la puntuación aparte, la pata también aprendía. No sabemos qué lo arregló, ni si bastaba con más tiempo.
@@ -52,17 +60,35 @@ En vez de contarlo de otra manera se cambió el problema: el rumbo solo lo sabe 
 
 La primera versión, entera: `cuerpo/entrenamiento/version1/`. Las medidas: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
 
+## Para andar no hacía falta una red
+
+Un crítico propuso comparar a la que anda con una marcha escrita a mano. La primera, de 13 números, andaba en llano tan bien como la red, pero la mitad de los cuerpos se paraban al perder una pata, y parecía que ahí ganaba la red. No era justo: esa marcha nunca había practicado sin una pata, y la red sí. Dejándola practicar lo mismo, aguanta igual o mejor. Con 18 números y pidiéndole que vaya erguida, anda a 1,04 metros por segundo contra 0,90 en llano, y a 1,00 contra 0,76 recién perdida una pata.
+
+A la marcha se le da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda sin nada de eso, se levanta si empieza volcada y se vuelve a montar. Eso es lo que decimos de ella, y no que haga falta para andar.
+
+Los programas y las medidas: `cuerpo/entrenamiento/controles/`.
+
+## Repetida entera, salió peor
+
+La que anda se volvió a entrenar desde cero con las mismas órdenes, en otra máquina. Anda y se para igual si se le cortan los mensajes, pero va a 0,68 metros por segundo en vez de 0,90. La diferencia ya estaba al acabar la primera fase. Con varios hilos, el orden de las sumas cambia de una vez a otra y el entrenamiento acaba en otro sitio. La red de la página es una buena tirada, no la que sale siempre.
+
+Registros: `resultados/desde-cero/anda-1/`.
+
 ## Quitarles el rumbo a las patas, a la primera, no funcionó
 
 Sin decírselo desde el primer día, a los 5 millones de decisiones no se movía. Quitándoselo de golpe a la que ya andaba, cayó a 0,11 de lo que se le pedía. Imitando a la que era antes funcionó, pero no a la primera: en un intento, por un fallo nuestro, las patas sueltas tampoco sabían el rumbo; en el siguiente, al acabar de imitar empezó a olvidar y bajó de 0,71 a 0,49. Se volvió al punto bueno y se siguió con pasos más cortos, sin dejar nunca de imitar del todo.
 
 Registros: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `hab`, `hab2`, `pru`).
 
-## PyTorch se quedaba corto
+## La ventaja sobre PyTorch era la mitad
 
-El primer intento con PyTorch se dejó al minuto 17. Con las dos versiones solas en la misma máquina, los mismos datos y los mismos lotes, PyTorch lee 463 dibujos por segundo y el programa propio, 2.533. Antes habíamos comparado mal: PyTorch se había medido compartiendo la máquina.
+El primer intento con PyTorch se dejó al minuto 17 y se escribió un entrenador a medida. Luego se comparó con aquel intento: 2.533 dibujos por segundo contra 463, cinco veces más. Las dos versiones iban solas en la máquina y con los mismos lotes, y aun así no era justo: uno estaba afinado a fondo y el otro era un primer borrador.
 
-Registros: `dibujo/registros/entrenamiento/ritmo/`.
+Se le dio a PyTorch lo mismo que al nuestro: cuatro procesos, compilación, 16 bits y páginas grandes. Subió a 813, y el programa propio, medido en las mismas vueltas, dio 2.046. Son 2,5 veces, y es lo que se dice ahora.
+
+La lección es la misma que con la que caza y con la que anda: el rival hay que afinarlo tanto como lo propio.
+
+Registros: `dibujo/registros/entrenamiento/ritmo/2/`. Los programas: `dibujo/fuente/entrenador/pytorch/`.
 
 ## Premiar lo natural empeoraba los dibujos
 

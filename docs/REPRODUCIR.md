@@ -38,6 +38,9 @@ for s in 424201 424202 424203; do ./medir salida 10 16 $s pesos.bin:1200 pesos.b
 # Lo mismo con reglas escritas a mano en vez de la red: sin imaginar y con 1.200 futuros (unos 5 minutos)
 mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:0:1:.6 mano:1200:1:1; done
 
+# Y la red con el mismo trato que la regla: las tres a la vez, mirando un solo movimiento (unos 3 minutos)
+../../resultados/un-paso/mide.sh a-mano
+
 # Y con lo que corre en la página, WebAssembly y los números redondeados
 mkdir -p web && cp ../*.js web/
 for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.csv; done

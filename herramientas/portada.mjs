@@ -2,7 +2,7 @@
 // Escribe las tablas de README.md y README.en.md desde los datos, entre las marcas <!--tabla--> y
 // <!--cuadro-->, y comprueba que las cifras sueltas del texto son las de los datos.
 import fs from 'node:fs';
-import { constante, datos, ruta } from '../pruebas/comun.mjs';
+import { constante, datos, partidas, repetidas, ruta } from '../pruebas/comun.mjs';
 
 const mira = process.argv.includes('--mira');
 const [cuerpo, dibujo, decide] = ['cuerpo', 'dibujo', 'decide'].map((p) => datos(p));
@@ -36,30 +36,49 @@ const cabecera = {
 // Quién decide y cuánto gana, sobre las mismas partidas
 const caso = (red, futuros) => decide.cuadro.casos.find((c) => c.red === red && c.futuros === futuros);
 const mano = { ...caso('regla a mano', 0), de: decide.cuadro.de };
+// La misma red, valorando de golpe todas las jugadas de las tres y sin mirar más allá: el trato que recibe la regla a mano
+const unPaso = partidas('resultados/un-paso')['pesos.bin:uno'];
 const quien = [
   ['Nadie: van derechas a por ella', 'Nobody: they run straight at it', caso(null, 0)],
-  ['La red, sin imaginar', 'The network, no search', caso('entrenada', 0)],
+  ['La red, sin imaginar y cada cuerpo por su cuenta', 'The network, no search, each body on its own', caso('entrenada', 0)],
   ['1.200 futuros a ciegas, sin red ni regla', '1,200 blind futures, no network and no rule', caso(null, 1200)],
-  ['1.200 futuros con una regla escrita a mano', '1,200 futures with a hand-written rule', caso('regla a mano', 1200)],
+  ['1.200 futuros con una regla parecida, escrita a mano', '1,200 futures with a similar hand-written rule', caso('regla a mano', 1200)],
+  ['La red, sin imaginar y las tres a la vez', 'The network, no search, all three at once', unPaso],
   ['Una regla escrita a mano, sin imaginar', 'A hand-written rule, no search', mano],
   ['**1.200 futuros con la red entrenada**', '**1,200 futures with the trained network**', caso('entrenada', 1200)],
 ];
 const cuadro = (i) => [
   i === 'es' ? '| Quién decide | Gana, de 480 | Tarda, de media |' : '| Who decides | Wins, out of 480 | Average time |', '|---|---|---|',
-  ...quien.map(([es, en, c]) => `| ${i === 'es' ? es : en} | ${c.gana} | ${c.segundos ? `${num(c.segundos, i)} s` : ''} |`)].join('\n');
+  ...quien.map(([es, en, c]) => `| ${i === 'es' ? es : en} | ${c.gana} | ${c.segundos ? `${num(Math.round(10 * c.segundos) / 10, i)} s` : ''} |`)].join('\n');
+// La que caza entrenada otra vez desde cero, con el dato del terreno y sin él
+const [conTerreno, sinTerreno] = ['con', 'sin'].map((c) => repetidas(c).map((x) => x.con.gana));
+const junta = (l, y) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} ${y} ${l.at(-1)}` : `${l[0]}`);
+const deLaPagina = caso('entrenada', 1200).gana;
+const terreno = {
+  es: `Las que reciben el dato ganan ${junta([deLaPagina, ...conTerreno], 'y')} partidas de 480; las que no, ${junta(sinTerreno, 'y')}.`,
+  en: `The networks that get the fact win ${junta([deLaPagina, ...conTerreno], 'and')} games out of 480; the ones that do not, ${junta(sinTerreno, 'and')}.`,
+};
+const ponTerreno = (s, i) => s.replace(/<!--terreno-->[\s\S]*?<!--\/terreno-->/g, `<!--terreno-->${terreno[i]}<!--/terreno-->`);
 // Lo que coincide la letra 100 pasos después de arrancarle un trozo, y cuántas se reconocen a los 1.900: la red de la página, sin averías y sin averías ni memoria larga
 const nombres = ['', 'Con memoria larga, sin averías: ', 'Sin averías ni memoria larga: '];
 const curada = [...nombres.map((n) => vista.filas.find((f) => f.que === `${n}100 pasos después de la herida`).valor), ...nombres.map((n) => vista.filas.find((f) => f.que.startsWith(`${n}1.900 pasos después`))).map((f) => f.seLee / f.casos), vista.filas[1].valor];
-const segunda = JSON.parse(fs.readFileSync(ruta('resultados/segunda-medida.json'), 'utf8'));
+const erguida = JSON.parse(fs.readFileSync(ruta('cuerpo/entrenamiento/controles/marcha-18/medidas/erguida.json'), 'utf8')).sorteados_5.media;
 let mal = 0;
-if (Math.floor(propio.con / propio.sin) !== 5) mal++, console.error('el entrenador propio ya no va cinco veces más rápido que PyTorch');
+for (const [f, i] of [['docs/INGENIERIA.md', 'es'], ['decide/FICHA.md', 'es'], ['docs/en/ENGINEERING.md', 'en'], ['docs/en/MODEL-CARDS.md', 'en']]) {
+  const antes = fs.readFileSync(ruta(f), 'utf8');
+  const s = ponTerreno(antes, i);
+  if (!mira) fs.writeFileSync(ruta(f), s);
+  else if (s !== antes) mal++, console.error(`${f} no está al día: node herramientas/portada.mjs`);
+}
+const ventaja = Math.round((10 * propio.con) / propio.sin) / 10;
 for (const [f, [idioma, t]] of Object.entries(filas)) {
   const antes = fs.readFileSync(ruta(f), 'utf8');
   let s = antes.replace(/<!--tabla-->[\s\S]*?<!--\/tabla-->/, `<!--tabla-->\n${cabecera[idioma]}\n${t.map((x) => `| ${x.join(' | ')} |`).join('\n')}\n<!--/tabla-->`);
   s = s.replace(/<!--cuadro-->[\s\S]*?<!--\/cuadro-->/, `<!--cuadro-->\n${cuadro(idioma)}\n<!--/cuadro-->`);
+  s = ponTerreno(s, idioma);
   if (!mira) fs.writeFileSync(ruta(f), s);
   else if (s !== antes) mal++, console.error(`la tabla de ${f} no está al día: node herramientas/portada.mjs`);
-  const sueltas = [segunda.sin_terreno.gana, decide.examen.repetido.imaginando, ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
+  const sueltas = [unPaso.gana, num(ventaja, idioma), num(erguida, idioma), num(anda.valor, idioma), ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
   for (const c of sueltas) if (!new RegExp(`\\b${c}\\b`).test(s)) mal++, console.error(`${f} no dice ${c}, y es la cifra de los datos`);
 }
 process.exit(mal ? 1 : 0);

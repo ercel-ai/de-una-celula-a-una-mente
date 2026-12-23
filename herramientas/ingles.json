@@ -1,0 +1,1090 @@
+[
+[
+"Resultados",
+"Results"
+],
+[
+"<!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->",
+"<!-- Written by herramientas/ingles.mjs from docs/RESULTADOS.md. Do not edit by hand. -->"
+],
+[
+"Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son también los que enseña la página. Cada una lleva cuántos casos hay detrás y en qué condiciones se midió.",
+"Every figure comes from the `datos.js` files in each folder, which are also the ones the page shows. Each one says how many cases are behind it and under what conditions it was measured."
+],
+[
+"La que escribe",
+"The writer"
+],
+[
+"![Lo que pasa al arrancarle un trozo](figuras/repara.svg)",
+"![What happens when a piece is torn off](figuras/repara.svg)"
+],
+[
+"**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** # formas y # heridas distintas en cada una: # casos por fila. Crece # pasos desde una célula, se le borra un disco de radio # a # células con el centro al azar sobre la forma y se la deja sola hasta el paso #. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es # o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en #. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.",
+"**You tear off a piece and leave it alone. Is the letter still there?** # shapes with # different wounds each: # cases per row. It grows for # steps from a single cell, a disc with a radius of # to # cells is erased at a random centre on the shape, and it is left alone until step #. Match: cells visible where they should be, out of all those that are visible or should be. \"Good\" is # or more. That bar was set before measuring any network: shifting the whole shape by one cell already brings it down to #. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks."
+],
+[
+"Caso",
+"Case"
+],
+[
+"Parecido",
+"Match"
+],
+[
+"En una de cada diez, menos de",
+"One in ten is below"
+],
+[
+"# o más",
+"# or more"
+],
+[
+"Aún se reconoce",
+"Still recognised"
+],
+[
+"Recién crecida, paso #",
+"Just grown, step #"
+],
+[
+"# de #",
+"# of #"
+],
+[
+"Recién herida: lo que quedaría si la red no hiciera nada",
+"Just wounded: what would remain if the network did nothing"
+],
+[
+"# pasos después de la herida",
+"# steps after the wound"
+],
+[
+"Paso # sin haberla tocado",
+"Step #, never touched"
+],
+[
+"Sin averías ni memoria larga: recién crecida",
+"No damage in training, no long memory: just grown"
+],
+[
+"Sin averías ni memoria larga: # pasos después de la herida",
+"No damage in training, no long memory: # steps after the wound"
+],
+[
+"Sin averías ni memoria larga: # pasos después",
+"No damage in training, no long memory: # steps after"
+],
+[
+"Sin averías ni memoria larga: paso # sin haberla tocado",
+"No damage in training, no long memory: step #, never touched"
+],
+[
+"Con memoria larga, sin averías: recién crecida",
+"Long memory, no damage in training: just grown"
+],
+[
+"Con memoria larga, sin averías: # pasos después de la herida",
+"Long memory, no damage in training: # steps after the wound"
+],
+[
+"Con memoria larga, sin averías: # pasos después",
+"Long memory, no damage in training: # steps after"
+],
+[
+"Con memoria larga, sin averías: paso # sin haberla tocado",
+"Long memory, no damage in training: step #, never touched"
+],
+[
+"«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras #. Es una medida más blanda, añadida después de ver la red anterior y antes de medir estas. Las tres redes comparten las # primeras vueltas y tienen # en total. Programa y casos, en [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md).",
+"\"Still recognised\": it looks more like its own shape than like any of the other #. This is a softer measure, added after seeing the previous network and before measuring these. The three networks share the first # training steps and have # in total. Program and cases, in [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md)."
+],
+[
+"Qué se quita y qué pasa",
+"What happens when each decision is removed"
+],
+[
+"Decisión",
+"Decision"
+],
+[
+"Con",
+"With"
+],
+[
+"Sin",
+"Without"
+],
+[
+"Unidad",
+"Unit"
+],
+[
+"Casos",
+"Cases"
+],
+[
+"Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.",
+"Long memory: instead of always starting from one cell, it goes on living from where it was."
+],
+[
+"parecido (# es idéntica)",
+"match (# is identical)"
+],
+[
+"Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.",
+"Damage: in at most three out of ten practice runs, a disc is erased before going on."
+],
+[
+"Primero solo crecer, # vueltas. Después, las averías.",
+"First only growing, for # steps. Damage comes later."
+],
+[
+"*Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.* La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se enseña, que además las vio, se queda en #.",
+"*Long memory: instead of always starting from one cell, it goes on living from where it was.* The one with long memory here has seen no damage: only one thing changes. The one on the page, which has also seen damage, stays at #."
+],
+[
+"*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio # de cada # células arrancadas, frente a #. No sale gratis: sin tocarla, en el paso # la que vio averías se conserva peor, # frente a #.",
+"*Damage: in at most three out of ten practice runs, a disc is erased before going on.* Both have long memory: only the damage changes. Out of every #2 cells torn off, #1 come back, against #3. It is not free: untouched, at step #4 the one that saw damage holds up worse, #5 against #6."
+],
+[
+"*Primero solo crecer, # vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta # y se tiró; se compara con la otra en la #. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.",
+"*First only growing, for # steps. Damage comes later.* The one that started with damage was stopped at step # and thrown away; it is compared with the other one at step #. It is a single run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly."
+],
+[
+"**Otro examen, escrito aparte.** `entrenamiento/comprueba.cpp` tiene la red programada otra vez, sin instrucciones especiales, y otras heridas: un círculo de # células de radio en el paso #, en # letras por red. Doscientos pasos después, el parecido es # en la red de la página, # en la de memoria larga sin averías y # en la que no tiene ninguna de las dos. Las salidas enteras, en `resultados/letras*.txt`.",
+"**Another exam, written separately.** `entrenamiento/comprueba.cpp` has the network programmed again, without special instructions, and different wounds: a circle with a radius of # cells at step #, on # letters per network. Two hundred steps later the match is # for the network on the page, # for the one with long memory and no damage, and # for the one with neither. Full outputs, in `resultados/letras*.txt`."
+],
+[
+"Dónde falla",
+"Where it fails"
+],
+[
+"Se va deformando con el tiempo. En el paso # el parecido medio baja a #, casi lo que dejó la herida, y solo # de # llegan a #. Sin tocarla, # y #. Al entrenar casi nunca vivió tanto: como mucho # de cada # correcciones le llegaron con más de # pasos vividos (calculado repitiendo su sorteo).",
+"It gets deformed over time. By step # the average match falls to #, almost what the wound left, and only # of # reach #. Untouched, # and #. In training it almost never lived that long: at most # out of every # corrections reached it with more than # steps lived (worked out by repeating its draw)."
+],
+[
+"# heridas de # no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.",
+"# wounds out of # left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound."
+],
+[
+"Aprender a curarse le cuesta dibujo. En el paso #, dentro de lo que las dos practicaron, saca #; la que solo aprendió a crecer, #.",
+"Learning to heal costs it drawing quality. At step #, within what both of them practised, it scores #; the one that only learned to grow, #."
+],
+[
+"Las averías le quitan aguante. Con memoria larga y sin averías se conserva mejor: sin tocarla, # en el paso # frente a #. Y tras la herida son más las que acaban en # o más: # de # frente a #, aunque de media queda peor, # frente a #.",
+"Damage takes away endurance. With long memory and no damage it holds up better: untouched, # at step # against #. And after the wound more of them end at # or above: # of # against #, although on average it does worse, # against #."
+],
+[
+"Las peores letras al final: L #, C #, N #, ¿ #, D #, Y #.",
+"The worst letters at the end: L #, C #, N #, ¿ #, D #, Y #."
+],
+[
+"Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de # a # células el parecido vuelve a #; con radio de # a #, a #.",
+"A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of # to # cells the match goes back up to #; with a radius of # to #, to #."
+],
+[
+"La que anda",
+"The walker"
+],
+[
+"![Un punto por cuerpo](figuras/anda.svg)",
+"![One dot per body](figuras/anda.svg)"
+],
+[
+"**¿A qué velocidad va hacia donde se le pide, si se le pide # metro por segundo?** # cuerpos por caso, sorteados con semillas que no se usaron al practicar: tamaño (de # a # veces), largo de cada tramo (de # a #), sitio de cada pata, fuerza (de # a #) y roce con el suelo (de # a #); el peso sale de las medidas. Están dentro de los márgenes con los que practicó. Es una sola red, de un solo entrenamiento: son # cuerpos distintos, no # redes. Suelo llano salvo donde se dice; colinas y escalones son un solo terreno cada uno, el de la pieza. Con el mismo azar en los gestos con el que acabó de practicar (#), que es el que lleva la página. Se les deja arrancar # segundos y se mide durante #; con patas recién perdidas, de los # a los # segundos después. «Casi parados»: menos de # m/s hacia donde se les pide. Cada punto es un cuerpo.",
+"**How fast does it go where it is asked to, if it is asked for # metre per second?** # bodies per case, drawn with seeds not used in practice: size (from # to # times), length of each segment (from # to #), position of each leg, strength (from # to #) and friction with the ground (from # to #); weight follows from the measurements. They are within the ranges it practised with. It is a single network, from a single training run: these are # different bodies, not # networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. With the same randomness in its movements it finished practice with (#), which is what the page uses. They get # seconds to start and are measured for #; with legs just lost, from second # to second # after the loss. \"Almost stopped\": less than # m/s towards where they are asked to go. Each dot is a body."
+],
+[
+"Media (m/s)",
+"Mean (m/s)"
+],
+[
+"Mediana",
+"Median"
+],
+[
+"Percentil #",
+"Percentile #"
+],
+[
+"Casi parados",
+"Almost stopped"
+],
+[
+"# patas",
+"# legs"
+],
+[
+"Recién perdida una",
+"One leg just lost"
+],
+[
+"Recién perdidas dos",
+"Two just lost"
+],
+[
+"Recién perdidas tres",
+"Three just lost"
+],
+[
+"Sin mensajes entre piezas",
+"No messages between parts"
+],
+[
+"Con los mensajes de otro cuerpo",
+"With another body's messages"
+],
+[
+"Rodillas cruzadas, sin practicar",
+"Crossed knees, no practice"
+],
+[
+"Rodillas cruzadas y # minutos más de práctica",
+"Crossed knees and # more minutes of practice"
+],
+[
+"# patas, sin nada de azar en los gestos",
+"# legs, no randomness in its movements"
+],
+[
+"# patas de nacimiento",
+"Born with # legs"
+],
+[
+"Hielo",
+"Ice"
+],
+[
+"Gravedad de la Luna",
+"Moon gravity"
+],
+[
+"Empieza volcada",
+"Starts upside down"
+],
+[
+"Colinas",
+"Hills"
+],
+[
+"Escalones",
+"Steps"
+],
+[
+"Las mismas colinas, con altura al azar entre nada y toda",
+"The same hills, at a random height between none and full"
+],
+[
+"Las mismas colinas a altura al azar, sin mensajes",
+"The same hills at a random height, no messages"
+],
+[
+"Cada pieza lee la memoria de las que toca, # números, # veces por segundo. El rumbo llega a los pies de tramo en tramo.",
+"Each part reads the memory of the ones it touches, # numbers, # times per second. The heading reaches the feet segment by segment."
+],
+[
+"m/s",
+"m/s"
+],
+[
+"Durante un rato la red imita a la que era antes, cuando a cada pieza se le decía hacia dónde ir. Los movimientos ya los sabía: solo le faltaba contárselos.",
+"For a while the network imitates what it was before, when every part was told where to go. It already knew the movements: it only had to learn to pass the message on."
+],
+[
+"No se programa nada nuevo: se la pone a practicar otra vez, # minutos, con las rodillas ya cruzadas.",
+"Nothing new is programmed: it is made to practise again, for # minutes, with its knees already crossed."
+],
+[
+"*Cada pieza lee la memoria de las que toca, # números, # veces por segundo. El rumbo llega a los pies de tramo en tramo.* Es la misma red, ya entrenada, con el cable cortado. Sin mensajes, # de # no avanzan. Y no basta con que llegue algo: con los mensajes de otro cuerpo va a # m/s.",
+"*Each part reads the memory of the ones it touches, # numbers, # times per second. The heading reaches the feet segment by segment.* It is the same network, already trained, with the wire cut. Without messages, # of # do not move forward. And it is not enough for something to arrive: with another body's messages it goes at # m/s."
+],
+[
+"*Durante un rato la red imita a la que era antes, cuando a cada pieza se le decía hacia dónde ir. Los movimientos ya los sabía: solo le faltaba contárselos.* Misma red de partida y mismas decisiones. Sin imitarse, # de # casi se paran. Las patas sueltas sí aprendieron: a su primer tramo se le sigue dando el rumbo. Es un entrenamiento de cada tipo.",
+"*For a while the network imitates what it was before, when every part was told where to go. It already knew the movements: it only had to learn to pass the message on.* Same starting network and same number of decisions. Without imitating itself, # of # almost stop. Loose legs did learn: their first segment is still told the heading. It is one training run of each kind."
+],
+[
+"*No se programa nada nuevo: se la pone a practicar otra vez, # minutos, con las rodillas ya cruzadas.* Sin practicar, # de # casi se paran; después, #. Primero empeora, porque se le sube el azar para que pruebe cosas nuevas. Y al aprender esto olvida buena parte de lo anterior: con las rodillas bien, esta red va a # m/s. Al descruzarlas, la pieza vuelve a poner la red de antes.",
+"*Nothing new is programmed: it is made to practise again, for # minutes, with its knees already crossed.* Without practice, # of # almost stop; afterwards, #. It gets worse at first, because its randomness is raised so that it tries new things. And in learning this it forgets a good part of what it knew: with its knees the right way round, this network goes at # m/s. When you uncross them, the page puts the earlier network back."
+],
+[
+"**Bajando el volumen de los mensajes, con el cuerpo ya andando.** Aquí se bajan los mensajes en marcha, tras # segundos andando, y se mide de los # a los # segundos después.",
+"**Turning down the volume of the messages, with the body already walking.** Here the messages are turned down on the move, after # seconds of walking, and it is measured from second # to second # after that."
+],
+[
+"Volumen",
+"Volume"
+],
+[
+"Velocidad (m/s)",
+"Speed (m/s)"
+],
+[
+"**Entrenadas sin poder hablarse.** Otra red que nunca pudo hablarse: la misma primera parte y los mismos # millones de decisiones después de quitarles el rumbo a las patas. No llega a ninguna parte, porque sin mensajes sus patas no tienen cómo saber adónde ir. La que sí puede hablarse, con esas mismas decisiones, ya iba a # m/s.",
+"**Trained without being able to talk.** Another network that could never talk: the same first part and the same # million decisions after the legs lost the heading. It gets nowhere, because without messages its legs have no way of knowing where to go. The one that can talk, with that same number of decisions, was already at # m/s."
+],
+[
+"**La primera versión.** En la primera versión a cada pieza se le decía hacia dónde ir. Para comprobar si los mensajes servían, entrenamos desde cero dos redes con la misma receta, una con ellos y otra sin ellos. La que nunca se habló andaba parecido, # frente a # m/s, y aguantaba mejor perder una pata: # frente a #. Los mensajes sobraban. Por eso cambiamos el diseño: ahora el rumbo solo lo sabe el centro. Es una sola red de cada tipo.",
+"**The first version.** In the first version every part was told where to go. To check whether the messages were any use, we trained two networks from scratch with the same recipe, one with them and one without. The one that never talked walked about the same, # against # m/s, and coped better with losing a leg: # against #. The messages were useless. So we changed the design: now only the centre knows the heading. It is a single network of each kind."
+],
+[
+"Primera versión, dos redes desde cero (m/s)",
+"First version, two networks from scratch (m/s)"
+],
+[
+"Con mensajes",
+"With messages"
+],
+[
+"Sin mensajes",
+"Without messages"
+],
+[
+"Cuerpos",
+"Bodies"
+],
+[
+"Contra una marcha escrita a mano",
+"Against a hand-written gait"
+],
+[
+"La red",
+"The network"
+],
+[
+"Marcha erguida",
+"Upright gait"
+],
+[
+"Marcha a la que no se le pide ir erguida",
+"Gait not asked to stay upright"
+],
+[
+"Rato que pasa por el suelo, con # patas",
+"Time spent on the ground, with # legs"
+],
+[
+"Volver a montarse",
+"Putting itself back together"
+],
+[
+"Prueba",
+"Test"
+],
+[
+"Lo consigue",
+"Succeeds"
+],
+[
+"Mediana (s)",
+"Median (s)"
+],
+[
+"Peor (s)",
+"Worst (s)"
+],
+[
+"Nota",
+"Note"
+],
+[
+"Desmontada entera, se vuelve a montar",
+"Taken fully apart, it reassembles itself"
+],
+[
+"Sin ayudas. Los primeros # segundos las patas no se pueden enganchar.",
+"No help. For the first # seconds the legs cannot attach."
+],
+[
+"Lo mismo, con los mensajes cortados",
+"The same, with the messages cut"
+],
+[
+"Sin ayudas. La misma red, sin mensajes entre piezas desde que se desmonta.",
+"No help. The same network, with no messages between parts from the moment it is taken apart."
+],
+[
+"Lo mismo, con la red de las patas apagada",
+"The same, with the legs' network switched off"
+],
+[
+"Sin ayudas. Las patas no mueven sus músculos: el imán solo no basta.",
+"No help. The legs do not move their muscles: the magnet alone is not enough."
+],
+[
+"Le arrancan una pata y la pata vuelve",
+"A leg is torn off and the leg comes back"
+],
+[
+"Sin ayudas. Los primeros # segundos no se puede enganchar. A los # segundos el cuerpo también va a su encuentro.",
+"No help. It cannot attach for the first # seconds. After # seconds the body also goes to meet it."
+],
+[
+"Sin ayudas. La misma red, sin mensajes entre piezas desde que se le arranca.",
+"No help. The same network, with no messages between parts from the moment it is torn off."
+],
+[
+"Lo mismo, con la red de esa pata apagada",
+"The same, with that leg's network switched off"
+],
+[
+"Sin ayudas. La pata no se mueve: es el cuerpo el que va a buscarla.",
+"No help. The leg does not move: it is the body that goes to fetch it."
+],
+[
+"Si el cuerpo se va y no la espera, la pata lo alcanza",
+"If the body leaves and does not wait, the leg catches up"
+],
+[
+"Con las ayudas de la pieza. La luz está tan lejos que el cuerpo no para de andar.",
+"With the page's help. The light is so far away that the body never stops walking."
+],
+[
+"Desmontada entera, con las ayudas de la pieza",
+"Taken fully apart, with the page's help"
+],
+[
+"Lo que se ve en la obra.",
+"What you see on the page."
+],
+[
+"Con las ayudas y los mensajes cortados",
+"With the help and the messages cut"
+],
+[
+"Con las ayudas y la red de las patas apagada",
+"With the help and the legs' network switched off"
+],
+[
+"Le arrancan una pata, con las ayudas de la pieza",
+"A leg is torn off, with the page's help"
+],
+[
+"Una pata, con las ayudas y los mensajes cortados",
+"One leg, with the help and the messages cut"
+],
+[
+"Una pata, con las ayudas y su red apagada",
+"One leg, with the help and its network switched off"
+],
+[
+"Con dos patas menos, # de # casi se paran.",
+"With two legs missing, # of # almost stop."
+],
+[
+"En colinas va a # m/s y # de # casi se paran. En escalones, a # y #.",
+"On hills it goes at # m/s and # of # almost stop. On steps, at # and #."
+],
+[
+"Si pierde tres patas de golpe, # de # casi se paran.",
+"If it loses three legs at once, # of # almost stop."
+],
+[
+"Sin nada de azar en los gestos va más despacio: # m/s en vez de #.",
+"With no randomness in its movements it is slower: # m/s instead of #."
+],
+[
+"Si el cuerpo se va y no espera a su pata, # de # no lo alcanzan en # segundos.",
+"If the body leaves without waiting for its leg, # out of # do not catch up within # seconds."
+],
+[
+"No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados # segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.",
+"It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after # seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay."
+],
+[
+"La que dibuja",
+"The drawer"
+],
+[
+"![Aciertos según lo visto](figuras/adivina.svg)",
+"![Hits by how much it has seen](figuras/adivina.svg)"
+],
+[
+"**¿Adivina qué es antes de que acabes de dibujarlo?** # dibujos que nunca ha visto, # de cada una de las # cosas. Mide adivinar qué es, no terminarlo. Son dibujos que el juego de Google ya había dado por buenos. Usa los mismos números de # bits y el mismo motor que esta página.",
+"**Does it guess what it is before you finish drawing it?** # drawings it has never seen, # of each of the # things. This measures guessing what it is, not finishing it. They are drawings that Google's game had already accepted. It uses the same #-bit numbers and the same engine as this page."
+],
+[
+"Lo que ha visto",
+"What it has seen"
+],
+[
+"Acierta a la primera (%)",
+"Right first time (%)"
+],
+[
+"Entre sus tres primeras (%)",
+"Among its top three (%)"
+],
+[
+"con el # % del dibujo",
+"with #% of the drawing"
+],
+[
+"**Buscar, entre un millón de dibujos guardados, los que más se parecen a lo que lleva dibujado.** # dibujos de cada cosa, de los mismos con los que entrenó la red, como fotos de #x# puntos. «vecino» es fiarse del más parecido; «rival», lo mejor que sale votando entre los # o los # más parecidos. Es una búsqueda sencilla, no la mejor posible. La red no guarda ningún dibujo: ocupa # MB.",
+"**Searching a million stored drawings for the ones most like what has been drawn so far.** # drawings of each thing, from the same ones the network was trained on, as #x#-pixel pictures. \"vecino\" (neighbour) trusts the closest one; \"rival\" is the best that comes out of a vote among the # or the # closest. It is a simple search, not the best possible one. The network stores no drawings: it takes up # MB."
+],
+[
+"La red (%)",
+"The network (%)"
+],
+[
+"Buscar el más parecido (%)",
+"Searching for the closest (%)"
+],
+[
+"**Los dibujos que Google descartó.** El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron. Los que no reconoció (# de cada #) se quitaron antes de entrenar. Con esos acierta mucho menos.",
+"**The drawings Google discarded.** The exam only uses drawings that Google's game recognised when they were made. The ones it did not recognise (# out of every #) were removed before training. It gets far fewer of those right."
+],
+[
+"Entre tres (%)",
+"Among three (%)"
+],
+[
+"Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.",
+"Memory. Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point."
+],
+[
+"dibujos por segundo",
+"drawings per second"
+],
+[
+"mediana de cinco tandas alternadas",
+"median of five alternating batches"
+],
+[
+"Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.",
+"Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best."
+],
+[
+"% de dibujos que reconoce otra IA",
+"% of drawings another AI recognises"
+],
+[
+"Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.",
+"Its own training program in C++, with gradients written by hand for this network and this processor."
+],
+[
+"dibujos leídos por segundo",
+"drawings read per second"
+],
+[
+"Intentos",
+"Attempts"
+],
+[
+"Dibujos que reconoce el juez (%)",
+"Drawings the judge recognises (%)"
+],
+[
+"los de las personas",
+"the ones made by people"
+],
+[
+"El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibujo saliera «natural», y eso lo empeoraba. Quitada esa regla, de # a # de cada #.",
+"The judge found a mistake of ours: when choosing, we also rewarded drawings that came out \"natural\", and that made it worse. With that rule removed, from # to # out of every #."
+],
+[
+"Con el dibujo entero falla # de cada #. Estos son # fallos en los que estaba muy segura: el más seguro de cada cosa, sin repetir ninguna, y de los # primeros, # elegidos a mano.",
+"With the whole drawing it gets # out of # wrong. These are # mistakes where it was very sure: the surest one for each thing, none repeated, and out of the first #, # picked by hand."
+],
+[
+"Lo que peor reconoce, con el dibujo entero: oso (# de #), patata (# de #), perro (# de #). Lo confunde con cosas que se dibujan casi igual.",
+"What it recognises worst, with the whole drawing: bear (# out of #), potato (# out of #), dog (# out of #). It mixes them up with things that are drawn almost the same way."
+],
+[
+"La que caza",
+"The hunter"
+],
+[
+"![Partidas ganadas según los futuros](figuras/futuros.svg)",
+"![Games won by number of futures](figuras/futuros.svg)"
+],
+[
+"**¿Caza a quien huye jugando perfecto?** # partidas en # mundos que no había visto. La presa corre el doble y juega con la solución exacta. Límite de un minuto. Quedan fuera los mundos de más de # sitios, uno de cada seis de los que salen del generador. Las semillas se eligieron antes de mirarlas. Con los mismos mundos se hicieron después las demás comparaciones, y ninguna sirvió para cambiar la red. Los segundos son la media de las partidas que gana.",
+"**Does it catch a prey that flees perfectly?** # games in # worlds it had not seen. The prey runs twice as fast and plays with the exact solution. One-minute limit. Worlds with more than # places are left out, one in six of those the generator makes. The seeds were chosen before looking at them. The other comparisons were made afterwards on the same worlds, and none was used to change the network. Seconds are the average over the games it wins."
+],
+[
+"Quién juega",
+"Who plays"
+],
+[
+"Gana",
+"Wins"
+],
+[
+"Segundos de media",
+"Average seconds"
+],
+[
+"La red, imaginando # futuros antes de moverse",
+"The network, imagining # futures before moving"
+],
+[
+"Sin red ni imaginación: una buena regla escrita a mano",
+"No network and no imagining: a good hand-written rule"
+],
+[
+"Sin red: los tres van directos a por ella",
+"No network: all three go straight for it"
+],
+[
+"no la caza",
+"does not catch it"
+],
+[
+"Unas cazadoras perfectas tardarían # segundos de media. Al calcular cuánto falta para cazarla se equivoca en # segundos de media (# situaciones). Contestando siempre «# segundos» se equivocaría en #.",
+"Perfect hunters would take # seconds on average. When estimating how long is left before the catch it is off by # seconds on average (# situations). Always answering \"# seconds\" would be off by #."
+],
+[
+"Futuros por movimiento",
+"Futures per move"
+],
+[
+"Segundos",
+"Seconds"
+],
+[
+"¿Qué pone la red y qué pone imaginar?",
+"What does the network add, and what does imagining add?"
+],
+[
+"Futuros",
+"Futures"
+],
+[
+"La red e imaginar",
+"The network and imagining"
+],
+[
+"Una buena regla escrita a mano, sin imaginar",
+"A good hand-written rule, without imagining"
+],
+[
+"Imaginar con la red sin entrenar",
+"Imagining with the untrained network"
+],
+[
+"Directas a por ella",
+"Straight for it"
+],
+[
+"Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: # millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en # de los # mundos se escapa desde más del # % de las posiciones, si mueve ella primero. En #, dos bastan.",
+"To know whether it plays well, the whole game was solved in every world of the exam: # million situations on average. With three bodies played well the prey always falls. With two, in # of the # worlds it escapes from more than #% of the positions if it moves first. In #, two are enough."
+],
+[
+"Antes de cada movimiento imagina # futuros con su propia red y elige con lo que ve.",
+"Before each move it imagines # futures with its own network and chooses from what it sees."
+],
+[
+"partidas ganadas de #",
+"games won out of #"
+],
+[
+"Darle calculado el terreno que le queda a la presa antes de que la corten.",
+"Being handed, already computed, the ground the prey has left before it is cut off."
+],
+[
+"Una regla dada a mano: repetir una situación cuenta como no cazarla nunca.",
+"A rule given by hand: repeating a situation counts as never catching it."
+],
+[
+"# de # partidas se le escapó: un minuto rondándola sin cerrar.",
+"# out of # games got away: a minute circling the prey without closing in."
+],
+[
+"Caza, pero no por el camino más corto: tarda # segundos de media y bastaban #.",
+"It catches the prey, but not by the shortest path: it takes # seconds on average and # would be enough."
+],
+[
+"Cree que juega mejor de lo que juega: antes de empezar calcula # segundos y tarda #. En el # % de las partidas dice de menos.",
+"It thinks it plays better than it does: before starting it estimates # seconds, and it takes #. In #% of the games it guesses too low."
+],
+[
+"Al calcular cuánto quedaría si los dos jugaran perfecto falla # segundos de media. Respondiendo siempre # se fallaría #: acierta, pero no por mucho.",
+"When estimating how long is left if both played perfectly it is off by # seconds on average. Always answering # would be off by #: it is right, but not by much."
+],
+[
+"No se ha medido contra personas.",
+"It has not been measured against people."
+],
+[
+"Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a # bits, gana # de #.",
+"The figures come from the measuring program. As it runs on the page, with numbers rounded to # bits, it wins # of #."
+],
+[
+"El resultado se mueve unas pocas partidas según cómo redondee el procesador: # aquí, # compilado de otra forma.",
+"The result moves by a few games depending on how the processor rounds: # here, # when compiled another way."
+],
+[
+"La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.",
+"The prey that flees on its own in the animation is moved by the same network, imagining. The perfect prey is only in the exam."
+],
+[
+"Solo conoce este juego, en mundos de este tamaño.",
+"It only knows this game, in worlds of this size."
+],
+[
+"Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.",
+"The training games cannot be repeated exactly: the clock was used as the seed."
+],
+[
+"Segunda medida",
+"Second measurement"
+],
+[
+"Hecha aparte de las anteriores, en otra máquina y con los motores recompilados desde el código. No las sustituye: dice si se sostienen.",
+"Done separately from the ones above, on another machine and with the engines rebuilt from source. It does not replace them: it says whether they hold."
+],
+[
+"Hecha el # de diciembre de #, de #:# a #:# (hora universal), en cuatro núcleos Xeon a # GHz, sin tarjeta gráfica. Los datos, en [`resultados/segunda-medida.json`](../resultados/segunda-medida.json).",
+"Done on # December #, from #:# to #:# (UTC), on four Xeon cores at # GHz, with no graphics card. The data, in [`resultados/segunda-medida.json`](../resultados/segunda-medida.json)."
+],
+[
+"Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.",
+"The page's three engines, rebuilt from source, come out identical byte for byte."
+],
+[
+"La que caza, # mundos nuevos (semilla #, no usada antes), # futuros: gana # de #, en # s de media (mínimo posible, #). Yendo directas, sin red, ganan #. Cada partida, en `resultados/semilla-#/`.",
+"The hunter, # new worlds (seed #, never used before), # futures: it wins # of #, in # s on average (minimum possible, #). Going straight for the prey, with no network, wins #. Every game, in `resultados/semilla-#/`."
+],
+[
+"La que caza, cuántos futuros imagina antes de moverse. # mundos nuevos (semilla #), # partidas en cada uno: con #, #, #, #, # futuros gana #, #, #, #, # de #.",
+"The hunter, how many futures it imagines before moving. # new worlds (seed #), # games in each: with #, #, #, # and # futures it wins #, #, #, # and # of #."
+],
+[
+"La que caza, sin la regla de no repetir situación: # de # en vez de #. # futuros, mismos # mundos y misma presa perfecta con y sin la regla.",
+"The hunter, without the rule against repeating a situation: # of # instead of #. # futures, the same # worlds and the same perfect prey with and without the rule."
+],
+[
+"La que anda, # cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte.",
+"The walker, # bodies per case, with the engine rebuilt from source: the whole exam file comes out identical byte for byte."
+],
+[
+"La que dibuja. El examen de # dibujos, repetido desde los datos de Google descargados de nuevo: los tres ficheros de resultados salen iguales byte a byte. El de #, repetido con el código y los pesos de este repositorio: los cuatro ficheros, también iguales.",
+"The drawer. The exam of # drawings, repeated from Google's data downloaded again: all three results files come out identical byte for byte. The one of #, repeated with the code and the weights in this repository: all four files, identical too."
+],
+[
+"Entrenadas otra vez desde cero",
+"Trained again from scratch"
+],
+[
+"La que caza, con el dato del terreno y sin él",
+"The hunter, with and without being told the ground"
+],
+[
+"Una vez, entera, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
+"Once, in full, with the same commands. In metres per second and, in brackets, how many out of # almost stop."
+],
+[
+"La de la página",
+"The one on the page"
+],
+[
+"La nueva",
+"The new one"
+],
+[
+"La nueva anda y también deja de andar si se le cortan los mensajes, pero va más despacio. La diferencia ya estaba al acabar la primera fase: # frente a #. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con una sola repetición no sabemos cuál de las dos es la normal. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/anda-#/`.",
+"The new one walks, and it also stops walking when its messages are cut, but it is slower. The gap was already there at the end of the first phase: # against #. With several threads the order of the sums changes, and each training run ends up somewhere else. With a single repetition we do not know which of the two is the normal one. The weights and the # bodies of each case, in `resultados/desde-cero/anda-#/`."
+],
+[
+"*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a # GHz con el mismo motor que usa esta página, # dibujos a la vez.",
+"*Memory. Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor works just as hard in both cases. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at # GHz with the same engine this page uses, # drawings at a time."
+],
+[
+"*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace # intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre # y # si tiene menos.",
+"*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The page makes # attempts at its favourite idea if the device has six cores or more, and between # and # if it has fewer."
+],
+[
+"*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos # dibujos: el programa propio, entre # y #; PyTorch, entre # y #. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf# y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (#). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #.",
+"*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, each alone on the machine and with the same # drawings: our own program, between # and #; PyTorch, between # and #. We gave PyTorch everything we could find: four processes, torch.compile, bf# and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (#). The first trainer we wrote in PyTorch, the one we abandoned, gave #."
+],
+[
+"Una onda por pata y # números buscados en la misma física, sin red ni memoria. La tercera usa solo # y practicó también volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
+"One wave per leg and # numbers searched for in the same physics, with no network and no memory. The third one uses only # and also practised upside down. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of # almost stop."
+],
+[
+"Marcha que practicó volcada",
+"Gait that practised upside down"
+],
+[
+"Rato que pasa por el suelo, si empieza volcada",
+"Time spent on the ground, if it starts upside down"
+],
+[
+"Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace es levantarse: la que practicó volcada avanza casi tan deprisa como la red, pero de espaldas. Tampoco vuelven a montarse. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
+"Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does is get up: the one that practised upside down moves almost as fast as the network, but on its back. They do not put themselves back together either. The programs and the # bodies of each case, in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
+],
+[
+"Cuánto adivina según lo que lleva visto del dibujo",
+"How much it guesses by how much of the drawing it has seen"
+],
+[
+"# dibujos que no había visto, de # cosas. Al azar acertaría el # %.",
+"# drawings it had not seen, of # things. Chance would get #% right."
+],
+[
+"% de aciertos",
+"% right"
+],
+[
+"% del dibujo",
+"% of the drawing"
+],
+[
+"# entre tres",
+"# among three"
+],
+[
+"# a la primera",
+"# first time"
+],
+[
+"A qué velocidad anda en cada situación",
+"How fast it walks in each situation"
+],
+[
+"Cada punto es un cuerpo (# por fila). La raya es la media.",
+"Each dot is a body (# per row). The line is the mean."
+],
+[
+"metros por segundo, si se le pide #",
+"metres per second, when asked for #"
+],
+[
+"Lo que aprenden mientras entrenan",
+"What they learn while they train"
+],
+[
+"Cada una desde números al azar, en cuatro núcleos y sin tarjeta gráfica.",
+"Each one from random numbers, on four cores and with no graphics card."
+],
+[
+"Escribe",
+"Writer"
+],
+[
+"error al dibujar las letras (milésimas)",
+"error when drawing the letters (thousandths)"
+],
+[
+"miles de vueltas",
+"thousands of steps"
+],
+[
+"Anda",
+"Walker"
+],
+[
+"% de la velocidad pedida, mientras practica",
+"% of the requested speed, while practising"
+],
+[
+"minutos",
+"minutes"
+],
+[
+"Dibuja",
+"Drawer"
+],
+[
+"% de aciertos, tras cada punto del dibujo",
+"% right, after each point of the drawing"
+],
+[
+"Caza",
+"Hunter"
+],
+[
+"miles de partidas jugadas contra sí misma",
+"thousands of games played against itself"
+],
+[
+"Cuántos futuros imagina antes de moverse",
+"How many futures it imagines before moving"
+],
+[
+"Partidas ganadas de # a una presa que corre el doble y juega con la solución exacta.",
+"Games won out of # against a prey that runs twice as fast and plays with the exact solution."
+],
+[
+"partidas ganadas",
+"games won"
+],
+[
+"futuros imaginados (escala logarítmica)",
+"futures imagined (logarithmic scale)"
+],
+[
+"# con una regla a mano",
+"# with a hand-written rule"
+],
+[
+"# con la red",
+"# with the network"
+],
+[
+"Qué pasa al quitar una decisión",
+"What happens when a decision is removed"
+],
+[
+"Los mismos casos, con la pieza de ingeniería y sin ella.",
+"The same cases, with the piece of engineering and without it."
+],
+[
+"con la decisión",
+"with the decision"
+],
+[
+"sin ella",
+"without it"
+],
+[
+"Caza. Antes de cada movimiento imagina # futuros con su propia red y elige con lo que ve.",
+"Hunter. Before each move it imagines # futures with its own network and chooses from what it sees."
+],
+[
+"Caza. Darle calculado el terreno que le queda a la presa antes de que la corten.",
+"Hunter. Being handed, already computed, the ground the prey has left before it is cut off."
+],
+[
+"Caza. Una regla dada a mano: repetir una situación cuenta como no cazarla nunca.",
+"Hunter. A rule given by hand: repeating a situation counts as never catching it."
+],
+[
+"Anda. Cada pieza lee la memoria de las que toca, # números, # veces por segundo.",
+"Walker. Each part reads the memory of the ones it touches, # numbers, # times per second."
+],
+[
+"Anda. Durante un rato la red imita a la que era antes, cuando a cada pieza se le decía hacia dónde ir.",
+"Walker. For a while the network imitates what it was before, when every part was told where to go."
+],
+[
+"Anda. No se programa nada nuevo: se la pone a practicar otra vez, # minutos, con las rodillas ya cruzadas.",
+"Walker. Nothing new is programmed: it is made to practise again, for # minutes, with its knees already crossed."
+],
+[
+"Escribe. Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.",
+"Writer. Long memory: instead of always starting from one cell, it goes on living from where it was."
+],
+[
+"Escribe. Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.",
+"Writer. Damage: in at most three out of ten practice runs, a disc is erased before going on."
+],
+[
+"Escribe. Primero solo crecer, # vueltas.",
+"Writer. First only growing, for # steps."
+],
+[
+"Lo que pasa al arrancarle un trozo a la letra",
+"What happens when a piece of the letter is torn off"
+],
+[
+"En qué parte coincide con la letra que le toca. En el paso # se le arranca un trozo. # letras por red.",
+"How much of it matches the right letter. At step # a piece is torn off. # letters per network."
+],
+[
+"% que coincide",
+"% match"
+],
+[
+"pasos",
+"steps"
+],
+[
+"# % sin averías ni memoria larga",
+"#% with neither"
+],
+[
+"# % sin averías",
+"#% without damage"
+],
+[
+"# % la de la página",
+"#% the one on the page"
+],
+[
+"Imaginar # futuros con una regla parecida",
+"Imagining # futures with a similar rule"
+],
+[
+"Imaginar a ciegas: sin red ni regla para valorar",
+"Imagining blindly: no network and no rule to judge with"
+],
+[
+"La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).",
+"The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without imagining than with it. The weight of the one that does not imagine was chosen on other worlds. The one that imagines weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`)."
+],
+[
+"Seguir entrenando la red entera la empeoró: de # partidas ganadas de # a # y #, en los dos intentos medidos. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: caza en # segundos en vez de #.",
+"Training the whole network further made it worse: from # games won out of # to # and #, in the two attempts that were measured. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: it hunts in # seconds instead of #."
+],
+[
+"En la animación, la salida se elige para que la caza dure poco, y empieza a imaginar cuando calcula que le falta poco. En el examen no: las tres salen al azar y la presa, donde más aguanta.",
+"In the animation, the start is chosen so that the hunt is short, and it begins to imagine when it works out that little is left. Not in the exam: there the three start at random and the prey where it lasts longest."
+],
+[
+"Con las recetas de este repositorio. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.",
+"With the recipes in this repository. Other networks come out, with other numbers, and they are examined on the same cases as the ones on the page."
+],
+[
+"La receta de la página, entera, dándole o no calculado el terreno que le queda a la presa. A las que no, se les sigue dando quién llega antes a cada sitio. Imaginan # futuros, en las mismas # partidas.",
+"The recipe of the page, in full, being handed or not the ground the prey has left, already computed. The ones that are not are still told who gets to each place first. They imagine # futures, in the same # games."
+],
+[
+"Red",
+"Network"
+],
+[
+"¿Recibe el terreno?",
+"Is it given the ground?"
+],
+[
+"Partidas de práctica",
+"Practice games"
+],
+[
+"Gana sin imaginar",
+"Wins without imagining"
+],
+[
+"sí",
+"yes"
+],
+[
+"no",
+"no"
+],
+[
+"Repetida",
+"Repeated"
+],
+[
+"El dato ayuda, pero no lo es todo: sin él, de media, #. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
+"The fact helps, but it is not everything: without it, on average, #. The first time we measured # and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md§the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`."
+],
+[
+"El logotipo nunca le sale perfecto: # recién crecido, y ninguna de las # veces llega a #. Curado, #. En el paso #, #. Por eso en la obra el símbolo son nueve placas, cada una con su célula: # y # de #.",
+"The logo never comes out perfect: # when just grown, and none of the # times does it reach #. Healed, #. At step #, #. That is why in the piece the symbol is nine plates, each with its own cell: # and # out of #."
+],
+[
+"La misma red sola, sin imaginar: cada cuerpo elige por su cuenta",
+"The same network alone, without imagining: each body chooses on its own"
+],
+[
+"La red sola: cada cuerpo elige por su cuenta",
+"The network alone: each body chooses on its own"
+],
+[
+"La red mirando solo el movimiento siguiente, las tres a la vez",
+"The network looking only one move ahead, all three at once"
+],
+[
+"*Antes de cada movimiento imagina # futuros con su propia red y elige con lo que ve.* Sin imaginar, cada cuerpo elige por su cuenta. Mirando solo el movimiento siguiente, las tres a la vez, la misma red gana #.",
+"*Before each move it imagines # futures with its own network and chooses from what it sees.* Without imagining, each body chooses on its own. Looking only one move ahead, all three at once, the same network wins #."
+],
+[
+"*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Con el dato, # y #; sin él, # y #. Son cuatro entrenamientos, no un promedio. La primera vez medimos #, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad. Los segundos son los de las # partidas que ganan las dos.",
+"*Being handed, already computed, the ground the prey has left before it is cut off.* Networks trained from scratch with the same recipe. With the fact, # and #; without it, # and #. They are four training runs, not an average. The first time we measured #, because the one without the fact had been trained less: it was repeated on equal terms. The seconds are those of the # games both of them win."
+]
+]

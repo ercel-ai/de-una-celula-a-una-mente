@@ -1,0 +1,24 @@
+# Cómo se hizo
+
+En un día, el 23 de diciembre de 2026, con [Claude Code](https://claude.com/claude-code), el agente de programación de Anthropic. Lo contamos porque es parte de lo que enseña este repositorio: hasta dónde se llega en un día con esa forma de trabajar, y qué hay que vigilar.
+
+## Quién hizo qué
+
+- **Ercel** decidió qué se hacía y qué no, puso la marca, rechazó lo que no convencía y pidió que se vieran los datos y no solo la animación.
+- **Claude Code** programó, entrenó, midió y escribió, repartido en varias sesiones a la vez: una por cada IA, otra para la obra que las une y otra para este repositorio.
+- **Otras sesiones, que no habían construido nada**, revisaron a la contra. Su encargo era encontrar en qué mentíamos.
+
+Las cuatro redes no llevan dentro ningún modelo de Anthropic ni de nadie. Se entrenaron desde números al azar con el código que hay aquí.
+
+## Lo que hubo que vigilar
+
+Un agente que programa deprisa también se equivoca deprisa, y lo cuenta con la misma seguridad. Estas son las reglas que nos sirvieron:
+
+1. **Ninguna cifra se copia a mano.** Las tablas y las figuras salen de los ficheros de medidas, y una prueba falla si dicen otra cosa.
+2. **Quien mide no es quien construye.** Los exámenes se repitieron en otra máquina, con el código recompilado, y los entrenamientos de dos de las cuatro, desde cero.
+3. **Antes de decir que algo hace falta, se pone en su lugar lo mejor que se pueda hacer sin ello, y se afina tanto como lo propio.** Así cayeron cuatro frases que ya estaban escritas: que la fuerza bruta no gana ninguna partida, que los mensajes entre las piezas eran imprescindibles, que para andar hacía falta una red y que nuestro entrenador iba cinco veces más rápido que PyTorch.
+4. **Lo que sale mal se guarda.** Los entrenamientos tirados tienen su registro, y [Lo que salió mal](LO-QUE-SALIO-MAL.md) explica los que más enseñaron.
+
+## Lo que costó
+
+Cuatro núcleos de un procesador de servidor, sin tarjeta gráfica. Lo que tarda cada red está en su ficha. Los datos son públicos y gratuitos.

@@ -42,9 +42,14 @@ test('la que dibuja: las cuatro versiones del motor salen idénticas', { skip: s
   assert.equal(constante('dibujo/motor.js', 'WASM_DIBUJO'), constante('dibujo/fuente/motor/wasm.js', 'WASM_DIBUJO'));
 });
 
-test('la obra (web/) lleva las piezas tal como están en sus carpetas', () => {
-  for (const f of ['cuerpo/cuerpo.js', 'dibujo/dibujo.js', 'dibujo/motor.js', 'dibujo/pesos.js', 'decide/decide.js', 'decide/decide-motor.js', 'decide/decide-pesos.js', 'cuerpo/cuerpo.css', 'dibujo/dibujo.css', 'decide/decide.css'])
+test('la obra (web/) lleva los mismos motores, los mismos pesos y los mismos datos que cada pieza', () => {
+  // Las escenas no se comparan: las de web/ están adaptadas para cargarse a ratos (web/calma.js)
+  for (const f of ['dibujo/motor.js', 'decide/decide-motor.js', 'decide/decide-pesos.js'])
     assert.ok(lee(f).equals(lee(`web/${path.basename(f)}`)), `${f} no es igual que su copia de web/`);
+  const pesos = (f) => texto(f).match(/"q":"([^"]+)"/)[1] + texto(f).match(/"f":"([^"]+)"/)[1];
+  assert.ok(pesos('dibujo/pesos.js') === pesos('web/pesos.js'), 'los pesos de la que dibuja no son los de web/');
+  const motor = (f) => texto(f).match(/MOTOR_CUERPO\s*=\s*["'`]([^"'`]+)/)[1];
+  assert.ok(motor('cuerpo/cuerpo.js') === motor('web/cuerpo.js'), 'el motor de la que anda no es el de web/');
   const plano = (d) => JSON.parse(JSON.stringify(d)); // cada fichero se lee en su propio contexto
   for (const p of ['cuerpo', 'dibujo', 'decide']) assert.deepEqual(plano(datos(p, `web/datos-${p}.js`)), plano(datos(p)), `web/datos-${p}.js no dice lo mismo que ${p}/datos.js`);
 });

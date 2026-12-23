@@ -8,7 +8,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ![Lo que pasa al arrancarle un trozo](figuras/repara.svg)
 
-**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Las tres redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.
+**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.
 
 | Caso | Parecido | En una de cada diez, menos de | 0,90 o más | Aún se reconoce |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 | Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir. | 0,79 | 0,69 | parecido (1 es idéntica) | 2.304 |
 | Primero solo crecer, 5.000 vueltas. Después, las averías. | 0,82 | 0,12 | parecido (1 es idéntica) | 288 |
 
-*Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.* La que lleva memoria larga aquí no ha visto averías: solo cambia una cosa.
+*Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.* La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se enseña, que además las vio, se queda en 0,73.
 
 *Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. No sale gratis: sin tocarla, en el paso 2.000 la que vio averías se conserva peor, 0,73 frente a 0,80.
 
@@ -46,9 +46,9 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ### Dónde falla
 
-- Se va deformando con el tiempo. En el paso 2.000 el parecido medio baja a 0,63, casi lo que dejó la herida, y solo 67 de 2.304 llegan a 0,90. Sin tocarla, 0,73 y 143. Al entrenar casi nunca vivió tanto: como mucho 2 de cada 100 correcciones le llegaron con más de 1.000 pasos vividos, según el sorteo repetido aparte.
+- Se va deformando con el tiempo. En el paso 2.000 el parecido medio baja a 0,63, casi lo que dejó la herida, y solo 67 de 2.304 llegan a 0,90. Sin tocarla, 0,73 y 143. Al entrenar casi nunca vivió tanto: como mucho 2 de cada 100 correcciones le llegaron con más de 1.000 pasos vividos (calculado repitiendo su sorteo).
 - 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
-- El logotipo nunca le sale perfecto: 0,83 recién crecido, y ninguna de las 64 veces llega a 0,90. Curado, 0,76. En el paso 2.000, 0,70.
+- El logotipo nunca le sale perfecto: 0,83 recién crecido, y ninguna de las 64 veces llega a 0,90. Curado, 0,76. En el paso 2.000, 0,70. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,94 y 64 de 64.
 - Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos practicaron, saca 0,90; la que solo aprendió a crecer, 0,94.
 - Las averías le quitan aguante. Con memoria larga y sin averías se conserva mejor: sin tocarla, 0,80 en el paso 2.000 frente a 0,73. Y tras la herida son más las que acaban en 0,90 o más: 141 de 2.304 frente a 67, aunque de media queda peor, 0,57 frente a 0,63.
 - Las peores letras al final: L 0,34, C 0,50, N 0,51, ¿ 0,52, D 0,53, Y 0,55.
@@ -119,6 +119,28 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 | 3 patas de nacimiento | 0,47 | 0,67 | 192 |
 | Colinas | 0,3 | 0,33 | 192 |
 
+### Contra una marcha escrita a mano
+
+Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. La tercera usa solo 13 y practicó también volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+
+| Caso | La red | Marcha erguida | Marcha a la que no se le pide ir erguida | Marcha que practicó volcada |
+|---|---|---|---|---|
+| 5 patas | 0,9 (0) | 1,04 (0) | 1,03 (0) | 1,06 (0) |
+| Recién perdida una | 0,76 (0) | 1 (0) | 0,95 (1) | 0,86 (2) |
+| Recién perdidas dos | 0,43 (61) | 0,52 (54) | 0,67 (29) | 0,6 (49) |
+| 4 patas de nacimiento | 0,78 (0) | 1,04 (0) | 0,97 (0) | 0,89 (0) |
+| 3 patas de nacimiento | 0,62 (2) | 0,82 (26) | 0,89 (10) | 0,57 (31) |
+| Colinas | 0,29 (64) | 0,42 (56) | 0,54 (26) | 0,31 (78) |
+| Escalones | 0,28 (77) | 0,43 (48) | 0,25 (91) | 0,24 (106) |
+| Hielo | 1,1 (0) | 0,92 (0) | 0,74 (1) | 0,96 (0) |
+| Gravedad de la Luna | 0,85 (0) | 0,86 (51) | 1,32 (0) | 1,29 (0) |
+| Rodillas cruzadas, sin practicar | 0,53 (39) | 0,54 (45) | -0,09 (169) | -0,04 (140) |
+| Empieza volcada | 0,88 (3) | 0,11 (165) | 0,55 (0) | 0,82 (3) |
+| Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 75,3 % | 27,4 % |
+| Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 97,8 % | 87,6 % |
+
+Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace es levantarse: la que practicó volcada avanza casi tan deprisa como la red, pero de espaldas. Tampoco vuelven a montarse. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+
 ### Volver a montarse
 
 | Prueba | Lo consigue | Mediana (s) | Peor (s) | Nota |
@@ -186,13 +208,13 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 |---|---|---|---|---|
 | Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo. | 325 | 7,7 | dibujos por segundo | mediana de cinco tandas alternadas |
 | Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce. | 82,3 | 43,7 | % de dibujos que reconoce otra IA | 1.024 |
-| Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador. | 2.533 | 463 | dibujos leídos por segundo |  |
+| Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador. | 2.046 | 813 | dibujos leídos por segundo |  |
 
-*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador hace las mismas cuentas por segundo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.
+*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.
 
-*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. En un ordenador de seis núcleos o más la página hace 32 intentos de su idea favorita; en un móvil, 24 como mucho. En la película, 32.
+*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
 
-*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Uno detrás de otro, solos en la máquina. En cuatro minutos el programa propio leyó 607.943 dibujos y PyTorch, unos 107.000. A PyTorch se le cuenta el ritmo ya en marcha, sin el arranque, con torch.compile y precisión bf16. Con los mismos dibujos, los dos calculan el mismo error, con diferencias de 3 por 100.000.
+*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482.
 
 | Intentos | Dibujos que reconoce el juez (%) |
 |---|---|
@@ -220,7 +242,7 @@ El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibu
 |---|---|---|
 | La red, imaginando 1.200 futuros antes de moverse | 479 de 480 | 14,4 |
 | Sin red ni imaginación: una buena regla escrita a mano | 464 de 480 | 17,9 |
-| La misma red sola, sin imaginar | 38 de 480 | 29,7 |
+| La misma red sola, sin imaginar: cada cuerpo elige por su cuenta | 38 de 480 | 29,7 |
 | Sin red: los tres van directos a por ella | 0 de 480 | no la caza |
 
 Unas cazadoras perfectas tardarían 8,1 segundos de media. Al calcular cuánto falta para cazarla se equivoca en 0,78 segundos de media (1.440 situaciones). Contestando siempre «8 segundos» se equivocaría en 1,22.
@@ -240,13 +262,14 @@ Unas cazadoras perfectas tardarían 8,1 segundos de media. Al calcular cuánto f
 |---|---|---|---|
 | La red e imaginar | 1.200 | 479 de 480 | 14,4 |
 | Una buena regla escrita a mano, sin imaginar | 0 | 464 de 480 | 17,9 |
-| Imaginar lo mismo con esa regla | 1.200 | 440 de 480 | 22,7 |
-| La red sola | 0 | 38 de 480 | 29,7 |
+| Imaginar 1.200 futuros con una regla parecida | 1.200 | 440 de 480 | 22,7 |
+| La red sola: cada cuerpo elige por su cuenta | 0 | 38 de 480 | 29,7 |
+| La red mirando solo el movimiento siguiente, las tres a la vez | 0 | 447 de 480 | 22,3 |
 | Imaginar con la red sin entrenar | 1.200 | 0 de 480 |  |
-| Imaginar a ciegas: sin red y sin regla | 1.200 | 0 de 480 |  |
+| Imaginar a ciegas: sin red ni regla para valorar | 1.200 | 0 de 480 |  |
 | Directas a por ella | 0 | 0 de 480 |  |
 
-La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. Sus pesos se eligieron en otros mundos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).
+La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).
 
 Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: 138 millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en 29 de los 30 mundos se escapa desde más del 91 % de las posiciones, si mueve ella primero. En 1, dos bastan.
 
@@ -255,10 +278,12 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 | Decisión | Con | Sin | Unidad | Casos |
 |---|---|---|---|---|
 | Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve. | 479 | 38 | partidas ganadas de 480 | 480 |
-| Darle calculado el terreno que le queda a la presa antes de que la corten. | 473 | 266 | partidas ganadas de 480 | 480 |
+| Darle calculado el terreno que le queda a la presa antes de que la corten. | 479 | 409 | partidas ganadas de 480 | 480 |
 | Una regla dada a mano: repetir una situación cuenta como no cazarla nunca. | 479 | 396 | partidas ganadas de 480 | 480 |
 
-*Darle calculado el terreno que le queda a la presa antes de que la corten.* Dos redes entrenadas desde cero con la misma receta y los mismos minutos. Solo cambia ese dato. Una de cada, no un promedio. Los segundos son los de las 262 partidas que ganan las dos.
+*Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.* Sin imaginar, cada cuerpo elige por su cuenta. Mirando solo el movimiento siguiente, las tres a la vez, la misma red gana 447.
+
+*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Con el dato, 479 y 473; sin él, 409 y 415. Son cuatro entrenamientos, no un promedio. La primera vez medimos 266, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad. Los segundos son los de las 408 partidas que ganan las dos.
 
 ### Dónde falla
 
@@ -266,11 +291,11 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - Caza, pero no por el camino más corto: tarda 14,4 segundos de media y bastaban 8,1.
 - Cree que juega mejor de lo que juega: antes de empezar calcula 8,7 segundos y tarda 14,4. En el 92 % de las partidas dice de menos.
 - Al calcular cuánto quedaría si los dos jugaran perfecto falla 0,8 segundos de media. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.
-- Se estancó en 471 de 480, y seguir entrenando la red entera la empeoró: dos intentos medidos, 344 y 426. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo.
+- Seguir entrenando la red entera la empeoró: de 471 partidas ganadas de 480 a 344 y 426, en los dos intentos medidos. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: caza en 14,2 segundos en vez de 17,7.
 - No se ha medido contra personas.
 - Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.
 - El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.
-- En la animación, la salida se elige para que la caza dure poco, y la imaginación le vuelve cuando ya la tiene cerca. En el examen no: las tres salen al azar y la presa, donde más aguanta.
+- En la animación, la salida se elige para que la caza dure poco, y empieza a imaginar cuando calcula que le falta poco. En el examen no: las tres salen al azar y la presa, donde más aguanta.
 - La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.
 - Solo conoce este juego, en mundos de este tamaño.
 - Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.
@@ -290,15 +315,38 @@ Hecha el 23 de diciembre de 2026, de 18:25 a 20:40 (hora universal), en cuatro n
 
 ## Entrenadas otra vez desde cero
 
-Con las recetas `desde-cero.sh`, en otra máquina. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.
+Con las recetas de este repositorio. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.
 
-|  | La de la página | La nueva |
+### La que caza, con el dato del terreno y sin él
+
+La receta de la página, entera, dándole o no calculado el terreno que le queda a la presa. A las que no, se les sigue dando quién llega antes a cada sitio. Imaginan 1.200 futuros, en las mismas 480 partidas.
+
+| Red | ¿Recibe el terreno? | Partidas de práctica | Gana | Segundos | Gana sin imaginar |
+|---|---|---|---|---|---|
+| La de la página | sí | 41.422 | 479 | 14,4 | 38 |
+| Repetida | sí | 28.552 | 473 | 12,9 | 38 |
+| Repetida | no | 37.274 | 409 | 22,5 | 14 |
+| Repetida | no | 38.951 | 415 | 21,4 | 14 |
+
+El dato ayuda, pero no lo es todo: sin él, de media, 412. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.
+
+### La que anda
+
+Una vez, entera, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+
+| Caso | La de la página | La nueva |
 |---|---|---|
-| La que caza, imaginando 1.200 futuros | 479 de 480, en 14,4 s de media | 473 de 480, en 12,9 s de media |
-| La que caza, sin imaginar | 38 de 480 | 38 de 480 |
+| 5 patas | 0,9 (0) | 0,68 (0) |
+| Recién perdida una | 0,76 (0) | 0,61 (6) |
+| Recién perdidas dos | 0,43 (61) | 0,45 (60) |
+| 4 patas de nacimiento | 0,78 (0) | 0,62 (0) |
+| 3 patas de nacimiento | 0,62 (2) | 0,49 (30) |
+| Colinas | 0,29 (64) | 0,19 (98) |
+| Escalones | 0,28 (77) | 0,18 (125) |
+| Hielo | 1,1 (0) | 0,72 (0) |
+| Gravedad de la Luna | 0,85 (0) | 0,87 (0) |
+| Empieza volcada | 0,88 (3) | 0,67 (1) |
+| Sin mensajes entre piezas | -0,01 (192) | 0 (192) |
+| Rodillas cruzadas y 16 minutos más de práctica | 0,77 (0) | 0,72 (0) |
 
-Es una repetición de cada una, no un promedio.
-
-## Sin una pista
-
-La que caza, entrenada desde cero con la misma receta y el mismo tiempo, pero sin darle calculado el terreno que le queda a la presa. Sí se le sigue dando quién llega antes a cada sitio. Imaginando 1.200 futuros gana 266 de 480, en 27,9 segundos de media; sin imaginar, 0. Es un solo entrenamiento. Las partidas, en `decide/entrenamiento/medidas/sinterreno/`.
+La nueva anda y también deja de andar si se le cortan los mensajes, pero va más despacio. La diferencia ya estaba al acabar la primera fase: 0,74 frente a 0,97. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con una sola repetición no sabemos cuál de las dos es la normal. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/anda-1/`.

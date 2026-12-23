@@ -63,3 +63,25 @@ export function examenLetras(fichero = 'resultados/letras.txt') {
   const filas = [...t.matchAll(/^ *(\d+) +([\d.]+) +([\d.]+) +([\d.]+) +(\d+) de (\d+)/gm)].map((m) => m.slice(1).map(Number));
   return { formas, veces, filas: filas.map(([paso, parecido, p10, peor, bien, de]) => ({ paso, parecido, p10, peor, bien, de })) };
 }
+
+/** Las partidas de medir.cpp de una carpeta, por configuración. Una derrota se guarda como 0 turnos; un turno son 0,2 s. */
+export function partidas(dir) {
+  const t = {};
+  for (const f of fs.readdirSync(ruta(dir)).filter((f) => f.endsWith('-partidas.csv')).sort())
+    for (const l of texto(path.join(dir, f)).trim().split('\n').slice(1)) {
+      const [, , , config, turnos] = l.split(',');
+      const c = (t[config] ??= { de: 0, gana: 0, suma: 0 });
+      c.de++;
+      if (+turnos > 0) (c.gana++, (c.suma += +turnos));
+    }
+  for (const c of Object.values(t)) c.segundos = c.gana ? (c.suma * 0.2) / c.gana : null;
+  return t;
+}
+
+/** Las redes de la que caza entrenadas otra vez desde cero: con el dato del terreno y sin él. «de»: sus partidas están en otra carpeta. */
+export const repetidas = (clase) =>
+  fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith(`caza-${clase}-`)).sort().map((d) => {
+    const { de, ...entrenamiento } = JSON.parse(texto(`resultados/desde-cero/${d}/entrenamiento.json`));
+    const p = Object.entries(partidas(de ?? `resultados/desde-cero/${d}`));
+    return { ...entrenamiento, con: p.find(([c]) => c.endsWith(':1200'))[1], sola: p.find(([c]) => c.endsWith(':0'))[1] };
+  });

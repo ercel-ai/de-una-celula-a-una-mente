@@ -6,19 +6,39 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { avx512, carpeta, datos, hay, lanza, RAIZ, ruta, texto } from './comun.mjs';
 
-for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs'])
+for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   test(`docs/ está al día con los datos (${f})`, () => {
     const r = spawnSync('node', [ruta('herramientas', f), '--mira'], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
   });
 
 test('los enlaces de los documentos llevan a algún sitio', () => {
-  const docs = fs.globSync('{*.md,docs/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md}', { cwd: RAIZ });
+  const docs = fs.globSync('{*.md,docs/*.md,docs/en/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md}', { cwd: RAIZ });
   assert.ok(docs.length > 8);
   for (const d of docs)
     for (const [, a] of texto(d).matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g))
       assert.ok(fs.existsSync(ruta(path.dirname(d), a)), `${d}: ${a} no existe`);
 });
+
+const PAREJAS = [
+  ['README.md', 'README.en.md'],
+  ['docs/INGENIERIA.md', 'docs/en/ENGINEERING.md'],
+  ['docs/LIMITES.md', 'docs/en/LIMITS.md'],
+  ['docs/LO-QUE-SALIO-MAL.md', 'docs/en/WHAT-WENT-WRONG.md'],
+  ['docs/REPRODUCIR.md', 'docs/en/REPRODUCE.md'],
+  ['docs/COMO-SE-HIZO.md', 'docs/en/HOW-IT-WAS-MADE.md'],
+  [['entrenamiento', 'cuerpo', 'dibujo', 'decide'].map((d) => `${d}/FICHA.md`), 'docs/en/MODEL-CARDS.md'],
+];
+// Las cifras de un texto, sin las de enlaces, código ni nombres de programas, como números y en orden de tamaño
+const cifras = (t, ingles) =>
+  [...t.replace(/```[\s\S]*?```|`[^`]*`|\]\([^)]*\)|<[^>]*>|^\d+\. |top-1/gm, ' ').matchAll(/\d+(?:[.,]\d+)*/g)]
+    .map(([n]) => +(ingles ? n.replace(/,(?=\d{3})/g, '') : n.replace(/\.(?=\d{3})/g, '').replace(',', '.')))
+    .sort((a, b) => a - b);
+for (const [es, en] of PAREJAS)
+  test(`${en} dice las mismas cifras que el texto en español`, () => {
+    const t = [es].flat().map((f) => texto(f)).join('\n');
+    assert.deepEqual(cifras(texto(en), true), cifras(t));
+  });
 
 test('la que caza: su datos.js sale otra vez, igual, de las partidas guardadas', () => {
   const d = carpeta();

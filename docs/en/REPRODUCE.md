@@ -1,0 +1,72 @@
+# Reproduce it
+
+## What you need
+
+| To | You need |
+|---|---|
+| see the piece | a browser with WebGL2 |
+| `make prueba` | Linux, Node 22, g++ 13, clang 18.1.3 with lld, Python 3 |
+| rebuild the writer's figures from its records | numpy and Pillow as well |
+| compare the graphics card program with the network | Playwright with Chromium (`npm install playwright && npx playwright install chromium`) |
+| rebuild the drawing engine | `pip install ziglang==0.17.1` (other versions do not give the same file) |
+| examine the writer and the hunter | AVX-512 |
+| train the writer again | AVX-512 |
+| train the walker again | clang 18 and AVX-512 |
+| train the drawer again | AVX-512 and AMX bf16, about 17 GB of disk, and PyTorch to round the weights |
+| train the hunter again | AVX2 or better |
+
+On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, and Node 22 separately, from [nodejs.org](https://nodejs.org) (Ubuntu's is older). Whatever is missing is skipped by the tests, and they say what it is.
+
+## Full exams
+
+```
+# The writer: 2,304 wounds (a few minutes)
+cd entrenamiento/examen
+g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o examen
+./examen ../red-ercel-30000.bin 64 con.csv AB 1
+
+# The walker: 192 bodies per case (a minute and a half). mide_todo.sh repeats every measurement
+cd cuerpo/entrenamiento && ./compila.sh
+node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # identical
+
+# The hunter: 480 games against the perfect prey (about 8 minutes)
+cd decide/entrenamiento
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medir.cpp -o medir
+mkdir -p salida
+for s in 424201 424202 424203; do ./medir salida 10 16 $s pesos.bin:1200 pesos.bin:0 directas; done
+
+# The same with hand-written rules instead of the network: without imagining and with 1,200 futures (about 5 minutes)
+mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:0:1:.6 mano:1200:1:1; done
+
+# And the network treated like the rule: all three at once, looking a single move ahead (about 3 minutes)
+../../resultados/un-paso/mide.sh a-mano
+
+# And with what runs on the page, WebAssembly and rounded numbers
+mkdir -p web && cp ../*.js web/
+for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.csv; done
+
+# The drawer: 25,600 drawings (about 3 minutes on each of four cores)
+mkdir salida && cd salida
+for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
+for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/examen/25600/ex$i.json; done   # says nothing: they are identical
+```
+
+## Training from scratch
+
+```
+cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutes
+cd cuerpo/entrenamiento && ./entrena_todo.sh         # 44 minutes, and 16 more with crossed knees
+```
+
+Times are for four cores. Each script follows the phases of the original training and ends with weights that can be examined with the commands above.
+
+**The writer.** 30,000 steps. The network on the page and an identical one without damage are trained at the same time, about 57 minutes for both:
+
+```
+cd entrenamiento && python3 targets.py            # draws the shapes with the Archivo typeface and the logo
+g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46
+mkdir -p momentos && ./corre46.sh                 # writes c.bin (the one on the page) and s.bin (no damage)
+g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba && ./comprueba c.bin
+```
+
+**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh`) and train for 78 minutes. `motor/exporta.py` rounds them for the page. Exact commands in `dibujo/registros/ORDENES.md`.

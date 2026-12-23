@@ -6,7 +6,7 @@
 
 **Ercel.** Cuatro inteligencias artificiales pequeñas, entrenadas desde cero en un procesador de servidor de cuatro núcleos. Una escribe, otra anda, otra termina dibujos y otra caza. Corren en tu navegador, sin servidor. Aquí está todo: el código, los pesos, los registros de cada entrenamiento, los exámenes y lo que salió mal.
 
-[In English](README.en.md) | [Resultados](docs/RESULTADOS.md) | [Cómo está hecho](docs/INGENIERIA.md) | [Repetirlo](docs/REPRODUCIR.md) | [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md) | [Límites](docs/LIMITES.md)
+[In English](README.en.md) | [Resultados](docs/RESULTADOS.md) | [Cómo está hecho](docs/INGENIERIA.md) | [Repetirlo](docs/REPRODUCIR.md) | [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md) | [Límites](docs/LIMITES.md) | [Cómo se hizo](docs/COMO-SE-HIZO.md)
 
 <!--tabla-->
 | | Qué hace | Tamaño | Entrenamiento | Examen |
@@ -27,16 +27,17 @@ Se puede medir. La que caza juega contra una presa que corre el doble y que usa 
 | Quién decide | Gana, de 480 | Tarda, de media |
 |---|---|---|
 | Nadie: van derechas a por ella | 0 |  |
-| La red, sin imaginar | 38 | 29,7 s |
+| La red, sin imaginar y cada cuerpo por su cuenta | 38 | 29,7 s |
 | 1.200 futuros a ciegas, sin red ni regla | 0 |  |
-| 1.200 futuros con una regla escrita a mano | 440 | 22,7 s |
+| 1.200 futuros con una regla parecida, escrita a mano | 440 | 22,7 s |
+| La red, sin imaginar y las tres a la vez | 447 | 22,3 s |
 | Una regla escrita a mano, sin imaginar | 464 | 17,9 s |
 | **1.200 futuros con la red entrenada** | 479 | 14,4 s |
 <!--/cuadro-->
 
-La fuerza bruta, imaginar 1.200 futuros a ciegas, no gana ninguna. La red sola, casi ninguna. Pero el rival serio no son esos dos. Es una buena regla escrita a mano, quitarle terreno a la presa y acercarse, que gana 464 sin imaginar nada. Lo que la red y la búsqueda ponen encima es el final: pierden una de 480 en vez de 16, y cazan en 14,4 segundos en vez de 17,9. En la página gana 476, porque lleva los números de la red redondeados para que pese menos.
+La fuerza bruta, imaginar 1.200 futuros a ciegas, no gana ninguna. La red sola gana 38 si cada cuerpo elige por su cuenta, y 447 si se le deja comparar todas las jugadas de las tres a la vez, mirando un solo movimiento por delante. El rival serio juega así. Es una buena regla escrita a mano (quitarle terreno a la presa y acercarse), que gana 464 sin imaginar nada. Lo que la red y la búsqueda ponen encima es el final: pierden una de 480 en vez de 16, y cazan en 14,4 segundos en vez de 17,9. En la página gana 476, porque lleva los números de la red redondeados para que pese menos.
 
-La red no conoce esa regla. Aprendió jugando contra sí misma. Eso sí, recibe ya calculado el dato en que la regla se apoya: el terreno que le queda a la presa. Para saber cuánto pesa se entrenaron otras dos desde cero, con la misma receta y el mismo tiempo. Con el dato gana 473; sin él, 266. O sea que buena parte del mérito está en elegir qué se le enseña.
+La red no conoce esa regla. Aprendió jugando contra sí misma. Eso sí, recibe ya calculado el dato en que la regla se apoya: el terreno que le queda a la presa. Para saber cuánto pesa se entrenaron otras desde cero con la misma receta, con el dato y sin él. <!--terreno-->Las que reciben el dato ganan 479 y 473 partidas de 480; las que no, 409 y 415.<!--/terreno--> O sea que ayuda, pero no es lo que la hace cazar.
 
 Este juego es pequeño y también se puede resolver entero a fuerza de cálculo, unos 140 millones de situaciones por mundo. Esa solución está aquí, mueve a la presa y sirve para poner nota. La red no la usa.
 
@@ -44,8 +45,8 @@ También se han ido quitando decisiones, una a una, para ver qué pasa:
 
 ![Con la decisión y sin ella](docs/figuras/quitar.svg)
 
-- **La que anda** es una sola red de 8.690 números copiada en cada pieza del cuerpo. Hacia dónde ir solo lo sabe el centro. Las patas se enteran porque cada pieza lee la memoria de las que toca, y así el rumbo baja de tramo en tramo hasta los pies. Si se corta ese cable se paran los 192 cuerpos del examen. No siempre fue así: en la primera versión los mensajes sobraban, y lo descubrió un control hecho por nosotros. Se cambió el diseño y se entrenó otra vez. Está contado en [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md#los-mensajes-sobraban).
-- **La que dibuja** cabe en 2,7 MB y hace 325 dibujos por segundo en un solo núcleo de servidor. Sin guardar lo que ya ha leído haría 7,7. Antes de enseñar un dibujo hace varios, los relee y elige: otra red, que hace de juez, reconoce el 82 % en vez del 44 %. Y su entrenador, escrito a medida, va cinco veces más rápido que PyTorch en la misma máquina.
+- **La que anda** es una sola red de 8.690 números copiada en cada pieza del cuerpo. Hacia dónde ir solo lo sabe el centro. Las patas se enteran porque cada pieza lee la memoria de las que toca, y así el rumbo baja de tramo en tramo hasta los pies. Si se corta ese cable se paran los 192 cuerpos del examen. No siempre fue así: en la primera versión los mensajes sobraban, y lo descubrió un control hecho por nosotros. Se cambió el diseño y se entrenó otra vez. Está contado en [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md#los-mensajes-sobraban). Andar, a secas, no pide una red: una marcha escrita a mano, con 18 números, va a 1,04 metros por segundo y la red a 0,9. Pero esa marcha necesita un reloj común y que todas las patas sepan el rumbo. La red anda sin eso, se levanta si empieza volcada y se vuelve a montar.
+- **La que dibuja** cabe en 2,7 MB, a 6 bits por número, y hace 325 dibujos por segundo en un solo núcleo de servidor. Sin guardar lo que ya ha leído haría 7,7. Antes de enseñar un dibujo hace varios, los relee y elige: otra red, que hace de juez, reconoce el 82 % en vez del 44 %. Y su entrenador, escrito a medida, va 2,5 veces más rápido que la mejor versión de la misma red que conseguimos en PyTorch, en la misma máquina.
 - **La que escribe** no guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas. Se entrena rompiendo letras y dejándolas vivas de una vuelta a otra. En el examen, arrancarle un trozo la deja en un 60 % de la letra que toca; 100 pasos después coincide en un 79 %. Entrenada igual pero sin romperlas, en un 69 %. Sin ninguna de las dos cosas, en un 53 %. Con muchos más pasos todas se deforman: a los 1.900 se siguen reconociendo 81, 76 y 29 de cada 100.
 
 ![Lo que pasa al arrancarle un trozo a la letra](docs/figuras/repara.svg)
@@ -89,7 +90,7 @@ El código está en español. Cada carpeta tiene su ficha: qué hace, con qué a
 
 Ninguna de las cuatro ideas de base es nuestra, y no decimos ser los primeros en nada. Las letras parten de los autómatas celulares neuronales de Mordvintsev y otros (2020); el cuerpo, de las redes modulares de Pathak (2019) y Huang (2020); los dibujos, de sketch-rnn (Ha y Eck, 2017) y del transformer (Vaswani y otros, 2017); la caza, de AlphaZero (Silver y otros, 2018). Los dibujos de ejemplo son de Quick, Draw!, de Google (CC BY 4.0). La lista completa, con licencias, en [AVISOS.md](AVISOS.md).
 
-Hecho en un día, el 23 de diciembre de 2026, con Claude Code como herramienta de programación.
+Hecho en un día, el 23 de diciembre de 2026, con Claude Code. [Cómo se hizo](docs/COMO-SE-HIZO.md) lo cuenta.
 
 ## Licencia
 

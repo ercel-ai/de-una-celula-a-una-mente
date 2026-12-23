@@ -1,0 +1,115 @@
+# What went wrong
+
+This is what taught us most, with its records.
+
+## The hunter broke after nine minutes
+
+The first start was winning 88% of its practice games at minute 8. At minute 10, 4%. The loss of the move went from 1.9 to 11. There was already a cap on the size of the gradient. We went back to the weights of minute 6, set a stricter one and halved the learning rate. The second start ended up going off course too and was rolled back again, with new caps on the error and on each step. They delayed the problem, they did not remove it: all three starts were stopped by hand.
+
+Records: `decide/entrenamiento/registros/desde-cero/`.
+
+## Training it more made it worse
+
+With a network that already hunted well, we tried seven times to go on training the whole of it, and none improved it. Three were measured by playing: they estimated the time left before the catch better and, even so, hunted the same or worse. The other four were stopped when their logs went off course.
+
+What worked was freezing almost the whole network and tuning only its outputs, in two phases. At the same time more futures were imagined per move (210 and 250 instead of 126), the learning rate changed and it trained for longer. We did not test each change separately.
+
+Records: `decide/entrenamiento/registros/lo-que-salio-mal/`.
+
+## It kept going round in circles
+
+The search could not tell getting closer from passing through the same place again. One rule was enough: repeating a situation counts as not moving forward. With the same weights and the same 24 worlds, against itself it went from catching 54% to catching 96%.
+
+## "Brute force wins no games" was not true
+
+The first version of this repository said that searching without the network won nothing. What had been measured was searching with a network of random numbers, which only adds noise. With a hand-written rule in its place, the same search wins 440 of the 480 games.
+
+And that was not the best rival either. A similar rule with no search, which picks in one go the joint move that takes the most ground from the prey, wins 464. Searching with it makes it worse. The network still wins more, 479, and faster. But that is the difference, not all or nothing.
+
+The lesson: before saying that something is essential, put in its place the best cheap substitute we can think of, not noise.
+
+Raw data: `decide/entrenamiento/medidas/`.
+
+## The clock fooled a comparison
+
+The hunter is handed, already computed, the ground the prey has left. To find out how much that fact weighs, another network was trained without it, for the same minutes. It won 266 games out of 480, and we published that the fact decided a lot. But the machine was busy: in two of the five phases that network took 270 and 130 steps, and the one on the page, 1,090 and 480. Repeated with the same steps it wins 409. Once more, alone on the machine, 415. About two thirds of that gap was simply less training.
+
+The lesson: when comparing, match the steps, not the minutes. And a single training run of each kind is not enough to say how much something weighs.
+
+Records: `decide/entrenamiento/registros/medir/sin-terreno-igual.txt` and `resultados/desde-cero/`. The measurement that was not valid: `decide/entrenamiento/medidas/sinterreno/`.
+
+## We thought we knew what fixed the loose leg
+
+In the first version, for twelve minutes a loose leg moved at 6 millimetres per second. Loose legs were then scored separately from walking bodies, and it reached 0.33 metres per second. It looked like the cause. But the leg's reward and penalties, how many worlds had only loose legs, and five more settings had changed at the same time. When it was repeated from scratch removing only the separate scoring, the leg learned as well. We do not know what fixed it, or whether more time was enough.
+
+The lesson is to change one thing at a time, and to repeat from scratch before naming a cause.
+
+Records: `cuerpo/entrenamiento/registros/fallidos/` (x, i, j), `k.log` and `ensayos/junta.log`.
+
+## Learning live in the browser
+
+The idea was for the creature to learn to walk again in front of you after its knees were crossed. Tested with the page's own engine: when the first version's knees were crossed it dropped from 0.70 to 0.3 metres per second, and in a minute of practice it did not recover, it ended at 0.2. So the real training was recorded and the page replays it, and says so.
+
+Records: `cuerpo/entrenamiento/registros/fallidos/vivo*`.
+
+## The messages were useless
+
+In the first version, cutting the messages between parts almost stopped the network. It looked like proof that they were needed. Two more networks were trained from scratch, 64.9 million decisions each, one with messages and one without. The one that never talked walked just as well, 0.97 metres per second against 0.95, and coped better with losing a leg, 0.83 against 0.78. Every part was told where to go, so talking was no use at all.
+
+Instead of telling it another way, we changed the problem: only the centre knows the heading. Now another network that could never talk gets nowhere, and the one that can, with the same number of decisions, goes at 0.95. It is one training run of each kind.
+
+The first version, complete: `cuerpo/entrenamiento/version1/`. The measurements: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
+
+## Walking did not need a network
+
+A critic suggested comparing the walker with a hand-written gait. The first one, with 13 numbers, walked on flat ground as well as the network, but half of its bodies stopped when they lost a leg, and it looked as if the network won there. It was not fair: that gait had never practised with a leg missing, and the network had. Allowed to practise the same things, it copes just as well or better. With 18 numbers and asked to stay upright, it goes at 1.04 metres per second against 0.90 on flat ground, and at 1.00 against 0.76 just after losing a leg.
+
+The gait is given a shared clock, the heading in every leg and which ones are missing. The network walks with none of that, gets up if it starts upside down and puts itself back together. That is what we say about it, and not that it is needed for walking.
+
+The programs and the measurements: `cuerpo/entrenamiento/controles/`.
+
+## Repeated in full, it came out worse
+
+The walker was trained again from scratch with the same commands, on another machine. It walks, and it stops just the same if its messages are cut, but it goes at 0.68 metres per second instead of 0.90. The gap was already there at the end of the first phase. With several threads, the order of the sums changes from one time to the next and training ends up somewhere else. The network on the page is a good run, not the one that always comes out.
+
+Records: `resultados/desde-cero/anda-1/`.
+
+## Taking the heading away from the legs did not work first time
+
+Not telling them from day one, after 5 million decisions it was not moving. Taking it away all at once from the one that already walked, it fell to 0.11 of what it was asked for. Imitating what it was before did work, but not first time: in one attempt, through a mistake of ours, the loose legs did not know the heading either; in the next, once it stopped imitating it began to forget and went down from 0.71 to 0.49. We went back to the good point and carried on with shorter steps, never dropping the imitation completely.
+
+Records: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `hab`, `hab2`, `pru`).
+
+## The lead over PyTorch was half of what we said
+
+The first attempt with PyTorch was dropped at minute 17 and a purpose-built trainer was written. It was then compared with that attempt: 2,533 drawings per second against 463, five times more. Each version ran alone on the machine and with the same batches, and it still was not fair: one had been tuned thoroughly and the other was a first draft.
+
+PyTorch was given the same as ours: four processes, compilation, 16 bits and huge pages. It went up to 813, and our own program, measured in the same rounds, gave 2,046. That is 2.5 times, and it is what we say now.
+
+The lesson is the same as with the hunter and the walker: the rival has to be tuned as hard as our own.
+
+Records: `dibujo/registros/entrenamiento/ritmo/2/`. The programs: `dibujo/fuente/entrenador/pytorch/`.
+
+## Rewarding what felt natural made the drawings worse
+
+The drawer makes several attempts and shows the best. When choosing, it was also rewarded if the drawing had come naturally to it. That seemed sensible. A separate network, which only sees the finished drawing, said the opposite: with that rule it recognised 75%, and without it, 82%. It was removed.
+
+Records: `dibujo/registros/juez/`.
+
+## Breaking the letters too soon kills them
+
+The first network with the logo was trained with damage from the start. Some letters went out and never lit up again: erasing a piece of a sheet that does not yet know how to grow teaches nothing. After 2,800 steps the error was still at 0.085. It was started again, with 5,000 steps without damage before the first one, and at the same step it was already at 0.02.
+
+It is one run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly.
+
+Records: `entrenamiento/registros/intento-fallido/` and `entrenamiento/examen/orden_*.csv.gz`.
+
+## The page clipped what the trainer did not
+
+When the graphics card program was compared with the network cell by cell, they did not match. The page clipped the numbers each cell holds at plus or minus 9 and the trainer did not, and while growing they go beyond that. It did not show in the quality of the letters, but the page was not doing exactly what had been trained. The cap was raised to 64, which is never reached, and now a test compares the two.
+
+In the tests: `pruebas/navegador.test.mjs`.
+
+## The machine shut down
+
+The drawer's training was cut off at minute 68. It was resumed from the last saved point, the one at 65, with an empty optimiser. The three lost minutes are not counted.

@@ -3,7 +3,7 @@
 // y de resultados/segunda-medida.json. Ninguna cifra se copia a mano.
 //   node herramientas/resultados.mjs [--mira]
 import fs from 'node:fs';
-import { datos, examenLetras, ruta, texto } from '../pruebas/comun.mjs';
+import { datos, examenLetras, partidas, repetidas, ruta, texto } from '../pruebas/comun.mjs';
 
 const es = (x) => (typeof x === 'number' ? x.toLocaleString('es', { maximumFractionDigits: 2, useGrouping: 'always' }) : (x ?? ''));
 const tabla = (cab, filas) => [`| ${cab.join(' | ')} |`, `|${cab.map(() => '---|').join('')}`, ...filas.map((f) => `| ${f.map(es).join(' | ')} |`), ''].join('\n');
@@ -22,7 +22,8 @@ pon('# Resultados', '<!-- Lo escribe herramientas/resultados.mjs. No editar a ma
 const letras = datos('entrenamiento', 'web/datos-crece.js');
 const comun = (d) => {
   pon('### Qué se quita y qué pasa', tabla(['Decisión', 'Con', 'Sin', 'Unidad', 'Casos'], d.decisiones.map((x) => [x.decision, x.con, x.sin, x.unidad, x.casos])));
-  for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${x.nota}`);
+  // La última frase de esa nota habla de una escena de la página, que aquí no está
+  for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${x.nota.replace(/ La cifra al minuto 4 es .*$/, '')}`);
 };
 const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?? [])]));
 
@@ -44,6 +45,16 @@ pon('**Bajando el volumen de los mensajes, con el cuerpo ya andando.** ' + habla
 pon('**Entrenadas sin poder hablarse.** ' + habla.desdeCero.nota);
 pon('**La primera versión.** ' + habla.primeraVersion.nota,
   tabla(['Primera versión, dos redes desde cero (m/s)', 'Con mensajes', 'Sin mensajes', 'Cuerpos'], habla.primeraVersion.pruebas.map((p) => [p.que, p.con, p.sin, p.casos])));
+const red = Object.assign(...['examen', 'suelos'].map((x) => JSON.parse(texto(`cuerpo/entrenamiento/registros/medidas_nuevas/d_${x}.json`))));
+const marcha = (n) => JSON.parse(texto(`cuerpo/entrenamiento/controles/marcha-18/medidas/${n}.json`));
+const [erguida, completa, volcada] = ['erguida', 'completa', 'volcada'].map(marcha);
+const va = (x) => `${es(x.media)} (${x.parados})`;
+const casos = [['5', '5 patas'], ['quita1', 'Recién perdida una'], ['quita2', 'Recién perdidas dos'], ['4', '4 patas de nacimiento'], ['3', '3 patas de nacimiento'], ['suelo_colinas', 'Colinas'], ['suelo_escalones', 'Escalones'], ['hielo', 'Hielo'], ['luna', 'Gravedad de la Luna'], ['cruz', 'Rodillas cruzadas, sin practicar'], ['volcada', 'Empieza volcada']];
+const enCasos = (...l) => casos.map(([k, q]) => [q, ...l.map((x) => va(x[k] ?? x[`sorteados_${k}`]))]);
+const suelo = (caso) => [red, erguida, completa, volcada].map((x) => `${es(100 * x[caso].caida)} %`);
+pon('### Contra una marcha escrita a mano', 'Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. La tercera usa solo 13 y practicó también volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.',
+  tabla(['Caso', 'La red', 'Marcha erguida', 'Marcha a la que no se le pide ir erguida', 'Marcha que practicó volcada'], [...enCasos(red, erguida, completa, volcada), ['Rato que pasa por el suelo, con 5 patas', ...suelo('sorteados_5')], ['Rato que pasa por el suelo, si empieza volcada', ...suelo('sorteados_volcada')]]),
+  'Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace es levantarse: la que practicó volcada avanza casi tan deprisa como la red, pero de espaldas. Tampoco vuelven a montarse. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).');
 pon('### Volver a montarse', tabla(['Prueba', 'Lo consigue', 'Mediana (s)', 'Peor (s)', 'Nota'], cuerpo.examen.montaje.map((m) => [m.que, `${m.bien} de ${m.total}`, m.mediana ?? '', m.max ?? '', m.nota])));
 fallos(cuerpo);
 
@@ -77,10 +88,24 @@ pon('## Segunda medida', otra.que, `Hecha el ${otra.fecha}, en ${otra.maquina}. 
     `La que anda, ${otra.cuerpo.que}.`,
     `La que dibuja. ${otra.dibujo.que}`,
   ]));
-if (otra.desde_cero) pon('## Entrenadas otra vez desde cero', otra.desde_cero.que, tabla(otra.desde_cero.cabecera, otra.desde_cero.filas), otra.desde_cero.nota);
-
-const st = otra.sin_terreno;
-if (st) pon('## Sin una pista', `${st.que} Imaginando 1.200 futuros gana ${st.gana} de ${st.de}, en ${es(st.segundos)} segundos de media; sin imaginar, ${st.sola}. ${st.nota} Las partidas, en \`decide/entrenamiento/medidas/sinterreno/\`.`);
+// Las mismas recetas, otra vez desde cero
+const [con, sin] = ['con', 'sin'].map(repetidas);
+const media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+const seg = (c) => (c.gana ? c.segundos.toLocaleString('es', { maximumFractionDigits: 1 }) : '');
+const otraVez = (n) => ['Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'][n - 1];
+const deLaPagina = { con: decide.examen.filas[0], sola: decide.examen.filas[2], partidas: decide.curva[0].x.at(-1) };
+const filaCaza = (q, t) => (x) => [q, t, x.partidas, x.con.gana, seg(x.con), x.sola.gana];
+pon('## Entrenadas otra vez desde cero', 'Con las recetas de este repositorio. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.',
+  '### La que caza, con el dato del terreno y sin él', 'La receta de la página, entera, dándole o no calculado el terreno que le queda a la presa. A las que no, se les sigue dando quién llega antes a cada sitio. Imaginan 1.200 futuros, en las mismas 480 partidas.',
+  tabla(['Red', '¿Recibe el terreno?', 'Partidas de práctica', 'Gana', 'Segundos', 'Gana sin imaginar'],
+    [filaCaza('La de la página', 'sí')(deLaPagina), ...con.map(filaCaza('Repetida', 'sí')), ...sin.map(filaCaza('Repetida', 'no'))]),
+  `El dato ayuda, pero no lo es todo: sin él, de media, ${es(Math.round(media(sin.map((c) => c.con.gana))))}. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en \`resultados/desde-cero/\` y \`decide/entrenamiento/medidas/sinterreno-igual/\`.`);
+const nueva = JSON.parse(texto('resultados/desde-cero/anda-1/examen.json'));
+const fase1 = JSON.parse(texto('resultados/desde-cero/anda-1/primera-fase.json'));
+const filasAnda = [...casos.filter(([k]) => k !== 'cruz'), ['sin', 'Sin mensajes entre piezas'], ['cruz2', 'Rodillas cruzadas y 16 minutos más de práctica']];
+pon('### La que anda', 'Una vez, entera, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.',
+  tabla(['Caso', 'La de la página', 'La nueva'], filasAnda.map(([k, q]) => [q, ...[red, nueva].map((x) => va(x[k] ?? x[`sorteados_${k}`]))])),
+  `La nueva anda y también deja de andar si se le cortan los mensajes, pero va más despacio. La diferencia ya estaba al acabar la primera fase: ${es(fase1.nueva.media)} frente a ${es(fase1.original.media)}. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con una sola repetición no sabemos cuál de las dos es la normal. Los pesos y los 192 cuerpos de cada caso, en \`resultados/desde-cero/anda-1/\`.`);
 
 const s = o.join('\n').replace(/\n{3,}/g, '\n\n');
 const p = ruta('docs/RESULTADOS.md');

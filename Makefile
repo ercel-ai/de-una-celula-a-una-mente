@@ -14,3 +14,4 @@ docs: ## vuelve a escribir tablas y figuras desde los datos
 	node herramientas/figuras.mjs
 	node herramientas/resultados.mjs
 	node herramientas/portada.mjs
+	node herramientas/ingles.mjs

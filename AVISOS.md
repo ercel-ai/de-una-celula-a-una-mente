@@ -37,6 +37,21 @@ Las formas de las letras que aprende la que escribe se dibujan con ella. El fich
 
 El código no copia el de ninguno de estos trabajos.
 
+### Trabajos cercanos
+
+Hacen cosas parecidas a las nuestras, y casi todos antes. No partimos de ellos, pero quien quiera situar este repositorio debe conocerlos.
+
+| Pieza | Trabajo | Qué comparte |
+|---|---|---|
+| Escribe | A. Hernandez Ruiz, A. Vilalta y F. Moreno-Noguer. [*Neural Cellular Automata Manifold*](https://arxiv.org/abs/2006.12155). CVPR 2021 | una sola red hace muchas imágenes, y un código dice cuál. Es lo que aquí llamamos gen |
+| Escribe | R. B. Palm, M. González-Duque, S. Sudhakaran y S. Risi. [*Variational Neural Cellular Automata*](https://arxiv.org/abs/2201.12360). 2022 | un modelo que genera muchas formas a partir de un vector |
+| Escribe | S. Sudhakaran, E. Najarro y S. Risi. [*Goal-Guided Neural Cellular Automata*](https://arxiv.org/abs/2205.06806). 2022 | decirles a las células, mientras crecen, qué se quiere de ellas |
+| Escribe | M.-M. Catrina, I. C. Plajer y A. Baicoianu. [*Multi-Texture Synthesis through Signal Responsive Neural Cellular Automata*](https://arxiv.org/abs/2407.05991). 2024 | una señal en cada célula elige entre varias texturas |
+| Escribe | E. Pajouheshgar y otros. [*Neural Cellular Automata: From Cells to Pixels*](https://arxiv.org/abs/2506.22899). 2025 | autómatas con mucha más resolución que el nuestro |
+| Anda | A. Gupta, L. Fan, S. Ganguli y L. Fei-Fei. [*MetaMorph: Learning Universal Controllers with Transformers*](https://arxiv.org/abs/2203.11931). ICLR 2022 | una sola red mueve muchos cuerpos distintos |
+| Dibuja | L. Sampaio Ferraz Ribeiro, T. Bui, J. Collomosse y M. Ponti. [*Sketchformer*](https://arxiv.org/abs/2002.10381). 2020 | un transformer para dibujos a trazos |
+| Dibuja | A. Tiwari, S. Biswas y J. Lladós. [*SketchGPT*](https://arxiv.org/abs/2405.03099). 2024 | dibujar y terminar dibujos prediciendo lo siguiente |
+
 ## Herramientas
 
 GCC, Clang y LLVM, Zig, Node, Playwright, numpy, Pillow, orjson, PyTorch y JAX, solo para compilar, preparar datos, redondear los pesos de la que dibuja y comprobar. Ninguna viaja en la página.
