@@ -1,3 +1,15 @@
+// El entrenador de la que escribe: un autómata celular neuronal, con las derivadas escritas a mano.
+//
+//   g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca
+//   ./nca salida.bin minutos entrada.bin ritmo d1 d2 lote LO HI
+//
+// Lee T.bin (las formas), S.bin (la célula de la que nace cada una) y peso.bin (cuánto practica cada una),
+// que escribe targets.py. El ritmo baja a 0,35 en la vuelta d1 y a 0,1 en la d2. Cada vuelta entrena
+// «lote» hojas durante un número de pasos al azar entre LO y HI.
+//
+// La hoja: 40 x 40 células con un marco vacío alrededor, para no preguntar por los bordes. Cada célula son
+// 16 números: 0 cuánta letra hay, 1 relieve, 2 tono, y trece más que usa como quiere. Los 16 caben en un
+// registro de AVX-512, y por eso todo va de célula en célula.
 #include <immintrin.h>
 #include <omp.h>
 #include <cstdio>
@@ -12,6 +24,9 @@ using namespace std;
 constexpr int S = 40, C = 16, H = HIDN, Y = 48, R = S + 2, HV = H / 16;
 int N;
 typedef float f;
+// Todos los números que se aprenden. Lo que ve una célula son 48: sus 16 y cuánto cambian de izquierda a
+// derecha y de arriba abajo. W1 y b1 los pasan a H números intermedios y W2 los convierte en el cambio.
+// G es lo único propio de cada forma: H números que se suman a b1.
 struct alignas(64) Par {
   f W1[Y][H];
   f b1[H];
@@ -32,6 +47,8 @@ struct Rng {
   }
   f u() { return n() * 2.3283064e-10f; }
 };
+// Lo que hay que recordar de un paso para poder recorrerlo hacia atrás: qué células cambiaron, lo que
+// vieron (y), los números intermedios (h) y cuáles quedaron vivas (m).
 struct Tape {
   int n;
   vector<int> idx;
@@ -46,6 +63,8 @@ struct Work {
 inline int id(int i, int j) {
   return ((i + 1) * R + j + 1);
 }
+// Una célula está viva si ella o una vecina tiene bastante letra. Lo demás se borra en cada paso: así solo
+// se crece desde el borde de lo que ya hay.
 static void alive(const f* x, uint8_t* o) {  // R*R -> S*S
   static thread_local f a[R * R], b[R * R];
   for (int i = 0; i < R * R; i++) a[i] = x[i * C];
@@ -58,6 +77,7 @@ static void alive(const f* x, uint8_t* o) {  // R*R -> S*S
       o[i * S + j] = max(max(b[k - R], b[k]), b[k + R]) > .1f;
     }
 }
+// Un paso de la hoja. Cambia la mitad de las células vivas, elegidas al azar: así no dependen de ir a la vez.
 static void fwd(const Par& p, const f* g, f* x, Tape& t, Rng& r) {
   t.idx.resize(S * S);
   t.y.resize(S * S * Y + 16);
@@ -131,6 +151,9 @@ static void fwd(const Par& p, const f* g, f* x, Tape& t, Rng& r) {
     if (!t.m[i]) memset(x + id(i / S, i % S) * C, 0, C * 4);
   }
 }
+// El mismo paso hacia atrás: gx entra con cuánto cambia el error por cada número de la hoja al acabar el
+// paso y sale con lo mismo al empezarlo. De camino suma en g lo que toca a cada número de la red.
+// La máscara de vivas se trata como fija, y las células que no cambiaron no cuestan nada.
 static void bwd(const Par& p, int L, Tape& t, f* gx, Par& g) {
   int n = t.n;
   f *yy = (f*)(((uintptr_t)t.y.data() + 63) & ~63ull),
@@ -189,6 +212,7 @@ static void bwd(const Par& p, int L, Tape& t, f* gx, Par& g) {
     A(U - C, _mm512_sub_ps(gY, gX));
   }
 }
+// Cuánto pesa cada cosa en el error: la forma, más que el relieve y el tono.
 static const f WV[3] = {1.4f, .8f, .8f};
 static f per(const f* x, int L) {
   double s = 0;
@@ -202,6 +226,7 @@ static f per(const f* x, int L) {
   }
   return s / (S * S * 3);
 }
+// La hoja vacía con una sola célula encendida.
 static void seed(f* x, int L) {
   memset(x, 0, R * R * C * 4);
   f* q = x + id(SD[L * 2], SD[L * 2 + 1]) * C;
@@ -244,6 +269,8 @@ int main(int ac, char** av) {
     fclose(fp);
     printf("sigo desde %ld\n", it);
   }
+  // El depósito: 16 hojas por forma que siguen vivas de una vuelta a otra. De practicar siempre desde la
+  // semilla saldría una red que hace la letra y no sabe mantenerla.
   int PN = N * 16;
   vector<f> X((size_t)PN * R * R * C);
   for (int i = 0; i < PN; i++) seed(&X[(size_t)i * R * R * C], i % N);
@@ -324,6 +351,7 @@ int main(int ac, char** av) {
       } while (rep);
       o[i] = {-per(&X[(size_t)k * R * R * C], k % N), k};
     }
+    // de peor a mejor: las que están muy mal vuelven a la semilla y a las mejores se les hace una avería
     sort(o.begin(), o.end());
     int ns = LO + mt() % (HI - LO + 1);
     int qa = mt() % B, qb = mt() % B;
@@ -367,6 +395,7 @@ int main(int ac, char** av) {
       for (int i = 0; i < H; i++) w.g.G[L][i] += w.g.b1[i] - bs[i];
       if (!isfinite(ls[b])) seed(x, L);
     }
+    // se suma lo de cada hilo y se da el paso: cada bloque de números se normaliza por separado, y luego Adam
     f* g = (f*)&W[0]->g;
     for (int i = 1; i < NT; i++) {
       f* q = (f*)&W[i]->g;

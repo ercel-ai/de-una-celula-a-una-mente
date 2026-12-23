@@ -4,7 +4,7 @@
 
 **Ercel.** Four small AIs trained from scratch on a four-core server CPU. One writes, one walks, one finishes your drawings and one hunts. They run in your browser, with no server. Everything is here: code, weights, the log of every training run, the exams, and what went wrong.
 
-[En español](README.md) · [Results](docs/RESULTADOS.md) · [How it is built](docs/INGENIERIA.md) · [Reproduce it](docs/REPRODUCIR.md) · [What went wrong](docs/LO-QUE-SALIO-MAL.md) · [Limits](docs/LIMITES.md) (documents in Spanish)
+[En español](README.md) | [Results](docs/RESULTADOS.md) | [How it is built](docs/INGENIERIA.md) | [Reproduce it](docs/REPRODUCIR.md) | [What went wrong](docs/LO-QUE-SALIO-MAL.md) | [Limits](docs/LIMITES.md) (documents in Spanish)
 
 <!--tabla-->
 | | What it does | Size | Training | Exam |
@@ -44,7 +44,7 @@ The other networks are tiny, and design decisions are what counts. Each one can 
 make prueba
 ```
 
-Under a minute, with Node 22, g++ and clang 18. It checks that the code in this repository is the code running on the page (all three engines rebuild **byte for byte**), that the published weights are the ones that came out of training, that the hand-written gradients match finite differences in 64-bit, that the networks still pass four small exams, and that the documents quote the same figures as the data.
+Under a minute, with Node 22, g++ and clang 18. It checks that the code in this repository is the code running on the page (all three engines rebuild **byte for byte**), that the published weights are the ones that came out of training, that the hand-written gradients of three of the trainers match finite differences (the fourth needs a CPU with AMX and was checked against PyTorch, log included), that the networks still pass four small exams, and that the documents quote the same figures as the data.
 
 `make web` serves the piece at `http://localhost:8000`.
 

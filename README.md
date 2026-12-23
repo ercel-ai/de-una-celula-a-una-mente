@@ -4,7 +4,7 @@
 
 **Ercel.** Cuatro inteligencias artificiales pequeñas, entrenadas desde cero en un procesador de servidor de cuatro núcleos. Una escribe, otra anda, otra termina dibujos y otra caza. Corren en tu navegador, sin servidor. Aquí está todo: el código, los pesos, los registros de cada entrenamiento, los exámenes y lo que salió mal.
 
-[In English](README.en.md) · [Resultados](docs/RESULTADOS.md) · [Cómo está hecho](docs/INGENIERIA.md) · [Repetirlo](docs/REPRODUCIR.md) · [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md) · [Límites](docs/LIMITES.md)
+[In English](README.en.md) | [Resultados](docs/RESULTADOS.md) | [Cómo está hecho](docs/INGENIERIA.md) | [Repetirlo](docs/REPRODUCIR.md) | [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md) | [Límites](docs/LIMITES.md)
 
 <!--tabla-->
 | | Qué hace | Tamaño | Entrenamiento | Examen |
@@ -50,7 +50,7 @@ Tarda menos de un minuto y necesita Node 22, g++ y clang 18. Comprueba que:
 
 1. El código de este repositorio es el que corre en la página: los tres motores, recompilados, salen **iguales byte a byte**.
 2. Los pesos de la página son los que salieron de los entrenamientos.
-3. Las derivadas escritas a mano son correctas, comparadas con diferencias finitas en 64 bits.
+3. Las derivadas escritas a mano de tres de los entrenadores son correctas, comparadas con diferencias finitas. El de los dibujos necesita un procesador con AMX: se comparó con PyTorch y ahí está el registro.
 4. Las redes siguen sabiendo hacer lo suyo: cuatro exámenes en pequeño.
 5. La documentación dice las mismas cifras que los datos.
 
