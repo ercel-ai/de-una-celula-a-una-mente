@@ -1120,3 +1120,526 @@ header #b-datos:hover {
     min-height: 0;
   }
 }
+@media (min-width: 701px) and (min-height: 481px) {
+  .exa b,
+  .exa b small {
+    white-space: nowrap;
+  }
+  .exa li > span {
+    min-width: 0;
+  }
+}
+@media (min-width: 701px) and (max-width: 1240px) and (min-height: 481px) {
+  .cifra b {
+    font-size: clamp(48px, 6.4vw, 80px);
+  }
+  .cifra span {
+    font-size: 16px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1300px) and (min-height: 481px) {
+  .toma:not(.der):has(> .cifra) h2 {
+    max-width: 62vw;
+  }
+}
+@media (min-width: 701px) and (min-height: 481px) {
+  .exa b {
+    flex: none;
+  }
+}
+@media (hover: hover) and (min-width: 701px) {
+  .hoja #ruta span {
+    background: #05021aeb;
+    padding: 5px 12px;
+    border-radius: 99px;
+  }
+}
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 820px) {
+  .toma.haz .txt > p,
+  .toma.haz .cr {
+    display: none;
+  }
+  .toma.haz .exa span small {
+    display: none;
+  }
+  .exa .lz canvas {
+    max-height: max(104px, 100vh - 552px);
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+}
+
+/* los capítulos: un botón abre lo que hay detrás de cada IA; dentro, se cierra o se pasa a la siguiente. Siempre en el mismo sitio */
+.cap {
+  position: absolute;
+  right: 84px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 52px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.ve > .cap {
+  opacity: 1;
+  transition: opacity 0.6s 0.35s;
+}
+@media (hover: hover) {
+  .r-vivo #respaldo .cap {
+    pointer-events: auto;
+  }
+}
+.cap > span {
+  font-size: 15px;
+  color: var(--suave);
+  white-space: nowrap;
+}
+.cap .bot.leve {
+  min-height: 44px;
+  font-size: 16px;
+}
+.abre,
+.ir {
+  border: 0;
+  border-radius: 4px;
+  background: #0d1a4ae6;
+  color: var(--tinta);
+  box-shadow: inset 0 0 0 1.5px var(--hielo);
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.ir {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+.abre {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+  padding: 0 20px 0 16px;
+  text-align: left;
+}
+.abre b,
+.abre small {
+  display: block;
+}
+.abre b {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.abre small {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: #b9cbee;
+  transition: color 0.25s;
+}
+.abre i {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 8px);
+  gap: 5px;
+}
+.abre u {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 38%, #fff 0 16%, #81d6f3 44%, #4385f5 100%);
+  transition: scale 0.3s calc(var(--k, 0) * 40ms);
+}
+.abre u:only-child {
+  grid-row: 1/3;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+}
+.abre u:nth-child(2) {
+  --k: 1;
+}
+.abre u:nth-child(3) {
+  --k: 2;
+}
+.abre u:nth-child(4) {
+  --k: 3;
+}
+.abre u:nth-child(5) {
+  --k: 4;
+}
+.abre u:nth-child(6) {
+  --k: 5;
+}
+@media (hover: hover) {
+  .abre:hover,
+  .ir:hover {
+    background: var(--hielo);
+    color: #0a0423;
+  }
+  .abre:hover small {
+    color: #1b2a63;
+  }
+  .abre:hover u {
+    scale: 1.3;
+    background: #16266e;
+  }
+}
+.abre[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1.5px #4d62a8;
+}
+.toma h2:focus {
+  outline: 0;
+}
+@media (min-width: 701px) and (min-height: 481px) {
+  .toma:has(> .cap) > .pie {
+    right: 392px;
+  }
+  #r-inicio.toma > .pie {
+    right: 310px;
+  }
+  .toma:has(> .den) > .pie {
+    right: 500px;
+  }
+}
+/* la guía: las del capítulo abierto, más pequeñas */
+#ruta .r-p {
+  display: none;
+}
+.hoja #ruta .r-p {
+  display: grid;
+}
+#ruta .r-p {
+  position: relative;
+}
+#ruta .en i {
+  scale: 1.25;
+  background: radial-gradient(circle at 62% 38%, #a9dcf6 0 14%, #4a86dd 44%, #223f9c 100%);
+}
+#ruta .r-men {
+  opacity: 0;
+  visibility: hidden;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+  transition:
+    height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s,
+    visibility 0s 0.5s;
+}
+#ruta .r-men.ab {
+  opacity: 1;
+  visibility: visible;
+  height: 20px;
+  overflow: visible;
+  transition:
+    height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s 0.15s;
+}
+#ruta .r-men i {
+  width: 5px;
+  height: 5px;
+  background: #5a83dc;
+}
+#ruta .r-men[aria-current='true'] i {
+  scale: 2.4;
+  background: radial-gradient(circle at 62% 38%, #fff 0 20%, #81d6f3 52%, #4385f5 100%);
+  box-shadow: 0 0 7px #4385f5;
+}
+#ruta .r-p:hover span,
+#ruta .r-p:focus-visible span {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (min-width: 701px) {
+  #ruta .r-men {
+    padding-right: 10px;
+  }
+  #ruta .r-p:hover span,
+  #ruta .r-p:focus-visible span {
+    translate: 0 -50%;
+  }
+}
+@media (min-width: 701px) and (max-height: 480px) {
+  .hoja #ruta button {
+    height: 30px;
+    min-height: 0;
+  }
+  #ruta .r-men.ab {
+    height: 14px;
+  }
+  .hoja #ruta .r-men {
+    height: 0;
+  }
+  .hoja #ruta .r-men.ab {
+    height: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .hoja #ruta button {
+    min-width: 32px;
+  }
+  .hoja #ruta .r-men {
+    min-width: 0;
+    width: 0;
+    height: 44px;
+  }
+  .hoja #ruta .r-men.ab {
+    width: 15px;
+    height: 44px;
+  }
+}
+/* teléfono: una sola fila encima de los puntos, los números a la izquierda y el capítulo a la derecha */
+@media (max-width: 700px) {
+  .cap {
+    left: auto;
+    right: 18px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 54px);
+    height: 46px;
+    gap: 16px;
+  }
+  .cap > span {
+    display: none;
+  }
+  .cap .bot.leve {
+    font-size: 15px;
+  }
+  .abre {
+    height: 46px;
+    padding: 0 12px 0 10px;
+    gap: 9px;
+  }
+  .abre b {
+    font-size: 14.5px;
+  }
+  .abre small {
+    font-size: 13px;
+  }
+  .abre i {
+    grid-template-rows: repeat(2, 6px);
+    gap: 4px 3px;
+  }
+  .abre u {
+    width: 6px;
+    height: 6px;
+  }
+  .ir {
+    padding: 0 13px;
+    font-size: 15px;
+  }
+  .pie {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 110px);
+  }
+  .pie .bot,
+  .pie .bot.nums {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 10px);
+    height: 46px;
+    margin: 0;
+  }
+  #r-cierre .pie .nums {
+    left: auto;
+    right: 0;
+  }
+  .toma.vivo .cod {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 140px);
+  }
+  .toma.vivo .fich {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  }
+  #r-inicio > .cap {
+    right: auto;
+    left: 18px;
+  }
+  .toma .txt > .baja {
+    left: auto;
+    right: 4px;
+    top: calc(100svh - 173px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  #r-inicio .mandos {
+    gap: 4px 14px;
+  }
+  #r-inicio .quita,
+  #r-inicio .mandos .bot {
+    font-size: 15px;
+  }
+  #r-inicio .mandos .bot {
+    padding: 0 14px;
+  }
+  #r-perdida > .cifra {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 108px) !important;
+  }
+}
+@media (max-width: 384px) {
+  .cap {
+    gap: 12px;
+  }
+  .cap .bot.leve {
+    font-size: 14.5px;
+  }
+  .abre {
+    padding: 0 10px 0 9px;
+    gap: 7px;
+  }
+  .abre b {
+    font-size: 14px;
+  }
+  .abre i {
+    grid-template-rows: repeat(2, 5px);
+  }
+  .abre u {
+    width: 5px;
+    height: 5px;
+  }
+  .ir {
+    padding: 0 10px;
+    font-size: 14.5px;
+  }
+}
+@media (max-width: 374px) {
+  .abre i {
+    display: none;
+  }
+  .abre {
+    padding: 0 12px;
+  }
+}
+/* teléfono tumbado: la misma fila, en la mitad del texto */
+@media (min-width: 701px) and (max-height: 480px) {
+  .cap {
+    right: auto;
+    left: calc(max(28px, env(safe-area-inset-left, 0px)) + 142px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+    height: 40px;
+    gap: 14px;
+  }
+  .toma:not(:has(> .pie .nums)) > .cap {
+    left: max(28px, env(safe-area-inset-left, 0px));
+  }
+  .toma.der:not(:has(> .pie .nums)) > .cap {
+    left: auto;
+    right: 64px;
+  }
+  .toma.haz > .pie {
+    visibility: hidden;
+  }
+  .hec div:nth-child(4):not(:last-child) {
+    display: none;
+  }
+  .hec {
+    gap: 3px;
+    margin-top: 4px;
+  }
+  .toma.der .txt {
+    max-width: 45vw;
+  }
+  .cap > span {
+    display: none;
+  }
+  .cap .bot.leve {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .abre {
+    height: 40px;
+    padding: 0 12px;
+    gap: 10px;
+  }
+  .abre b {
+    font-size: 14px;
+  }
+  .abre small {
+    font-size: 12px;
+  }
+  .abre i {
+    grid-template-rows: repeat(2, 6px);
+    gap: 3px;
+  }
+  .abre u {
+    width: 6px;
+    height: 6px;
+  }
+  .ir {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+/* teléfono con poca altura, como dentro de una aplicación: el título en dos líneas deja sitio a la figura */
+@media (max-width: 700px) and (max-height: 760px) {
+  .toma h2 {
+    font-size: min(26px, 6.66vw);
+  }
+  #r-rota .pie span,
+  .hec div:nth-child(4):not(:last-child) {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (max-height: 640px) {
+  .toma .txt > .baja {
+    top: calc(100svh - 151px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}
+#r-ejes text.n {
+  fill: var(--tinta);
+  paint-order: stroke;
+  stroke: #05021a;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+#r-tabla hr {
+  border: 0;
+  border-top: 1px solid #4d62a8;
+  margin: 52px 0 40px;
+}
+.pie .ideas {
+  min-height: 0;
+  height: 28px;
+  font-size: 15px;
+  font-weight: 500;
+  margin-right: 18px;
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .pie .ideas {
+    height: 46px;
+    font-size: 14px;
+    margin: 0;
+  }
+}
+@media (max-width: 700px) {
+  #r-regla h2 {
+    font-size: min(26px, 6.66vw);
+  }
+  .toma .txt > .res {
+    font-size: 16px;
+  }
+}
+/* tableta en vertical: la cabecera no se pisa */
+@media (min-width: 701px) and (max-width: 1000px) {
+  header nav {
+    flex: none;
+  }
+  .hoja #directo .gr {
+    display: none;
+  }
+  .hoja #directo .mo {
+    display: inline;
+  }
+  .hoja #directo canvas {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (min-height: 821px) {
+  .exa .lz canvas {
+    max-height: max(110px, 100vh - 684px);
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+}

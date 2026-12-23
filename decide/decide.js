@@ -102,25 +102,34 @@
       fut
         ? {}
         : { valor: f ? 0 : m.valor(), ops: m.operaciones() - ajenas, total: total + finales };
-    // de todos los futuros que siguen en pie, el que acaba cuando la búsqueda calcula que acabará
-    const nota = (s) => (s.fin ? 0 : 60) + Math.abs(s.k + s.n - k - m.valor());
+    // el sitio donde más futuros en pie acaban en caza; y de los que acaban ahí, el que dura lo que la búsqueda calcula. No cambia de sitio por poco
+    const donde = (s) => (s.fin ? s.c[s.n * 4 + 3] : -1),
+      nota = (s) => Math.abs(s.k + s.n - k - m.valor());
     const envia = () => {
       if (!tejido) {
         tejido = true;
         m.calculacampo(0, 1);
       }
       if (!suenyos.length) suenyos.push(suenya(56, 0.3));
+      const van = {};
+      let sitio = -1;
+      for (const s of suenyos) {
+        const d = donde(s);
+        if (d >= 0 && (van[d] = (van[d] || 0) + 1) > (van[sitio] || 0)) sitio = d;
+      }
+      if (principal && (van[donde(principal)] || 0) * 1.4 >= (van[sitio] || 0) && sitio >= 0)
+        sitio = donde(principal);
       let b = null,
         q = 1e9;
-      for (const s of suenyos) {
-        const v = nota(s);
-        if (v < q) {
-          q = v;
-          b = s;
+      for (const s of suenyos)
+        if (donde(s) === sitio) {
+          const v = nota(s);
+          if (v < q) {
+            q = v;
+            b = s;
+          }
         }
-      }
-      if (!principal || nota(principal) > q + 9) principal = b;
-
+      if (!principal || donde(principal) !== sitio || nota(principal) > q + 9) principal = b;
       const nt = m.calculaflujo(0.006),
         fl = vista(Uint8Array, m.tramos(), nt * 8).slice(),
         campo = vista(Float32Array, m.campo(), N).slice(),
@@ -343,7 +352,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);vec3 p=transpose(gir
  col=c;col.a*=min(1.,a.w*foco.y/-r.z/gr*1.6);if(r.z>-.3){gl_Position=vec4(2,2,2,1);return;}gl_Position=vec4(mix(A,B,k.x)+desp+n/vec2(asp,1.),0.,1.);}`;
   const FHILO = `in vec2 uv;flat in vec4 col;in float s;uniform float t;out vec4 o;void main(){float d=abs(uv.y);float g=exp(-d*d*5.)*.55+exp(-d*d*38.);o=vec4(col.rgb*g*col.a,0.);}`;
   // una hebra es el camino imaginado de un cuerpo: geometría fija en tiempo absoluto; nacer, crecer y morir lo hace la tarjeta
-  const VHEB = `layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform sampler2D est;uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,desp;uniform float alto,ahora,T,zs,lej,vista;out vec4 col;out vec2 uv;
+  const VHEB = `layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform sampler2D est;uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,desp;uniform float alto,ahora,T,zs,lej,vista,brillo;out vec4 col;out vec2 uv;
 void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int id=int(a.w);vec4 e=texelFetch(est,ivec2(id,0),0),l=texelFetch(est,ivec2(id,1),0);gl_Position=vec4(2,2,2,1);
  float vida=T-e.x,tope=vida*(38.+l.z*34.)+.4,s0=a.z-ahora,s1=b.z-ahora;if(e.z<=0.||s1<.001||s0>tope||b.z<=a.z)return;float mu=e.y>0.?T-e.y:0.;if(mu>.7)return;
  float f=clamp(-s0/(s1-s0),0.,1.),g=clamp((tope-s0)/(s1-s0),0.,1.);vec3 A=mix(a.xyz,b.xyz,f),B=mix(a.xyz,b.xyz,g);s0=max(s0,0.);s1=max(B.z-ahora,s0);
@@ -352,7 +361,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
  vec3 p=transpose(giro)*(A-ojo),q=transpose(giro)*(B-ojo);if(p.z>-.3||q.z>-.3)return;float asp=foco.y/foco.x;vec2 P=p.xy*foco/-p.z,Q=q.xy*foco/-q.z,d=(Q-P)*vec2(asp,1.);float len=max(length(d),1e-5);d/=len;
  float s=mix(s0,s1,k.x),an=.055+.03*e.z,gr0=an*foco.y/-mix(p.z,q.z,k.x),gr=max(gr0,2.4/alto);vec2 n=vec2(-d.y,d.x)*k.y*gr;
  float br=e.z*min(1.,gr0/gr*1.5)*(.10+.90*smoothstep(0.,4.5,s))*exp(-s/vista)*exp(-mu*7.)*smoothstep(0.,.12,vida);br+=e.z*.8*exp(-(tope-s)*(tope-s)*.10)*exp(-vida*2.);
- col=vec4(mix(vec3(.16,.55,1.),vec3(1.,.36,.13),l.w),br);gl_Position=vec4(mix(P,Q,k.x)+desp+n/vec2(asp,1.),0.,1.);}`;
+ col=vec4(mix(vec3(.16,.55,1.),vec3(1.,.36,.13),l.w),br*brillo);gl_Position=vec4(mix(P,Q,k.x)+desp+n/vec2(asp,1.),0.,1.);}`;
   const FHEB = `in vec4 col;in vec2 uv;out vec4 o;void main(){float d=abs(uv.y);o=vec4(col.rgb*(exp(-d*d*5.)*.5+exp(-d*d*40.))*col.a,0.);}`;
   const FFONDO = `uniform vec2 res;uniform float t;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;o=vec4(mix(vec3(.0045,.0026,.021),vec3(.0009,.0006,.006),smoothstep(.1,1.5,length(u*vec2(.8,1.)+vec2(0,-.1)))),1);}`;
   const FBAJA = `uniform sampler2D s;uniform vec2 px;uniform float umb;out vec4 o;vec3 q(vec2 u){vec3 c=min(texture(s,u).rgb,vec3(8.));if(umb>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(umb*.4,umb*1.6,l);}return c;}
@@ -375,8 +384,13 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     pag: 476,
     pagsola: 41,
     otra: 473,
-    sinterreno: 266,
+    sinterreno: 409,
+    sinterreno2: 415,
+    uno: 447,
+    unoseg: '22,3',
+    corta: 266,
     ciegas: 0,
+    otros: 477,
     rectas: 0,
     de: 480,
     segundos: '14,4',
@@ -396,8 +410,8 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
       ...(MEDIDO.sinterreno != null
         ? [
             [
-              'Otra más, entrenada sin darle calculado el terreno que le queda a la presa',
-              DEM(MEDIDO.sinterreno),
+              'Otras dos, entrenadas sin darles calculado el terreno que le queda a la presa',
+              MEDIDO.sinterreno + ' y ' + DEM(MEDIDO.sinterreno2),
             ],
           ]
         : []),
@@ -405,16 +419,19 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
         'Una buena regla escrita a mano, sin red ni imaginación: cerrarle el terreno',
         DEM(MEDIDO.regla),
       ],
-      ['Esa misma regla, imaginando 1.200 futuros', DEM(MEDIDO.mano)],
-      ['La red sola, sin imaginar', DEM(MEDIDO.sola)],
+      ['Una regla parecida, imaginando 1.200 futuros', DEM(MEDIDO.mano)],
+      ['La red mirando solo el movimiento siguiente, las tres a la vez', DEM(MEDIDO.uno)],
+      ['La red sola, sin imaginar: cada cuerpo elige por su cuenta', DEM(MEDIDO.sola)],
       [
-        'Fuerza bruta: imaginar 1.200 futuros a ciegas, sin red ni regla',
+        'Fuerza bruta: imaginar 1.200 futuros a ciegas, sin red ni regla para valorar',
         DEM(MEDIDO.ciegas ?? MEDIDO.azar),
       ],
       ['Tres que van directos a por ella', DEM(MEDIDO.rectas)],
       [
         'Lo que tarda de media. Con la regla a mano, ' +
           MEDIDO.reglaseg +
+          '; mirando un movimiento, ' +
+          MEDIDO.unoseg +
           '. El mínimo posible es ' +
           MEDIDO.minimo,
         MEDIDO.segundos + ' s',
@@ -428,7 +445,11 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     nota:
       'Partidas ganadas a una presa que juega perfecto, con la solución exacta, en ' +
       MEDIDO.mundos +
-      ' mundos nuevos de hasta 158 sitios y con un minuto de límite. Está medido con el programa de entrenamiento. Tal como corre en esta página gana ' +
+      ' mundos nuevos de hasta 158 sitios y con un minuto de límite.' +
+      (MEDIDO.otros != null
+        ? ' En otros 30 mundos, después y en otra máquina, ' + MEDIDO.otros + '.'
+        : '') +
+      ' Está medido con un programa aparte, no con esta página. Tal como corre en esta página gana ' +
       MEDIDO.pag +
       ', y ' +
       MEDIDO.pagsola +
@@ -442,7 +463,8 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
 <p>La IA corre entera en tu aparato. No hay un servidor que piense por ella ni nada grabado.</p>
 <h3>Qué estás viendo</h3>
 <p>El tejido es el mundo. Donde brilla más de lo que brilla tu sitio, la red cree que aguantarías más.</p>
-<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. Las cuatro líneas gruesas son uno de esos futuros, el que acaba cuando ella calcula que te cogerá. El anillo es el sitio donde acaba.</p>
+<p>En la película, la luz la mueve la misma red. En el examen no: ahí la presa juega perfecto.</p>
+<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. El anillo es el sitio donde más de esos futuros acaban en caza, y las cuatro líneas gruesas, uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
 <p>Antes de mover, busca: elige una jugada, imagina la respuesta, la valora y vuelve a empezar, hasta 1.200 veces, gastando el tiempo en lo que promete. Es el método de AlphaZero, con tres cuerpos que mueven a la vez.</p>
 <h3>Por qué tres cuerpos</h3>
 <p>Corres el doble que ella. Hemos resuelto el duelo entero en los ${MEDIDO.mundos} mundos del examen, unos ${MEDIDO.millones} millones de situaciones de media. Tres cuerpos que jueguen perfecto te cogen siempre. Con dos, en ${MEDIDO.dos} de los ${MEDIDO.mundos} te escapas desde más del ${MEDIDO.sitios} % de las posiciones, si mueves tú primero. Quítale uno y lo verás.</p>
@@ -453,7 +475,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p>Las reglas, las distancias, quién llega antes a cada sitio, el terreno que le queda a la presa antes de que la corten, la forma del mundo alrededor de cada sitio y que volver a una posición ya vista es perder el tiempo. Qué jugada hacer con todo eso, no.</p>${
       MEDIDO.sinterreno != null
         ? `
-<p>El terreno pesa mucho. Otra red, entrenada igual pero sin ese dato, gana ${DEM(MEDIDO.sinterreno)}. Elegir qué enseñarle también es parte del trabajo.</p>`
+<p>El terreno ayuda. Con ese dato, dos redes entrenadas desde cero ganan ${MEDIDO.con} y ${MEDIDO.otra}; sin él, otras dos, ${MEDIDO.sinterreno} y ${MEDIDO.sinterreno2}. La primera vez salieron ${MEDIDO.corta}, pero esa red se había entrenado menos y la comparación no valía. Se repitió.</p>`
         : ''
     }
 <p>Sus números no se entrenaron con la solución exacta. Sirvió para examinarla y, antes de empezar, para probar qué información darle.</p>
@@ -474,7 +496,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     });
   const nada = () => ({ n: 0, xyr: new Float32Array(0), tono: new Float32Array(0) });
 
-  function monta(sec, rehaz) {
+  // se monta por trozos, uno por fotograma, para que lo que haya en pantalla no dé un tirón
+  function* monta(sec, rehaz) {
     const Q = new URLSearchParams(location.search),
       PRUEBA = Q.has('prueba'),
       calmado = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -483,24 +506,29 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     sec.innerHTML = `<canvas class="decide-lienzo" aria-hidden="true"></canvas>
 <p class="decide-dicho" aria-live="polite"></p>
 <div class="decide-voz" aria-hidden="true">
-<p data-de="tu">La luz naranja eres tú.<br>Los tres cuerpos azules son una sola IA.</p>
+<p data-de="huye">La luz naranja huye.<br>Una IA mueve las tres azules.</p>
+<p data-de="una">Sin imaginar el futuro,<br>se les escapa.</p>
+<p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
+<p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
+<p data-de="examen">Imaginando, gana <b>${MEDIDO.con}</b> partidas de ${MEDIDO.de}.<br>Sin imaginar, <b>${MEDIDO.sola}</b> de ${MEDIDO.de}.</p>
+<p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
-<p data-de="preve">Imagina lo que vas a hacer.<br>El anillo es donde cree que te cogerá.</p>
-<p data-de="juego">Huye. Corres el doble que ella.<br>El anillo es donde cree que te cogerá.</p>
+<p data-de="preve">Por eso la IA se adelanta.<br>El anillo es donde cree que la cogerá.</p>
+<p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde cree que te cogerá.</p>
 <p data-de="anillo"><b class="decide-tot">0</b> futuros imaginados.<br>Llévale la contraria.</p>
 <p data-de="fallo">Ahí has perdido <b class="decide-b decide-menos">0</b> segundos.<span class="decide-queda"></span></p>
 <p data-de="bien">Eso no lo esperaba.<br>Tiene que volver a pensarlo todo.</p>
 <p data-de="parado">Has parado el tiempo. Ella sigue pensando:<br><b class="decide-tot">0</b> futuros imaginados.</p>
-<p data-de="cazado">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Lo sabía desde el segundo <b class="decide-sab">0</b>.</p>
+<p data-de="cazado">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Lo calculó en el segundo <b class="decide-sab">0</b>.</p>
 <p data-de="cazadosin">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>La partida entera, desde fuera.</p>
 <p data-de="cazadosola">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Lo aprendió sola, en <b class="decide-tp">0</b> partidas.</p>
 <p data-de="cazadomas">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Es tu mejor huida.</p>
 <p data-de="cazadomenos">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Tu mejor huida: <b class="decide-b decide-rec">0</b>.</p>
-<p data-de="cazadaa">Cazada en <b class="decide-b decide-dur">0</b> segundos.<br>Lo sabía desde el segundo <b class="decide-sab">0</b>.</p>
+<p data-de="cazadaa">Cazada en <b class="decide-b decide-dur">0</b> segundos.<br>Lo calculó en el segundo <b class="decide-sab">0</b>.</p>
 <p data-de="cazadasin">Cazada en <b class="decide-b decide-dur">0</b> segundos.<br>Nadie le enseñó cómo se hace.</p>
-<p data-de="cazadoya">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Lo sabía antes de que te movieras.</p>
-<p data-de="cazadaya">Cazada en <b class="decide-b decide-dur">0</b> segundos.<br>Lo sabía antes de empezar.</p>
+<p data-de="cazadoya">Te ha cazado en <b class="decide-b decide-dur">0</b> segundos.<br>Lo calculó antes de que te movieras.</p>
+<p data-de="cazadaya">Cazada en <b class="decide-b decide-dur">0</b> segundos.<br>Lo calculó antes de empezar.</p>
 <p data-de="vuelta">Aquí te equivocaste.<br>Prueba otra cosa.</p>
 <p data-de="libre">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Esta vez no ha encontrado cómo.</p>
 <p data-de="libre2">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Con dos cuerpos no le llega.</p>
@@ -515,7 +543,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="conx">Vuelve a imaginar:<br>1.200 futuros antes de cada jugada.</p>
 <p data-de="quieto">Has parado el tiempo.<br>Arrastra para verla desde otro lado.</p>
 <p data-de="huyo">Se le ha escapado: 45 segundos.<br>Así no sabe cerrarle el paso.</p>
-<p data-de="cazadacon">Cazada en <b class="decide-b decide-trs">0</b> segundos<br>desde que volvió a imaginar.</p>
+<p data-de="cazadacon">Cazada en <b class="decide-b decide-trs">0</b> segundos<br>desde que empezó a imaginar.</p>
 <p data-de="cazadapor">Cogida en <b class="decide-b decide-dur">0</b> segundos.<br>Y sin imaginar nada.</p>
 <p data-de="libre3">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Sin imaginar no sabe cerrarte el paso.</p>
 <p data-de="poco">Solo imagina <b class="decide-tope">0</b> futuros antes de moverse.<br>Es más fácil escapar.</p>
@@ -524,7 +552,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p class="decide-aviso">Este navegador no deja pensar a la red.<br>Prueba con otro.</p>
 <p class="decide-pista">Tócala y huye</p>
 <p class="decide-num" aria-hidden="true"></p>
-<span class="decide-eti" aria-hidden="true"></span><span class="decide-eti" aria-hidden="true"></span><span class="decide-eti" aria-hidden="true"></span>
+${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="decide-eti decide-presa" aria-hidden="true"></span>${'<span class="decide-eti decide-ella" aria-hidden="true"></span>'.repeat(3)}
 <nav class="decide-arriba"><button type="button" class="decide-oido" aria-pressed="false">Sonido</button><button type="button" class="decide-como" aria-expanded="false">Cómo funciona</button></nav>
 <div class="decide-mandos">
 <div><label for="decide-edad">Partidas que ha jugado: <output class="decide-o1"></output></label><input id="decide-edad" type="range" min="0" step="1"></div>
@@ -570,20 +598,31 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     // ---------- tarjeta gráfica ----------
     const CAB =
       '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
-    const prog = (v, f) => {
-      const p = gl.createProgram();
-      for (const [t, s] of [
-        [gl.VERTEX_SHADER, v],
-        [gl.FRAGMENT_SHADER, f],
-      ]) {
-        const h = gl.createShader(t);
-        gl.shaderSource(h, CAB + s);
-        gl.compileShader(h);
-        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
-        gl.attachShader(p, h);
-      }
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    // primero se encargan todos los programas y luego se recogen: preguntar por uno a medias para la página
+    const aparte = gl.getExtension('KHR_parallel_shader_compile'),
+      encarga = (v, f) => {
+        const p = gl.createProgram();
+        for (const [t, s] of [
+          [gl.VERTEX_SHADER, v],
+          [gl.FRAGMENT_SHADER, f],
+        ]) {
+          const h = gl.createShader(t);
+          gl.shaderSource(h, CAB + s);
+          gl.compileShader(h);
+          gl.attachShader(p, h);
+        }
+        gl.linkProgram(p);
+        return p;
+      };
+    const recoge = (p) => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
+        throw new Error(
+          gl.getProgramInfoLog(p) +
+            gl
+              .getAttachedShaders(p)
+              .map((h) => gl.getShaderInfoLog(h))
+              .join(''),
+        );
       const u = {},
         n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++) {
@@ -613,15 +652,34 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.uniform1i(p.u[n], u);
     };
-    const pCel = prog(VCEL, FCEL),
-      pHilo = prog(VHILO, FHILO),
-      pHeb = prog(VHEB, FHEB),
-      MAXH = 12000,
+    const crudos = [
+      [VCEL, FCEL],
+      [VHILO, FHILO],
+      [VHEB, FHEB],
+      [PLENO, FFONDO],
+      [PLENO, FBAJA],
+      [PLENO, FSUBE],
+      [PLENO, FFIN],
+    ].map((q) => encarga(...q));
+    gl.flush();
+    yield;
+    for (
+      let i = 0;
+      aparte &&
+      i < 240 &&
+      !crudos.every((p) => gl.getProgramParameter(p, aparte.COMPLETION_STATUS_KHR));
+      i++
+    )
+      yield;
+    const hechos = [];
+    for (const p of crudos) {
+      hechos.push(recoge(p));
+      if (!aparte) yield;
+    }
+    const [pCel, pHilo, pHeb, pFondo, pBaja, pSube, pFin] = hechos;
+    yield;
+    const MAXH = 12000,
       dh = new Float32Array(MAXH * 12),
-      pFondo = prog(PLENO, FFONDO),
-      pBaja = prog(PLENO, FBAJA),
-      pSube = prog(PLENO, FSUBE),
-      pFin = prog(PLENO, FFIN),
       vacio = gl.createVertexArray(),
       MAXI = 22000,
       datos = new Float32Array(MAXI * 8);
@@ -713,6 +771,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       }
     };
 
+    yield;
     // ---------- mundo ----------
     const VX = [
       [
@@ -1031,8 +1090,19 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       apagada = false,
       peor = null,
       cercaF = 0,
-      finales = 0,
-      enseñado = 0;
+      finales = 0;
+    // la presentación, por pasos: 1 aparecen, 2 persigue sin imaginar, 3 se para el tiempo y crece un futuro, 4 crecen los demás, 5 caza imaginando. 0: juega el visitante
+    let acto = 0,
+      tActo = 0,
+      vela = 1,
+      brillo = 1,
+      lazo = 1,
+      unico = null,
+      tUnico = 0,
+      reserva = [],
+      sueltos = 0,
+      marco = null;
+    const quieta = () => acto === 3 || acto === 4;
     const luzH = [0, 0, 0],
       sombra = { x: 0, y: 0, f: 0 };
     let luzP = 0;
@@ -1167,11 +1237,16 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           n: c % TD,
           w: n / Math.max(1, d.largos),
         }));
-        for (const s of d.nuevos) {
-          siembra(s);
-          suena('gota', s);
-        }
-        if (!guias.length || guias[0].id !== d.principal.id || !guias[0].m) {
+        if (acto === 1 || acto === 3 || reserva.length) {
+          reserva.push(...d.nuevos);
+          if (reserva.length > 300) reserva.splice(0, reserva.length - 300);
+        } else
+          for (const s of d.nuevos) {
+            siembra(s);
+            suena('gota', s);
+          }
+        if (quieta() && unico);
+        else if (!guias.length || guias[0].id !== d.principal.id || !guias[0].m) {
           for (const g of guias) g.m = 0;
           guias.unshift({
             id: d.principal.id,
@@ -1333,6 +1408,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       }
     };
     const limpia = () => {
+      reserva = [];
       for (let i = 0; i < NHEB; i++) mata(i);
       for (const v of VIVAS.values()) v.m = 0;
       for (const g of guias) g.m = 0;
@@ -1435,8 +1511,11 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           f = A3 * 4 * 2 ** (n / 12);
         tono(f, 0.024, 0.5, { x, en: Math.random() * 0.03 });
         tono(f * 2.76, 0.006, 0.18, { x });
-      } else if (q === 'presa')
-        tono(520, 0.022, 0.09, { tipo: 'triangle', f2: 640, x: visP[0] / W });
+      } else if (q === 'paso')
+        tono(A3 * 2 * 2 ** ([0, 3, 7, 10][Math.round((d - 0.1) / 0.35)] / 12), 0.05, 0.7, {
+          a: 0.02,
+        });
+      else if (q === 'presa') tono(520, 0.022, 0.09, { tipo: 'triangle', f2: 640, x: visP[0] / W });
       else if (q === 'ellas')
         for (let i = 0; i < (apagada ? 2 : 3); i++)
           tono((A3 / 2) * [1, 1.189, 1.498][i], 0.05, 0.26, {
@@ -1499,6 +1578,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       registro = [];
       instantes = [];
       peor = null;
+      acto = 0;
+      unico = marco = null;
       ultimaPresa = null;
       ultimasEllas = [null, null, null];
       limpia();
@@ -1561,12 +1642,19 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         h = [c1, vec[c1][azar.k(vec[c1].length)], vec[c1][azar.k(vec[c1].length)]];
       }
       if (ensayo === 2) fija(1200);
-      ensayo = auto && fut === 1200 && medida() && !suerte ? 1 : 0;
+      const guiada = auto && fut === 1200 && medida();
+      ensayo = guiada && !suerte ? 2 : 0;
       tCon = tSin = -1;
       limpio = fut === 1200 && medida();
       penso = false;
       alLlegar = null;
+      if (ensayo) {
+        tSin = 0;
+        fija(0);
+      }
       empieza();
+      acto = guiada ? 1 : 0;
+      tActo = 0;
       if (apagada) {
         h[2] = h[1];
       }
@@ -1580,13 +1668,14 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       luzH.fill(0);
       if (apagada) sombra.f = 0;
       for (const s of sat) s.length = 0;
-      espera = p0 >= 0 ? 1 : primero ? (primera && auto ? 5.3 : 2.1) : 1.5;
+      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 2.6 : 1.5) : primero ? 2.1 : 1.5;
       Tm = 0;
       teje(visP[0], visP[1], primero === 2 ? 0 : primera ? 9 : 26);
       if (!primero || p0 >= 0) onda(visP[0], visP[1], p0 >= 0 ? 1.1 : 0.6, 13);
       campo.fill(0);
       luzC.fill(0);
       modo = 'juego';
+      boton();
       textoFijo = 0;
       manda({
         t: 'mundo',
@@ -1604,6 +1693,111 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         cerca: ds.map((_, i) => Math.min(...h.map((q) => D[q][i])) < 3),
       });
     };
+    // se para el tiempo: primero un futuro entero, luego todos los demás, y sigue
+    const congela = () => {
+      acto = 3;
+      tActo = tUnico = 0;
+      unico = null;
+      sueltos = 0;
+      if (ensayo === 2) {
+        ensayo = 3;
+        tCon = ahora;
+        fija(1200);
+      }
+      limpia();
+      registro = [];
+      previo = [];
+      ultValor = 0;
+      ultK = -1;
+      espera = 1;
+      orbita.a = 0;
+      encara([]);
+    };
+    const descongela = () => {
+      if (unico?.fin) numS = numV = Math.max(1, Math.round((unico.k + unico.n - ahora) * PASO));
+      if (quieta()) espera = 0;
+      acto = 5;
+      reserva = [];
+      lento = calmado ? 0 : 0.8;
+      suena('pone');
+      for (const h of visH) onda(h[0], h[1], 1.1, 9);
+    };
+    const sinActo = () => {
+      if (quieta()) espera = 0;
+      acto = 0;
+      for (const s of reserva) siembra(s);
+      reserva = [];
+    };
+    const presenta = (dt) => {
+      tActo += dt;
+      if (acto === 3) {
+        if (!unico) {
+          const g = guias.find((g) => g.m);
+          if (g && tActo > 0.45 && ((g.fin && sims > 300) || tActo > 2)) {
+            unico = g;
+            g.v = 1;
+            tUnico = 0;
+            encara(g.P);
+          } else if (tActo > 5) descongela();
+          return;
+        }
+        const a = tUnico;
+        tUnico += dt;
+        for (const x of [0.1, 0.45, 0.8, 1.15]) if (a < x && tUnico >= x) suena('paso', x);
+        if (a < CRECE && tUnico >= CRECE && unico.fin) {
+          suena('pone');
+          const [x, y] = llegada(unico);
+          for (let i = 0; i < 34; i++) {
+            const a = azar.f() * 6.283,
+              b = azar.f() * 3 - 1.5,
+              v = 0.8 + azar.f() * 2.2;
+            suelto.push({
+              x,
+              y,
+              z: 0.42 + altura(unico.k + unico.n - ahora),
+              vx: Math.cos(a) * Math.cos(b) * v,
+              vy: Math.sin(a) * Math.cos(b) * v,
+              vz: Math.sin(b) * v + 1,
+              r: 0.03 + 0.07 * azar.f(),
+              l: 1,
+              q: 0.4 + azar.f() * 0.5,
+            });
+          }
+        }
+        if (a < CRECE + CAE && tUnico >= CRECE + CAE) {
+          const [x, y] = llegada(unico);
+          onda(x, y, 1.3, 9);
+          suena('ellas');
+        }
+        if (tUnico > CRECE + CAE + 0.85) {
+          acto = 4;
+          tActo = 0;
+        }
+      } else {
+        const n = Math.min(NHEB / 4 - 8, 2 ** (tActo * 4.6)) + tActo * 3;
+        while (sueltos < n && reserva.length) {
+          const s = reserva.shift();
+          siembra(s);
+          suena('gota', s);
+          sueltos++;
+        }
+        if (tActo > 2.6) descongela();
+      }
+    };
+    const CRECE = 1.6,
+      CAE = 0.65,
+      llegada = (g) => [px[g.c[g.n * 4 + 3]], py[g.c[g.n * 4 + 3]]];
+    // cuánto se ve ya del futuro que está creciendo, en pasos
+    const crecido = (g) =>
+      acto === 1 || acto === 2
+        ? 0
+        : acto !== 3
+          ? 1e9
+          : g !== unico
+            ? 0
+            : tUnico >= CRECE
+              ? 1e9
+              : (g.k + g.n - ahora + 1) * suave(tUnico / CRECE);
     // cuántos futuros imagina antes de moverse. 0: solo la red, por instinto
     const fija = (n) => {
       if (n === fut) return;
@@ -1694,8 +1888,13 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       const dp = (dt * ritmo) / PASO;
       if (modo === 'juego' && encendido) {
         if (parado) return;
+        if (quieta()) return presenta(dt);
         if (espera > 0) {
           espera -= dt;
+          if (espera <= 0 && acto === 1) {
+            if (suerte) congela();
+            else acto = 2;
+          }
           return;
         }
         if (pedido) {
@@ -1706,14 +1905,12 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
             ahora = Math.min(k - 0.001, ahora + dp);
           return;
         }
-        // en la película: se le quita la imaginación, se ve que no llega y se le devuelve cuando la caza que queda es corta
-        if (auto && ensayo === 1 && ahora >= 1.2) {
-          ensayo = 2;
-          imagina(0);
-        } else if (ensayo === 2 && ((ahora >= 25 && vSola > 24 && vSola < 37) || ahora >= 30)) {
-          ensayo = 3;
-          imagina(1200);
-        }
+        // en la presentación persigue sin imaginar, se ve que no llega, y empieza a imaginar cuando la caza que queda es corta
+        if (
+          acto === 2 &&
+          ((ahora >= 20 && vSola > 14 && vSola < 28) || ahora >= 28 || (ahora >= 11 && vSola < 10))
+        )
+          return congela();
         ahora += dp;
         if (fut && ahora > 1) penso = true;
         if (k % 2 === 1 && ultimasEllas[0]?.s !== k - 1 + DEL && ahora >= k - 1 + DEL) {
@@ -1780,16 +1977,16 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
             fr = 'cazadacon';
             $('.decide-trs').textContent = es((cap.t - tCon) * PASO, 1);
           }
-          di(fr, 9);
+          if (!auto || !acto) di(fr, 9);
           boton();
         }
       } else if (modo === 'fin') {
         tFin += dt;
-        if (tFin > (auto ? (solo && T - desde > 25.4 ? 2.6 : 5) : peor ? 9 : 7)) {
+        if (tFin > (auto ? (solo ? lim(26 - (T - desde) + tFin, 3.6, 4.8) : 4.8) : peor ? 9 : 7)) {
           if (solo && auto) {
             const f = solo;
             solo = pelicula = null;
-            f();
+            queueMicrotask(f);
           }
           nuevo(0);
         }
@@ -1834,9 +2031,18 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       }
     };
     // vuelve al momento en que el visitante perdió más tiempo y deja seguir desde ahí
+    const olvida = () => {
+      previo = [];
+      ultValor = 0;
+      ultK = -1;
+      finPrev = 0;
+      instantes = [];
+      peor = null;
+    };
     const vuelve = () => {
       if (modo !== 'fin' || !peor) return;
       const s = peor;
+      if (tCon > s.k) tCon = tSin = -1;
       estela = null;
       hist.length = s.nh;
       registro = [];
@@ -1853,7 +2059,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       ultimasEllas = s.ue.slice();
       cap = null;
       pedido = 0;
-      finPrev = s.pr;
+      finPrev = fut ? s.pr : 0;
       sabia = -1;
       ultK = -1;
       ultValor = 0;
@@ -1892,6 +2098,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         alLlegar = () => apaga(i);
         return;
       }
+      sinActo();
       limpio = false;
       solo = null;
       ultimoToque = T;
@@ -1918,6 +2125,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       }
       limpia();
       registro = [];
+      olvida();
       const ti = k % 2 === 1 ? (ultimasEllas[0]?.s === k - 1 + DEL ? 2 : 1) : 0;
       manda({
         t: 'mundo',
@@ -2043,8 +2251,61 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       };
     };
     const medio = (i) => (visP[i] * 2 + visH[0][i] + visH[1][i] + visH[2][i]) / 5;
-    const contempla = () =>
-      parado || (modo === 'juego' && espera > 1.3 && espera < 4.9 && primera && auto);
+    const contempla = () => parado || (modo === 'juego' && quieta());
+    // dónde poner la cámara para que quepan los cuatro cuerpos y el futuro entero, dejando sitio a la frase
+    const encara = (P) => {
+      const v = planos.v,
+        g0 = { ...cam },
+        n = unico ? unico.k + unico.n - ahora : 28,
+        lej = 17,
+        zs = (v ? 0.62 : 0.47) * lim(34 / Math.max(14, n), 0.8, 1.5),
+        pts = [visP, ...visH].map((p) => [p[0], p[1], 0]);
+      for (const l of P)
+        for (let i = 0; i < l.length; i += 4)
+          if (l[i][2] > ahora) pts.push([l[i][0], l[i][1], l[i][2] - ahora]);
+      if (!P.length) for (const p of pts.slice()) pts.push([p[0], p[1], n]);
+      if (unico) pts.push([...llegada(unico), 0]);
+      const m = [
+          v ? 0.15 : 0.13,
+          1 - lim($('.decide-voz').offsetTop / CH, 0.5, 0.86) + 0.02,
+          v ? 0.1 : 0.14,
+        ],
+        inc = v ? 0.98 : 0.96,
+        yaw = marco?.yaw ?? lim(-visP[0] / W, -0.3, 0.3) * 0.8;
+      Object.assign(cam, { lej, zs, inc, yaw, z: 0, des: 0, x: medio(0), y: medio(1) });
+      let d = 26;
+      for (let r = 0; r < 3; r++) {
+        let a = 8,
+          b = 150,
+          q;
+        for (let i = 0; i < 18; i++) {
+          cam.dist = (a + b) / 2;
+          const k = vistaC();
+          let l = 1e9,
+            r = -1e9,
+            y0 = 1e9,
+            y1 = -1e9;
+          for (const p of pts) {
+            const z = pro(p[0], p[1], 0.42 + altura(p[2]), k);
+            l = Math.min(l, z[0] / CW);
+            r = Math.max(r, z[0] / CW);
+            y0 = Math.min(y0, z[1] / CH);
+            y1 = Math.max(y1, z[1] / CH);
+          }
+          q = [l, r, y0, y1];
+          if (r - l > 1 - 2 * m[2] || y1 - y0 > 1 - m[0] - m[1]) a = cam.dist;
+          else b = cam.dist;
+        }
+        d = b;
+        const f = (((q[0] + q[1]) / 2 - 0.5) * 2 * d) / vistaC().foco[0],
+          g = ejes();
+        cam.x += g[0] * f;
+        cam.y += g[1] * f;
+        cam.des += ((q[2] + q[3]) / 2 - (m[0] + 1 - m[1]) / 2) * 2;
+      }
+      marco = { inc, yaw, dist: d, des: cam.des, x: cam.x, y: cam.y, z: 0, lej, zs, vista: 44 };
+      Object.assign(cam, g0);
+    };
     let quietoYa = false;
     const mueveCamara = (dt) => {
       const cq = contempla();
@@ -2081,7 +2342,14 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           o.inc += 0.12 * cercaF;
         }
       } else cercaF *= 1 - dt * 2;
-      if (contempla()) {
+      if (quieta() && marco && !parado) {
+        orbita.a += dt;
+        o = {
+          ...marco,
+          yaw: marco.yaw + (calmado ? 0 : 0.05 * Math.min(4, orbita.a) * (marco.yaw > 0 ? -1 : 1)),
+        };
+        vel = 2.6;
+      } else if (contempla()) {
         orbita.a += dt;
         const alza = finPrev ? lim(38 / Math.max(18, finPrev - ahora), 1, 1.2) : 1;
         o = {
@@ -2098,7 +2366,9 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         };
         vel = parado ? 3.2 : 1.7;
       } else if (!parado) orbita = { y: cam.yaw, i: 0, a: 0, t: 0 };
-      if (modo === 'fin' || modo === 'libre') {
+      if (modo === 'fin' && deFrente()) {
+        vel = 2;
+      } else if (modo === 'fin' || modo === 'libre') {
         const q = suave((tFin - 0.3) / 2.4);
         o = {
           inc: mez(o.inc, v ? 1.12 : 1.2, q),
@@ -2117,6 +2387,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         };
         vel = 4.4;
       }
+      if (acto === 5 && modo === 'juego' && ahora - tCon < 9) vel = 5.4;
       o.zs ??= 0.62;
       const f = 1 - Math.exp(-dt * vel);
       for (const n of ['inc', 'yaw', 'dist', 'des', 'x', 'y', 'z', 'lej', 'zs', 'vista'])
@@ -2128,20 +2399,72 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     const rotulo = (i, txt, x, y, z, ve, izq) => {
       const e = etis[i],
         q = ve && pro(x, y, z);
-      if (ve && i < 2 && q[1] < 62) ve = false;
+      if (
+        ve &&
+        ((i < 2 && q[1] < 62) ||
+          (i < 3 && izq < 2 && tapa(q[0] + (izq ? -e.offsetWidth - 14 : 14), q[1], e.offsetWidth)))
+      )
+        ve = false;
       e.classList.toggle('decide-si', !!ve);
       if (!ve) return;
       if (e.textContent !== txt) e.textContent = txt;
-      const w = e.offsetWidth,
-        tope = CW - w - (CW > 700 ? 76 : 12);
+      const w = e.offsetWidth;
+      if (izq === 3) {
+        const y = q[1] + q[2] * 0.95 + 4,
+          a = tapa(q[0] - w / 2, y + 12, w),
+          X = lim(q[0] - w / 2, 8, CW - w - 8),
+          Y = a ? q[1] - q[2] * 0.95 - 28 : y;
+        if (cajaN && X < cajaN[2] && X + w > cajaN[0] && Y < cajaN[3] && Y + 20 > cajaN[1]) {
+          e.classList.remove('decide-si');
+          return;
+        }
+        e.style.transform = `translate(${lim(q[0] - w / 2, 8, CW - w - 8).toFixed(1)}px,${(a ? q[1] - q[2] * 0.95 - 28 : y).toFixed(1)}px)`;
+        return;
+      }
+      if (i > 2 || izq === 2) {
+        if (i > 3) {
+          const a = cerca.some(
+            ([x, y]) =>
+              Math.abs(x - q[0]) < w * 0.5 + 30 && Math.abs(y - q[1] - q[2] * 1.05 - 14) < 24,
+          );
+          if (a) {
+            e.classList.remove('decide-si');
+            return;
+          }
+          cerca.push([q[0], q[1] + q[2] * 1.05 + 14]);
+        } else if (i === 3)
+          cerca = [
+            [q[0], q[1] - q[2] * 1.05 - 14],
+            [q[0], q[1]],
+          ];
+        e.style.transform = `translate(${lim(q[0] - w / 2, 8, CW - w - 8).toFixed(1)}px,${(q[1] + (izq ? -q[2] * 1.05 - 24 : q[2] * 1.05 + 4)).toFixed(1)}px)`;
+        return;
+      }
+      const tope = CW - w - (CW > 700 ? 76 : 12);
       e.style.transform = `translate(${lim(izq ? q[0] - w - 14 : i === 2 && q[0] + 14 > tope ? q[0] - 1.6 * q[2] - w - 14 : q[0] + 14, 12, tope).toFixed(1)}px,${(q[1] - 10).toFixed(1)}px)`;
     };
-    let verT = 0;
+    let verT = 0,
+      cerca = [],
+      cajaT = -9,
+      caja = null;
+    const tapa = (x, y, w) => {
+      if (T - cajaT > 0.2) {
+        cajaT = T;
+        const p = $('.decide-voz .decide-si'),
+          r = cv.getBoundingClientRect(),
+          b = p && p.getBoundingClientRect();
+        caja = b && [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top];
+      }
+      return !!caja && x < caja[2] && x + w > caja[0] && y + 14 > caja[1] && y - 14 < caja[3];
+    };
     // ---------- dibujo ----------
+    const deFrente = () => auto && acto === 5;
     const altura = (t) =>
       t >= 0
         ? cam.lej * (1 - Math.exp((-t * cam.zs) / cam.lej))
-        : -(modo === 'fin' || modo === 'libre' ? lim((tFin - 0.3) / 1.6, 0, 1) : 0) *
+        : -((modo === 'fin' && !deFrente()) || modo === 'libre'
+            ? lim((tFin - 0.3) / 1.6, 0, 1)
+            : 0) *
           7.6 *
           (-t / Math.max(12, cap ? cap.t : ahora));
     const centro = (h, t) => {
@@ -2164,9 +2487,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       }
       pm.f += ((q && T - pm.t < 2.5 ? 1 : 0) - pm.f) * (1 - Math.exp(-dt * 4));
       const g = guias.find((g) => g.m && g.fin);
-      if (g && modo === 'juego') {
-        const x = px[g.c[g.n * 4 + 3]],
-          y = py[g.c[g.n * 4 + 3]];
+      if ((g && modo === 'juego') || modo === 'cayendo' || (modo === 'fin' && cap)) {
+        const [x, y] = modo !== 'juego' ? [cap.x, cap.y] : llegada(g);
         if (anillo.f < 0.05) {
           anillo.x = x;
           anillo.y = y;
@@ -2175,10 +2497,16 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         anillo.vy += ((y - anillo.y) * 70 - anillo.vy * 12) * h;
         anillo.x += anillo.vx * h;
         anillo.y += anillo.vy * h;
-        anillo.t = g.k + g.n;
+        if (g) anillo.t = g.k + g.n;
       }
       anillo.f +=
-        (((g && modo === 'juego' && espera <= 0) || modo === 'cayendo' ? 1 : 0) - anillo.f) *
+        ((((g || modo === 'fin') &&
+          ((modo === 'fin' && deFrente()) || modo === 'juego') &&
+          (modo === 'fin' || espera <= 0 || acto === 4 || (acto === 3 && tUnico >= CRECE + CAE))) ||
+        modo === 'cayendo'
+          ? 1
+          : 0) -
+          anillo.f) *
         (1 - Math.exp(-dt * 5));
       const cu = [];
       for (let i = 0; i < 3; i++)
@@ -2320,7 +2648,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
             }
           }
         }
-        if (sabia >= 0 && modo === 'fin') {
+        if (sabia >= 0 && modo === 'fin' && !deFrente()) {
           const s = sabia / PASO,
             z = altura(s - t) - 0.35 * qf;
           const c = estela[3].find((q) => q[2] >= s) || [cap.x, cap.y];
@@ -2346,7 +2674,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       for (let i = 0; i < N; i++) {
         campo[i] += (campoM[i] - campo[i]) * Math.min(1, dt * 8);
         const q = lim((campo[i] - ref + 10) / rng, 0, 1) ** 1.5,
-          o = fin || !campoM[P] ? 0.16 : q * q * (3 - 2 * q);
+          o = fin || !campoM[P] ? 0.16 : acto ? 0.16 + 0.2 * q * q : q * q * (3 - 2 * q);
         luzC[i] += (o - luzC[i]) * Math.min(1, dt * 7);
       }
       const ap = fin ? 1 - 0.4 * qf : contempla() ? 0.62 : 1,
@@ -2366,7 +2694,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           const d = Math.hypot(x - anillo.x, y - anillo.y);
           if (d < 1.6) {
             const e = (d - ra) / 0.17;
-            ac = 1.05 * at * Math.exp(-e * e);
+            ac = 0.3 * at * Math.exp(-e * e);
           }
         }
         const lz = fo[o + 2] * 0.55;
@@ -2388,10 +2716,17 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         latido = 1 + 0.05 * Math.sin(T * 5.2);
       for (let i = 0; i < 3; i++) {
         const e = 1 - Math.exp(-dt * 3.2);
-        luzH[i] += ((i === 2 && apagada ? 0 : Tm > 0.5 || modo !== 'juego' ? 1 : 0) - luzH[i]) * e;
+        luzH[i] +=
+          ((i === 2 && apagada
+            ? 0
+            : Tm > (acto === 1 || acto === 2 ? 0.95 + 0.2 * i : 0.5) || modo !== 'juego'
+              ? 1
+              : 0) -
+            luzH[i]) *
+          e;
       }
       luzP +=
-        ((Tm > 0.25 && modo !== 'fin' ? 1 : 0) - luzP) *
+        ((Tm > (acto === 1 ? 0.1 : 0.25) && modo !== 'fin' ? 1 : 0) - luzP) *
         (1 - Math.exp(-dt * (modo === 'fin' ? 9 : 3.6)));
       for (let b = 0; b < 4; b++) {
         const f = b < 3 ? luzH[b] * (fin ? 1 - qf * 0.3 : 1) : luzP;
@@ -2449,10 +2784,11 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           );
       }
       // el hilo que une a los tres: son la misma red
+      lazo += ((acto ? 0 : mente) - lazo) * (1 - Math.exp(-dt * 5));
       for (let i = 0; i < 3; i++) {
         const a = visH[i],
           b = visH[(i + 1) % 3],
-          f = Math.min(luzH[i], luzH[(i + 1) % 3]) * (fin ? 1 - qf : 1) * mente;
+          f = Math.min(luzH[i], luzH[(i + 1) % 3]) * (fin ? 1 - qf : 1) * lazo;
         if (f < 0.05) continue;
         const d = Math.hypot(a[0] - b[0], a[1] - b[1]),
           n = 8,
@@ -2479,14 +2815,42 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         }
       }
       // lo que está calculando el árbol ahora mismo: hilos nítidos pegados a los cuerpos
+      vela += ((acto === 5 ? 0.3 : acto ? 0 : 1) - vela) * (1 - Math.exp(-dt * 5));
+      brillo +=
+        ((acto === 5 ? 0.2 : acto === 4 && tActo > 1.95 ? 0.06 : acto ? 1 : 0.8) - brillo) *
+        (1 - Math.exp(-dt * (acto === 5 ? 2.2 : acto === 4 && tActo > 1.95 ? 6 : 5)));
+      if (anillo.f > 0.03) {
+        const r = 0.98 + 0.05 * Math.sin(T * 5);
+        for (const [z, g, q] of [
+          [0.2, 0.055, 1.25],
+          [0.2, 0.17, 0.32],
+        ])
+          for (let j = 0; j < 36; j++) {
+            const a = (j / 36) * 6.2832,
+              b = ((j + 1) / 36) * 6.2832;
+            hilo(
+              anillo.x + Math.cos(a) * r,
+              anillo.y + Math.sin(a) * r,
+              z,
+              anillo.x + Math.cos(b) * r,
+              anillo.y + Math.sin(b) * r,
+              z,
+              g,
+              q * anillo.f,
+              1,
+              0.8,
+              0.58,
+            );
+          }
+      }
       const suma = 1 - Math.exp(-dt * 9),
         fl = (T * 1.3) % 1,
         horiz = Math.min(cam.vista * 1.6, 60);
       for (const [c, o] of VIVAS) {
         o.v += (o.m - o.v) * suma;
-        const v = o.v;
+        const v = acto ? 0 : o.v * vela;
         if (v < 0.003) {
-          if (o.m === 0) VIVAS.delete(c);
+          if (o.m === 0 && o.v < 0.003) VIVAS.delete(c);
           continue;
         }
         if (o.de >= N || o.a >= N) continue;
@@ -2536,7 +2900,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         }
       }
       // la escala del tiempo: a qué altura quedan cinco y diez segundos
-      verT += ((contempla() && Tm > 1.6 ? 1 : 0) - verT) * (1 - Math.exp(-dt * 3));
+      verT += ((parado && modo === 'juego' ? 1 : 0) - verT) * (1 - Math.exp(-dt * 3));
       if (verT > 0.02) {
         const cu = [visP, ...visH.slice(0, apagada ? 2 : 3)],
           cx = cu.reduce((a, c) => a + c[0], 0) / cu.length,
@@ -2564,12 +2928,15 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           );
         }
       } else {
-        rotulo(0);
+        if (modo !== 'fin' || tFin < 1.6) rotulo(0);
         rotulo(1);
       }
       // el futuro que da por hecho: cuatro líneas gruesas hasta el sitio donde te cogerá
+      const cerquita = acto === 5 ? lim((finPrev - t) * PASO - 1.2, 0, 1) : 1;
       for (let u = guias.length - 1; u >= 0; u--) {
-        const g = guias[u];
+        const g = guias[u],
+          hasta = t + crecido(g);
+        if (hasta <= t) continue;
         g.v += (g.m - g.v) * (1 - Math.exp(-dt * (g.m ? 6 : 9)));
         if (!g.m && g.v < 0.02) {
           guias.splice(u, 1);
@@ -2583,19 +2950,22 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
             const a = c[j],
               d = c[j + 1];
             if (d[2] <= t) continue;
+            if (a[2] >= hasta) break;
             const f = Math.max(0, (t - a[2]) / (d[2] - a[2])),
+              h = Math.min(1, (hasta - a[2]) / (d[2] - a[2])),
               s0 = Math.max(a[2], t) - t,
-              s1 = d[2] - t,
+              s1 = mez(a[2], d[2], h) - t,
               on = Math.exp(-((((((s0 * 0.09 - T * 0.9) % 1) + 1) % 1) - 0.5) ** 2) * 26);
             hilo(
               mez(a[0], d[0], f),
               mez(a[1], d[1], f),
               0.42 + altura(s0),
-              d[0],
-              d[1],
+              mez(a[0], d[0], h),
+              mez(a[1], d[1], h),
               0.42 + altura(s1),
               e ? 0.12 : 0.1,
-              g.v *
+              cerquita *
+                g.v *
                 (0.45 + 0.75 * on) *
                 Math.min(1, 0.25 + s0 * 0.25) *
                 Math.exp(-s0 / (cam.vista * 1.7)),
@@ -2603,23 +2973,65 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
               e ? 0.45 : 0.8,
               e ? 0.18 : 1,
             );
+            if (h < 1 || (hasta < 1e8 && j + 2 === c.length)) {
+              const x = mez(a[0], d[0], h),
+                y = mez(a[1], d[1], h),
+                z = 0.42 + altura(s1);
+              pon(x, y, z, e ? 0.44 : 0.4, 0.98, e ? 0.95 : 0, 1.5, 0.12 + b * 0.21);
+              for (let i = 0; i < 5; i++) {
+                const w = i * 1.257 + T * 3;
+                pon(
+                  x + Math.cos(w) * 0.42,
+                  y + Math.sin(w) * 0.42,
+                  z + 0.2 * Math.sin(w * 2),
+                  0.12,
+                  0.9,
+                  e ? 0.9 : 0,
+                  0.8,
+                  (i * 0.29 + b * 0.17) % 1,
+                );
+              }
+            }
           }
         }
-        if (g.fin) {
+        if (g.fin && hasta > 1e8) {
           const s = g.k + g.n - t,
             x = px[g.c[g.n * 4 + 3]],
             y = py[g.c[g.n * 4 + 3]];
           if (s > 0) {
-            const z = 0.42 + altura(s);
-            pon(x, y, z, 0.34 * g.v * (1 + 0.12 * Math.sin(T * 6)), 1, 1.5, 2.2 * g.v, 0.3);
-            hilo(x, y, 0.1, x, y, z, 0.05, 0.2 * g.v, 1, 0.42, 0.16);
+            const z = 0.42 + altura(s),
+              cae = acto === 3 ? lim((tUnico - CRECE) / CAE, 0, 1) ** 2 : 1;
+            if (cae > 0 && cae < 1) pon(x, y, mez(z, 0.3, cae), 0.26, 1, 1.3, 2.4, 0.4);
+            pon(
+              x,
+              y,
+              z,
+              0.34 * cerquita * g.v * (1 + 0.12 * Math.sin(T * 6)),
+              1,
+              1.5,
+              2.2 * g.v,
+              0.3,
+            );
+            hilo(
+              x,
+              y,
+              mez(z, 0.1, cae),
+              x,
+              y,
+              z,
+              0.05,
+              (quieta() ? 0.42 : 0.2) * g.v,
+              1,
+              0.42,
+              0.16,
+            );
           }
         }
       }
       for (const c of chispas) {
         const s = c.t - t;
         if (s < 0 || s > horiz) continue;
-        const p = Math.pow(c.w, 0.5) * Math.exp(-s / cam.vista / 1.6);
+        const p = vela * Math.pow(c.w, 0.5) * Math.exp(-s / cam.vista / 1.6);
         pon(px[c.n], py[c.n], 0.42 + altura(s), 0.34 * p, 1.1, 1.5, 1.9 * p, (c.n * 0.17) % 1);
       }
       for (let i = suelto.length - 1; i >= 0; i--) {
@@ -2695,6 +3107,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         gl.uniform1f(h.zs, cam.zs);
         gl.uniform1f(h.lej, cam.lej);
         gl.uniform1f(h.vista, cam.vista);
+        gl.uniform1f(h.brillo, brillo);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, maxH * SEG);
       }
       if (nh) {
@@ -2772,22 +3185,50 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       previo = [],
       numS = 0,
       numV = 0,
-      numL = 1;
+      numL = 1,
+      cajaN = null;
     const eNum = $('.decide-num');
     const habla = (dt) => {
       textoFijo -= dt;
       const seg = Math.max(0, (finPrev - ahora) * PASO);
       // cuántos segundos cree que te quedan, pegado a la luz
-      numS += (seg - numS) * (1 - Math.exp(-dt * 7));
-      if (Math.abs(numS - numV) > 0.62) numV = Math.round(numS);
-      const ve = modo === 'juego' && espera <= 0 && !parado && finPrev > 0 && seg < 19.5 && !lento;
+      const pel = acto === 5 && anillo.t > ahora,
+        segN = pel ? (anillo.t - ahora) * PASO : seg;
+      if (finPrev) numS += (segN - numS) * (1 - Math.exp(-dt * 7));
+      if (numV - numS > 0.62 || numS - numV > (pel ? 1.2 : 0.62)) numV = Math.round(numS);
+      const ve =
+        modo === 'juego' &&
+        espera <= 0 &&
+        !quieta() &&
+        !parado &&
+        finPrev > 0 &&
+        seg < 19.5 &&
+        !lento &&
+        !tapa(...((q) => [q[0], q[1] - 20])(pro(visP[0], visP[1], 0.5)), 46);
       eNum.classList.toggle('decide-si', ve);
       if (modo === 'juego') {
         const q = pro(visP[0], visP[1], 0.5);
-        const izq = q[0] + q[2] + 52 > CW;
+        const w = eNum.offsetWidth + 14,
+          an = pro(anillo.x, anillo.y, 0.2),
+          choca =
+            anillo.f > 0.3 &&
+            an[0] > q[0] &&
+            an[0] - an[2] < q[0] + q[2] + w &&
+            Math.abs(an[1] - q[1]) < an[2] + 16 &&
+            q[0] - q[2] - w > 8,
+          izq = q[0] + q[2] + w > CW || choca;
         numL += ((izq ? -1 : 1) - numL) * (1 - Math.exp(-dt * 6));
-        eNum.style.transform = `translate(${(q[0] + q[2] * 0.95 * numL - (1 - numL) * 17).toFixed(1)}px,${(q[1] - q[2] * 0.9).toFixed(1)}px)`;
-        if (ve && eNum.textContent !== es(numV)) eNum.textContent = es(numV);
+        const nx = q[0] + q[2] * 0.95 * numL - (1 - numL) * 0.5 * (w - 14),
+          ny = q[1] - q[2] * 0.9;
+        cajaN = ve ? [nx - 8, ny - 6, nx + w, ny + 36] : null;
+        eNum.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
+        if (ve)
+          escribe(
+            eNum,
+            acto === 5
+              ? (ahora - tCon < 9 ? 'la coge en ' : 'en ') + es(numV) + ' s'
+              : es(numV) + ' s',
+          );
       }
       {
         const t = es(Math.round(tot));
@@ -2830,48 +3271,143 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         ultK = k;
       }
       if (modo === 'juego' && finPrev) ultValor = finPrev;
+      if (modo === 'fin' && auto && (tCon >= 0 || suerte) && medida() && fut === 1200 && tFin > 0.5)
+        return di('examen');
       if (textoFijo > 0) return;
       if (parado) return di(fut >= 1200 ? 'parado' : 'quieto');
       if (modo === 'fin' || modo === 'libre') return;
+      if (acto && (modo === 'juego' || modo === 'cayendo'))
+        return di(
+          acto === 3
+            ? 'uno'
+            : acto === 4
+              ? 'mil'
+              : acto === 5
+                ? 'preve'
+                : suerte || ahora < 7
+                  ? pelicula
+                    ? 'huye'
+                    : 'tu'
+                  : 'una',
+        );
       if (!fut) return di(medida() ? 'sin' : 'sinx');
       if (auto) {
-        if (ensayo === 3) di('preve');
-        else if (primera) di(espera > 3.5 || tot < 200 ? 'tu' : espera > 0.6 ? 'futuros' : 'mente');
-        else {
-          guion += dt;
-          const g = guion % 24;
-          di(g < 9 ? 'mente' : g < 16 ? 'futuros' : 'tu');
-        }
+        guion += dt;
+        const g = guion % 24;
+        di(g < 9 ? 'mente' : g < 16 ? 'futuros' : apagada ? 'dos' : 'tu');
       } else di(apagada ? 'dos' : ahora < 26 ? 'juego' : 'anillo');
     };
     const pista = () => {
-      const fi = modo === 'fin' && sabia >= 0 && tFin > 1.7;
+      {
+        const ve = (acto === 1 || acto === 2) && modo === 'juego' && !parado,
+          b =
+            (modo === 'cayendo' && cap.t - ahora < 0.4) ||
+            (modo === 'fin' && (tFin < 1.3 || deFrente()));
+        if (b) rotulo(3, 'cazada', cap.x, cap.y, 0.45, auto, 1);
+        else if (quieta()) rotulo(3, 'ahora', visP[0], visP[1], 0.45, tUnico > 0.2, 1);
+        else
+          rotulo(
+            3,
+            acto === 2 &&
+              ahora > 11 &&
+              Math.min(...visH.map((h) => Math.hypot(h[0] - visP[0], h[1] - visP[1]))) > 2.1
+              ? 'se escapa'
+              : pelicula
+                ? 'huye'
+                : 'tú',
+            visP[0],
+            visP[1],
+            0.45,
+            ve && luzP > 0.5,
+            1,
+          );
+        for (let i = 0; i < 3; i++)
+          rotulo(4 + i, 'caza', visH[i][0], visH[i][1], 0.45, ve && luzH[i] > 0.6 && ahora < 13);
+      }
+      if (acto === 3 && unico && tUnico > 0.12 && tUnico < CRECE) {
+        const r = Math.min(crecido(unico), unico.k + unico.n - ahora),
+          l = unico.P[3],
+          u = ahora + r,
+          a = l.find((q) => q[2] >= u) || l.at(-1);
+        return rotulo(
+          2,
+          `en ${Math.max(1, Math.round(r * PASO))} s`,
+          a[0],
+          a[1],
+          0.42 + altura(r),
+          r * PASO > 0.5,
+          2,
+        );
+      }
+      if (quieta() && unico?.fin && (acto === 4 ? tActo < 0.7 : tUnico >= CRECE)) {
+        const [x, y] = llegada(unico),
+          s = Math.max(1, Math.round((unico.k + unico.n - ahora) * PASO));
+        return rotulo(
+          2,
+          `en ${s} s la cogerá aquí`,
+          x,
+          y,
+          0.42 + altura(unico.k + unico.n - ahora),
+          1,
+          2,
+        );
+      }
+      if (modo === 'fin' && deFrente() && tFin > 1.4) {
+        const d = estela?.[3];
+        if (d?.length > 6) {
+          const m = d[(d.length * 0.35) | 0];
+          return rotulo(
+            0,
+            'por aquí huyó',
+            m[0],
+            m[1],
+            0,
+            Math.hypot(m[0] - cap.x, m[1] - cap.y) > 2.5,
+            0,
+          );
+        }
+      }
+      const fi = modo === 'fin' && sabia >= 0 && tFin > 1.7 && !deFrente();
       if (fi) {
         const s = sabia / PASO,
-          c = estela?.[3]?.find((q) => q[2] >= s) || [cap.x, cap.y];
+          c = estela?.[3]?.find((q) => q[2] >= s) || [cap.x, cap.y],
+          d = estela?.[3]?.[0];
+        if (d) {
+          const u = altura(d[2] - ahora) - 0.35;
+          rotulo(
+            0,
+            'el camino que hizo',
+            d[0],
+            d[1],
+            u,
+            Math.abs(pro(d[0], d[1], u)[1] - pro(c[0], c[1], altura(s - ahora) - 0.35)[1]) > 34,
+            0,
+          );
+        }
         rotulo(
           2,
-          'aquí ya lo sabía',
+          'desde aquí ya acertaba',
           c[0] + Math.cos(cam.yaw) * 0.8,
           c[1] + Math.sin(cam.yaw) * 0.8,
           altura(s - ahora) - 0.35,
           1,
+          0,
         );
       } else
         rotulo(
           2,
           auto ? 'aquí la cogerá' : 'aquí te cogerá',
-          anillo.x + Math.cos(cam.yaw) * 0.8,
+          anillo.x,
           anillo.y,
-          -0.1,
+          0.2,
           modo === 'juego' &&
             anillo.f > 0.6 &&
             espera <= 0 &&
+            ((q) => q[0] > 14 && q[0] < CW - 14)(pro(anillo.x, anillo.y, 0.2)) &&
             !parado &&
-            !lento &&
-            partidas < 3 &&
-            ahora < 40 &&
-            Math.hypot(anillo.x - visP[0], anillo.y - visP[1]) > 2.2,
+            (acto === 5 || (!lento && partidas < 3 && ahora < 40)) &&
+            Math.hypot(anillo.x - visP[0], anillo.y - visP[1]) > (acto === 5 ? 3.5 : 1.7),
+          3,
         );
       const e = $('.decide-pista'),
         v = auto && modo === 'juego' && espera <= 0 && !parado && !solo;
@@ -2888,6 +3424,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       sec.classList.toggle('decide-manda', !auto);
       $('.decide-vuelve').hidden = !(modo === 'fin' && peor && !auto);
       $('.decide-para').hidden = !$('.decide-vuelve').hidden;
+      $('.decide-para').style.visibility = modo === 'fin' || modo === 'libre' ? 'hidden' : '';
       const m = CW <= 700;
       $('.decide-cuerpo').textContent = apagada
         ? m
@@ -2925,6 +3462,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         auto = true;
         solo = pelicula;
         desde = T;
+        real = 0;
         guion = 0;
         if (!fut && ensayo !== 2) imagina(1200);
         boton();
@@ -2932,7 +3470,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       if (solo && corre && modo === 'juego' && (T - desde > 34 || real > 48)) {
         const f = solo;
         solo = pelicula = null;
-        f();
+        queueMicrotask(f);
       }
       mueveCamara(dt);
       fisica(dt);
@@ -3001,6 +3539,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           limpio = false;
           textoFijo = 0;
         }
+        sinActo();
         if (espera > 0.6) espera = 0.6;
         if (si && modo === 'juego' && encendido && !parado) renace();
         if (modo === 'fin' || modo === 'libre') tFin = Math.max(tFin, 3.6);
@@ -3099,6 +3638,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       l[c] ^= 1;
       const n = arma(l);
       if (!n || n.n < 60 || n.n > 250 || pedido) return;
+      sinActo();
       const vieja = cel.slice(),
         dif = (i) => n.i2[vieja[i]],
         h = HH.map(dif),
@@ -3159,6 +3699,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     };
     $('.decide-para').addEventListener('click', () => {
       if (modo === 'juego') {
+        sinActo();
         if (auto && espera > 0) espera = 0.6;
         para(!parado);
       }
@@ -3171,6 +3712,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     });
     const alterna = (si) => {
       if (parado) para(false);
+      sinActo();
       ultimoToque = T;
       solo = null;
       ensayo = 0;
@@ -3201,6 +3743,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     pinta1();
     pinta2();
     const ponEdad = (i) => {
+      olvida();
       edad = i;
       r1.value = i;
       pinta1();
@@ -3216,6 +3759,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       di(FOTOS[edad].partidas === 0 && fut ? 'cero' : 'edad', 4);
     });
     r2.addEventListener('input', () => {
+      sinActo();
       solo = null;
       ensayo = 0;
       imagina(TOPES[+r2.value]);
@@ -3320,10 +3864,11 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         const n = r.con.hechos,
           q = r.con.cortadas;
         t.textContent = n
-          ? `En ${n === 1 ? 'un mundo nuevo' : n + ' mundos nuevos'}, imaginando ha cazado ${r.con.bien} de ${n}. Sin imaginar, ${r.sin.bien} de ${n}. Ha tardado ${es(r.segundos)} segundos en tu aparato.${q ? ` ${q === 1 ? 'Otra partida no ha dado tiempo a acabarla y no cuenta' : `Otras ${q} no ha dado tiempo a acabarlas y no cuentan`}.` : ''}`
+          ? `En ${n === 1 ? 'un mundo nuevo' : n + ' mundos nuevos'}, imaginando ha cazado ${r.con.bien} de ${n}. Sin imaginar, ${r.sin.bien} de ${n}. Ha tardado ${es(r.segundos)} segundos en tu aparato.${q && r.motivo === 'dejado' ? ` ${q === 1 ? 'Otra se ha quedado a medias y no cuenta' : `Otras ${q} se han quedado a medias y no cuentan`}.` : q ? ` ${q === 1 ? 'Otra partida no ha dado tiempo a acabarla y no cuenta' : `Otras ${q} no ha dado tiempo a acabarlas y no cuentan`}.` : ''}`
           : {
               dejado: 'Lo has dejado antes de acabar la primera partida.',
               memoria: 'Este aparato no tiene memoria libre para resolver los mundos.',
+              navegador: 'Este navegador no deja repetirlo.',
             }[r.motivo] || 'No le ha dado tiempo a acabar ninguna partida.';
         reanuda();
       });
@@ -3339,6 +3884,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
           [W, A] = v ? [11, 18] : [18, 11];
           if (encendido) nuevo(true);
         }
+        boton();
         encuadra();
       }, 120);
     };
@@ -3346,17 +3892,22 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     cv.addEventListener('webglcontextlost', (e) => e.preventDefault(), oye);
     cv.addEventListener(
       'webglcontextrestored',
-      () => rehaz(corre ? { solo: !!solo, alAcabar: solo || undefined, azar: suerte } : null),
+      () =>
+        rehaz(
+          corre || sigueLuego ? { solo: !!solo, alAcabar: solo || undefined, azar: suerte } : null,
+        ),
       oye,
     );
 
     // ---------- arranque ----------
+    yield;
     medidas();
     if (CW / CH < 0.8) {
       W = 11;
       A = 18;
     }
     usa(genera());
+    yield;
     encuadra();
     const planta = () => {
       const j = planos.juego;
@@ -3384,9 +3935,13 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       directo = crearMotor(llega);
     } else {
       const u = URL.createObjectURL(new Blob([TRABAJO], { type: 'text/javascript' }));
-      w = new Worker(u);
-      w.onmessage = (e) => llega(e.data);
-      w.onerror = () => llega({ t: 'roto' });
+      try {
+        w = new Worker(u);
+        w.onmessage = (e) => llega(e.data);
+        w.onerror = () => llega({ t: 'roto' });
+      } catch {
+        setTimeout(() => llega({ t: 'roto' }));
+      }
       URL.revokeObjectURL(u);
     }
     let previsto = false,
@@ -3459,6 +4014,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
       },
       futuros(n) {
         if (n === undefined) return fut;
+        sinActo();
         ultimoToque = T;
         solo = null;
         ensayo = 0;
@@ -3548,6 +4104,13 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         pulso,
         get e() {
           return {
+            acto,
+            anillo,
+            cap,
+            unico,
+            guia: guias.find((g) => g.m),
+            tActo,
+            tUnico,
             modo,
             medida: medida(),
             limpio,
@@ -3593,6 +4156,66 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
         },
         manda,
       };
+    // el primer dibujo de cada programa también cuesta: uno por fotograma, antes de que haga falta y sin que se vea
+    const estrena = [
+      () => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f);
+        gl.viewport(0, 0, RW, RH);
+        gl.disable(gl.BLEND);
+        gl.bindVertexArray(vacio);
+        gl.useProgram(pFondo.p);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      () => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindVertexArray(vao);
+        gl.useProgram(pCel.p);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+      },
+      () => {
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindVertexArray(vaoE);
+        gl.useProgram(pHeb.p);
+        liga(pHeb, 'est', 0, texE);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+      },
+      () => {
+        gl.bindVertexArray(vaoH);
+        gl.useProgram(pHilo.p);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+      },
+      () => {
+        gl.disable(gl.BLEND);
+        gl.bindVertexArray(vacio);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, niv[0].f);
+        gl.viewport(0, 0, niv[0].w, niv[0].h);
+        gl.useProgram(pBaja.p);
+        liga(pBaja, 's', 0, hdr.t);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.enable(gl.BLEND);
+        gl.useProgram(pSube.p);
+        liga(pSube, 's', 0, niv[1].t);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      () => {
+        gl.disable(gl.BLEND);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, RW, RH);
+        gl.useProgram(pFin.p);
+        liga(pFin, 's', 0, hdr.t);
+        liga(pFin, 'b', 1, niv[0].t);
+        gl.uniform1f(pFin.u.velo, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+    ];
+    if (!PRUEBA)
+      for (const f of estrena) {
+        yield;
+        f();
+        gl.flush();
+      }
     return yo;
   }
 
@@ -3861,7 +4484,12 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
       wasm = Uint8Array.from(atob(DECIDE_EXAMEN), (c) => c.charCodeAt(0)),
       num = pesos()[0].valores;
     for (let i = 0; i < Math.min(obreros, total); i++) {
-      const x = new Worker(url);
+      let x;
+      try {
+        x = new Worker(url);
+      } catch {
+        break;
+      }
       w.push(x);
       x.onmessage = (e) => llega(x, e.data);
       x.onerror = () => aparta(x);
@@ -3869,6 +4497,7 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
       x.postMessage({ wasm: wasm.buffer.slice(0), pesos: num });
     }
     fin.finally(() => URL.revokeObjectURL(url));
+    if (!w.length) cierra('navegador');
     return { fin, corta: () => cierra('dejado'), lienzo, semilla };
   }
 
@@ -3907,13 +4536,81 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
       texto: DECIDE_CODIGO.red,
     },
   ];
+  // lo que pidan antes de que esté montada se guarda: arranca en cuanto lo esté
+  let tanda = 0,
+    espero = null,
+    donde = null;
+  const deja = () => {
+    tanda++;
+    espero = null;
+    if (vivo) vivo.quita();
+    else if (donde) {
+      try {
+        donde
+          .querySelector('canvas')
+          ?.getContext('webgl2')
+          ?.getExtension('WEBGL_lose_context')
+          ?.loseContext();
+      } catch {}
+      donde.replaceChildren();
+      donde.classList.remove('decide');
+    }
+    vivo = donde = null;
+  };
   const pon = (s) => {
-    vivo?.quita();
-    vivo = monta(s, (o) => {
-      pon(s);
+    deja();
+    donde = s;
+    s.tabIndex = -1;
+    const mia = tanda,
+      trozos = monta(s, (o) => {
+        pon(s);
+        if (o) empieza(o);
+      }); // si el aparato pierde la imagen y la recupera, se monta de nuevo
+    const acaba = (v) => {
+      vivo = v;
+      const o = espero;
+      espero = null;
       if (o) vivo.arranca(o);
+    };
+    if (new URLSearchParams(location.search).has('prueba')) {
+      let r;
+      do r = trozos.next();
+      while (!r.done);
+      acaba(r.value);
+      return Promise.resolve(true);
+    }
+    return new Promise((bien, mal) => {
+      let ult = 0;
+      const paso = () => {
+          if (mia !== tanda) return bien(false);
+          try {
+            const r = trozos.next();
+            if (!r.done) return luego();
+            acaba(r.value);
+            bien(true);
+          } catch (e) {
+            deja();
+            mal(e);
+          }
+        },
+        luego = () => {
+          let ya = false;
+          const f = () => {
+            if (!ya) {
+              ya = true;
+              paso();
+            }
+          };
+          requestAnimationFrame(() => setTimeout(f));
+          setTimeout(f, document.hidden ? 0 : 80);
+        };
+      paso();
     });
-  }; // si el aparato pierde la imagen y la recupera, se monta de nuevo
+  };
+  const empieza = (o) => {
+    if (vivo) vivo.arranca(o);
+    else if (donde) espero = o || {};
+  };
   window.PIEZAS.decide = {
     sin(si) {
       return vivo?.sin(si);
@@ -3929,22 +4626,16 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
     dentro(si) {
       vivo?.dentro?.(si);
     },
-    monta(s) {
-      pon(s);
-    },
-    arranca(o) {
-      vivo?.arranca(o);
-    },
+    monta: pon,
+    arranca: empieza,
     para() {
+      espero = null;
       vivo?.para();
     },
     sonido(v) {
       vivo?.sonido?.(v);
     },
-    quita() {
-      vivo?.quita();
-      vivo = null;
-    },
+    quita: deja,
     recibe() {
       return vivo?.recibe() || nada();
     },

@@ -237,6 +237,17 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
     const escena = (o) => ESC.push(o),
       ancha = () => innerWidth > 700 && innerHeight > 480,
       tumb = () => innerWidth > 700 && innerHeight <= 480;
+    // la figura acaba encima de lo que haya abajo: el pie y los botones del capítulo
+    const suelo = (s, H) => {
+      const a = ancha(),
+        p = s.el.querySelector('.pie'),
+        c = s.el.querySelector('.cap');
+      return Math.min(
+        H - (a ? 66 : 92),
+        p ? p.offsetTop - (a ? 44 : 34) : H,
+        c ? c.offsetTop - (a ? 36 : p ? 34 : 18) : H,
+      );
+    };
     const zona = () => {
       const s = ESC[e],
         a = s.el.querySelector('.txt'),
@@ -252,15 +263,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         x0: p + (s.margen ?? 0),
         x1: W - (ancha() ? 84 : p),
         y0: Math.max(al + (ancha() ? 30 : 22), H * (ancha() ? 0.34 : 0.36)),
-        y1:
-          H -
-          (ancha()
-            ? s.pie || s.tabla
-              ? 92
-              : 66
-            : s.pie || s.tabla
-              ? s.el.querySelector('.pie').offsetHeight + 92
-              : 92),
+        y1: suelo(s, H),
         grande: ancha(),
       };
     };
@@ -294,7 +297,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       }
       ejes();
     };
-    const desvio = () => (ancha() ? Math.round(innerWidth * 0.17) : 0);
+    const desvio = () => (innerWidth > 700 ? Math.round(innerWidth * 0.17) : 0);
     const celulas = (B, dx = 0) => {
       const n = Math.min(B.n, 6000),
         paso = B.n / n;
@@ -305,7 +308,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
           i,
           B.xyr[j * 3] + dx,
           B.xyr[j * 3 + 1],
-          Math.max(0.8, B.xyr[j * 3 + 2] * 0.9),
+          Math.min(14, Math.max(0.8, B.xyr[j * 3 + 2] * 0.9)),
           [0.01 + 0.1 * h, 0.08 + 0.3 * h, 0.42 + 0.2 * h],
           0.95,
         );
@@ -365,7 +368,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       tarde(ESC[e]);
       const yo = ++pend;
       prep = true;
-      const listo = n === 'crece' || (await O.espera(O.monta(n), 9000));
+      const listo = n === 'crece' || (await O.espera(O.monta(n), 20000));
       if (yo !== pend || !abierta) {
         prep = false;
         return;
@@ -391,6 +394,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
           B = O.pieza(n).entrega();
         } catch (x) {}
       O.pon(n);
+      guia();
       if (B?.n) cambia(celulas(B, n === 'crece' ? 0 : desvio()), 1.15);
       await new Promise((r) => setTimeout(r, quieto ? 20 : 1500));
       if (yo !== pend || !abierta) return;
@@ -427,19 +431,11 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       svg.classList.remove('ve');
       raiz.dataset.escena = s.id;
       ESC.forEach((q, j) => q.el.classList.toggle('ve', j === i));
+      guia();
       if (s.ia)
         setTimeout(() => {
-          if (abierta && ESC[e] === s && !prep) O.alivia([s.ia, ESC[i + 1]?.ia, vivo]);
+          if (abierta && ESC[e] === s && !prep) O.alivia([s.ia, ESC[junto(i, 1)]?.ia, vivo]);
         }, 2500);
-      $('r-marca')?.remove();
-      document
-        .querySelectorAll('#ruta [data-n]')
-        .forEach((b) =>
-          b.setAttribute(
-            'aria-current',
-            b.dataset.n === (s.ia || (s.id === 'inicio' ? '' : 'final')),
-          ),
-        );
       raiz.classList.toggle('r-vivo', !!s.vivo);
       V.sonar.aire(1.1);
       s.entra?.(st);
@@ -462,7 +458,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         y = caja.scrollTop + h * 0.5;
       let k = 0;
       ESC.forEach((s, i) => {
-        if (s.el.offsetTop <= y) k = i;
+        if (!plegada(s) && s.el.offsetTop <= y) k = i;
       });
       return k;
     };
@@ -477,11 +473,152 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       },
       { passive: true },
     );
-    const ve = (i, suave) => {
-      const s = ESC[typeof i === 'string' ? ESC.findIndex((q) => q.id === i) : i];
-      if (s)
-        caja.scrollTo({ top: s.el.offsetTop, behavior: suave && !quieto ? 'smooth' : 'instant' });
+    const ve = (q, suave) => {
+      const i = typeof q === 'string' ? ESC.findIndex((s) => s.id === q) : q,
+        s = ESC[i];
+      if (!s) return;
+      if (suave && (plegada(s) || (i !== junto(e, 1) && i !== junto(e, -1) && i !== e)))
+        return salta(i, s.eje ? cap : s.cap);
+      pliega(s.eje ? cap : s.cap);
+      caja.scrollTo({ top: s.el.offsetTop, behavior: suave && !quieto ? 'smooth' : 'instant' });
+      // al abrir un capítulo, la pedida puede caer justo donde estaba la otra: no hay desplazamiento que avise
+      if (e >= 0 && !(suave && !quieto) && i !== e) entra(i);
     };
+
+    // ---------- los capítulos: se bajan las pantallas principales; lo demás de cada IA está plegado detrás de la suya ----------
+    let cap = -1,
+      tCap = -1e4;
+    const plegada = (s) => !s.eje && s.cap !== cap,
+      junto = (i, d) => {
+        do i += d;
+        while (ESC[i] && plegada(ESC[i]));
+        return ESC[i] ? i : -1;
+      },
+      principal = (k) => ESC.findIndex((s) => s.eje && s.cap === k),
+      detras = (k) => ESC.filter((s) => !s.eje && s.cap === k),
+      minus = (t) => t[0].toLowerCase() + t.slice(1);
+    // abre el capítulo k y cierra el que hubiera, sin mover lo que se está viendo
+    const pliega = (k) => {
+      if (k === cap) return;
+      const s = ESC[e],
+        d = s ? caja.scrollTop - s.el.offsetTop : 0;
+      cap = k;
+      tCap = performance.now();
+      for (const q of ESC) {
+        const no = plegada(q);
+        q.el.hidden = no;
+        q.b?.classList.toggle('ab', !q.eje && !no);
+        if (q.bc) {
+          const a = q.cap === k;
+          q.bc.setAttribute('aria-expanded', a);
+          q.bc.querySelector('b').textContent = a ? 'Cerrar el capítulo' : q.abre[0];
+          q.bc.querySelector('small').textContent = a ? q.abre[2] : q.abre[1];
+        }
+      }
+      if (s && !s.el.hidden) caja.scrollTo({ top: s.el.offsetTop + d, behavior: 'instant' });
+    };
+    // a una pantalla que no es la de al lado no se llega pasando por todas: el texto se apaga, se cambia de sitio y las luces hacen el viaje
+    const salta = (i, k) => {
+      clearTimeout(salta.t);
+      tip.hidden = true;
+      ESC[e]?.el.classList.remove('ve');
+      svg.classList.remove('ve');
+      salta.t = setTimeout(
+        () => {
+          if (!abierta) return;
+          pliega(k);
+          caja.scrollTo({ top: ESC[i].el.offsetTop, behavior: 'instant' });
+          entra(i, i === e);
+        },
+        quieto ? 0 : 230,
+      );
+    };
+    const lleva = (i, b) => (b || ESC[i].el.querySelector('h2')).focus({ preventScroll: true });
+    const cierraCap = () => {
+      const i = principal(cap);
+      salta(i, -1);
+      setTimeout(() => abierta && lleva(i, ESC[i].bc), quieto ? 0 : 260);
+    };
+    const botones = (s) => {
+      const k = s.cap,
+        l = detras(k),
+        n = l.length,
+        a = s.el;
+      if (!n) return;
+      const d = document.createElement('div');
+      d.className = 'cap' + (s.eje ? '' : ' den');
+      // el botón de dentro cae donde estaba el de abrir: un doble toque no puede cerrar ni saltar
+      d.addEventListener(
+        'click',
+        (ev) => {
+          if (performance.now() - tCap < 700) ev.stopPropagation();
+        },
+        true,
+      );
+      if (s.eje) {
+        s.abre ??= ['Ver cómo está hecha', `${n} pantallas más`, `${n} pantallas, aquí debajo`];
+        d.innerHTML = `<button type="button" class="abre" aria-expanded="false" aria-controls="${l.map((q) => 'r-' + q.id).join(' ')}"><i aria-hidden="true">${'<u></u>'.repeat(n)}</i><span><b>${s.abre[0]}</b> <small>${s.abre[1]}</small></span></button>`;
+        s.bc = d.firstChild;
+        s.bc.addEventListener('click', () => {
+          if (cap === k) return pliega(-1);
+          pliega(k);
+          const i = junto(ESC.indexOf(s), 1);
+          ve(i, true);
+          lleva(i);
+        });
+      } else {
+        const q = ESC[principal(k + 1)],
+          de = s.ia ? O.NOMBRE[s.ia] : '';
+        d.innerHTML = `${n > 1 ? `<span>${de}, ${l.indexOf(s) + 1} de ${n}</span>` : ''}<button type="button" class="bot leve" aria-label="Cerrar el capítulo${de ? ' de ' + minus(de) : ''}">Cerrar</button>${q ? `<button type="button" class="ir">Ir ${q.ia ? 'a ' + minus(O.NOMBRE[q.ia]) : 'al examen'}</button>` : ''}`;
+        const [c, ir] = d.querySelectorAll('button');
+        c.addEventListener('click', cierraCap);
+        ir?.addEventListener('click', () => {
+          const i = ESC.indexOf(q);
+          salta(i, -1);
+          setTimeout(() => abierta && lleva(i), quieto ? 0 : 260);
+        });
+      }
+      a.append(d);
+    };
+    // la guía de puntos de la obra, con las principales siempre y, más pequeñas, las del capítulo abierto
+    const guia = () => {
+        const s = ESC[e];
+        for (const q of ESC) {
+          q.b?.setAttribute('aria-current', q === s);
+          q.b?.classList.toggle('en', !!s && q !== s && q.eje && q.cap === s.cap);
+        }
+      },
+      puntos = () => {
+        let tras = $('cual');
+        for (const s of ESC) {
+          let b =
+            s.eje &&
+            document.querySelector(
+              `#ruta [data-n="${s.ia || (s.id === 'cierre' ? 'final' : '')}"]`,
+            );
+          if (!b) {
+            b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'r-p' + (s.eje ? '' : ' r-men');
+            b.innerHTML = `<i></i><span>${s.nom}</span>`;
+            b.setAttribute('aria-label', (s.eje || !s.ia ? '' : O.NOMBRE[s.ia] + ': ') + s.nom);
+            b.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              ve(ESC.indexOf(s), true);
+            });
+            tras ? tras.after(b) : $('ruta').prepend(b);
+          }
+          s.b = b;
+          tras = b;
+        }
+      },
+      rotulaFin = (si) => {
+        const b = document.querySelector('#ruta [data-n=final]');
+        if (!b) return;
+        const t = si ? 'Repite el examen' : 'Todas juntas';
+        b.setAttribute('aria-label', t);
+        b.lastChild.textContent = t;
+      };
     const pega = (t) =>
       t
         .replace(/(\d[\d.,]*) de (?=\d)/g, '$1\u00a0de\u00a0')
@@ -493,7 +630,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         const a = document.createElement('article');
         a.className = 'toma' + (s.vivo ? ' vivo' : '') + (s.lado ? ' der' : '');
         a.id = 'r-' + s.id;
-        a.innerHTML = `<div class="txt"><h2>${pega(s.t)}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.ley ? `<p class="ley">${s.ley.map(([c, t]) => `<span><i class="k ${c}"></i>${t}</span>`).join('')}</p>` : ''}<div class="mandos"></div></div>${s.cifra ? '<p class="cifra' + (s.cm ? ' cm' : '') + '"><b></b><span></span></p>' : ''}${s.pie || s.tabla ? `<p class="pie${s.pie ? '' : ' solo'}">${s.pie || ''}</p>` : ''}`;
+        a.innerHTML = `<div class="txt"><h2>${pega(s.t)}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.ley ? `<p class="ley">${s.ley.map(([c, t]) => `<span><i class="k ${c}"></i>${t}</span>`).join('')}</p>` : ''}<div class="mandos"></div></div>${s.cifra ? '<p class="cifra' + (s.cm ? ' cm' : '') + '"><b></b><span></span></p>' : ''}${s.pie || s.tabla ? `<p class="pie${s.pie ? '' : ' solo'}"><span>${s.pie || ''}</span></p>` : ''}`;
         $('r-tomas').append(a);
         s.el = a;
         s.ci = a.querySelector('.cifra');
@@ -540,6 +677,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         }
         if (s.html) a.querySelector('.txt').insertAdjacentHTML('beforeend', s.html);
         s.monta?.(a, (s.st ??= {}));
+        a.querySelector('h2').tabIndex = -1;
+        botones(s);
         if (s.tabla) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -549,6 +688,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
           a.querySelector('.pie').append(' ', b);
         }
       }
+      puntos();
     };
     // rótulo suelto, para lo que no es una luz
     const rotulo = (h, x, y, y2) => {
@@ -563,8 +703,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       tip.style.transform = `translate(${lim(x - w / 2, 10, innerWidth - w - 10)}px,${y - a - 8 < 70 ? y2 + 8 : y - a - 8}px)`;
     };
     const panel = (s) => {
-      const p = $('r-tabla');
-      p.innerHTML = `<button type="button" class="cierra">Cerrar</button>${s.tabla()}`;
+      const p = $('r-tabla'),
+        q = s.pie && s.el?.querySelector('.pie span'),
+        h = s.tabla();
+      p.innerHTML = `<button type="button" class="cierra">Cerrar</button>${q && !q.offsetHeight ? h.replace('</h3>', `</h3><p>${s.pie}</p>`) : h}`;
       p.hidden = false;
       p.scrollTop = 0;
       p.querySelector('.cierra').addEventListener('click', () => (p.hidden = true));
@@ -593,13 +735,16 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       $('b-datos').setAttribute('aria-pressed', 'true');
       O.abre?.();
       e = -1;
+      cap = -2;
+      pliega(-1);
+      rotulaFin(true);
       const i = Math.max(
         0,
         ia
-          ? ESC.findIndex((s) => s.id === ia)
+          ? ESC.findIndex((s) => s.id === ia || s.ia === ia)
           : n === 'crece' || n === 'final'
             ? 0
-            : ESC.findIndex((s) => s.id === 'vivo-' + n),
+            : ESC.findIndex((s) => s.ia === n && s.eje),
       );
       ve(i);
       entra(cual(), true);
@@ -611,6 +756,9 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         n = s?.ia && O.ACTOS.includes(s.ia) ? s.ia : 'crece';
       abierta = false;
       pend++;
+      clearTimeout(salta.t);
+      rotulaFin(false);
+      for (const q of ESC) q.b?.classList.remove('en');
       raiz.classList.remove('hoja', 'r-vivo');
       delete raiz.dataset.escena;
       tip.hidden = true;
@@ -644,16 +792,17 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
           $('r-tabla').hidden = true;
           return;
         }
-        cierra();
-      } else if (
+        ESC[e]?.eje === false ? cierraCap() : cierra();
+      } else if (!$('r-tabla').hidden) return;
+      else if (
         ['ArrowDown', 'PageDown', ' '].includes(ev.key) &&
-        !ev.target.closest?.('button,input,summary')
+        !ev.target.closest?.(ev.key === ' ' ? 'button,input,summary' : 'input')
       ) {
         ev.preventDefault();
-        ve(Math.min(ESC.length - 1, e + 1), true);
+        ve(junto(e, 1), true);
       } else if (['ArrowUp', 'PageUp'].includes(ev.key) && !ev.target.closest?.('input')) {
         ev.preventDefault();
-        ve(Math.max(0, e - 1), true);
+        ve(junto(e, -1), true);
       }
     });
     // con la pieza corrida, lo que se toca también se corre
@@ -703,7 +852,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
               isPrimary: ev.isPrimary,
               button: ev.button,
               buttons: ev.buttons,
-              clientX: ev.clientX,
+              clientX: ev.clientX - (vivo === 'crece' ? 0 : desvio()),
               clientY: ev.clientY,
               pressure: ev.pressure,
             }),
@@ -720,7 +869,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         const y = performance.now();
         if (Math.abs(acum) > 60 && y - acT > 700) {
           acT = y;
-          ve(lim(e + Math.sign(acum), 0, ESC.length - 1), true);
+          ve(junto(e, Math.sign(acum)), true);
           acum = 0;
         }
       },
@@ -763,7 +912,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       return i;
     };
     caja.addEventListener('pointermove', (ev) => {
-      if (ev.pointerType !== 'touch' && !ev.target.closest('.txt')) senala(ev);
+      if (ev.pointerType !== 'touch' && !ev.target.closest('.txt,.cap')) senala(ev);
     });
     caja.addEventListener('click', (ev) => {
       if (ev.target.closest('button,input,label,a,summary,.txt')) return;
@@ -807,6 +956,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       get abierta() {
         return abierta;
       },
+      get cap() {
+        return cap;
+      },
+      cierraCap,
       get e() {
         return e;
       },
@@ -832,5 +985,23 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       rotulo,
       pega,
     };
+    // sus luces se preparan en calma, antes de que nadie abra la hoja (calma.js)
+    CALMA.listos(gl, [pLuces])
+      .then(() =>
+        CALMA.calienta(
+          gl,
+          () => {
+            const n = N;
+            N = 1;
+            try {
+              pintaLuces();
+            } finally {
+              N = n;
+            }
+          },
+          () => !abierta,
+        ),
+      )
+      .catch(() => {});
   }
 }

@@ -24,8 +24,8 @@
     // ---------- la red ----------
     const H = RED.H,
       S = RED.S,
-      bytes = Uint8Array.from(atob(RED.b64), (c) => c.charCodeAt(0)),
-      crudo = new Float32Array(new Float32Array(new Int16Array(bytes.buffer)).length);
+      bytes = CALMA.abre(RED.b64),
+      crudo = new Float32Array(bytes.length / 2);
     {
       const q = new Int16Array(bytes.buffer);
       let o = 0;
@@ -34,13 +34,22 @@
         o += n;
       }
     }
+    // el símbolo de la marca son nueve placas: nueve formas más, cada una con su célula, sus 128 números y su sitio (placas.js)
+    const PL = window.PLACAS,
+      NG = RED.letras.length + (PL ? 9 : 0),
+      abrePl = (r) => {
+        const q = new Int16Array(Uint8Array.from(atob(r.b), (c) => c.charCodeAt(0)).buffer);
+        return Float32Array.from(q, (x) => x * r.e);
+      };
     const nW1 = 48 * H,
       nB = H,
       nW2 = H * 16,
       W1 = crudo.slice(0, nW1),
       B1 = crudo.slice(nW1, nW1 + nB),
       W2 = crudo.slice(nW1 + nB, nW1 + nB + nW2),
-      G = crudo.slice(nW1 + nB + nW2);
+      G = new Float32Array(NG * H);
+    G.set(crudo.subarray(nW1 + nB + nW2));
+    if (PL) G.set(abrePl(PL.con), (NG - 9) * H);
     const NP = nW1 + nB + nW2,
       genes = [...RED.letras];
     document
@@ -48,35 +57,10 @@
       .forEach((e) => (e.textContent = NP.toLocaleString('es-ES')));
 
     // ---------- utilidades GL ----------
-    const prog = (v, f) => {
-      const p = gl.createProgram();
-      for (const [t, s] of [
-        [gl.VERTEX_SHADER, v],
-        [gl.FRAGMENT_SHADER, f],
-      ]) {
-        const h = gl.createShader(t);
-        gl.shaderSource(
-          h,
-          '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp usampler2D;\n' +
-            s,
-        );
-        gl.compileShader(h);
-        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS))
-          throw new Error(gl.getShaderInfoLog(h) + s.slice(0, 200));
-        gl.attachShader(p, h);
-      }
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-      const u = {},
-        n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-      for (let i = 0; i < n; i++) {
-        const a = gl.getActiveUniform(p, i),
-          k = a.name.replace(/\[0\]$/, ''),
-          l = gl.getUniformLocation(p, a.name);
-        if (l) u[k] = l;
-      }
-      return { p, u };
-    };
+    // los programas se piden todos a la vez y se rematan cuando la tarjeta los tiene (calma.js): nadie espera parado
+    const CAB =
+        '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp usampler2D;\n',
+      prog = (v, f, alta) => CALMA.programa(gl, CAB + v, CAB + f, alta);
     const tex = (w, h, i, f, t, d = null, fil = gl.NEAREST) => {
       const x = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, x);
@@ -85,6 +69,7 @@
         gl.texParameteri(gl.TEXTURE_2D, k, fil);
       for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
         gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      x.clase = i;
       return x;
     };
     const fbo = (...ts) => {
@@ -94,6 +79,7 @@
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0),
       );
       gl.drawBuffers(ts.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
+      f.clase = ts.map((t) => t.clase).join('+');
       return f;
     };
     const liga = (p, n, u, t) => {
@@ -143,7 +129,11 @@ ${CELULA}
     const VIDA_GLSL = `${ENTRA}uniform highp usampler2D gen;${SALIDA}
 void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint pa=texelFetch(gen,c,0).b;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 q=c+ivec2(i,j);if(q.x<0||q.y<0||q.x>=t.x||q.y>=t.y||texelFetch(gen,q,0).b!=pa)continue;v=max(v,texelFetch(x0,q,0).r);}
  float k=v>.10?1.:0.;o0=clamp(texelFetch(x0,c,0),-64.,64.)*k;o1=clamp(texelFetch(x1,c,0),-64.,64.)*k;o2=clamp(texelFetch(x2,c,0),-64.,64.)*k;o3=clamp(texelFetch(x3,c,0),-64.,64.)*k;}`;
-    let pPaso = prog(PLENO, PASO_GLSL),
+    const bloques = (p) =>
+      ['A', 'B', 'D'].forEach((n, i) =>
+        gl.uniformBlockBinding(p, gl.getUniformBlockIndex(p, n), i),
+      );
+    let pPaso = prog(PLENO, PASO_GLSL, bloques),
       pVida = prog(PLENO, VIDA_GLSL),
       umbral = 0.1;
     const CORTE =
@@ -190,7 +180,7 @@ void main(){ivec2 T=textureSize(x0,0),c=ivec2(gl_InstanceID%T.x,gl_InstanceID/T.
  vec3 p=vec3(vec2(c)+.5-vec2(T)*.5,0.);p.y=-p.y;p.xy+=j*.34+.07*vec2(cos(th),sin(th*1.3))+.10*vec2(tanh(f.x),tanh(f.y));
  p.z=clamp(e.g,-.2,1.3)*3.4+.5*tanh(f.z)+.12*sin(th*.7);
  {vec2 dr=p.xy-rat.xy;float g=exp(-dot(dr,dr)/(rat.w*rat.w))*rat.z;p.xy+=normalize(dr+1e-3)*g*rat.w*.22;p.z+=g*rat.w*.55*(.5+s);}
- float r=.66*smoothstep(.06,.85,v)*(.86+.28*s)*(1.+.10*tanh(f.w));
+ float r=.66*mix(smoothstep(.06,.85,v),smoothstep(.38,.80,v),.75)*(.86+.28*s)*(1.+.10*tanh(f.w));
  if(modo==1){vec4 q=texelFetch(rs,c,0);float k=1.-q.a;fade=q.a;act=1.6*q.a;est=vec4(1,.8,q.z,0);p.xy+=vec2(q.x,-q.y)*(1.-pow(1.-k,3.))*13.;p.z=3.+k*16.*(.3+s);r=.6*(.5+.6*s)*smoothstep(0.,.35,q.a);}
  vec4 q=pro(p);px=r*foco.y/max(q.w,.01)*alto*.5;mundo=p;
  if(r<.02||q.w<.2){gl_Position=vec4(2,2,2,1);return;}
@@ -227,15 +217,14 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     );
 
     // ---------- pesos en la tarjeta ----------
-    const ubo = (p, n, i) => {
-      const b = gl.createBuffer();
-      gl.uniformBlockBinding(p.p, gl.getUniformBlockIndex(p.p, n), i);
-      gl.bindBufferBase(gl.UNIFORM_BUFFER, i, b);
-      return b;
-    };
-    const uA = ubo(pPaso, 'A', 0),
-      uB = ubo(pPaso, 'B', 1),
-      uD = ubo(pPaso, 'D', 2);
+    const ubo = (i) => {
+        const b = gl.createBuffer();
+        gl.bindBufferBase(gl.UNIFORM_BUFFER, i, b);
+        return b;
+      },
+      uA = ubo(0),
+      uB = ubo(1),
+      uD = ubo(2);
     const sube = () => {
       const a = new Float32Array(6 * HV * 16),
         b = new Float32Array(6 * HV * 16),
@@ -260,11 +249,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         gl.bindBuffer(gl.UNIFORM_BUFFER, u);
         gl.bufferData(gl.UNIFORM_BUFFER, x, gl.DYNAMIC_DRAW);
       }
-      const s = new Float32Array(genes.length * H);
-      for (let l = 0; l < genes.length; l++)
-        for (let k = 0; k < H; k++) s[l * H + k] = B1[k] + G[l * H + k];
+      const s = new Float32Array(NG * H);
+      for (let l = 0; l < NG; l++) for (let k = 0; k < H; k++) s[l * H + k] = B1[k] + G[l * H + k];
       if (tSes) gl.deleteTexture(tSes);
-      tSes = tex(HV, genes.length, gl.RGBA32F, gl.RGBA, gl.FLOAT, s);
+      tSes = tex(HV, NG, gl.RGBA32F, gl.RGBA, gl.FLOAT, s);
     };
     let tSes = null;
     sube();
@@ -273,11 +261,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       umbral = v;
       const t = v.toFixed(2).replace(/^0/, '');
       for (const q of [pPaso, pVida]) gl.deleteProgram(q.p);
-      pPaso = prog(PLENO, PASO_GLSL.replace('viva<=.10', 'viva<=' + t));
+      pPaso = prog(PLENO, PASO_GLSL.replace('viva<=.10', 'viva<=' + t), bloques);
       pVida = prog(PLENO, VIDA_GLSL.replace('v>.10', 'v>' + t));
-      ['A', 'B', 'D'].forEach((n, i) =>
-        gl.uniformBlockBinding(pPaso.p, gl.getUniformBlockIndex(pPaso.p, n), i),
-      );
     };
 
     // ---------- rejilla y texto ----------
@@ -357,9 +342,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       ib = 1; // est[ib]: ahora; est[ia]: el paso anterior; los otros dos, de trabajo
     const HUECO = 4,
       PASO = 39;
-    // la marca: el logotipo (⊕, su propia pieza de 40 × 40) y el nombre en minúscula
+    // la marca: el símbolo (⊕) y el nombre en minúscula. Las redes de prueba que no conocen las placas escriben solo el nombre
     const MARCA = genes.includes('⊕') ? '⊕ercel' : 'ERCEL',
-      aire = (c) => HUECO + (c === '⊕' ? 5 : 0);
+      NOMBRE = 'ercel',
+      aire = (c) => HUECO + (c === '⊕' ? 3 : 0);
     // una letra puede llevar encima una marca (tilde de la eñe o acento), que es otra pieza con su propia semilla
     const GANCHO = 26; // fila de la letra donde acaba el gancho de «?»; debajo va el punto
     const trozos = (c) => {
@@ -454,12 +440,36 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
     };
     let semillas = [],
+      letras1 = [],
       centro1 = [0, 0],
       caja = [1, 1];
+    // el símbolo: cada placa solo ve su parcela y nace de su célula, una detrás de otra
+    const ponPlacas = (d, X, Y, a, b, f1, par, desde, ritmo) => {
+      const n9 = PL.n;
+      for (let y = 0; y < n9; y++)
+        for (let x = 0; x < n9; x++) {
+          const e = +PL.sitio[y * n9 + x],
+            u = X + x,
+            v = Y + y;
+          if (!e || u < a || u >= b || v < 0 || v >= A || v > f1) continue;
+          const o = (v * W + u) * 4;
+          d[o] = NG - 10 + e;
+          d[o + 2] = par + e;
+        }
+      PL.sem.forEach(([sy, sx], i) => {
+        const u = X + sx,
+          v = Y + sy,
+          p = Math.min(250, desde + Math.round(PL.orden[i] * ritmo));
+        d[(v * W + u) * 4 + 1] = p;
+        semillas.push([u, v, p]);
+      });
+      semillas.sort((p, q) => p[2] - q[2]);
+    };
     const siembra = (txt, desde, ritmo) => {
       const l = Array.isArray(txt) ? txt : parte(txt),
         d = new Uint8Array(W * A * 4);
       semillas = [];
+      letras1 = [];
       let k = 0,
         par = 0;
       const marca = /[ÑÁÉÍÓÚ]/,
@@ -506,6 +516,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         sitio.forEach((q, n) => {
           const a = n ? Math.round(q.x0) : 0,
             b = n === sitio.length - 1 ? W : Math.round(q.x1);
+          if (PL && genes[q.g] === '⊕') {
+            ponPlacas(d, q.ox - PL.o, q.oy - PL.o, a, b, f1, par, desde, ritmo * 0.22);
+            par += 9;
+            letras1.push([q.ox - PL.o + PL.n / 2, q.oy - PL.o + PL.n / 2]);
+            k++;
+            return;
+          }
           par += 2;
           for (
             let y = Math.max(
@@ -530,6 +547,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           if (sx >= 0 && sy >= 0 && sx < W && sy < A) {
             d[(sy * W + sx) * 4 + 1] = p;
             semillas.push([sx, sy, p]);
+            letras1.push([sx, sy]);
           }
           if (q.m >= 0) {
             const x = q.mx - 20 + RED.sem[q.m][1],
@@ -622,7 +640,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       const c = cuenta;
       if (c.s) {
         const e = gl.clientWaitSync(c.s, 0, 0);
-        if (e === gl.TIMEOUT_EXPIRED) return;
+        if (e === gl.TIMEOUT_EXPIRED || CALMA.arde) return;
         gl.deleteSync(c.s);
         c.s = null;
         if (!mapa || mapa.length !== W * A * 4) mapa = datos();
@@ -876,7 +894,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       const n = ponEdad.N,
         mejor = [0, 1, 2, 3, 5, n].filter((x, i, l) => x <= n && l.indexOf(x) === i);
       leccion = { t: 0, i: 0, k: mejor };
-      cola = MARCA;
+      cola = NOMBRE;
       corte = -0.3;
       modo = 'vivo';
       curado = false;
@@ -902,6 +920,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       resid = 0,
       frac = 0,
       herido = 0,
+      foto = null,
+      zona = null,
+      tarda = 0,
       curado = false,
       escrito = false,
       palabra = MARCA,
@@ -940,7 +961,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       vuelve = false;
       raiz.classList.remove('pista');
       if (t === VERSO) return verso();
-      if (t !== MARCA) t = limpia(t);
+      if (t !== MARCA && t !== NOMBRE) t = limpia(t);
       if (t === 'ERCEL') t = MARCA;
       if (!t) return;
       cola = t;
@@ -959,6 +980,21 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       ajusta(palabra);
       return siembra(palabra, 2, ritmo);
+    };
+    // de las células que había o hay en el sitio de la herida, cuántas están en las dos fotos
+    const parecido = () => {
+      if (!foto || !mapa || foto.length !== mapa.length) return 1;
+      let y = 0,
+        o = 0;
+      for (let j = Math.max(0, (zona[1] - 2) | 0); j < Math.min(A, zona[3] + 3); j++)
+        for (let i = Math.max(0, (zona[0] - 2) | 0); i < Math.min(W, zona[2] + 3); i++) {
+          const k = (j * W + i) * 4,
+            a = foto[k] > 25,
+            b = mapa[k] > 25;
+          if (a && b) y++;
+          if (a || b) o++;
+        }
+      return (VIDA.rehecho = o ? y / o : 1);
     };
     const guion = (dt) => {
       tModo += dt;
@@ -996,8 +1032,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         }
       } else if (herido > 0 && !sinEs) {
         herido -= dt;
+        const p = herido <= 0 ? parecido() : 1; // no se dice que se ha rehecho hasta que el sitio de la herida vuelve a parecerse a la foto de antes
+        if (herido <= 0 && p < 0.88 && tarda < 5) {
+          herido = 0.12;
+          tarda += 0.12;
+        }
         if (herido <= 0) {
-          fase(mutados ? 'mutante' : 'curada');
+          fase(mutados ? 'mutante' : p < 0.7 ? 'parte' : p < 0.88 ? 'casi' : 'curada');
           raiz.classList.add('lista');
           herido = 0;
           curado = true;
@@ -1071,29 +1112,27 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     const ritmo = () =>
       modo === 'una'
         ? 0
-        : sinEs && !cola
+        : (sinEs || vuelve) && !cola && paso < ultima + 900
           ? paso < ultima + 60
             ? 34
             : 70
-          : vuelve && !cola && paso < ultima + 60
-            ? 30
-            : leccion && !cola
-              ? 36
-              : palabra === VERSO && !cola
-                ? modo === 'vuelo' && tModo < 4
-                  ? 6 + 6 * tModo
-                  : paso < ultima + 50
-                    ? 30
-                    : herido > 0
-                      ? 19
-                      : 9
-                : modo === 'vuelo'
-                  ? 5 + 9 * suave(tModo / 4)
-                  : cola
-                    ? 14
-                    : paso < ultima + 60 || herido > 0
-                      ? 19
-                      : 11;
+          : leccion && !cola
+            ? 36
+            : palabra === VERSO && !cola
+              ? modo === 'vuelo' && tModo < 4
+                ? 6 + 6 * tModo
+                : paso < ultima + 50
+                  ? 30
+                  : herido > 0
+                    ? 19
+                    : 9
+              : modo === 'vuelo'
+                ? 5 + 24 * suave(tModo / 4.5)
+                : cola
+                  ? 14
+                  : paso < ultima + 60 || herido > 0
+                    ? 19
+                    : 11;
     const camaraPaso = (dt) => {
       const z = libre(),
         ancha = innerWidth > 700;
@@ -1149,9 +1188,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
     const lupa = { z: 1, a: 1, x: 0, y: 0 };
     const muestraPista = () => {
-      const s = semillas[Math.min(2, semillas.length - 1)];
+      const m = PL && palabra === MARCA,
+        s = letras1[m ? 0 : Math.min(2, letras1.length - 1)];
       if (!s) return;
-      const q = aPantalla(s[0] + 0.5 - W / 2, A / 2 - s[1] - 0.5);
+      const q = aPantalla(s[0] + 0.5 - W / 2, A / 2 - s[1] - 0.5 - (m ? 24 : 0));
       $('pista').style.left = Math.min(innerWidth - 110, Math.max(110, q[0])) + 'px';
       $('pista').style.top = q[1] + 'px';
       raiz.classList.add('pista');
@@ -1219,7 +1259,17 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           if (!herido) {
             fase('hueco');
             sonar.herida();
+            foto = mapa && mapa.slice();
+            zona = [W, A, 0, 0];
+            tarda = 0;
           }
+          if (zona)
+            zona = [
+              Math.min(zona[0], q[0] - r, q[2] - r),
+              Math.min(zona[1], q[1] - r, q[3] - r),
+              Math.max(zona[2], q[0] + r, q[2] + r),
+              Math.max(zona[3], q[1] + r, q[3] + r),
+            ];
           herido = 3.1;
           raiz.classList.remove('pista');
         }
@@ -1324,7 +1374,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       $('b-sanar').hidden = true;
       escribe(palabra);
     });
-    dibujaADN();
+    CALMA.cede().then(dibujaADN);
     // ---------- rebobinar el aprendizaje: la misma red en varios momentos de su entrenamiento ----------
     if (typeof HITOS !== 'undefined' && HITOS.length > 1) {
       const us = RED.usadas,
@@ -1396,7 +1446,17 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         leccion = null;
         ponEdad(+ed.value);
         clearTimeout(espera1);
-        espera1 = setTimeout(() => escribe(palabra === VERSO ? MARCA : palabra), 220);
+        espera1 = setTimeout(
+          () =>
+            escribe(
+              palabra === VERSO || palabra === MARCA || palabra === NOMBRE
+                ? +ed.value >= N
+                  ? MARCA
+                  : NOMBRE
+                : palabra,
+            ),
+          220,
+        );
       });
       $('b-sanar').addEventListener('click', () => {
         ed.value = N;
@@ -1429,6 +1489,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         us.forEach((l, z) => {
           for (let j = 0; j < H; j++) G[l * H + j] = q[o + z * H + j] * SIN_AVERIAS.e[3];
         });
+        if (PL?.sin) G.set(abrePl(PL.sin), (NG - 9) * H);
       } else {
         W1.set(orig[0]);
         B1.set(orig[1]);
@@ -1440,7 +1501,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       $('b-sanar').hidden = true;
       sube();
       dibujaADN();
-      const t = palabra === VERSO ? MARCA : palabra;
+      const t = palabra === VERSO || palabra === NOMBRE ? MARCA : palabra;
       escribe(t);
       vuelve = !si;
       fase('');
@@ -1721,6 +1782,83 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     });
 
     // ---------- lo que usa el director (obra.js) ----------
+    // en el final, la misma red vuelve a cultivar el símbolo en una rejilla pequeña; la textura dice dónde hay ya una célula viva, sin parpadeos
+    const pTejido =
+      PL &&
+      prog(
+        PLENO,
+        'uniform sampler2D x0,a;uniform float k;out vec4 o;void main(){ivec2 c=ivec2(gl_FragCoord.xy);float v=0.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++)v=max(v,smoothstep(.3,.7,texelFetch(x0,clamp(c+ivec2(i,j),ivec2(0),textureSize(x0,0)-1),0).r));o=vec4(mix(texelFetch(a,c,0).r,v,k));}',
+      );
+    const simbolo = PL
+      ? {
+          n: PL.n,
+          o: PL.o,
+          t: null,
+          resto: 0,
+          telas() {
+            this.t ??= [0, 1].map(() => {
+              const t = tex(PL.n, PL.n, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null, gl.LINEAR);
+              return { t, f: fbo(t) };
+            });
+          },
+          abre() {
+            if (sinEs) {
+              sinEs = false;
+              W1.set(orig[0]);
+              B1.set(orig[1]);
+              W2.set(orig[2]);
+              if (Gcon) G.set(Gcon);
+              sube();
+            }
+            leccion = cola = null;
+            dims = [PL.n, PL.n];
+            rejilla();
+            const d = new Uint8Array(W * A * 4);
+            semillas = [];
+            ponPlacas(d, 0, 0, 0, W, A, 0, 2, 1.5);
+            if (tGen) gl.deleteTexture(tGen);
+            gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+            tGen = tex(W, A, gl.RGBA8UI, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, d);
+            corte = -2;
+            paso = 0;
+            this.resto = 0;
+            this.telas();
+            for (const x of this.t) {
+              gl.bindFramebuffer(gl.FRAMEBUFFER, x.f);
+              gl.viewport(0, 0, W, A);
+              gl.clearColor(0, 0, 0, 0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+            }
+          },
+          anda(dt) {
+            this.resto += dt * (paso < 12 ? 6 : paso < 90 ? 17 : 10);
+            let n = 0;
+            while (this.resto >= 1) {
+              this.resto--;
+              if (n++ < 3) unPaso();
+            }
+            gl.disable(gl.BLEND);
+            gl.viewport(0, 0, W, A);
+            gl.useProgram(pTejido.p);
+            liga(pTejido, 'x0', 0, est[ib].t[0]);
+            liga(pTejido, 'a', 1, this.t[0].t);
+            gl.uniform1f(pTejido.u.k, 1 - Math.exp(-dt * 3.2));
+            this.pon();
+            this.t.reverse();
+          },
+          pon() {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.t[1].f);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          },
+          hiere: (x0, y0, x1, y1) => hiere(x0, y0, x1, y1, 3.4, 0),
+          get vivo() {
+            return this.t[0].t;
+          },
+          get paso() {
+            return paso;
+          },
+        }
+      : null;
     const entrega = () => {
       const l = [];
       if (mapa)
@@ -1783,6 +1921,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
     document.querySelectorAll('#voz p').forEach(palabras);
     window.VIDA = {
+      vueltasIguales: () =>
+        (sinEs || vuelve) && !cola && modo === 'vivo' && palabra !== VERSO ? paso : 0,
       codigo: () => [
         {
           titulo: 'Lo que hace cada célula en cada paso',
@@ -1813,6 +1953,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       enVerso: () => palabra === VERSO || cola === VERSO,
       sigueVerso: () => modo === 'vuelo',
       creciendo: () => !!cola || paso < ultima + 50,
+      curando: () => herido > 0 && !sinEs,
+      simbolo,
       gl,
       prog,
       tex,
@@ -1847,9 +1989,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
             ...orig[0],
             ...orig[1],
             ...orig[2],
-            ...(RED.usadas || [...Array(29).keys()]).flatMap((l) => [
-              ...G.subarray(l * H, (l + 1) * H),
-            ]),
+            ...(RED.usadas || [...Array(29).keys()])
+              .concat(PL ? [...Array(9).keys()].map((i) => NG - 9 + i) : [])
+              .flatMap((l) => [...G.subarray(l * H, (l + 1) * H)]),
           ]),
         },
       ],
@@ -1890,6 +2032,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         resid = 0;
         empieza();
       },
+      // por dónde pasa el corte de la película: cruza la primera pieza de lado a lado
+      corteEn: (k) => {
+        const c = letras1[0] || [W / 2, A / 2];
+        return aPantalla(c[0] - W / 2 - 17 + 34 * k, A / 2 - c[1] + 11 - 20 * k);
+      },
       // una mano que no es del visitante
       mano(x, y, si) {
         if (si) {
@@ -1904,33 +2051,50 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
 
     // ---------- bucle ----------
-    rejilla();
-    medidas();
-    empieza();
     let ta = performance.now(),
       lentos = 0,
-      muestras = 0;
+      muestras = 0,
+      suma = 0,
+      antes = 0,
+      fija = false;
     const bucle = (t) => {
       const d = (t - ta) / 1000;
       ta = t;
       if (!document.hidden) {
         aro(Math.min(0.05, d));
         (VIDA.turno || cuadro)(Math.min(0.05, Math.max(0.001, d)));
-        if (d < 0.4) {
+        /* bajar la resolución solo si sirve: si el fotograma tarda lo mismo, se devuelve y no se toca más */ if (
+          d < 0.4 &&
+          !fija &&
+          (!VIDA.turno || VIDA.turno.length)
+        ) {
           muestras++;
+          suma += d;
           if (d > 0.026) lentos++;
           if (muestras > 50) {
-            if (lentos > 28 && esc > 0.45) {
-              esc *= 0.75;
-              medidas();
+            const m = suma / muestras;
+            if (lentos > 28) {
+              if (antes && m > antes * 0.92) {
+                esc /= 0.75;
+                fija = true;
+                medidas();
+              } else if (esc > 0.45) {
+                antes = m;
+                esc *= 0.75;
+                medidas();
+              }
             }
-            muestras = lentos = 0;
+            muestras = lentos = suma = 0;
           }
         }
       }
       requestAnimationFrame(bucle);
     };
+    // en las pruebas todo está desde el principio. Fuera de ellas, la primera célula espera a que la tarjeta lo tenga todo hecho, también lo que hará falta más tarde (la herida, la cuenta)
     if (Q.has('prueba')) {
+      rejilla();
+      medidas();
+      empieza();
       window.PRUEBA = {
         cam,
         raton,
@@ -1964,6 +2128,52 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           medidas();
         },
       };
-    } else requestAnimationFrame(bucle);
+    } else
+      (async () => {
+        await CALMA.listos(gl, [
+          pPaso,
+          pVida,
+          pFondo,
+          pCel,
+          pBaja,
+          pSube,
+          pFin,
+          pCuenta,
+          pResto,
+          pHerida,
+          pTejido,
+        ]);
+        await CALMA.cede();
+        rejilla();
+        await CALMA.cede();
+        medidas();
+        ajusta(MARCA);
+        siembra(MARCA, 1, 0);
+        await CALMA.calienta(
+          gl,
+          () => {
+            unPaso();
+            hiere(-9, -9, -9, -9, 1, 0);
+            pinta(0, 1, 0);
+            gl.useProgram(pCuenta.p);
+            liga(pCuenta, 'x0', 0, est[ib].t[0]);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, cuenta.f);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            if (simbolo) {
+              simbolo.telas();
+              gl.useProgram(pTejido.p);
+              liga(pTejido, 'x0', 0, est[ib].t[0]);
+              liga(pTejido, 'a', 1, simbolo.t[0].t);
+              simbolo.pon();
+            }
+          },
+          undefined,
+          1,
+        );
+        pasos = ops = 0;
+        empieza();
+        ta = performance.now();
+        requestAnimationFrame(bucle);
+      })();
   }
 }

@@ -110,7 +110,7 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float e=clamp(k*1.5-c.y*
       },
       ANCHO = 2048;
     const pLuz = prog(
-      `layout(location=0) in vec2 q;layout(location=1) in float w;uniform vec2 sitio,lado;uniform vec3 bola,dedo,elig;uniform float masa,relieve,alzado,niebla,nucleo,enc,suma,sentido,esf,R,t,alto,brillo,brilloE,gira;uniform vec4 onda;uniform float logo;uniform sampler2D placas;uniform int centro;${CAM}flat out vec3 col;flat out float tam;
+      `layout(location=0) in vec2 q;layout(location=1) in float w;uniform vec2 sitio,lado;uniform vec3 bola,dedo,elig;uniform float masa,relieve,alzado,niebla,nucleo,enc,suma,sentido,esf,R,t,alto,brillo,brilloE,gira;uniform vec4 onda;uniform float logo,cultivo;uniform sampler2D placas,tejido;uniform int centro;${CAM}flat out vec3 col;flat out float tam;
 uint hs(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}float az(int i,uint s){return float(hs(uint(i)*747796405u+s*2891336453u)>>8u)/16777216.;}
 void main(){int i=gl_VertexID;float m=abs(w);
  vec3 a=vec3(q+sitio,relieve*enc*(m*m*.8+m*.3)*alzado);float h1=az(i,1u),h2=az(i,2u),h3=az(i,3u),h4=az(i,4u);
@@ -118,8 +118,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
  float u=h1*2.-1.,f=h2*6.2831853+gira;vec3 n=vec3(sqrt(1.-u*u)*cos(f),u,sqrt(1.-u*u)*sin(f));
  vec3 b=bola+(centro==1?vec3(.20,.20,.62)*R+n*R*.26*pow(h3,.4):n*R*(h3<.8?1.-.012*h4:pow((h3-.8)*5.,.4)));
  float e=clamp(esf*1.7-h4*.7,0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);
- // al final, la esfera se ordena en el logotipo de Ercel: cada número va a un punto de sus placas
- float l=clamp(logo*1.6-h2*.6,0.,1.);l=l*l*l*(l*(l*6.-15.)+10.);vec4 pl=texelFetch(placas,ivec2(int(az(i,5u)*256.),int(az(i,6u)*256.)),0);
+ // al final, la red de la portada vuelve a cultivar el símbolo de Ercel, y cada número va a un punto de sus placas cuando allí ya hay una célula viva
+ vec4 pl=texelFetch(placas,ivec2(int(az(i,5u)*256.),int(az(i,6u)*256.)),0);float l=clamp(logo*1.6-h2*.6,0.,1.);if(cultivo>0.)l=min(l,clamp(texture(tejido,(vec2(pl.x*.5+.5,.5-pl.y*.5)*37.+3.5)/44.).r*1.5-h2*.4,0.,1.));l=l*l*l*(l*(l*6.-15.)+10.);
  vec3 fl=bola+vec3(pl.xy*1.12*R,(h4-.5)*R*.10*pl.z);b=mix(b,fl,l)+n*l*(1.-l)*4.*R*.22*h3;
  vec3 p=mix(a,b,e);float g=e*(1.-e)*4.,an=g*1.3;vec3 pb=p-bola;pb.xz=mix(pb.xz,mat2(cos(an),sin(an),-sin(an),cos(an))*pb.xz,e);p=pb+bola+n*g*R*.35*h3;
  float on=smoothstep(0.,.12,enc*1.12-(.5+sentido*q.y/lado.y)*.75-h1*.25),br=(.05+1.5*m*m+.35*m)*suma;br=mix(br,br*br*.42+.010,masa);br*=1.+.25*sin(t*1.7+h2*40.);
@@ -134,13 +134,14 @@ void main(){int i=gl_VertexID;float m=abs(w);
       `flat in vec3 col;flat in float tam;out vec4 o;void main(){vec2 u=gl_PointCoord*2.-1.;float d=length(u),a=1.-smoothstep(1.-min(.9,3./tam),1.,d);if(tam>6.){float z=sqrt(max(0.,1.-d*d));a*=.35+.65*z+1.2*exp(-dot(u-vec2(-.3,-.35),u-vec2(-.3,-.35))*14.);}o=vec4(col*a,a);}`,
     );
     // 65.536 puntos repartidos por igual dentro de las placas del logotipo, sacados de su propio dibujo
-    let dPlacas;
-    const tPlacas = (() => {
+    const dPlacas = new Float32Array(256 * 256 * 4),
+      tPlacas = tex(256, 256, gl.RGBA32F, gl.RGBA, gl.FLOAT);
+    (async () => {
       const n = 512,
         c = document.createElement('canvas');
       c.width = c.height = n;
       const x = c.getContext('2d', { willReadFrequently: true }),
-        d = new Float32Array(256 * 256 * 4),
+        d = dPlacas,
         t = document.querySelector('.globo path')?.getAttribute('d');
       if (t) {
         x.setTransform(n / 276, 0, 0, n / 276, (-826 * n) / 276, (-562 * n) / 276);
@@ -152,8 +153,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
       const im = x.getImageData(0, 0, n, n).data,
         den = (i, j) => i >= 0 && j >= 0 && i < n && j < n && im[(j * n + i) * 4 + 3] > 127,
         den1 = [];
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (den(i, j)) den1.push(j * n + i);
+      for (let j = 0; j < n; j++) {
+        if (CALMA.harta) await CALMA.cede();
+        for (let i = 0; i < n; i++) if (den(i, j)) den1.push(j * n + i);
+      }
       for (let k = 0; k < 65536; k++) {
+        if (!(k & 511) && CALMA.harta) await CALMA.cede();
         const q = den1[(Math.random() * den1.length) | 0],
           i = q % n,
           j = (q / n) | 0;
@@ -168,12 +173,21 @@ void main(){int i=gl_VertexID;float m=abs(w);
           k * 4,
         );
       }
-      dPlacas = d;
-      return tex(256, 256, gl.RGBA32F, gl.RGBA, gl.FLOAT, d);
+      await CALMA.cede();
+      gl.bindTexture(gl.TEXTURE_2D, tPlacas);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RGBA, gl.FLOAT, d);
     })();
     const vaoLuz = gl.createVertexArray(),
       bLuz = gl.createBuffer(),
       GRANDE = 200000;
+    gl.bindVertexArray(vaoLuz);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
+    gl.bufferData(gl.ARRAY_BUFFER, 64, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.SHORT, false, 8, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 1, gl.SHORT, true, 8, 4);
+    gl.bindVertexArray(vaoCero);
     const fin = {
       redes: [],
       N: 0,
@@ -249,19 +263,20 @@ void main(){int i=gl_VertexID;float m=abs(w);
         }
         return { n, ancho: W, fondo: y + h, bl, baja: false };
       },
-      datos(l) {
-        const clave = l.map((q) => q.nombre + q.trozos.reduce((a, v) => a + v.length, 0)).join();
+      async datos(l) {
+        const clave = l.map((q) => q.nombre + q.trozos.reduce((a, v) => a + v.length, 0)).join(),
+          pausa = () => CALMA.harta && CALMA.cede();
         if (clave === this.clave) return;
-        this.clave = clave;
-        this.redes = [];
+        const redes = [];
         let ini = 0,
           y = 0;
         for (const q of l) {
+          await pausa();
           const p = this.planta(q);
           if (!p.n) continue;
-          const ant = this.redes.at(-1);
+          const ant = redes.at(-1);
           if (ant) y += ant.fondo * 0.5 + p.fondo * 0.5 + Math.min(ant.fondo, p.fondo) * 0.16;
-          this.redes.push({
+          redes.push({
             ...p,
             nombre: q.nombre,
             ini,
@@ -273,13 +288,14 @@ void main(){int i=gl_VertexID;float m=abs(w);
           });
           ini += p.n;
         }
-        this.N = ini;
         const buf = new ArrayBuffer(ini * 8),
           d = new Int16Array(buf);
-        let o = 0;
-        for (const r of this.redes) {
+        for (const r of redes) {
           let s = 0;
-          for (const b of r.bl) for (const x of b.v) s += x * x;
+          for (const b of r.bl) {
+            for (let i = 0; i < b.v.length; i++) s += b.v[i] * b.v[i];
+            await pausa();
+          }
           const media = Math.sqrt(s / r.n);
           const cx = r.ancho >> 1,
             cy = r.fondo >> 1,
@@ -296,6 +312,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
             q = Math.sqrt(q / b.v.length);
             s = 32767 / ((r.grande ? Math.pow(q, 0.8) * Math.pow(media, 0.2) : media) * 2.6 || 1);
             for (let i = 0; i < b.v.length; i++, k++) {
+              if (!(i & 8191)) await pausa();
               const c = i % b.w,
                 f = (i - c) / b.w;
               let e = r.grande ? (k * P) % r.n : k;
@@ -306,14 +323,16 @@ void main(){int i=gl_VertexID;float m=abs(w);
             }
           }
         }
-        gl.bindVertexArray(vaoLuz);
         gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
-        gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, gl.SHORT, false, 8, 0);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 1, gl.SHORT, true, 8, 4);
-        gl.bindVertexArray(vaoCero);
+        gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.STATIC_DRAW);
+        for (let i = 0, L = 1 << 17; i < d.length; i += L) {
+          await pausa();
+          gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
+          gl.bufferSubData(gl.ARRAY_BUFFER, i * 2, d, i, Math.min(L, d.length - i));
+        }
+        this.clave = clave;
+        this.redes = redes;
+        this.N = ini;
         this.R = Math.max(...this.redes.map((r) => r.lado)) * 0.42;
         const f = this.redes.at(-1);
         this.largo = f.y + f.lado * 0.5 + this.redes[0].lado * 0.5;
@@ -411,9 +430,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
       salta() {
         Object.assign(this.cam, this.meta());
       },
-      pantalla(p) {
-        const c = this.camara(),
-          d = [0, 1, 2].map((i) => p[i] - c.ojo[i]),
+      pantalla(p, c = this.camara()) {
+        const d = [0, 1, 2].map((i) => p[i] - c.ojo[i]),
           q = [0, 1, 2].map(
             (i) => c.g[i * 3] * d[0] + c.g[i * 3 + 1] * d[1] + c.g[i * 3 + 2] * d[2],
           );
@@ -430,6 +448,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         return [(j % L) - c, r.y + c - Math.floor(j / L), 0];
       },
       recibe() {
+        this.cultiva = this.rasgado = false;
         this.paso = 0;
         this.gx = this.gy = 0;
         this.esf = 0;
@@ -441,10 +460,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const r = this.redes[0],
           n = Math.min(6000, r.n),
           xyr = new Float32Array(n * 3),
-          tono = new Float32Array(n);
+          tono = new Float32Array(n),
+          c = this.camara();
         for (let i = 0; i < n; i++) {
           const j = Math.floor((i * r.n) / n);
-          xyr.set(this.pantalla(this.punto(j, 0)), i * 3);
+          xyr.set(this.pantalla(this.punto(j, 0), c), i * 3);
           tono[i] = r.bl[0].v[j] > 0 ? 0.8 : 0.15;
         }
         return { n, xyr, tono };
@@ -485,6 +505,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
               ? 'Todas juntas ocupan<br>lo que una foto del móvil.'
               : 'Ocupa menos<br>que una foto.',
           );
+        else if (this.paso === r.length + 2 && V.simbolo && this.dt < 4.6 && !quieto)
+          this.dice('La que escribe las pone en su sitio.<br>Célula a célula, ahora mismo.');
         else if (this.paso === r.length + 2)
           this.dice(
             '<svg class="firma" viewBox="1145 562 531 276" role="img" aria-label="ercel"><use href="#rotulo"/></svg><br>Cuatro inteligencias artificiales.<br>Entrenadas desde cero.<br>Examínalas tú en «Los datos».',
@@ -536,7 +558,9 @@ void main(){int i=gl_VertexID;float m=abs(w);
             : this.paso === n + 1
               ? 5.5
               : this.paso === n + 2
-                ? 6.5
+                ? V.simbolo
+                  ? 11.5
+                  : 6.5
                 : 2.6;
       },
       cuadro(dt) {
@@ -600,12 +624,22 @@ void main(){int i=gl_VertexID;float m=abs(w);
             ((this.paso === n ? 1 : 0) - (this.onda || 0)) * (1 - Math.exp(-dt * 2));
         }
         // si el equipo no llega, menos luces
-        if (dt > 0.034 && !V.mudo) {
+        if (dt > 0.045 && !V.mudo) {
           if (++this.lentos > 24 && this.tope > 150000) {
             this.tope = Math.min(this.tope, this.N) * 0.6;
             this.lentos = 0;
           }
         } else if (this.lentos > 0) this.lentos -= 0.25;
+        if (this.paso === n + 2 && V.simbolo) {
+          if (this.dt >= 4.6 && this.dt - dt < 4.6) this.texto();
+          const s = this.dt > 6.4 && !this.rasgado;
+          if (s) {
+            const q = this.pantalla(this.bola);
+            $('pista').style.left = q[0] + 'px';
+            $('pista').style.top = q[1] + 'px';
+          }
+          raiz.classList.toggle('pista', s);
+        } else raiz.classList.remove('pista');
         if (this.t > 1.1) this.rel = Math.min(1, this.rel + dt / 2.6);
         this.esf = Math.min(1, Math.max(0, (this.esf || 0) + (this.paso > n ? dt / 4.2 : -dt / 2)));
         this.logo = Math.min(
@@ -615,6 +649,13 @@ void main(){int i=gl_VertexID;float m=abs(w);
             (this.logo || 0) + (this.paso === n + 2 && this.esf > 0.75 ? dt / 3.2 : -dt / 1.5),
           ),
         );
+        if (V.simbolo) {
+          if (this.logo > 0 && !this.cultiva) {
+            this.cultiva = true;
+            V.simbolo.abre();
+          } else if (!this.logo) this.cultiva = false;
+          if (this.cultiva) V.simbolo.anda(dt);
+        }
         if (!V.mudo) this.pinta();
       },
       pinta() {
@@ -647,6 +688,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
         gl.uniform1f(u.esf, this.esf || 0);
         gl.uniform1f(u.logo, this.logo || 0);
         liga(pLuz, 'placas', 3, tPlacas);
+        gl.uniform1f(u.cultivo, this.cultiva ? 1 : 0);
+        liga(pLuz, 'tejido', 4, this.cultiva ? V.simbolo.vivo : tPlacas);
         gl.uniform1f(u.R, this.R);
         gl.uniform1f(u.t, this.t);
         gl.uniform1f(u.alto, V.RH);
@@ -686,6 +729,32 @@ void main(){int i=gl_VertexID;float m=abs(w);
         });
         gl.bindVertexArray(vaoCero);
         revela(this.t, 1);
+      },
+      // en el símbolo ya cultivado, el dedo arranca células de verdad: la red las rehace y los números vuelven
+      celula(cx, cy) {
+        const c = this.camara(),
+          x = ((cx / innerWidth) * 2 - 1) / c.foco[0],
+          y = (1 - (cy / innerHeight) * 2) / c.foco[1],
+          g = c.g,
+          r = [0, 1, 2].map((i) => g[i] * x + g[3 + i] * y - g[6 + i]),
+          s = (this.bola[2] - c.ojo[2]) / r[2],
+          q = 1.12 * this.R;
+        return [
+          (((c.ojo[0] + r[0] * s - this.bola[0]) / q) * 0.5 + 0.5) * 37 + 3.5,
+          (0.5 - ((c.ojo[1] + r[1] * s - this.bola[1]) / q) * 0.5) * 37 + 3.5,
+        ];
+      },
+      rasga(x0, y0, x1, y1) {
+        if (!this.cultiva || this.paso !== this.redes.length + 2) return false;
+        const a = this.celula(x0, y0),
+          b = this.celula(x1, y1);
+        if (b[0] < -4 || b[0] > 48 || b[1] < -4 || b[1] > 48) return false;
+        V.simbolo.hiere(...a, ...b);
+        if (!this.rasgado) {
+          this.rasgado = true;
+          V.sonar.herida?.();
+        }
+        return true;
       },
       // tocar una luz dice qué número es
       toca(cx, cy) {
@@ -782,10 +851,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
       return { ...e, lienzo: cv };
     };
     const crece = {
-      examen:
-        window.SIN_AVERIAS && window.ESCRIBE_EXAMEN && window.ESCRIBE_OBJETIVOS
+      get examen() {
+        return window.SIN_AVERIAS && window.ESCRIBE_EXAMEN && window.ESCRIBE_OBJETIVOS
           ? examenCrece
-          : null,
+          : null;
+      },
       codigo: () => V.codigo(),
       sin: (si) => V.sin(si),
       quitado: () => V.quitado(),
@@ -808,9 +878,10 @@ void main(){int i=gl_VertexID;float m=abs(w);
         this.t += dt;
         const a = 4.5,
           b = 0.7;
+        if (this.hecho === 1 && V.curando()) this.t = Math.min(this.t, a + b + 2.6);
         if (this.t > a && this.t < a + b) {
           const k = (this.t - a) / b;
-          V.mano(innerWidth * (0.3 + 0.38 * k), innerHeight * (0.26 + 0.26 * k), true);
+          V.mano(...V.corteEn(k), true);
         } else if (this.t >= a + b && !this.hecho) {
           this.hecho = 1;
           V.mano(0, 0, false);
@@ -819,7 +890,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           h = a + b + 8.6;
         if (this.hecho === 1.3 && this.t > h && this.t < h + b) {
           const k = (this.t - h) / b;
-          V.mano(innerWidth * (0.3 + 0.38 * k), innerHeight * (0.26 + 0.26 * k), true);
+          V.mano(...V.corteEn(k), true);
         } else if (this.hecho === 1.3 && this.t >= h + b) V.mano(0, 0, false);
         if (d && this.t > a + b + 5 && this.hecho === 1) {
           this.hecho = 1.3;
@@ -875,12 +946,17 @@ void main(){int i=gl_VertexID;float m=abs(w);
       }
     // cada pieza se prepara aparte; si una tarda o falla, la obra sigue sin ella
     const espera = (p, ms) =>
-      Promise.race([
-        Promise.resolve(p).catch(() => false),
-        new Promise((r) => setTimeout(r, ms, false)),
-      ]);
+        CALMA.corre(
+          Promise.race([
+            Promise.resolve(p).catch(() => false),
+            new Promise((r) => setTimeout(r, ms, false)),
+          ]),
+        ),
+      pedida = {},
+      leyendo = {};
     const monta = (n) => {
       if (!secs[n]) return Promise.resolve(true);
+      pedida[n] = performance.now();
       if (!montadas.has(n)) {
         let p;
         try {
@@ -895,26 +971,40 @@ void main(){int i=gl_VertexID;float m=abs(w);
       }
       return montadas.get(n);
     };
-    const suelta1 = (n) => {
+    // se guardan sus números y se quita, en un rato tranquilo y solo si nadie la ha vuelto a pedir
+    const suelta1 = async (n) => {
       if (!montadas.has(n)) return;
-      pesosDe(n);
+      const v = pedida[n];
+      await pesosDe(n);
+      await CALMA.cede();
+      if (!montadas.has(n) || pedida[n] !== v) return;
       montadas.delete(n);
       try {
         P[n].quita();
       } catch (e) {}
     };
-    const pesosDe = (n) => {
-      if (guardados[n]) return guardados[n];
-      try {
-        const l = (pieza(n).pesos?.() || []).filter((q) => q.valores?.length);
-        if (l.length)
-          guardados[n] = l.map((q) => ({
-            nombre: n,
-            valores: n === 'crece' ? q.valores : q.valores.slice(),
-          }));
-      } catch (e) {}
-      return guardados[n] || [];
-    };
+    // los números de cada una, para el final. Si la pieza sabe leerlos a trozos (pesosAsi), mejor
+    const pesosDe = (n) =>
+      guardados[n]
+        ? Promise.resolve(guardados[n])
+        : (leyendo[n] ??= (async () => {
+            const l = [];
+            try {
+              const p = pieza(n),
+                q = (await (p.pesosAsi ? p.pesosAsi() : p.pesos?.())) || [];
+              for (const x of q)
+                if (x.valores?.length) {
+                  if (CALMA.harta) await CALMA.cede();
+                  l.push({
+                    nombre: n,
+                    valores: p.pesosAsi || n === 'crece' ? x.valores : x.valores.slice(),
+                  });
+                }
+            } catch (e) {}
+            if (l.length) guardados[n] = l;
+            delete leyendo[n];
+            return l;
+          })());
     const hoja = () => raiz.classList.contains('hoja'),
       sigue = () => ACTOS[(ACTOS.indexOf(act) + 1) % ACTOS.length];
     const marca = () => {
@@ -925,12 +1015,55 @@ void main(){int i=gl_VertexID;float m=abs(w);
       const c = $('cual');
       if (c) c.textContent = act === 'final' ? '' : NOMBRE[act];
     };
+    let juntando = null;
     const datosFin = () =>
-      fin.datos(
-        ACTOS.filter((n) => n !== 'final')
-          .map((n) => ({ nombre: n, trozos: pesosDe(n).map((q) => q.valores) }))
-          .filter((q) => q.trozos.length),
+      (juntando ??= (async () => {
+        try {
+          const l = [];
+          for (const n of ACTOS)
+            if (n !== 'final') {
+              const t = (await pesosDe(n)).map((q) => q.valores);
+              if (t.length) l.push({ nombre: n, trozos: t });
+            }
+          await fin.datos(l);
+        } finally {
+          juntando = null;
+        }
+      })());
+    // la siguiente se prepara mientras esta se deja ver, con calma: así al pasar ya está hecha
+    const adelanta = (n) =>
+      setTimeout(
+        async () => {
+          if (act !== n || yendo || hoja()) return;
+          const s = sigue();
+          if (secs[s]) monta(s);
+          else if (s === 'final') {
+            for (const m of ACTOS) if (m !== 'final' && !(await pesosDe(m)).length) return;
+            if (act === n) datosFin();
+          }
+        },
+        n === 'decide' ? 2500 : pequeno ? 9000 : 4000,
       );
+    // los programas del vuelo y del final, preparados en la portada
+    let listaObra = null;
+    const preparaObra = () =>
+      (listaObra ??= (async () => {
+        await CALMA.listos(gl, [pBase, pVuelo, pLuz]);
+        const u = { n: 1, xyr: [0, 0, 0], tono: [0] };
+        if (!nVuelo) cargaVuelo(u, u);
+        await CALMA.calienta(gl, () => {
+          base();
+          trazaVuelo(0, 0, 1);
+          trazaVuelo(0, 0, 0.5);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          gl.useProgram(pLuz.p);
+          liga(pLuz, 'placas', 3, tPlacas);
+          liga(pLuz, 'tejido', 4, tPlacas);
+          gl.bindVertexArray(vaoLuz);
+          gl.drawArrays(gl.POINTS, 0, 4);
+          gl.bindVertexArray(vaoCero);
+        });
+      })().catch(() => {}));
     const ve = async (n, corte) => {
       if (yendo || (n === act && !corte)) return;
       yendo = true;
@@ -938,11 +1071,21 @@ void main(){int i=gl_VertexID;float m=abs(w);
       const de = act,
         desde = secs[de];
       // antes de salir, la siguiente tiene que estar lista; mientras, se sigue viendo la actual
+      let B = null;
+      const cuadro1 = () => CALMA.prueba || CALMA.cuadros(1);
+      if (n !== 'crece') await espera(preparaObra(), 2000);
       if (n === 'final') {
-        for (const m of ACTOS) if (secs[m] && !pesosDe(m).length) await espera(monta(m), 9000);
+        for (const m of ACTOS)
+          if (secs[m] && !(await CALMA.corre(pesosDe(m))).length) await espera(monta(m), 20000);
+        await CALMA.corre(datosFin());
+        await cuadro1();
+        try {
+          B = fin.recibe();
+        } catch (e) {}
+        await cuadro1();
       } else if (secs[n]) {
         raiz.classList.add('cargando');
-        const ok = await espera(monta(n), 9000);
+        const ok = await espera(monta(n), 20000);
         for (let i = 0; ok && i < 20; i++) {
           let q = null;
           try {
@@ -950,7 +1093,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
           } catch (e) {
             break;
           }
-          if (!P[n].recibe || q?.n) break;
+          if (!P[n].recibe || q?.n) {
+            B = q;
+            await cuadro1();
+            break;
+          }
           if (i === 0) P[n].sigue?.();
           await new Promise((r) => setTimeout(r, 80));
         }
@@ -987,11 +1134,6 @@ void main(){int i=gl_VertexID;float m=abs(w);
         return;
       }
       const D = quieto ? 0.6 : 2.6;
-      if (n === 'final') datosFin();
-      let B = null;
-      try {
-        B = pieza(n).recibe?.();
-      } catch (e) {}
       B = B && B.n ? B : null;
       A = A && A.n ? A : B;
       const nada = { n: 0, xyr: [], tono: [] };
@@ -1013,12 +1155,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
           }
           pieza(n).arranca({ solo, alAcabar: pasa });
           yendo = false;
-          if (sigue() === 'final')
-            setTimeout(() => {
-              if (act === n && ACTOS.every((m) => m === 'final' || pesosDe(m).length)) datosFin();
-            }, 2500);
+          adelanta(n);
           if (pequeno)
-            for (const m of [...montadas.keys()]) if (m !== n && m !== sigue()) suelta1(m);
+            setTimeout(() => {
+              if (act === n && !yendo)
+                for (const m of [...montadas.keys()]) if (m !== n && m !== sigue()) suelta1(m);
+            }, 1500);
         }
       };
     };
@@ -1031,7 +1173,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
     const suelta = (e) => {
       if (
         (!e.isTrusted && !e.detail?.prueba) ||
-        e.target.closest?.('#ruta') ||
+        e.target.closest?.('#ruta,#b-sonido') ||
         /^(Arrow|Tab|Shift|Meta|Control|Alt)/.test(e.key || '')
       )
         return;
@@ -1044,6 +1186,36 @@ void main(){int i=gl_VertexID;float m=abs(w);
     });
     for (const k of ['pointerdown', 'keydown', 'wheel'])
       addEventListener(k, suelta, { capture: true, passive: true });
+    // quien toca lleva el mando; si lo suelta y pasan 45 segundos sin mover nada, la película sigue sola
+    let calma = performance.now();
+    for (const k of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove'])
+      addEventListener(
+        k,
+        (e) => {
+          if (e.isTrusted) calma = performance.now();
+        },
+        { capture: true, passive: true },
+      );
+    setInterval(() => {
+      if (
+        solo ||
+        quieto ||
+        fijo ||
+        yendo ||
+        hoja() ||
+        document.hidden ||
+        performance.now() - calma < 45e3 ||
+        raiz.classList.contains('con-panel') ||
+        document.querySelector('.pieza.ve :is(section,.dibujo-panel):not([hidden])') ||
+        !$('dentro').hidden ||
+        (!$('ruta').offsetParent && getComputedStyle($('ruta')).visibility === 'hidden')
+      )
+        return;
+      if (act === 'crece' || act === 'final') {
+        solo = crece.solo = fin.solo = true;
+        if (raiz.classList.contains('fin-de-acto')) ve(sigue());
+      } else ve(sigue());
+    }, 1000);
     $('ruta').innerHTML =
       '<b id="cual"></b>' +
       ACTOS.map(
@@ -1093,11 +1265,25 @@ void main(){int i=gl_VertexID;float m=abs(w);
         if (b?.id === 'b-dentro' && act !== 'crece') {
           e.stopPropagation();
           boton(act, 'Cómo funciona')?.click();
-        } else if (b?.id === 'b-sonido')
+        } else if (b?.id === 'b-sonido') {
+          try {
+            navigator.audioSession && (navigator.audioSession.type = 'playback');
+          } catch {}
+          const C = window.AudioContext || window.webkitAudioContext,
+            A = (window.AUDIO ??= {});
+          if (C)
+            ['cuerpo', 'decide'].forEach((n, i) => {
+              const f = () => (A[n] ??= new C()).resume();
+              /* donde se puede, los que no se oyen aún se abren después: abrir los tres a la vez daba un tirón */ window.chrome &&
+              n !== act
+                ? setTimeout(f, 300 + 300 * i)
+                : f();
+            });
           setTimeout(() => {
             oye = b.getAttribute('aria-pressed') === 'true';
             ponOido(act);
           });
+        }
       },
       true,
     );
@@ -1199,7 +1385,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
           quita.dataset.n = act;
           quita.setAttribute('aria-checked', s);
           quita.lastChild.textContent = QUITA[act][s ? 1 : 0];
+          quita.setAttribute('aria-label', QUITA[act][s ? 1 : 0]);
         }
+        const v = act === 'crece' ? V.vueltasIguales() : 0,
+          l = QUITA[act][s ? 1 : 0] + (v ? `, paso ${num(v)}` : '');
+        if (quita.lastChild.textContent !== l) quita.lastChild.textContent = l;
       }
     };
     setInterval(pulsos, 250);
@@ -1219,12 +1409,18 @@ void main(){int i=gl_VertexID;float m=abs(w);
     let arr = null;
     cv.addEventListener('pointerdown', (e) => {
       if (act !== 'final' || yendo) return;
-      arr = [e.clientX, e.clientY, 0];
+      arr = [e.clientX, e.clientY, 0, fin.rasga(e.clientX, e.clientY, e.clientX, e.clientY)];
     });
     addEventListener('pointermove', (e) => {
       if (!arr) return;
       const dx = e.clientX - arr[0],
         dy = e.clientY - arr[1];
+      if (arr[3]) {
+        fin.rasga(arr[0], arr[1], e.clientX, e.clientY);
+        arr[0] = e.clientX;
+        arr[1] = e.clientY;
+        return;
+      }
       arr = [e.clientX, e.clientY, arr[2] + Math.hypot(dx, dy)];
       if (arr[2] > 6) {
         fin.gx -= dx * 0.005;
@@ -1232,7 +1428,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
       }
     });
     addEventListener('pointerup', (e) => {
-      if (arr && arr[2] <= 6) fin.toca(e.clientX, e.clientY);
+      if (arr && !arr[3] && arr[2] <= 6) fin.toca(e.clientX, e.clientY);
       arr = null;
     });
     marca();
@@ -1242,7 +1438,15 @@ void main(){int i=gl_VertexID;float m=abs(w);
       if (act === 'crece' && !yendo && !hoja()) {
         crece.vigila(dt);
         const s = sigue();
-        if (secs[s] && !montadas.has(s) && V.listo() && crece.t > 2) monta(s);
+        if (secs[s] && !montadas.has(s) && V.listo() && crece.t > 1.2) {
+          montadas.set(
+            s,
+            preparaObra().then(() => {
+              montadas.delete(s);
+              return monta(s);
+            }),
+          );
+        }
       }
     };
     const alFin = fin.arranca.bind(fin);
@@ -1254,12 +1458,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
       solo = crece.solo = fin.solo = !quieto && !fijo;
       if (n === 'crece') {
         crece.arranca({ solo: false, alAcabar: pasa });
-      }
+      } else adelanta(n);
     };
     const vuelveDe = async (n, X) => {
       if (yendo) return;
       yendo = true;
-      await espera(monta(n), 9000);
+      await espera(monta(n), 20000);
       act = n;
       marca();
       solo = crece.solo = fin.solo = !quieto && !fijo;
@@ -1296,6 +1500,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         V.turno = () => {};
         if (oye) ponOido(n);
         P[n].arranca({ solo, alAcabar: pasa });
+        adelanta(n);
       };
     };
     // en un móvil, bajando la hoja, solo se queda en memoria la pieza que se ve

@@ -3,13 +3,16 @@
 (() => {
   'use strict';
   window.PIEZAS = window.PIEZAS || {};
-  let P = null; // la pieza montada
-  const pesosDibujo = () => {
-    const p = RED_DIBUJO.pesos();
-    return Object.keys(p).map((nombre) => ({ nombre, valores: p[nombre] }));
-  };
+  let P = null,
+    montando = null,
+    mia = 0,
+    deshaz = []; // la pieza montada, la que se está montando, la cuenta de montajes y cómo deshacer el que esté a medias
+  const enLista = (p) => Object.keys(p).map((nombre) => ({ nombre, valores: p[nombre] })),
+    pesosDibujo = () => enLista(RED_DIBUJO.pesos()),
+    pesosAsi = async () => enLista(await RED_DIBUJO.pesosAsi());
 
-  function monta(sec) {
+  // se monta a ratos (calma.js), porque suele hacerse mientras se ve otra pieza. pausa() cede el hilo cuando toca y corta si ya no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
+  async function monta(sec, pausa, tirar) {
     const Q = new URLSearchParams(location.search),
       PRUEBA = Q.has('prueba');
     const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -40,6 +43,8 @@
         '<p class="dibujo-sin">Tu navegador no puede ejecutar esta pieza. Ábrela en un móvil u ordenador reciente.</p>';
       return null;
     }
+    tirar.push(() => gl.getExtension('WEBGL_lose_context')?.loseContext());
+    await pausa();
     const ES = RED_DIBUJO.ES,
       ART = RED_DIBUJO.ART,
       NC = ES.length;
@@ -72,29 +77,7 @@
     // ---------- utilidades GL ----------
     const CAB =
       '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
-    const prog = (v, f) => {
-      const p = gl.createProgram();
-      for (const [t, s] of [
-        [gl.VERTEX_SHADER, v],
-        [gl.FRAGMENT_SHADER, f],
-      ]) {
-        const h = gl.createShader(t);
-        gl.shaderSource(h, CAB + s);
-        gl.compileShader(h);
-        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS))
-          throw new Error(gl.getShaderInfoLog(h) + s.slice(0, 160));
-        gl.attachShader(p, h);
-      }
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-      const u = {},
-        n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-      for (let i = 0; i < n; i++) {
-        const k = gl.getActiveUniform(p, i).name;
-        u[k] = gl.getUniformLocation(p, k);
-      }
-      return { p, u };
-    };
+    const prog = (v, f) => CALMA.programa(gl, CAB + v, CAB + f); // se piden todos juntos y se rematan al final, cuando la tarjeta los tiene
     const tex = (w, h, i, f, t, d = null, fil = gl.NEAREST) => {
       const x = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, x);
@@ -213,9 +196,12 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       }
       return { v, b, d: new Float32Array(CAPS * 8), n: 0, sub: 0 };
     };
-    let hoy = tanda(),
-      ayer = tanda(),
+    await pausa();
+    let hoy = tanda();
+    await pausa();
+    let ayer = tanda(),
       fundeAyer = 0;
+    await pausa();
     const vacio = gl.createVertexArray();
     const MAXC = 3000,
       vCel = gl.createVertexArray(),
@@ -252,17 +238,20 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       return { t, f: fbo(t), w, h };
     };
     const FOV = 0.62;
-    const medidas = () => {
+    const mideSec = () => {
       const r = sec.getBoundingClientRect();
       AN = Math.max(1, r.width);
       AL = Math.max(1, r.height);
       vertical = AN / AL < 0.8;
-      const d = Math.min(devicePixelRatio || 1, 2) * esc,
-        w = Math.round(AN * d),
-        h = Math.round(AL * d);
       S = vertical ? Math.min(0.94 * AN, 0.47 * AL) : Math.min(0.56 * AL, 0.4 * AN);
       K = vertical ? 40 : 96;
       NF = vertical ? 512 : 1024;
+    };
+    const medidas = () => {
+      mideSec();
+      const d = Math.min(devicePixelRatio || 1, 2) * esc,
+        w = Math.round(AN * d),
+        h = Math.round(AL * d);
       if (w === RW && h === RH) return;
       RW = cv.width = w;
       RH = cv.height = h;
@@ -285,9 +274,16 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
 
     // ---------- sitios: alrededor de tu dibujo, de más a menos probable ----------
     let SIT = [],
-      radioTodo = 500;
-    const huecos = () => {
-      const a = lim(AN / AL, 0.5, 1.9),
+      radioTodo = 500,
+      sitiosDe = '';
+    // solo dependen de la forma de la ventana: bajar la resolución no los cambia
+    const formaV = () => [AN / AL, NF].join(),
+      huecos = () => {
+        if (sitiosDe !== formaV()) CALMA.deUna(reparteHuecos());
+      };
+    function* reparteHuecos() {
+      const de = formaV(),
+        a = lim(AN / AL, 0.5, 1.9),
         ax = Math.sqrt(a),
         ay = 1 / ax,
         tam = vertical
@@ -305,29 +301,37 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
             ];
       const LIB = vertical ? [131, 140] : [146, 140],
         cand = [],
+        cubos = [],
+        SI = [],
         paso = 7,
         lx = NF > 600 ? 1150 * ax * 0.8 : 760 * ax,
         ly = NF > 600 ? 1150 * ay * 0.8 : 760 * ay,
         r = azar(5);
-      for (let y = -ly; y <= ly; y += paso)
+      for (let y = -ly; y <= ly; y += paso, yield)
         for (let x = -lx; x <= lx; x += paso) {
           const X = x + (r() - 0.5) * 6,
-            Y = y + (r() - 0.5) * 6;
-          cand.push([
-            X,
-            Y,
-            Math.pow(Math.pow(Math.abs(X / ax), 2.7) + Math.pow(Math.abs(Y / ay), 2.7), 1 / 2.7),
-          ]);
+            Y = y + (r() - 0.5) * 6,
+            d = Math.pow(
+              Math.pow(Math.abs(X / ax), 2.7) + Math.pow(Math.abs(Y / ay), 2.7),
+              1 / 2.7,
+            );
+          (cubos[d >> 3] ??= []).push([X, Y, d]);
         }
-      cand.sort((p, q) => p[2] - q[2]);
+      // de cerca a lejos, por anillos: ordenar cada uno por separado da el mismo orden y no para a nadie
+      for (const c of cubos)
+        if (c) {
+          c.sort((p, q) => p[2] - q[2]);
+          for (const q of c) cand.push(q);
+          yield;
+        }
       const G = 90,
         mapa = new Map(),
         clave = (x, y) => Math.floor(x / G) * 4096 + Math.floor(y / G);
-      SIT = [];
       let c0 = 0,
         ant = 0,
         tier = 0;
       for (let k = 0; k < NF; k++) {
+        if (!(k & 7)) yield;
         while (k >= tam[tier][0]) tier++;
         const s = tam[tier][1];
         if (s !== ant) {
@@ -348,7 +352,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
                 }
           if (ok) {
             const q = [x, y, s];
-            SIT.push({
+            SI.push({
               x,
               y,
               s,
@@ -364,8 +368,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           }
         }
       }
+      SIT = SI;
+      sitiosDe = de;
       radioTodo = SIT.length ? SIT[SIT.length - 1].d : 500;
-    };
+    }
 
     // ---------- cámara ----------
     const cam = { x: 0, y: 0, D: 800, yaw: 0, pit: 0 },
@@ -554,7 +560,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
 
     // ---------- la mente: los trabajadores ----------
-    const mente = (() => {
+    const mente = await (async () => {
       // Un trabajador mira (qué cree que dibujas y dónde iría la punta); los demás imaginan, varios dibujos a la vez cada uno.
       const nucleos = navigator.hardwareConcurrency || 4,
         movil = matchMedia('(pointer:coarse)').matches,
@@ -574,6 +580,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         w.libre = true;
         w.onerror = (e) => console.log('trabajador', e.message);
         w.addEventListener('message', apunta);
+        tirar.push(() => w.terminate());
         return w;
       };
       // El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha hecho desde el anterior. Se suman las del último segundo
@@ -592,9 +599,17 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           hilos: new Set(golpes.map((g) => g[2])).size,
         };
       };
+      const varios = async (n, ramas) => {
+        const l = [];
+        while (l.length < n) {
+          await pausa();
+          l.push(nuevo(ramas));
+        }
+        return l;
+      };
       const vista = nuevo(1),
-        manos = [...Array(NT)].map(() => nuevo(RAMAS)),
-        jueces = [...Array(NT > 2 ? 2 : 1)].map(() => nuevo(1)),
+        manos = await varios(NT, RAMAS),
+        jueces = await varios(NT > 2 ? 2 : 1, 1),
         todos = [vista, ...manos, ...jueces];
       const plano = (f) => {
         const p = new Float32Array(f.length * 3);
@@ -755,7 +770,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         }
       };
       // Orden de los nombres por parecido, según la propia red: el ángulo de cada clase en sus dos direcciones principales
-      const W = RED_DIBUJO.pesos()['hc.weight'],
+      const W = (await RED_DIBUJO.pesosAsi('hc.weight'))['hc.weight'],
         D = datos.cfg.d,
         ang = new Float32Array(NC);
       {
@@ -766,6 +781,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         for (let e = 0; e < 2; e++) {
           let v = new Float32Array(D).map((_, i) => hue(i + e * 999) - 0.5);
           for (let it = 0; it < 40; it++) {
+            await pausa();
             const u = new Float32Array(NC),
               n = new Float32Array(D);
             for (let i = 0; i < NC; i++) {
@@ -1864,7 +1880,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         (olvida
           ? 'Sin memoria, relee todo para poner cada punto.<br>'
           : 'Con memoria, lee tu trazo una sola vez.<br>') +
-          `${cuantos(n)} dibujos en ${s.toFixed(1).replace('.', ',')} segundos.`,
+          `${cuantos(n)} ${n === 1 ? 'dibujo' : 'dibujos'} en ${s.toFixed(1).replace('.', ',')} segundos.`,
       );
       if (!olvida && hechos >= NF) midiendo = false;
     };
@@ -1874,7 +1890,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       if (ia && dichoIA) di(dichoIA);
     };
     // La película: se cuenta sola hasta que alguien toca
-    const SEMILLAS = [12, 4],
+    const azarS = () => 1 + ((Math.random() * 1e6) | 0),
       DEMOS = [
         [
           [
@@ -1914,26 +1930,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       acabaTrazo();
     }
     const quietud = () => ia && ia.fin && !pendiente;
-    // De todos los dibujos lejanos, uno que no era el primero, que esté entero y del que la red esté segura
-    const VISTOSO = new Set([
-      'rinoceronte',
-      'ballena',
-      'elefante',
-      'tiburón',
-      'erizo',
-      'tortuga',
-      'dinosaurio',
-      'dragón',
-      'camello',
-      'cocodrilo',
-      'pájaro',
-      'delfín',
-      'pato',
-      'helicóptero',
-      'submarino',
-      'zapato',
-      'ratón',
-    ]);
+    // De todos los dibujos lejanos, uno que no era el primero, que esté entero y del que la red y su juez estén seguros. Las semillas son al azar: cada vez salen otros
+    const PRUEBA_S = +new URLSearchParams(location.search).get('semilla') || null;
     const sorpresa = () => {
       const o = orden()
           .filter((c) => !vistas.has(c))
@@ -1942,8 +1940,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           .filter((e) => e.fin && e.c >= 0 && o.includes(e.c) && e.arc > 130)
           .map((e) => [
             e,
-            (VISTOSO.has(ES[e.c]) ? 1 : 0) +
-              (e.ju || 0) * 3 +
+            (e.ju || 0) * 3 +
               e.lp * 0.2 +
               Math.log(prob[e.c] + 1e-3) * 0.12 +
               (ia ? 0.7 * Math.abs(Math.sin((angClase[e.c] - angClase[ia.c]) / 2)) : 0),
@@ -1953,7 +1950,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
     function* pelicula() {
       const d = DEMOS[0];
-      semillaBase = SEMILLAS[0];
+      semillaBase = PRUEBA_S ?? azarS();
       di('Un trazo.<br>Todavía puede ser cualquier cosa.');
       if (!trazos.length) yield* traza(d[0], 1.2);
       else percibe(true);
@@ -1976,7 +1973,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       yield quietud;
       yield 1.4;
       if (!solo) sec.classList.add('dibujo-lista');
-      semillaBase = SEMILLAS[1];
+      semillaBase = PRUEBA_S ?? azarS();
       yield* traza(d[1], 0.45);
       reposo = 0.2;
       yield 0.2;
@@ -2928,6 +2925,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       .querySelector('.dibujo-cierra')
       .addEventListener('click', () => abre(false));
     const corta = new AbortController();
+    tirar.push(() => corta.abort());
     sec.addEventListener(
       'keydown',
       (e) => {
@@ -2989,27 +2987,45 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     let vivo = 0,
       ta = 0,
       lentos = 0,
-      muestras = 0;
+      muestras = 0,
+      suma = 0,
+      antes = 0,
+      fijo30 = false;
     const bucle = (t) => {
       if (!vivo) return;
       const d = (t - ta) / 1000;
       ta = t;
       cuadro(lim(d, 0.001, 0.05));
       tTodo();
-      if (d < 0.4) {
+      if (d < 0.4 && !fijo30) {
         muestras++;
+        suma += d;
         if (d > 0.026) lentos++;
         if (muestras > 50) {
-          if (lentos > 28 && esc > 0.5) {
-            esc *= 0.78;
-            medidas();
-            tTodo();
+          const m = suma / muestras;
+          if (lentos > 28) {
+            if (antes && m > antes * 0.92) {
+              esc /= 0.78;
+              fijo30 = true;
+              medidas();
+              tTodo();
+            } else if (esc > 0.5) {
+              antes = m;
+              esc *= 0.78;
+              medidas();
+              tTodo();
+            }
           }
-          muestras = lentos = 0;
+          muestras = lentos = suma = 0;
         }
       }
       vivo = requestAnimationFrame(bucle);
     };
+    await CALMA.listos(gl, [pHilo, pCel, pHalo, pFondo, pBaja, pSube, pFin]);
+    await pausa();
+    mideSec();
+    await CALMA.aRatos(reparteHuecos());
+    await pausa();
     medidas();
     cam.D = altoVisto() / FOV;
     encuadra();
@@ -3107,7 +3123,6 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         }
         return listaCelulas(l);
       },
-      pesos: () => pesosDibujo(),
       arranca(o = {}) {
         if (!o.sigue) {
           if (!recibido) deCero();
@@ -3450,6 +3465,23 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         `${exa.fase === 'con' ? `Medio dibujo de otra persona. Dice qué es e imagina ${mente.ramas} finales.` : 'Lo mismo sin memoria, y el mismo tiempo.'}<br>Acierta ${cuantos(r.bien)} de ${miles(r.hechos)}.`,
       );
     };
+    // un cuadro que pasa por todos los dibujos que hará falta más tarde, para que la tarjeta los tenga hechos (calma.js). Deja las cuentas como estaban
+    await CALMA.calienta(
+      gl,
+      () => {
+        const a = [nE, nTru, nPin, fundeAyer, vHalo, velo, hoy.n, ayer.n];
+        nE = nTru = nPin = fundeAyer = vHalo = hoy.n = ayer.n = 1;
+        velo = 0;
+        try {
+          pinta();
+        } finally {
+          [nE, nTru, nPin, fundeAyer, vHalo, velo, hoy.n, ayer.n] = a;
+          hoy.sub = ayer.sub = 0;
+        }
+      },
+      () => !vivo,
+    );
+    await pausa();
     return api;
   }
   // Qué cree la red que es un dibujo a medias, calculado al preguntar, con un trabajador aparte. trazos: [[x,y,x,y…]…] en 0..255; n: cuántos puntos ve.
@@ -3501,7 +3533,27 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
   };
   window.PIEZAS.dibujo = {
     monta(s) {
-      if (!P) P = monta(s);
+      return (montando ??= (async () => {
+        const yo = ++mia,
+          tirar = (deshaz = [
+            () => {
+              s.innerHTML = '';
+              s.classList.remove('dibujo-raiz', 'dibujo-lista', 'dibujo-con-panel', 'dibujo-lejos');
+            },
+          ]),
+          pausa = async () => {
+            if (CALMA.harta) await CALMA.cede();
+            if (yo !== mia) throw 'fuera';
+          };
+        try {
+          P = await monta(s, pausa, tirar);
+          tirar.length = 0;
+        } catch (e) {
+          for (const f of tirar.splice(0)) f();
+          if (e !== 'fuera') throw e;
+          return false;
+        }
+      })());
     },
     arranca(o) {
       P?.arranca(o);
@@ -3510,6 +3562,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       P?.para();
     },
     quita() {
+      mia++;
+      montando = null;
+      for (const f of deshaz.splice(0)) f();
       P?.quita();
       P = null;
     },
@@ -3522,6 +3577,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     pesos() {
       return pesosDibujo();
     },
+    pesosAsi,
     // la ingeniería, a la vista: contrato en GUIA.md
     sin(si) {
       P?.sin(!!si);
