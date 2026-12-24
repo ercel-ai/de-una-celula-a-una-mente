@@ -62,3 +62,12 @@ decide/entrenamiento/grande/injerta
 decide/entrenamiento/grande/exv
 decide/entrenamiento/grande/webg.wasm
 decide/entrenamiento/grande/decide-grande.js
+decide/entrenamiento/grande/examen/
+decide/entrenamiento/grande/muestra/
+decide/entrenamiento/grande/*.csv
+decide/entrenamiento/grande/*.csv.mundos.json
+decide/entrenamiento/mira/
+decide/entrenamiento/datos.js
+decide/entrenamiento/medidas/medido.json
+resultados/a-ciegas/hojas/
+resultados/sketch-rnn/programas/*.json

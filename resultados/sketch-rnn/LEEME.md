@@ -21,6 +21,16 @@ Terminados por la persona que los empezó se reconocen 78,5; sin terminar, 1,3. 
 | Eligiendo entre 48, 188 parejas | 369 | 195 | 65,4 % (58,7 a 72,2) | gana la nuestra |
 | La nuestra entre 48, la suya en su mejor modo, 94 parejas | 163 | 119 | 57,8 % (48,2 a 66,7) | empate |
 
+Y con nota de 0 a 3, también a ciegas y mezclados, con 94 comienzos y dos notas por dibujo:
+
+| | Nota media | Flojos, con un 0 o un 1 |
+|---|---|---|
+| La nuestra, un intento | 1,40 | 53,7 % |
+| La nuestra, eligiendo entre 48 | 1,98 | 31,9 % |
+| sketch-rnn, un intento | 1,64 | 40,4 % |
+| sketch-rnn, eligiendo entre 48 | 1,52 | 48,4 % |
+| La persona que lo empezó | 1,53 | 51,1 % |
+
 ## Por qué sale así
 
 - Trazo a trazo, sus redes dibujan mejor: cada una aprendió una sola cosa. La nuestra reparte entre 256 los mismos números que una de las grandes suyas.
@@ -31,6 +41,7 @@ Terminados por la persona que los empezó se reconocen 78,5; sin terminar, 1,3. 
 
 - **A favor de la nuestra.** Aprendió con notas de revisores de IA del mismo tipo que los de esta prueba. El juez de fotos no la entrenó, pero la forma de elegir se cambió dos veces por lo que él encontró, con otros dibujos. Y los revisores coinciden entre ellos el 94,3 % de las veces, así que tres votos valen menos que los de tres personas.
 - **A favor de la suya.** Los ajustes (tamaño, temperatura, qué red de las tres que hay de cada cosa) se buscaron con el mismo juez que decide. Y 468 de los 752 dibujos, por lo menos, están entre los que Google publicó para entrenarla. No se le nota: reconoce el 77,1 % de esos y el 77,5 % de los demás.
+- **El tamaño de las suyas.** De las 94, 40 son grandes, de 4,3 millones de números, y 54 pequeñas, de 1,1. De cada cosa se cogió la que menos se equivoca, que es lo que mejor le iba. Donde la suya es de las grandes, eligiendo las dos entre 48 se reconocen 82,8 de la nuestra y 79,7 de la suya, y eso ya es un empate (3,1, de −3,8 a 9,7). Contra su mejor modo, 82,8 y 83,8, otro (−0,9, de −7,8 a 5,9).
 - Es de 2017. No es lo último que hay.
 - Las 94 cosas que comparten le cuestan más a la nuestra que las 256: por eso aquí hace 55 y 80, y en su examen, 65 y 82.
 

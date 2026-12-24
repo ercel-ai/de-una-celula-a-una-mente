@@ -6,13 +6,13 @@ cd trabajo/ && ULTIMA=$1 python3 - "$1" <<'P'
 import os
 import sys
 
-sys.path[:0] = ["trabajo/motor2", "trabajo/", "trabajo/datosweb2"]
-os.chdir("trabajo/motor2")
+os.chdir("motor2")
+sys.path[:0] = [".", "..", "../datosweb2"]
 import exporta
 import numpy as np
 from tren import todo
 
-JUNTA = "trabajo/datosweb2/junta.npz"  # R, el puesto de la cosa buena por dibujo y parte vista
+JUNTA = "../datosweb2/junta.npz"  # R, el puesto de la cosa buena por dibujo y parte vista
 
 etapas = todo()
 vistos = sum(etapa["dibujos"] for etapa in etapas)
@@ -44,7 +44,7 @@ if os.environ.get("EXAMEN") and os.path.exists(JUNTA):
         f"{100 * (a_medias < 3).mean():.0f} % si le dejas decir tres. Con el dibujo entero, el "
         f"{100 * (entero < 1).mean():.0f} %. Al azar sería el 0,4 %.</p>"
     )
-pesos = exporta.carga("trabajo/corre/" + sys.argv[1])
-print(exporta.escribe("trabajo/pieza2/pesos.js", pesos, info), info)
+pesos = exporta.carga("../corre/" + sys.argv[1])
+print(exporta.escribe("../pieza2/pesos.js", pesos, info), info)
 P
-cd pieza2 && python3 monta.py real && node --check dibujo.js && echo montada
+cd pieza2 && python3 monta.py && node --check dibujo.js && echo montada

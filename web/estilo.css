@@ -871,6 +871,14 @@ html[data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fa
   }
 }
 
+#fin-voz .l2 {
+  display: inline-block;
+  white-space: nowrap;
+}
+#fin-voz.ve .aun .pal > * {
+  transform: translateY(118%) rotate(4deg);
+  transition: none;
+}
 #fin-voz .firma {
   color: #fff;
   font-weight: 700;

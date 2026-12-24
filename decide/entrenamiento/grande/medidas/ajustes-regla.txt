@@ -1,0 +1,6 @@
+30x18 sitios 399 K 6 vel 3 | 346 s, 6.0 ms por jugada
+  regla:.1:8:16                | g:r/qg.bin:400 33/64 57.9s
+  regla:.3:8:16                | g:r/qg.bin:400 37/64 59.5s
+  regla:.6:8:16                | g:r/qg.bin:400 34/64 60.1s
+  regla:1:8:16                 | g:r/qg.bin:400 32/64 54.0s
+  regla:2:8:16                 | g:r/qg.bin:400 31/64 57.3s

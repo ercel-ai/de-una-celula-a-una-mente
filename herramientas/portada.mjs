@@ -108,7 +108,7 @@ const portada = {
         'Termina de cientos de maneras lo que empiezas',
         `4.427.020 números, ${dibujo.coste.minutos} minutos`,
         `de 48 que hace enseña uno: se reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
-        `sketch-rnn, de Google: ${num(google.suya48[1], 'es')} % entre 48. Con un solo intento, ${num(google.suya1[1], 'es')} %, que es un empate; la nuestra con uno solo, ${num(google.nuestra1[1], 'es')} %`,
+        `sketch-rnn, de Google. Eligiendo las dos entre 48, ${num(google.suya48[1], 'es')} %: gana la nuestra. Con un intento cada una, ${num(google.suya1[1], 'es')} % contra ${num(google.nuestra1[1], 'es')} %: gana la suya. Nuestros 48 contra su único intento: empate`,
       ],
       [
         '[Caza](decide/FICHA.md)',
@@ -141,7 +141,7 @@ const portada = {
         'Finishes what you start drawing, hundreds of ways at once',
         `4,427,020 parameters, ${dibujo.coste.minutos} minutes`,
         `it makes 48 and shows one: ${num(google.nuestra48[1], 'en')}% are recognised (${contraGoogle.casos} beginnings by people)`,
-        `Google's sketch-rnn: ${num(google.suya48[1], 'en')}% out of 48. With a single try, ${num(google.suya1[1], 'en')}%, which is a tie; ours with a single try, ${num(google.nuestra1[1], 'en')}%`,
+        `Google's sketch-rnn. Both choosing out of 48, ${num(google.suya48[1], 'en')}%: ours wins. One try each, ${num(google.suya1[1], 'en')}% against ${num(google.nuestra1[1], 'en')}%: theirs wins. Our 48 against their single try: a tie`,
       ],
       [
         '[Hunts](docs/en/MODEL-CARDS.md#the-hunter)',

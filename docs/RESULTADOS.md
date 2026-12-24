@@ -4,6 +4,8 @@
 
 Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son también los que enseña la página. Cada una lleva cuántos casos hay detrás y en qué condiciones se midió.
 
+[La que escribe](#la-que-escribe), [la que anda](#la-que-anda), [la que dibuja](#la-que-dibuja), [la que caza](#la-que-caza), [la segunda medida](#segunda-medida) y [lo entrenado otra vez desde cero](#entrenadas-otra-vez-desde-cero).
+
 ## La que escribe
 
 ![Lo que pasa al arrancarle un trozo](figuras/repara.svg)
@@ -380,6 +382,10 @@ Y lo que prefieren ocho revisores de IA, a ciegas:
 | Eligiendo entre 48, las dos | 369 | 195 | 65,4 % (58,7 a 72,2) | la nuestra |
 | La nuestra entre 48, la suya en su mejor modo | 163 | 119 | 57,8 % (48,2 a 66,7) | empate |
 
+Con nota de 0 a 3, a ciegas, la nuestra saca 1,40 con un intento y 1,98 eligiendo entre 48; la suya, 1,64 y 1,52; la persona que lo empezó, 1,53. Un 32 % de las notas de los que enseña la nuestra son flojas, un 0 o un 1.
+
+De las 94 redes suyas, 40 son grandes, de 4,3 millones de números, y 54 pequeñas, de 1,1. Donde es de las grandes, eligiendo las dos entre 48 se reconocen 82,8 de la nuestra y 79,7 de la suya: 3,1 más, de -3,8 a 9,7, que ya es un empate.
+
 Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota. Las reglas se escribieron antes de medir, y los ajustes de sketch-rnn se buscaron a su favor, con el mismo juez que decide. Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../resultados/sketch-rnn/LEEME.md).
 
 ### Dónde falla
@@ -520,7 +526,7 @@ Hecha aparte de las anteriores, en otra máquina y con los motores recompilados 
 
 Hecha el 23 de diciembre de 2026, de 18:25 a 20:40 (hora universal), en cuatro núcleos Xeon a 2,8 GHz, sin tarjeta gráfica. Los datos, en [`resultados/segunda-medida.json`](../resultados/segunda-medida.json).
 
-- Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.
+- Tres de los cinco motores de la página (el de la manada que anda, el de la que dibuja y el del mundo pequeño de la que caza), recompilados desde el código fuente, salen iguales byte a byte.
 - La que caza, 30 mundos nuevos (semilla 2026, no usada antes), 1.200 futuros: gana 477 de 480, en 15,9 s de media (mínimo posible, 8,4). Yendo directas, sin red, ganan 1. Cada partida, en `resultados/semilla-2026/`.
 - La que caza, cuántos futuros imagina antes de moverse. 10 mundos nuevos (semilla 2026), 16 partidas en cada uno: con 1, 10, 40, 200, 600 futuros gana 9, 60, 116, 149, 158 de 160.
 - La que caza, sin la regla de no repetir situación: 125 de 160 en vez de 149. 200 futuros, mismos 10 mundos y misma presa perfecta con y sin la regla.

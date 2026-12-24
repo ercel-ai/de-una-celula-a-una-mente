@@ -3,7 +3,7 @@
  "fecha": "23 de diciembre de 2026, de 18:25 a 20:40 (hora universal)",
  "maquina": "cuatro núcleos Xeon a 2,8 GHz, sin tarjeta gráfica",
  "motores": {
-  "que": "Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.",
+  "que": "Tres de los cinco motores de la página (el de la manada que anda, el de la que dibuja y el del mundo pequeño de la que caza), recompilados desde el código fuente, salen iguales byte a byte.",
   "iguales": [
    "cuerpo",
    "decide",

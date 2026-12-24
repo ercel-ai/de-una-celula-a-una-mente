@@ -3,7 +3,7 @@ const fs = require('fs'),
   D = process.env.D || 'trabajo/';
 const abre = (mo, ramas) =>
   new Function(
-    fs.readFileSync(D + mo + '/trabajador.js', 'utf8').split('if(typeof postMessage')[0] +
+    fs.readFileSync(D + mo + '/trabajador.js', 'utf8').split(/if ?\(typeof postMessage/)[0] +
       '\n' +
       fs.readFileSync(D + mo + '/wasm.js', 'utf8') +
       '\n' +

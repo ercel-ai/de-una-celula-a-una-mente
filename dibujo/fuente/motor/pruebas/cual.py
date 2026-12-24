@@ -2,7 +2,7 @@
 import sys
 
 sys.argv = [sys.argv[0], sys.argv[1]]
-src = open("trabajo/motor/pruebas/cuant.py").read().split("b0=mide(E)")[0]
+src = open("trabajo/motor/pruebas/cuant.py").read().split("b0 = mide(E)")[0]
 exec(src)
 for g in ("ciego", "dicho"):
     V[g] = V[g][:5]

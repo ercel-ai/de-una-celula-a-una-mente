@@ -41,6 +41,7 @@ pon(
   '# Resultados',
   '<!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->',
   'Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son también los que enseña la página. Cada una lleva cuántos casos hay detrás y en qué condiciones se midió.',
+  '[La que escribe](#la-que-escribe), [la que anda](#la-que-anda), [la que dibuja](#la-que-dibuja), [la que caza](#la-que-caza), [la segunda medida](#segunda-medida) y [lo entrenado otra vez desde cero](#entrenadas-otra-vez-desde-cero).',
 );
 
 const letras = datos('entrenamiento', 'web/datos-crece.js');
@@ -493,6 +494,11 @@ const [jurado, propia] = [
   const de = (f) => JSON.parse(texto(`resultados/sketch-rnn/${f}.json`));
   const [juez, votos, redes] = [de('juez'), de('revisores'), Object.values(de('elegidas'))];
   const suma = redes.reduce((n, r) => n + r.numeros, 0);
+  const grandes = redes.filter((r) => r.numeros > 2e6).length;
+  const ahi = juez['donde la suya es de 4,3 millones'];
+  const dif = juez['y ahí, la diferencia']['nuestra48 menos suya48'];
+  const dos = (quien) => votos.notas[quien].media.toFixed(2).replace('.', ',');
+  const flojos = (quien) => Math.round(votos.notas[quien].flojos);
   const quien = ([d, desde, hasta], medio = 0) =>
     desde > medio ? 'la nuestra' : hasta < medio ? 'sketch-rnn' : 'empate';
   const fila = (que, nuestra, suya) => {
@@ -525,6 +531,8 @@ const [jurado, propia] = [
         pareja('La nuestra entre 48, la suya en su mejor modo', '48 contra 1'),
       ],
     ),
+    `Con nota de 0 a 3, a ciegas, la nuestra saca ${dos('nuestra1')} con un intento y ${dos('nuestra48')} eligiendo entre 48; la suya, ${dos('suya1')} y ${dos('suya48')}; la persona que lo empezó, ${dos('persona')}. Un ${flojos('nuestra48')} % de las notas de los que enseña la nuestra son flojas, un 0 o un 1.`,
+    `De las ${redes.length} redes suyas, ${grandes} son grandes, de 4,3 millones de números, y ${redes.length - grandes} pequeñas, de 1,1. Donde es de las grandes, eligiendo las dos entre 48 se reconocen ${es(ahi.nuestra48)} de la nuestra y ${es(ahi.suya48)} de la suya: ${es(dif[0])} más, de ${es(dif[1])} a ${es(dif[2])}, que ya es un empate.`,
     'Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota. Las reglas se escribieron antes de medir, y los ajustes de sketch-rnn se buscaron a su favor, con el mismo juez que decide. Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../resultados/sketch-rnn/LEEME.md).',
   );
 }

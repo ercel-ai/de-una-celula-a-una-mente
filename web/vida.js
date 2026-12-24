@@ -2355,9 +2355,45 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
     const filaG = (RED.usadas || [...Array(29).keys()]).concat(
       PL ? [...Array(9).keys()].map((i) => NG - 9 + i) : [],
     );
+    const SANA = ((h) => {
+      const v = new Uint8Array(h.length * 4);
+      for (let i = 0; i < v.length; i++) v[i] = (parseInt(h[i >> 2], 16) >> (3 - (i % 4))) & 1;
+      return v;
+    })(
+      '000000000000000000000300000000000000000000001e0000000000000000000000780000000000000000000003e0000000000000000000000780000000000000000000001f0000000000000000000000f80000000000000000000003e0000000000000000000000f80000000000000000000003e0000000000000000000000f80000000000000000000003e0000000000000000000000f80007f0039fe00fc001fe03e000fff01fffc1ffe03ffe0f8007fff07fffcfffd1fff83e003fffc1fffeffffcffff0f801ffff87fff7ffff7fffe3e007f07e1fc39ff7f9fc1f8f803f00fc7f00fe01cfc03f3f00fc01f1f803f0003f007dfc07fa07c7c00f8000fe01f3e01fffff1f807e0007ffffcf803ffffc7c01f8000fffff3e00fffff1f007f0003ffffef803ffffc7c01fc000fffff3e00fd8001f803f00d3e2000fc03f00007e00fc03cfc0003e007c0081f803f00f9f0030f801fc3f87e007f07f7f1ff3e003fffe9f801ffffcffffef8007fffa7e003ffff1ffffbe000fffe9f8007fffc3fffcf8001fff27c0007ffe07ffd3e0001fc00f00007fc007f80f80000000700000000000001c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+    );
     const mini = ROT
       ? {
           resto: 0,
+          sabe: false,
+          vez: 0,
+          queda() {
+            const c = cuenta,
+              ha = c.s,
+              m = this.m;
+            contar();
+            if (!ha && c.s) this.m = [this.vez, paso, this.n];
+            if (
+              !ha ||
+              c.s ||
+              !m ||
+              m[0] !== this.vez ||
+              m[2] !== this.n ||
+              !mapa ||
+              mapa.length !== SANA.length * 4
+            )
+              return null;
+            let n = 0,
+              u = 0;
+            for (let i = 0; i < SANA.length; i++) {
+              const v = mapa[i * 4] > 25;
+              if (v && SANA[i]) n++;
+              if (v || SANA[i]) u++;
+            }
+            const q = n / u;
+            if (q > 0.8 || m[1] > 140) this.sabe = true;
+            return this.sabe ? q : null;
+          },
           t: null,
           n: 0,
           siembra() {
@@ -2373,6 +2409,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
             corte = -2;
             paso = 0;
             this.resto = 0;
+            this.sabe = false;
+            this.vez++;
             for (const e of est) {
               gl.bindFramebuffer(gl.FRAMEBUFFER, e.f);
               gl.viewport(0, 0, W, A);

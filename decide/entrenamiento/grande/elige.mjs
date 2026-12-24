@@ -20,14 +20,14 @@ const MAX_PRUEBAS = 400; // mundos que se prueban, como mucho, de cada forma
 // Se recorta de decide.js, y el tamaño y la semilla pasan a ser parámetros
 function generadorDeLaPagina() {
   const lineas = fs.readFileSync(ficheroPagina, 'utf8').split('\n');
-  const primera = lineas.findIndex((linea) => linea.startsWith('const VX='));
-  const ultima = lineas.findIndex((linea) => linea.startsWith('// ---------- tejido'));
+  const empieza = (texto) => lineas.findIndex((linea) => linea.trim().startsWith(texto));
+  const [primera, ultima] = [empieza('const VX = '), empieza('// ---------- tejido')];
   const codigo = lineas
     .slice(primera, ultima)
-    .filter((linea) => !linea.startsWith('const usa='))
     .join('\n')
-    .replace(/let W=18,A=11,[^;]*;/, '')
-    .replace(/const azar=\(\(\)=>\{let s=.*?;return/, 'const azar=(()=>{let s=SEM;return');
+    .replace(/let W = 18,\s*A = 11,[^;]*;/, '')
+    .replace(/const usa = [\s\S]*?(?=const azar = )/, '')
+    .replace(/let s = Q\.get[^;]*;/, 'let s = SEM;');
   return new Function('W', 'A', 'SEM', `${codigo};return genera(true)`);
 }
 const generaMundo = generadorDeLaPagina();

@@ -28,9 +28,8 @@ torch.manual_seed(0)  # el padre no debe abrir el equipo de OpenMP antes del for
 bs = torch.load("ritmo2/lotes11000.pt", weights_only=False)
 
 
-def perdida_n(
-    s, b, n, nc
-):  # igual que red.py:48-55, pero dividiendo por los totales del lote ENTERO
+# Igual que Red.perdida, en red.py, pero dividiendo por los totales del lote ENTERO
+def perdida_n(s, b, n, nc):
     h = s.tronco(b)
     m = b["obp"] >= 0
     H_ = h[m]

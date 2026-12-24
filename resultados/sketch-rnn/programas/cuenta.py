@@ -222,7 +222,7 @@ def cuenta_juez(terminados, aciertos):
     cosas = sorted(set(cosa_de.tolist()))
     azar = np.random.default_rng(SEMILLA)
 
-    def media_y_margen(diferencia):
+    def media_y_margen(diferencia, cosas=cosas):
         """La media y los dos extremos del margen, de cada 100."""
         medias = np.array([diferencia[cosa_de == cosa].mean() for cosa in cosas])
         sorteos = medias[azar.integers(0, len(cosas), (SORTEOS, len(cosas)))].mean(1)
@@ -253,6 +253,14 @@ def cuenta_juez(terminados, aciertos):
         if 0 < con_grande.sum() < len(terminados)
         else None
     )
+    cosas_con_grande = sorted(set(cosa_de[con_grande].tolist()))
+    cuenta["y ahí, la diferencia"] = {
+        f"{una} menos {otra}": media_y_margen(
+            aciertos[una].astype(float) - aciertos[otra], cosas_con_grande
+        )
+        for una, otra in COMPARACIONES[:2]
+        if cosas_con_grande
+    }
     return cuenta
 
 

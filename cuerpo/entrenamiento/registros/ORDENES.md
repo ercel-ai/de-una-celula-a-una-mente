@@ -287,6 +287,8 @@ La red de la página ya no es la de arriba. La anterior, con sus programas, sus 
 
 **Lo que se probó y no valió**, en `registros/centro/`: `desde_cero_con.log`, sin decirle el rumbo a las patas desde el primer día (a los 5 millones de decisiones no se movía); `con.log`, quitárselo de golpe sin imitar (cayó a 0,11); `hab.log`, imitar con un fallo nuestro (a las patas sueltas no se les daba el rumbo ni en su primer tramo); `cs.log`, practicar con las rodillas cruzadas sin subirle el azar (a los 12 millones de decisiones se quedó en 0,32 metros por segundo, por debajo de donde empezó).
 
+`registros/centro/lanza.sh` y `sigue2.sh` son los guiones de aquel día, tal como se lanzaron. Para repetirlo, `entrena_todo.sh`.
+
 **Con qué se compara.** `calla`: el tramo 2 hasta 72,9 M, sin poder hablarse. `sola`: el mismo tramo, hablándose, sin imitar. Las dos salen de `sinM` y se miden contra `hab2` en 72,9 M (`centro/primera.sh`).
 
 **Cómo se mide.** `mide_todo.sh` repite todas las medidas y vuelve a escribir `tabla.json`, `red.js` y `datos.js`. Las cifras de la página salen de `registros/medidas_nuevas/`. Se mide con el azar en los gestos con el que acabó de practicar (0,15), que es el que lleva la página; sin nada de azar va más despacio y está medido aparte (`sorteados_seco`).

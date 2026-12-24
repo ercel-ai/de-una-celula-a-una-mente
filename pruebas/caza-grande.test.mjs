@@ -115,3 +115,16 @@ test('caza grande: una partida del examen, otra vez, dura los mismos turnos', { 
   assert.equal(filas.length, 2);
   for (const f of filas) assert.ok(guardadas.includes(f), f);
 });
+
+test('caza grande: el examen repetido en otra máquina da las mismas partidas', () => {
+  let cuantas = 0;
+  for (const semilla of [424301, 424302, 424303]) {
+    const [antes, luego] = ['x', 'repetido'].map((f) =>
+      texto(`${DIR}/medidas/${f}-${semilla}.csv`).trim().split('\n'),
+    );
+    const guardadas = new Set(antes);
+    for (const fila of luego.slice(1)) assert.ok(guardadas.has(fila), fila);
+    cuantas += luego.length - 1;
+  }
+  assert.equal(cuantas, 480);
+});

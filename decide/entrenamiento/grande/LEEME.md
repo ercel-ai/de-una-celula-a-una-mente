@@ -8,7 +8,7 @@ Seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 cas
 - `mira.h`: la mejor regla a mano que hemos encontrado. Apunta las 16 jugadas de las seis que mejor dejan las cosas, mira a dónde puede ir la presa y con qué le contestarían, y elige la que menos deja en el peor caso. Sin red ni árbol.
 - `medirg.cpp`: el examen. `criterio.txt`: qué se iba a examinar, escrito antes. `examen.sh`: la orden del examen. `cuenta.py`: cuántas caza cada una en un CSV. `medidas/`: los CSV, partida a partida, sin las trazas; en ellos `final-pagina.bin` se llama `r/qg.bin`. Los `l-*.csv` son de antes del examen: la red f y la regla nueva, con la semilla 787, en mundos de 26 por 16, 28 por 17 y 30 por 18.
 - `webg.cpp`, `compilag.sh`: el mismo motor para el navegador. `exportag.py`: red y motor a `decide-grande.js`. `cuantiza.py`: deja la red con los números redondeados que lleva la página, que es la que se examina. `igualweb.mjs`: repite partidas del examen con el motor de la página y las compara paso a paso.
-- `datosg.py`: del examen a los datos de la pantalla y a `medido.json`. `elige.mjs`: las salidas de la película, `peli.json`; necesita el `decide.js` de la página, que no está en esta carpeta.
+- `datosg.py`: del examen a los datos de la pantalla y a `medido.json`. `elige.mjs`: las salidas de la película, `peli.json` (de las de pantalla vertical, la página no lleva la primera que da, la del mundo 2, y aquí tampoco está); necesita el `decide.js` de la página, que no está en esta carpeta.
 - `exv.cpp`: con tres o cuatro cazadoras, la solución exacta según la velocidad de la presa y el tamaño.
 - `ficha.py`: lo que la pantalla dice de cómo aprendió, qué falla y cuánto costó, sacado de los CSV. Deja `ficha.json`.
 - `registros/`: los entrenamientos; qué se lanzó, a qué hora y con qué programa, en `registros/ORDENES.md`. `pesos/`: las redes de cada paso. `final.bin`: la red de la obra; `final-pagina.bin`, la misma con los números redondeados, que es la examinada.
@@ -44,7 +44,7 @@ Repetir con el motor de la página la partida 0 del mundo 0, una vez con la red 
     python3 exportag.py final-pagina.bin decide-grande.js medido.json peli.json
     node igualweb.mjs decide-grande.js traza.csv final-pagina.bin 2
 
-Los datos de la pantalla, con el examen entero ya pasado (en `medidas/` faltan las trazas, y de ellas sale la partida que se enseña).:
+Los datos de la pantalla, con el examen entero ya pasado (en `medidas/` faltan las trazas, y de ellas sale la partida que se enseña):
 
     python3 ficha.py
     python3 datosg.py $(ls examen/[xy]-*.csv | paste -sd,) grande_datos.json medido.json
@@ -70,6 +70,8 @@ Partidas cazadas de las jugadas, en dos minutos. Las de los primeros pasos son p
 7. **Una regla mejor.** Antes de presumir de nada se buscó una regla que mirase la respuesta de la presa (`mira.h`). Caza bastante más que la anterior, así que es la que hay que ganar. En la red, mirar un solo paso en vez de imaginar sale peor.
 8. **Red g** (60 minutos más, solo mundos de 420 a 600 casillas de rejilla, los del tamaño del examen). Contra las presas de las dos últimas redes caza 53 de 64; f, 43 (`medidas/escoge.txt`). Es la de la obra.
 9. **El examen** (`examen.sh`), con el criterio escrito antes y semillas sin usar: `medidas/examen.txt`. La red caza 211 de 240 y la regla nueva, 143. Aparte, en otros tamaños, de 32: 26 por 16, 32 y 28; 34 por 20, 17 y 8; 42 por 26, 1 y 5.
+10. **Después del examen, la regla con otros pesos** (`medidas/ajustes-regla.txt`, semilla 793, 64 salidas): con 0,1 caza 33; con 0,3, el del examen, 37; con 0,6, 34; con 1, 32, y con 2, 31. En el mundo pequeño gana más con 1; aquí no.
+11. **El examen, repetido en otra máquina**, solo la red y la mejor regla (`medidas/repetido-*.csv`): las 480 partidas duran los mismos turnos que en `medidas/x-*.csv`.
 
 En total, unas cuatro horas de cuatro núcleos y unas 83.000 partidas.
 

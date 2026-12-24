@@ -33,7 +33,7 @@ if a.at == "sdpa":
         return x + s.b(F.relu(s.a(s.n2(x))).square())
 
     red.Bloque.forward = forward
-f = "trabajo/ritmo2/lotes%d.pt" % a.tok
+f = "ritmo2/lotes%d.pt" % a.tok
 if os.path.exists(f):
     bs = torch.load(f, weights_only=False)
 else:

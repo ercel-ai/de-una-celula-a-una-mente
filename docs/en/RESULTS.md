@@ -4,6 +4,8 @@
 
 Every figure comes from the `datos.js` files in each folder, which are also the ones the page shows. Each one says how many cases are behind it and under what conditions it was measured.
 
+[The writer](#the-writer), [the walker](#the-walker), [the drawer](#the-drawer), [the hunter](#the-hunter), [the second measurement](#second-measurement) and [what was trained again from scratch](#trained-again-from-scratch).
+
 ## The writer
 
 ![What happens when a piece is torn off](figures/repara.svg)
@@ -380,6 +382,10 @@ And what eight AI reviewers prefer, blind:
 | Choosing out of 48, both | 369 | 195 | 65.4% (58.7 to 72.2) | ours |
 | Ours out of 48, theirs in its best mode | 163 | 119 | 57.8% (48.2 to 66.7) | tie |
 
+Marked from 0 to 3, blind, ours gets 1.40 with one try and 1.98 choosing out of 48; theirs, 1.64 and 1.52; the person who started it, 1.53. Of the marks given to the drawings ours shows, 32% are poor, a 0 or a 1.
+
+Of their 94 networks, 40 are large, with 4.3 million parameters, and 54 small, with 1.1. Where theirs is one of the large ones, with both choosing out of 48, 82.8 of ours and 79.7 of theirs are recognised: 3.1 more, from -3.8 to 9.7, which is already a tie.
+
 Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing, because it learned to give itself marks. The rules were written before measuring, and sketch-rnn's settings were searched in its favour, with the same judge that decides. Everything that may tip the balance one way or the other, and the drawings, in [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md) (in Spanish).
 
 ### Where it fails
@@ -520,7 +526,7 @@ Done separately from the ones above, on another machine and with the engines reb
 
 Done on 23 December 2026, from 18:25 to 20:40 (UTC), on four Xeon cores at 2.8 GHz, with no graphics card. The data, in [`resultados/segunda-medida.json`](../../resultados/segunda-medida.json).
 
-- The page's three engines, rebuilt from source, come out identical byte for byte.
+- Three of the page's five engines (the walking herd's, the drawer's and the hunter's small-world one), rebuilt from source, come out identical byte for byte.
 - The hunter, 30 new worlds (seed 2026, never used before), 1,200 futures: it wins 477 of 480, in 15.9 s on average (minimum possible, 8.4). Going straight for the prey, with no network, wins 1. Every game, in `resultados/semilla-2026/`.
 - The hunter, how many futures it imagines before moving. 10 new worlds (seed 2026), 16 games in each: with 1, 10, 40, 200 and 600 futures it wins 9, 60, 116, 149 and 158 of 160.
 - The hunter, without the rule against repeating a situation: 125 of 160 instead of 149. 200 futures, the same 10 worlds and the same perfect prey with and without the rule.

@@ -8,7 +8,7 @@ Empiezas un dibujo y una red neuronal pequeña imagina a la vez decenas de maner
 |---|---|
 | `index.html`, `dibujo.js`, `dibujo.css`, `celula.glsl.js` | la pieza, suelta o dentro de la portada (`window.PIEZAS.dibujo`) |
 | `pesos.js` | la red entrenada: 4.427.020 números, casi todos a 6 bits |
-| `motor.js` | el motor que la mueve en el navegador: C compilado a WebAssembly, en hilos aparte |
+| `motor.js` | el motor que la mueve en el navegador: C compilado a WebAssembly, en hilos aparte. Sale de `fuente/motor/motor.c`. No se le toca ni la cabecera, porque la prueba a ciegas guarda su huella |
 | `fuente/datos` | descarga y preparación de los garabatos, definición de la red (`red2.py`; `red.py` es la primera), examen |
 | `fuente/entrenador` | el entrenador, en C++ y con las derivadas escritas a mano |
 | `fuente/motor` | el motor en C, la exportación de los pesos y sus comprobaciones |

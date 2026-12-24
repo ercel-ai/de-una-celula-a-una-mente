@@ -851,7 +851,7 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
     const X = EXAMEN,
       u = F[F.length - 1];
     return `<h2>Aprendió a cazar jugando contra sí misma</h2>
-<p>Una sola red neuronal mueve los tres cuerpos azules y también imagina lo que harás tú. Son 48.800 números. Empezaron al azar y nadie le ha enseñado una sola jugada: ha disputado ${es(u.partidas)} partidas contra sí misma, en mundos distintos: 34 minutos en cuatro núcleos y sin tarjeta gráfica.</p>
+<p>En el mundo pequeño, una sola red neuronal mueve los tres cuerpos azules y también imagina lo que harás tú. Son 48.800 números. Empezaron al azar y nadie le ha enseñado una sola jugada: ha disputado ${es(u.partidas)} partidas contra sí misma, en mundos distintos: 34 minutos en cuatro núcleos y sin tarjeta gráfica.</p>
 <p>La IA corre entera en tu aparato. No hay un servidor que piense por ella ni nada grabado.</p>
 <h3>Qué estás viendo</h3>
 <p>El tejido es el mundo. Donde brilla más de lo que brilla tu sitio, la red cree que aguantarías más.</p>
@@ -863,7 +863,13 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
 ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>${X.nota || ''}</p>` : ''}
 <p><button type="button" class="decide-examina">Repetir el examen en tu aparato</button></p>
 <div class="decide-tuyo" aria-live="polite" hidden><p></p></div>
-<h3>Qué se le da hecho</h3>
+${
+  GRANDE
+    ? `<h3>El mundo grande</h3>
+<p>Ahí juega otra red, de 79.378 números, entrenada desde cero en unas cuatro horas de cuatro núcleos. Mueve a los seis cuerpos y también a la luz, que corre el triple. No hay solución exacta con la que compararla. En ${GRANDE.de} partidas de dos minutos caza ${GRANDE.gana}; nuestra mejor regla, contra la misma luz, ${GRANDE.regla}. La salida que ves está elegida para que la caza quepa en la escena.</p>
+`
+    : ''
+}<h3>Qué se le da hecho</h3>
 <p>Las reglas, las distancias, quién llega antes a cada sitio, el terreno que le queda a la presa antes de que la corten, la forma del mundo alrededor de cada sitio y que volver a una posición ya vista es perder el tiempo. Qué jugada hacer con todo eso, no.</p>
 <p>El terreno ayuda. Lo probamos con siete redes entrenadas desde cero. Con ese dato, cuatro ganan ${LISTA([MEDIDO.con, ...MEDIDO.otras])}; sin él, tres ganan ${LISTA(MEDIDO.sinterreno)}. Hubo otra antes, sin él, que ganó ${MEDIDO.corta}: se había entrenado menos y no cuenta.</p>
 <p>Sus números no se entrenaron con la solución exacta. Sirvió para examinarla y, antes de empezar, para probar qué información darle.</p>
@@ -899,17 +905,18 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="una">Sin imaginar, cada una por su cuenta,<br>casi siempre se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
-<p data-de="examen">En su examen falla <b>${MEDIDO.de - MEDIDO.pag}</b> de ${MEDIDO.de}.<br>Nuestra mejor regla, escrita a mano, <b>${MEDIDO.de - MEDIDO.regla}</b>.</p>
+<p data-de="examen">En su examen caza <b>${MEDIDO.pag}</b> de ${MEDIDO.de}.<br>Una regla escrita a mano, <b>${MEDIDO.regla}</b>.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
-<p data-de="grande2">Este ya no lo podemos resolver:<br>son miles de billones de casos.</p>
-<p data-de="grande3">${GRANDE ? `Contra sí misma, caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>Nuestra mejor regla, <b>${GRANDE.regla}</b>.` : ''}</p>
+<p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>
+<p data-de="grande3">${GRANDE ? `La red también mueve la presa.<br>Caza <b>${GRANDE.gana}</b> de ${GRANDE.de}; nuestra regla, <b>${GRANDE.regla}</b>.` : ''}</p>
+<p data-de="grande4">${GRANDE ? `Sin imaginar, caza <b>1</b> de ${GRANDE.de}.<br>Imaginando, <b>${GRANDE.gana}</b>.` : ''}</p>
 <p data-de="ahora">Ahora huye tú.<br>¿Cuántos segundos aguantas?</p>
 <p data-de="llevas">Llevas <b class="decide-b decide-llevas">0</b> segundo<i style="font-style:normal">s</i>.<br><i class="decide-esp" style="font-style:normal">La IA te espera en el anillo.</i></p>
 <p data-de="otra">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
-<p data-de="preve">Por eso la IA se adelanta. El anillo es donde<br>cree que la cogerá: lo rehace en cada jugada.</p>
+<p data-de="preve">El anillo: donde cree que la cogerá.<br>Lo rehace en cada jugada.</p>
 <p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde ahora cree que te cogerá.</p>
 <p data-de="anillo"><b class="decide-tot">0</b> futuros imaginados.<br>Llévale la contraria.</p>
 <p data-de="fallo">Ahí has perdido <b class="decide-b decide-menos">0</b> segundos.<span class="decide-queda"></span></p>
@@ -926,6 +933,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="cazadaya">Cazada en <b class="decide-b decide-dur">0</b> segundos.<br>Lo calculó antes de empezar.</p>
 <p data-de="vuelta">Aquí te equivocaste.<br>Prueba otra cosa.</p>
 <p data-de="libre">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Esta vez no ha encontrado cómo.</p>
+<p data-de="ganas"><b class="decide-b decide-dur">0</b> segundos y no te ha cogido.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
 <p data-de="libre2">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Con dos cuerpos no le llega.</p>
 <p data-de="apaga">Le has quitado un cuerpo.<br>Con dos, casi siempre puedes escapar.</p>
 <p data-de="dos">Dos cuerpos, la misma inteligencia.<br>Ahora le falta una pared.</p>
@@ -2405,7 +2413,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       } else if (modo === 'libre') {
         tFin += dt;
         if (tFin > 6.5) {
-          if (turno === 2) return acabaTurno(true);
+          if (turno === 3) {
+            if ($('.decide-dentro').hidden) acabaTurno(true);
+            return;
+          }
           nuevo(0);
         }
       }
@@ -2414,6 +2425,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       suena('libre');
       modo = 'libre';
       tFin = 0;
+      if (turno === 2) turno = 3;
       duracion = ahora * PASO;
       primera = false;
       estela = null;
@@ -2421,7 +2433,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       limpia();
       onda(visP[0], visP[1], 1.4, 9);
       $$('.decide-dur').forEach((e) => (e.textContent = es(duracion, 0)));
-      di(auto ? 'huyo' : !fut ? 'libre3' : apagada ? 'libre2' : 'libre', 7);
+      di(auto ? 'huyo' : turno === 3 ? 'ganas' : !fut ? 'libre3' : apagada ? 'libre2' : 'libre', 7);
       boton();
     };
     const estalla = () => {
@@ -2661,8 +2673,16 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       const v = CW / CH < 0.8;
       const alto = (CH - $('.decide-mandos').offsetTop) / CH;
       planos = {
-        juego: encaja(v ? 0.52 : 0.7, 0, v ? [0.15, 0.2, 0.05] : [0.22, 0.13, 0.05]),
-        mando: encaja(v ? 0.52 : 0.7, 0, v ? [0.13, alto + 0.1, 0.06] : [0.19, alto + 0.035, 0.07]),
+        juego: encaja(
+          v ? 0.52 : 0.7,
+          0,
+          v ? [Math.max(0.15, 138 / CH), 0.2, 0.05] : [0.22, 0.13, 0.05],
+        ),
+        mando: encaja(
+          v ? 0.52 : 0.7,
+          0,
+          v ? [Math.max(0.13, 138 / CH), alto + 0.1, 0.06] : [0.19, alto + 0.035, 0.07],
+        ),
         v,
       };
     };
@@ -3902,7 +3922,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         escribe(e, llamada);
         const q = pro(visP[0], visP[1], 0.5),
           w = Math.max(90, e.offsetWidth / 2 + 10);
-        e.style.left = lim(q[0], w, CW - w) + 'px';
+        e.style.left = lim(q[0], w, CW - w - (CW > 700 ? 150 : 0)) + 'px';
         const y = q[1] + q[2] * 1.3 + 26,
           m = CH - (planos.v ? 190 : 150);
         e.style.top = (y > m ? q[1] - q[2] * 1.3 - 30 : y) + 'px';
@@ -3993,7 +4013,6 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       ta = t;
       if (!document.hidden) {
         real += Math.min(d, 0.5);
-        cuadro(lim(d, 0.001, 0.05));
         if (d < 0.4) {
           muestras++;
           if (d > 0.026) lentos++;
@@ -4005,6 +4024,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             muestras = lentos = 0;
           }
         }
+        cuadro(lim(d, 0.001, 0.05));
       }
       raf = requestAnimationFrame(bucle);
     };
@@ -4227,7 +4247,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       ahora = o.ahora;
       if (o.caza) o.tCaza += dt;
       if (o.t > lee1 + lee2 && (o.caza || o.t > 17)) {
-        di('grande3', 1e9);
+        di(fut ? 'grande3' : 'grande4', 1e9);
         o.tr = (o.tr || 0) + dt;
         if (o.tr > (calmado ? 7 : 5.2) && $('.decide-dentro').hidden) salG();
       } else if (o.t > lee1) di('grande2', 1e9);
@@ -4250,7 +4270,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       espera = 1e9;
       di('ahora', 1e9);
       boton();
-      if (document.activeElement === document.body) sec.focus({ preventScroll: true });
+      if (document.activeElement === document.body || document.activeElement?.closest('#ruta'))
+        sec.focus({ preventScroll: true });
     };
     const acabaTurno = (si) => {
       const f = luego;
@@ -4486,6 +4507,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       if (parado) para(false);
       sinActo();
       ultimoToque = T;
+      tTurno = 0;
       solo = null;
       ensayo = 0;
       imagina(si ? 0 : 1200);

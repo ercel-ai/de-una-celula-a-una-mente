@@ -628,10 +628,6 @@
 "Done on # December #, from #:# to #:# (UTC), on four Xeon cores at # GHz, with no graphics card. The data, in [`resultados/segunda-medida.json`](../resultados/segunda-medida.json)."
 ],
 [
-"Los tres motores de la página, recompilados desde el código fuente, salen iguales byte a byte.",
-"The page's three engines, rebuilt from source, come out identical byte for byte."
-],
-[
 "La que caza, # mundos nuevos (semilla #, no usada antes), # futuros: gana # de #, en # s de media (mínimo posible, #). Yendo directas, sin red, ganan #. Cada partida, en `resultados/semilla-#/`.",
 "The hunter, # new worlds (seed #, never used before), # futures: it wins # of #, in # s on average (minimum possible, #). Going straight for the prey, with no network, wins #. Every game, in `resultados/semilla-#/`."
 ],
@@ -1810,5 +1806,21 @@
 [
 "Es otra red, entrenada desde cero para esto: seis cazadoras contra una presa el triple de rápida, en mundos de # por # casillas. Guardar la respuesta de todas las posiciones, como en el examen de arriba, serían miles de billones. Aquí no hay presa perfecta: la mueve la misma red, imaginando # futuros. Son # partidas en # mundos nuevos, con las mismas salidas para todas y dos minutos de límite. El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las # partidas de la red y de la mejor regla duran los mismos turnos.",
 "This is another network, trained from scratch for this: six hunters against a prey three times as fast, in worlds of # by # squares. Storing the answer to every position, as in the exam above, would take thousands of trillions of them. There is no perfect prey here: the same network moves it, imagining # futures. There are # games in # new worlds, with the same starts for everyone and a two-minute limit. The criterion was written beforehand and the exam was run once. Repeated later on another machine, the # games of the network and of the best rule last the same turns."
+],
+[
+"[La que escribe](#la-que-escribe), [la que anda](#la-que-anda), [la que dibuja](#la-que-dibuja), [la que caza](#la-que-caza), [la segunda medida](#segunda-medida) y [lo entrenado otra vez desde cero](#entrenadas-otra-vez-desde-cero).",
+"[The writer](§the-writer), [the walker](§the-walker), [the drawer](§the-drawer), [the hunter](§the-hunter), [the second measurement](§second-measurement) and [what was trained again from scratch](§trained-again-from-scratch)."
+],
+[
+"Con nota de # a #, a ciegas, la nuestra saca # con un intento y # eligiendo entre #; la suya, # y #; la persona que lo empezó, #. Un # % de las notas de los que enseña la nuestra son flojas, un # o un #.",
+"Marked from # to #, blind, ours gets # with one try and # choosing out of #; theirs, # and #; the person who started it, #. Of the marks given to the drawings ours shows, #% are poor, a # or a #."
+],
+[
+"De las # redes suyas, # son grandes, de # millones de números, y # pequeñas, de #. Donde es de las grandes, eligiendo las dos entre # se reconocen # de la nuestra y # de la suya: # más, de -# a #, que ya es un empate.",
+"Of their # networks, # are large, with # million parameters, and # small, with #. Where theirs is one of the large ones, with both choosing out of #, # of ours and # of theirs are recognised: # more, from -# to #, which is already a tie."
+],
+[
+"Tres de los cinco motores de la página (el de la manada que anda, el de la que dibuja y el del mundo pequeño de la que caza), recompilados desde el código fuente, salen iguales byte a byte.",
+"Three of the page's five engines (the walking herd's, the drawer's and the hunter's small-world one), rebuilt from source, come out identical byte for byte."
 ]
 ]

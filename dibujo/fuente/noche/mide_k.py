@@ -26,7 +26,7 @@ TODOS = 99  # más finales de los que deja una búsqueda
 def abre_busquedas(nombre):
     busquedas = []
     for parte in range(4):
-        with open(f"trabajo/ab/{nombre}{parte}.json") as f:
+        with open(f"../ab/{nombre}{parte}.json") as f:
             busquedas += json.load(f)
     return busquedas
 

@@ -41,5 +41,7 @@ No sale idéntica al repetirla: b y la tirada tienen por semilla la hora, y con 
 | `medidas/esc.csv` y `escoge.txt` (12:22) | `VEL=3 ./medirg esc.csv 16 2 788 30 18 6 600 g:r/qg.bin:1200,g:r/qf.bin:1200 g:r/qg.bin:400,g:r/qf.bin:400` |
 | `medidas/x-*`, `y-*`, `z-34`, `z-26` y `examen.txt` (12:26 a 13:16) | `examen.sh r/qg.bin`, una sola vez |
 | `medidas/z-42.csv` y `z42.txt` (13:17, después del examen) | `VEL=3 ./medirg z-42.csv 16 2 792 42 26 6 600 g:r/qg.bin:1200,regla:.3:8:16 g:r/qg.bin:400` |
+| `medidas/repetido-*.csv` (13:44 a 14:57, en otra máquina) | por cada semilla (424301, 424302, 424303): `VEL=3 ./medirg repetido-SEMILLA.csv 20 4 SEMILLA 30 18 6 600 g:r/qg.bin:1200,regla:.3:8:16 g:r/qg.bin:400` |
+| `medidas/ajustes-regla.csv` y `.txt` (14:45, después del examen) | `VEL=3 ./medirg ajustes-regla.csv 32 2 793 30 18 6 600 regla:.1:8:16,regla:.3:8:16,regla:.6:8:16,regla:1:8:16,regla:2:8:16 g:r/qg.bin:400` |
 
 En los `.sh`, `medirg7` es `medirg.cpp` compilado y `entrenag5`, `entrenag.cpp`.

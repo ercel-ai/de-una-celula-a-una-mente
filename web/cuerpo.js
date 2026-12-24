@@ -1,6 +1,7 @@
 // «Cuerpo», la pieza que anda. Todo en un fichero: manada, escena, motor (C++ compilado), números
 // entrenados, obrero y pieza.
-// Las fuentes sueltas y el entrenador están en fuentes/ y entrenamiento/.
+// Esta es la fuente de la escena de ahora: se edita aquí. En ../cuerpo/fuentes/ está la escena
+// anterior, con un solo centro. El motor y el entrenador, en ../cuerpo/entrenamiento/.
 (() => {
   // ===== manada.js =====
   // La manada: cientos de criaturas dibujadas de una vez. Las posturas llegan de los obreros en una

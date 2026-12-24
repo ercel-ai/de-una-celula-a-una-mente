@@ -767,9 +767,11 @@
         const e = $('fin-voz');
         if (e.dataset.h === h) return;
         e.dataset.h = h;
+        delete e.dataset.sin;
         e.classList.remove('ve');
         setTimeout(
           () => {
+            if (e.dataset.h !== h) return;
             e.innerHTML = h;
             V.palabras(e);
             requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('ve')));
@@ -777,22 +779,55 @@
           e.innerHTML ? 320 : 0,
         );
       },
+      // lo que queda del nombre al apagarle números: 0, midiendo; 1, aún escribe; 2, escribe mal;
+      // 3, se le ha olvidado
+      diceSin() {
+        const e = $('fin-voz'),
+          l = ['', 'aún escribe. Apágale más.', 'ya escribe mal.', 'se le olvida escribir.'][
+            this.olvida || 0
+          ],
+          n = num(this.sin);
+        if (!e.dataset.sin) {
+          this.dice(
+            'Sin <b><span class="cu">' +
+              n +
+              '</span></b> de sus números,<br><span class="l2">&nbsp;</span>',
+          );
+          e.dataset.sin = '-';
+          setTimeout(() => {
+            if (this.sin && e.dataset.sin) this.diceSin();
+          }, 340);
+          return;
+        }
+        const b = e.querySelector('.cu');
+        let q = e.querySelector('.l2');
+        if (!b || !q) return;
+        b.textContent = n;
+        if (e.dataset.sin === (l || '-')) return;
+        e.dataset.sin = l || '-';
+        q = q.closest('.pal') || q;
+        const s = document.createElement('span');
+        s.className = 'l2 aun';
+        s.innerHTML = l || '&nbsp;';
+        V.palabras(s);
+        q.replaceWith(s);
+        requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove('aun')));
+      },
       texto() {
         const r = this.redes,
           s = $('sigue');
         if (s) s.textContent = this.paso === r.length + 2 ? 'Otra vez' : 'Seguir';
         if (this.elegido) return;
+        if (!this.paso && V.mini && this.sin) return this.diceSin();
         if (this.paso < r.length) {
           const q = r[this.paso];
           this.dice(
             this.paso
               ? `${NOMBRE[q.nombre]}.<br><b>${num(q.n)}</b> números.`
               : V.mini
-                ? this.sin
-                  ? `Sin <b>${num(this.sin)}</b> de sus números,<br>se le olvida escribir.`
-                  : this.vuelve
-                    ? 'Se los devolvemos<br>y vuelve a saber.'
-                    : `Escribe con estos <b>${num(q.n)}</b> números.<br>Apágale unos cuantos.`
+                ? this.vuelve
+                  ? 'Se los devolvemos<br>y vuelve a saber.'
+                  : `Escribe con estos <b>${num(q.n)}</b> números.<br>Apágale unos cuantos.`
                 : `Todo lo que sabe ${NOMBRE[q.nombre].toLowerCase()}:<br><b>${num(q.n)}</b> números. Toca uno.`,
           );
         } else if (this.paso === r.length)
@@ -1089,6 +1124,7 @@
         for (const q of l) this.off.add(q);
         V.mini.apaga(l);
         this.sin = this.off.size;
+        if (this.olvida === 1) this.olvida = 0;
         this.vuelve = false;
         this.elegido = null;
         this.texto();
@@ -1101,7 +1137,7 @@
         }
         this.off = new Set();
         this.cola = new Set();
-        this.sin = 0;
+        this.sin = this.olvida = 0;
         V.mini?.devuelve();
       },
       escribe(dt) {
@@ -1119,12 +1155,28 @@
           this.dedo = [...p(k), this.cam.z * 0.07];
         }
         this.aplica();
+        const q = V.mini.queda();
         if (this.off.size) {
           this.quieto0 = (this.quieto0 || 0) + dt;
-          if (this.quieto0 > (this.solo ? 2.1 : 3.2)) {
+          const k = this.olvida || 0,
+            j =
+              q == null
+                ? k
+                : q < 0.5
+                  ? 3
+                  : q < 0.74
+                    ? Math.max(k, 2)
+                    : k || (this.quieto0 > 0.9 ? 1 : 0);
+          if (j !== k) {
+            this.olvida = j;
+            this.texto();
+          }
+          if (this.quieto0 > (this.solo ? 2.1 : j > 1 ? 3.2 : 6)) {
             this.enciende();
-            V.mini.siembra();
-            this.vuelve = true;
+            if (j > 1) {
+              V.mini.siembra();
+              this.vuelve = true;
+            }
             this.texto();
           }
         }
@@ -1353,7 +1405,7 @@
           l.forEach(
             (q, i) =>
               (e.children[i].style.transform =
-                `translate(${Math.max(innerWidth < 700 ? 18 : 28, q[0]).toFixed(1)}px,${q[1].toFixed(1)}px) translateY(-100%)`),
+                `translate(${Math.max(innerWidth < 700 ? 18 : 28, q[0]).toFixed(1)}px,${Math.max(innerWidth < 700 ? (innerHeight > 640 ? 96 : 78) : 0, q[1]).toFixed(1)}px) translateY(-100%)`),
           );
       },
     };

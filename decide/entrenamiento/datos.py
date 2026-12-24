@@ -978,7 +978,7 @@ def pon_en_la_pieza(cifras_sueltas):
     objeto = re.sub(r'"(\w+)":', r"\1:", json.dumps(cifras_sueltas, separators=(",", ":")))
     codigo = open("web/decide.js").read()
     codigo, cambios = re.subn(
-        r"const MEDIDO=\{[^}]*\};", lambda _: f"const MEDIDO={objeto};", codigo
+        r"const MEDIDO\s*=\s*\{[^}]*\};", lambda _: f"const MEDIDO = {objeto};", codigo
     )
     assert cambios == 1
     with open("web/decide.js", "w") as f:

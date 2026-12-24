@@ -10,7 +10,7 @@ pesos=$2
 comienzos=$3
 K=$4
 maestro=$5
-export MOTOR=trabajo/motor2/
+export MOTOR=../motor2/
 set -e
 
 python3 ../motor2/exporta.py $pesos r$n.js | tail -1
