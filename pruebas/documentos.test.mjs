@@ -64,8 +64,26 @@ test('la tabla de cuerpos nuevos de libre/LEEME.md dice lo que hay en sus medida
     `en ${conAzar.azar.manoConAzar.bien} de los sorteados, pero solo en ${conAzar.reves.manoConAzar.bien} con una pata del revés y en ${conAzar.lado.manoConAzar.bien} con todas al mismo lado`,
     `con dos centros anda en ${unCentro.dos.con.bien} de 192, y con más, en ${Math.max(...['tres', 'ciempies', 'largo'].map((c) => unCentro[c].con.bien))} como mucho`,
     `de los sorteados andan ${tercio.azar.con.bien} en vez de ${raros.azar.con.bien}`,
+    `con cuatro centros, ${tercio.ciempies.con.bien} en vez de ${raros.ciempies.con.bien}, y con seis, ${tercio.largo.con.bien} en vez de ${raros.largo.con.bien}`,
+    `llegan a esa velocidad ${pocas.tresPatas.con.rapidos}, pero solo ${pocas.tresPatas.con.dePie} van de pie`,
   ])
     assert.ok(t.includes(frase), frase);
+
+  // Desmontar y volver a montar
+  const m = (f) => JSON.parse(texto(`cuerpo/entrenamiento/libre/montaje/${f}.json`));
+  const es = (x) => String(x).replace('.', ',');
+  const cuadros = [['Ciempiés de doce patas', 'ciempies'], ['El de cinco patas', 'cinco-patas'], ['Una pata arrancada', 'cinco-patas-arrancada']];
+  for (const [que, f] of cuadros) {
+    const l = [m(f), m(`${f}-con-formula-y-azar`), m(`${f}-con-formula`)];
+    assert.ok(l.every((x) => x.bien === 100 && x.total === 100), que);
+    const fila = t.split('\n').find((x) => x.startsWith(`| ${que} |`)).replaceAll('**', '');
+    assert.equal(fila, `| ${que} | ${l.flatMap((x) => [es(x.mediana), es(x.max)]).join(' | ')} |`);
+  }
+  const controles = [['Desmontada, con los mensajes cortados', 'cinco-patas-sin-mensajes'], ['Desmontada, con la red de las patas apagada', 'cinco-patas-patas-apagadas'], ['Una pata arrancada, con los mensajes cortados', 'cinco-patas-arrancada-sin-mensajes'], ['Una pata arrancada, con su red apagada', 'cinco-patas-arrancada-pata-apagada'], ['Una pata arrancada, y el cuerpo se va', 'cinco-patas-arrancada-se-va']];
+  for (const [que, f] of controles) {
+    const fila = t.split('\n').find((x) => x.startsWith(`| ${que} |`));
+    assert.deepEqual([...fila.matchAll(/\| (\d+)/g)].map((x) => +x[1]), [m(f).bien, m(`${f}-con-ayuda`).bien], que);
+  }
 });
 
 test('la que caza: su datos.js sale otra vez, igual, de las partidas guardadas', () => {
@@ -100,4 +118,12 @@ test('la que escribe: sus cifras salen otra vez, iguales, de los registros y de 
   const casos = JSON.parse(texto('entrenamiento/examen/examen.json'));
   for (const [red, k] of [['nada', 'sin'], ['memoria', 'memoria'], ['todo', 'con']])
     assert.equal(tercera.filas.find((f) => f.red === red).seReconoce, casos[k].herida_en_100.paso_2000.se_lee_pct);
+});
+
+test('el cuaderno de entrenamientos de la obra sale otra vez de los registros', () => {
+  const salida = path.join(carpeta(), 'datos.js');
+  const r = spawnSync('node', [ruta('herramientas/cuaderno.mjs'), salida], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const sale = (f) => JSON.stringify(datos('cuaderno', f));
+  assert.equal(sale(path.relative(RAIZ, salida)), sale('web/datos-cuaderno.js'));
 });

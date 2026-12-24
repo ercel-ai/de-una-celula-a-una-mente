@@ -26,7 +26,7 @@ The first version of this repository said that searching without the network won
 
 And that was not the best rival either. A similar rule with no search, which picks in one go the joint move that takes the most ground from the prey, wins 464. Searching with it does not make it better. The network still wins more, 479, and faster. But that is the difference, not all or nothing.
 
-When we shared out the credit between the two parts of the network, we rushed again. With its preferences and the rule's value it wins 470, and with its value and no preferences, 446. We wrote that its preferences were what counted most. One mixture was missing, its value with the rule's preferences, and an AI reviewer measured it: 478. There is no telling which of the two counts for more.
+When we shared out the credit between the two parts of the network, we rushed again. With its preferences and the rule's value it wins 474, and with its value and no preferences, 446. We wrote that its preferences were what counted most. One mixture was missing, its value with the rule's preferences, and an AI reviewer measured it: 478. There is no telling which of the two counts for more.
 
 The lesson: before saying that something is essential, put in its place the best cheap substitute we can think of, not noise.
 
@@ -70,7 +70,7 @@ Then we said that what it had going for it was getting up, and we were wrong twi
 
 Putting itself back together was left, and we wrote that we had not tried it with a formula. An AI judge tried it: 98 out of 100. Searching its numbers properly, it is 100 out of 100, the same as the network. It takes longer, a median of 9.6 seconds against 6.7.
 
-What is left of the network is how it does it. The formulas are given a shared clock, the heading in every leg and which ones are missing. The network has neither the clock nor the list, and only the centre and the first segment of a loose leg are told the heading. The parts tell each other the rest, with the same numbers in every one. That is what we say about it.
+What is left of the network is how it does it. The formulas are given a shared clock, the heading in every leg and which ones are missing. The network has neither the clock nor the list, and only the centre is told the heading. It is also told how many legs it has left, but not which ones, and the first segment of a loose leg is told where its body is. The parts tell each other the rest, with the same numbers in every one. That is what we say about it.
 
 The programs and the measurements: `cuerpo/entrenamiento/controles/`.
 
@@ -138,7 +138,7 @@ Records: `entrenamiento/registros/intento-fallido/` and `entrenamiento/examen/or
 
 ## Practising old age did not make it last longer
 
-A wounded letter repairs itself in a hundred steps and then slowly loses its shape: by step 2,000 the mean similarity has dropped from 0.91 to 0.64. In training it hardly ever reaches that age, so we tried making it practise with much older letters, up to 2,600 steps. Four attempts, and none improves on the page's network. The one that got furthest grows worse, 0.84 instead of 0.91, and does not hold on any longer at the end either, 0.61. All four were thrown away. The network may be too small for both things; we have not checked with a larger one.
+A letter grows to a mean similarity of 0.91. Wounded, in a hundred steps it gets back to 0.79, not all the way, and then slowly loses its shape: by step 2,000 it is at 0.64. Without a wound it drops too, to 0.72. In training it hardly ever reaches that age, so we tried making it practise with much older letters, up to 2,600 steps. Four attempts. Three were dropped because the training error did not come down, and only the one that got furthest took the exam. It grows worse, 0.84 instead of 0.91. Wounded, by step 1,000 it is read slightly more often, 265 times out of 288 against 253, but by step 2,000 no longer, and it looks less like the letter, 0.61. All four were thrown away. The network may be too small for both things; we have not checked with a larger one.
 
 Records, program and exam: `entrenamiento/registros/intento-larga-vida/`.
 

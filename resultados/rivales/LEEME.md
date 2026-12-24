@@ -17,7 +17,7 @@ La regla suma dos cosas: a cuántos sitios llega la presa antes que nadie y lo l
 | la regla | la red | 1 y 0,6 | 478 | 16,3 |
 | la red | la red | | **479** | 14,4 |
 
-Sin preferencias no llega ninguna de las dos. Con ellas, basta con que la red ponga una de las dos partes para quedarse muy cerca de la red entera, y ahí mandan pocas partidas: no se puede decir cuál de las dos pone más. En una versión anterior dijimos que eran sus preferencias. Faltaba medir la mezcla contraria, y un revisor de IA la midió.
+Sin preferencias no llega ninguna de las dos. Con ellas, la regla en las dos partes gana 462 o 465; con la red en una de las dos, de 470 a 478, y con la red en las dos, 479. Ahí mandan pocas partidas. Comparando filas con los mismos pesos, 470 con 476 y 474 con 478, no se puede decir cuál de las dos partes pone más. En una versión anterior dijimos que eran sus preferencias. Faltaba medir la mezcla contraria, y un revisor de IA la midió.
 
 Y sin imaginar, comparando de golpe todas las jugadas de las tres:
 

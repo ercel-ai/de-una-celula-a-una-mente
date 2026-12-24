@@ -1,4 +1,4 @@
-// Las cifras que la obra lleva escritas a mano en sus textos son las que hay en las medidas.
+// Las principales cifras que la obra lleva escritas a mano en sus textos son las que hay en las medidas.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
@@ -8,6 +8,10 @@ import { datos, partidas, repetidas, ruta, texto } from './comun.mjs';
 const json = (f) => JSON.parse(texto(f));
 const es = (x, d) => x.toFixed(d).replace('.', ',');
 const lista = (l) => `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`;
+const filas = (t) => {
+  const [cabeza, ...resto] = t.trim().split('\n').map((l) => l.split(','));
+  return resto.map((l) => Object.fromEntries(l.map((v, i) => [cabeza[i], v])));
+};
 const medida = 'decide/entrenamiento/medidas';
 
 test('la que caza: las cifras de web/decide.js', () => {
@@ -15,6 +19,9 @@ test('la que caza: las cifras de web/decide.js', () => {
   const [examen, unpaso, mano, ciegas, rivales] = ['examen', 'unpaso', 'mano', 'ciegas'].map((d) => partidas(`${medida}/${d}`)).concat(partidas('resultados/rivales'));
   const { cuadro, examen: e } = datos('decide');
   const [con, sin] = ['con', 'sin'].map((c) => repetidas(c));
+  const enPagina = partidas(`${medida}/pagina`);
+  const mundos = [1, 2, 3].flatMap((i) => filas(texto(`${medida}/examen/42420${i}-mundos.csv`)));
+  const conDos = mundos.map((m) => +m.escapa_con_dos);
   const son = {
     con: examen['s2.bin:1200'].gana,
     segundos: es(examen['s2.bin:1200'].segundos, 1),
@@ -35,8 +42,18 @@ test('la que caza: las cifras de web/decide.js', () => {
     siempre: es(e.calculo.diciendo_siempre.error, 1),
     otros: Object.entries(partidas(`${medida}/otrosmundos`)).find(([k]) => k.endsWith(':1200'))[1].gana,
     de: examen.directas.de,
+    pag: enPagina['pagina:1200'].gana,
+    pagsola: enPagina['pagina:0'].gana,
+    corta: partidas(`${medida}/sinterreno`)['sin-terreno.bin:1200'].gana,
+    mundos: mundos.length,
+    dos: conDos.filter((x) => x > 0).length,
+    sitios: Math.floor(100 * Math.min(...conDos.filter((x) => x > 0))),
+    millones: 10 * Math.round(mundos.reduce((a, m) => a + m.posiciones / 1e7, 0) / mundos.length), // «unos»
   };
+  assert.deepEqual(Object.keys(M).sort(), Object.keys(son).sort(), 'hay alguna cifra que no se comprueba');
   for (const [k, v] of Object.entries(son)) assert.deepEqual(JSON.parse(JSON.stringify(M[k])), v, k);
+  const [, antes, ahora] = texto('web/escenas.js').match(/bajó la caza de ([\d,]+) a ([\d,]+) segundos/);
+  assert.ok(JSON.stringify(datos('decide')).includes(`tarda ${ahora} segundos en vez de ${antes}`));
 });
 
 test('la que anda: las cifras de los textos de web/escenas.js', () => {
@@ -46,6 +63,7 @@ test('la que anda: las cifras de los textos de web/escenas.js', () => {
   const volcada = json('cuerpo/entrenamiento/controles/volcada/medidas.json');
   const seLevantan = (q) => volcada[q].velocidad.filter((v, i) => v >= 0.5 && volcada[q].de_pie[i] >= 0.9).length;
   const tarda = (q) => es(json(`cuerpo/entrenamiento/controles/montarse/medidas/${q}-desmontada.json`).mediana, 1);
+  const pata = json('cuerpo/entrenamiento/controles/montarse/medidas/pata-desmontada.json');
   for (const frase of [
     `se levantan ${seLevantan('marcha_relevo')} de 192 veces; la red, ${seLevantan('red')}.`,
     `${tarda('red')} segundos de mediana contra ${tarda('pata')}`,
@@ -53,6 +71,7 @@ test('la que anda: las cifras de los textos de web/escenas.js', () => {
     `va a ${es(red.sorteados_5.media, 2)} metros por segundo; repetida tres veces desde cero, a ${lista(otras.map((x) => es(x, 2)))}`,
     `${seLevantan('red')} de 192 esta; ${lista([1, 2, 3].map((i) => seLevantan(`repetida_${i}`)))} las otras`,
     `casi se paran ${red.sorteados_cruz2seco.parados} de 192`,
+    `'${pata.bien} de ${pata.total}', ${pata.en9}, '${es(pata.mediana, 1)} s'`,
   ])
     assert.ok(t.includes(frase), `web/escenas.js no dice «${frase}»`);
 });
@@ -65,11 +84,12 @@ test('la que anda: la tabla de cuerpos nuevos que lleva web/cuerpo.js', () => {
     'Tres cuerpos unidos': 'tres',
     'Seis cuerpos en fila, con doce patas': 'largo',
     'Cada pata de un tamaño': 'distintas',
-    'Todo al azar, 192 formas distintas': 'azar',
     'Una pata colgada de otra': 'colgada',
     'Una pata del revés': 'reves',
     'Todas las patas al mismo lado': 'lado',
   };
+  // Alguna forma se repite: la obra dejará de decir «formas distintas»
+  assert.equal(tabla.find(([q]) => q.startsWith('Todo al azar'))?.[1], raros.azar.con.bien);
   assert.ok(texto('web/cuerpo.js').includes(`De los sorteados al azar, ${raros.azar.mano.bien}.`));
   for (const [que, clase] of Object.entries(son)) {
     const fila = tabla.find(([q]) => q === que);

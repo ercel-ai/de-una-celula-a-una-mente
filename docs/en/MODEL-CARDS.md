@@ -24,7 +24,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | | |
 |---|---|
 | What it does | Moves a body where it is asked to go. It practised with one centre and three to six equal legs, and it also walks with many others, with up to six centres and twelve legs. If it loses a leg it changes its step, and the loose leg comes back |
-| Type | A network with memory, copied into every part of the body. Each copy hears the ones it touches, and only the one at the centre knows where to go |
+| Type | A network with memory, copied into every part of the body. Each copy hears the ones it touches, and only the one at the centre is told where to go |
 | Size | 8,690 parameters (17 kB) |
 | Learned from | Practice in our own simulated physics: random bodies, grounds and pushes. It has never seen anyone walk |
 | Training | PPO from scratch. 1,536 bodies at once, 96 million decisions, 44 minutes. For the first 35 it used two of the four cores. With reversed knees (every knee bends the opposite way from what it is told), 41 million more, in 16 minutes |

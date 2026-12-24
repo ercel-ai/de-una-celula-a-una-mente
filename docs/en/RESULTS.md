@@ -139,7 +139,9 @@ One wave per leg and 18 numbers searched for in the same physics, with no networ
 | Time spent fallen or dragging on the ground, with 5 legs | 0% | 0.1% | 0.1% | 1.5% | 75.3% | 27.4% |
 | Time spent fallen or dragging on the ground, if it starts tipped over | 2.5% | 85.9% | 0.7% | 5% | 97.8% | 87.6% |
 
-Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with reversed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+With the same action noise as the network, the two that take turns go at 0.95 metres per second with 5 legs, at 0.87 just after losing one, at 0.3 on hills and at 0.29 on steps.
+
+Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with reversed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre, and with it, how many legs it has left. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
 ### Who gets up if it starts tipped over
 
@@ -153,6 +155,7 @@ The same 192 bodies, on their side or upside down. They have 6 seconds to get up
 | The network, repeat 2 | 160 | 132 | 168 |
 | The network, repeat 3 | 159 | 131 | 162 |
 | Two gaits taking turns | 189 | 161 | 191 |
+| Both, with the same action noise as the network | 187 | 159 | 191 |
 | One gait that practised everything | 171 | 143 | 183 |
 | Upright gait, which did not practise tipped over | 27 | 0 | 27 |
 | Gait with 13 numbers, which did | 8 | 2 | 186 |
@@ -231,7 +234,7 @@ The same exam, with one centre and equal legs. Three to six is what it did pract
 | Five legs | 192 of 192 | 0.89 | 192 of 192 | 1.05 |
 | Six legs | 192 of 192 | 0.89 | 192 of 192 | 1.05 |
 
-**A centipede with six centres and twelve legs, taken apart.** It puts itself back together 100 times out of 100, in a median of 6.4 seconds (12.8 at worst). With no help from the program and in less than half a minute the twelve legs attach again, although not always in the same place. With the messages cut, none of the 100 times. A formula also rebuilds it all 100 times, in a median of 7.8 seconds. It is the same one as before, not tuned again and with no action noise, and at worst it takes 27.4. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
+**A centipede with six centres and twelve legs, taken apart.** It puts itself back together 100 times out of 100, in a median of 6.4 seconds (12.8 at worst). With no help from the program and in less than half a minute the twelve legs attach again, although not always in the same place. With the messages cut, none of the 100 times. A formula, with the same action noise, also rebuilds it all 100 times, in a median of 8.9 seconds. It is the same one as before, not tuned again, and at worst it takes 21.4. Without that noise, a median of 7.8 and 27.4 at worst. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
 
 ### Where it fails
 
@@ -240,7 +243,7 @@ The same exam, with one centre and equal legs. Three to six is what it did pract
 - If it loses three legs at once, 161 of 192 almost stop.
 - With no action noise it is slower: 0.70 m/s instead of 0.90. With reversed knees, after practising, 0.39 instead of 0.77, and 79 of 192 almost stop.
 - The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at 0.68, 0.75 and 0.69 m/s, and just after losing a leg 6, 31 and 21 of 192 almost stop; in this one, none. What comes out every time: without messages they stop, and if they start tipped over 177, 160 and 159 of 192 get up (this one, 184).
-- Walking, getting up and putting itself back together do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at 1.04 m/s (this one, 0.90) and get up 189 times out of 192 (this one, 184). With another formula for the loose legs they put themselves back together 100 times out of 100, in a median of 9.6 seconds (this one, 6.7). But they need a shared clock, and every leg has to know the heading and which legs are missing.
+- Walking, getting up and putting itself back together do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at 1.04 m/s (this one, 0.90) and get up 189 times out of 192 (this one, 184). That is with no action noise, which hinders them; with the same noise as this one, 0.95 m/s and 187. With another formula for the loose legs they put themselves back together 100 times out of 100, in a median of 9.6 seconds (this one, 6.7). But they need a shared clock, and every leg has to know the heading and which legs are missing.
 - With all five legs on the same side it does not walk: 1 out of 192. With one upside down, 128. And with three legs, although it practised with them, only 52 go upright and at half a metre per second or more; with four, 180.
 - If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds.
 - It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after 9 seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay.

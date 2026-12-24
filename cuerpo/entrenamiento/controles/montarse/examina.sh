@@ -5,7 +5,7 @@
 #   ./examina.sh red  → lo mismo con la red, para comparar
 #   AZAR=0 ./examina.sh pata → medidas/pata-sin-azar-*.json. Sin el azar en los gestos, que la página pone siempre y con el que la fórmula no practicó
 set -e
-cd "$(dirname "$0")"; AQUI=$PWD; N=$1; SAL=$N${AZAR:+-sin-azar}; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+cd "$(dirname "$0")"; AQUI=$PWD; N=$1; [ "${AZAR:-0}" = 0 ] || { echo "AZAR solo puede ser 0"; exit 1; }; SAL=$N${AZAR:+-sin-azar}; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp ../../*.h ../../web.cpp ../../compila.sh ../../montaje.mjs ../marcha-18/{marcha,relevo}.h ./*.h "$T"; cp -r ../../web_inc "$T"
 mkdir "$T/cuerpo"; cp ../../../fuentes/obrero.js "$T/cuerpo"; cp ../../centro/run2/fin_fin.bin "$T/red.bin"; echo '{"final":"red.bin"}' > "$T/RED.json"
 cd "$T"

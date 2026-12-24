@@ -26,7 +26,7 @@ La primera versión de este repositorio decía que buscar sin la red no ganaba n
 
 Y tampoco era ese el mejor rival. Una regla parecida pero sin búsqueda, que elige de golpe la jugada de los tres que más terreno le quita a la presa, gana 464. Buscar con ella no la mejora. La red sigue ganando más, 479, y más deprisa. Pero la diferencia es esa, no todo o nada.
 
-Al repartir el mérito entre las dos partes de la red volvimos a correr. Con sus preferencias y el valor de la regla gana 470, y con su valor y ninguna preferencia, 446. Escribimos que lo que más ponía eran sus preferencias. Faltaba una mezcla, su valor con las preferencias de la regla, y la midió un revisor de IA: 478. No se puede decir cuál de las dos pone más.
+Al repartir el mérito entre las dos partes de la red volvimos a correr. Con sus preferencias y el valor de la regla gana 474, y con su valor y ninguna preferencia, 446. Escribimos que lo que más ponía eran sus preferencias. Faltaba una mezcla, su valor con las preferencias de la regla, y la midió un revisor de IA: 478. No se puede decir cuál de las dos pone más.
 
 La lección: antes de decir que algo es imprescindible, poner en su lugar el mejor sustituto barato que se nos ocurra, no ruido.
 
@@ -70,7 +70,7 @@ Entonces dijimos que lo suyo era levantarse, y nos equivocamos dos veces más. L
 
 Quedaba volver a montarse, y escribimos que con una fórmula no lo habíamos intentado. Lo intentó un juez de IA: 98 de 100. Buscando bien sus números, son 100 de 100, igual que la red. Tarda más, 9,6 segundos de mediana contra 6,7.
 
-Lo que queda de la red es cómo lo hace. A las fórmulas se les da un reloj común, el rumbo en todas las patas y cuáles faltan. La red no tiene ni el reloj ni la lista, y el rumbo solo se les dice al centro y al primer tramo de una pata suelta. Lo demás se lo cuentan las piezas entre ellas, con los mismos números en cada una. Eso es lo que decimos de ella.
+Lo que queda de la red es cómo lo hace. A las fórmulas se les da un reloj común, el rumbo en todas las patas y cuáles faltan. La red no tiene ni el reloj ni la lista, y el rumbo solo se le dice al centro. Se le dice también cuántas patas le quedan, sin decirle cuáles, y al primer tramo de una pata suelta, dónde está su cuerpo. Lo demás se lo cuentan las piezas entre ellas, con los mismos números en cada una. Eso es lo que decimos de ella.
 
 Los programas y las medidas: `cuerpo/entrenamiento/controles/`.
 
@@ -138,7 +138,7 @@ Registros: `entrenamiento/registros/intento-fallido/` y `entrenamiento/examen/or
 
 ## Practicar de vieja no la hizo durar más
 
-La letra herida se rehace en cien pasos y luego se va deformando: con 2.000 pasos el parecido medio ha bajado de 0,91 a 0,64. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos, y ninguno mejora a la de la página. El que llegó más lejos crece peor, 0,84 en vez de 0,91, y al final tampoco aguanta más, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
+La letra crece hasta un parecido medio de 0,91. Herida, en cien pasos vuelve hasta 0,79, no del todo, y luego se va deformando: a los 2.000 pasos está en 0,64. Sin herirla también baja, hasta 0,72. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos. Tres se dejaron porque el error al practicar no bajaba, y solo el que llegó más lejos pasó el examen. Crece peor, 0,84 en vez de 0,91. Herida, a los 1.000 pasos se lee algo más, 265 veces de 288 contra 253, pero a los 2.000 ya no, y se parece menos, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
 
 Registros, programa y examen: `entrenamiento/registros/intento-larga-vida/`.
 

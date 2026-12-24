@@ -1,6 +1,6 @@
 # Volver a montarse con una fórmula
 
-¿Hace falta una red para que las patas sueltas vuelvan al cuerpo? No. Un juez de IA que revisó este repositorio escribió una fórmula que lo hacía 98 de 100 veces, en 12,8 segundos de mediana (`medidas/juez-*.json`). Aquí está la misma idea con sus números buscados en la misma física, y lo hace siempre:
+¿Hace falta una red para que las patas sueltas vuelvan al cuerpo? No. Un juez de IA que revisó este repositorio escribió una fórmula que lo hacía 98 de 100 veces, en 12,8 segundos de mediana (`juez.h` y `medidas/juez-*.json`). Aquí está la misma idea con sus números buscados en la misma física, y lo hace siempre:
 
 | Quién manda | Desmontada entera | Mediana (s) | Peor (s) | Le arrancan una pata | Mediana (s) | Peor (s) |
 |---|---|---|---|---|---|---|
@@ -20,5 +20,6 @@ clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -Wno-everything -I../.
 ./busca 400 1 > pata.h     # unos diez minutos con cuatro núcleos
 ./examina.sh pata          # medidas/pata-*.json, un cuarto de minuto
 ./examina.sh red           # medidas/red-*.json
+./examina.sh juez          # medidas/juez-*.json, la primera
 AZAR=0 ./examina.sh pata   # medidas/pata-sin-azar-*.json; con red, igual
 ```

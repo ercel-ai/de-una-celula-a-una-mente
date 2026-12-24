@@ -1,6 +1,6 @@
 #!/bin/bash
 # Qué cambia si se cambia el motor. Tres pruebas, con los mismos cuerpos que raros.json; deja una medida de cada en variantes/.
-#   ./variantes.sh [cuántos cuerpos] [semilla]      unos diez minutos con cuatro núcleos
+#   ./variantes.sh [cuántos cuerpos] [semilla]      dos o tres minutos con cuatro núcleos
 set -e
 cd "$(dirname "$0")"; AQUI=$PWD; N=${1:-192}; SEM=${2:-20261224}; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir -p variantes
 cambia() { # carpeta, archivo, lo que dice, lo que pasa a decir
@@ -22,7 +22,7 @@ cambia un-centro-la-ve mundo.h 'if (!c.t.niv[b]) return F(1);' 'if (!c.t.niv[b])
 cambia centros-a-un-tercio red.h 'u[k] = s[t.pad[b]][k] * (unida[b] * NERVIO);' 'u[k] = s[t.pad[b]][k] * (unida[b] * (centro ? ENTRE : 1.f) * NERVIO);'
 cambia centros-a-un-tercio red.h 'centro && t.niv[j] ?' 'centro ?'
 mide() { (cd "$T/$1" && bash compila.sh); MOTOR="$T/$1/libre.wasm" QUIEN=$2 node mide.mjs "$3" "$N" "$SEM" "$AQUI/variantes/$1.json" > "$AQUI/variantes/$1.txt"; }
-mide formula-con-azar manoConAzar cinco,reves,dosreves,colgada,lado,ciempies,largo,azar &
-mide un-centro-la-ve con dos,tres,ciempies,largo &
-mide centros-a-un-tercio con dos,tres,ciempies,largo,azar &
-wait; tail -n +1 variantes/*.txt
+mide formula-con-azar manoConAzar cinco,reves,dosreves,colgada,lado,ciempies,largo,azar & A=$!
+mide un-centro-la-ve con dos,tres,ciempies,largo & B=$!
+mide centros-a-un-tercio con dos,tres,ciempies,largo,azar & C=$!
+wait $A; wait $B; wait $C; tail -n +1 variantes/*.txt

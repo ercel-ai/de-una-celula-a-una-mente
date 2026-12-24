@@ -139,7 +139,9 @@ Una onda por pata y 18 números buscados en la misma física, sin red ni memoria
 | Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 0,1 % | 1,5 % | 75,3 % | 27,4 % |
 | Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 0,7 % | 5 % | 97,8 % | 87,6 % |
 
-Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Con el mismo azar en los gestos que la red, las dos que se turnan van a 0,95 metros por segundo con 5 patas, a 0,87 recién perdida una, a 0,3 en colinas y a 0,29 en escalones.
+
+Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y con él, cuántas patas le quedan. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
 ### Quién se levanta si empieza volcada
 
@@ -153,6 +155,7 @@ Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y a
 | La red, repetida 2 | 160 | 132 | 168 |
 | La red, repetida 3 | 159 | 131 | 162 |
 | Dos marchas que se turnan | 189 | 161 | 191 |
+| Las dos, con el mismo azar en los gestos que la red | 187 | 159 | 191 |
 | Una marcha que practicó de todo | 171 | 143 | 183 |
 | Marcha erguida, que no practicó volcada | 27 | 0 | 27 |
 | Marcha de 13 números, que sí | 8 | 2 | 186 |
@@ -231,7 +234,7 @@ El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí pra
 | Cinco patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
 | Seis patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
 
-**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar 100 de 100 veces, en 6,4 segundos de mediana (la peor, 12,8). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las 100 veces. Una fórmula también lo rehace las 100, en 7,8 segundos de mediana. Es la de antes, sin volver a ajustarla y sin azar en los gestos, y la peor vez tarda 27,4. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
+**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar 100 de 100 veces, en 6,4 segundos de mediana (la peor, 12,8). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las 100 veces. Una fórmula, con el mismo azar en los gestos, también lo rehace las 100, en 8,9 segundos de mediana. Es la de antes, sin volver a ajustarla, y la peor vez tarda 21,4. Sin ese azar, 7,8 de mediana y 27,4 la peor. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
 
 ### Dónde falla
 
@@ -240,7 +243,7 @@ El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí pra
 - Si pierde tres patas de golpe, 161 de 192 casi se paran.
 - Sin nada de azar en los gestos va más despacio: 0,70 m/s en vez de 0,90. Con las rodillas cruzadas y tras practicar, 0,39 en vez de 0,77, y 79 de 192 casi se paran.
 - La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a 0,68, 0,75 y 0,69 m/s, y recién perdida una pata casi se paran 6, 31 y 21 de 192; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan 177, 160 y 159 de 192 (esta, 184).
-- Andar, levantarse y volver a montarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a 1,04 m/s (esta, 0,90) y se levantan 189 de 192 (esta, 184). Con otra fórmula para las patas sueltas se vuelven a montar 100 de 100 veces, en 9,6 segundos de mediana (esta, 6,7). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.
+- Andar, levantarse y volver a montarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a 1,04 m/s (esta, 0,90) y se levantan 189 de 192 (esta, 184). Es sin azar en los gestos, que les estorba; con el mismo que esta, 0,95 m/s y 187. Con otra fórmula para las patas sueltas se vuelven a montar 100 de 100 veces, en 9,6 segundos de mediana (esta, 6,7). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.
 - Con las cinco patas al mismo lado no anda: 1 de 192. Con una del revés, 128. Y con tres patas, aunque las practicó, solo 52 van de pie y a medio metro por segundo o más; con cuatro, 180.
 - Si el cuerpo se va y no espera a su pata, 6 de 100 no lo alcanzan en 40 segundos.
 - No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados 9 segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.

@@ -10,11 +10,13 @@ for d in ../../../../resultados/desde-cero/anda-*; do n=$((n + 1)); cp "$d/anda.
 (cd "$T/red"; node datos.mjs "$T/red.json" levanta "$QUIEN")
 # examina.sh monta el motor de cada marcha en una carpeta suya; aquí se le pide esa carpeta y otro examen
 for N in sana erguida completa volcada levanta relevo; do SOLO=levanta DEJA="$T/$N.json" MAS="$AQUI/mide.mjs" bash ../marcha-18/examina.sh $N; done
+AZAR=1 SOLO=levanta DEJA="$T/con-azar.json" MAS="$AQUI/mide.mjs" bash ../marcha-18/examina.sh relevo  # la mejor, con el mismo azar en los gestos que la red
 python3 - <<'P'
 import json, os
 T = os.environ["T"]
 r = json.load(open(f"{T}/red.json"))
 for n in ("sana", "erguida", "completa", "volcada", "levanta", "relevo"): r["marcha_" + n] = json.load(open(f"{T}/{n}.json"))["red"]
+r["marcha_relevo_con_azar"] = json.load(open(f"{T}/con-azar.json"))["red"]
 json.dump(r, open("medidas.json", "w"))
 for k, v in r.items():
     j = list(zip(v["velocidad"], v["de_pie"]))

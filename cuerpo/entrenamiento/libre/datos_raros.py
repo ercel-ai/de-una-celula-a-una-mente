@@ -28,7 +28,7 @@ CONDICIONES = (
 )
 NOTA = (
     "Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. "
-    "Con los mensajes cortados, ninguna de las 100 veces. Una fórmula también lo rehace las 100, en %s segundos de mediana."
+    "Con los mensajes cortados, ninguna de las 100 veces. Una fórmula, con el mismo azar en los gestos, también lo rehace las 100, en %s segundos de mediana."
 )
 
 
@@ -39,7 +39,7 @@ def lee(f):
 
 def datos():
     r, junto, mudo = lee("raros.json"), lee("montaje/ciempies.json"), lee("montaje/ciempies-sin-mensajes.json")
-    formula = lee("montaje/ciempies-con-formula.json")
+    formula = lee("montaje/ciempies-con-formula-y-azar.json")
     assert mudo["bien"] == 0 and formula["bien"] == 100  # la nota lo dice
     a = r["azar"]
     resumen = lambda q: {k: q[k] for k in ("media", "parados", "bien")}

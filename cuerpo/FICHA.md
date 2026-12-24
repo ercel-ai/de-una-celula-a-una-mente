@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Qué hace | Mueve un cuerpo hacia donde se le pide. Practicó con un centro y de tres a seis patas iguales, y anda también con muchos otros, de hasta seis centros y doce patas. Si pierde una pata, cambia el paso, y la pata suelta vuelve |
-| Tipo | Una red con memoria, copiada en cada pieza del cuerpo. Cada copia oye a las que toca, y solo la del centro sabe hacia dónde ir |
+| Tipo | Una red con memoria, copiada en cada pieza del cuerpo. Cada copia oye a las que toca, y solo a la del centro se le dice hacia dónde ir |
 | Tamaño | 8.690 números (17 kB) |
 | Aprendió con | Práctica en una física simulada propia: cuerpos, suelos y empujones al azar. No ha visto a nadie andar |
 | Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 96 millones de decisiones, 44 minutos. Los 35 primeros usó dos de los cuatro núcleos. Con las rodillas cruzadas (todas doblan al revés de lo que se les pide), 41 millones más, en 16 minutos |

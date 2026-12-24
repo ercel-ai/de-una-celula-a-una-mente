@@ -1,8 +1,8 @@
 # Que la letra dure 2.000 pasos
 
-No ha salido. En la página la letra herida se rehace en unos cien pasos y luego se va perdiendo: el parecido medio pasa de 0,91 a 0,64 cuando lleva 2.000. Al practicar casi ninguna llegaba a esa edad: cada unos 430 pasos, de media, empezaba otra de cero (es una cuenta hecha sobre el programa, no una medida).
+No ha salido. En la página la letra crece hasta un parecido medio de 0,91. Herida, vuelve en cien pasos hasta 0,79 y luego se va perdiendo: a los 2.000 está en 0,64. Al practicar casi ninguna llegaba a esa edad: tenían 279 pasos de media, y más de 1.000, solo el 2 % ([`edades.json`](../../examen/edades.json)).
 
-La idea era practicar con letras mucho más viejas, de hasta 2.600 pasos, partiendo de la red de la página. Cuatro intentos, y ninguno la mejora, así que la red de la página sigue siendo la misma.
+La idea era practicar con letras mucho más viejas, de hasta 2.600 pasos, partiendo de la red de la página. Cuatro intentos. Tres se dejaron al ver el error de su registro, que se mide con letras más viejas y no se puede comparar con el de la red de la página. Solo el que llegó más lejos, `l3`, pasó el examen, y no la mejora: la red de la página sigue siendo la misma.
 
 | Intento | Qué se movía | Qué pasó |
 |---|---|---|
@@ -13,12 +13,21 @@ La idea era practicar con letras mucho más viejas, de hasta 2.600 pasos, partie
 
 El examen, con las 36 formas, ocho heridas cada una y la misma semilla para las dos redes. En cada casilla, el parecido medio:
 
-| Red | Paso 100, recién crecida | Paso 2.000, herida en el 100 | Paso 2.000, sin herida | Se lee, herida, al final |
-|---|---|---|---|---|
-| la de la página | **0,913** | **0,637** | **0,721** | 235 de 288 |
-| la de `l3` | 0,840 | 0,607 | 0,668 | 236 de 288 |
+| Red | Paso 100, recién crecida | Paso 2.000, herida en el 100 | Paso 2.000, sin herida | Se lee, herida, en el 1.000 | Y en el 2.000 |
+|---|---|---|---|---|---|
+| la de la página | **0,913** | **0,637** | **0,721** | 253 de 288 | 235 de 288 |
+| la de `l3` | 0,840 | 0,607 | 0,668 | **265** de 288 | 236 de 288 |
 
-Practicar de vieja le cuesta crecer bien, y aun así no aguanta más. Puede que 8.320 números comunes no den para las dos cosas. Lo siguiente sería una red el doble de ancha: otras dos horas de entrenamiento, y el doble de cuentas en el móvil de quien mira. No se ha hecho.
+Practicar de vieja le cuesta crecer bien. A media edad se la lee algo más, pero al final ya no. Puede que 8.320 números comunes no den para las dos cosas. Lo siguiente sería una red el doble de ancha: otras dos horas de entrenamiento, y el doble de cuentas en el móvil de quien mira. No se ha hecho.
 
-- `nca_larga.cpp`: el entrenador, `../../nca.cpp`, con dos opciones. `VIDALARGA=1`: ocho ejemplares por forma en vez de dieciséis, una letra nueva cada cuatro vueltas y edad máxima `EDADMAX`. `GENES=1`: solo se mueven los 128 números de cada forma.
-- `examen.cpp`: el examen de estas dos redes. `e_*.csv.gz`, sus casos; `python3 res.py` los resume. De la red de `l3` no guardamos los números.
+- `nca_larga.cpp`: el entrenador, `../../nca.cpp`, con dos opciones. `VIDALARGA=1`: ocho ejemplares guardados de cada forma en vez de dieciséis, una letra nueva cada cuatro vueltas y edad máxima `EDADMAX`. `GENES=1`: solo se mueven los 128 números de cada forma.
+- `examen.cpp`: el examen de estas dos redes. `e_*.csv.gz`, sus casos; `python3 res.py` los resume.
+
+De la red de `l3` no guardamos los números, y tampoco las órdenes con las que se lanzó cada intento. El examen de la red de la página sí se puede repetir, desde `entrenamiento/`:
+
+```
+I=registros/intento-larga-vida; T=$(mktemp -d); O="-O3 -march=native -ffast-math -fno-finite-math-only -fopenmp"
+g++ $O -DHIDN=128 $I/nca_larga.cpp -o $T/nca_larga
+g++ $O -Iexamen $I/examen.cpp -o $T/examen
+python3 targets.py && $T/examen red-ercel-30000.bin 8 $T/e.csv AB 5    # las medias salen iguales o cambian en milésimas
+```

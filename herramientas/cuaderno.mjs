@@ -2,6 +2,7 @@
 // Añade al cuaderno de entrenamientos de la obra (web/datos-cuaderno.js) los que lista
 // herramientas/cuaderno.json, leyendo cada curva de su registro, y vuelve a sumar los totales.
 //   node herramientas/cuaderno.mjs [salida]
+// El fichero guardado está además pasado por Prettier (100 columnas, comillas simples): los datos son los mismos.
 import fs from 'node:fs';
 import { datos, ruta } from '../pruebas/comun.mjs';
 

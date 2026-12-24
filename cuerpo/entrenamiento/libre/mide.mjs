@@ -16,6 +16,7 @@ const TODOS = {
   manoConAzar: { mano: 1, azar: 0.15 }, // solo vale con el motor que hace variantes.sh
 };
 const QUIEN = process.env.QUIEN?.split(',') ?? ['con', 'sin', 'mano'];
+for (const q of QUIEN) if (!TODOS[q]) throw new Error(`QUIEN: no sé quién es «${q}»`);
 const JUEGAN = Object.fromEntries(QUIEN.map((q) => [q, TODOS[q]]));
 
 let fuente = fs.readFileSync(ruta('cuerpos.js'), 'utf8');
@@ -56,6 +57,8 @@ for (const clase of clases) {
       media: redondo(media),
       parados: casos.filter((x) => x.v < 0.2).length,
       bien: casos.filter((x) => x.v >= 0.5 && x.pie >= 0.9).length,
+      // Se cuenta antes de redondear: con los números guardados salen algunos más
+      ...(que === 'pocas' && { rapidos: casos.filter((x) => x.v >= 0.5).length, dePie: casos.filter((x) => x.pie >= 0.9).length }),
       valores: casos.map((x) => redondo(x.v)),
       pie: casos.map((x) => redondo(x.pie)),
     };
