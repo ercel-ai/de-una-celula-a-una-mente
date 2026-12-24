@@ -1,0 +1,56 @@
+# «La que dibuja» contra sketch-rnn, la red de Google
+
+sketch-rnn (Ha y Eck, 2017) es la red pública de referencia para terminar dibujos. Google publicó los pesos: una red por cosa. Las reglas de la comparación se escribieron antes de terminar un solo dibujo con ella: [`PROTOCOLO.md`](PROTOCOLO.md). Cada cambio lleva su hora y es anterior a la prueba.
+
+**Lo que salió.** Con un solo intento gana la de Google, y por mucho. Eligiendo entre 48, como trabaja la página, gana la nuestra. Contra el mejor modo de la suya, que es no elegir, empate.
+
+Son 752 comienzos de personas, la primera cuarta parte del trazo, de las 94 cosas que tienen las dos. La suya son 94 redes, con 234.492.202 números en total. La nuestra es una sola para 256 cosas, con 4.427.020.
+
+| Cuántos se reconocen, de cada 100 | La nuestra | sketch-rnn | Diferencia, con su margen del 95 % | |
+|---|---|---|---|---|
+| Un intento, la suya a 0,1 de temperatura | 55,3 | 77,3 | −21,9 (−27,4 a −16,5) | gana la suya |
+| Un intento, las dos a 0,62 | 55,3 | 67,7 | −12,4 (−17,8 a −6,8) | gana la suya |
+| Eligiendo entre 48, las dos | 80,3 | 74,5 | 5,9 (1,3 a 10,5) | gana la nuestra |
+| La nuestra entre 48, la suya en su mejor modo | 80,3 | 77,3 | 3,1 (−1,6 a 7,7) | empate |
+
+Terminados por la persona que los empezó se reconocen 78,5; sin terminar, 1,3. Los reconoce el juez de fotos de siempre, otra red que solo ve el dibujo acabado.
+
+| A ciegas, ocho revisores de IA, no personas | Votos a la nuestra | A la suya | Parte de la nuestra, con su margen | |
+|---|---|---|---|---|
+| Un intento, 94 parejas | 93 | 189 | 33 % (23,8 a 42,2) | gana la suya |
+| Eligiendo entre 48, 188 parejas | 369 | 195 | 65,4 % (58,7 a 72,2) | gana la nuestra |
+| La nuestra entre 48, la suya en su mejor modo, 94 parejas | 163 | 119 | 57,8 % (48,2 a 66,7) | empate |
+
+## Por qué sale así
+
+- Trazo a trazo, sus redes dibujan mejor: cada una aprendió una sola cosa. La nuestra reparte entre 256 los mismos números que una de las grandes suyas.
+- La nuestra sube de 55 a 80 al elegir porque aprendió a ponerse nota y vuelve a mirar los ocho mejores para ver si los reconoce. La suya elige por lo probable que ve cada dibujo, y eso no la mejora: baja de 77 a 74.
+- No es la temperatura. Con los comienzos de ajuste, la nuestra a siete temperaturas entre 0,1 y 0,8 va de 49 a 59 con un intento, y de 70 a 81 con 48 (`nuestra_temperaturas.json`, medido después de la prueba, sin cambiar nada).
+
+## Lo que puede inclinar la balanza
+
+- **A favor de la nuestra.** Aprendió con notas de revisores de IA del mismo tipo que los de esta prueba. El juez de fotos no la entrenó, pero la forma de elegir se cambió dos veces por lo que él encontró, con otros dibujos. Y los revisores coinciden entre ellos el 94,3 % de las veces, así que tres votos valen menos que los de tres personas.
+- **A favor de la suya.** Los ajustes (tamaño, temperatura, qué red de las tres que hay de cada cosa) se buscaron con el mismo juez que decide. Y 468 de los 752 dibujos, por lo menos, están entre los que Google publicó para entrenarla. No se le nota: reconoce el 77,1 % de esos y el 77,5 % de los demás.
+- Es de 2017. No es lo último que hay.
+- Las 94 cosas que comparten le cuestan más a la nuestra que las 256: por eso aquí hace 55 y 80, y en su examen, 65 y 82.
+
+## Contado otra vez
+
+- Los 752 dibujos de cada una, pasados otra vez por el juez de fotos con otro programa, en numpy y con números de 32 bits: 415, 580, 510, 604 y 561 en vez de 416, 581, 509, 604 y 560.
+- Los programas de la comparación se reescribieron después para que se puedan leer, y otra sesión comprobó que dibujan lo mismo: los 752 dibujos nuestros salen iguales punto por punto, y los suyos también en los 368 comienzos que se han podido repetir, los de las 46 cosas que bajamos.
+- La red de Google, escrita otra vez aparte y dibujando con otro azar: seis intentos en cada uno de esos 368 comienzos. Se reconocen 78,4 de cada 100 a 0,1 de temperatura, y en la prueba, en esos mismos comienzos, 79,3. A 0,62, 68,8 y 67,9. La primera versión de este segundo programa daba tres puntos menos: se saltaba el primer paso, un movimiento de cero con el que esas redes aprendieron a empezar.
+
+## Qué hay aquí
+
+| | |
+|---|---|
+| `PROTOCOLO.md` | las reglas, escritas antes, y los ajustes que se buscaron a favor de la suya |
+| `juez.json`, `aciertos.json` | lo que reconoce el juez de fotos, y caso a caso |
+| `revisores.json`, `votos.json`, `respuestas.json`, `claves/` | los votos y las notas a ciegas, y qué había a cada lado |
+| `terminados.json.gz`, `comienzos.json.gz` | todos los dibujos, para volver a contarlos |
+| `elegidas.json`, `ajustes.json`, `aj_*.json` | qué red y qué tamaño se usó en cada cosa, y la temperatura |
+| `vistos.json` | cuáles de los dibujos están en los datos con los que aprendió |
+| `otra-vez/` | el segundo programa y lo que dio |
+| `programas/` | con qué se hizo; las órdenes, en [`programas/ORDENES.md`](programas/ORDENES.md) |
+
+Los pesos de Google no están aquí. Se bajan de `https://storage.googleapis.com/quickdraw-models/sketchRNN/`. Los pesos y su programa tienen licencia Apache 2.0; los dibujos de personas son de Quick, Draw!, con licencia CC BY 4.0.

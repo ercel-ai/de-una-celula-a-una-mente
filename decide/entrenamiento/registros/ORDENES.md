@@ -78,7 +78,7 @@ Las medidas están en `medidas-de-la-sesion.txt`, `duelo-r9.txt`, `duelo-j.txt` 
 
 Los dos últimos se midieron más tarde en el examen que se publica, con sus pesos finales: i gana 344 de 480 y j, 426. r6, de donde salían, 471 (`medidas/f`; r6 está en `medidas/c` y `medidas/e`).
 
-**Prueba de capacidad**: `MAPAS=14 ./capacidad x 1 - 40 3e-3` → `lo-que-salio-mal/capacidad.txt`. La red aprende de la solución exacta para saber si le cabe. Esos pesos se tiraron. Se hizo dos veces, y entre una y otra (16:15:28) se añadió a la entrada de la red el terreno que le queda a la presa antes de que la corten, la tabla `eS` de `cerebro.h`: el error en mundos nuevos bajó de 4,50 a 3,83 turnos. O sea, la solución exacta no entrenó la red que se publica, pero sí ayudó a decidir qué información recibe.
+**Prueba de capacidad**: `MAPAS=14 ./capacidad x 1 - 40 3e-3` → `lo-que-salio-mal/capacidad.txt`. La red aprende de la solución exacta para saber si le cabe. Esos pesos se tiraron. Se hizo dos veces, y entre una y otra (16:15:28) se añadió a la entrada de la red el terreno que le queda a la presa antes de que la corten, la tabla `tabla_terreno` de `cerebro.h`: el error en mundos nuevos bajó de 4,50 a 3,83 turnos. O sea, la solución exacta no entrenó la red que se publica, pero sí ayudó a decidir qué información recibe.
 
 **Arranques desde cero abandonados** antes de a: `intentos-anteriores.txt`, `v1-a.log` y `v2-a.log`.
 

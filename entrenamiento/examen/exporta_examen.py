@@ -1,14 +1,52 @@
-# python3 exporta_examen.py con.bin sin.bin salida.js : las dos redes y las formas, para el examen del navegador.
-# Las redes van como en red.js (enteros de 16 bits con su escala por bloque); las formas, un bit por célula.
-import numpy as np,json,base64,sys
-CH="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ˜´¿3456789,.&?⊕ercl"; H=128
-D=np.load('../targets.npz'); N,S=D['T'].shape[:2]; us=[i for i,x in enumerate(np.fromfile('../peso.bin','<f4')) if x>0]
-def red(src):
-    f=np.fromfile(src,'<f4',count=48*H+H+H*16+64*H); q=[];b=[];o=0
-    for n in [48*H,H,H*16,N*H]:
-        a=f[o:o+n]; e=float(np.abs(a).max()/32767); q.append(np.round(a/e).astype('<i2')); b.append([n,e]); o+=n
-    return dict(H=H,S=int(S),bloques=b,vueltas=int(np.frombuffer(open(src,'rb').read()[-8:],'<i8')[0]),b64=base64.b64encode(np.concatenate(q).tobytes()).decode())
-if __name__=='__main__':
-    con,sin,sal=sys.argv[1:4]; m=np.packbits(D['T'][us][...,0]>.5,axis=None,bitorder='little')
-    ob=dict(S=int(S),letras=CH,usadas=us,sem=D['S'].tolist(),mascara=base64.b64encode(m.tobytes()).decode())
-    open(sal,'w').write('// Lo que necesita escribe-examen.js: la red con averías y memoria larga, la misma sin ellas, y las formas que tienen que salir.\nwindow.ESCRIBE_CON='+json.dumps(red(con))+';\nwindow.ESCRIBE_SIN='+json.dumps(red(sin))+';\nwindow.ESCRIBE_OBJETIVOS='+json.dumps(ob,ensure_ascii=False)+';\n')
+"""Las dos redes y las formas, para pasar el examen de la página fuera de ella.
+
+    python3 exporta_examen.py ../red-ercel-30000.bin ../sin-averias-30000.bin salida.js
+
+Escribe ESCRIBE_CON, ESCRIBE_SIN y ESCRIBE_OBJETIVOS, lo que pide escribe-examen.js. Las redes van
+como en red.js, en enteros de 16 bits con su escala por bloque; las formas, un bit por célula.
+Necesita ../targets.npz.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent))
+from exporta import empaqueta, mascaras
+from mira import LADO, LETRAS, OCULTAS, carga_formas, carga_pesos, formas_en_uso, lee_vueltas
+
+COMENTARIO = (
+    "// Lo que necesita escribe-examen.js: la red con averías y memoria larga, la misma sin ellas, "
+    "y las formas que tienen que salir.\n"
+)
+
+
+def red_del_examen(fichero):
+    medidas, numeros = empaqueta(carga_pesos(fichero), range(len(LETRAS)))
+    return dict(H=OCULTAS, S=LADO, bloques=medidas, vueltas=lee_vueltas(fichero), b64=numeros)
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit("uso: python3 exporta_examen.py con.bin sin.bin salida.js")
+    con, sin, salida = sys.argv[1:]
+    formas = carga_formas()
+    usadas = formas_en_uso()
+    objetivos = dict(
+        S=LADO,
+        letras=LETRAS,
+        usadas=usadas,
+        sem=formas.semillas.tolist(),
+        mascara=mascaras(formas.dibujos, usadas),
+    )
+    Path(salida).write_text(
+        f"{COMENTARIO}window.ESCRIBE_CON={json.dumps(red_del_examen(con))};\n"
+        f"window.ESCRIBE_SIN={json.dumps(red_del_examen(sin))};\n"
+        f"window.ESCRIBE_OBJETIVOS={json.dumps(objetivos, ensure_ascii=False)};\n",
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

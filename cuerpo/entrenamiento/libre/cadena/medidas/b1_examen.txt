@@ -1,0 +1,3 @@
+largo     con                         130 0.60 varios 130 de 192
+ciempies  con                         171 0.68 varios 171 de 192
+tres      con                         192 0.89 varios 192 de 192

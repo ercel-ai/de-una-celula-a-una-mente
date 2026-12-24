@@ -1,9 +1,13 @@
-// Cuánto tarda en rehacerse, con el mismo obrero que corre en la página. Va andando tras una luz que pasea, como en la pieza.
+// Cuánto tarda en rehacerse, con el mismo obrero que corre en la página. Va andando tras una luz
+// que pasea, como en la pieza.
 // node montaje.mjs prueba=arma|vuelta [casos=100] [mudo=1] [apaga=1] [ayuda=0] [lejos=1] [brio=.95]
 // arma: se desmonta entera. vuelta: se le arranca una pata (cuerpos de 4, 5 y 6 patas).
-// mudo: se cortan los mensajes en ese momento. apaga: la red de las patas arrancadas deja de mover sus músculos.
-// red=fichero de pesos: otra red. siempremudo=1: sin mensajes desde el principio, para la red que nunca los tuvo.
-// ayuda=0: sin empujones a la que se atasca y con el imán fijo a medio metro. lejos: el cuerpo se va tras una luz a 500 metros y no espera a su pata.
+// mudo: se cortan los mensajes en ese momento. apaga: la red de las patas arrancadas deja de mover
+// sus músculos.
+// red=fichero de pesos: otra red. siempremudo=1: sin mensajes desde el principio, para la red que
+// nunca los tuvo.
+// ayuda=0: sin empujones a la que se atasca y con el imán fijo a medio metro. lejos: el cuerpo se
+// va tras una luz a 500 metros y no espera a su pata.
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 const D = process.env.RAIZ || fileURLToPath(new URL('.', import.meta.url));

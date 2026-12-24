@@ -1,0 +1,15 @@
+BasedOnStyle: Google
+Language: Cpp
+Standard: Latest
+ColumnLimit: 100
+IndentWidth: 2
+SortIncludes: Never
+SortUsingDeclarations: Never
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Never
+IndentPPDirectives: AfterHash
+ReflowComments: false
+DerivePointerAlignment: false
+PointerAlignment: Left

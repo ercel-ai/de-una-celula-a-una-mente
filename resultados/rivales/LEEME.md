@@ -33,7 +33,25 @@ Sigue siendo verdad que a la regla imaginar no le ayuda: con sus propias prefere
 
 **De dónde sale.** Un juez de IA encontró que la regla que se guía a sí misma estaba programada y sin publicar. Las demás se midieron a raíz de eso. Las filas de 440, 426 y 479 son las de `decide/entrenamiento/medidas/` (`mano/`, `mano06/` y `examen/`).
 
+## La regla que mira qué contestará la presa
+
+Se escribió después, para el mundo grande (`decide/entrenamiento/grande/mira.h`). Apunta las 16 jugadas que mejor dejan las cosas, mira a dónde puede ir la presa tras cada una y con qué le contestarían las tres, y elige la que menos deja en el peor caso. El peso es lo que cuenta estar cerca frente al terreno.
+
+| Quién | En el examen, de 480 | Segundos | En otros 30 mundos, de 480 |
+|---|---|---|---|
+| la regla que no lo mira | 464 | 17,9 | 433 |
+| la que lo mira, peso 0,3 | 465 | 15,5 | 451 |
+| la que lo mira, peso 0,6 | 474 | 15,4 | 448 |
+| la que lo mira, peso 1 | 476 | 15,4 | 464 |
+| la red, imaginando 1.200 futuros | **479** | 14,4 | 477 |
+
+El 0,3 es el que ya llevaba en el mundo grande. Los otros dos se probaron en el propio examen, así que 476 es la mejor de tres. Se queda a 3 partidas de la red en el examen y a 13 en los otros mundos. Las partidas, en `mira/` y en `otros-mundos/`; las de la red en esos otros mundos, en `decide/entrenamiento/medidas/otrosmundos/`.
+
+## Repetirlo
+
 ```
 ./mide.sh           # las partidas, una a una, en media hora con cuatro núcleos
 AJUSTE=1 ./mide.sh ajuste
+MIRA=1 ./mide.sh mira           # la que mira qué contestará la presa
+OTROS=1 ./mide.sh otros-mundos
 ```

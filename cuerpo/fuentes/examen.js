@@ -1,5 +1,7 @@
-// El examen en el aparato de quien mira: cuerpos sorteados en ese momento, el mismo motor y la misma red que se ven en la pieza.
-// Es la prueba de «5 patas» y «sin mensajes» de entrenamiento/datos.mjs, con menos cuerpos: 6 segundos para arrancar y 10 midiendo.
+// El examen en el aparato de quien mira: cuerpos sorteados en ese momento, el mismo motor y la
+// misma red que se ven en la pieza.
+// Es la prueba de «5 patas» y «sin mensajes» de entrenamiento/datos.mjs, con menos cuerpos: 6
+// segundos para arrancar y 10 midiendo.
 function EXAMINADOR() {
   const TAU = Math.PI * 2,
     NB = 19,

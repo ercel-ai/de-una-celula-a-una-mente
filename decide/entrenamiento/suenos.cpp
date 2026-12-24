@@ -1,64 +1,76 @@
-// cuantos futuros imaginados acaban en captura: ./suenos pesos mundos sims
+// Cómo son los futuros que enseña la página: cuántos acaban en captura, cuánto duran y cuánto
+// se mueven en ellos las cazadoras. Usa el mismo motor.cpp que se compila a WebAssembly.
+//   ./suenos pesos mundos futuros     (no reparte trabajo entre hilos: se compila sin -fopenmp)
+//   futuros: los que imagina antes de enseñar treinta en cada mundo
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #define NATIVO
 #include "motor.cpp"
 #include "mundos.h"
-int main(int c, char **v) {
-  FILE *f = fopen(v[1], "rb");
-  if (!f || !fread(&R, sizeof R, 1, f)) return 1;
-  int nm = atoi(v[2]), ns = atoi(v[3]);
-  float ini = 0, med = 0, ult = 0, e0 = 0;
-  static Mundo N;
-  Azar y;
-  y.s = 991 * 0x9E3779B97F4A7C15ull | 1;
-  for (int i = 0; i < 20; i++) y.n();
+int main(int argc, char** argv) {
+  FILE* f = fopen(argv[1], "rb");
+  if (!f || !fread(&pesos_red, sizeof pesos_red, 1, f)) return 1;
+  int n_mundos = atoi(argv[2]), n_futuros = atoi(argv[3]);
+  // turnos que la red calcula que faltan: al empezar el futuro, a los 20 turnos y a los 40
+  float faltan_0 = 0, faltan_20 = 0, faltan_40 = 0, evaluaciones = 0;
+  static Mundo nuevo;
+  Azar azar_mundos;
+  azar_mundos.estado = 991 * MEZCLA | 1;
+  for (int i = 0; i < 20; i++) azar_mundos.crudo();
   semilla(5);
-  float cap = 0, tot = 0, lon = 0, mov = 0, mt = 0, dis = 0;
-  for (int q = 0; q < nm; q++) {
-    genera(N, y);
-    M = N;
-    prepara(R, M, B);
+  // los futuros que acaban en captura, todos los vistos y lo que duran, sumado, los primeros
+  float capturas = 0, n_vistos = 0, turnos_captura = 0;
+  float movidas = 0, posibles = 0;  // pasos de las tres que cambian de sitio, y todos
+  float alejadas = 0;               // pasos de la salida al sitio en el que están a los 20 turnos
+  for (int numero_mundo = 0; numero_mundo < n_mundos; numero_mundo++) {
+    genera(nuevo, azar_mundos);
+    mapa = nuevo;
+    prepara(pesos_red, mapa, base);
     olvida();
-    int h = y.k(M.N), p = 0;
-    for (int i = 0; i < M.N; i++)
-      if (M.D[h][i] > M.D[h][p]) p = i;
-    pon(h, M.v[h][y.k(M.nv[h])], M.v[h][y.k(M.nv[h])], p, 0);
-    piensa(ns);
+    // las tres juntas y la presa en el sitio más lejano
+    int cazadora = azar_mundos.entero(mapa.N), presa = 0;
+    for (int i = 0; i < mapa.N; i++)
+      if (mapa.distancia[cazadora][i] > mapa.distancia[cazadora][presa]) presa = i;
+    pon(cazadora, mapa.vecinos[cazadora][azar_mundos.entero(mapa.n_vecinos[cazadora])],
+        mapa.vecinos[cazadora][azar_mundos.entero(mapa.n_vecinos[cazadora])], presa, 0);
+    piensa(n_futuros);
     for (int i = 0; i < 30; i++) {
-      e0 -= evs;
-      int n = suenya(56, .55);
-      e0 += evs;
+      evaluaciones -= n_pasadas;
+      int n = suenya(56, .55);  // turnos que dura
+      evaluaciones += n_pasadas;
       {
-        auto va = [&](int j) {
+        // turnos que la red calcula que faltan en el turno j del futuro
+        auto faltan = [&](int j) {
           Estado s;
-          for (int b = 0; b < 3; b++) s.h[b] = suenyo[j * 4 + b];
-          s.p = suenyo[j * 4 + 3];
+          for (int b = 0; b < 3; b++) s.cazadora[b] = futuro[j * 4 + b];
+          s.presa = futuro[j * 4 + 3];
           s.tipo = 0;
-          if (fin(s)) return 0.f;
-          static Traza Q;
-          return adelante(R, M, s, Q, &B);
+          if (cazada(s)) return 0.f;
+          static Traza traza_aparte;
+          return adelante(pesos_red, mapa, s, traza_aparte, &base);
         };
-        ini += va(0);
-        med += va(n < 20 ? n : 20);
-        ult += va(n < 40 ? n : 40);
+        faltan_0 += faltan(0);
+        faltan_20 += faltan(n < 20 ? n : 20);
+        faltan_40 += faltan(n < 40 ? n : 40);
       }
-      tot++;
-      cap += io[0];
-      if (io[0]) lon += n;
+      n_vistos++;
+      capturas += salida[0];
+      if (salida[0]) turnos_captura += n;
       for (int j = 0; j < n; j++)
         for (int b = 0; b < 3; b++) {
-          mt++;
-          mov += suenyo[j * 4 + b] != suenyo[j * 4 + 4 + b];
+          posibles++;
+          movidas += futuro[j * 4 + b] != futuro[j * 4 + 4 + b];
         }
-      int e = n < 20 ? n : 20;
-      for (int b = 0; b < 3; b++) dis += M.D[suenyo[b]][suenyo[e * 4 + b]];
+      int hasta = n < 20 ? n : 20;
+      for (int b = 0; b < 3; b++) alejadas += mapa.distancia[futuro[b]][futuro[hasta * 4 + b]];
     }
   }
+  // 200 y no 100: las cazadoras solo mueven uno de cada dos turnos
   printf(
       "%s: captura %.0f%% en %.1f turnos | se mueven %.0f%% de lo posible | se alejan %.1f "
       "casillas en 20 turnos | le quedan %.1f, a los 20 %.1f, a los 40 %.1f | %.0f evaluaciones\n",
-      v[1], 100 * cap / tot, lon / fmx(cap, 1), 200 * mov / mt, dis / tot / 3, ini / tot, med / tot,
-      ult / tot, e0 / tot);
+      argv[1], 100 * capturas / n_vistos, turnos_captura / fmaximo(capturas, 1),
+      200 * movidas / posibles, alejadas / n_vistos / 3, faltan_0 / n_vistos, faltan_20 / n_vistos,
+      faltan_40 / n_vistos, evaluaciones / n_vistos);
 }

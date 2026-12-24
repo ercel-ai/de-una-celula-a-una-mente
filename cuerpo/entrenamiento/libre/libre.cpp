@@ -1,13 +1,20 @@
 // La misma física y la misma red, para cuerpos de cualquier forma: varios centros, hasta doce
-// patas, cada una de su medida y enganchada donde se quiera.
-// Los cuerpos los reparte y los monta cuerpos.js. Cada lote lleva cuatro criaturas con las mismas
-// piezas (las medidas pueden cambiar de una a otra).
+// patas, cada una de su medida y enganchada donde se quiera. Es ../web.cpp llevado a un árbol de
+// piezas. Los cuerpos los reparte y los monta cuerpos.js.
+//
+// La página llama a las funciones marcadas con EXPORTA. En sus parámetros, 'lote' dice qué Mundo
+// y 'criatura', cuál de las W que lleva: todas con las mismas piezas, cada una con sus medidas.
+// Una pieza se nombra por su número en el Arbol (cuerpo.h); un centro y una pata, por su orden.
+// En los bucles, l es el lote, k la criatura (o el número de la memoria), b la pieza, e el extremo
+// y s el tramo.
 #include "mano.h"
-#define EX extern "C" __attribute__((visibility("default")))
-EX __attribute__((no_builtin)) void* memcpy(void* d, const void* s, size_t n) {
-  char* a = (char*)d;
-  const char* b = (const char*)s;
-  typedef float v4 __attribute__((vector_size(16), aligned(1)));
+#define EXPORTA extern "C" __attribute__((visibility("default")))
+
+// ---------- lo que pondría la biblioteca de C, que aquí no está ----------
+EXPORTA __attribute__((no_builtin)) void* memcpy(void* destino, const void* origen, size_t n) {
+  char* a = (char*)destino;
+  const char* b = (const char*)origen;
+  typedef float v4 __attribute__((vector_size(16), aligned(1)));  // 16 bytes de una vez
   while (n >= 16) {
     *(v4*)a = *(const v4*)b;
     a += 16;
@@ -15,407 +22,508 @@ EX __attribute__((no_builtin)) void* memcpy(void* d, const void* s, size_t n) {
     n -= 16;
   }
   while (n--) *a++ = *b++;
-  return d;
+  return destino;
 }
-EX __attribute__((no_builtin)) void* memset(void* d, int c, size_t n) {
-  char* a = (char*)d;
-  while (n--) *a++ = (char)c;
-  return d;
+EXPORTA __attribute__((no_builtin)) void* memset(void* destino, int valor, size_t n) {
+  char* a = (char*)destino;
+  while (n--) *a++ = (char)valor;
+  return destino;
 }
-enum { MAXLOTE = 8, EDADES = 24 };
-static Mundo M[MAXLOTE], V;
-static Pesos P[EDADES];
-static Suelos su;
-static Mando md;
-static float alt[NSUELO * NSUELO];
-static Paso z;
-static int edad[MAXLOTE], vistas[MAXLOTE], aMano[MAXLOTE];
-static float ruido[MAXLOTE], relojM[MAXLOTE];
-static double hechas = 0;
-struct Mano {
-  int b;
-  float l[3], t[3], k, tira;
+
+// ---------- lo que hay ----------
+constexpr int MAX_LOTES = 8;
+constexpr int EDADES = 24;                 // redes que caben: la misma, con más o menos práctica
+constexpr int POR_PIEZA = 8;               // números que se dan de cada pieza para dibujarla
+constexpr int POR_MENTE = MEM + 4;         // y de cada pieza de la primera criatura: lo que piensa
+static Mundo mundos[MAX_LOTES], anterior;  // anterior: el primer lote, antes de cambiar de cuerpo
+static Pesos redes[EDADES];
+static Suelos suelos;
+static Mando mando;
+static float alturas_suelo[CASILLAS_SUELO * CASILLAS_SUELO];
+static Paso paso;
+// de cada lote: con qué red piensa, cuántas de sus criaturas se ven, y si lo mueve la marcha
+// escrita a mano en vez de la red (0, no; 1 o 2, con qué modo de reparte_rumbo)
+static int edad[MAX_LOTES], vistas[MAX_LOTES], a_mano[MAX_LOTES];
+// cuánto azar se suma a lo que pide la red, y los segundos que lleva la marcha a mano
+static float ruido[MAX_LOTES], reloj_a_mano[MAX_LOTES];
+static double multiplicaciones = 0;
+// Un dedo que tira de una pieza de la primera criatura del primer lote, como con una goma
+struct Dedo {
+  int pieza;            // negativa: ninguna
+  float agarre[3];      // por dónde la coge, en los ejes de la pieza
+  float destino[3];     // a dónde quiere llevar ese punto
+  float dureza;         // N/m
+  float fuerza_maxima;  // N
 };
-static Mano mano[4];  // el dedo, solo en el primer lote
-static float sal[MAXLOTE * W * NB * 8], mente[NB * (MEM + 4)];
-static int apagada[NB];
-EX float* suelo() {
-  return alt;
+static Dedo dedos[4];
+static float para_dibujar[MAX_LOTES * W * PIEZAS * POR_PIEZA], mente[PIEZAS * POR_MENTE];
+static int apagada[PIEZAS];  // de la primera criatura: qué piezas no reciben órdenes de la red
+
+// ---------- memoria compartida: dónde escribe la página y dónde lee ----------
+EXPORTA float* suelo() {
+  return alturas_suelo;
 }
-EX float* pesos(int i) {
-  return (float*)&P[i];
+EXPORTA float* pesos(int que_edad) {
+  return (float*)&redes[que_edad];
 }
-EX int npesos() {
-  return NACT;
+EXPORTA int npesos() {
+  return N_PESOS_ACTOR;
 }
-EX float* salida() {
-  return sal;
+// [lote][criatura][pieza][POR_PIEZA]: posición (3), orientación (4) y un número que vale 1 si
+// está unida, más 2 si apoya el extremo de fuera
+EXPORTA float* salida() {
+  return para_dibujar;
 }
-EX float* memoria() {
+// [pieza][POR_MENTE]: su memoria, cuánto ha cambiado en este tic, la fuerza de apoyo de cada
+// extremo (N) y el esfuerzo de su músculo (N·m)
+EXPORTA float* memoria() {
   return mente;
 }
-EX float* manos() {
-  return (float*)mano;
+// los cuatro Dedo, uno detrás de otro: 'pieza' es un entero y lo demás, números con decimales
+EXPORTA float* manos() {
+  return (float*)dedos;
 }
-EX int piezas() {
-  return NB;
+EXPORTA int piezas() {
+  return PIEZAS;
 }
-EX void ponEdad(int l, int e) {
-  edad[l] = e;
+
+// ---------- mandos ----------
+EXPORTA void ponEdad(int lote, int que_edad) {
+  edad[lote] = que_edad;
 }
-EX void ponNervio(float v) {
-  NERVIO = v;
+EXPORTA void ponNervio(float valor) {
+  NERVIO = valor;
 }
-EX void ponRumbo(float v) {
-  RUMBO = v;
+EXPORTA void ponRumbo(float valor) {
+  RUMBO = valor;
 }
-EX void ponRuido(int l, float v) {
-  ruido[l] = v;
+EXPORTA void ponRuido(int lote, float valor) {
+  ruido[lote] = valor;
 }
-EX void ponVistas(int l, int n) {
-  vistas[l] = n;
+// cuántas de las cuatro criaturas de un lote se ven: las demás no se cuentan. cuenta():
+// multiplicaciones de la red desde la última vez
+EXPORTA void ponVistas(int lote, int n) {
+  vistas[lote] = n;
 }
-EX double cuenta() {
-  double h = hechas;
-  hechas = 0;
-  return h;
+EXPORTA double cuenta() {
+  double hechas = multiplicaciones;
+  multiplicaciones = 0;
+  return hechas;
 }
-EX void ponMano(int l, int v) {
-  aMano[l] = v;
-  relojM[l] = 0;
-}  // para comparar: la mueve la marcha escrita a mano en vez de la red
-EX void mundo(int l, int k, float mu, float g) {
-  M[l].c.mu[k] = mu;
-  M[l].c.g[k] = g;
+// para comparar: la mueve la marcha escrita a mano en vez de la red
+EXPORTA void ponMano(int lote, int modo) {
+  a_mano[lote] = modo;
+  reloj_a_mano[lote] = 0;
+  for (auto& de_un_centro : oidos[lote].saltos)
+    for (int& saltos : de_un_centro) saltos = SIN_NOTICIAS;
 }
-EX void apaga(int j, int v) {
-  apagada[j] = v;
+EXPORTA void mundo(int lote, int criatura, float roce, float gravedad) {
+  mundos[lote].cuerpo.roce[criatura] = roce;
+  mundos[lote].cuerpo.gravedad[criatura] = gravedad;
 }
+EXPORTA void apaga(int pieza, int si) {
+  apagada[pieza] = si;
+}
+
 // ---------- montar ----------
-EX void vacia(int l, int sem) {
-  su.h.x[0].p = alt;
-  md = {0, 0, 0, 0};
-  Mundo& m = M[l];
+// Un cuerpo se monta así: vacia; centro y pata, por cada uno que tenga; ponCentro, ponPata y mide,
+// con las medidas de cada criatura; pesa, y coloca
+EXPORTA void vacia(int lote, int semilla) {
+  suelos.relieves.x[0].alturas = alturas_suelo;
+  mando = {0, 0, 0, 0};
+  Mundo& m = mundos[lote];
   memset(&m, 0, sizeof m);
-  for (auto& r : m.rod) r = F(1);
-  m.z.s = sem * 2654435761u + 17;
-  m.su = &su;
-  m.md = &md;
-  m.c.t.vacio();
-  vistas[l] = W;
+  for (auto& sentido : m.sentido_rodilla) sentido = F(1);
+  m.azar.estado = semilla * 2654435761u + 17;
+  m.suelos = &suelos;
+  m.mando = &mando;
+  m.cuerpo.arbol.vacia();
+  vistas[lote] = W;
   for (int k = 0; k < W; k++) {
-    m.c.alt[k] = alt;
-    m.c.amp[k] = 1;
-    m.c.mu[k] = .9f;
-    m.c.g[k] = 9.81f;
+    m.cuerpo.alturas_suelo[k] = alturas_suelo;
+    m.cuerpo.escala_suelo[k] = 1;
+    m.cuerpo.roce[k] = .9f;
+    m.cuerpo.gravedad[k] = 9.81f;
   }
-  for (int i = 0; i <= PATAS; i++)
-    for (int k = 0; k < W; k++) pon3(m.meta[i], k, 1, 0, 0);
+  for (int parte = 0; parte <= PATAS; parte++)
+    for (int k = 0; k < W; k++) pon(m.meta[parte], k, 1, 0, 0);
+  for (int k = 0; k < W; k++) m.centro_que_ve[k] = -1;
 }
-EX int centro(int l, int de) {
-  return M[l].c.t.centro(de);
+// qué centro ve la luz; -1, todos
+EXPORTA void ponVe(int lote, int criatura, int que_centro) {
+  mundos[lote].centro_que_ve[criatura] = que_centro;
 }
-EX int pata(int l, int de) {
-  Cuerpo& c = M[l].c;
-  int i = c.t.mete(de);
-  c.L = c.t.np;
-  return c.t.cad[i];
+// cuelga un centro, o una pata, de la pieza 'de'. Devuelven qué pieza es: de la pata, su primer
+// tramo
+EXPORTA int centro(int lote, int de) {
+  return mundos[lote].cuerpo.arbol.cuelga_centro(de);
 }
-EX void ponCentro(int l, int k, int q, float R, float x, float y, float esc) {
-  Forma& f = M[l].f[k];
-  f.rara = true;
-  if (!q) {
-    f.esc = esc;
-    f.R = R;
+EXPORTA int pata(int lote, int de) {
+  Cuerpo& c = mundos[lote].cuerpo;
+  int i = c.arbol.cuelga_pata(de);
+  c.n_patas = c.arbol.n_patas;
+  return c.arbol.cadera[i];
+}
+// medidas de un centro: su radio y dónde se une al que lo sujeta, en metros. escala: la de todo el
+// cuerpo; solo se mira en el primer centro
+EXPORTA void ponCentro(int lote, int criatura, int que_centro, float radio, float x, float y,
+                       float escala) {
+  Forma& f = mundos[lote].forma[criatura];
+  f.a_medida = true;
+  if (!que_centro) {
+    f.escala = escala;
+    f.radio_centro = radio;
   }
-  f.cR[q] = R;
-  f.can[q][0] = x;
-  f.can[q][1] = y;
-  f.can[q][2] = 0;
-  f.cgira[q] = 0;
+  f.radio_de_centro[que_centro] = radio;
+  f.anclaje_centro[que_centro][0] = x;
+  f.anclaje_centro[que_centro][1] = y;
+  f.anclaje_centro[que_centro][2] = 0;
+  f.giro_centro[que_centro] = 0;
 }
-EX void ponPata(int l, int k, int i, float x, float y, float zz, float gira, float elev,
-                float ladeo) {
-  Forma& f = M[l].f[k];
-  f.an[i][0] = x;
-  f.an[i][1] = y;
-  f.an[i][2] = zz;
-  f.gira[i] = f.ang[i] = gira;
-  f.elev[i] = elev;
-  f.ladeo[i] = ladeo;
+// dónde se une una pata a la pieza que la sujeta, en metros, y cómo sale, en radianes (ver Forma)
+EXPORTA void ponPata(int lote, int criatura, int que_pata, float x, float y, float z, float giro,
+                     float elevacion, float ladeo) {
+  Forma& f = mundos[lote].forma[criatura];
+  f.anclaje_pata[que_pata][0] = x;
+  f.anclaje_pata[que_pata][1] = y;
+  f.anclaje_pata[que_pata][2] = z;
+  f.giro_pata[que_pata] = f.angulo[que_pata] = giro;
+  f.elevacion_pata[que_pata] = elevacion;
+  f.ladeo_pata[que_pata] = ladeo;
 }
-EX void mide(int l, int k, int i, float l0, float l1, float l2, float esc, float fu) {
-  Forma& f = M[l].f[k];
-  const float R0[SEG] = {.062f, .050f, .038f};
-  f.pl[i][0] = l0;
-  f.pl[i][1] = l1;
-  f.pl[i][2] = l2;
-  for (int s = 0; s < SEG; s++) f.pr[i][s] = R0[s] * esc;
-  f.pe[i] = esc;
-  f.pf[i] = fu;
+// medidas de una pata: el largo de cada tramo (metros), su escala y su fuerza
+EXPORTA void mide(int lote, int criatura, int que_pata, float largo0, float largo1, float largo2,
+                  float escala, float fuerza) {
+  Forma& f = mundos[lote].forma[criatura];
+  const float RADIO[SEG] = {.062f, .050f, .038f};
+  f.largo_pata[que_pata][0] = largo0;
+  f.largo_pata[que_pata][1] = largo1;
+  f.largo_pata[que_pata][2] = largo2;
+  for (int tramo = 0; tramo < SEG; tramo++) f.radio_pata[que_pata][tramo] = RADIO[tramo] * escala;
+  f.escala_pata[que_pata] = escala;
+  f.fuerza_pata[que_pata] = fuerza;
 }
-EX void pesa(int l, int k) {
-  masasRaras(M[l].c, k, M[l].f[k]);
+// calcula masas, músculos y uniones con las medidas que se han dado
+EXPORTA void pesa(int lote, int criatura) {
+  masas_a_medida(mundos[lote].cuerpo, criatura, mundos[lote].forma[criatura]);
 }
-EX float medio(int l, int k, int b) {
-  return M[l].c.hl[b][k];
+// medio largo y radio de una pieza, en metros
+EXPORTA float medio(int lote, int criatura, int pieza) {
+  return mundos[lote].cuerpo.medio_largo[pieza][criatura];
 }
-EX float grueso(int l, int k, int b) {
-  return M[l].c.r[b][k];
+EXPORTA float grueso(int lote, int criatura, int pieza) {
+  return mundos[lote].cuerpo.radio[pieza][criatura];
 }
-static void quieta(Mundo& m, int k, int b) {
-  for (int j = 0; j < MEM; j++) m.s[b][j][k] = 0;
-  for (int a = 0; a < 2; a++) m.act0[b][a][k] = m.act1[b][a][k] = 0;
+static void olvida_pieza(Mundo& m, int k, int b) {
+  for (int j = 0; j < MEM; j++) m.memoria[b][j][k] = 0;
+  for (int x = 0; x < 2; x++) m.accion[b][x][k] = m.accion_previa[b][x][k] = 0;
 }
-EX void olvida(int l, int k) {
-  for (int b = 0; b < NB; b++) quieta(M[l], k, b);
+EXPORTA void olvida(int lote, int criatura) {
+  for (int b = 0; b < PIEZAS; b++) olvida_pieza(mundos[lote], criatura, b);
 }
-EX void coloca(int l, int k, float x, float y, float zz, float yaw, float vuelta) {
-  Mundo& m = M[l];
-  Cuerpo& c = m.c;
-  q4 a{0, 0, sinf(yaw / 2), cosf(yaw / 2)}, b{sinf(vuelta / 2), 0, 0, cosf(vuelta / 2)};
-  ponq(c.q[0], k, qm(a, b));
-  pon3(c.p[0], k, x, y, zz);
-  pon3(c.v[0], k, 0, 0, 0);
-  pon3(c.w[0], k, 0, 0, 0);
-  for (int q = 1; q < c.t.nc; q++) {
-    c.att[c.t.cen[q]][k] = 1;
-    c.rig[c.t.cen[q]][k] = 1;
-    colocaCentro(c, k, q);
+// La pone quieta y entera en un sitio, con las patas en reposo. rumbo: hacia dónde mira; vuelta:
+// cuánto se la vuelca alrededor de su eje x. En radianes
+EXPORTA void coloca(int lote, int criatura, float x, float y, float z, float rumbo, float vuelta) {
+  Mundo& m = mundos[lote];
+  Cuerpo& c = m.cuerpo;
+  Cuaternion1 a{0, 0, sinf(rumbo / 2), cosf(rumbo / 2)};
+  Cuaternion1 b{sinf(vuelta / 2), 0, 0, cosf(vuelta / 2)};
+  pon(c.orientacion[0], criatura, compone(a, b));
+  pon(c.pos[0], criatura, x, y, z);
+  pon(c.vel[0], criatura, 0, 0, 0);
+  pon(c.vel_giro[0], criatura, 0, 0, 0);
+  for (int i = 1; i < c.arbol.n_centros; i++) {
+    c.unida[c.arbol.centro[i]][criatura] = 1;
+    c.rigidez[c.arbol.centro[i]][criatura] = 1;
+    colocaCentro(c, criatura, i);
   }
-  for (int i = 0; i < c.t.np; i++) {
+  for (int i = 0; i < c.arbol.n_patas; i++) {
     for (int s = 0; s < SEG; s++) {
-      c.att[c.t.cad[i] + s][k] = 1;
-      c.rig[c.t.cad[i] + s][k] = 1;
+      c.unida[c.arbol.cadera[i] + s][criatura] = 1;
+      c.rigidez[c.arbol.cadera[i] + s][criatura] = 1;
     }
-    colocaPata(c, k, i, 0, 0, 0);
+    colocaPata(c, criatura, i, 0, 0, 0);
   }
 }
-// cambiar de cuerpo sin parar: se guarda el de antes, se monta el nuevo y cada pieza que ya estaba
-// se trae tal como iba
-EX void guarda() {
-  V = M[0];
+
+// ---------- cambiar de cuerpo sin parar ----------
+// Solo en el primer lote. Se guarda el de antes, se monta el nuevo y cada pieza que ya estaba se
+// trae tal como iba; las nuevas brotan
+EXPORTA void guarda() {
+  anterior = mundos[0];
 }
-#define TRAE(x) c.x[b] = o.x[a]
-EX void trae(int b, int a) {
-  Cuerpo& c = M[0].c;
-  const Cuerpo& o = V.c;
-  TRAE(p);
-  TRAE(v);
-  TRAE(w);
-  TRAE(ex);
-  TRAE(q);
-  TRAE(att);
-  TRAE(rig);
-  TRAE(ty);
-  TRAE(tz);
-  TRAE(py);
-  TRAE(pz);
-  TRAE(jl);
-  TRAE(jt);
-  TRAE(jy);
-  TRAE(jz);
+// la pieza 'nueva' sigue como iba la 'vieja' del cuerpo guardado
+EXPORTA void trae(int nueva, int vieja) {
+  Cuerpo& c = mundos[0].cuerpo;
+  const Cuerpo& antes = anterior.cuerpo;
+  c.pos[nueva] = antes.pos[vieja];
+  c.vel[nueva] = antes.vel[vieja];
+  c.vel_giro[nueva] = antes.vel_giro[vieja];
+  c.eje[nueva] = antes.eje[vieja];
+  c.orientacion[nueva] = antes.orientacion[vieja];
+  c.unida[nueva] = antes.unida[vieja];
+  c.rigidez[nueva] = antes.rigidez[vieja];
+  c.objetivo_y[nueva] = antes.objetivo_y[vieja];
+  c.objetivo_z[nueva] = antes.objetivo_z[vieja];
+  c.objetivo_previo_y[nueva] = antes.objetivo_previo_y[vieja];
+  c.objetivo_previo_z[nueva] = antes.objetivo_previo_z[vieja];
+  c.impulso_union[nueva] = antes.impulso_union[vieja];
+  c.impulso_torsion[nueva] = antes.impulso_torsion[vieja];
+  c.impulso_y[nueva] = antes.impulso_y[vieja];
+  c.impulso_z[nueva] = antes.impulso_z[vieja];
   for (int e = 0; e < 2; e++) {
-    c.ln[b][e] = o.ln[a][e];
-    c.l1[b][e] = o.l1[a][e];
-    c.l2[b][e] = o.l2[a][e];
-    c.toca[b][e] = o.toca[a][e];
+    c.impulso_normal[nueva][e] = antes.impulso_normal[vieja][e];
+    c.impulso_roce1[nueva][e] = antes.impulso_roce1[vieja][e];
+    c.impulso_roce2[nueva][e] = antes.impulso_roce2[vieja][e];
+    c.apoyo[nueva][e] = antes.apoyo[vieja][e];
   }
-  c.esf[b] = o.esf[a];
-  for (int j = 0; j < MEM; j++) M[0].s[b][j] = V.s[a][j];
+  c.esfuerzo[nueva] = antes.esfuerzo[vieja];
+  for (int j = 0; j < MEM; j++) mundos[0].memoria[nueva][j] = anterior.memoria[vieja][j];
   for (int x = 0; x < 2; x++) {
-    M[0].act0[b][x] = V.act0[a][x];
-    M[0].act1[b][x] = V.act1[a][x];
+    mundos[0].accion[nueva][x] = anterior.accion[vieja][x];
+    mundos[0].accion_previa[nueva][x] = anterior.accion_previa[vieja][x];
   }
-  M[0].rod[b] = V.rod[a];
+  mundos[0].sentido_rodilla[nueva] = anterior.sentido_rodilla[vieja];
 }
-EX void ambiente() {
+// el suelo, la gravedad, el azar y quién ve la luz siguen como estaban
+EXPORTA void ambiente() {
   for (int k = 0; k < W; k++) {
-    M[0].c.mu[k] = V.c.mu[k];
-    M[0].c.g[k] = V.c.g[k];
+    mundos[0].cuerpo.roce[k] = anterior.cuerpo.roce[k];
+    mundos[0].cuerpo.gravedad[k] = anterior.cuerpo.gravedad[k];
   }
-  M[0].z = V.z;
+  mundos[0].azar = anterior.azar;
+  for (int k = 0; k < W; k++)
+    mundos[0].centro_que_ve[k] = anterior.centro_que_ve[k] < mundos[0].cuerpo.arbol.n_centros
+                                     ? anterior.centro_que_ve[k]
+                                     : 0;
 }
-EX void brota(int i, float x, float y) {
-  Cuerpo& c = M[0].c;
+// una pata nueva, casi sin apretar aún (ver rigidez), con esos dos ángulos y a la velocidad de la
+// pieza que la sujeta
+EXPORTA void brota(int que_pata, float angulo_y, float angulo_z) {
+  Cuerpo& c = mundos[0].cuerpo;
   for (int s = 0; s < SEG; s++) {
-    c.att[c.t.cad[i] + s][0] = 1;
-    c.rig[c.t.cad[i] + s][0] = .06f;
+    c.unida[c.arbol.cadera[que_pata] + s][0] = 1;
+    c.rigidez[c.arbol.cadera[que_pata] + s][0] = .06f;
   }
-  colocaPata(c, 0, i, 0, x, y);
-  int P = c.padre(c.t.cad[i]);
-  for (int s = 0; s < SEG; s++) {
-    int j = c.t.cad[i] + s;
-    pon3(c.v[j], 0, c.v[P].x[0], c.v[P].y[0], c.v[P].z[0]);
+  colocaPata(c, 0, que_pata, 0, angulo_y, angulo_z);
+  int sujeta = c.padre(c.arbol.cadera[que_pata]);
+  for (int s = 0; s < SEG; s++)
+    pon(c.vel[c.arbol.cadera[que_pata] + s], 0, c.vel[sujeta].x[0], c.vel[sujeta].y[0],
+        c.vel[sujeta].z[0]);
+}
+static inline float limita(float x, float menor, float mayor) {
+  return x < menor ? menor : x > mayor ? mayor : x;
+}
+// y un centro nuevo
+EXPORTA void brotaCentro(int que_centro) {
+  Cuerpo& c = mundos[0].cuerpo;
+  int pieza = c.arbol.centro[que_centro], sujeta = c.padre(pieza);
+  c.unida[pieza][0] = 1;
+  c.rigidez[pieza][0] = .06f;
+  colocaCentro(c, 0, que_centro);
+  {  // si ella está inclinada, el nuevo no nace bajo tierra ni en el aire
+    Vec3 normal;
+    vf suelo;
+    c.mide_suelo(c.pos[pieza], suelo, normal);
+    float techo = suelo[0] + .85f > c.pos[sujeta].z[0] ? suelo[0] + .85f : c.pos[sujeta].z[0];
+    c.pos[pieza].z[0] = limita(c.pos[pieza].z[0], suelo[0] + .28f, techo);
   }
+  pon(c.vel[pieza], 0, c.vel[sujeta].x[0], c.vel[sujeta].y[0], c.vel[sujeta].z[0]);
 }
-static inline float std_clamp(float v, float a, float b) {
-  return v < a ? a : v > b ? b : v;
-}
-EX void brotaCentro(int q) {
-  Cuerpo& c = M[0].c;
-  int b = c.t.cen[q], P = c.padre(b);
-  c.att[b][0] = 1;
-  c.rig[b][0] = .06f;
-  colocaCentro(c, 0, q); /* si ella está inclinada, el nuevo no nace bajo tierra ni en el aire */
-  {
-    V3 n;
-    vf h;
-    c.suelo(c.p[b], h, n);
-    c.p[b].z[0] =
-        std_clamp(c.p[b].z[0], h[0] + .28f, h[0] + .85f > c.p[P].z[0] ? h[0] + .85f : c.p[P].z[0]);
-  }
-  pon3(c.v[b], 0, c.v[P].x[0], c.v[P].y[0], c.v[P].z[0]);
-}
+
 // ---------- vivir ----------
-EX void meta(int l, int k, int cual, float x, float y, float r) {
-  pon3(M[l].meta[cual], k, x, y, 0);
-  M[l].rapido[cual][k] = r;
+// a dónde va una parte (0, el cuerpo; 1+i, la pata i si va suelta): dirección y m/s
+EXPORTA void meta(int lote, int criatura, int parte, float x, float y, float metros_por_segundo) {
+  pon(mundos[lote].meta[parte], criatura, x, y, 0);
+  mundos[lote].rapidez[parte][criatura] = metros_por_segundo;
 }
-EX void suelta(int l, int k, int j) {
-  M[l].c.att[j][k] = 0;
+EXPORTA void suelta(int lote, int criatura, int pieza) {
+  mundos[lote].cuerpo.unida[pieza][criatura] = 0;
 }
-EX void une(int l, int k, int j) {
-  Cuerpo& c = M[l].c;
-  c.att[j][k] = 1;
-  c.rig[j][k] = .004f;
-  c.jt[j][k] = c.jy[j][k] = c.jz[j][k] = 0;
-  pon3(c.jl[j], k, 0, 0, 0);
+// vuelve a unir una pieza a su padre, al principio casi sin apretar (ver rigidez)
+EXPORTA void une(int lote, int criatura, int pieza) {
+  Cuerpo& c = mundos[lote].cuerpo;
+  c.unida[pieza][criatura] = 1;
+  c.rigidez[pieza][criatura] = .004f;
+  c.impulso_torsion[pieza][criatura] = c.impulso_y[pieza][criatura] = c.impulso_z[pieza][criatura] =
+      0;
+  pon(c.impulso_union[pieza], criatura, 0, 0, 0);
 }
-EX void lanza(int l, int k, int b, float vx, float vy, float vz) {
-  Cuerpo& c = M[l].c;
-  c.v[b].x[k] += vx;
-  c.v[b].y[k] += vy;
-  c.v[b].z[k] += vz;
+// le da un golpe a una pieza: m/s que se suman a su velocidad
+EXPORTA void lanza(int lote, int criatura, int pieza, float vx, float vy, float vz) {
+  Cuerpo& c = mundos[lote].cuerpo;
+  c.vel[pieza].x[criatura] += vx;
+  c.vel[pieza].y[criatura] += vy;
+  c.vel[pieza].z[criatura] += vz;
 }
-EX void rodillas(float v) {
-  for (int l = 0; l < MAXLOTE; l++)
-    for (int i = 0; i < M[l].c.t.np; i++) M[l].rod[M[l].c.t.cad[i] + 1] = F(v);
-}
-EX void afloja(int j, float v) {
-  M[0].c.rig[j][0] = v;
-}
-EX float altura(float x, float y) {
-  V3 n;
-  vf h;
-  M[0].c.suelo(v3(F(x), F(y), F(0)), h, n);
-  return h[0];
-}
-static void agarra(float h) {
-  Cuerpo& c = M[0].c;
-  for (int i = 0; i < 4; i++) {
-    Mano& a = mano[i];
-    if (a.b < 0 || a.k <= 0 || a.b >= c.t.n) continue;
-    int b = a.b;
-    q4 q{c.q[b].x[0], c.q[b].y[0], c.q[b].z[0], c.q[b].w[0]};
-    float o[3];
-    rq(q, a.l, o);
-    float px = c.p[b].x[0] + o[0], py = c.p[b].y[0] + o[1], pz = c.p[b].z[0] + o[2];
-    float wx = c.w[b].x[0], wy = c.w[b].y[0], wz = c.w[b].z[0];
-    float vx = c.v[b].x[0] + wy * o[2] - wz * o[1], vy = c.v[b].y[0] + wz * o[0] - wx * o[2],
-          vz = c.v[b].z[0] + wx * o[1] - wy * o[0];
-    float D = a.k * .045f, fx = a.k * (a.t[0] - px) - D * vx, fy = a.k * (a.t[1] - py) - D * vy,
-          fz = a.k * (a.t[2] - pz) - D * vz;
-    float f = sqrtf(fx * fx + fy * fy + fz * fz), mx = a.tira;
-    if (f > mx) {
-      fx *= mx / f;
-      fy *= mx / f;
-      fz *= mx / f;
-    }
-    float im = c.im[b][0] * h, ia = c.ia[b][0] * h, ib = c.ib[b][0] * h;
-    c.v[b].x[0] += fx * im;
-    c.v[b].y[0] += fy * im;
-    c.v[b].z[0] += fz * im;
-    float tx = o[1] * fz - o[2] * fy, ty = o[2] * fx - o[0] * fz, tz = o[0] * fy - o[1] * fx;
-    float d = (tx * c.ex[b].x[0] + ty * c.ex[b].y[0] + tz * c.ex[b].z[0]) * ib;
-    c.w[b].x[0] += tx * ia + c.ex[b].x[0] * d;
-    c.w[b].y[0] += ty * ia + c.ex[b].y[0] * d;
-    c.w[b].z[0] += tz * ia + c.ex[b].z[0] * d;
+// cómo están los cables de todas las rodillas: 1, bien; -1, cruzados
+EXPORTA void rodillas(float sentido) {
+  for (int l = 0; l < MAX_LOTES; l++) {
+    const Arbol& arbol = mundos[l].cuerpo.arbol;
+    for (int i = 0; i < arbol.n_patas; i++)
+      mundos[l].sentido_rodilla[arbol.cadera[i] + 1] = F(sentido);
   }
 }
-static vf s1[NB][MEM], mu[NB][2];
-// una decisión de todas las criaturas de los lotes a..b: treinta por segundo
-EX void tic(int a, int b) {
-  for (int l = a; l < b; l++) {
-    Mundo& m = M[l];
-    Cuerpo& c = m.c;
-    const int n = c.nb();
+EXPORTA void afloja(int pieza, float rigidez) {
+  mundos[0].cuerpo.rigidez[pieza][0] = rigidez;
+}
+EXPORTA float altura(float x, float y) {
+  Vec3 normal;
+  vf alturas;
+  mundos[0].cuerpo.mide_suelo(vec3(F(x), F(y), F(0)), alturas, normal);
+  return alturas[0];
+}
+// tira de las piezas que tienen cogidas los dedos, durante dt segundos
+static void agarra(float dt) {
+  Cuerpo& c = mundos[0].cuerpo;
+  for (int i = 0; i < 4; i++) {
+    Dedo& dedo = dedos[i];
+    if (dedo.pieza < 0 || dedo.dureza <= 0 || dedo.pieza >= c.arbol.n_piezas) continue;
+    int b = dedo.pieza;
+    Cuaternion1 giro = lee(c.orientacion[b], 0);
+    // el punto cogido: del centro de la pieza a él (o), dónde está (p) y a qué velocidad va (v)
+    float o[3];
+    gira(giro, dedo.agarre, o);
+    float px = c.pos[b].x[0] + o[0], py = c.pos[b].y[0] + o[1], pz = c.pos[b].z[0] + o[2];
+    float wx = c.vel_giro[b].x[0], wy = c.vel_giro[b].y[0], wz = c.vel_giro[b].z[0];
+    float vx = c.vel[b].x[0] + wy * o[2] - wz * o[1];
+    float vy = c.vel[b].y[0] + wz * o[0] - wx * o[2];
+    float vz = c.vel[b].z[0] + wx * o[1] - wy * o[0];
+    // un muelle con freno, sin pasar de la fuerza máxima
+    float freno = dedo.dureza * .045f;
+    float fx = dedo.dureza * (dedo.destino[0] - px) - freno * vx;
+    float fy = dedo.dureza * (dedo.destino[1] - py) - freno * vy;
+    float fz = dedo.dureza * (dedo.destino[2] - pz) - freno * vz;
+    float tira = sqrtf(fx * fx + fy * fy + fz * fz), maxima = dedo.fuerza_maxima;
+    if (tira > maxima) {
+      fx *= maxima / tira;
+      fy *= maxima / tira;
+      fz *= maxima / tira;
+    }
+    // cuánto cambian la velocidad y el giro: t es el par que hace la fuerza
+    float por_masa = c.inv_masa[b][0] * dt, por_inercia = c.inv_inercia[b][0] * dt;
+    float por_inercia_extra = c.inv_inercia_extra[b][0] * dt;
+    c.vel[b].x[0] += fx * por_masa;
+    c.vel[b].y[0] += fy * por_masa;
+    c.vel[b].z[0] += fz * por_masa;
+    float tx = o[1] * fz - o[2] * fy, ty = o[2] * fx - o[0] * fz, tz = o[0] * fy - o[1] * fx;
+    float d = (tx * c.eje[b].x[0] + ty * c.eje[b].y[0] + tz * c.eje[b].z[0]) * por_inercia_extra;
+    c.vel_giro[b].x[0] += tx * por_inercia + c.eje[b].x[0] * d;
+    c.vel_giro[b].y[0] += ty * por_inercia + c.eje[b].y[0] * d;
+    c.vel_giro[b].z[0] += tz * por_inercia + c.eje[b].z[0] * d;
+  }
+}
+static vf memoria_nueva[PIEZAS][MEM], pide[PIEZAS][2];
+// lo que se enseña de la primera criatura: su memoria y cuánto ha cambiado. Ver memoria()
+EN_LINEA void ensena_memoria(const Mundo& m, int n) {
+  for (int b = 0; b < n; b++) {
+    float cambio2 = 0;
+    for (int k = 0; k < MEM; k++) {
+      float d = memoria_nueva[b][k][0] - m.memoria[b][k][0];
+      cambio2 += d * d;
+      mente[b * POR_MENTE + k] = memoria_nueva[b][k][0];
+    }
+    mente[b * POR_MENTE + MEM] = sqrtf(cambio2);
+  }
+}
+// Si la física se ha roto (números imposibles), la criatura vuelve a empezar donde estaba. n:
+// cuántas piezas tiene
+EN_LINEA void recupera(int l, int k, int n) {
+  Cuerpo& c = mundos[l].cuerpo;
+  float x = c.pos[0].x[k], y = c.pos[0].y[k];
+  if (!(fabsf(x) < 1e4f) || !(fabsf(y) < 1e4f)) x = y = 0;
+  for (int b = 0; b < n; b++) {
+    pon(c.vel_giro[b], k, 0, 0, 0);
+    for (int e = 0; e < 2; e++)
+      c.impulso_normal[b][e][k] = c.impulso_roce1[b][e][k] = c.impulso_roce2[b][e][k] = 0;
+    c.objetivo_y[b][k] = c.objetivo_z[b][k] = c.objetivo_previo_y[b][k] =
+        c.objetivo_previo_z[b][k] = 0;
+  }
+  olvida(l, k);
+  coloca(l, k, x, y, altura(x, y) + .6f, 0, 0);
+}
+// deja en o lo que hace falta para dibujar una pieza: ver salida()
+EN_LINEA void dibuja(const Cuerpo& c, int k, int b, float* o) {
+  o[0] = c.pos[b].x[k];
+  o[1] = c.pos[b].y[k];
+  o[2] = c.pos[b].z[k];
+  o[3] = c.orientacion[b].x[k];
+  o[4] = c.orientacion[b].y[k];
+  o[5] = c.orientacion[b].z[k];
+  o[6] = c.orientacion[b].w[k];
+  o[7] = c.unida[b][k] + 2.f * (c.apoyo[b][0][k] > 2.f);
+}
+// una decisión de todas las criaturas de los lotes desde..hasta-1: treinta por segundo
+EXPORTA void tic(int desde, int hasta) {
+  for (int l = desde; l < hasta; l++) {
+    Mundo& m = mundos[l];
+    Cuerpo& c = m.cuerpo;
+    const int n = c.n_piezas();
     m.mide();
-    HECHAS = 0;
-    piensa(P[edad[l]], c.t, m.obs, c.att, m.s, s1, mu, z);
-    hechas += HECHAS * vistas[l];
+
+    // ---------- pensar
+    MULTIPLICACIONES = 0;
+    piensa(redes[edad[l]], c.arbol, m.sentidos, c.unida, m.memoria, memoria_nueva, pide, paso);
+    multiplicaciones += MULTIPLICACIONES * vistas[l];
     if (l == 0)
-      for (int j = 1; j < n; j++)
-        if (apagada[j]) mu[j][0][0] = mu[j][1][0] = 0;
-    if (l == 0)
-      for (int j = 0; j < n; j++) {
-        float q = 0;
-        for (int k = 0; k < MEM; k++) {
-          float d = s1[j][k][0] - m.s[j][k][0];
-          q += d * d;
-          mente[j * (MEM + 4) + k] = s1[j][k][0];
-        }
-        mente[j * (MEM + 4) + MEM] = sqrtf(q);
-      }
-    memcpy(m.s, s1, sizeof s1);
+      for (int b = 1; b < n; b++)
+        if (apagada[b]) pide[b][0][0] = pide[b][1][0] = 0;
+    if (l == 0) ensena_memoria(m, n);
+    memcpy(m.memoria, memoria_nueva, sizeof memoria_nueva);
     if (ruido[l] > 0)
-      for (int j = 1; j < n; j++)
+      for (int b = 1; b < n; b++)
         for (int x = 0; x < 2; x++)
-          for (int k = 0; k < W; k++) mu[j][x][k] += ruido[l] * m.z.n();
-    if (aMano[l]) {
-      for (int j = 0; j < n; j++) mu[j][0] = mu[j][1] = F(0);
-      marcha(m, MARCHA, relojM[l], mu);
-      relojM[l] += DT;
+          for (int k = 0; k < W; k++) pide[b][x][k] += ruido[l] * m.azar.normal();
+    if (a_mano[l]) {
+      for (int b = 0; b < n; b++) pide[b][0] = pide[b][1] = F(0);
+      reparte_rumbo(m, l, a_mano[l]);
+      marcha(m, MARCHA, reloj_a_mano[l], pide);
+      reloj_a_mano[l] += DT;
+#ifdef MANO_CON_AZAR
+      // control: la fórmula, con el mismo azar en los gestos que la red
+      for (int b = 1; b < n; b++)
+        for (int x = 0; x < 2; x++)
+          for (int k = 0; k < W; k++) pide[b][x][k] += .15f * m.azar.normal();
+#endif
     }
-    m.actua(mu);
+
+    // ---------- moverse, como Cuerpo::tic, pero en el primer lote tiran además los dedos. Y
+    // ---------- afirmar poco a poco las uniones recién hechas
+    m.actua(pide);
     c.planos();
-    float h = DT / SUB;
-    for (int s = 0; s < SUB; s++) {
-      if (l == 0) agarra(h);
-      c.subpaso(h, (s + 1.f) / SUB);
+    float dt = DT / SUBPASOS;
+    for (int s = 0; s < SUBPASOS; s++) {
+      if (l == 0) agarra(dt);
+      c.subpaso(dt, (s + 1.f) / SUBPASOS);
     }
-    for (int j = 1; j < n; j++) {
-      c.py[j] = c.ty[j];
-      c.pz[j] = c.tz[j];
-      c.esf[j] *= 1.f / SUB;
-      c.rig[j] = vmin(c.rig[j] * F(1.32f), F(1));
+    for (int b = 1; b < n; b++) {
+      c.objetivo_previo_y[b] = c.objetivo_y[b];
+      c.objetivo_previo_z[b] = c.objetivo_z[b];
+      c.esfuerzo[b] *= 1.f / SUBPASOS;
+      c.rigidez[b] = minimo(c.rigidez[b] * F(1.32f), F(1));
     }
-    for (int j = 0; j < n; j++) {
-      c.toca[j][0] *= 1.f / SUB;
-      c.toca[j][1] *= 1.f / SUB;
-      c.ex[j] = rot(c.q[j], v3(F(1), F(0), F(0)));
+    for (int b = 0; b < n; b++) {
+      c.apoyo[b][0] *= 1.f / SUBPASOS;
+      c.apoyo[b][1] *= 1.f / SUBPASOS;
+      c.eje[b] = gira(c.orientacion[b], vec3(F(1), F(0), F(0)));
     }
+
+    // ---------- contar cómo ha quedado
     if (l == 0)
-      for (int j = 0; j < n; j++) {
-        mente[j * (MEM + 4) + MEM + 1] = c.toca[j][0][0];
-        mente[j * (MEM + 4) + MEM + 2] = c.toca[j][1][0];
-        mente[j * (MEM + 4) + MEM + 3] = c.esf[j][0];
+      for (int b = 0; b < n; b++) {
+        mente[b * POR_MENTE + MEM + 1] = c.apoyo[b][0][0];
+        mente[b * POR_MENTE + MEM + 2] = c.apoyo[b][1][0];
+        mente[b * POR_MENTE + MEM + 3] = c.esfuerzo[b][0];
       }
     for (int k = 0; k < W; k++) {
-      float q = 0;
-      for (int j = 0; j < n; j++) q += fabsf(c.v[j].x[k]) + fabsf(c.v[j].z[k]) + fabsf(c.v[j].y[k]);
-      if (!(q < 50.f * n)) {  // si las cuentas se disparan, vuelve a empezar donde estaba
-        float x = c.p[0].x[k], y = c.p[0].y[k];
-        if (!(fabsf(x) < 1e4f) || !(fabsf(y) < 1e4f)) x = y = 0;
-        for (int j = 0; j < n; j++) {
-          pon3(c.w[j], k, 0, 0, 0);
-          for (int e = 0; e < 2; e++) c.ln[j][e][k] = c.l1[j][e][k] = c.l2[j][e][k] = 0;
-          c.ty[j][k] = c.tz[j][k] = c.py[j][k] = c.pz[j][k] = 0;
-        }
-        olvida(l, k);
-        coloca(l, k, x, y, altura(x, y) + .6f, 0, 0);
-      }
-      float* o = sal + (l * W + k) * NB * 8;
-      for (int j = 0; j < n; j++) {
-        o[0] = c.p[j].x[k];
-        o[1] = c.p[j].y[k];
-        o[2] = c.p[j].z[k];
-        o[3] = c.q[j].x[k];
-        o[4] = c.q[j].y[k];
-        o[5] = c.q[j].z[k];
-        o[6] = c.q[j].w[k];
-        o[7] = c.att[j][k] + 2.f * (c.toca[j][0][k] > 2.f);
-        o += 8;
+      float velocidades = 0;
+      for (int b = 0; b < n; b++)
+        velocidades += fabsf(c.vel[b].x[k]) + fabsf(c.vel[b].z[k]) + fabsf(c.vel[b].y[k]);
+      if (!(velocidades < 50.f * n)) recupera(l, k, n);
+      float* o = para_dibujar + (l * W + k) * PIEZAS * POR_PIEZA;
+      for (int b = 0; b < n; b++) {
+        dibuja(c, k, b, o);
+        o += POR_PIEZA;
       }
     }
   }

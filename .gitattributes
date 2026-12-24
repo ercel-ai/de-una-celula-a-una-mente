@@ -10,5 +10,6 @@ dibujo/pesos.js linguist-generated -diff
 **/datos.js linguist-generated -diff
 **/decide-motor.js linguist-generated -diff
 **/decide-pesos.js linguist-generated -diff
+**/decide-grande.js linguist-generated -diff
 **/registros/** linguist-documentation
 docs/figuras/*.svg linguist-generated -diff

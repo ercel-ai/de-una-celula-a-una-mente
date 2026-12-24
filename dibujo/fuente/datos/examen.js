@@ -1,4 +1,5 @@
-// Cuánto acierta la red (con los mismos pesos y motor de la página) según la parte del dibujo que ha visto
+// Cuánto acierta la red (con los mismos pesos y motor de la página) según la parte del dibujo que
+// ha visto
 const fs = require('fs'),
   vm = require('vm'),
   P = __dirname + '/../';

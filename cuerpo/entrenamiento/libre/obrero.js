@@ -1,1098 +1,1375 @@
-// El obrero: lleva la física y las redes en segundo plano, treinta decisiones por segundo. Se crea desde un Blob.
-// Cada obrero tiene lotes de cuatro criaturas de la manada. El primero lleva además a la protagonista, en su propio motor
-// (motor libre): el mismo código, pero admite cuerpos de cualquier forma. Cómo se montan está en cuerpos.js.
+// El obrero: lleva la física y las redes en segundo plano, treinta decisiones por segundo. En la
+// página se crea desde un Blob; fuera de ella lo lanza obr.mjs. Se le mandan las órdenes de
+// 'ordenes', y contesta con un cuadro por decisión.
+//
+// Cada obrero tiene lotes de cuatro criaturas de la manada, en el motor de la manada
+// (../web.cpp). El primero lleva además a la protagonista («ella»), en su propio motor
+// (libre.cpp): el mismo código, pero admite cuerpos de cualquier forma. Cómo son y cómo se
+// montan está en cuerpos.js.
+//
+// Distancias en metros, tiempos en segundos y ángulos en radianes. Una criatura de la manada se
+// nombra por su número, m; su lote es m >> 2, y su sitio en el lote, k = m & 3.
 function OBRERO() {
-  const NB = 19,
-    SEG = 3,
-    MEM = 24,
-    DT = 1 / 30,
-    TAU = Math.PI * 2,
-    HOG = NB * 8,
-    CU = CUERPOS(),
-    MP = CU.MAXP,
-    NL = CU.MAXC + 3 * MP;
-  let E = null,
-    S = null; // el motor de la protagonista y lo que sale de él
-  let X,
-    sal,
-    mem,
-    manos,
-    H,
-    cfg,
-    nl = 0,
-    activos = 0,
-    reloj = 0,
-    marcha = false,
-    previsto = 0,
-    temp = 0,
-    lento = 0;
-  let edad = 0,
-    luz = [2, 0],
-    hielo = 0,
-    terreno = 0,
-    terrenoMeta = 'liso',
-    terrenoAnt = null,
-    terrenoNuevo = null,
-    gravedad = 9.81,
-    versionSuelo = 0,
-    nervio = 1;
-  const prota = {
-    d: CU.ponAngulos(CU.reparte(CU.normal(5))),
-    A: null,
-    va: 0,
-    suelta: new Float64Array(MP).fill(-1),
-    tironDesde: -1,
-    cogida: -1,
-    coge: null,
-    lejos: new Float64Array(MP),
-    rumbo: 0,
-    auto: true,
-    vel: 0,
-    pos: [0, 0, 0],
-    esc: 1,
+  const cuerpos = CUERPOS();
+  const { TAU, MAXP, vuelta } = cuerpos;
+  const SEG = 3; // tramos de cada pata
+  const DT = 1 / 30; // segundos entre dos decisiones
+  const PIEZAS_MANADA = 19; // las que guarda el motor de la manada para cada criatura
+  const MAX_PIEZAS = cuerpos.MAXC + SEG * MAXP; // las que puede tener ella
+  const POR_PIEZA = 8; // lo que dan los motores de cada una: x, y, z, orientación (4) y unión
+  const POR_MENTE = 28; // y de cada pieza de ella: 24 de memoria, cambio, dos apoyos y esfuerzo
+  const POR_CRIATURA = PIEZAS_MANADA * POR_PIEZA;
+  const CASILLAS_SUELO = 128; // por lado
+  const LADO_SUELO = 24; // cada cuántos metros se repite el suelo
+  const ROCE = 0.9;
+  const ROCE_HIELO = 0.16;
+
+  // Lo que manda la página al crearlo.
+  //   prota             si lleva a la protagonista
+  //   numero, obreros   qué obrero es y cuántos hay
+  //   manada            cuántas criaturas lleva
+  //   semilla           de sus sorteos
+  //   area              cuánto se separan los anillos en los que nace la manada
+  //   radio             a qué distancia de ella se quedan atrás, y reaparecen por delante
+  //   claro             el hueco que le dejan
+  //   caidas            qué parte nace volcada
+  //   vista             desde qué ángulo mira la cámara
+  //   cx, cy            dónde está ella, si la lleva otro obrero
+  //   vmax              su velocidad máxima
+  //   bulto             cuánto más grande que de costumbre es ella
+  //   base, otra        con la edad 'base', los cuerpos de varios centros usan la red 'otra'
+  // Y para las patas sueltas de ella:
+  //   tregua            cuántos segundos tardan en poder unirse
+  //   iman              desde qué distancia se unen
+  //   vuelve            a los cuántos segundos va ella a su encuentro
+  //   espera            a qué distancia se para a esperarlas
+  //   tiron             cuánto hay que estirar una para arrancarla
+  let cfg;
+
+  // ---------- los motores y su memoria ----------
+  let motorManada, piezasManada, alturas;
+  let motorElla = null;
+  let piezasElla = null;
+  let menteElla, dedos, alturasElla;
+
+  // ---------- el tiempo ----------
+  let reloj = 0;
+  let decisiones = 0;
+  let enMarcha = false;
+  let previsto = 0; // cuándo toca la siguiente decisión, en milisegundos
+  let temporizador = 0;
+  let retraso = 0; // cuántas veces seguidas no ha dado tiempo
+  let gasto = 0; // milisegundos que cuesta una decisión, de media
+
+  // ---------- los mandos ----------
+  let edad = 0; // con qué red de las que hay se piensa
+  let guiadas = []; // de cada edad, si a todas las piezas se les dice hacia dónde ir
+  let ruido = 0; // azar en los gestos
+  let nervio = 1; // 0: los mensajes, cortados
+  let luz = [2, 0]; // hacia dónde va todo el mundo
+  let ojo = null; // dónde está la cámara, y a qué distancia mira
+  let distanciaOjo = 9;
+  let hielo = 0;
+  let gravedad = 9.81;
+  let cables = 1; // -1: los de las rodillas, cruzados
+  let quietas = false;
+  // Con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados nueve segundos. Sin
+  // ella, como en el examen, nada de eso
+  let ayuda = true;
+
+  // ---------- la protagonista ----------
+  const nPatasElla = () => ella.arbol.np;
+  const ella = {
+    cuerpo: cuerpos.ponAngulos(cuerpos.reparte(cuerpos.normal(5))),
+    arbol: null, // de cuerpos.arbol(), más el largo y el radio de cada pieza
+    version: 0, // cambia cada vez que se vuelve a montar
+    numero: 0, // cambia cada vez que nace o que se le pide otro cuerpo
+    ve: 0, // qué centro ve la luz
+    sueltaDesde: new Float64Array(MAXP).fill(-1), // de cada pata, cuándo se soltó; -1, unida
+    masLejos: new Float64Array(MAXP), // de cada pata suelta, lo más que se ha alejado de su centro
+    cupo: [], // cuántas patas le tocan a cada centro
+    tregua: 0, // en vez de cfg.tregua, cuando se ha desmontado entera
+    piezaCogida: -1, // por el dedo
+    // b, la pieza que coge; l, por dónde; t, a dónde la lleva; t0, dónde la cogió; tira, cuánto
+    // ha estirado: con 1, se arranca
+    dedo: null,
+    auto: true, // si nadie la guía
+    quieta: false,
+    velocidad: 0, // la que se le pide
+    pos: [0, 0, 0], // la del primer centro
   };
-  let ojo = null,
-    lejos = 9;
-  let av = []; // sucesos para la pantalla
-  const libres = [];
-  let azarS = 12345;
-  const az = () => {
-    azarS = (azarS + 0x6d2b79f5) | 0;
-    let t = Math.imul(azarS ^ (azarS >>> 15), 1 | azarS);
+
+  // ---------- la manada ----------
+  let lotes = 0;
+  let lotesActivos = 0; // si el aparato no da más de sí, se mueven menos
+  let nManada = 0;
+  // de cada una: dónde está, qué velocidad se le pide, su tamaño y por dónde va su vaivén
+  let manadaX, manadaY, manadaVel, manadaTam, manadaFase;
+  let formas; // y sus medidas, para dibujarla: ver prepara()
+  let salto; // 1 en las que acaban de reaparecer en otro sitio
+  let otros = new Float32Array(0); // las de los demás obreros: x, y, tamaño de cada una
+
+  let avisos = []; // lo que ha pasado desde el último cuadro
+  const libres = []; // memoria que la página ya ha devuelto
+
+  let estadoAzar = 12345;
+  const azar = () => {
+    estadoAzar = (estadoAzar + 0x6d2b79f5) | 0;
+    let t = Math.imul(estadoAzar ^ (estadoAzar >>> 15), 1 | estadoAzar);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const o = (l, k, b) => ((l * 4 + k) * NB + b) * 8,
-    de = (b) => (b > 0 ? prota.A.pata[b] : -1); // de: a qué pata pertenece una pieza de la protagonista
-  let HE = null,
-    suelaE = -1,
-    cruce = 1;
-  // manada: posición, rumbo y ritmo de cada una
-  let formas,
-    NM = 0,
-    mx,
-    my,
-    mg,
-    mv,
-    mesc,
-    mfase,
-    cx,
-    cy,
-    otros = new Float32Array(0); // otros: dónde están las de los demás obreros (x, y, tamaño)
-  const PATAS = [4, 5, 6, 5, 4, 6, 3, 5];
-  const suelos = {
+
+  // ---------- dónde está cada pieza ----------
+  // dónde empieza el primer centro de una criatura de la manada en piezasManada
+  const sitioManada = (lote, k) => (lote * 4 + k) * PIEZAS_MANADA * POR_PIEZA;
+  // y de ella: posición de una pieza, y de uno de sus extremos (-1, el de dentro; 1, el de fuera)
+  const posElla = (pieza) => {
+    const q = pieza * POR_PIEZA;
+    return [piezasElla[q], piezasElla[q + 1], piezasElla[q + 2]];
+  };
+  const extremo = (pieza, lado) => {
+    const q = pieza * POR_PIEZA;
+    const [x, y, z, w] = piezasElla.subarray(q + 3, q + 7);
+    const medio = (ella.arbol.largo[pieza] / 2) * lado;
+    return [
+      piezasElla[q] + (1 - 2 * (y * y + z * z)) * medio,
+      piezasElla[q + 1] + 2 * (x * y + w * z) * medio,
+      piezasElla[q + 2] + 2 * (x * z - w * y) * medio,
+    ];
+  };
+  // a qué pata pertenece una de sus piezas; -1, a ninguna
+  const pataDe = (pieza) => (pieza > 0 ? ella.arbol.pata[pieza] : -1);
+  const tieneSueltas = () => ella.sueltaDesde.some((desde) => desde >= 0);
+  const laTieneElDedo = (pata) => ella.piezaCogida >= 0 && pataDe(ella.piezaCogida) === pata;
+
+  // su centro más cercano a un punto
+  const centroCercano = (x, y) => {
+    let mejor = 0;
+    let menor = 1e9;
+    for (const centro of ella.arbol.cen) {
+      const [cx, cy] = posElla(centro);
+      const distancia = Math.hypot(cx - x, cy - y);
+      if (distancia < menor) {
+        menor = distancia;
+        mejor = centro;
+      }
+    }
+    return mejor;
+  };
+  // y el más cercano al que todavía le faltan patas: a ese va la que anda suelta
+  const destino = (x, y) => {
+    const { arbol, cuerpo, cupo, sueltaDesde } = ella;
+    const tiene = arbol.cen.map(() => 0);
+    cuerpo.p.forEach((pata, i) => {
+      if (sueltaDesde[i] < 0) tiene[pata.c]++;
+    });
+    let mejor = -1;
+    let menor = 1e9;
+    arbol.cen.forEach((centro, i) => {
+      const [cx, cy] = posElla(centro);
+      const distancia = Math.hypot(cx - x, cy - y);
+      if (tiene[i] < (cupo[i] || 0) && distancia < menor) {
+        menor = distancia;
+        mejor = centro;
+      }
+    });
+    return mejor < 0 ? centroCercano(x, y) : mejor;
+  };
+  // El cupo de cada centro son las patas que tenía al montarla
+  const apuntaCupo = () => {
+    const { cuerpo } = ella;
+    ella.cupo = cuerpo.c.map((_, centro) => cuerpo.p.filter((pata) => pata.c === centro).length);
+  };
+  // el medio de sus centros
+  const medioElla = () => {
+    const { cen } = ella.arbol;
+    let x = 0;
+    let y = 0;
+    for (const centro of cen) {
+      const [cx, cy] = posElla(centro);
+      x += cx / cen.length;
+      y += cy / cen.length;
+    }
+    return [x, y];
+  };
+
+  // ---------- el suelo ----------
+  let sueloPedido = 'liso';
+  let versionSuelo = 0; // cambia cada vez que cambian las alturas
+  let versionEnElla = -1; // la que tiene el motor de ella, y la que tiene la página
+  let versionEnviada = -1;
+  // mientras cambia: cómo era, cómo va a ser y por dónde va, de 0 a 1
+  let alturasAntes = null;
+  let alturasLuego = null;
+  let cambioSuelo = 0;
+  const SUELOS = {
     liso: () => 0,
     colinas: (x, y) =>
       0.55 * Math.sin((x * TAU) / 12 + 0.6) * Math.sin((y * TAU) / 12) +
       0.22 * Math.sin((x * TAU) / 6 + 2) * Math.sin((y * TAU) / 8 + 1) +
       0.1 * Math.sin((x * TAU) / 3 + 1) * Math.sin((y * TAU) / 3),
     escalones: (x, y) => {
-      const h =
+      const altura =
         0.62 * Math.sin((x * TAU) / 12 + 0.6) * Math.sin((y * TAU) / 12) +
         0.25 * Math.sin((x * TAU) / 8 + 2) * Math.sin((y * TAU) / 6 + 1);
-      return Math.round(h / 0.11) * 0.11;
+      return Math.round(altura / 0.11) * 0.11;
     },
   };
-  const pintaSuelo = (f) => {
-    const a = new Float32Array(128 * 128);
-    for (let j = 0; j < 128; j++)
-      for (let i = 0; i < 128; i++) a[j * 128 + i] = f((i * 24) / 128, (j * 24) / 128);
-    return a;
+  const pintaSuelo = (alturaEn) => {
+    const pintadas = new Float32Array(CASILLAS_SUELO * CASILLAS_SUELO);
+    for (let j = 0; j < CASILLAS_SUELO; j++)
+      for (let i = 0; i < CASILLAS_SUELO; i++) {
+        const x = (i * LADO_SUELO) / CASILLAS_SUELO;
+        const y = (j * LADO_SUELO) / CASILLAS_SUELO;
+        pintadas[j * CASILLAS_SUELO + i] = alturaEn(x, y);
+      }
+    return pintadas;
   };
-  function ponSuelo(n) {
-    if (n === terrenoMeta) return;
-    terrenoAnt = H.slice();
-    terrenoNuevo = pintaSuelo(suelos[n]);
-    terrenoMeta = n;
-    terreno = 1e-4;
+  function ponSuelo(cual) {
+    if (cual === sueloPedido) return;
+    alturasAntes = alturas.slice();
+    alturasLuego = pintaSuelo(SUELOS[cual]);
+    sueloPedido = cual;
+    cambioSuelo = 1e-4;
   }
+  // Tarda 1,6 segundos en pasar de uno a otro
   function mueveSuelo() {
-    if (!terrenoNuevo) return;
-    terreno = Math.min(1, terreno + DT / 1.6);
-    const s = terreno * terreno * (3 - 2 * terreno);
-    for (let i = 0; i < H.length; i++) H[i] = terrenoAnt[i] + (terrenoNuevo[i] - terrenoAnt[i]) * s;
+    if (!alturasLuego) return;
+    cambioSuelo = Math.min(1, cambioSuelo + DT / 1.6);
+    const mezcla = cambioSuelo * cambioSuelo * (3 - 2 * cambioSuelo);
+    for (let i = 0; i < alturas.length; i++)
+      alturas[i] = alturasAntes[i] + (alturasLuego[i] - alturasAntes[i]) * mezcla;
     versionSuelo++;
-    if (terreno >= 1) terrenoNuevo = null;
+    if (cambioSuelo >= 1) alturasLuego = null;
   }
+  function ponMundoElla() {
+    for (let k = 0; k < 4; k++) motorElla.mundo(0, k, hielo ? ROCE_HIELO : ROCE, gravedad);
+  }
+
+  // ---------- las redes ----------
+  // Si es de varios centros, la luz la ve uno solo (ella.ve) y manda la red que practicó así. A
+  // los demás el rumbo les llega por los mensajes
+  const mandaLaOtra = () => !!cfg.otra && edad === cfg.base && ella.arbol.nc > 1;
+  // En la primera parte del entrenamiento a todas las piezas se les decía hacia dónde ir y no se
+  // hablaban; en la segunda solo lo sabe el centro
+  function ponMandos() {
+    const guiada = guiadas[edad];
+    motorManada.ponRumbo(guiada ? 1 : 0);
+    motorManada.ponNervio(0, guiada ? 0 : nervio);
+    for (let lote = 0; lote < lotes; lote++) {
+      motorManada.ponEdad(lote, edad);
+      motorManada.ponRuido(lote, ruido);
+    }
+    if (motorElla) {
+      motorElla.ponRumbo(guiada ? 1 : 0);
+      motorElla.ponNervio(guiada ? 0 : nervio);
+      motorElla.ponEdad(0, mandaLaOtra() ? cfg.otra : edad);
+      motorElla.ponRuido(0, ruido);
+      for (let k = 0; k < 4; k++) motorElla.ponVe(0, k, mandaLaOtra() ? ella.ve : -1);
+    }
+  }
+
+  // ---------- montarla ----------
+  // Pone en el motor las piezas de ella. Su lote tiene cuatro criaturas, pero solo se ve la
+  // primera: las otras se dejan lejos
   function monta() {
-    const P = prota;
-    P.A = CU.arbol(E, 0, P.d, cfg.semilla);
-    P.va++;
-    CU.medidas(E, 0, 0, P.d);
-    for (let k = 1; k < 4; k++) CU.medidas(E, 0, k, P.d);
-    E.ponVistas(0, 1);
-    porProta = FISL(P.A);
-    P.A.largo = [];
-    P.A.radio = [];
-    for (let b = 0; b < P.A.n; b++) {
-      P.A.largo.push(2 * E.medio(0, 0, b));
-      P.A.radio.push(P.A.niv[b] ? E.grueso(0, 0, b) : P.d.c[P.A.cen.indexOf(b)].R * P.d.e);
+    const { cuerpo } = ella;
+    const arbol = cuerpos.arbol(motorElla, 0, cuerpo, cfg.semilla);
+    ella.arbol = arbol;
+    ella.version++;
+    for (let k = 0; k < 4; k++) cuerpos.medidas(motorElla, 0, k, cuerpo);
+    motorElla.ponVistas(0, 1);
+    cuentasElla = cuentasDeUnCuerpo(arbol);
+    arbol.largo = [];
+    arbol.radio = [];
+    for (let b = 0; b < arbol.n; b++) {
+      arbol.largo.push(2 * motorElla.medio(0, 0, b));
+      const radioCentro = () => cuerpo.c[arbol.cen.indexOf(b)].R * cuerpo.e;
+      arbol.radio.push(arbol.niv[b] ? motorElla.grueso(0, 0, b) : radioCentro());
     }
-    for (let k = 0; k < 4; k++) E.mundo(0, k, hielo ? 0.16 : 0.9, gravedad);
-    if (cruce < 0) E.rodillas(-1);
-    for (let k = 1; k < 4; k++) E.coloca(0, k, 400, 400 + k * 9, 0.6, 0, 0);
+    ponMundoElla();
+    if (cables < 0) motorElla.rodillas(-1);
+    for (let k = 1; k < 4; k++) motorElla.coloca(0, k, 400, 400 + k * 9, 0.6, 0, 0);
   }
+  // Recién nacida: entera y quieta, donde estuviera
   function nace() {
-    // la protagonista, recién nacida
-    const P = prota;
-    P.tregua = 0;
-    P.coge = null;
-    P.cogida = -1;
-    P.lejos.fill(0);
-    P.suelta.fill(-1);
+    ella.numero++;
+    ella.tregua = 0;
+    ella.dedo = null;
+    ella.piezaCogida = -1;
+    ella.masLejos.fill(0);
+    ella.sueltaDesde.fill(-1);
     monta();
-    const x = P.pos[0],
-      y = P.pos[1];
-    E.coloca(0, 0, x, y, E.altura(x, y) + 0.62, P.giro || 0, 0);
-    E.olvida(0, 0);
+    apuntaCupo();
+    ponMandos();
+    const [x, y] = ella.pos;
+    motorElla.coloca(0, 0, x, y, motorElla.altura(x, y) + 0.62, 0, 0);
+    motorElla.olvida(0, 0);
   }
-  // cambia de cuerpo sin dejar de andar: las piezas que ya tenía siguen como iban y las nuevas brotan en su sitio. haz(d) cambia el diseño
+
+  // Cambia de cuerpo sin dejar de andar: las piezas que ya tenía siguen como iban y las nuevas
+  // brotan en su sitio. haz(cuerpo) cambia el cuerpo, o devuelve otro. Mientras tanto, cada centro
+  // y cada pata llevan apuntado en 'antes' qué pieza eran; los que no lo llevan son nuevos
   function cambia(haz) {
-    const P = prota,
-      A = P.A;
-    let d = P.d;
-    d.c.forEach((c, q) => (c.b = A.cen[q]));
-    d.p.forEach((p, i) => {
-      p.b = A.cad[i];
-      p.s = P.suelta[i];
-      p.j = P.lejos[i];
+    const viejo = ella.arbol;
+    let { cuerpo } = ella;
+    cuerpo.c.forEach((centro, i) => (centro.antes = viejo.cen[i]));
+    cuerpo.p.forEach((pata, i) => {
+      pata.antes = viejo.cad[i];
+      pata.sueltaDesde = ella.sueltaDesde[i];
+      pata.masLejos = ella.masLejos[i];
     });
-    d = haz(d) || d;
-    P.d = d;
-    CU.reparte(d);
-    for (const p of d.p) if (p.ang == null) p.ang = p.meta;
-    E.guarda();
-    const V = S.slice();
+    cuerpo = haz(cuerpo) || cuerpo;
+    ella.cuerpo = cuerpo;
+    cuerpos.reparte(cuerpo);
+    for (const pata of cuerpo.p) if (pata.ang == null) pata.ang = pata.meta;
+
+    motorElla.guarda();
+    const piezasAntes = piezasElla.slice();
     monta();
-    E.ambiente();
-    const B = P.A;
-    d.c.forEach((c, q) => {
-      if (c.b != null) E.trae(B.cen[q], c.b);
+    motorElla.ambiente();
+    ella.ve = Math.min(ella.ve, ella.arbol.nc - 1);
+    ponMandos();
+    const nuevo = ella.arbol;
+    cuerpo.c.forEach((centro, i) => {
+      if (centro.antes != null) motorElla.trae(nuevo.cen[i], centro.antes);
       else {
-        E.brotaCentro(q);
-        av.push({ q: 'brota', b: B.cen[q] });
+        motorElla.brotaCentro(i);
+        avisos.push({ q: 'brota', b: nuevo.cen[i] });
       }
     });
-    P.suelta.fill(-1);
-    P.lejos.fill(0);
-    d.p.forEach((p, i) => {
-      if (p.b != null) {
-        for (let s = 0; s < SEG; s++) E.trae(B.cad[i] + s, p.b + s);
-        P.suelta[i] = p.s;
-        P.lejos[i] = p.j;
+    ella.sueltaDesde.fill(-1);
+    ella.masLejos.fill(0);
+    cuerpo.p.forEach((pata, i) => {
+      if (pata.antes != null) {
+        for (let s = 0; s < SEG; s++) motorElla.trae(nuevo.cad[i] + s, pata.antes + s);
+        ella.sueltaDesde[i] = pata.sueltaDesde;
+        ella.masLejos[i] = pata.masLejos;
       } else {
-        E.brota(i, 0, 0);
-        av.push({ q: 'brota', b: B.cad[i], pata: i });
+        motorElla.brota(i, 0, 0);
+        avisos.push({ q: 'brota', b: nuevo.cad[i], pata: i });
       }
     });
-    P.coge = null;
-    P.cogida = -1;
-    ultPie.fill(0);
-    // lo que se sabe de cada pieza va por su número, y los números han cambiado: hasta el siguiente paso, cada una donde estaba y las nuevas donde brotan
-    const va = (b, a) => S.set(V.subarray(a * 8, a * 8 + 8), b * 8);
-    d.c.forEach((c, q) => {
-      if (c.b != null) va(B.cen[q], c.b);
-      else {
-        const p = B.cen[c.de] * 8;
-        for (let k = 0; k < 8; k++) S[B.cen[q] * 8 + k] = S[p + k];
-      }
-    });
-    d.p.forEach((p, i) => {
-      for (let s = 0; s < SEG; s++) {
-        const j = B.cad[i] + s;
-        if (p.b != null) va(j, p.b + s);
-        else for (let k = 0; k < 8; k++) S[j * 8 + k] = S[B.pad[B.cad[i]] * 8 + k];
-      }
-    });
-  }
-  // las patas que han cambiado de sitio resbalan por el centro hasta el suyo mientras anda
-  function acomoda() {
-    const P = prota;
-    P.d.p.forEach((p, i) => {
-      if (p.en != null || p.meta == null) return;
-      const f = CU.vuelta(p.meta - p.ang);
-      if (Math.abs(f) < 1e-4) return;
-      p.ang += Math.abs(f) < 0.05 ? f : Math.sign(f) * 0.05;
-      CU.ancla(E, 0, 0, P.d, i);
-      E.pesa(0, 0);
-    });
-  }
-  function prepara(c) {
-    cfg = c;
-    NM = c.manada;
-    const lotes = Math.ceil(NM / 4);
-    nl = activos = lotes;
-    const d = 0;
-    NM = lotes * 4;
-    mx = new Float32Array(NM);
-    my = new Float32Array(NM);
-    mg = new Float32Array(NM);
-    mv = new Float32Array(NM);
-    mesc = new Float32Array(NM);
-    mfase = new Float32Array(NM);
-    azarS = c.semilla;
-    formas = new Float32Array(NM * 8);
-    if (c.prota) nace();
-    for (let m = 0; m < NM; m++) {
-      const l = d + (m >> 2),
-        k = m & 3,
-        L = PATAS[(l * 5 + c.semilla) % 8];
-      if (!k) {
-        X.crea(l, L, 0, l * 7 + c.semilla * 131, 0);
-        porLote[l] = 4 * FIS(L);
-      }
-      const e = 0.72 + 0.5 * az() + (az() < 0.08 ? 0.35 : 0),
-        g0 = az() * TAU,
-        R = 0.235 * (0.85 + 0.35 * az()),
-        l0 = 0.3 * (0.8 + 0.45 * az()),
-        l1 = 0.3 * (0.8 + 0.45 * az()),
-        l2 = 0.28 * (0.8 + 0.4 * az());
-      mesc[m] = e;
-      X.forma(l, k, e, R, l0, l1, l2, 1);
-      formas.set([R * e, l0 * e, l1 * e, l2 * e, e, L, az(), 0], m * 8);
-      for (let i = 0; i < L; i++) X.angulo(l, k, i, g0 + ((i + (az() - 0.5) * 0.35) * TAU) / L);
-      for (let i = 0; i < L; i++) for (let s = 0; s < 3; s++) X.rigida(l, k, 1 + i * 3 + s);
-      // sitio: anillos crecientes en torno a la protagonista, repartidos entre los obreros
-      const n = m * c.obreros + c.numero,
-        r = Math.sqrt(5.5 + (n + 0.5) * c.area);
-      let a = n * 2.399963 + az() * 0.5;
-      if (r < 9) {
-        const v = c.vista || 0,
-          q = Math.atan2(Math.sin(a - v), Math.cos(a - v)),
-          s = q < 0 ? -1 : 1,
-          w =
-            Math.asin(Math.min(0.97, (Math.abs(q) < 1.57 ? 1.9 : 1.6 + 0.35 * r) / r)) *
-            (1 + 0.3 * az());
-        if (Math.abs(q) < w) a = v + s * w;
-        else if (Math.PI - Math.abs(q) < w) a = v + s * (Math.PI - w);
-      } // ni delante ni justo detrás de la protagonista
-      X.coloca(
-        l,
-        k,
-        r * Math.cos(a),
-        r * Math.sin(a),
-        0.62 * e + 0.05,
-        az() * TAU,
-        az() < c.caidas ? az() * TAU : 0,
-      );
-      X.olvida(l, k);
-      mfase[m] = az() * 100;
-      mg[m] = az() * TAU;
-    }
-    pon();
-  }
-  // en la primera parte del entrenamiento a todas las piezas se les decía hacia dónde ir y no se hablaban; en la segunda solo lo sabe el centro
-  let guiadas = [];
-  function pon() {
-    const g = guiadas[edad];
-    X.ponRumbo(g ? 1 : 0);
-    X.ponNervio(0, g ? 0 : nervio);
-    for (let l = 0; l < nl; l++) {
-      X.ponEdad(l, edad);
-      X.ponRuido(l, ruido);
-    }
-    if (E) {
-      E.ponRumbo(g ? 1 : 0);
-      E.ponNervio(g ? 0 : nervio);
-      E.ponEdad(0, edad);
-      E.ponRuido(0, ruido);
-    }
-  }
-  let ruido = 0;
-  const extremo = (j, s) => {
-    const q = j * 8,
-      x = S[q + 3],
-      y = S[q + 4],
-      z = S[q + 5],
-      w = S[q + 6],
-      h = (prota.A.largo[j] / 2) * s;
-    return [
-      S[q] + (1 - 2 * (y * y + z * z)) * h,
-      S[q + 1] + 2 * (x * y + w * z) * h,
-      S[q + 2] + 2 * (x * z - w * y) * h,
-    ];
-  };
-  // el centro más cercano a un punto
-  const cercano = (x, y) => {
-    let m = 0,
-      b = 1e9;
-    for (const c of prota.A.cen) {
-      const e = Math.hypot(S[c * 8] - x, S[c * 8 + 1] - y);
-      if (e < b) {
-        b = e;
-        m = c;
-      }
-    }
-    return m;
-  };
-  // el medio de sus centros
-  const medio = () => {
-    const c = prota.A.cen;
-    let x = 0,
-      y = 0;
-    for (const b of c) {
-      x += S[b * 8] / c.length;
-      y += S[b * 8 + 1] / c.length;
-    }
-    return [x, y];
-  };
-  function guia() {
-    // hacia dónde quiere ir cada parte de la protagonista
-    const P = prota,
-      A = P.A,
-      x = S[0],
-      y = S[1];
-    P.pos = [x, y, S[2]];
-    let dx = luz[0] - x,
-      dy = luz[1] - y,
-      d = Math.hypot(dx, dy) || 1;
-    let v = d < 0.35 ? 0 : Math.min(cfg.vmax || 1.15, 0.35 + d * 0.6);
-    if (P.quieta) v = 0;
-    for (let i = 0; i < A.np; i++) {
-      const s = P.suelta[i],
-        j = A.cad[i],
-        q = j * 8;
-      if (s < 0) {
-        const h = P.d.p[i].en;
-        if (h != null && P.suelta[h] >= 0) {
-          const c = cercano(S[q], S[q + 1]) * 8,
-            ex = S[c] - S[q],
-            ey = S[c + 1] - S[q + 1],
-            e = Math.hypot(ex, ey) || 1;
-          E.meta(0, 0, 1 + i, ex / e, ey / e, 0.5);
-        }
-        continue;
-      }
-      const c = cercano(S[q], S[q + 1]) * 8,
-        cx = S[c],
-        cy = S[c + 1],
-        R = A.radio[c / 8] - 0.24;
-      let ex = cx - S[q],
-        ey = cy - S[q + 1],
-        e = Math.hypot(ex, ey) || 1;
-      const mano = P.cogida >= 0 && de(P.cogida) === i;
-      E.meta(0, 0, 1 + i, ex / e, ey / e, mano ? 0 : 0.5);
-      // si la pata suelta alcanza al cuerpo, se unen
-      P.lejos[i] = Math.max(P.lejos[i], e);
-      if (reloj - s > (P.tregua || cfg.tregua) && (P.lejos[i] > 0.85 || reloj - s > 6) && !mano) {
-        const p = extremo(j, -1),
-          r = extremo(j + 2, 1);
-        const cerca =
-          Math.min(
-            Math.hypot(p[0] - cx, p[1] - cy),
-            Math.hypot(S[q] - cx, S[q + 1] - cy),
-            Math.hypot(r[0] - cx, r[1] - cy) + 0.05,
-            Math.hypot(S[q + 8] - cx, S[q + 9] - cy) + 0.03,
-          ) - R;
-        if (
-          cerca <
-            0.24 + cfg.iman + (ayuda ? Math.min(0.45, Math.max(0, (reloj - s - 9) * 0.06)) : 0) &&
-          Math.abs(S[q + 2] - S[c + 2]) < 0.6
-        )
-          engancha(i, p, c / 8);
-      }
-    }
-    // cuando le falta una pata y nadie guía, va a su encuentro
-    if (P.auto) {
-      let f = -1,
-        t = 1e9;
-      for (let i = 0; i < A.np; i++)
-        if (P.suelta[i] >= 0 && P.suelta[i] < t) {
-          t = P.suelta[i];
-          f = i;
-        }
-      if (f >= 0 && reloj - t > cfg.vuelve) {
-        const q = A.cad[f] * 8;
-        dx = S[q] - x;
-        dy = S[q + 1] - y;
-        d = Math.hypot(dx, dy) || 1;
-        v = d < cfg.espera ? 0 : Math.min(0.9, 0.3 + d * 0.5);
-      } else if (f >= 0) v = Math.min(v, 0.6);
-    }
-    P.vel = v;
-    E.meta(0, 0, 0, dx / d, dy / d, v);
-  }
-  // se une al centro c por el hueco libre que le queda más a mano. Si la lleva el dedo, donde la deje
-  function engancha(i, p, c) {
-    const P = prota,
-      A = P.A,
-      d = P.d,
-      u = d.p[i],
-      q = c * 8,
-      ci = A.cen.indexOf(c),
-      qx = S[q + 3],
-      qy = S[q + 4],
-      qz = S[q + 5],
-      qw = S[q + 6];
-    let vx = p[0] - S[q],
-      vy = p[1] - S[q + 1],
-      vz = p[2] - S[q + 2];
-    // dirección en los ejes del centro, y el hueco libre más cercano
-    const tx = 2 * (-qy * vz + qz * vy),
-      ty = 2 * (-qz * vx + qx * vz),
-      tz = 2 * (-qx * vy + qy * vx);
-    const lx = vx + qw * tx - qy * tz + qz * ty,
-      ly = vy + qw * ty - qz * tx + qx * tz;
-    let a = Math.atan2(ly, lx);
-    const oc = [];
-    d.p.forEach((o, k) => {
-      if (k !== i && o.en == null && o.c === ci && P.suelta[k] === -1) oc.push(o.ang);
-    });
-    d.c.forEach((o, r) => {
-      if (o.de === ci) oc.push(o.dir);
-      if (r === ci && o.de >= 0) oc.push(o.dir + Math.PI);
-    });
-    const cuantas = Math.max(
-      3,
-      d.p.filter((o) => o.en == null && o.c === ci).length + (d.c.length > 1 ? 2 : 0),
-    );
-    let mejor = a,
-      mc = 1e9;
-    for (let g = 0; g < 72; g++) {
-      const b = (g * TAU) / 72;
-      let m = 9;
-      for (const w of oc) m = Math.min(m, Math.abs(CU.vuelta(b - w)));
-      const co =
-        Math.abs(CU.vuelta(b - a)) + Math.max(0, Math.min(0.95, (TAU / cuantas) * 0.8) - m) * 9;
-      if (co < mc) {
-        mc = co;
-        mejor = b;
-      }
-    }
-    const otro = u.c !== ci || u.en != null;
-    u.ang = mejor;
-    u.meta = null;
-    P.suelta[i] = -1;
-    if (!P.suelta.some((v) => v >= 0)) P.tregua = 0;
-    if (otro) {
-      cambia(() => {
-        u.c = ci;
-        delete u.en;
-      });
-      P.suelta[i] = -1;
-    }
-    CU.ancla(E, 0, 0, d, i);
-    E.pesa(0, 0);
-    E.une(0, 0, P.A.cad[i]);
-    av.push({ q: 'union', pata: i, p });
-  }
-  function arranca(i, s = 0, brio = 1) {
-    const P = prota,
-      A = P.A;
-    if (i >= A.np || i < 0 || (P.suelta[i] >= 0 && !s)) return;
-    const j = A.cad[i] + s,
-      fin = A.cad[i] + 3,
-      p = extremo(j, -1),
-      c = A.niv[A.pad[A.cad[i]]] ? 0 : A.pad[A.cad[i]] * 8;
-    E.suelta(0, 0, j);
-    if (!s) {
-      P.suelta[i] = reloj;
-      P.lejos[i] = 0;
-    }
-    let n = [p[0] - S[c], p[1] - S[c + 1], p[2] - S[c + 2]],
-      l = Math.hypot(...n) || 1;
-    n = n.map((v) => v / l);
-    const h = Math.hypot(n[0], n[1]) || 1;
-    if (P.cogida < 0 || de(P.cogida) !== i) {
-      for (let b = j; b < fin; b++)
-        E.lanza(0, 0, b, (n[0] / h) * 2.9 * brio, (n[1] / h) * 2.9 * brio, 1.7 * brio);
-      for (let b = 0; b < A.n; b++)
-        if (b < j || b >= fin) E.lanza(0, 0, b, (-n[0] / h) * 0.35, (-n[1] / h) * 0.35, 0);
-    }
-    av.push({ q: 'rotura', pata: i, p, n });
-  }
-  function mano() {
-    const P = prota,
-      h = P.coge;
-    manos[0] = -1;
-    if (!h) return;
-    const i = de(h.b);
-    const e = new Int32Array(manos.buffer, manos.byteOffset, 1);
-    e[0] = h.b;
-    manos[1] = h.l[0];
-    manos[2] = h.l[1];
-    manos[3] = h.l[2];
-    manos[4] = h.t[0];
-    manos[5] = h.t[1];
-    manos[6] = h.t[2];
-    manos[7] = i >= 0 ? 230 : 520;
-    manos[8] = i >= 0 ? 70 : 130;
-    const q = h.b * 8,
-      D = Math.hypot(h.t[0] - S[q], h.t[1] - S[q + 1], h.t[2] - S[q + 2]);
-    if (i >= 0) {
-      const suelta = P.suelta[i] >= 0;
-      const lejania = Math.hypot(h.t[0] - h.t0[0], h.t[1] - h.t0[1], h.t[2] - h.t0[2]);
-      const tira = suelta
-        ? 0
-        : Math.min(1, Math.max(0, (D - 0.22) / cfg.tiron, (lejania - 0.25) / 0.6)); // o estira de golpe o la lleva lejos: en los dos casos se arranca
-      h.tira = tira;
-      if (tira >= 1 && !suelta) {
-        arranca(i);
-        h.tira = 0;
-      }
-    } else h.tira = 0;
-  }
-  let ultPie = new Float32Array(NL);
-  function pisadas() {
-    for (let i = 0; i < prota.A.np; i++) {
-      const j = prota.A.cad[i] + 2,
-        f = mem[j * 28 + 25],
-        t = f > 4 ? 1 : 0;
-      if (t && !ultPie[j]) {
-        const p = extremo(j, 1);
-        av.push({ q: 'pie', pata: i, p, f: Math.min(1, f / 55) });
-      }
-      ultPie[j] = t;
-    }
-  }
-  function pastorea() {
-    // cada una sigue el rumbo común sin pisar a las demás
-    const d = 0;
-    const G = 2.2,
-      mapa = new Map(),
-      [hx, hy] = cfg.prota ? medio() : [cfg.cx, cfg.cy],
-      mete = (x, y, m) => {
-        const k = Math.floor(x / G) * 7919 + Math.floor(y / G);
-        let a = mapa.get(k);
-        if (!a) mapa.set(k, (a = []));
-        a.push(m);
-      };
-    for (let m = 0; m < NM; m++) {
-      const q = o(d + (m >> 2), m & 3, 0);
-      mete((mx[m] = sal[q]), (my[m] = sal[q + 1]), m);
-    }
-    for (let i = 0; i < otros.length; i += 3) mete(otros[i], otros[i + 1], -1 - i); // las de los demás obreros: de esas solo se aparta, no las mueve
-    const ax = ojo ? ojo[0] - hx : 0,
-      ay = ojo ? ojo[1] - hy : 0,
-      al = Math.hypot(ax, ay) || 1,
-      pasillo = ojo && lejos < 7;
-    let gx = luz[0] - hx,
-      gy = luz[1] - hy,
-      gd = Math.hypot(gx, gy);
-    const vb = quietas ? 0 : gd < 0.8 ? 0.0 : Math.min(1.05, 0.3 + gd * 0.35);
-    gx /= gd || 1;
-    gy /= gd || 1;
-    const R = cfg.radio;
-    for (let m = 0; m < NM; m++) {
-      const x = mx[m],
-        y = my[m],
-        l = d + (m >> 2),
-        k = m & 3;
-      let sx = 0,
-        sy = 0;
-      const a = Math.floor(x / G),
-        b = Math.floor(y / G);
-      for (let i = -1; i < 2; i++)
-        for (let j = -1; j < 2; j++) {
-          const w = mapa.get((a + i) * 7919 + b + j);
-          if (w)
-            for (const n of w)
-              if (n !== m) {
-                const g = -1 - n,
-                  ux = x - (n < 0 ? otros[g] : mx[n]),
-                  uy = y - (n < 0 ? otros[g + 1] : my[n]),
-                  u = ux * ux + uy * uy;
-                const r = 1.12 * (mesc[m] + (n < 0 ? otros[g + 2] : mesc[n]));
-                if (u < r * r && u > 1e-6) {
-                  const f = (1 - Math.sqrt(u) / r) / Math.sqrt(u);
-                  sx += ux * f;
-                  sy += uy * f;
-                }
-              }
-        }
-      // hueco alrededor de la protagonista
-      const ux = x - hx,
-        uy = y - hy,
-        u = Math.hypot(ux, uy) || 1;
-      const hueco =
-        (prota.tregua ? 4.8 : lejos > 7 ? 2 : cfg.claro) * (hielo ? 1.3 : 1) + cfg.bulto;
-      // sobre el hielo resbalan hasta ella: si llegan demasiado cerca, algo las aparta con suavidad
-      if (u < 2.3 + cfg.bulto * 0.7) {
-        const f = (2.4 + cfg.bulto * 0.7 - u) * 0.8;
-        for (let b = 0; b < NB; b++) X.lanza(l, k, b, (ux / u) * f, (uy / u) * f, 0);
-      }
-      if (u < hueco) {
-        const f = ((hueco - u) / hueco) * 2.2;
-        sx += (ux / u) * f;
-        sy += (uy / u) * f;
-      }
-      // y nadie se cruza entre ella y la cámara
-      if (pasillo && u < 9) {
-        const s = (ux * ax + uy * ay) / al;
-        if (s < al + 1) {
-          const p = (ux * -ay + uy * ax) / al,
-            b = s > 0 ? 1.9 * Math.max(1, lejos / 3.6) : 1.35 * (1 - s / al);
-          if (Math.abs(p) < b) {
-            const f = ((b - Math.abs(p)) / b) * 2.4 * (p < 0 ? -1 : 1);
-            sx += (-ay / al) * f;
-            sy += (ax / al) * f;
-          }
-        }
-      }
-      mfase[m] += DT * 6;
-      const w = 0.35 * Math.sin(mfase[m] * 0.21 + m);
-      let tx = gx * vb * Math.cos(w) - gy * vb * Math.sin(w) + sx * 1.5,
-        ty = gy * vb * Math.cos(w) + gx * vb * Math.sin(w) + sy * 1.5;
-      const t = Math.hypot(tx, ty);
-      mv[m] = t < 0.12 ? 0 : Math.min(1.2, t);
-      X.meta(l, k, 0, t > 1e-4 ? tx / t : 1, t > 1e-4 ? ty / t : 0, mv[m]);
-      // las que se quedan atrás reaparecen por delante, dentro de la bruma
-      if (u > R) {
-        const nx = hx - (ux / u) * (R - 0.5) * (0.9 + 0.1 * az()) - x + (az() - 0.5) * 3,
-          ny = hy - (uy / u) * (R - 0.5) * (0.9 + 0.1 * az()) - y + (az() - 0.5) * 3;
-        for (let b = 0; b < NB; b++)
-          X.traslada(l, k, b, nx, ny, X.altura(x + nx, y + ny) - X.altura(x, y), 0, 0, 0);
-        salto[m] = 1;
-      }
-    }
-  }
-  // ---------- montarle otro cuerpo ----------
-  const bulto = (d) => Math.max(0, (d.c.length - 1) * 0.42 + (d.p.length > 8 ? 0.25 : 0));
-  function forma(m) {
-    const P = prota,
-      d = P.d;
-    const pon = (d, c) => {
-        d.p.push({
-          c,
-          l: d.dist ? CU.LARGOS.map((v) => v * (0.82 + 0.38 * az())) : CU.LARGOS.slice(),
-          e: d.dist ? d.e * (0.7 + 0.6 * az()) : d.e,
-          f: 1,
-        });
-      },
-      cuantas = (d) => d.c.map((_, q) => d.p.filter((p) => p.c === q && p.en == null).length),
-      cae = (b, f = 1) =>
-        av.push({ q: 'cae', p: [S[b * 8], S[b * 8 + 1], S[b * 8 + 2]], n: [0, 0, 1], f });
-    const quita = (d) => {
-      const i = quita1(d);
-      if (i < 0) return false;
-      if (d.p[i].b != null) cae(d.p[i].b);
-      d.p.splice(i, 1);
-      for (const p of d.p) if (p.en > i) p.en--;
-      return true;
+    ella.dedo = null;
+    ella.piezaCogida = -1;
+    apoyaba.fill(0);
+    if (!tieneSueltas()) ella.tregua = 0;
+
+    // Lo que se sabe de cada pieza va por su número, y los números han cambiado: hasta el
+    // siguiente paso, cada una donde estaba y las nuevas donde brotan
+    const comoEstaba = (pieza, antes) => {
+      const q = antes * POR_PIEZA;
+      piezasElla.set(piezasAntes.subarray(q, q + POR_PIEZA), pieza * POR_PIEZA);
     };
-    if (m.que === 'patas') {
-      if (m.v > 0) {
-        if (d.p.length < CU.MAXP)
-          cambia((d) => {
-            const n = cuantas(d);
-            pon(d, n.indexOf(Math.min(...n)));
-          });
-      } else if (d.p.length > 3)
-        cambia((d) => {
-          quita(d);
-        });
-    } else if (m.que === 'centros') {
-      if (m.v > 0) {
-        if (d.c.length < CU.MAXC)
-          cambia((d) => {
-            const u = d.c.length - 1;
-            d.c.push({ de: u, dir: u ? d.c[u].dir : mejorLado(d), R: 0.24 });
-            const q = u + 1,
-              n = q > 1 ? 2 : 4;
-            while (d.p.length + n > CU.MAXP && quita(d));
-            for (let i = 0; i < n; i++) pon(d, q);
-          });
-      } else if (d.c.length > 1)
-        cambia((d) => {
-          const q = d.c.length - 1;
-          cae(d.c[q].b, 2);
-          const van = d.p.map((p, i) => (p.c === q && p.en == null ? i : -1)).filter((i) => i >= 0),
-            va = (p, i) => van.includes(i) || van.includes(p.en);
-          d.p.forEach((p, i) => {
-            if (va(p, i)) cae(p.b);
-          });
-          const nuevo = [],
-            donde = {};
-          d.p.forEach((p, i) => {
-            if (!va(p, i)) {
-              donde[i] = nuevo.length;
-              nuevo.push(p);
-            }
-          });
-          for (const p of nuevo) if (p.en != null) p.en = donde[p.en];
-          d.p = nuevo;
-          d.c.pop();
-          while (d.p.length < 4) pon(d, 0);
-        });
-    } else if (m.que === 'reves') {
-      let i = d.p.findIndex((p) => p.rev);
-      const si = i < 0;
-      if (si) i = delante(d);
-      cambia((d) => {
-        d.p[i].rev = si;
-      });
-      const j = P.A.cad[i];
-      E.afloja(j, 0.02);
-      av.push({ q: 'gira', b: j, pata: i });
-    } else if (m.que === 'distintas') {
-      cambia((d) => {
-        d.dist = !d.dist;
-        for (const p of d.p) {
-          p.e = d.dist ? d.e * (0.7 + 0.6 * az()) : d.e;
-          p.l = CU.LARGOS.map((v) => v * (d.dist ? 0.82 + 0.38 * az() : 1));
-        }
-      });
-      for (const j of P.A.cad) av.push({ q: 'gira', b: j });
-    } else {
-      // uno al azar, de los mismos que se sortean en el examen: se queda el centro con las patas que pueda aprovechar, y lo demás brota
-      const v = m.que === 'clase' ? m.v : 'azar',
-        u = CU.azar(m.semilla ?? Math.floor(az() * 1e9)),
-        n = CU.sortea(CU.forma(v, u), u);
-      n.dist = !!n.cl.dist;
-      cambia((d) => {
-        n.c[0].b = d.c[0].b;
-        const mias = d.p.filter((p, i) => p.c === 0 && p.en == null && P.suelta[i] < 0),
-          suyas = n.p.filter((p) => p.c === 0 && p.en == null);
-        for (const p of n.p) p.ang = null;
-        suyas.forEach((p, i) => {
-          const o = mias[i];
-          if (o) {
-            p.b = o.b;
-            p.s = -1;
-            p.j = 0;
-            p.ang = o.ang;
-            if (!!o.rev !== !!p.rev) p.floja = true;
-          }
-        });
-        d.p.forEach((p, i) => {
-          if (!mias.slice(0, suyas.length).includes(p)) cae(p.b);
-        });
-        for (let q = 1; q < d.c.length; q++) cae(d.c[q].b, 2);
-        return n;
-      });
-      P.d.p.forEach((p, i) => {
-        if (p.floja) {
-          E.afloja(P.A.cad[i], 0.02);
-          delete p.floja;
-        }
-      });
-      P.d.clase = v;
-    }
-    if (m.que !== 'azar' && m.que !== 'clase') P.d.clase = '';
-    cfg.bulto = bulto(P.d);
+    const comoSuPadre = (pieza, padre) => {
+      const q = padre * POR_PIEZA;
+      piezasElla.set(piezasElla.slice(q, q + POR_PIEZA), pieza * POR_PIEZA);
+    };
+    cuerpo.c.forEach((centro, i) => {
+      if (centro.antes != null) comoEstaba(nuevo.cen[i], centro.antes);
+      else comoSuPadre(nuevo.cen[i], nuevo.cen[centro.de]);
+    });
+    cuerpo.p.forEach((pata, i) => {
+      for (let s = 0; s < SEG; s++) {
+        const pieza = nuevo.cad[i] + s;
+        if (pata.antes != null) comoEstaba(pieza, pata.antes + s);
+        else comoSuPadre(pieza, nuevo.pad[nuevo.cad[i]]);
+      }
+    });
   }
-  const delante = (d) => {
-    const i = d.p.findIndex((p, k) => p.en == null && !d.p.some((o) => o.en === k));
-    return Math.max(0, i);
-  };
-  // quita la pata que menos falta hace: del centro que más tenga, la última que se puso
-  function quita1(d) {
-    const n = d.c.map((_, q) => d.p.filter((p) => p.c === q).length),
-      q = n.lastIndexOf(Math.max(...n));
-    for (let i = d.p.length - 1; i >= 0; i--)
-      if (d.p[i].c === q && !d.p.some((o) => o.en === i)) return i;
+
+  // Las patas que han cambiado de sitio resbalan por el centro hasta el suyo mientras anda
+  function acomoda() {
+    const { cuerpo } = ella;
+    cuerpo.p.forEach((pata, i) => {
+      if (pata.en != null || pata.meta == null) return;
+      const falta = vuelta(pata.meta - pata.ang);
+      if (Math.abs(falta) < 1e-4) return;
+      pata.ang += Math.abs(falta) < 0.05 ? falta : Math.sign(falta) * 0.05;
+      cuerpos.ancla(motorElla, 0, 0, cuerpo, i);
+      motorElla.pesa(0, 0);
+    });
+  }
+
+  // ---------- la manada: nacer ----------
+  // El sitio de la criatura m: anillos crecientes en torno a ella, repartidos entre los obreros.
+  // Devuelve x, y
+  function sitioParaNacer(m) {
+    const n = m * cfg.obreros + cfg.numero;
+    const radio = Math.sqrt(5.5 + (n + 0.5) * cfg.area);
+    let angulo = n * 2.399963 + azar() * 0.5;
+    if (radio < 9) {
+      // ni delante ni justo detrás de ella, vista desde la cámara
+      const vista = cfg.vista || 0;
+      const desvio = Math.atan2(Math.sin(angulo - vista), Math.cos(angulo - vista));
+      const lado = desvio < 0 ? -1 : 1;
+      const ancho = Math.abs(desvio) < 1.57 ? 1.9 : 1.6 + 0.35 * radio;
+      const margen = Math.asin(Math.min(0.97, ancho / radio)) * (1 + 0.3 * azar());
+      if (Math.abs(desvio) < margen) angulo = vista + lado * margen;
+      else if (Math.PI - Math.abs(desvio) < margen) angulo = vista + lado * (Math.PI - margen);
+    }
+    return [radio * Math.cos(angulo), radio * Math.sin(angulo)];
+  }
+  function naceEnLaManada(m) {
+    const PATAS = [4, 5, 6, 5, 4, 6, 3, 5]; // cuántas, según el lote: las cuatro, las mismas
+    const lote = m >> 2;
+    const k = m & 3;
+    const nPatas = PATAS[(lote * 5 + cfg.semilla) % 8];
+    if (!k) {
+      motorManada.crea(lote, nPatas, 0, lote * 7 + cfg.semilla * 131, 0);
+      cuentasLote[lote] = 4 * cuentasDeUnaSola(nPatas);
+    }
+    const tam = 0.72 + 0.5 * azar() + (azar() < 0.08 ? 0.35 : 0);
+    const angulo0 = azar() * TAU;
+    const radio = 0.235 * (0.85 + 0.35 * azar());
+    const largo0 = 0.3 * (0.8 + 0.45 * azar());
+    const largo1 = 0.3 * (0.8 + 0.45 * azar());
+    const largo2 = 0.28 * (0.8 + 0.4 * azar());
+    manadaTam[m] = tam;
+    motorManada.forma(lote, k, tam, radio, largo0, largo1, largo2, 1);
+    const medidas = [radio * tam, largo0 * tam, largo1 * tam, largo2 * tam];
+    formas.set([...medidas, tam, nPatas, azar(), 0], m * 8);
+    for (let i = 0; i < nPatas; i++)
+      motorManada.angulo(lote, k, i, angulo0 + ((i + (azar() - 0.5) * 0.35) * TAU) / nPatas);
+    for (let i = 0; i < nPatas; i++)
+      for (let s = 0; s < SEG; s++) motorManada.rigida(lote, k, 1 + i * SEG + s);
+    const [x, y] = sitioParaNacer(m);
+    const rumbo = azar() * TAU;
+    const vuelco = azar() < cfg.caidas ? azar() * TAU : 0;
+    motorManada.coloca(lote, k, x, y, 0.62 * tam + 0.05, rumbo, vuelco);
+    motorManada.olvida(lote, k);
+    manadaFase[m] = azar() * 100;
+    azar(); // uno que ya no se usa: se saca para que lo demás salga igual
+  }
+  function prepara(loPedido) {
+    cfg = loPedido;
+    lotes = lotesActivos = Math.ceil(cfg.manada / 4);
+    nManada = lotes * 4;
+    manadaX = new Float32Array(nManada);
+    manadaY = new Float32Array(nManada);
+    manadaVel = new Float32Array(nManada);
+    manadaTam = new Float32Array(nManada);
+    manadaFase = new Float32Array(nManada);
+    formas = new Float32Array(nManada * 8);
+    estadoAzar = cfg.semilla;
+    if (cfg.prota) nace();
+    for (let m = 0; m < nManada; m++) naceEnLaManada(m);
+    ponMandos();
+  }
+
+  // ---------- guiarla ----------
+  // Una pata suelta va hacia el centro que la espera y, si lo alcanza, se une. arbol: el de antes
+  // de empezar a guiar, que al unirse una puede cambiar
+  function guiaSuelta(i, arbol) {
+    const cadera = arbol.cad[i];
+    const [x, y, z] = posElla(cadera);
+    const centro = destino(x, y);
+    const [cx, cy, cz] = posElla(centro);
+    const dx = cx - x;
+    const dy = cy - y;
+    const distancia = Math.hypot(dx, dy) || 1;
+    const cogida = laTieneElDedo(i);
+    motorElla.meta(0, 0, 1 + i, dx / distancia, dy / distancia, cogida ? 0 : 0.5);
+
+    ella.masLejos[i] = Math.max(ella.masLejos[i], distancia);
+    const lleva = reloj - ella.sueltaDesde[i];
+    if (cogida || lleva <= (ella.tregua || cfg.tregua)) return;
+    if (ella.masLejos[i] <= 0.85 && lleva <= 6) return;
+    const dentro = extremo(cadera, -1);
+    const fuera = extremo(cadera + 2, 1);
+    const [mx, my] = posElla(cadera + 1);
+    const hasta =
+      Math.min(
+        Math.hypot(dentro[0] - cx, dentro[1] - cy),
+        Math.hypot(x - cx, y - cy),
+        Math.hypot(fuera[0] - cx, fuera[1] - cy) + 0.05,
+        Math.hypot(mx - cx, my - cy) + 0.03,
+      ) -
+      (arbol.radio[centro] - 0.24);
+    const deMas = ayuda ? Math.min(0.45, Math.max(0, (lleva - 9) * 0.06)) : 0;
+    if (hasta < 0.24 + cfg.iman + deMas && Math.abs(z - cz) < 0.6) engancha(i, dentro, centro);
+  }
+  // La que cuelga de otra que va suelta, hacia el centro más cercano
+  function guiaColgada(i, arbol) {
+    const [x, y] = posElla(arbol.cad[i]);
+    const [cx, cy] = posElla(centroCercano(x, y));
+    const dx = cx - x;
+    const dy = cy - y;
+    const distancia = Math.hypot(dx, dy) || 1;
+    motorElla.meta(0, 0, 1 + i, dx / distancia, dy / distancia, 0.5);
+  }
+  // Le dice al motor hacia dónde quiere ir cada parte de ella
+  function guia() {
+    const { arbol, sueltaDesde } = ella;
+    const [x, y] = posElla(mandaLaOtra() ? arbol.cen[ella.ve] : 0);
+    ella.pos = posElla(0);
+    let dx = luz[0] - x;
+    let dy = luz[1] - y;
+    let distancia = Math.hypot(dx, dy) || 1;
+    let rapidez = distancia < 0.35 ? 0 : Math.min(cfg.vmax || 1.15, 0.35 + distancia * 0.6);
+    if (ella.quieta) rapidez = 0;
+    for (let i = 0; i < arbol.np; i++) {
+      const cuelgaDe = ella.cuerpo.p[i].en;
+      if (sueltaDesde[i] >= 0) guiaSuelta(i, arbol);
+      else if (cuelgaDe != null && sueltaDesde[cuelgaDe] >= 0) guiaColgada(i, arbol);
+    }
+    // cuando le falta una pata y nadie la guía, va al encuentro de la primera que se soltó
+    if (ella.auto) {
+      let primera = -1;
+      let desde = 1e9;
+      for (let i = 0; i < arbol.np; i++)
+        if (sueltaDesde[i] >= 0 && sueltaDesde[i] < desde) {
+          desde = sueltaDesde[i];
+          primera = i;
+        }
+      if (primera >= 0 && reloj - desde > cfg.vuelve) {
+        const [px, py] = posElla(arbol.cad[primera]);
+        const [cx, cy] = posElla(destino(px, py));
+        dx = px - cx;
+        dy = py - cy;
+        distancia = Math.hypot(dx, dy) || 1;
+        rapidez = distancia < cfg.espera ? 0 : Math.min(0.9, 0.3 + distancia * 0.5);
+      } else if (primera >= 0) rapidez = Math.min(rapidez, 0.6);
+    }
+    ella.velocidad = rapidez;
+    motorElla.meta(0, 0, 0, dx / distancia, dy / distancia, rapidez);
+  }
+
+  // ---------- unir y arrancar patas ----------
+  // en qué ángulo del centro queda un punto
+  function anguloEnCentro(centro, punto) {
+    const q = centro * POR_PIEZA;
+    const [qx, qy, qz, qw] = piezasElla.subarray(q + 3, q + 7);
+    const vx = punto[0] - piezasElla[q];
+    const vy = punto[1] - piezasElla[q + 1];
+    const vz = punto[2] - piezasElla[q + 2];
+    // el giro del centro, al revés
+    const tx = 2 * (-qy * vz + qz * vy);
+    const ty = 2 * (-qz * vx + qx * vz);
+    const tz = 2 * (-qx * vy + qy * vx);
+    const x = vx + qw * tx - qy * tz + qz * ty;
+    const y = vy + qw * ty - qz * tx + qx * tz;
+    return Math.atan2(y, x);
+  }
+  // el hueco libre de un centro más cercano a un ángulo, para la pata i
+  function huecoCercano(i, centro, angulo) {
+    const { cuerpo, sueltaDesde } = ella;
+    const ocupados = [];
+    cuerpo.p.forEach((pata, otra) => {
+      const suya = pata.en == null && pata.c === centro;
+      if (otra !== i && suya && sueltaDesde[otra] === -1) ocupados.push(pata.ang);
+    });
+    cuerpo.c.forEach(({ de, dir }, otro) => {
+      if (de === centro) ocupados.push(dir);
+      if (otro === centro && de >= 0) ocupados.push(dir + Math.PI);
+    });
+    const suyas = cuerpo.p.filter((pata) => pata.en == null && pata.c === centro).length;
+    const cuantas = Math.max(3, suyas + (cuerpo.c.length > 1 ? 2 : 0));
+    const separadas = Math.min(0.95, (TAU / cuantas) * 0.8); // lo que se intenta dejar libre
+    let mejor = angulo;
+    let menor = 1e9;
+    for (let intento = 0; intento < 72; intento++) {
+      const a = (intento * TAU) / 72;
+      let hueco = 9; // hasta lo más cercano que haya
+      for (const ocupado of ocupados) hueco = Math.min(hueco, Math.abs(vuelta(a - ocupado)));
+      const coste = Math.abs(vuelta(a - angulo)) + Math.max(0, separadas - hueco) * 9;
+      if (coste < menor) {
+        menor = coste;
+        mejor = a;
+      }
+    }
+    return mejor;
+  }
+  // Une la pata i a un centro por el hueco libre que le queda más a mano. punto: por dónde llega
+  function engancha(i, punto, pieza) {
+    const { arbol, cuerpo } = ella;
+    const pata = cuerpo.p[i];
+    const centro = arbol.cen.indexOf(pieza);
+    pata.ang = huecoCercano(i, centro, anguloEnCentro(pieza, punto));
+    pata.meta = null;
+    ella.sueltaDesde[i] = -1;
+    if (!tieneSueltas()) ella.tregua = 0;
+    if (pata.c !== centro || pata.en != null) {
+      // no es de donde colgaba: hay que volver a montarla
+      const { dedo, piezaCogida } = ella;
+      cambia(() => {
+        pata.c = centro;
+        delete pata.en;
+      });
+      ella.sueltaDesde[i] = -1;
+      ella.dedo = dedo;
+      ella.piezaCogida = piezaCogida;
+    }
+    cuerpos.ancla(motorElla, 0, 0, cuerpo, i);
+    motorElla.pesa(0, 0);
+    motorElla.une(0, 0, ella.arbol.cad[i]);
+    avisos.push({ q: 'union', pata: i, p: punto });
+  }
+  // Suelta la pata i por uno de sus tramos: ese y los de más afuera salen despedidos
+  function arranca(i, tramo = 0, brio = 1) {
+    const { arbol, sueltaDesde } = ella;
+    if (i >= arbol.np || i < 0 || (sueltaDesde[i] >= 0 && !tramo)) return;
+    const cadera = arbol.cad[i];
+    const desde = cadera + tramo;
+    const hasta = cadera + SEG;
+    const punto = extremo(desde, -1);
+    const sujeta = arbol.pad[cadera];
+    const centro = posElla(arbol.niv[sujeta] ? 0 : sujeta);
+    motorElla.suelta(0, 0, desde);
+    if (!tramo) {
+      sueltaDesde[i] = reloj;
+      ella.masLejos[i] = 0;
+    }
+    // del centro hacia fuera
+    let hacia = punto.map((v, x) => v - centro[x]);
+    const largo = Math.hypot(...hacia) || 1;
+    hacia = hacia.map((v) => v / largo);
+    const plano = Math.hypot(hacia[0], hacia[1]) || 1;
+    if (!laTieneElDedo(i)) {
+      const [dx, dy] = hacia;
+      for (let b = desde; b < hasta; b++)
+        motorElla.lanza(0, 0, b, (dx / plano) * 2.9 * brio, (dy / plano) * 2.9 * brio, 1.7 * brio);
+      for (let b = 0; b < arbol.n; b++)
+        if (b < desde || b >= hasta)
+          motorElla.lanza(0, 0, b, (-dx / plano) * 0.35, (-dy / plano) * 0.35, 0);
+    }
+    avisos.push({ q: 'rotura', pata: i, p: punto, n: hacia });
+  }
+
+  // ---------- el dedo ----------
+  // Tira de la pieza que tenga cogida. Si es de una pata y se estira de golpe o se la lleva lejos,
+  // la arranca
+  function mueveDedo() {
+    const { dedo } = ella;
+    dedos[0] = -1;
+    if (!dedo) return;
+    const pata = pataDe(dedo.b);
+    new Int32Array(dedos.buffer, dedos.byteOffset, 1)[0] = dedo.b; // ver Dedo en libre.cpp
+    dedos.set(dedo.l, 1);
+    dedos.set(dedo.t, 4);
+    dedos[7] = pata >= 0 ? 230 : 520; // dureza
+    dedos[8] = pata >= 0 ? 70 : 130; // fuerza máxima
+    const distancia = ([ax, ay, az], [bx, by, bz]) => Math.hypot(ax - bx, ay - by, az - bz);
+    dedo.tira = 0;
+    if (pata >= 0 && ella.sueltaDesde[pata] < 0) {
+      const estira = distancia(dedo.t, posElla(dedo.b));
+      const lejos = distancia(dedo.t, dedo.t0);
+      const tira = Math.max(0, (estira - 0.22) / cfg.tiron, (lejos - 0.25) / 0.6);
+      dedo.tira = Math.min(1, tira);
+      if (dedo.tira >= 1) {
+        arranca(pata);
+        dedo.tira = 0;
+      }
+    }
+  }
+
+  // ---------- las pisadas ----------
+  const apoyaba = new Float32Array(MAX_PIEZAS); // de cada pieza, si apoyaba en el paso anterior
+  function pisadas() {
+    for (let i = 0; i < nPatasElla(); i++) {
+      const pie = ella.arbol.cad[i] + 2;
+      const fuerza = menteElla[pie * POR_MENTE + 25]; // N
+      const apoya = fuerza > 4 ? 1 : 0;
+      if (apoya && !apoyaba[pie])
+        avisos.push({ q: 'pie', pata: i, p: extremo(pie, 1), f: Math.min(1, fuerza / 55) });
+      apoyaba[pie] = apoya;
+    }
+  }
+
+  // ---------- la manada: andar ----------
+  // La manada, repartida en casillas de 2,2 metros, para encontrar pronto a las vecinas. Las de los
+  // demás obreros van con números negativos: -1, -2...
+  const CASILLA = 2.2;
+  function ponEnCasillas() {
+    const casillas = new Map();
+    const mete = (x, y, m) => {
+      const cual = Math.floor(x / CASILLA) * 7919 + Math.floor(y / CASILLA);
+      let dentro = casillas.get(cual);
+      if (!dentro) casillas.set(cual, (dentro = []));
+      dentro.push(m);
+    };
+    for (let m = 0; m < nManada; m++) {
+      const q = sitioManada(m >> 2, m & 3);
+      manadaX[m] = piezasManada[q];
+      manadaY[m] = piezasManada[q + 1];
+      mete(piezasManada[q], piezasManada[q + 1], m);
+    }
+    for (let i = 0; i < otros.length; i += 3) mete(otros[i], otros[i + 1], -1 - i);
+    return casillas;
+  }
+  // Las tres siguientes suman a 'aparta' [x, y] lo que la criatura m se tiene que apartar
+  function apartaDeVecinas(m, casillas, aparta) {
+    const x = manadaX[m];
+    const y = manadaY[m];
+    const fila = Math.floor(x / CASILLA);
+    const columna = Math.floor(y / CASILLA);
+    for (let i = -1; i < 2; i++)
+      for (let j = -1; j < 2; j++)
+        for (const n of casillas.get((fila + i) * 7919 + columna + j) || []) {
+          if (n === m) continue;
+          const ajena = -1 - n; // dónde está en 'otros', si es de otro obrero
+          const dx = x - (n < 0 ? otros[ajena] : manadaX[n]);
+          const dy = y - (n < 0 ? otros[ajena + 1] : manadaY[n]);
+          const distancia2 = dx * dx + dy * dy;
+          const juntas = 1.12 * (manadaTam[m] + (n < 0 ? otros[ajena + 2] : manadaTam[n]));
+          if (distancia2 < juntas * juntas && distancia2 > 1e-6) {
+            const distancia = Math.sqrt(distancia2);
+            const cuanto = (1 - distancia / juntas) / distancia;
+            aparta[0] += dx * cuanto;
+            aparta[1] += dy * cuanto;
+          }
+        }
+  }
+  // dx, dy y distancia: de ella a la criatura m
+  function apartaDeElla(m, dx, dy, distancia, claro, aparta) {
+    // sobre el hielo resbalan hasta ella: si llegan demasiado cerca, algo las aparta con suavidad
+    if (distancia < 2.3 + cfg.bulto * 0.7) {
+      const golpe = (2.4 + cfg.bulto * 0.7 - distancia) * 0.8;
+      const vx = (dx / distancia) * golpe;
+      const vy = (dy / distancia) * golpe;
+      for (let b = 0; b < PIEZAS_MANADA; b++) motorManada.lanza(m >> 2, m & 3, b, vx, vy, 0);
+    }
+    if (distancia < claro) {
+      const cuanto = ((claro - distancia) / claro) * 2.2;
+      aparta[0] += (dx / distancia) * cuanto;
+      aparta[1] += (dy / distancia) * cuanto;
+    }
+  }
+  // Nadie se cruza entre ella y la cámara. alOjo: x, y y distancia, de ella a la cámara
+  function apartaDelOjo(dx, dy, alOjo, aparta) {
+    const [ojoX, ojoY, hastaOjo] = alOjo;
+    const delante = (dx * ojoX + dy * ojoY) / hastaOjo;
+    if (delante >= hastaOjo + 1) return;
+    const alLado = (dx * -ojoY + dy * ojoX) / hastaOjo;
+    const ancho =
+      delante > 0 ? 1.9 * Math.max(1, distanciaOjo / 3.6) : 1.35 * (1 - delante / hastaOjo);
+    if (Math.abs(alLado) < ancho) {
+      const cuanto = ((ancho - Math.abs(alLado)) / ancho) * 2.4 * (alLado < 0 ? -1 : 1);
+      aparta[0] += (-ojoY / hastaOjo) * cuanto;
+      aparta[1] += (ojoX / hastaOjo) * cuanto;
+    }
+  }
+  // La que se queda atrás reaparece por delante, dentro de la bruma
+  function reaparece(m, x, y, dx, dy, distancia, ellaX, ellaY) {
+    const lote = m >> 2;
+    const k = m & 3;
+    const radio = cfg.radio - 0.5;
+    const saltoX = ellaX - (dx / distancia) * radio * (0.9 + 0.1 * azar()) - x + (azar() - 0.5) * 3;
+    const saltoY = ellaY - (dy / distancia) * radio * (0.9 + 0.1 * azar()) - y + (azar() - 0.5) * 3;
+    const sube = motorManada.altura(x + saltoX, y + saltoY) - motorManada.altura(x, y);
+    for (let b = 0; b < PIEZAS_MANADA; b++)
+      motorManada.traslada(lote, k, b, saltoX, saltoY, sube, 0, 0, 0);
+    salto[m] = 1;
+  }
+  // Cada una sigue el rumbo común sin pisar a las demás
+  function pastorea() {
+    const [ellaX, ellaY] = cfg.prota ? medioElla() : [cfg.cx, cfg.cy];
+    const casillas = ponEnCasillas();
+    const ojoX = ojo ? ojo[0] - ellaX : 0;
+    const ojoY = ojo ? ojo[1] - ellaY : 0;
+    const alOjo = [ojoX, ojoY, Math.hypot(ojoX, ojoY) || 1];
+    const deCerca = 7 + cfg.bulto * 1.8;
+    const hayPasillo = ojo && distanciaOjo < deCerca;
+    const holgura = ella.tregua ? 4.8 : distanciaOjo > deCerca ? 2 : cfg.claro;
+    const claro = holgura * (hielo ? 1.3 : 1) + cfg.bulto;
+
+    let rumboX = luz[0] - ellaX;
+    let rumboY = luz[1] - ellaY;
+    const hastaLuz = Math.hypot(rumboX, rumboY);
+    const rapidez = quietas || hastaLuz < 0.8 ? 0 : Math.min(1.05, 0.3 + hastaLuz * 0.35);
+    rumboX /= hastaLuz || 1;
+    rumboY /= hastaLuz || 1;
+
+    for (let m = 0; m < nManada; m++) {
+      const x = manadaX[m];
+      const y = manadaY[m];
+      const dx = x - ellaX;
+      const dy = y - ellaY;
+      const distancia = Math.hypot(dx, dy) || 1;
+      const aparta = [0, 0];
+      apartaDeVecinas(m, casillas, aparta);
+      apartaDeElla(m, dx, dy, distancia, claro, aparta);
+      if (hayPasillo && distancia < 9) apartaDelOjo(dx, dy, alOjo, aparta);
+
+      manadaFase[m] += DT * 6;
+      const vaiven = 0.35 * Math.sin(manadaFase[m] * 0.21 + m);
+      const co = Math.cos(vaiven);
+      const se = Math.sin(vaiven);
+      const vx = rumboX * rapidez * co - rumboY * rapidez * se + aparta[0] * 1.5;
+      const vy = rumboY * rapidez * co + rumboX * rapidez * se + aparta[1] * 1.5;
+      const v = Math.hypot(vx, vy);
+      manadaVel[m] = v < 0.12 ? 0 : Math.min(1.2, v);
+      const seMueve = v > 1e-4;
+      const metaX = seMueve ? vx / v : 1;
+      const metaY = seMueve ? vy / v : 0;
+      motorManada.meta(m >> 2, m & 3, 0, metaX, metaY, manadaVel[m]);
+      if (distancia > cfg.radio) reaparece(m, x, y, dx, dy, distancia, ellaX, ellaY);
+    }
+  }
+
+  // ---------- ponerle otro cuerpo ----------
+  const largosNuevos = (distintos) =>
+    distintos
+      ? cuerpos.LARGOS.map((largo) => largo * (0.82 + 0.38 * azar()))
+      : cuerpos.LARGOS.slice();
+  const tamNuevo = (cuerpo) => (cuerpo.dist ? cuerpo.e * (0.7 + 0.6 * azar()) : cuerpo.e);
+  const brotaPata = (cuerpo, centro) =>
+    cuerpo.p.push({ c: centro, l: largosNuevos(cuerpo.dist), e: tamNuevo(cuerpo), f: 1 });
+  const avisaCae = (pieza, fuerza = 1) =>
+    avisos.push({ q: 'cae', p: posElla(pieza), n: [0, 0, 1], f: fuerza });
+
+  // la pata que menos falta hace: del centro que más tenga, la última que se puso; -1, ninguna
+  function cualSobra(cuerpo) {
+    const cuantas = cuerpo.c.map((_, i) => cuerpo.p.filter((pata) => pata.c === i).length);
+    const centro = cuantas.lastIndexOf(Math.max(...cuantas));
+    const sujetaA = (i) => cuerpo.p.some((otra) => otra.en === i);
+    for (let i = cuerpo.p.length - 1; i >= 0; i--)
+      if (cuerpo.p[i].c === centro && !sujetaA(i)) return i;
     return -1;
   }
-  const mejorLado = (d) => {
-    let m = 0,
-      b = -1;
-    for (let g = 0; g < 48; g++) {
-      const a = (g * TAU) / 48;
-      let s = 9;
-      for (const p of d.p)
-        if (p.c === 0 && p.en == null) s = Math.min(s, Math.abs(CU.vuelta(p.ang - a)));
-      if (s > b) {
-        b = s;
-        m = a;
+  function quitaPata(cuerpo) {
+    const i = cualSobra(cuerpo);
+    if (i < 0) return false;
+    if (cuerpo.p[i].antes != null) avisaCae(cuerpo.p[i].antes);
+    cuerpo.p.splice(i, 1);
+    for (const pata of cuerpo.p) if (pata.en > i) pata.en--;
+    return true;
+  }
+  // el ángulo del primer centro más lejos de sus patas
+  function mejorLado(cuerpo) {
+    let mejor = 0;
+    let masHueco = -1;
+    for (let intento = 0; intento < 48; intento++) {
+      const a = (intento * TAU) / 48;
+      let hueco = 9;
+      for (const pata of cuerpo.p)
+        if (pata.c === 0 && pata.en == null)
+          hueco = Math.min(hueco, Math.abs(vuelta(pata.ang - a)));
+      if (hueco > masHueco) {
+        masHueco = hueco;
+        mejor = a;
       }
     }
-    return m;
-  };
-  // multiplicaciones de la física por criatura y decisión: siempre las mismas, contadas una a una con cuentas/cuenta.sh
-  const FIS = (L) => 2617 + 22458 * L,
-    FISL = (A) => 2613 + 22325 * A.np + 7385 * (A.nc - 1);
-  let porLote = [],
-    porProta = 0,
-    cuentas = 0;
-  let ayuda = true; // con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados 9 segundos. Sin ella, como en el examen, nada de eso
-  let salto,
-    quietas = false,
-    cuentaT = 0,
-    gasto = 0;
-  function onda(x, y, f, R) {
-    const d = 0;
-    const golpea = (l, k) => {
-      const q = l < 0 ? 0 : o(l, k, 0),
-        T = l < 0 ? S : sal,
-        ux = T[q] - x,
-        uy = T[q + 1] - y,
-        u = Math.hypot(ux, uy) || 0.3;
-      pend.push({
-        t: reloj + u / 14,
-        l,
-        k,
-        vx: ux / u,
-        vy: uy / u,
-        f: f * Math.max(0.35, 1 - u / R),
-      });
-    };
-    for (let m = 0; m < NM; m++) golpea(d + (m >> 2), m & 3);
-    if (cfg.prota) golpea(-1, 0);
+    return mejor;
   }
-  let pend = [];
-  // la que lleva unos segundos sin moverse aunque quiera ir a algún sitio recibe un empujoncito y lo vuelve a intentar
-  let anclas = null,
-    plazo = 2.8;
-  function reintenta() {
-    if (!ayuda) return;
-    const d = 0;
-    if (!anclas) anclas = new Float32Array((NM + 1 + MP) * 3);
-    const mira = (i, l, k, quiere, e) => {
-      const T = l < 0 ? S : sal,
-        q = l < 0 ? 0 : o(l, k, 0),
-        a = i * 3;
-      if (
-        !quiere ||
-        T[q + 2] - X.altura(T[q], T[q + 1]) > 0.32 * e ||
-        Math.hypot(T[q] - anclas[a], T[q + 1] - anclas[a + 1]) > 0.9
-      ) {
-        anclas[a] = T[q];
-        anclas[a + 1] = T[q + 1];
-        anclas[a + 2] = reloj;
-        return;
+
+  // Si va con patas sueltas, antes de cambiarla se le da a cada una un centro al que le falten
+  function reparteSueltas() {
+    if (!tieneSueltas()) return;
+    cambia((cuerpo) => {
+      const faltan = ella.cupo.slice();
+      for (const pata of cuerpo.p) if (pata.sueltaDesde < 0) faltan[pata.c]--;
+      for (const pata of cuerpo.p) {
+        if (pata.sueltaDesde < 0) continue;
+        const centro = faltan.findIndex((n) => n > 0);
+        if (centro < 0) continue;
+        pata.c = centro;
+        delete pata.en;
+        faltan[centro]--;
       }
-      if (reloj - anclas[a + 2] > plazo) {
-        anclas[a + 2] = reloj;
-        const g = az() * TAU;
-        pend.push({
-          t: reloj,
-          l,
-          k,
-          vx: Math.cos(g),
-          vy: Math.sin(g),
-          f: 3 * Math.sqrt(e),
-          giro: 5.6,
-        });
-      }
-    };
-    if (cfg.prota) mira(NM, -1, 0, prota.vel > 0.2 && prota.cogida < 0, 1);
-    if (cfg.prota)
-      for (let i = 0; i < prota.A.np; i++) {
-        const a = (NM + 1 + i) * 3,
-          j = prota.A.cad[i],
-          q = (j + 1) * 8;
-        if (
-          prota.suelta[i] < 0 ||
-          reloj - prota.suelta[i] < 3 ||
-          (prota.cogida >= 0 && de(prota.cogida) === i) ||
-          Math.hypot(S[q] - anclas[a], S[q + 1] - anclas[a + 1]) > 0.4
-        ) {
-          anclas[a] = S[q];
-          anclas[a + 1] = S[q + 1];
-          anclas[a + 2] = reloj;
-          continue;
-        }
-        if (reloj - anclas[a + 2] > 2.6) {
-          anclas[a + 2] = reloj;
-          const c = cercano(S[q], S[q + 1]) * 8,
-            ux = S[c] - S[q],
-            uy = S[c + 1] - S[q + 1],
-            u = Math.hypot(ux, uy) || 1,
-            g = (az() - 0.5) * 2;
-          for (let s = 0; s < 3; s++)
-            E.lanza(
-              0,
-              0,
-              j + s,
-              (ux / u) * 1.1 - (uy / u) * g * (1 - s),
-              (uy / u) * 1.1 + (ux / u) * g * (1 - s),
-              2.1 + 0.5 * s * g,
-            );
-        }
-      }
-    if (!quietas) for (let m = 0; m < NM; m++) mira(m, d + (m >> 2), m & 3, mv[m] > 0.25, mesc[m]);
-  }
-  function impulsos() {
-    if (!pend.length) return;
-    pend = pend.filter((p) => {
-      if (p.t > reloj) return true;
-      const yo = p.l < 0,
-        T = yo ? S : sal,
-        M = yo ? E : X,
-        c = yo ? 0 : o(p.l, p.k, 0),
-        n = yo ? prota.A.n : NB,
-        l = yo ? 0 : p.l;
-      if (p.giro) {
-        for (let b = 0; b < n; b++) {
-          const q = c + b * 8,
-            rx = T[q] - T[c],
-            ry = T[q + 1] - T[c + 1],
-            rz = T[q + 2] - T[c + 2];
-          if (rx * rx + ry * ry + rz * rz < 2)
-            M.lanza(
-              l,
-              p.k,
-              b,
-              p.vy * rz * p.giro,
-              -p.vx * rz * p.giro,
-              p.f + (p.vx * ry - p.vy * rx) * p.giro,
-            );
-        }
-        return false;
-      }
-      for (let b = 0; b < n; b++) {
-        const g = b ? 0.75 + 0.7 * az() : 1;
-        M.lanza(l, p.k, b, p.vx * p.f * g, p.vy * p.f * g, p.f * (0.55 + 0.3 * az()));
-      }
-      return false;
     });
   }
+  function unaPataMas() {
+    if (ella.cuerpo.p.length >= MAXP) return;
+    cambia((cuerpo) => {
+      const suyas = (i) => cuerpo.p.filter((pata) => pata.c === i && pata.en == null).length;
+      const cuantas = cuerpo.c.map((_, i) => suyas(i));
+      brotaPata(cuerpo, cuantas.indexOf(Math.min(...cuantas)));
+    });
+  }
+  function unaPataMenos() {
+    if (ella.cuerpo.p.length <= 3) return;
+    cambia((cuerpo) => {
+      quitaPata(cuerpo);
+    });
+  }
+  // Otro centro, a continuación del último: el segundo, con cuatro patas; los demás, con dos
+  function unCentroMas() {
+    if (ella.cuerpo.c.length >= cuerpos.MAXC) return;
+    cambia((cuerpo) => {
+      const nuevo = cuerpo.c.length;
+      const ultimo = nuevo - 1;
+      const dir = ultimo ? cuerpo.c[ultimo].dir : mejorLado(cuerpo);
+      cuerpo.c.push({ de: ultimo, dir, R: 0.24 });
+      const nPatas = nuevo > 1 ? 2 : 4;
+      while (cuerpo.p.length + nPatas > MAXP && quitaPata(cuerpo));
+      for (let i = 0; i < nPatas; i++) brotaPata(cuerpo, nuevo);
+    });
+  }
+  // Se le cae el último, con sus patas y las que cuelguen de ellas. Se queda con cuatro como poco
+  function unCentroMenos() {
+    if (ella.cuerpo.c.length <= 1) return;
+    cambia((cuerpo) => {
+      const ultimo = cuerpo.c.length - 1;
+      avisaCae(cuerpo.c[ultimo].antes, 2);
+      const suyas = new Set();
+      cuerpo.p.forEach((pata, i) => {
+        if (pata.c === ultimo && pata.en == null) suyas.add(i);
+      });
+      const quedan = [];
+      const nuevoNumero = {};
+      cuerpo.p.forEach((pata, i) => {
+        if (suyas.has(i) || suyas.has(pata.en)) avisaCae(pata.antes);
+        else {
+          nuevoNumero[i] = quedan.length;
+          quedan.push(pata);
+        }
+      });
+      for (const pata of quedan) if (pata.en != null) pata.en = nuevoNumero[pata.en];
+      cuerpo.p = quedan;
+      cuerpo.c.pop();
+      while (cuerpo.p.length < 4) brotaPata(cuerpo, 0);
+    });
+  }
+  // Le da la vuelta a una pata o, si ya tenía alguna del revés, la endereza
+  function pataDelReves() {
+    const { cuerpo } = ella;
+    let i = cuerpo.p.findIndex((pata) => pata.rev);
+    const alReves = i < 0;
+    if (alReves) {
+      // la primera que no cuelga de otra ni sujeta a ninguna
+      const sujetaA = (cual) => cuerpo.p.some((otra) => otra.en === cual);
+      i = Math.max(
+        0,
+        cuerpo.p.findIndex((pata, cual) => pata.en == null && !sujetaA(cual)),
+      );
+    }
+    cambia((d) => {
+      d.p[i].rev = alReves;
+    });
+    const cadera = ella.arbol.cad[i];
+    motorElla.afloja(cadera, 0.02);
+    avisos.push({ q: 'gira', b: cadera, pata: i });
+  }
+  // Cada pata de un tamaño; o, si ya lo eran, todas iguales
+  function patasDistintas() {
+    cambia((cuerpo) => {
+      cuerpo.dist = !cuerpo.dist;
+      for (const pata of cuerpo.p) {
+        pata.e = tamNuevo(cuerpo);
+        pata.l = largosNuevos(cuerpo.dist);
+      }
+    });
+    for (const cadera of ella.arbol.cad) avisos.push({ q: 'gira', b: cadera });
+  }
+  // Uno sorteado, de los mismos que en el examen: se queda el primer centro con las patas que pueda
+  // aprovechar, y lo demás brota
+  function otroCuerpo(clase, semilla) {
+    const sortea1 = cuerpos.azar(semilla ?? Math.floor(azar() * 1e9));
+    const nuevo = cuerpos.sortea(cuerpos.forma(clase, sortea1), sortea1);
+    ella.ve = clase === 'azar' ? Math.floor(sortea1() * nuevo.c.length) : 0;
+    nuevo.dist = !!nuevo.cl.dist;
+    cambia((viejo) => {
+      nuevo.c[0].antes = viejo.c[0].antes;
+      const delPrimero = (pata) => pata.c === 0 && pata.en == null;
+      const tenia = viejo.p.filter((pata, i) => delPrimero(pata) && ella.sueltaDesde[i] < 0);
+      const necesita = nuevo.p.filter(delPrimero);
+      for (const pata of nuevo.p) pata.ang = null;
+      necesita.forEach((pata, i) => {
+        const vieja = tenia[i];
+        if (!vieja) return;
+        pata.antes = vieja.antes;
+        pata.sueltaDesde = -1;
+        pata.masLejos = 0;
+        pata.ang = vieja.ang;
+        if (!!vieja.rev !== !!pata.rev) pata.floja = true;
+      });
+      const aprovechadas = tenia.slice(0, necesita.length);
+      for (const pata of viejo.p) if (!aprovechadas.includes(pata)) avisaCae(pata.antes);
+      for (let i = 1; i < viejo.c.length; i++) avisaCae(viejo.c[i].antes, 2);
+      return nuevo;
+    });
+    // las que se han dado la vuelta empiezan casi sin apretar
+    ella.cuerpo.p.forEach((pata, i) => {
+      if (!pata.floja) return;
+      motorElla.afloja(ella.arbol.cad[i], 0.02);
+      delete pata.floja;
+    });
+    ella.cuerpo.clase = clase;
+  }
+  // que: 'azar', 'clase' (v, cuál), 'patas' o 'centros' (v, 1 o -1), 'reves' o 'distintas'
+  function cambiaCuerpo({ que, v, semilla }) {
+    if (que === 'azar') otroCuerpo('azar', semilla);
+    else if (que === 'clase') otroCuerpo(v, semilla);
+    else {
+      reparteSueltas();
+      const cambios = {
+        patas: v > 0 ? unaPataMas : unaPataMenos,
+        centros: v > 0 ? unCentroMas : unCentroMenos,
+        reves: pataDelReves,
+        distintas: patasDistintas,
+      };
+      cambios[que]();
+      ella.cuerpo.clase = '';
+    }
+    ella.numero++;
+    apuntaCupo();
+    const { c, p } = ella.cuerpo;
+    cfg.bulto = Math.max(0, (c.length - 1) * 0.42 + (p.length > 8 ? 0.25 : 0));
+  }
+
+  // ---------- las cuentas ----------
+  // Multiplicaciones de la física por criatura y decisión: siempre las mismas, contadas una a una
+  // con cuentas/cuenta.sh y con ../cuentas/cuenta.sh
+  const cuentasDeUnaSola = (nPatas) => 2617 + 22458 * nPatas;
+  const cuentasDeUnCuerpo = ({ np, nc }) => 2613 + 22325 * np + 7385 * (nc - 1);
+  const cuentasLote = [];
+  let cuentasElla = 0;
+  let cuentas = 0; // desde el último cuadro
+
+  // ---------- golpes ----------
+  // Los que quedan por dar. De cada uno: cuando, en qué momento; lote y k, a quién (lote -1, a
+  // ella); y una de estas tres cosas:
+  //   dx, dy, fuerza          un golpe hacia ese lado, en metros por segundo
+  //   dx, dy, fuerza, giro    un empujón que además la hace girar
+  //   rueda (1 o -1)          a un cuerpo largo se le da la vuelta sobre su eje
+  let golpes = [];
+  // Una onda que sale de un punto a 14 metros por segundo y tira lo que encuentra
+  function onda(x, y, fuerza, radio) {
+    const alcanza = (lote, k) => {
+      const piezas = lote < 0 ? piezasElla : piezasManada;
+      const q = lote < 0 ? 0 : sitioManada(lote, k);
+      const dx = piezas[q] - x;
+      const dy = piezas[q + 1] - y;
+      const distancia = Math.hypot(dx, dy) || 0.3;
+      golpes.push({
+        cuando: reloj + distancia / 14,
+        lote,
+        k,
+        dx: dx / distancia,
+        dy: dy / distancia,
+        fuerza: fuerza * Math.max(0.35, 1 - distancia / radio),
+      });
+    };
+    for (let m = 0; m < nManada; m++) alcanza(m >> 2, m & 3);
+    if (cfg.prota) alcanza(-1, 0);
+  }
+
+  // La que lleva unos segundos sin moverse aunque quiera ir a algún sitio recibe un empujoncito y
+  // lo vuelve a intentar.
+  // ultimos: dónde y cuándo se movió cada una por última vez (x, y, reloj). Primero la manada,
+  // luego ella y luego sus patas sueltas
+  let ultimos = null;
+  let paciencia = 2.8; // segundos
+  function apuntaSitio(i, x, y) {
+    ultimos[i * 3] = x;
+    ultimos[i * 3 + 1] = y;
+    ultimos[i * 3 + 2] = reloj;
+  }
+  const cuantoSeHaMovido = (i, x, y) => Math.hypot(x - ultimos[i * 3], y - ultimos[i * 3 + 1]);
+  const paradaDesde = (i) => ultimos[i * 3 + 2];
+  function empujaSiParada(i, lote, k, quiere, tam) {
+    const piezas = lote < 0 ? piezasElla : piezasManada;
+    const q = lote < 0 ? 0 : sitioManada(lote, k);
+    const x = piezas[q];
+    const y = piezas[q + 1];
+    const dePie = () => piezas[q + 2] - motorManada.altura(x, y) > 0.32 * tam;
+    if (!quiere || dePie() || cuantoSeHaMovido(i, x, y) > 0.9) {
+      apuntaSitio(i, x, y);
+      return;
+    }
+    if (reloj - paradaDesde(i) <= paciencia) return;
+    ultimos[i * 3 + 2] = reloj;
+    const a = azar() * TAU;
+    golpes.push({
+      cuando: reloj,
+      lote,
+      k,
+      dx: Math.cos(a),
+      dy: Math.sin(a),
+      fuerza: 3 * Math.sqrt(tam),
+      giro: 5.6,
+    });
+  }
+  function empujaPataSiParada(pata) {
+    const i = nManada + 1 + pata;
+    const cadera = ella.arbol.cad[pata];
+    const [x, y] = posElla(cadera + 1);
+    const desde = ella.sueltaDesde[pata];
+    if (desde < 0 || reloj - desde < 3 || laTieneElDedo(pata) || cuantoSeHaMovido(i, x, y) > 0.4) {
+      apuntaSitio(i, x, y);
+      return;
+    }
+    if (reloj - paradaDesde(i) <= 2.6) return;
+    ultimos[i * 3 + 2] = reloj;
+    const [cx, cy] = posElla(destino(x, y));
+    const dx = cx - x;
+    const dy = cy - y;
+    const distancia = Math.hypot(dx, dy) || 1;
+    const tuerce = (azar() - 0.5) * 2;
+    for (let s = 0; s < SEG; s++) {
+      const vx = (dx / distancia) * 1.1 - (dy / distancia) * tuerce * (1 - s);
+      const vy = (dy / distancia) * 1.1 + (dx / distancia) * tuerce * (1 - s);
+      motorElla.lanza(0, 0, cadera + s, vx, vy, 2.1 + 0.5 * s * tuerce);
+    }
+  }
+  function reintenta() {
+    if (!ayuda) return;
+    if (!ultimos) ultimos = new Float32Array((nManada + 1 + MAXP) * 3);
+    if (cfg.prota) {
+      const quiere = ella.velocidad > 0.2 && ella.piezaCogida < 0;
+      if (!volteaSiPanzaArriba()) empujaSiParada(nManada, -1, 0, quiere, 1);
+      for (let i = 0; i < nPatasElla(); i++) empujaPataSiParada(i);
+    }
+    if (quietas) return;
+    for (let m = 0; m < nManada; m++)
+      empujaSiParada(m, m >> 2, m & 3, manadaVel[m] > 0.25, manadaTam[m]);
+  }
+
+  // Un cuerpo largo que se queda panza arriba tarda en darse la vuelta (lo practicó poco): con
+  // ayuda, el programa lo voltea sobre su propio eje. Dice si está panza arriba
+  let panzaDesde = -1;
+  function volteaSiPanzaArriba() {
+    const { cen, nc } = ella.arbol;
+    if (nc < 2) return false;
+    let haciaArriba = 0; // la espalda, de media: 1, arriba; -1, abajo
+    for (const centro of cen) {
+      const q = centro * POR_PIEZA;
+      const x = piezasElla[q + 3];
+      const y = piezasElla[q + 4];
+      haciaArriba += (1 - 2 * (x * x + y * y)) / nc;
+    }
+    if (haciaArriba > 0.25 || ella.piezaCogida >= 0 || tieneSueltas()) {
+      panzaDesde = -1;
+      return false;
+    }
+    if (panzaDesde < 0) panzaDesde = reloj;
+    if (reloj - panzaDesde > 1.5) {
+      panzaDesde = reloj;
+      golpes.push({ cuando: reloj, lote: -1, k: 0, rueda: azar() < 0.5 ? -1 : 1 });
+    }
+    return true;
+  }
+
+  // El giro que da la vuelta a un cuerpo largo sobre su eje, del primer centro al último
+  function rueda(sentido) {
+    const { cen, nc, n } = ella.arbol;
+    const primero = posElla(cen[0]);
+    const eje = posElla(cen[nc - 1]).map((v, x) => v - primero[x]);
+    const largo = Math.hypot(...eje) || 1;
+    const giro = eje.map((v) => (v / largo) * 6.2 * sentido); // radianes por segundo
+    const medio = [0, 1, 2].map((x) => cen.reduce((s, c) => s + posElla(c)[x], 0) / nc);
+    for (let b = 0; b < n; b++) {
+      const [x, y, z] = posElla(b).map((v, i) => v - medio[i]);
+      const vx = giro[1] * z - giro[2] * y;
+      const vy = giro[2] * x - giro[0] * z;
+      motorElla.lanza(0, 0, b, vx, vy, 3.1 + giro[0] * y - giro[1] * x);
+    }
+  }
+  function da(golpe) {
+    if (golpe.rueda) {
+      rueda(golpe.rueda);
+      return;
+    }
+    const aElla = golpe.lote < 0;
+    const piezas = aElla ? piezasElla : piezasManada;
+    const motor = aElla ? motorElla : motorManada;
+    const lote = aElla ? 0 : golpe.lote;
+    const nPiezas = aElla ? ella.arbol.n : PIEZAS_MANADA;
+    const centro = aElla ? 0 : sitioManada(golpe.lote, golpe.k);
+    const { k, dx, dy, fuerza, giro } = golpe;
+    for (let b = 0; b < nPiezas; b++) {
+      if (giro) {
+        const q = centro + b * POR_PIEZA;
+        const x = piezas[q] - piezas[centro];
+        const y = piezas[q + 1] - piezas[centro + 1];
+        const z = piezas[q + 2] - piezas[centro + 2];
+        if (x * x + y * y + z * z < 2) {
+          const sube = fuerza + (dx * y - dy * x) * giro;
+          motor.lanza(lote, k, b, dy * z * giro, -dx * z * giro, sube);
+        }
+      } else {
+        const cuanto = b ? 0.75 + 0.7 * azar() : 1;
+        const sube = fuerza * (0.55 + 0.3 * azar());
+        motor.lanza(lote, k, b, dx * fuerza * cuanto, dy * fuerza * cuanto, sube);
+      }
+    }
+  }
+  function daGolpes() {
+    if (!golpes.length) return;
+    const ahora = golpes.filter((golpe) => golpe.cuando <= reloj);
+    golpes = golpes.filter((golpe) => golpe.cuando > reloj);
+    ahora.forEach(da);
+  }
+
+  // ---------- una decisión ----------
   function paso() {
-    const t0 = performance.now();
+    const empieza = performance.now();
     reloj += DT;
     mueveSuelo();
     if (cfg.prota) {
       guia();
-      mano();
+      mueveDedo();
       acomoda();
     }
-    if (++cuentaT % 5 === 0) {
+    if (++decisiones % 5 === 0) {
       pastorea();
-      if (cuentaT % 15 === 0 && edad > 1) reintenta();
+      if (decisiones % 15 === 0 && edad > 1) reintenta();
     }
-    impulsos();
-    X.tic(0, activos);
-    for (let l = 0; l < activos; l++) cuentas += porLote[l];
+    daGolpes();
+    motorManada.tic(0, lotesActivos);
+    for (let lote = 0; lote < lotesActivos; lote++) cuentas += cuentasLote[lote];
     if (cfg.prota) {
-      if (suelaE !== versionSuelo) {
-        suelaE = versionSuelo;
-        HE.set(H);
+      if (versionEnElla !== versionSuelo) {
+        versionEnElla = versionSuelo;
+        alturasElla.set(alturas);
       }
-      E.tic(0, 1);
-      cuentas += porProta;
+      motorElla.tic(0, 1);
+      cuentas += cuentasElla;
       pisadas();
     }
-    const t = performance.now() - t0;
-    gasto = gasto ? gasto * 0.95 + t * 0.05 : t;
+    const tarda = performance.now() - empieza;
+    gasto = gasto ? gasto * 0.95 + tarda * 0.05 : tarda;
     envia();
   }
+
+  // ---------- lo que se manda a la página ----------
+  let arbolEnviado = -1; // qué versión del suyo tiene la página
+  const resumen = () => {
+    const { arbol, cuerpo } = ella;
+    return {
+      patas: arbol.np,
+      centros: arbol.nc,
+      reves: cuerpo.p.map((pata, i) => (pata.rev ? i : -1)).filter((i) => i >= 0),
+      distintas: !!cuerpo.dist,
+      colgadas: cuerpo.p.filter((pata) => pata.en != null).length,
+      clase: cuerpo.clase || '',
+    };
+  };
+  // Lo de ella, en el cuadro m. Devuelve la memoria que se traspasa con él
+  function ponElla(m) {
+    const { n, np } = ella.arbol;
+    m.ella = piezasElla.slice(0, n * POR_PIEZA);
+    m.mente = menteElla.slice(0, n * POR_MENTE);
+    const traspasa = [m.ella.buffer, m.mente.buffer];
+    m.suelta = Array.from(ella.sueltaDesde).slice(0, np);
+    m.va = ella.version;
+    m.num = ella.numero;
+    m.ve = mandaLaOtra() ? ella.ve : -1;
+    if (ella.version !== arbolEnviado) {
+      arbolEnviado = ella.version;
+      m.arbol = ella.arbol;
+      m.resumen = resumen();
+    }
+    m.tira = ella.dedo ? ella.dedo.tira || 0 : 0;
+    if (versionSuelo !== versionEnviada) {
+      versionEnviada = versionSuelo;
+      m.suelo = alturas.slice();
+      m.version = versionSuelo;
+      traspasa.push(m.suelo.buffer);
+    }
+    return traspasa;
+  }
   function envia() {
-    const n = activos * 4 * HOG;
-    let b = libres.pop();
-    if (!b || b.length < n) b = new Float32Array(nl * 4 * HOG);
-    b.set(sal.subarray(0, n));
+    const cuantos = lotesActivos * 4 * POR_CRIATURA;
+    let manada = libres.pop();
+    if (!manada || manada.length < cuantos) manada = new Float32Array(lotes * 4 * POR_CRIATURA);
+    manada.set(piezasManada.subarray(0, cuantos));
     const m = {
       q: 'cuadro',
       n: cfg.numero,
-      b,
+      b: manada,
       reloj,
-      lotes: activos,
+      lotes: lotesActivos,
       gasto,
-      av,
-      ops: X.cuenta() + (E ? E.cuenta() : 0),
+      av: avisos,
+      ops: motorManada.cuenta() + (motorElla ? motorElla.cuenta() : 0),
       fis: cuentas,
       t: performance.timeOrigin + performance.now(),
     };
     cuentas = 0;
-    let tr = [b.buffer];
-    if (cfg.prota) {
-      const n = prota.A.n;
-      m.ella = S.slice(0, n * 8);
-      m.mente = mem.slice(0, n * 28);
-      tr.push(m.ella.buffer, m.mente.buffer);
-      m.suelta = Array.from(prota.suelta).slice(0, prota.A.np);
-      m.va = prota.va;
-      if (prota.va !== vaEnviada) {
-        vaEnviada = prota.va;
-        m.arbol = prota.A;
-        m.resumen = {
-          patas: prota.A.np,
-          centros: prota.A.nc,
-          reves: prota.d.p.map((p, i) => (p.rev ? i : -1)).filter((i) => i >= 0),
-          distintas: !!prota.d.dist,
-          colgadas: prota.d.p.filter((p) => p.en != null).length,
-          clase: prota.d.clase || '',
-        };
-      }
-      m.tira = prota.coge ? prota.coge.tira || 0 : 0;
-      if (versionSuelo !== enviada) {
-        enviada = versionSuelo;
-        m.suelo = H.slice();
-        m.version = versionSuelo;
-        tr.push(m.suelo.buffer);
-      }
-    }
+    const traspasa = [manada.buffer];
+    if (cfg.prota) traspasa.push(...ponElla(m));
     if (salto && salto.some((v) => v)) {
       m.salto = salto.slice();
       salto.fill(0);
     }
-    av = [];
-    postMessage(m, tr);
+    avisos = [];
+    postMessage(m, traspasa);
   }
-  let enviada = -1,
-    vaEnviada = -1;
+
+  // ---------- el ritmo ----------
+  // Una decisión cada DT segundos, dos si va con retraso. Si no da tiempo, se mueven menos lotes
   function bucle() {
-    if (!marcha) return;
-    const t = performance.now();
-    if (t - previsto > 200) previsto = t - 34;
-    let n = 0;
-    while (previsto <= t && n < 2) {
+    if (!enMarcha) return;
+    const ahora = performance.now();
+    if (ahora - previsto > 200) previsto = ahora - 34;
+    let hechas = 0;
+    while (previsto <= ahora && hechas < 2) {
       paso();
       previsto += 1000 * DT;
-      n++;
+      hechas++;
     }
-    if (n === 2 && performance.now() > previsto) lento++;
-    else lento = Math.max(0, lento - 0.05);
-    if (lento > 12 && activos > 2) {
-      activos = Math.max(2, Math.floor(activos * 0.8));
-      lento = 0;
+    if (hechas === 2 && performance.now() > previsto) retraso++;
+    else retraso = Math.max(0, retraso - 0.05);
+    if (retraso > 12 && lotesActivos > 2) {
+      lotesActivos = Math.max(2, Math.floor(lotesActivos * 0.8));
+      retraso = 0;
       previsto = performance.now();
     }
-    temp = setTimeout(bucle, Math.max(0, previsto - performance.now()));
+    temporizador = setTimeout(bucle, Math.max(0, previsto - performance.now()));
   }
-  const orden = {
+
+  // ---------- las órdenes ----------
+  async function abreMotor(wasm) {
+    const { sin, cos, exp, log, atan2 } = Math;
+    const env = { sinf: sin, cosf: cos, expf: exp, logf: log, atan2f: atan2 };
+    return (await WebAssembly.instantiate(wasm, { env })).instance.exports;
+  }
+  const ponPesos = (motor, redes) =>
+    redes.forEach((red, i) =>
+      new Float32Array(motor.memory.buffer, motor.pesos(i), motor.npesos()).set(red),
+    );
+  // sin dedos: la pieza de los cuatro, a -1
+  const sueltaDedos = (motor) => {
+    for (let i = 0; i < 4; i++)
+      new Int32Array(motor.memory.buffer, motor.manos() + i * 36, 1)[0] = -1;
+  };
+  const laDeAntes = (numero) => numero != null && numero !== ella.numero;
+
+  // Cada una, con el mensaje que la pide. num: con qué cuerpo se tocó; si ya es otro, ese número
+  // es de otra pieza
+  const ordenes = {
     async crea(m) {
-      const mod = await WebAssembly.instantiate(m.wasm, {
-        env: { sinf: Math.sin, cosf: Math.cos, expf: Math.exp, logf: Math.log, atan2f: Math.atan2 },
-      });
-      X = mod.instance.exports;
-      const B = X.memory.buffer;
+      motorManada = await abreMotor(m.wasm);
+      const nAlturas = CASILLAS_SUELO * CASILLAS_SUELO;
       if (m.libre) {
-        E = (
-          await WebAssembly.instantiate(m.libre, {
-            env: {
-              sinf: Math.sin,
-              cosf: Math.cos,
-              expf: Math.exp,
-              logf: Math.log,
-              atan2f: Math.atan2,
-            },
-          })
-        ).instance.exports;
-        const C = E.memory.buffer;
-        S = new Float32Array(C, E.salida(), NL * 8);
-        mem = new Float32Array(C, E.memoria(), NL * 28);
-        manos = new Float32Array(C, E.manos(), 36);
-        for (let i = 0; i < 4; i++) new Int32Array(C, E.manos() + i * 36, 1)[0] = -1;
-        HE = new Float32Array(C, E.suelo(), 128 * 128);
-        m.edades.forEach((e, i) => new Float32Array(C, E.pesos(i), E.npesos()).set(e));
+        motorElla = await abreMotor(m.libre);
+        const memoria = motorElla.memory.buffer;
+        piezasElla = new Float32Array(memoria, motorElla.salida(), MAX_PIEZAS * POR_PIEZA);
+        menteElla = new Float32Array(memoria, motorElla.memoria(), MAX_PIEZAS * POR_MENTE);
+        dedos = new Float32Array(memoria, motorElla.manos(), 36);
+        sueltaDedos(motorElla);
+        alturasElla = new Float32Array(memoria, motorElla.suelo(), nAlturas);
+        ponPesos(motorElla, m.edades);
       }
-      H = new Float32Array(B, X.suelo(), 128 * 128);
+      const memoria = motorManada.memory.buffer;
+      alturas = new Float32Array(memoria, motorManada.suelo(), nAlturas);
       guiadas = m.guiadas || [];
-      m.edades.forEach((e, i) => new Float32Array(B, X.pesos(i), X.npesos()).set(e));
-      sal = new Float32Array(B, X.salida());
-      for (let i = 0; i < 4; i++) new Int32Array(B, X.manos() + i * 36, 1)[0] = -1;
+      ponPesos(motorManada, m.edades);
+      piezasManada = new Float32Array(memoria, motorManada.salida());
+      sueltaDedos(motorManada);
       edad = m.edad;
       ruido = m.ruido || 0;
       m.cfg.bulto = 0;
       prepara(m.cfg);
-      salto = new Uint8Array(NM);
-      X.tic(0, nl);
-      if (E) E.tic(0, 1);
+      salto = new Uint8Array(nManada);
+      motorManada.tic(0, lotes);
+      if (motorElla) motorElla.tic(0, 1);
       reloj = 0;
-      postMessage({ q: 'listo', n: cfg.numero, manada: NM, formas, primero: 0 });
+      postMessage({ q: 'listo', n: cfg.numero, manada: nManada, formas, primero: 0 });
       envia();
     },
     marcha() {
-      if (!marcha) {
-        marcha = true;
-        previsto = performance.now();
-        bucle();
-      }
+      if (enMarcha) return;
+      enMarcha = true;
+      previsto = performance.now();
+      bucle();
     },
     para() {
-      marcha = false;
-      clearTimeout(temp);
+      enMarcha = false;
+      clearTimeout(temporizador);
     },
     pasos(m) {
       for (let i = 0; i < m.n; i++) paso();
@@ -1100,102 +1377,114 @@ function OBRERO() {
     edad(m) {
       edad = m.v;
       ruido = m.ruido || 0;
-      pon();
+      ponMandos();
     },
     luz(m) {
       if (isFinite(m.p[0] + m.p[1])) luz = m.p;
       if (m.ojo && isFinite(m.ojo[0] + m.ojo[1])) {
         ojo = m.ojo;
-        lejos = m.lejos;
+        distanciaOjo = m.lejos;
       }
-      prota.auto = !!m.auto;
+      ella.auto = !!m.auto;
     },
     quietas(m) {
       quietas = m.v;
-      prota.quieta = m.v;
+      ella.quieta = m.v;
     },
     coge(m) {
-      if (m.b >= prota.A.n) return;
-      prota.coge = m.b >= 0 ? { b: m.b, l: m.l, t: m.t, t0: m.t.slice(), tira: 0 } : null;
-      prota.cogida = m.b;
+      if (m.b >= ella.arbol.n || laDeAntes(m.num)) return;
+      ella.dedo = m.b >= 0 ? { b: m.b, l: m.l, t: m.t, t0: m.t.slice(), tira: 0 } : null;
+      ella.piezaCogida = m.b;
     },
     mueve(m) {
-      if (prota.coge) prota.coge.t = m.t;
+      if (ella.dedo) ella.dedo.t = m.t;
     },
     deja() {
-      const P = prota,
-        i = P.cogida > 0 ? de(P.cogida) : -1;
-      P.coge = null;
-      P.cogida = -1;
+      const pata = ella.piezaCogida > 0 ? pataDe(ella.piezaCogida) : -1;
+      ella.dedo = null;
+      ella.piezaCogida = -1;
+      if (pata < 0 || ella.sueltaDesde[pata] < 0) return;
       // si se deja una pata suelta encima del cuerpo, se queda donde se ha puesto
-      if (i >= 0 && P.suelta[i] >= 0) {
-        const a = extremo(P.A.cad[i], -1),
-          b = extremo(P.A.cad[i] + 2, 1);
-        for (const p of [a, b]) {
-          const c = cercano(p[0], p[1]),
-            q = c * 8;
-          if (Math.hypot(p[0] - S[q], p[1] - S[q + 1], p[2] - S[q + 2]) < P.A.radio[c] + 0.2) {
-            engancha(i, p, c);
-            break;
-          }
+      const cadera = ella.arbol.cad[pata];
+      for (const punto of [extremo(cadera, -1), extremo(cadera + 2, 1)]) {
+        const centro = centroCercano(punto[0], punto[1]);
+        const [x, y, z] = posElla(centro);
+        const distancia = Math.hypot(punto[0] - x, punto[1] - y, punto[2] - z);
+        if (distancia < ella.arbol.radio[centro] + 0.2) {
+          engancha(pata, punto, centro);
+          break;
         }
       }
     },
     arranca(m) {
-      arranca(m.i, m.s || 0);
+      if (!laDeAntes(m.num)) arranca(m.i, m.s || 0);
     },
     desmonta(m) {
-      prota.tregua = 2.4;
-      for (let i = 0; i < prota.A.np; i++)
-        if (prota.suelta[i] === -1) arranca(i, 0, (m.brio || 1.25) + 0.45 * az());
+      ella.tregua = 2.4;
+      for (let i = 0; i < nPatasElla(); i++)
+        if (ella.sueltaDesde[i] === -1) arranca(i, 0, (m.brio || 1.25) + 0.45 * azar());
     },
     suelo(m) {
       ponSuelo(m.v);
     },
     hielo(m) {
       hielo = m.v;
-      for (let l = 0; l < nl; l++)
-        for (let k = 0; k < 4; k++) X.mundo(l, k, hielo ? 0.16 : 0.9, gravedad);
-      if (E) for (let k = 0; k < 4; k++) E.mundo(0, k, hielo ? 0.16 : 0.9, gravedad);
+      for (let lote = 0; lote < lotes; lote++)
+        for (let k = 0; k < 4; k++) motorManada.mundo(lote, k, hielo ? ROCE_HIELO : ROCE, gravedad);
+      if (motorElla) ponMundoElla();
     },
     gravedad(m) {
       gravedad = m.v;
-      orden.hielo({ v: hielo });
+      ordenes.hielo({ v: hielo });
     },
     cables(m) {
-      cruce = m.v;
-      X.rodillas(m.v);
-      if (E) E.rodillas(m.v);
-      plazo = m.v < 0 ? 1.8 : 2.8;
+      cables = m.v;
+      motorManada.rodillas(m.v);
+      if (motorElla) motorElla.rodillas(m.v);
+      paciencia = m.v < 0 ? 1.8 : 2.8;
     },
+    // solo para el control: una pata sin red
     apaga(m) {
-      const c = prota.A.cad[m.i];
-      for (let j = c; j < c + 3; j++) E.apaga(j, m.v);
-    }, // solo para el control: una pata sin red
+      const cadera = ella.arbol.cad[m.i];
+      for (let b = cadera; b < cadera + SEG; b++) motorElla.apaga(b, m.v);
+    },
     nervio(m) {
       nervio = m.v;
-      pon();
+      ponMandos();
     },
     ayuda(m) {
       ayuda = m.v;
-      anclas = null;
+      ultimos = null;
     },
     onda(m) {
       onda(m.p[0], m.p[1], m.f, m.R || 40);
     },
     cuerpo(m) {
-      forma(m);
+      cambiaCuerpo(m);
+    },
+    // ahora la luz la ve ese centro
+    ve(m) {
+      const centro = ella.arbol.cen.indexOf(m.b);
+      if (centro < 0 || m.num !== ella.numero) return;
+      ella.ve = centro;
+      ponMandos();
     },
     nace() {
-      prota.d = CU.ponAngulos(CU.reparte(CU.normal(5)));
-      prota.d.a0 = 0.3;
+      ella.cuerpo = cuerpos.ponAngulos(cuerpos.reparte(cuerpos.normal(5)));
+      ella.ve = 0;
       cfg.bulto = 0;
       nace();
+      if (!enMarcha) {
+        motorElla.tic(0, 1);
+        envia();
+      }
     },
+    // dónde está ella, para los obreros que no la llevan, y dónde están las de los demás
     centro(m) {
       if (m.p) {
         cfg.cx = m.p[0];
         cfg.cy = m.p[1];
+        if (m.bulto != null) cfg.bulto = m.bulto;
       }
       if (m.otros) otros = m.otros;
     },
@@ -1203,16 +1492,16 @@ function OBRERO() {
       if (libres.length < 4) libres.push(m.b);
     },
     lotes(m) {
-      activos = Math.min(nl, m.v);
+      lotesActivos = Math.min(lotes, m.v);
     },
   };
-  onmessage = async (e) => {
-    if (e.data.q === 'crea')
+  onmessage = async ({ data }) => {
+    if (data.q === 'crea')
       try {
-        await orden.crea(e.data);
-      } catch (x) {
-        postMessage({ q: 'fallo', m: String(x) });
+        await ordenes.crea(data);
+      } catch (error) {
+        postMessage({ q: 'fallo', m: String(error) });
       }
-    else if (X) return orden[e.data.q](e.data);
+    else if (motorManada) return ordenes[data.q](data);
   };
 }

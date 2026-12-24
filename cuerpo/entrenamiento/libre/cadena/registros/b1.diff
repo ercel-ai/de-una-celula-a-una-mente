@@ -1,0 +1,125 @@
+--- a/entrena.cpp
++++ b/entrena.cpp
+@@ -49,10 +49,30 @@
+   vf media[TICS_ROLLO][PIEZAS][2];  // lo que pedía la red antes de sumarle azar. Nadie lo lee
+   // si se imita a un maestro: lo que habría pedido él, y su memoria en el último tic
+   vf media_maestro[TICS_ROLLO][PIEZAS][2], memoria_maestro[PIEZAS][MEM];
+-  // de cada centro: la memoria del maestro en cada tic
+-  vf memoria_centros[TICS_ROLLO][CENTROS][MEM];
++  // de cada centro: la memoria del maestro en cada tic, y a cuántos centros está del que ve la
++  // luz
++  vf memoria_centros[TICS_ROLLO][CENTROS][MEM], saltos_a_la_luz[TICS_ROLLO][CENTROS];
+   vf acaba[TICS_ROLLO];  // 1 si la criatura se acaba en ese tic
+ };
++// a cuántos centros está uno de otro: lo que sube 'uno' hasta la primera pieza que sujeta a los
++// dos, más lo que sube 'otro'
++static int saltos(const Arbol& arbol, int uno, int otro) {
++  int sube = 0;
++  uno = arbol.centro[uno];
++  otro = arbol.centro[otro];
++  int distancia[PIEZAS], n = 0;  // de 'uno' a cada pieza que lo sujeta
++  for (int b = uno;; b = arbol.padre[b]) {
++    distancia[b] = n++;
++    if (!b) break;
++  }
++  bool lo_sujeta[PIEZAS] = {};
++  for (int b = uno;; b = arbol.padre[b]) {
++    lo_sujeta[b] = true;
++    if (!b) break;
++  }
++  for (int b = otro;; b = arbol.padre[b], sube++)
++    if (lo_sujeta[b]) return sube + distancia[b];
++}
+ static int N_HILOS = 4;
+ // llama a tarea(i, hilo) para cada i de 0 a n-1, repartidas entre los hilos
+ template <class Fn>
+@@ -217,8 +237,9 @@
+   const double imita_espera = opcion("-imi0", 0);  // tics antes de empezar a dejarlo
+   const double imita_fuerza = opcion("-imib", 1);  // cuánto pesa parecerse al maestro
+   const double imita_maximo = opcion("-imax", 1), imita_minimo = opcion("-imin", 0);
+-  // cuánto pesa que la memoria de los centros se parezca a la del maestro
+-  const double imita_memoria = opcion("-imem", 1);
++  // cuánto pesa que la memoria de los centros se parezca a la del maestro, y cuánto más por cada
++  // centro que haya hasta el que ve la luz
++  const double imita_memoria = opcion("-imem", 1), imita_lejos = opcion("-imemlejos", 0);
+   const int n_varios = (int)opcion("-varios", 48);       // lotes con cuerpos de varios centros
+   const float imita_sueltas = opcion("-imis", 1);        // cuánto más pesa en las piezas sueltas
+   const bool maestro_mudo = opcion("-mnervio", 1) < .5;  // aquí nadie lo mira
+@@ -303,6 +324,7 @@
+   // patas que tiene cada lote, por turno, según cuántos centros tenga
+   const int PATAS_DE_LOTE[8] = {4, 5, 6, 4, 3, 5, 4, 6};
+   const int PATAS_CON_2[5] = {4, 5, 6, 7, 8}, PATAS_CON_3[4] = {6, 7, 8, 9};
++  const int PATAS_CON_4[4] = {8, 9, 8, 10};
+   for (int i = 0; i < n_lotes; i++) {
+     mundos[i].reset(new (std::align_val_t(64)) Mundo);
+     rollos[i].reset(new (std::align_val_t(64)) Rollo);
+@@ -310,8 +332,15 @@
+     int j = i - (n_lotes - n_varios);  // los últimos lotes son los de varios centros
+     if (j < 0)
+       mundos[i]->crea(PATAS_DE_LOTE[i % 8], semilla, &suelos, &mando);
+-    else if (j % 5 < 2)
+-      mundos[i]->crea(PATAS_CON_2[j / 5 % 5], semilla, &suelos, &mando, 2);
++    else if (CENTROS > 3 && j % 24 >= 13) {
++      // con cuatro, de cada 11 lotes: el último cuelga del tercero en 7, del segundo en 2 y del
++      // primero en 2
++      int u = j % 24 - 13;
++      mundos[i]->crea(PATAS_CON_4[(u + j / 24) % 4], semilla, &suelos, &mando, 4,
++                      u % 11 < 7 ? 2 : u % 2);
++    } else if (CENTROS > 3 ? j % 24 < 6 : j % 5 < 2)
++      mundos[i]->crea(PATAS_CON_2[(CENTROS > 3 ? j % 24 + j / 24 * 6 : j / 5) % 5], semilla,
++                      &suelos, &mando, 2);
+     else
+       mundos[i]->crea(PATAS_CON_3[(j * 3 + j / 5) % 4], semilla, &suelos, &mando, 3);
+   }
+@@ -387,9 +416,13 @@
+           piensa(maestro, arbol, sentidos, unida, rollo.memoria_maestro, memoria_maestro,
+                  rollo.media_maestro[t], paso_maestro);
+           memcpy(rollo.memoria_maestro, memoria_maestro, sizeof memoria_maestro);
+-          for (int c = 0; c < arbol.n_centros; c++)
++          for (int c = 0; c < arbol.n_centros; c++) {
+             memcpy(rollo.memoria_centros[t][c], memoria_maestro[arbol.centro[c]],
+                    sizeof rollo.memoria_centros[t][c]);
++            for (int k = 0; k < W; k++)
++              rollo.saltos_a_la_luz[t][c][k] =
++                  mundo.centro_que_ve[k] < 0 ? 0 : saltos(arbol, mundo.centro_que_ve[k], c);
++          }
+         }
+         // sumarle azar, y apuntar cómo de probable era
+         for (int b = 0; b < n; b++) {
+@@ -500,13 +533,15 @@
+                    paso);
+             valora(pesos, arbol, rollo.sentidos_critico[t], paso);
+             if (imita > 0)  // que los centros recuerden lo que recordaba el maestro
+-              for (int c = 0; c < arbol.n_centros; c++)
++              for (int c = 0; c < arbol.n_centros; c++) {
++                vf pesa = F(1) + rollo.saltos_a_la_luz[t][c] * (float)imita_lejos;
+                 for (int k = 0; k < MEM; k++) {
+                   vf error = memoria_nueva[arbol.centro[c]][k] - rollo.memoria_centros[t][c][k];
+-                  d_centros[t][c][k] = error * (float)(imita * imita_memoria / n_acciones);
++                  d_centros[t][c][k] = error * pesa * (float)(imita * imita_memoria / n_acciones);
+                   hilo.error_memoria += suma_mundos(error * error);
+                   hilo.n_memoria += W;
+                 }
++              }
+             vf sigue = F(1) - rollo.acaba[t];
+             for (int b = 0; b < n; b++)
+               for (int k = 0; k < MEM; k++) memoria[b][k] = memoria_nueva[b][k] * sigue;
+@@ -648,15 +683,15 @@
+              expf(pesos.log_desv[1]));
+       for (int i = 1; i < 7; i++) printf(" %d:%.2f", i, n_avance[i] ? avance[i] / n_avance[i] : 0.);
+       {  // y el de los cuerpos de varios centros en que la luz la ve uno solo
+-        double suma[3] = {}, cuantos[3] = {};  // según cuántos centros tengan, menos uno
++        double suma[8] = {}, cuantos[8] = {};  // según cuántos centros tengan, menos uno
+         for (auto& m : mundos) {
+           int q = m->cuerpo.arbol.n_centros - 1;
+           suma[q] += m->suma_avance_varios;
+           cuantos[q] += m->n_avance_varios;
+           m->suma_avance_varios = m->n_avance_varios = 0;
+         }
+-        printf(" | centros 2:%.2f 3:%.2f", cuantos[1] ? suma[1] / cuantos[1] : 0,
+-               cuantos[2] ? suma[2] / cuantos[2] : 0);
++        printf(" | centros 2:%.2f 3:%.2f 4:%.2f", cuantos[1] ? suma[1] / cuantos[1] : 0,
++               cuantos[2] ? suma[2] / cuantos[2] : 0, cuantos[3] ? suma[3] / cuantos[3] : 0);
+       }
+       printf(" suelta %.3f alt %.3f dif %.2f min %.1f\n", n_suelta ? suelta / n_suelta : 0,
+              altura / n_altura, dificultad, (ahora - empieza) / 60);

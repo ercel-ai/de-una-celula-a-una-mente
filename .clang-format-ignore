@@ -1,0 +1,4 @@
+# los escriben los programas que buscan las marchas a mano
+cuerpo/entrenamiento/controles/marcha-18/*.h
+cuerpo/entrenamiento/controles/montarse/*.h
+cuerpo/entrenamiento/controles/montarse/busqueda/*.h

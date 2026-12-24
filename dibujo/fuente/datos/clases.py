@@ -254,6 +254,9 @@ washing machine:lavadora:una
 watermelon:sandía:una
 wheel:rueda:una
 wine bottle:botella:una""".split("\n")
-C=[c.split(":") for c in C]
-EN=[c[0] for c in C]; ES=[c[1] for c in C]; ART=[c[2] for c in C]
-if __name__=="__main__": print(len(C),len(set(EN)))
+C = [c.split(":") for c in C]
+EN = [c[0] for c in C]
+ES = [c[1] for c in C]
+ART = [c[2] for c in C]
+if __name__ == "__main__":
+    print(len(C), len(set(EN)))

@@ -1,7 +1,9 @@
 // Aspecto común de las células. Extraído de web/vida.js. WebGL2.
-// Uso: pinta cada célula como un cuadrado mirando a cámara, a un destino RGBA16F, con mezcla ONE, ONE_MINUS_SRC_ALPHA.
+// Uso: pinta cada célula como un cuadrado mirando a cámara, a un destino RGBA16F, con mezcla ONE,
+// ONE_MINUS_SRC_ALPHA.
 // uv: -1..1 dentro del cuadrado. px: radio en píxeles. sem: azar fijo por célula (0..1).
-// hu: tono, 0 azul profundo, .5 azul, .8 hielo, 1.1 casi blanco. act: 0..1.5, cuánto está cambiando (brasa).
+// hu: tono, 0 azul profundo, .5 azul, .8 hielo, 1.1 casi blanco. act: 0..1.5, cuánto está cambiando
+// (brasa).
 // rasgo: cuatro números cualesquiera de su estado (dan a cada una un núcleo y un matiz distintos).
 const GLSL_CELULA = `
 float ce_h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -22,4 +24,5 @@ vec4 celula(vec2 uv,float px,float sem,float hu,float act,vec4 rasgo,float t,vec
  float a=clamp(act,0.,1.7);col+=mix(vec3(1.,.30,.10),vec3(1.,.78,.55),clamp(a-.35,0.,1.))*a*(.35+.65*n.z)*1.25;
  return vec4(col*m,m);}`;
 // Después: brillo (baja y sube de tamaño seis niveles, umbral .9) y curva de color final.
-// Están en web/vida.js: pBaja, pSube, pFin y la función pinta. Cópialos tal cual para que la luz sea la misma.
+// Están en web/vida.js: pBaja, pSube, pFin y la función pinta. Cópialos tal cual para que la luz
+// sea la misma.

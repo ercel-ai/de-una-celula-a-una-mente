@@ -1,0 +1,80 @@
+{'casos': 43, 'bien': 42} de 192 | con varios 159 andan 142 antes 5
+{
+"que": "Quién ve la luz",
+"cols": [
+"Al azar",
+"Tres centros",
+"Seis en fila"
+],
+"filas": [
+[
+"La red, uno solo",
+[
+167,
+192,
+190
+]
+],
+[
+"Sin mensajes",
+[
+0,
+0,
+0
+]
+],
+[
+"La red, todos",
+[
+167,
+192,
+192
+]
+],
+[
+"La red de antes, uno solo",
+[
+30,
+5,
+1
+]
+],
+[
+"La red de antes, todos",
+[
+169,
+192,
+189
+]
+],
+[
+"La fórmula, uno solo",
+[
+90,
+58,
+5
+]
+],
+[
+"Y con la regla que lo repite",
+[
+179,
+192,
+192
+]
+],
+[
+"La fórmula, todos",
+[
+179,
+192,
+192
+]
+]
+],
+"nota": "La red de antes no sabía hacerlo: de los 159 sorteados con varios centros, con uno solo viendo la luz andaban 5, y ahora andan 142. Practicó 29 minutos más imitando a la de antes, que los movía con todos los centros viendo la luz. Con cuerpos de hasta tres centros no bastaba: el de seis andaba en 130 de 192. Practicando lo mismo que esta, pero sin los de cuatro, en 152. Con tres, ningún centro practica oír el aviso de uno que tampoco la ve y pasárselo a otro. Con cuatro, sí. Es un entrenamiento de cada tipo. A una fórmula le basta una regla de una línea que repita el rumbo.",
+"minutos": "29",
+"frase": "los que tenían varios dejaban de andar casi siempre: andaban 5 de 159."
+}
+{"que": "Qué le hace falta a cada una", "cols": ["Al azar", "Doce patas", "Una del revés"], "filas": [["La red", [167, 192, 128]], ["Sin mensajes", [0, 0, 0]], ["Sin azar en los gestos", [119, 0, 75]], ["La fórmula", [179, 192, 161]], ["La fórmula, con ese azar", [183, 192, 110]]], "nota": "La red necesita que sus piezas se hablen y un poco de azar en los gestos: sin él, con diez o doce patas en un solo centro no anda ninguno."}
+<table><tr><th scope="row">Seis centros en fila, doce patas</th><td>190 de 192</td></tr><tr><th scope="row">Tres centros unidos</th><td>192 de 192</td></tr><tr><th scope="row">Todo al azar, 192 cuerpos sorteados</th><td>167 de 192</td></tr><tr><th scope="row">Un centro con doce patas</th><td>192 de 192</td></tr><tr><th scope="row">Cada pata de un tamaño</th><td>190 de 192</td></tr><tr><th scope="row">Una pata colgada de otra</th><td>141 de 192</td></tr><tr><th scope="row">Una pata del revés</th><td>128 de 192</td></tr><tr><th scope="row">Todas las patas al mismo lado</th><td>1 de 192</td></tr><tr><th scope="row">Seis centros en fila: se le sueltan las doce patas y vuelven a engancharse</th><td>100 de 100</td></tr></table><p class="cuerpo-cred">Cuántos de 192 cuerpos andan: van de pie y a medio metro por segundo o más cuando se les pide uno. Con varios centros, solo uno ve la luz. Con los mensajes cortados no anda ninguno. No hace falta una red para esto: una fórmula escrita a mano, con un reloj común, el rumbo en cada pata y una regla que lo repite de centro en centro, también anda en estos cuerpos y, de media, va más deprisa. De los sorteados al azar, 179; con el azar en los gestos que lleva la red, 183. Y con solo tres patas, que sí las practicó, la red anda en 52 de 192.</p>

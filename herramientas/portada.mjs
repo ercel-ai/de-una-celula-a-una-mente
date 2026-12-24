@@ -1,13 +1,23 @@
 #!/usr/bin/env node
-// Escribe la tabla de los dos README y las cifras de QUE-DEMUESTRA.md desde los datos, entre marcas como
+// Escribe la tabla de los dos README y las cifras de QUE-DEMUESTRA.md desde los datos, entre marcas
+// como
 // <!--tabla--> y <!--/tabla-->, y comprueba que las cifras sueltas del texto son las de los datos.
 // Con --mira no escribe: falla si algo no está al día.
 import fs from 'node:fs';
-import { constante, datos, partidas, repetidas, ruta, texto } from '../pruebas/comun.mjs';
+import {
+  cazaGrande,
+  constante,
+  datos,
+  GRANDE,
+  partidas,
+  repetidas,
+  ruta,
+  texto,
+} from '../pruebas/comun.mjs';
 
 const mira = process.argv.includes('--mira');
 const [cuerpo, dibujo, caza] = ['cuerpo', 'dibujo', 'decide'].map((pieza) => datos(pieza));
-const { examen: letras } = datos('entrenamiento', 'web/datos-crece.js');
+const letras = datos('entrenamiento', 'web/datos-crece.js');
 const json = (f) => JSON.parse(texto(f));
 
 const num = (x, idioma) =>
@@ -20,15 +30,14 @@ const tabla = (cabecera, filas) =>
   [cabecera, cabecera.map(() => '---'), ...filas].map((f) => `| ${f.join(' | ')} |`).join('\n');
 
 // ---------- La que escribe ----------
-const REDES_LETRAS = ['', 'Con memoria larga, sin averías: ', 'Sin averías ni memoria larga: '];
-const filaLetras = (empieza) => letras.filas.find((f) => f.que.startsWith(empieza));
+// la de la página, la misma sin dormirse, y la que solo practicó crecer, durmiéndose y sin dormirse
+const [escribe, sinDormirse, soloCrecer] = letras.cuatro;
+const [ensayoNada, ensayoMemoria, ensayoTodo] = letras.tercera.filas; // hasta la vuelta 30.000
 const formas = constante('web/red.js', 'RED').usadas.length; // las que practicó
-const herida = porCien(letras.filas[1].valor);
-const [alos100, sinRomper, sinNada] = REDES_LETRAS.map((red) =>
-  porCien(filaLetras(`${red}100 pasos después`).valor),
-);
-const alFinal = REDES_LETRAS.map((red) => filaLetras(`${red}1.900 pasos después`));
-const coincideAlFinal = porCien(alFinal[0].valor);
+const herida = porCien(escribe.recienHerida);
+const alos100 = porCien(escribe.parecido200);
+const alFinal = porCien(escribe.parecido2000);
+const vueltas = Math.max(...constante('web/hitos.js', 'HITOS').map((h) => h.v));
 
 // ---------- La que anda ----------
 const anda = cuerpo.examen.filas[0];
@@ -42,10 +51,12 @@ const andaRepetida = fs
   .map((d) => json(`resultados/desde-cero/${d}/examen.json`).sorteados_5.media);
 
 // ---------- La que dibuja ----------
-const aMedias = dibujo.examen.filas[2].valor;
-const { rival } = dibujo.examen;
+const contraGoogle = json('resultados/sketch-rnn/juez.json');
+const google = contraGoogle.reconoce; // de cada una, [cuántos, de cada 100]
 const [notas, revisa] = dibujo.decisiones;
-const entrenador = dibujo.decisiones.find((d) => d.decision.startsWith('Un programa de entrenamiento propio'));
+const entrenador = dibujo.decisiones.find((d) =>
+  d.decision.startsWith('Un programa de entrenamiento propio'),
+);
 const aCiegas = texto('resultados/a-ciegas/resultado/resultado.txt')
   .match(/todos: parejas \{'nueva': (\d+), .* flojos (\d+)% -> (\d+)%/)
   .slice(1);
@@ -56,11 +67,22 @@ const caso = (red, futuros) =>
   caza.cuadro.casos.find((c) => c.red === red && c.futuros === futuros && !c.paso);
 const regla = caso('regla a mano', 0);
 const conRed = caso('entrenada', 1200);
-// La red y la regla con el trato de los otros: unPaso valora de golpe las jugadas de las tres sin mirar más allá
+// La red y la regla con el trato de los otros: unPaso valora de golpe las jugadas de las tres sin
+// mirar más allá
 const rivales = partidas('resultados/rivales');
 const unPaso = rivales['uno:pesos.bin'];
 const reglaAfinada = rivales['mano:1200:1:.6:5'];
+// La que mira además qué contestará la presa, con el mejor de sus tres pesos
+const mejorRegla = Math.max(
+  ...Object.entries(partidas('resultados/rivales/mira'))
+    .filter(([k]) => k.startsWith('mira:'))
+    .map(([, r]) => r.gana),
+);
 const ganan = (clase) => repetidas(clase).map((x) => x.con.gana);
+
+// La otra red, en el mundo que no podemos resolver
+const grande = cazaGrande('x');
+const [redGrande, reglaGrande] = [grande[GRANDE.red], grande[GRANDE.regla]];
 
 /** La tabla de los README: qué hace cada una, cuánto acierta y con qué se compara. */
 const portada = {
@@ -70,9 +92,9 @@ const portada = {
       [
         '[Escribe](entrenamiento/FICHA.md)',
         'De una célula hace crecer una letra, y la recompone en parte si se rompe',
-        `8.320 números y 128 por forma (${formas} formas), 30.000 vueltas`,
-        `una herida la deja en un ${herida} % de su letra; 100 pasos después, un ${alos100} %; a los 1.900, un ${coincideAlFinal} %`,
-        `entrenada sin romperle letras: ${sinRomper} % a los 100 pasos`,
+        `8.320 números y 128 por forma (${formas} formas), ${num(vueltas, 'es')} vueltas`,
+        `una herida la deja en un ${herida} % de su letra; 100 pasos después, un ${alos100} %, y a los 1.900, un ${alFinal} %`,
+        `si solo practicó crecer: ${porCien(soloCrecer.parecido200)} % a los 100 pasos`,
       ],
       [
         '[Anda](cuerpo/FICHA.md)',
@@ -85,15 +107,15 @@ const portada = {
         '[Dibuja](dibujo/FICHA.md)',
         'Termina de cientos de maneras lo que empiezas',
         `4.427.020 números, ${dibujo.coste.minutos} minutos`,
-        `con medio dibujo acierta el ${num(aMedias, 'es')} % entre 256 cosas (${num(dibujo.examen.casos, 'es')} dibujos)`,
-        `buscar los más parecidos entre un millón guardados: ${num(rival.filas[2].rival, 'es')} % (${num(rival.casos, 'es')} dibujos)`,
+        `de 48 que hace enseña uno: se reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
+        `sketch-rnn, de Google: ${num(google.suya48[1], 'es')} % entre 48. Con un solo intento, ${num(google.suya1[1], 'es')} %, que es un empate; la nuestra con uno solo, ${num(google.nuestra1[1], 'es')} %`,
       ],
       [
         '[Caza](decide/FICHA.md)',
         'Tres cuerpos a la mitad de velocidad que su presa la rodean',
         `48.800 números, ${caza.coste.minutos} minutos`,
-        `${imagina.con} de ${imagina.casos} contra una presa perfecta`,
-        `una buena regla escrita a mano: ${regla.gana}`,
+        `${imagina.con} de ${imagina.casos} contra una presa perfecta. Otra red, en un mundo que no podemos resolver, ${redGrande.gana} de ${redGrande.de}`,
+        `una buena regla escrita a mano, ${regla.gana}; otra más lista, hasta ${mejorRegla}. En el otro mundo, la mejor que tenemos: ${reglaGrande.gana}`,
       ],
     ],
   ),
@@ -103,9 +125,9 @@ const portada = {
       [
         '[Writes](docs/en/MODEL-CARDS.md#the-writer)',
         'Grows a letter from a single cell, and partly heals it when broken',
-        `8,320 parameters plus 128 per shape (${formas} shapes), 30,000 steps`,
-        `a wound leaves ${herida}% of its letter; 100 steps later, ${alos100}%; after 1,900, ${coincideAlFinal}%`,
-        `trained without breaking its letters: ${sinRomper}% after 100 steps`,
+        `8,320 parameters plus 128 per shape (${formas} shapes), ${num(vueltas, 'en')} steps`,
+        `a wound leaves ${herida}% of its letter; 100 steps later, ${alos100}%, and after 1,900, ${alFinal}%`,
+        `if it only practised growing: ${porCien(soloCrecer.parecido200)}% after 100 steps`,
       ],
       [
         '[Walks](docs/en/MODEL-CARDS.md#the-walker)',
@@ -118,15 +140,15 @@ const portada = {
         '[Draws](docs/en/MODEL-CARDS.md#the-drawer)',
         'Finishes what you start drawing, hundreds of ways at once',
         `4,427,020 parameters, ${dibujo.coste.minutos} minutes`,
-        `from half a drawing it names ${num(aMedias, 'en')}% among 256 things (${num(dibujo.examen.casos, 'en')} drawings)`,
-        `looking up the closest among a stored million: ${num(rival.filas[2].rival, 'en')}% (${num(rival.casos, 'en')} drawings)`,
+        `it makes 48 and shows one: ${num(google.nuestra48[1], 'en')}% are recognised (${contraGoogle.casos} beginnings by people)`,
+        `Google's sketch-rnn: ${num(google.suya48[1], 'en')}% out of 48. With a single try, ${num(google.suya1[1], 'en')}%, which is a tie; ours with a single try, ${num(google.nuestra1[1], 'en')}%`,
       ],
       [
         '[Hunts](docs/en/MODEL-CARDS.md#the-hunter)',
         'Three bodies at half the speed of their prey surround it',
         `48,800 parameters, ${caza.coste.minutos} minutes`,
-        `${imagina.con} of ${imagina.casos} against a perfect prey`,
-        `a good hand-written rule: ${regla.gana}`,
+        `${imagina.con} of ${imagina.casos} against a perfect prey. Another network, in a world we cannot solve, ${redGrande.gana} of ${redGrande.de}`,
+        `a good hand-written rule, ${regla.gana}; a smarter one, up to ${mejorRegla}. In the other world, the best one we have: ${reglaGrande.gana}`,
       ],
     ],
   ),
@@ -165,11 +187,7 @@ const QUIEN = [
     'A hand-written rule, also looking a single step ahead',
     regla,
   ],
-  [
-    '**1.200 futuros con la red entrenada**',
-    '**1,200 futures with the trained network**',
-    conRed,
-  ],
+  ['**1.200 futuros con la red entrenada**', '**1,200 futures with the trained network**', conRed],
 ];
 const segundos = (c, idioma) =>
   c.segundos ? `${num(Math.round(10 * c.segundos) / 10, idioma)} s` : '';
@@ -201,7 +219,11 @@ const tiradas = {
   es: ['', '', 'dos', 'tres', 'cuatro', 'cinco'][andaRepetida.length + 1],
   en: ['', '', 'two', 'three', 'four', 'five'][andaRepetida.length + 1],
 };
-const van = (idioma, y) => enumera(andaRepetida.map((x) => num(x, idioma)), y);
+const van = (idioma, y) =>
+  enumera(
+    andaRepetida.map((x) => num(x, idioma)),
+    y,
+  );
 const repite = {
   es: `Y la de la página es una buena tirada, la mejor de ${tiradas.es}: entrenada ${veces.es} más desde cero, va a ${van('es', 'y')}.`,
   en: `And the one on the page is a good run, the best of ${tiradas.en}: trained ${veces.en} from scratch, it goes at ${van('en', 'and')}.`,
@@ -209,13 +231,29 @@ const repite = {
 
 /** Las cifras que el texto de QUE-DEMUESTRA.md dice a mano: tienen que estar. */
 const sueltas = (idioma) => [
-  herida, alos100, sinRomper, sinNada, coincideAlFinal,
-  ...alFinal.map((f) => porCien(f.seLee / f.casos)),
-  num(marcha, idioma), num(anda.valor, idioma), num(marchaConAzar, idioma),
+  herida,
+  alos100,
+  alFinal,
+  porCien(escribe.seLee / escribe.casos),
+  porCien(sinDormirse.parecido2000),
+  porCien(soloCrecer.parecido2000),
+  ...[ensayoTodo, ensayoMemoria, ensayoNada].map((f) => porCien(f.parecido100)),
+  num(marcha, idioma),
+  num(anda.valor, idioma),
+  num(marchaConAzar, idioma),
   num(Math.round((10 * entrenador.con) / entrenador.sin) / 10, idioma),
-  notas.con, num(notas.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), ...aCiegas,
-  imagina.con, imagina.sin, caza.examen.en_la_pagina.imaginando, unPaso.gana,
-  regla.gana, caza.cuadro.de - regla.gana, num(regla.segundos, idioma),
+  notas.con,
+  num(notas.sin, idioma),
+  Math.round(revisa.con),
+  Math.round(revisa.sin),
+  ...aCiegas,
+  imagina.con,
+  imagina.sin,
+  caza.examen.en_la_pagina.imaginando,
+  unPaso.gana,
+  regla.gana,
+  caza.cuadro.de - regla.gana,
+  num(regla.segundos, idioma),
 ];
 
 const DOCUMENTOS = [
@@ -244,6 +282,8 @@ for (const [fichero, idioma, cifras = () => []] of DOCUMENTOS) {
   let t = pon(antes, 'tabla', `\n${portada[idioma]}\n`);
   t = pon(t, 'cuadro', `\n${cuadro[idioma]}\n`);
   t = pon(t, 'terreno', terreno[idioma]);
+  t = pon(t, 'grande-red', `${redGrande.gana} ${idioma === 'es' ? 'de' : 'of'} ${redGrande.de}`);
+  t = pon(t, 'grande-regla', `${reglaGrande.gana}`);
   t = pon(t, 'anda', repite[idioma]);
   if (!mira) fs.writeFileSync(ruta(fichero), t);
   else if (t !== antes) falla(`${fichero} no está al día: node herramientas/portada.mjs`);

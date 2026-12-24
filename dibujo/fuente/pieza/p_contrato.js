@@ -1,4 +1,5 @@
-// Qué cree la red que es un dibujo a medias, calculado al preguntar, con un trabajador aparte. trazos: [[x,y,x,y…]…] en 0..255; n: cuántos puntos ve.
+// Qué cree la red que es un dibujo a medias, calculado al preguntar, con un trabajador aparte.
+// trazos: [[x,y,x,y…]…] en 0..255; n: cuántos puntos ve.
 // El dibujo se encaja entero en la hoja y luego se corta, igual que en el examen
 let ojo = null;
 const mira = (trazos, n = 1e9) => {

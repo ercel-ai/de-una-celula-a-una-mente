@@ -1,0 +1,21 @@
+# datos, pesos y motores compilados: los escriben programas
+**/datos*.js
+**/*pesos*.js
+**/*motor*.js
+**/red.js
+**/hitos.js
+**/wasm.js
+**/placas.js
+**/rotulo.js
+**/sin-averias.js
+**/objetivos.js
+# una plantilla: lleva huecos que no son JavaScript
+entrenamiento/examen/plantilla-examen.js
+# registros: se guardan como salieron
+**/registros/**
+# aquí solo se mira el código
+*.md
+*.json
+*.html
+*.svg
+*.yml

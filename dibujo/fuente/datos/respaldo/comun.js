@@ -1,4 +1,5 @@
-// Carga el motor de la página en Node con los pesos que se le digan. MOTOR puede ser la carpeta del motor o un motor.js
+// Carga el motor de la página en Node con los pesos que se le digan. MOTOR puede ser la carpeta del
+// motor o un motor.js
 // ya montado, como el de la primera red, que es de otro tamaño y solo funciona con el suyo
 const fs = require('fs'),
   vm = require('vm'),

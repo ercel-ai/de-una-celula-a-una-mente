@@ -1,70 +1,589 @@
-# Se ejecuta dentro de datos_crece.py. Las cifras de las frases se calculan; si una comparación deja de ser cierta, el assert lo para.
-pc=lambda o,k='se_lee_pct':round(o[k]); mil=lambda x:f'{x:,}'.replace(',','.')
-Mm=J.get('memoria'); RP=[json.load(open(f'../../resultados/desde-cero/escribe-{i}/examen.json'))['sin_tocar_paso_2000']['media'] for i in (1,2)]; c200,c2k,s200,s2k=g(C,HA,200),g(C,HA,2000),g(Z,HA,200),g(Z,HA,2000); cq,sq=g(C,HB,2000),g(Z,HB,2000)
-grande={f['forma'] for f in C['formas'] if (T[f['forma'],...,0]>.5).sum()>=100}; en=np.array([f in grande for f in A['forma']]); enB=np.array([f in grande for f in B['forma']])
-def grupo(d,e,t): m=paso(d,'A',t,e); return dict(casos=int(m.sum()),parecido=round(float(d['parecido'][m].mean()),3),bien=int((d['parecido'][m]>=U).sum()),seLee=int((d['se_lee_como'][m]==d['forma'][m]).sum()))
-mudo=paso(A,'A',200)&(A['base_parecido']==0); minus=sum(1 for f in A['forma'][mudo] if CH[f] in '˜´.')
-lee=lambda d,t:(d['se_lee_como'][paso(d,'A',t)]==d['forma'][paso(d,'A',t)])
-assert c200['media']>base['media']>s200['media'] and c2k['media']>s2k['media'] and g(Z,HB,60)['media']>g(C,HB,60)['media'] and minus==mudo.sum()==arr['casos'] and arr['vuelven']==0
-ED=json.load(open('edades.json')); fin=lambda r,k:float(r[k][-20:].mean()); assert fin(c,'p')>fin(c,'s')>fin(s,'s')
-D=dict(
- frase='De una sola célula saca una letra entera. Si le arrancas un trozo, rehace la mayor parte.',
- cifras=[dict(v='8.320',que='números, los mismos en cada célula. Cada forma añade 128'),
-  dict(v=f"{round(100*c200['repuesto'])} de cada 100",que=f"células arrancadas vuelven a su sitio en 100 pasos. {mil(n)} heridas al azar"),
-  dict(v=f"{pc(c2k)} de cada 100",que=f"formas siguen pareciéndose más a la suya que a otra 1.900 pasos después de la herida. Entrenada sin averías ni memoria larga, {pc(s2k)}")],
- aprendio=dict(texto='De 36 dibujos, y de nada más: las 26 letras mayúsculas, cinco signos, el logotipo de Ercel y las letras e, r, c, l. En cada vuelta crecen diez a la vez, entre 40 y 66 pasos. Se mide cuánto les falta para parecerse a su dibujo y se corrigen los números. A ninguna célula se le dice qué parte le toca.',
-  muestra=[dict(letra=CH[l],nombre=nom(CH[l]),dibujo=obj(l),semilla=SD[l].tolist()) for l in US]),
- curva=[dict(titulo='Error',x=[round(float(x),2) for x in c['m'][1::2]],y=junta(c,'p'),ejex='minutos de reloj entrenando',ejey='error por célula (más bajo es mejor)',desdeUnaCelula=junta(c,'s'),sin=dict(x=[round(float(x),2) for x in s['m'][1::2]],y=junta(s,'p')),
-   marcas=[dict(x=cuando(c,5000),t='empiezan la memoria larga y las averías'),dict(x=cuando(c,12000),t='desde aquí corrige con pasos más pequeños'),dict(x=cuando(c,25000),t='y más pequeños todavía')],
-   nota=f"Del registro, una media cada 200 vueltas, 30.000 en total. Las primeras 5.000 son comunes a todas. El error de la red con averías es más alto por dos motivos: cuenta también las letras viejas y rotas que está curando, y dibuja algo peor las recién nacidas. Empezando siempre de una célula acaban en {es(fin(c,'s'),4)} y {es(fin(s,'s'),4)}. Es reloj de pared: la máquina entrenaba dos redes a la vez, con dos núcleos cada una, y hacía otras cosas. {es(frenazos(c),1)+' minutos se fueron en parones.' if frenazos(c)>.5 else 'No hubo parones largos.'}"),
-  dict(titulo='Examen',x=[e[1] for e in Ec],y=[e[3] for e in Ec],ejex='minutos de reloj entrenando',ejey='parecido 100 pasos después de la herida',vueltas=[e[0] for e in Ec],alCrecer=[e[2] for e in Ec],alPaso1000=[e[4] for e in Ec],casosPorPunto=Ec[0][5],sin=dict(x=[e[1] for e in Es],y=[e[3] for e in Es],vueltas=[e[0] for e in Es],alCrecer=[e[2] for e in Es],alPaso1000=[e[4] for e in Es]),marcas=[dict(x=cuando(c,5000),t='empiezan la memoria larga y las averías')],
-   nota=f'Medido después, sobre los números guardados en cada momento. Las mismas {Ec[0][5]} heridas en todos los puntos, cuatro por forma.')],
- decisiones=[],
- examen=dict(pregunta='Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?',unidad='parecido con la forma (1 es idéntica)',umbral=U,
-  condiciones=f"36 formas y {rep} heridas distintas en cada una: {mil(n)} casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas las redes reciben las mismas heridas y el mismo azar. «min» y «max» dejan fuera al 10 % peor y al 10 % mejor. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.",
-  filas=[cf('Recién crecida, paso 100',g(C,HA,100)),cf('Recién herida: lo que quedaría si la red no hiciera nada',base),cf('100 pasos después de la herida',c200,seLee=int(lee(A,200).sum())),cf('1.900 pasos después de la herida',c2k,seLee=int(lee(A,2000).sum())),cf('Paso 2.000 sin haberla tocado',cq),
-   cf('Sin averías ni memoria larga: recién crecida',g(Z,HA,100)),cf('Sin averías ni memoria larga: 100 pasos después de la herida',s200,seLee=int(lee(B,200).sum())),cf('Sin averías ni memoria larga: 1.900 pasos después',s2k,seLee=int(lee(B,2000).sum())),cf('Sin averías ni memoria larga: paso 2.000 sin haberla tocado',sq)],
-  sinPiezasDiminutas=dict(que=f'Lo mismo sin el punto, el acento y la tilde, que caben casi enteros en una herida: {len(grande)} formas',con={'200':grupo(A,en,200),'2000':grupo(A,en,2000)},sin={'200':grupo(B,enB,200),'2000':grupo(B,enB,2000)}),
-  caraACara=J['cara_a_cara']),
- trayectoria=dict(que='parecido medio paso a paso: [paso, media, p10, p90, cuántas llegan a 0,90]',herida=100,recienHerida=round(base['media'],3)),
- porRadio=dict(con=C['por_radio'],sin=Z['por_radio']),
- porForma=[dict(letra=f['letra'],nombre=f['nombre'],crece=f['crece'],herida=f['herida'],curada=f['curada'],final=f['final'],bienCurada=f['bien_curada'],bienFinal=f['bien_final'],sinCurada=z['curada'],sinFinal=z['final']) for f in C['formas'] for z in Z['formas'] if z['letra']==f['letra']])
-TA,TB=[100,200,300,500,750,1000,1500,2000],[30,40,50,60,66,80,100,200,300,500,750,1000,1500,2000]; tr=lambda o,k,ts:[[t,*[round(g(o,k,t)[q],3) for q in('media','p10','p90')],g(o,k,t)['bien']] for t in ts]
-D['trayectoria'].update(con=tr(C,HA,TA),sin=tr(Z,HA,TA),conSinHerida=tr(C,HB,TB),sinSinHerida=tr(Z,HB,TB)); 
-if Mm: D['trayectoria'].update(memoria=tr(Mm,HA,TA),memoriaSinHerida=tr(Mm,HB,TB))
-# --- decisiones: cada una con lo que pasa al quitarla
-par='parecido (1 es idéntica)'
-orden=dict(problema='Con averías desde la primera vuelta y el logotipo entre las formas, no arrancaba: ni siquiera aprendía a crecer.',decision='Primero solo crecer, 5.000 vueltas. Después, las averías.',con=o1,sin=o0,unidad=par,casos=on,que='parecido en el paso 60, sin herida',nota='La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.')
-if Mm:
-    m2k,m200,mh=g(Mm,HB,2000),g(Mm,HA,200),g(Mm,HA,2000); assert m200['repuesto']<.5 and m2k['media']>cq['media'] and c200['media']>m200['media'] and c2k['media']>mh['media'] and mh['bien']>c2k['bien']
-    _,MM=lee_csv('casos_memoria.csv'); D['examen']['filas']+=[cf('Con memoria larga, sin averías: recién crecida',g(Mm,HA,100)),cf('Con memoria larga, sin averías: 100 pasos después de la herida',m200,seLee=int(lee(MM,200).sum())),cf('Con memoria larga, sin averías: 1.900 pasos después',mh,seLee=int(lee(MM,2000).sum())),cf('Con memoria larga, sin averías: paso 2.000 sin haberla tocado',m2k)]; D['examen']['caraACaraMemoria']=J['cara_a_cara_memoria']; D['porRadio']['memoria']=Mm['por_radio']
-    Em=evol('m'); D['curva'][1]['memoria']=dict(x=[e[1] for e in Em],y=[e[3] for e in Em],vueltas=[e[0] for e in Em],alCrecer=[e[2] for e in Em],alPaso1000=[e[4] for e in Em]); D['curva'][0]['memoria']=dict(x=[round(float(x),2) for x in mreg['m'][1::2]],y=junta(mreg,'p'))
-    D['decisiones']=[dict(problema='Sabía crecer, pero no parar. Pasados los 66 pasos que practicaba, se deshacía sola.',decision='Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.',con=round(m2k['media'],3),sin=round(sq['media'],3),unidad=par,casos=n,que='parecido en el paso 2.000, sin tocarla',nota=f"La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se enseña, que además las vio, se queda en {es(cq['media'])}."),
-     dict(problema=f"Si le arrancabas un trozo, volvía a su sitio menos de la mitad.",decision='Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.',con=round(c200['media'],3),sin=round(m200['media'],3),unidad=par,casos=n,que=f"parecido 100 pasos después de la herida. La herida lo deja en {es(base['media'])}",nota=f"Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio {round(100*c200['repuesto'])} de cada 100 células arrancadas, frente a {round(100*m200['repuesto'])}. Sin tocarla, en el paso 2.000 la de la página se conserva peor, {es(cq['media'])} frente a {es(m2k['media'])}. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en {es(RP[0])} y {es(RP[1])}."),orden]
-else: D['decisiones']=[dict(problema='Sabía crecer, pero no parar, y si le arrancabas un trozo se deshacía.',decision='Memoria larga y averías: sigue viviendo de una práctica a la siguiente y, en tres de cada diez como mucho, se le borra un disco antes de seguir.',con=round(c200['media'],3),sin=round(s200['media'],3),unidad=par,casos=n,que='parecido 100 pasos después de la herida',nota='Se quitan las dos cosas a la vez.'),orden]
-# --- dónde falla
-F={f['letra']:f for f in C['formas']}; lg=F['⊕']; peor=[f for f in C['formas'] if f['letra'] not in '˜´.'][:6]; tip=lambda l,t=2000:muestra(CH.index(l),tipico(A,CH.index(l),t))
-D['falla']=[
- dict(t=f"Se va deformando con el tiempo. En el paso 2.000 el parecido medio baja a {es(c2k['media'])}, casi lo que dejó la herida, y solo {c2k['bien']} de {mil(n)} llegan a 0,90. Sin tocarla, {es(cq['media'])} y {cq['bien']}. Al entrenar casi nunca vivió tanto: como mucho {round(100*ED['mas_de_1000'])} de cada 100 correcciones le llegaron con más de 1.000 pasos vividos (calculado repitiendo su sorteo).",muestra=[tip(f['letra']) for f in peor]),
- dict(t=f"{arr['casos']} heridas de {mil(n)} no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.",muestra=[tip(l,200) for l in '´.˜']),
- dict(t=f"El logotipo nunca le sale perfecto: {es(lg['crece'])} recién crecido, y ninguna de las {rep} veces llega a 0,90. Curado, {es(lg['curada'])}. En el paso 2.000, {es(lg['final'])}.",muestra=[tip('⊕')]),
- dict(t=f"Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos practicaron, saca {es(g(C,HB,60)['media'])}; la que solo aprendió a crecer, {es(g(Z,HB,60)['media'])}."),
- *([dict(t=f"Sin tocarla se conserva peor que la que no vio averías: {es(cq['media'])} en el paso 2.000 frente a {es(m2k['media'])}. No se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en {es(RP[0])} y {es(RP[1])}. Tras la herida acaban en 0,90 o más {c2k['bien']} de {mil(n)}, y {mh['bien']} en la que no vio averías, aunque de media esa queda peor, {es(mh['media'])} frente a {es(c2k['media'])}.")] if Mm else []),
- dict(t=f"Las peores letras al final: {', '.join(f['nombre']+' '+es(f['final']) for f in peor)}."),
- dict(t='Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a '+es(C['por_radio'][3]['paso_200'])+'; con radio de 4 a 6, a '+es(C['por_radio'][0]['paso_200'])+'.')]
-D['muestras']=dict(que='el caso del medio de cada forma, no el mejor: mitad mejores y mitad peores en el paso 2.000. Misma herida en las dos redes',casos=[dict(con=muestra(CH.index(l),r),sin=muestra(CH.index(l),r,'sin')) for l in '⊕ercl' for r in [tipico(A,CH.index(l))]])
-D['dado']=['Qué forma le toca. Los 128 números de cada forma sí los ha aprendido ella.','Dónde está la primera célula.','Una célula se apaga si ni ella ni ninguna de sus ocho vecinas pasa de 0,1 de opacidad.']
-cpu=[l.split() for l in open('cpu.log') if ' c ' in l and 'cpu_s' in l]; cp=int(cpu[-1][4])/60
-D['coste']=dict(minutos=round(float(c['reloj'][-1])),nucleos=2,numeros=8320,numerosPorForma=128,formas=36,kb=round((8320+46*128)*2/1000),minutosProcesador=round(cp),multiplicacionesPorCelulaYPaso=8192,nota=f"Las 5.000 primeras vueltas, {es(cuando(c,5000),1)} minutos, con cuatro núcleos. El reloj cuenta también lo que la máquina hacía a la vez. No cuentan los intentos descartados, que están en los registros. Los kB incluyen diez formas que se guardan pero no se entrenaron.")
-D['fuentes']=['Autómatas celulares neuronales, con su memoria larga y sus averías: Mordvintsev, Randazzo, Niklasson y Levin, «Growing Neural Cellular Automata», Distill, 2020. https://distill.pub/2020/growing-ca/','Las letras: tipografía Archivo, de Omnibus-Type, con licencia SIL Open Font License.','El logotipo: el fichero oficial de Ercel.','Los datos: registros c.log, s.log y p.log, y examen.cpp, que corre el mismo núcleo que el examen de esta página.']
-# --- caso a caso, por forma y herida: parecido en centésimas
-o=lambda d,t:(lambda m:(100*d['parecido'][m][np.lexsort((d['rep'][m],d['forma'][m]))]).round().astype(int).tolist())(paso(d,'A',t)); ordn=lambda d,v,t:v[np.lexsort((d['rep'][paso(d,'A',t)],d['forma'][paso(d,'A',t)]))].astype(int).tolist()
-bn=lambda d,t:ordn(d,d['parecido'][paso(d,'A',t)]>=U,t)
-D['casos']=dict(repeticiones=rep,nombres=[nom(CH[l]) for l in US],con=dict(curada=o(A,200),final=o(A,2000)),sin=dict(curada=o(B,200),final=o(B,2000)))
-if Mm: D['casos']['memoria']=dict(curada=o(MM,200),final=o(MM,2000))
-D['ensayo']=dict(que='El umbral fijado de antemano: 0,90 o más, 1.900 pasos después de la herida',unidad='formas casi idénticas 1.900 pasos después de la herida',valoresCon=bn(A,2000),valoresSin=bn(B,2000))
-D['ensayoCura']=dict(que='El mismo umbral, 100 pasos después de la herida',unidad='heridas curadas hasta 0,90 de parecido',valoresCon=bn(A,200),valoresSin=bn(B,200))
-D['ensayoLee']=dict(que='Medida más blanda, añadida después de ver la red anterior y antes de medir estas: lo que queda 1.900 pasos después se parece más a su forma que a cualquiera de las otras 35',unidad='formas que aún se reconocen',valoresCon=ordn(A,lee(A,2000),2000),valoresSin=ordn(B,lee(B,2000),2000))
-for k,v in(('ensayo',lambda d:bn(d,2000)),('ensayoCura',lambda d:bn(d,200)),('ensayoLee',lambda d:ordn(d,lee(d,2000),2000))):
-    D[k]['sin']='sin averías ni memoria larga: faltan las dos cosas, no solo las averías'
-    if Mm: D[k]['valoresMemoria']=v(MM)
+"""Las frases y las tablas de «Los datos» sobre el ensayo de las tres redes.
+
+Las usa datos_crece.py. Ninguna cifra va escrita a mano: todas se calculan aquí a partir de lo
+medido, que llega en un datos_crece.Medidas. Si una red nueva hiciera falsa una comparación de las
+que se cuentan, lo para el assert de comprueba_lo_que_se_dice.
+"""
+
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent))
+from examen.resume import HERIDA, SIN_ACTUAR, SIN_HERIDA, UMBRAL, en_el_paso
+from examen.tablas import PASOS_CON_HERIDA, caso_a_caso, cifras_en, con_puntos
+from examen.tablas import cuantas_se_reconocen, en_espanol, ensayos, fila
+from examen.tablas import nombre, por_forma, trayectoria
+from exporta import dibujo
+from mira import CANALES, COMUNES, ENTRADAS, LETRAS, OCULTAS, SE_VE
+
+PIEZAS_PEQUENAS = "˜´."  # caben casi enteras en una herida
+CELULAS_DE_UNA_GRANDE = 100
+PASOS_SIN_HERIDA = [30, 40, 50, 60, 66, 80, *PASOS_CON_HERIDA]
+PREGUNTA = "Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?"
+UNIDAD = "parecido (1 es idéntica)"
+EMPIEZAN_LAS_AVERIAS = "empiezan la memoria larga y las averías"
+
+# Lo que se le da hecho a la red: no lo ha aprendido.
+DADO = [
+    "Qué forma le toca. Los 128 números de cada forma sí los ha aprendido ella.",
+    "Dónde está la primera célula.",
+    "Una célula se apaga si ni ella ni ninguna de sus ocho vecinas pasa de 0,1 de opacidad.",
+]
+FUENTES = [
+    "Autómatas celulares neuronales, con su memoria larga y sus averías: Mordvintsev, Randazzo, "
+    "Niklasson y Levin, «Growing Neural Cellular Automata», Distill, 2020. "
+    "https://distill.pub/2020/growing-ca/",
+    "Las letras: tipografía Archivo, de Omnibus-Type, con licencia SIL Open Font License.",
+    "El logotipo: el fichero oficial de Ercel.",
+    "Los datos: registros c.log, s.log y p.log, y examen.cpp, que corre el mismo núcleo que el "
+    "examen de esta página.",
+]
+
+
+def frase_arrasadas(resumen):
+    """Las heridas que se llevaron la forma entera."""
+    arrasadas = resumen[HERIDA]["arrasadas"]["casos"]
+    casos = cifras_en(resumen, HERIDA, 2000)["casos"]
+    return (
+        f"{arrasadas} heridas de {con_puntos(casos)} no dejaron ninguna célula a la vista y "
+        "ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la "
+        "herida."
+    )
+
+
+def peores_letras(resumen):
+    """Las seis formas que peor acaban, sin contar las que caben en una herida."""
+    return [forma for forma in resumen["formas"] if forma["letra"] not in PIEZAS_PEQUENAS][:6]
+
+
+def frase_peores(resumen):
+    lista = [f"{forma['nombre']} {en_espanol(forma['final'])}" for forma in peores_letras(resumen)]
+    return f"Las peores letras al final: {', '.join(lista)}."
+
+
+def frase_herida_grande(resumen):
+    pequena, *_, grande = resumen["por_radio"]
+    return (
+        "Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin "
+        "rehacerla. Con radio de 10 a 12 células el parecido vuelve a "
+        f"{en_espanol(grande['paso_200'])}; con radio de 4 a 6, a "
+        f"{en_espanol(pequena['paso_200'])}."
+    )
+
+
+def comprueba_lo_que_se_dice(medidas):
+    """Las comparaciones que las frases dan por ciertas."""
+    con, sin, memoria = (medidas.redes[red] for red in ("con", "sin", "memoria"))
+
+    def media(red, brazo, paso):
+        return cifras_en(red.resumen, brazo, paso)["media"]
+
+    recien_herida = con.resumen[HERIDA][SIN_ACTUAR]["media"]
+    assert media(con, HERIDA, 200) > recien_herida > media(sin, HERIDA, 200)
+    assert media(con, HERIDA, 2000) > media(sin, HERIDA, 2000)
+    assert media(sin, SIN_HERIDA, 60) > media(con, SIN_HERIDA, 60)
+
+    sin_nada = en_el_paso(con.casos, "A", 200, con.casos["base_parecido"] == 0)
+    formas = [LETRAS[forma] for forma in con.casos["forma"][sin_nada]]
+    arrasadas = con.resumen[HERIDA]["arrasadas"]
+    assert len(formas) == arrasadas["casos"] and arrasadas["vuelven"] == 0
+    assert all(letra in PIEZAS_PEQUENAS for letra in formas)
+
+    assert al_final(con, "perdida") > al_final(con, "semilla") > al_final(sin, "semilla")
+
+    assert cifras_en(memoria.resumen, HERIDA, 200)["repuesto"] < 0.5
+    assert media(memoria, SIN_HERIDA, 2000) > media(con, SIN_HERIDA, 2000)
+    assert media(con, HERIDA, 200) > media(memoria, HERIDA, 200)
+    assert media(con, HERIDA, 2000) > media(memoria, HERIDA, 2000)
+    bien_memoria = cifras_en(memoria.resumen, HERIDA, 2000)["bien"]
+    assert bien_memoria > cifras_en(con.resumen, HERIDA, 2000)["bien"]
+
+
+def cifra_de_los_numeros():
+    return dict(
+        v=con_puntos(COMUNES),
+        que=f"números, los mismos en cada célula. Cada forma añade {OCULTAS}",
+    )
+
+
+def cifra_de_lo_que_repone(resumen):
+    curada = cifras_en(resumen, HERIDA, 200)
+    return dict(
+        v=f"{round(100 * curada['repuesto'])} de cada 100",
+        que=(
+            "células arrancadas vuelven a su sitio en 100 pasos. "
+            f"{con_puntos(curada['casos'])} heridas al azar"
+        ),
+    )
+
+
+def cifras_de_portada(medidas):
+    con, sin = medidas.redes["con"].resumen, medidas.redes["sin"].resumen
+    se_lee, se_lee_sin = (round(cifras_en(red, HERIDA, 2000)["se_lee_pct"]) for red in (con, sin))
+    return [
+        cifra_de_los_numeros(),
+        cifra_de_lo_que_repone(con),
+        dict(
+            v=f"{se_lee} de cada 100",
+            que=(
+                "formas siguen pareciéndose más a la suya que a otra 1.900 pasos después de la "
+                f"herida. Entrenada sin averías ni memoria larga, {se_lee_sin}"
+            ),
+        ),
+    ]
+
+
+def lo_que_aprendio(medidas):
+    dibujos, _, semillas = medidas.formas
+    return dict(
+        texto=(
+            "De 36 dibujos, y de nada más: las 26 letras mayúsculas, cinco signos, el logotipo de "
+            "Ercel y las letras e, r, c, l. En cada vuelta crecen diez a la vez, entre 40 y 66 "
+            "pasos. Se mide cuánto les falta para parecerse a su dibujo y se corrigen los números. "
+            "A ninguna célula se le dice qué parte le toca."
+        ),
+        muestra=[
+            dict(
+                letra=LETRAS[forma],
+                nombre=nombre(LETRAS[forma]),
+                dibujo=dibujo(dibujos[forma, ..., 0], dibujos[forma, ..., 2]),
+                semilla=semillas[forma].tolist(),
+            )
+            for forma in medidas.usadas
+        ],
+    )
+
+
+def al_final(red, columna):
+    """La media de las últimas 2.000 vueltas."""
+    return float(getattr(red.entrenamiento, columna)[-20:].mean())
+
+
+def de_dos_en_dos(valores):
+    """La media de cada dos líneas del registro: un punto cada 200 vueltas."""
+    parejas = valores[: len(valores) // 2 * 2].reshape(-1, 2)
+    return [round(float(media), 5) for media in parejas.mean(1)]
+
+
+def curva_de_error(red):
+    minutos = [round(float(minuto), 2) for minuto in red.entrenamiento.minutos[1::2]]
+    return dict(x=minutos, y=de_dos_en_dos(red.entrenamiento.perdida))
+
+
+def curva_del_examen(red):
+    return dict(
+        x=[hito.minuto for hito in red.hitos],
+        y=[hito.curada for hito in red.hitos],
+        vueltas=[hito.vuelta for hito in red.hitos],
+        alCrecer=[hito.crecida for hito in red.hitos],
+        alPaso1000=[hito.paso_1000 for hito in red.hitos],
+    )
+
+
+def grafica_del_error(medidas):
+    """El error de las tres redes a lo largo del entrenamiento."""
+    con, sin, memoria = (medidas.redes[red] for red in ("con", "sin", "memoria"))
+    minuto = con.entrenamiento.minuto
+    parada = con.entrenamiento.minutos_parada()
+    if parada > 0.5:
+        parones = f"{en_espanol(parada, 1)} minutos se fueron en parones."
+    else:
+        parones = "No hubo parones largos."
+    return dict(
+        titulo="Error",
+        **curva_de_error(con),
+        ejex="minutos de reloj entrenando",
+        ejey="error por célula (más bajo es mejor)",
+        desdeUnaCelula=de_dos_en_dos(con.entrenamiento.semilla),
+        sin=curva_de_error(sin),
+        marcas=[
+            dict(x=minuto(5000), t=EMPIEZAN_LAS_AVERIAS),
+            dict(x=minuto(12000), t="desde aquí corrige con pasos más pequeños"),
+            dict(x=minuto(25000), t="y más pequeños todavía"),
+        ],
+        nota=(
+            "Del registro, una media cada 200 vueltas, 30.000 en total. Las primeras 5.000 son "
+            "comunes a todas. El error de la red con averías es más alto por dos motivos: cuenta "
+            "también las letras viejas y rotas que está curando, y dibuja algo peor las recién "
+            "nacidas. Empezando siempre de una célula acaban en "
+            f"{en_espanol(al_final(con, 'semilla'), 4)} y "
+            f"{en_espanol(al_final(sin, 'semilla'), 4)}. Es reloj de pared: la máquina entrenaba "
+            f"dos redes a la vez, con dos núcleos cada una, y hacía otras cosas. {parones}"
+        ),
+        memoria=curva_de_error(memoria),
+    )
+
+
+def grafica_del_examen(medidas):
+    """El examen corto de las tres redes en cada momento guardado del entrenamiento."""
+    con, sin, memoria = (medidas.redes[red] for red in ("con", "sin", "memoria"))
+    casos_por_punto = con.hitos[0].casos
+    suya = curva_del_examen(con)
+    return dict(
+        titulo="Examen",
+        x=suya.pop("x"),
+        y=suya.pop("y"),
+        ejex="minutos de reloj entrenando",
+        ejey="parecido 100 pasos después de la herida",
+        **suya,
+        casosPorPunto=casos_por_punto,
+        sin=curva_del_examen(sin),
+        marcas=[dict(x=con.entrenamiento.minuto(5000), t=EMPIEZAN_LAS_AVERIAS)],
+        nota=(
+            "Medido después, sobre los números guardados en cada momento. Las mismas "
+            f"{casos_por_punto} heridas en todos los puntos, cuatro por forma."
+        ),
+        memoria=curva_del_examen(memoria),
+    )
+
+
+def filas_de_una_red(red, titulos):
+    """Las cuatro filas de una red: recién crecida, curada, al final y sin tocarla."""
+    recien_crecida, curada, al_acabar, sin_tocarla = titulos
+    resumen, casos = red.resumen, red.casos
+    return [
+        fila(recien_crecida, cifras_en(resumen, HERIDA, 100)),
+        fila(curada, cifras_en(resumen, HERIDA, 200), seLee=cuantas_se_reconocen(casos, 200)),
+        fila(al_acabar, cifras_en(resumen, HERIDA, 2000), seLee=cuantas_se_reconocen(casos, 2000)),
+        fila(sin_tocarla, cifras_en(resumen, SIN_HERIDA, 2000)),
+    ]
+
+
+def grupo(casos, formas, paso):
+    """Cómo les va, con herida, a unas cuantas formas."""
+    filas = en_el_paso(casos, "A", paso, [forma in formas for forma in casos["forma"]])
+    logrado = casos["parecido"][filas]
+    return dict(
+        casos=int(filas.sum()),
+        parecido=round(float(logrado.mean()), 3),
+        bien=int((logrado >= UMBRAL).sum()),
+        seLee=int((casos["se_lee_como"][filas] == casos["forma"][filas]).sum()),
+    )
+
+
+def filas_del_examen(medidas):
+    """Primero la red de la página y debajo, para comparar, las otras dos."""
+    con, sin, memoria = (medidas.redes[red] for red in ("con", "sin", "memoria"))
+    recien_crecida, *despues = filas_de_una_red(
+        con,
+        (
+            "Recién crecida, paso 100",
+            "100 pasos después de la herida",
+            "1.900 pasos después de la herida",
+            "Paso 2.000 sin haberla tocado",
+        ),
+    )
+    de_las_otras = []
+    for red, que in (
+        (sin, "Sin averías ni memoria larga"),
+        (memoria, "Con memoria larga, sin averías"),
+    ):
+        de_las_otras += filas_de_una_red(
+            red,
+            (
+                f"{que}: recién crecida",
+                f"{que}: 100 pasos después de la herida",
+                f"{que}: 1.900 pasos después",
+                f"{que}: paso 2.000 sin haberla tocado",
+            ),
+        )
+    return [
+        recien_crecida,
+        fila(
+            "Recién herida: lo que quedaría si la red no hiciera nada",
+            con.resumen[HERIDA][SIN_ACTUAR],
+        ),
+        *despues,
+        *de_las_otras,
+    ]
+
+
+def sin_piezas_diminutas(medidas):
+    """El mismo examen, sin las formas que caben casi enteras en una herida."""
+    con, sin = (medidas.redes[red].casos for red in ("con", "sin"))
+    dibujos = medidas.formas.dibujos
+    grandes = {
+        forma
+        for forma in medidas.usadas
+        if (dibujos[forma, ..., 0] > SE_VE).sum() >= CELULAS_DE_UNA_GRANDE
+    }
+    return dict(
+        que=(
+            "Lo mismo sin el punto, el acento y la tilde, que caben casi enteros en una herida: "
+            f"{len(grandes)} formas"
+        ),
+        con={str(paso): grupo(con, grandes, paso) for paso in (200, 2000)},
+        sin={str(paso): grupo(sin, grandes, paso) for paso in (200, 2000)},
+    )
+
+
+def tabla_del_examen(medidas):
+    """La tabla del examen y sus condiciones."""
+    return dict(
+        pregunta=PREGUNTA,
+        unidad="parecido con la forma (1 es idéntica)",
+        umbral=UMBRAL,
+        condiciones=(
+            f"36 formas y {medidas.repeticiones} heridas distintas en cada una: "
+            f"{con_puntos(medidas.casos_por_fila)} casos por fila. Crece 100 pasos desde una "
+            "célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la "
+            "forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde "
+            "deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó "
+            "antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. "
+            "Todas las redes reciben las mismas heridas y el mismo azar. «min» y «max» dejan "
+            "fuera al 10 % peor y al 10 % mejor. Es una red de cada tipo, de un solo "
+            "entrenamiento: son heridas distintas, no redes distintas."
+        ),
+        filas=filas_del_examen(medidas),
+        sinPiezasDiminutas=sin_piezas_diminutas(medidas),
+        caraACara=medidas.cara_a_cara,
+        caraACaraMemoria=medidas.cara_a_cara_memoria,
+    )
+
+
+def frase_repetidas(medidas):
+    """El parecido, sin tocarlas, de las dos redes repetidas desde cero."""
+    return " y ".join(en_espanol(media) for media in medidas.repetidas)
+
+
+def decision_memoria_larga(medidas):
+    """Lo que cambia entre la que no tiene nada y la que solo tiene memoria larga."""
+    con, sin, memoria = (
+        cifras_en(medidas.redes[red].resumen, SIN_HERIDA, 2000)["media"]
+        for red in ("con", "sin", "memoria")
+    )
+    return dict(
+        problema=(
+            "Sabía crecer, pero no parar. Pasados los 66 pasos que practicaba, se deshacía sola."
+        ),
+        decision=(
+            "Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó."
+        ),
+        con=round(memoria, 3),
+        sin=round(sin, 3),
+        unidad=UNIDAD,
+        casos=medidas.casos_por_fila,
+        que="parecido en el paso 2.000, sin tocarla",
+        nota=(
+            "La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se "
+            f"enseña, que además las vio, se queda en {en_espanol(con)}."
+        ),
+    )
+
+
+def decision_averias(medidas):
+    """Lo que cambia entre la que solo tiene memoria larga y la de la página."""
+    con, memoria = (medidas.redes[red].resumen for red in ("con", "memoria"))
+    curada, curada_memoria = (cifras_en(red, HERIDA, 200) for red in (con, memoria))
+    sola, sola_memoria = (cifras_en(red, SIN_HERIDA, 2000)["media"] for red in (con, memoria))
+    recien_herida = con[HERIDA][SIN_ACTUAR]["media"]
+    return dict(
+        problema="Si le arrancabas un trozo, volvía a su sitio menos de la mitad.",
+        decision=(
+            "Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de "
+            "seguir."
+        ),
+        con=round(curada["media"], 3),
+        sin=round(curada_memoria["media"], 3),
+        unidad=UNIDAD,
+        casos=medidas.casos_por_fila,
+        que=(
+            "parecido 100 pasos después de la herida. La herida lo deja en "
+            f"{en_espanol(recien_herida)}"
+        ),
+        nota=(
+            "Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio "
+            f"{round(100 * curada['repuesto'])} de cada 100 células arrancadas, frente a "
+            f"{round(100 * curada_memoria['repuesto'])}. Sin tocarla, en el paso 2.000 la de la "
+            f"página se conserva peor, {en_espanol(sola)} frente a {en_espanol(sola_memoria)}. "
+            "Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las "
+            f"vieron, se quedan en {frase_repetidas(medidas)}."
+        ),
+    )
+
+
+def decision_crecer_primero(medidas):
+    """Lo que cambia entre empezar con averías y empezar solo creciendo."""
+    parecido_60, casos_60 = medidas.crecer_primero
+    parecido_60_con_averias, _ = medidas.averias_desde_el_principio
+    return dict(
+        problema=(
+            "Con averías desde la primera vuelta y el logotipo entre las formas, no arrancaba: ni "
+            "siquiera aprendía a crecer."
+        ),
+        decision="Primero solo crecer, 5.000 vueltas. Después, las averías.",
+        con=parecido_60,
+        sin=parecido_60_con_averias,
+        unidad=UNIDAD,
+        casos=casos_60,
+        que="parecido en el paso 60, sin herida",
+        nota=(
+            "La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la "
+            "otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas "
+            "y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio."
+        ),
+    )
+
+
+def trayectorias(medidas):
+    con, sin, memoria = (medidas.redes[red].resumen for red in ("con", "sin", "memoria"))
+    return dict(
+        que="parecido medio paso a paso: [paso, media, p10, p90, cuántas llegan a 0,90]",
+        herida=100,
+        recienHerida=round(con[HERIDA][SIN_ACTUAR]["media"], 3),
+        con=trayectoria(con, HERIDA, PASOS_CON_HERIDA),
+        sin=trayectoria(sin, HERIDA, PASOS_CON_HERIDA),
+        conSinHerida=trayectoria(con, SIN_HERIDA, PASOS_SIN_HERIDA),
+        sinSinHerida=trayectoria(sin, SIN_HERIDA, PASOS_SIN_HERIDA),
+        memoria=trayectoria(memoria, HERIDA, PASOS_CON_HERIDA),
+        memoriaSinHerida=trayectoria(memoria, SIN_HERIDA, PASOS_SIN_HERIDA),
+    )
+
+
+def donde_falla(medidas):
+    """Lo que no hace bien, con dibujos de casos del medio."""
+    con, sin, memoria = (medidas.redes[red].resumen for red in ("con", "sin", "memoria"))
+    casos = con_puntos(medidas.casos_por_fila)
+    final, final_memoria = (cifras_en(red, HERIDA, 2000) for red in (con, memoria))
+    sola, sola_memoria = (cifras_en(red, SIN_HERIDA, 2000) for red in (con, memoria))
+    en_el_60, en_el_60_sin = (cifras_en(red, SIN_HERIDA, 60)["media"] for red in (con, sin))
+    logotipo = next(forma for forma in con["formas"] if forma["letra"] == "⊕")
+    return [
+        dict(
+            t=(
+                "Se va deformando con el tiempo. En el paso 2.000 el parecido medio baja a "
+                f"{en_espanol(final['media'])}, casi lo que dejó la herida, y solo "
+                f"{final['bien']} de {casos} llegan a 0,90. Sin tocarla, "
+                f"{en_espanol(sola['media'])} y {sola['bien']}. Al entrenar casi nunca vivió "
+                f"tanto: como mucho {round(100 * medidas.edades['mas_de_1000'])} de cada 100 "
+                "correcciones le llegaron con más de 1.000 pasos vividos (calculado repitiendo "
+                "su sorteo)."
+            ),
+            muestra=[medidas.muestra_tipica(forma["letra"]) for forma in peores_letras(con)],
+        ),
+        dict(
+            t=frase_arrasadas(con),
+            muestra=[medidas.muestra_tipica(letra, 200) for letra in "´.˜"],
+        ),
+        dict(
+            t=(
+                f"El logotipo nunca le sale perfecto: {en_espanol(logotipo['crece'])} recién "
+                f"crecido, y ninguna de las {medidas.repeticiones} veces llega a 0,90. Curado, "
+                f"{en_espanol(logotipo['curada'])}. En el paso 2.000, "
+                f"{en_espanol(logotipo['final'])}."
+            ),
+            muestra=[medidas.muestra_tipica("⊕")],
+        ),
+        dict(
+            t=(
+                "Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos "
+                f"practicaron, saca {en_espanol(en_el_60)}; la que solo aprendió a crecer, "
+                f"{en_espanol(en_el_60_sin)}."
+            )
+        ),
+        dict(
+            t=(
+                "Sin tocarla se conserva peor que la que no vio averías: "
+                f"{en_espanol(sola['media'])} en el paso 2.000 frente a "
+                f"{en_espanol(sola_memoria['media'])}. No se puede achacar a las averías: las dos "
+                "repetidas desde cero, que también las vieron, se quedan en "
+                f"{frase_repetidas(medidas)}. Tras la herida acaban en 0,90 o más "
+                f"{final['bien']} de {casos}, y "
+                f"{final_memoria['bien']} en la que no vio averías, aunque de media esa queda "
+                f"peor, {en_espanol(final_memoria['media'])} frente a "
+                f"{en_espanol(final['media'])}."
+            )
+        ),
+        dict(t=frase_peores(con)),
+        dict(t=frase_herida_grande(con)),
+    ]
+
+
+def muestras(medidas):
+    """El logotipo y las letras de la marca, con las dos redes y la misma herida."""
+    casos = []
+    for letra in "⊕ercl":
+        repeticion = medidas.tipica(letra)
+        casos.append(
+            dict(
+                con=medidas.muestra(letra, repeticion),
+                sin=medidas.muestra(letra, repeticion, "sin"),
+            )
+        )
+    return dict(
+        que=(
+            "el caso del medio de cada forma, no el mejor: mitad mejores y mitad peores en el paso "
+            "2.000. Misma herida en las dos redes"
+        ),
+        casos=casos,
+    )
+
+
+def coste(medidas):
+    entrenamiento = medidas.redes["con"].entrenamiento
+    return dict(
+        minutos=round(entrenamiento.minutos_de_reloj),
+        nucleos=2,
+        numeros=COMUNES,
+        numerosPorForma=OCULTAS,
+        formas=len(medidas.usadas),
+        kb=round((COMUNES + len(LETRAS) * OCULTAS) * 2 / 1000),
+        minutosProcesador=round(medidas.minutos_de_procesador),
+        multiplicacionesPorCelulaYPaso=ENTRADAS * OCULTAS + OCULTAS * CANALES,
+        nota=(
+            f"Las 5.000 primeras vueltas, {en_espanol(entrenamiento.minuto(5000), 1)} minutos, con "
+            "cuatro núcleos. El reloj cuenta también lo que la máquina hacía a la vez. No cuentan "
+            "los intentos descartados, que están en los registros. Los kB incluyen diez formas que "
+            "se guardan pero no se entrenaron."
+        ),
+    )
+
+
+def redacta(medidas):
+    """Todo lo que va en datos.js, en su orden."""
+    comprueba_lo_que_se_dice(medidas)
+    con, sin, memoria = (medidas.redes[red] for red in ("con", "sin", "memoria"))
+    return dict(
+        frase=(
+            "De una sola célula saca una letra entera. Si le arrancas un trozo, rehace la mayor "
+            "parte."
+        ),
+        cifras=cifras_de_portada(medidas),
+        aprendio=lo_que_aprendio(medidas),
+        curva=[grafica_del_error(medidas), grafica_del_examen(medidas)],
+        decisiones=[
+            decision_memoria_larga(medidas),
+            decision_averias(medidas),
+            decision_crecer_primero(medidas),
+        ],
+        examen=tabla_del_examen(medidas),
+        trayectoria=trayectorias(medidas),
+        porRadio=dict(
+            con=con.resumen["por_radio"],
+            sin=sin.resumen["por_radio"],
+            memoria=memoria.resumen["por_radio"],
+        ),
+        porForma=por_forma(con.resumen, sin.resumen),
+        falla=donde_falla(medidas),
+        muestras=muestras(medidas),
+        dado=DADO,
+        coste=coste(medidas),
+        fuentes=FUENTES,
+        casos=caso_a_caso(
+            medidas.usadas,
+            medidas.repeticiones,
+            con=con.casos,
+            sin=sin.casos,
+            memoria=memoria.casos,
+        ),
+        **ensayos(
+            con.casos,
+            sin.casos,
+            "sin averías ni memoria larga: faltan las dos cosas, no solo las averías",
+            "Medida más blanda, añadida después de ver la red anterior y antes de medir estas: "
+            "lo que queda 1.900 pasos después se parece más a su forma que a cualquiera de las "
+            "otras 35",
+            valoresMemoria=memoria.casos,
+        ),
+    )

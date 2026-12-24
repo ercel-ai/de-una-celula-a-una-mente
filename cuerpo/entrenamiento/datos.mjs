@@ -1,439 +1,589 @@
-// Todo lo que enseña la hoja de datos, medido de una vez con el mismo motor que corre en la página.
-// node datos.mjs salida.json [parte]   partes: curva, examen, suelos, posturas, pasos (o todas)
-// Cada velocidad es la de 48 cuerpos: se les pide 1 m/s hacia un punto fijo y se mide cuánto avanzan hacia él.
+// El examen de la red: todas las medidas de la hoja de datos de la página, con el mismo motor que
+// corre en ella.
+//   node datos.mjs salida.json [parte]
+//     parte: curva, cruzadas, controles, examen, suelos, corta, posturas o pasos. Sin ella, todas
+//   node datos.mjs salida.json ensayos nombre:pesos:nervio[:rumbo],...
+//     otras redes: pesos, el fichero sin su .bin, en ensayos/run/ si no se dice otra carpeta;
+//     nervio y rumbo, como en abre()
+// Lee, desde la carpeta en la que se lanza, cuerpo.wasm, controles/ajeno.wasm, RED.json y los
+// pesos que este dice. Deja salida.json, con una clave por medida, y va diciendo cada una.
+//
+// Casi todas las medidas son velocidades: a cada cuerpo se le pide ir a 1 m/s, siempre hacia +x, y
+// se mide cuánto avanza hacia ahí.
 import fs from 'fs';
-const env = { sinf: Math.sin, cosf: Math.cos, expf: Math.exp, logf: Math.log, atan2f: Math.atan2 };
-const [, , salida, parte] = process.argv,
-  NB = 19,
-  R = 12,
-  TAU = Math.PI * 2,
-  mod = await WebAssembly.compile(fs.readFileSync('cuerpo.wasm')),
-  ajeno = fs.existsSync('controles/ajeno.wasm')
-    ? await WebAssembly.compile(fs.readFileSync('controles/ajeno.wasm'))
-    : null;
-// el azar de cada gesto con el que acabó de practicar cada red: se examina con él, y así va también en la página
-const AZ = 0.15,
-  AZC = 0.165;
-const lee = (f) => {
-  const b = fs.readFileSync(f);
-  return { w: new Float32Array(b.buffer, b.byteOffset, 8690), tics: b.readDoubleLE(b.length - 8) };
+
+const [, , salida, parte] = process.argv;
+
+const CRIATURAS = 4; // en cada lote: el motor las mueve de cuatro en cuatro
+const PIEZAS = 19; // las que guarda por criatura: el centro y seis patas de tres
+const POR_PIEZA = 8; // números que da de cada una: posición (3), orientación (4) y unida o apoyada
+const PESOS = 8690; // números de la red
+const TICS = 30; // decisiones por segundo
+const POCOS = 12; // lotes: 48 cuerpos
+const MUCHOS = 48; // lotes: 192 cuerpos
+const VUELTA = Math.PI * 2;
+
+// El azar de cada gesto con el que acabó de practicar cada red. Se examina con él, y así va
+// también en la página. OJO: controles/marcha-18/examina.sh busca estas dos líneas para quitarlo
+const AZAR = 0.15; // la red final
+const AZAR_CRUZADAS = 0.165; // la que practicó con las rodillas cruzadas
+
+// ---------- el motor y los pesos ----------
+const funciones = {
+  sinf: Math.sin,
+  cosf: Math.cos,
+  expf: Math.exp,
+  logf: Math.log,
+  atan2f: Math.atan2,
 };
-const azar = (s) => () => {
-  s = (s + 0x6d2b79f5) | 0;
-  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+const compilado = await WebAssembly.compile(fs.readFileSync('cuerpo.wasm'));
+// el del control: cada pieza oye los mensajes de otro cuerpo
+const compiladoAjeno = fs.existsSync('controles/ajeno.wasm')
+  ? await WebAssembly.compile(fs.readFileSync('controles/ajeno.wasm'))
+  : null;
+
+// Un fichero de pesos: los de la red, delante, y cuántas decisiones había practicado, al final
+function leeRed(fichero) {
+  const b = fs.readFileSync(fichero);
+  return {
+    pesos: new Float32Array(b.buffer, b.byteOffset, PESOS),
+    decisiones: b.readDoubleLE(b.length - 8),
+  };
+}
+
+// Números al azar de 0 a 1, siempre los mismos con la misma semilla
+const sorteo = (semilla) => () => {
+  semilla = (semilla + 0x6d2b79f5) | 0;
+  let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const suelos = {
+
+// ---------- los terrenos ----------
+const CASILLAS = 128; // por lado
+const LADO = 24; // metros, y se repite
+// la altura, en metros, de cada punto
+const TERRENOS = {
   colinas: (x, y) =>
-    0.55 * Math.sin((x * TAU) / 12 + 0.6) * Math.sin((y * TAU) / 12) +
-    0.22 * Math.sin((x * TAU) / 6 + 2) * Math.sin((y * TAU) / 8 + 1) +
-    0.1 * Math.sin((x * TAU) / 3 + 1) * Math.sin((y * TAU) / 3),
+    0.55 * Math.sin((x * VUELTA) / 12 + 0.6) * Math.sin((y * VUELTA) / 12) +
+    0.22 * Math.sin((x * VUELTA) / 6 + 2) * Math.sin((y * VUELTA) / 8 + 1) +
+    0.1 * Math.sin((x * VUELTA) / 3 + 1) * Math.sin((y * VUELTA) / 3),
   escalones: (x, y) => {
-    const h =
-      0.62 * Math.sin((x * TAU) / 12 + 0.6) * Math.sin((y * TAU) / 12) +
-      0.25 * Math.sin((x * TAU) / 8 + 2) * Math.sin((y * TAU) / 6 + 1);
-    return Math.round(h / 0.11) * 0.11;
+    const altura =
+      0.62 * Math.sin((x * VUELTA) / 12 + 0.6) * Math.sin((y * VUELTA) / 12) +
+      0.25 * Math.sin((x * VUELTA) / 8 + 2) * Math.sin((y * VUELTA) / 6 + 1);
+    return Math.round(altura / 0.11) * 0.11;
   },
 };
-// azarFormas: cuerpos sorteados dentro de los márgenes con los que practicó, con semillas que no vio
+function ponTerreno(motor, altura) {
+  const alturas = new Float32Array(motor.memory.buffer, motor.suelo(), CASILLAS * CASILLAS);
+  for (let j = 0; j < CASILLAS; j++)
+    for (let i = 0; i < CASILLAS; i++)
+      alturas[j * CASILLAS + i] = altura((i * LADO) / CASILLAS, (j * LADO) / CASILLAS);
+}
+
+// ---------- los cuerpos ----------
+// Largo de los tres tramos de una pata, del centro al pie, en metros
+const TRAMOS = [0.3, 0.3, 0.28];
+// Qué número lleva en el motor cada tramo de una pata, del centro al pie. El centro es el 0
+const cadera = (pata) => 1 + pata * 3;
+const rodilla = (pata) => 2 + pata * 3;
+const pie = (pata) => 3 + pata * 3;
+
+// Le da sus medidas, como las pide forma() en web.cpp, a la criatura k de un lote. El orden de los
+// sorteos no se puede cambiar
+function sorteaCuerpo(motor, azar, lote, k, patas) {
+  const tamano = 0.85 + 0.3 * azar();
+  const primera = azar() * VUELTA; // hacia dónde va la primera pata
+  const radioDelCentro = 0.24 * (0.88 + 0.24 * azar());
+  const largos = TRAMOS.map((largo) => largo * (0.82 + 0.38 * azar()));
+  const fuerza = 0.85 + 0.35 * azar();
+  motor.forma(lote, k, tamano, radioDelCentro, ...largos, fuerza);
+  for (let i = 0; i < patas; i++) {
+    const sitio = i + (azar() - 0.5) * 0.5;
+    motor.angulo(lote, k, i, primera + (sitio * VUELTA) / patas);
+  }
+}
+// El de la página, con las patas repartidas por igual y girado de otra manera en cada criatura
+function cuerpoDeLaPagina(motor, lote, k, patas) {
+  motor.forma(lote, k, 1, 0.24, ...TRAMOS, 1);
+  for (let i = 0; i < patas; i++)
+    motor.angulo(lote, k, i, (i * 6.2832) / patas + 0.3 + lote * 0.2 + k * 0.35);
+}
+
+// Prepara cuatro cuerpos por lote, quietos en el aire, con la red que se le da. Opciones:
+//   lotes      cuántos
+//   patas      de cada cuerpo, de 1 a 6
+//   sorteados  cada cuerpo con su tamaño (de 0,85 a 1,15), largo de cada tramo (de 0,82 a 1,2),
+//              centro, sitio de cada pata, fuerza (de 0,85 a 1,2) y roce con el suelo (de 0,5 a
+//              1,2). El peso sale de las medidas. Son los márgenes con los que practicó, con
+//              semillas que no vio. Sin sorteados, todos son el de la página
+//   roce       con el suelo, el mismo para todos. Sin él, el sorteado o, en el de la página, 0,9
+//   gravedad   en m/s²
+//   rodillas   1, bien; -1, cruzadas
+//   ruido      cuánto azar se suma a cada gesto
+//   nervio     cuánto llega de los mensajes entre piezas: 1, todo; 0, nada
+//   rumbo      1, a todas las piezas se les dice hacia dónde ir; 0, solo al centro
+//   suelo      un terreno de TERRENOS. Sin él, llano
+//   alturasAlAzar  en cada cuerpo, el terreno es entre nada y todo de alto
+//   volcada    empieza de lado o boca abajo
+//   ajenos     cada pieza oye los mensajes de otro cuerpo
 async function abre(
   red,
   {
-    L = 5,
-    mu = 0.9,
-    g = 9.81,
-    rod = 1,
-    ruido = AZ,
+    lotes = POCOS,
+    patas = 5,
+    sorteados,
+    roce,
+    gravedad = 9.81,
+    rodillas = 1,
+    ruido = AZAR,
     nervio = 1,
-    suelo,
-    azarFormas,
-    volcada,
-    mezcla,
-    otro,
     rumbo = 0,
-    r = R,
+    suelo,
+    alturasAlAzar,
+    volcada,
+    ajenos,
   } = {},
 ) {
-  const X = (await WebAssembly.instantiate(otro ? ajeno : mod, { env })).exports,
-    B = X.memory.buffer;
-  new Float32Array(B, X.pesos(0), 8690).set(red);
-  const u = azar(90210 + L * 101);
-  X.ponRumbo(rumbo);
-  for (let q = 0; q < r; q++) {
-    X.crea(q, L, 0, 1 + q * 7, 0);
-    X.ponRuido(q, ruido);
-    X.ponNervio(q, nervio);
+  const instancia = await WebAssembly.instantiate(ajenos ? compiladoAjeno : compilado, {
+    env: funciones,
+  });
+  const motor = instancia.exports;
+  new Float32Array(motor.memory.buffer, motor.pesos(0), PESOS).set(red);
+  const azar = sorteo(90210 + patas * 101);
+  motor.ponRumbo(rumbo);
+  for (let lote = 0; lote < lotes; lote++) {
+    motor.crea(lote, patas, 0, 1 + lote * 7, 0);
+    motor.ponRuido(lote, ruido);
+    motor.ponNervio(lote, nervio);
   }
-  if (suelo) {
-    const H = new Float32Array(B, X.suelo(), 128 * 128);
-    for (let j = 0; j < 128; j++)
-      for (let i = 0; i < 128; i++) H[j * 128 + i] = suelos[suelo]((i * 24) / 128, (j * 24) / 128);
-  }
-  for (let q = 0; q < r; q++)
-    for (let k = 0; k < 4; k++) {
-      const u0 = u();
-      X.mundo(q, k, azarFormas && mu === 0.9 ? 0.5 + 0.7 * u0 : mu, g);
-      if (mezcla) X.relieve(q, k, u());
-      if (azarFormas) {
-        const e = 0.85 + 0.3 * u(),
-          a0 = u() * TAU;
-        X.forma(
-          q,
-          k,
-          e,
-          0.24 * (0.88 + 0.24 * u()),
-          0.3 * (0.82 + 0.38 * u()),
-          0.3 * (0.82 + 0.38 * u()),
-          0.28 * (0.82 + 0.38 * u()),
-          0.85 + 0.35 * u(),
-        );
-        for (let i = 0; i < L; i++) X.angulo(q, k, i, a0 + ((i + (u() - 0.5) * 0.5) * TAU) / L);
-      } else {
-        X.forma(q, k, 1, 0.24, 0.3, 0.3, 0.28, 1);
-        for (let i = 0; i < L; i++) X.angulo(q, k, i, (i * 6.2832) / L + 0.3 + q * 0.2 + k * 0.35);
-      }
-      const x = suelo ? ((q % 12) - 6) * 2 : 0,
-        y = suelo ? (k - 1.5) * 5 + ((q / 12) | 0) * 1.3 : 0;
-      X.coloca(
-        q,
-        k,
-        x,
-        y,
-        (suelo ? X.alturaDe(q, k, x, y) : 0) + 0.6,
-        volcada ? q : 0,
-        volcada ? 1.2 + ((q * 4 + k) % 7) * 0.6 : 0,
-      );
-      X.olvida(q, k);
-    }
-  X.rodillas(rod);
-  const sal = () => new Float32Array(B, X.salida(), NB * 32 * r);
+  if (suelo) ponTerreno(motor, TERRENOS[suelo]);
+
+  const cadaCuerpo = (haz) => {
+    for (let lote = 0; lote < lotes; lote++) for (let k = 0; k < CRIATURAS; k++) haz(lote, k);
+  };
+  cadaCuerpo((lote, k) => {
+    const roceSorteado = 0.5 + 0.7 * azar(); // se sortea siempre, aunque no se use
+    motor.mundo(lote, k, roce ?? (sorteados ? roceSorteado : 0.9), gravedad);
+    if (alturasAlAzar) motor.relieve(lote, k, azar());
+    if (sorteados) sorteaCuerpo(motor, azar, lote, k, patas);
+    else cuerpoDeLaPagina(motor, lote, k, patas);
+    // en un terreno, repartidos por él; en llano, todos en el mismo sitio: no se tocan entre sí
+    const x = suelo ? ((lote % 12) - 6) * 2 : 0;
+    const y = suelo ? (k - 1.5) * 5 + ((lote / 12) | 0) * 1.3 : 0;
+    const altura = (suelo ? motor.alturaDe(lote, k, x, y) : 0) + 0.6;
+    // hacia dónde mira y cuánto está vencida hacia un lado, en radianes
+    const mira = volcada ? lote : 0;
+    const vuelta = volcada ? 1.2 + ((lote * CRIATURAS + k) % 7) * 0.6 : 0;
+    motor.coloca(lote, k, x, y, altura, mira, vuelta);
+    motor.olvida(lote, k);
+  });
+  motor.rodillas(rodillas);
+
+  // lo que da el motor para dibujar: POR_PIEZA números de cada pieza de cada criatura
+  const piezas = () =>
+    new Float32Array(motor.memory.buffer, motor.salida(), PIEZAS * POR_PIEZA * CRIATURAS * lotes);
   return {
-    X,
-    L,
-    r,
-    sal,
-    anda(t, cada) {
-      for (let i = 0; i < t; i++) {
-        for (let q = 0; q < r; q++)
-          for (let k = 0; k < 4; k++)
-            for (let m = 0; m < 7; m++) X.meta(q, k, m, 1, 0, m ? 0.45 : 1);
-        X.tic(0, r);
-        cada && cada(i);
+    motor,
+    patas,
+    lotes,
+    cadaCuerpo,
+    piezas,
+    // Deja pasar unos tics. A cada cuerpo se le pide ir a 1 m/s hacia +x, y a las patas sueltas, a
+    // 0,45. Si se da cadaTic, se le llama después de cada uno con su número
+    anda(tics, cadaTic) {
+      for (let i = 0; i < tics; i++) {
+        cadaCuerpo((lote, k) => {
+          motor.meta(lote, k, 0, 1, 0, 1);
+          for (let suelta = 1; suelta <= 6; suelta++) motor.meta(lote, k, suelta, 1, 0, 0.45);
+        });
+        motor.tic(0, lotes);
+        if (cadaTic) cadaTic(i);
       }
     },
-    lee() {
-      const a = sal(),
-        p = [];
-      for (let q = 0; q < r; q++)
-        for (let k = 0; k < 4; k++) {
-          const o = (q * 4 + k) * NB * 8;
-          p.push({
-            x: a[o],
-            y: a[o + 1],
-            z: a[o + 2] - (suelo ? X.alturaDe(q, k, a[o], a[o + 1]) : 0),
-            up: 1 - 2 * (a[o + 3] ** 2 + a[o + 4] ** 2),
-          });
-        }
-      return p;
-    },
-  };
-}
-const red2 = (x) => Math.round(x * 100) / 100,
-  red3 = (x) => Math.round(x * 1000) / 1000;
-const resume = (v, mas = {}) => {
-  const s = [...v].sort((a, b) => a - b),
-    n = s.length,
-    q = (p) => red2(s[Math.min(n - 1, Math.round(p * (n - 1)))]);
-  return {
-    media: red2(s.reduce((a, b) => a + b) / n),
-    mediana: q(0.5),
-    min: red2(s[0]),
-    max: red2(s[n - 1]),
-    p10: q(0.1),
-    p90: q(0.9),
-    casos: n,
-    parados: s.filter((x) => x < 0.2).length,
-    ...mas,
-    valores: v.map(red2),
-  };
-};
-const vel = (a, b, s) => b.map((p, i) => (p.x - a[i].x) / s);
-// los cuerpos: 'iguales', el de la página en 48 posiciones; 'sorteados', cada uno con su tamaño (0,85 a 1,15), largo de cada tramo (0,82 a 1,2),
-// centro, sitio de cada pata, fuerza (0,85 a 1,2) y roce con el suelo (0,5 a 1,2). El peso sale de las medidas. Son los márgenes con los que practicó, con otras semillas.
-// protocolo de medidas.mjs: 6 s para arrancar, 10 s midiendo
-async function sigue(red, o = {}) {
-  const c = await abre(red, o);
-  c.anda(180);
-  const a = c.lee();
-  let caida = 0;
-  c.anda(300, () => {
-    for (const p of c.lee()) if (p.z < 0.25 || p.up < 0.3) caida++;
-  });
-  const b = c.lee();
-  return resume(vel(a, b, 10), { caida: red3(caida / 300 / b.length) });
-}
-// protocolo de rotas.mjs: anda 5 s, se mide 5 s, se le arrancan q patas y se mide de los 2 a los 10 s
-async function rompe(red, q, o = {}) {
-  const c = await abre(red, o),
-    L = c.L;
-  c.anda(300);
-  for (let r = 0; r < c.r; r++)
-    for (let k = 0; k < 4; k++)
-      for (let i = 0; i < q; i++) c.X.suelta(r, k, 1 + ((r + k + i * (k & 1 ? 2 : 1)) % L) * 3);
-  c.anda(60);
-  const a = c.lee();
-  c.anda(240);
-  return resume(vel(a, c.lee(), 8));
-}
-// se cortan los mensajes en marcha a los 6 s; se devuelven a los 9
-async function corta(red) {
-  const c = await abre(red, { azarFormas: true, r: 48 }),
-    R = c.r,
-    out = [];
-  let p0 = c.lee();
-  for (let t = 0; t < 16 * 30; t++) {
-    if (t === 180) for (let r = 0; r < R; r++) c.X.ponNervio(r, 0);
-    if (t === 270) for (let r = 0; r < R; r++) c.X.ponNervio(r, 1);
-    c.anda(1);
-    if ((t + 1) % 15 === 0) {
-      const p = c.lee(),
-        v = vel(p0, p, 0.5);
-      p0 = p;
-      out.push([
-        red2((t + 1) / 30),
-        red2(v.reduce((a, b) => a + b) / v.length),
-        red2(p.reduce((a, b) => a + b.z, 0) / v.length),
-      ]);
-    }
-  }
-  return out;
-}
-async function nervios(red, v) {
-  const c = await abre(red, { azarFormas: true, r: 48 }),
-    R = c.r;
-  c.anda(180);
-  for (let r = 0; r < R; r++) c.X.ponNervio(r, v);
-  c.anda(60);
-  const a = c.lee();
-  c.anda(300);
-  return resume(vel(a, c.lee(), 10));
-}
-async function arrastra(red, nervio = 1, rumbo = 0) {
-  const c = await abre(red, { nervio, rumbo });
-  for (let r = 0; r < R; r++)
-    for (let k = 0; k < 4; k++) for (let i = 0; i < 5; i++) c.X.suelta(r, k, 1 + i * 3);
-  c.anda(60);
-  const lee = () => {
-      const a = c.sal(),
-        p = [];
-      for (let q = 0; q < 48; q++) for (let i = 0; i < 5; i++) p.push(a[(q * NB + 2 + i * 3) * 8]);
-      return p;
-    },
-    a = lee();
-  c.anda(240);
-  const b = lee();
-  return resume(b.map((x, i) => (x - a[i]) / 8));
-}
-const res = {};
-const quiere = (p) => !parte || parte === p,
-  echo = (k, v) => {
-    res[k] = v;
-    console.log(k, JSON.stringify(v, (q, x) => (q === 'valores' ? undefined : x)).slice(0, 300));
-    fs.writeFileSync(salida, JSON.stringify(res));
-  };
-// La red final (F), la de las rodillas cruzadas (C) y la que nunca pudo hablarse (K). Sus fases y minutos están en RED.json
-const FA = JSON.parse(fs.readFileSync('RED.json')),
-  F = lee(FA.final).w,
-  C = fs.existsSync(FA.cruz) ? lee(FA.cruz).w : F,
-  K = fs.existsSync(FA.calla) ? lee(FA.calla).w : F;
-const min = (tab, t) => {
-  for (let i = 1; i < tab.length; i++)
-    if (t <= tab[i][0] || i === tab.length - 1) {
-      const [a, b] = [tab[i - 1], tab[i]];
-      return red2(b[1] - ((b[0] - t) / (b[0] - a[0])) * (b[1] - a[1]));
-    }
-};
-if (quiere('curva')) {
-  const c = [];
-  for (const { f, rumbo, nervio } of FA.curva) {
-    const p = lee(f),
-      z = { rumbo, nervio },
-      s = await sigue(p.w, z),
-      r = await rompe(p.w, 1, z),
-      a = await arrastra(p.w, nervio, rumbo);
-    c.push({
-      fichero: f.split('/').pop(),
-      tics: p.tics,
-      min: min(FA.base, p.tics / 1e6),
-      parte: rumbo ? 1 : 2,
-      v: s.media,
-      p10: s.p10,
-      p90: s.p90,
-      parados: s.parados,
-      caida: s.caida,
-      sinuna: r.media,
-      suelta: a.media,
-    });
-    console.log(JSON.stringify(c.at(-1)));
-  }
-  echo('curva', c);
-}
-if (quiere('cruzadas')) {
-  const d = [];
-  for (const f of FA.curvaCruz.filter((f) => fs.existsSync(f))) {
-    const p = lee(f),
-      s = await sigue(p.w, { rod: -1, ruido: AZC });
-    d.push({
-      fichero: f.split('/').pop(),
-      tics: p.tics,
-      min: min(FA.baseCruz, p.tics / 1e6),
-      v: s.media,
-      p10: s.p10,
-      p90: s.p90,
-    });
-    console.log(JSON.stringify(d.at(-1)));
-  }
-  echo('cruzadas', d);
-}
-if (quiere('controles')) {
-  const o = { azarFormas: true, r: 48 };
-  echo('ajenos', await sigue(F, { ...o, otro: true }));
-  echo('sin', await sigue(F, { ...o, nervio: 0 }));
-  echo('mezcla', await sigue(F, { ...o, suelo: 'colinas', mezcla: true }));
-  echo('mezcla_sin', await sigue(F, { ...o, suelo: 'colinas', mezcla: true, nervio: 0 }));
-  // la que nunca pudo hablarse: la misma primera parte y las mismas decisiones después, sin mensajes
-  echo('calla', await sigue(K, { ...o, nervio: 0 }));
-  echo('calla_una', await rompe(K, 1, { ...o, nervio: 0 }));
-  // la red de las rodillas cruzadas, con las rodillas bien; y con seis patas
-  echo('cruz_vuelta', await sigue(C, { ...o, ruido: AZC }));
-  echo('cruz6', await sigue(C, { ...o, L: 6, rod: -1, ruido: AZC }));
-  // el mismo cuerpo con distinto roce
-  for (const m of [0.16, 0.3, 0.5, 0.8, 1.2]) echo('roce_' + m, await sigue(F, { ...o, mu: m }));
-}
-if (quiere('examen'))
-  for (const [n, az] of [['sorteados', true]]) {
-    const o = { azarFormas: az, r: az ? 48 : 12 };
-    for (const L of [6, 5, 4, 3, 2, 1]) echo(n + '_' + L, await sigue(F, { ...o, L }));
-    echo(n + '_quita1', await rompe(F, 1, o));
-    echo(n + '_quita2', await rompe(F, 2, o));
-    echo(n + '_quita3', await rompe(F, 3, o));
-    echo(n + '_sin', await sigue(F, { ...o, nervio: 0 }));
-    echo(n + '_cruz', await sigue(F, { ...o, rod: -1 }));
-    echo(n + '_cruz2', await sigue(C, { ...o, rod: -1, ruido: AZC }));
-    echo(n + '_cruz2seco', await sigue(C, { ...o, rod: -1, ruido: 0 }));
-    echo(n + '_seco', await sigue(F, { ...o, ruido: 0 }));
-    echo(n + '_hielo', await sigue(F, { ...o, mu: 0.16 }));
-    echo(n + '_luna', await sigue(F, { ...o, g: 1.62 }));
-    echo(n + '_volcada', await sigue(F, { ...o, volcada: true }));
-  }
-if (quiere('ensayos')) {
-  const T = 'ensayos/run/',
-    o = { azarFormas: true, r: 48 };
-  for (const [n, f, nervio, ru] of (process.argv[4] || '')
-    .split(',')
-    .filter(Boolean)
-    .map((x) => x.split(':'))) {
-    const w = lee((f.includes('/') ? '' : T) + f + '.bin').w,
-      q = { ...o, nervio: +nervio, rumbo: +(ru || 0) };
-    echo(n, {
-      anda: await sigue(w, q),
-      seco: await sigue(w, { ...q, ruido: 0 }),
-      una: await rompe(w, 1, q),
-      dos: await rompe(w, 2, q),
-      tres: await sigue(w, { ...q, L: 3 }),
-      colinas: await sigue(w, { ...q, suelo: 'colinas' }),
-      volcada: await sigue(w, { ...q, volcada: true }),
-      cruz: await sigue(w, { ...q, rod: -1 }),
-      cuestas: await sigue(w, { ...q, suelo: 'colinas', mezcla: true }),
-      pata: await arrastra(w, +nervio, +(ru || 0)),
-    });
-  }
-}
-if (quiere('suelos'))
-  for (const s of ['colinas', 'escalones'])
-    echo('suelo_' + s, await sigue(F, { suelo: s, azarFormas: true, r: 48 }));
-if (quiere('corta')) {
-  echo('corta', await corta(F));
-  for (const v of [1, 0.8, 0.6, 0.4, 0.2, 0]) echo('nervio_' + v, await nervios(F, v));
-}
-// articulaciones en centímetros: centro y, por pata, cadera, rodilla, tobillo y pie
-const LAR = [0.15, 0.15, 0.14],
-  articula = (a, q, L) => {
-    const p = [],
-      m = (x, y, z) => p.push(Math.round(x * 100), Math.round(y * 100), Math.round(z * 100)),
-      o0 = q * NB * 8;
-    m(a[o0], a[o0 + 1], a[o0 + 2]);
-    for (let i = 0; i < L; i++)
-      for (let s = 0; s < 3; s++) {
-        const o = o0 + (1 + i * 3 + s) * 8,
-          x = a[o + 3],
-          y = a[o + 4],
-          z = a[o + 5],
-          w = a[o + 6],
-          e = [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)],
-          h = LAR[s];
-        if (!s) m(a[o] - e[0] * h, a[o + 1] - e[1] * h, a[o + 2] - e[2] * h);
-        m(a[o] + e[0] * h, a[o + 1] + e[1] * h, a[o + 2] + e[2] * h);
-      }
-    return p;
-  };
-if (quiere('posturas')) {
-  const P = [];
-  for (const { f, ruido, rumbo, nervio } of FA.posturas) {
-    const { w, tics } = lee(f),
-      c = await abre(w, { r: 1, ruido, rumbo, nervio }),
-      t = [];
-    c.anda(45);
-    c.anda(120, (i) => {
-      if (i % 4 === 0) t.push(articula(c.sal(), 0, 5));
-    });
-    P.push({
-      fichero: f.split('/').pop(),
-      min: min(FA.base, tics / 1e6),
-      azar: ruido,
-      fps: 7.5,
-      cuadros: t,
-    });
-  }
-  echo('posturas', P);
-  // la que peor sale con dos patas menos: mismos cuerpos que en la prueba de dos patas
-  const c = await abre(F);
-  c.anda(300);
-  for (let r = 0; r < R; r++)
-    for (let k = 0; k < 4; k++)
-      for (let i = 0; i < 2; i++) c.X.suelta(r, k, 1 + ((r + k + i * (k & 1 ? 2 : 1)) % 5) * 3);
-  c.anda(60);
-  const a = c.lee(),
-    todos = [];
-  c.anda(240, (i) => {
-    if (i % 4 === 0 && i < 120)
-      todos.push(Array.from({ length: 48 }, (_, q) => articula(c.sal(), q, 5)));
-  });
-  const v = vel(a, c.lee(), 8),
-    peor = v.indexOf(Math.min(...v)),
-    r = peor >> 2,
-    k = peor & 3;
-  echo('peor2', {
-    v: red2(v[peor]),
-    sueltas: [0, 1].map((i) => (r + k + i * (k & 1 ? 2 : 1)) % 5),
-    fps: 7.5,
-    cuadros: todos.map((t) => t[peor]),
-  });
-}
-if (quiere('pasos')) {
-  const c = await abre(F, { r: 1 }),
-    b = (n, f) => {
-      const g = Array.from({ length: 5 }, () => '');
-      c.anda(n, () => {
-        const a = c.sal();
-        for (let i = 0; i < 5; i++) g[i] += a[(3 + i * 3) * 8 + 7] >= 2 ? 1 : 0;
+    // Dónde está el centro de cada cuerpo, en metros, con z desde el suelo; y hacia dónde mira su
+    // espalda: 1, arriba del todo; -1, abajo
+    centros() {
+      const p = piezas();
+      const todos = [];
+      cadaCuerpo((lote, k) => {
+        const o = (lote * CRIATURAS + k) * PIEZAS * POR_PIEZA;
+        const [x, y, z, giroX, giroY] = p.subarray(o, o + 5);
+        const sueloAhi = suelo ? motor.alturaDe(lote, k, x, y) : 0;
+        todos.push({ x, y, z: z - sueloAhi, espalda: 1 - 2 * (giroX ** 2 + giroY ** 2) });
       });
-      return g;
-    };
-  c.anda(150);
-  const antes = b(150);
-  c.X.suelta(0, 0, 1);
-  c.anda(60);
-  echo('pasos', { porSegundo: 30, quitada: 0, antes, despues: b(150) });
+      return todos;
+    },
+    ponNervio(valor) {
+      for (let lote = 0; lote < lotes; lote++) motor.ponNervio(lote, valor);
+    },
+    // Le arranca unas cuantas patas a cada cuerpo
+    arranca(cuantas) {
+      cadaCuerpo((lote, k) => {
+        for (const pata of lasQuePierde(lote, k, cuantas, patas))
+          motor.suelta(lote, k, cadera(pata));
+      });
+    },
+  };
 }
+
+// Qué patas se le arrancan a cada cuerpo: la primera cambia de uno a otro; las demás van seguidas
+// o, en las criaturas impares del lote, una sí y otra no
+const lasQuePierde = (lote, criatura, cuantas, patas) =>
+  Array.from({ length: cuantas }, (_, i) => {
+    const salto = criatura % 2 ? 2 : 1;
+    return (lote + criatura + i * salto) % patas;
+  });
+
+// ---------- las cuentas ----------
+const dosDecimales = (x) => Math.round(x * 100) / 100;
+const tresDecimales = (x) => Math.round(x * 1000) / 1000;
+const media = (v) => v.reduce((a, b) => a + b) / v.length;
+
+// Lo que se guarda de unas velocidades. parados: las de menos de 0,2 m/s. mas: otras claves
+function resume(velocidades, mas = {}) {
+  const enOrden = [...velocidades].sort((a, b) => a - b);
+  const n = enOrden.length;
+  const percentil = (p) => dosDecimales(enOrden[Math.min(n - 1, Math.round(p * (n - 1)))]);
+  return {
+    media: dosDecimales(media(enOrden)),
+    mediana: percentil(0.5),
+    min: dosDecimales(enOrden[0]),
+    max: dosDecimales(enOrden[n - 1]),
+    p10: percentil(0.1),
+    p90: percentil(0.9),
+    casos: n,
+    parados: enOrden.filter((v) => v < 0.2).length,
+    ...mas,
+    valores: velocidades.map(dosDecimales),
+  };
+}
+// a cuántos metros por segundo ha avanzado cada cuerpo entre dos centros()
+const velocidades = (antes, luego, segundos) => luego.map((c, i) => (c.x - antes[i].x) / segundos);
+
+// ---------- las pruebas ----------
+// Todas reciben los pesos de una red y las opciones de abre().
+
+// Andar: 6 segundos para arrancar y 10 midiendo. caida: qué parte de ese tiempo están por el
+// suelo, con el centro a menos de 25 centímetros o el cuerpo vencido más de 72 grados
+async function mideAndar(red, opciones = {}) {
+  const c = await abre(red, opciones);
+  c.anda(6 * TICS);
+  const antes = c.centros();
+  const tics = 10 * TICS;
+  let caidas = 0;
+  c.anda(tics, () => {
+    for (const { z, espalda } of c.centros()) if (z < 0.25 || espalda < 0.3) caidas++;
+  });
+  const luego = c.centros();
+  const caida = tresDecimales(caidas / tics / luego.length);
+  return resume(velocidades(antes, luego, 10), { caida });
+}
+
+// Perder patas: anda 10 segundos, se le arrancan y se mide de los 2 a los 10 segundos siguientes
+async function mideSinPatas(red, cuantas, opciones = {}) {
+  const c = await abre(red, opciones);
+  c.anda(10 * TICS);
+  c.arranca(cuantas);
+  c.anda(2 * TICS);
+  const antes = c.centros();
+  c.anda(8 * TICS);
+  return resume(velocidades(antes, c.centros(), 8));
+}
+
+// Se cortan los mensajes en marcha a los 6 segundos y se devuelven a los 9. Cada medio segundo:
+// el segundo que es, la velocidad media y la altura media del centro
+async function mideCorte(red) {
+  const c = await abre(red, { sorteados: true, lotes: MUCHOS });
+  const curva = [];
+  let antes = c.centros();
+  for (let tic = 0; tic < 16 * TICS; tic++) {
+    if (tic === 6 * TICS) c.ponNervio(0);
+    if (tic === 9 * TICS) c.ponNervio(1);
+    c.anda(1);
+    if ((tic + 1) % (TICS / 2) === 0) {
+      const ahora = c.centros();
+      const velocidad = media(velocidades(antes, ahora, 0.5));
+      const altura = ahora.reduce((suma, centro) => suma + centro.z, 0) / ahora.length;
+      curva.push([(tic + 1) / TICS, velocidad, altura].map(dosDecimales));
+      antes = ahora;
+    }
+  }
+  return curva;
+}
+
+// Se bajan los mensajes en marcha a los 6 segundos y se mide de los 2 a los 12 siguientes
+async function mideConNervio(red, nervio) {
+  const c = await abre(red, { sorteados: true, lotes: MUCHOS });
+  c.anda(6 * TICS);
+  c.ponNervio(nervio);
+  c.anda(2 * TICS);
+  const antes = c.centros();
+  c.anda(10 * TICS);
+  return resume(velocidades(antes, c.centros(), 10));
+}
+
+// La pata suelta: se le arrancan las cinco a cada cuerpo de la página y se mide cada una, por su
+// tramo de en medio, de los 2 a los 10 segundos
+async function midePataSuelta(red, nervio = 1, rumbo = 0) {
+  const c = await abre(red, { nervio, rumbo });
+  c.cadaCuerpo((lote, k) => {
+    for (let i = 0; i < 5; i++) c.motor.suelta(lote, k, cadera(i));
+  });
+  c.anda(2 * TICS);
+  const dondeEstan = () => {
+    const p = c.piezas();
+    const x = [];
+    for (let cuerpo = 0; cuerpo < c.lotes * CRIATURAS; cuerpo++)
+      for (let i = 0; i < 5; i++) x.push(p[(cuerpo * PIEZAS + rodilla(i)) * POR_PIEZA]);
+    return x;
+  };
+  const antes = dondeEstan();
+  c.anda(8 * TICS);
+  return resume(dondeEstan().map((x, i) => (x - antes[i]) / 8));
+}
+
+// ---------- lo que se guarda ----------
+const medidas = {};
+// Apunta una medida, la dice sin los valores de cada cuerpo y vuelve a escribir el fichero
+function guarda(nombre, medida) {
+  medidas[nombre] = medida;
+  const sinValores = (clave, valor) => (clave === 'valores' ? undefined : valor);
+  console.log(nombre, JSON.stringify(medida, sinValores).slice(0, 300));
+  fs.writeFileSync(salida, JSON.stringify(medidas));
+}
+
+// ---------- las redes ----------
+// RED.json dice qué ficheros son, por qué fases pasaron y en qué minutos
+const RED = JSON.parse(fs.readFileSync('RED.json'));
+const redFinal = leeRed(RED.final).pesos;
+const pesosOFinal = (fichero) => (fs.existsSync(fichero) ? leeRed(fichero).pesos : redFinal);
+const redCruzadas = pesosOFinal(RED.cruz); // la que practicó con las rodillas cruzadas
+const redCallada = pesosOFinal(RED.calla); // la que nunca pudo hablarse
+const sinCarpeta = (fichero) => fichero.split('/').pop();
+
+// En qué minuto del entrenamiento se llegó a tantos millones de decisiones. tabla: [millones,
+// minuto] de cada cambio de fase; entre dos, en proporción
+function minutoDe(tabla, millones) {
+  for (let i = 1; i < tabla.length; i++)
+    if (millones <= tabla[i][0] || i === tabla.length - 1) {
+      const [desde, hasta] = [tabla[i - 1], tabla[i]];
+      const falta = (hasta[0] - millones) / (hasta[0] - desde[0]);
+      return dosDecimales(hasta[1] - falta * (hasta[1] - desde[1]));
+    }
+}
+
+// ---------- las posturas ----------
+// Las articulaciones de un cuerpo, en centímetros enteros y seguidas: el centro y, de cada pata,
+// cadera, rodilla, tobillo y pie. piezas: lo que da el motor
+function articulaciones(piezas, cuerpo, patas) {
+  const puntos = [];
+  const apunta = (...punto) => puntos.push(...punto.map((metros) => Math.round(metros * 100)));
+  const delCentro = cuerpo * PIEZAS * POR_PIEZA;
+  apunta(...piezas.subarray(delCentro, delCentro + 3));
+  for (let i = 0; i < patas; i++)
+    for (let tramo = 0; tramo < 3; tramo++) {
+      const o = delCentro + (cadera(i) + tramo) * POR_PIEZA;
+      const medio = piezas.subarray(o, o + 3);
+      const [x, y, z, w] = piezas.subarray(o + 3, o + 7); // su orientación, un cuaternión
+      // hacia dónde apunta el tramo, y de ahí sus dos puntas
+      const eje = [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)];
+      const mitad = TRAMOS[tramo] / 2;
+      if (tramo === 0) apunta(...eje.map((e, n) => medio[n] - e * mitad));
+      apunta(...eje.map((e, n) => medio[n] + e * mitad));
+    }
+  return puntos;
+}
+const CADA_CUADRO = 4; // tics
+const CUADROS_POR_SEGUNDO = TICS / CADA_CUADRO;
+
+// ---------- cada parte ----------
+const PARTES = {
+  // los pesos guardados a lo largo del entrenamiento
+  async curva() {
+    const puntos = [];
+    for (const { f, rumbo, nervio } of RED.curva) {
+      const { pesos, decisiones } = leeRed(f);
+      const andar = await mideAndar(pesos, { rumbo, nervio });
+      const sinUna = await mideSinPatas(pesos, 1, { rumbo, nervio });
+      const suelta = await midePataSuelta(pesos, nervio, rumbo);
+      puntos.push({
+        fichero: sinCarpeta(f),
+        tics: decisiones,
+        min: minutoDe(RED.base, decisiones / 1e6),
+        parte: rumbo ? 1 : 2,
+        v: andar.media,
+        p10: andar.p10,
+        p90: andar.p90,
+        parados: andar.parados,
+        caida: andar.caida,
+        sinuna: sinUna.media,
+        suelta: suelta.media,
+      });
+      console.log(JSON.stringify(puntos.at(-1)));
+    }
+    guarda('curva', puntos);
+  },
+
+  // lo mismo, mientras practicaba con las rodillas cruzadas
+  async cruzadas() {
+    const puntos = [];
+    for (const f of RED.curvaCruz.filter((fichero) => fs.existsSync(fichero))) {
+      const { pesos, decisiones } = leeRed(f);
+      const andar = await mideAndar(pesos, { rodillas: -1, ruido: AZAR_CRUZADAS });
+      puntos.push({
+        fichero: sinCarpeta(f),
+        tics: decisiones,
+        min: minutoDe(RED.baseCruz, decisiones / 1e6),
+        v: andar.media,
+        p10: andar.p10,
+        p90: andar.p90,
+      });
+      console.log(JSON.stringify(puntos.at(-1)));
+    }
+    guarda('cruzadas', puntos);
+  },
+
+  async controles() {
+    const mide = async (nombre, red, opciones) =>
+      guarda(nombre, await mideAndar(red, { sorteados: true, lotes: MUCHOS, ...opciones }));
+    const cuestas = { suelo: 'colinas', alturasAlAzar: true };
+    await mide('ajenos', redFinal, { ajenos: true });
+    await mide('sin', redFinal, { nervio: 0 });
+    await mide('mezcla', redFinal, cuestas);
+    await mide('mezcla_sin', redFinal, { ...cuestas, nervio: 0 });
+    // la que nunca pudo hablarse: la misma primera parte y las mismas decisiones después, sin
+    // mensajes
+    await mide('calla', redCallada, { nervio: 0 });
+    const sinMensajes = { sorteados: true, lotes: MUCHOS, nervio: 0 };
+    guarda('calla_una', await mideSinPatas(redCallada, 1, sinMensajes));
+    // la red de las rodillas cruzadas, con las rodillas bien; y con seis patas
+    await mide('cruz_vuelta', redCruzadas, { ruido: AZAR_CRUZADAS });
+    await mide('cruz6', redCruzadas, { patas: 6, rodillas: -1, ruido: AZAR_CRUZADAS });
+    // los mismos cuerpos con distinto roce
+    for (const roce of [0.16, 0.3, 0.5, 0.8, 1.2]) await mide('roce_' + roce, redFinal, { roce });
+  },
+
+  async examen() {
+    const cuerpos = { sorteados: true, lotes: MUCHOS };
+    const mide = async (nombre, red, opciones) =>
+      guarda('sorteados_' + nombre, await mideAndar(red, { ...cuerpos, ...opciones }));
+    for (const patas of [6, 5, 4, 3, 2, 1]) await mide(patas, redFinal, { patas });
+    for (const cuantas of [1, 2, 3])
+      guarda('sorteados_quita' + cuantas, await mideSinPatas(redFinal, cuantas, cuerpos));
+    await mide('sin', redFinal, { nervio: 0 });
+    await mide('cruz', redFinal, { rodillas: -1 });
+    await mide('cruz2', redCruzadas, { rodillas: -1, ruido: AZAR_CRUZADAS });
+    await mide('cruz2seco', redCruzadas, { rodillas: -1, ruido: 0 });
+    await mide('seco', redFinal, { ruido: 0 });
+    await mide('hielo', redFinal, { roce: 0.16 });
+    await mide('luna', redFinal, { gravedad: 1.62 });
+    await mide('volcada', redFinal, { volcada: true });
+  },
+
+  // las redes que se dicen al lanzarlo: ver arriba
+  async ensayos() {
+    for (const pedida of (process.argv[4] || '').split(',').filter(Boolean)) {
+      const [nombre, fichero, nervio, rumbo] = pedida.split(':');
+      const carpeta = fichero.includes('/') ? '' : 'ensayos/run/';
+      const red = leeRed(carpeta + fichero + '.bin').pesos;
+      const cuerpos = {
+        sorteados: true,
+        lotes: MUCHOS,
+        nervio: +nervio,
+        rumbo: +(rumbo || 0),
+      };
+      const mide = (opciones) => mideAndar(red, { ...cuerpos, ...opciones });
+      guarda(nombre, {
+        anda: await mide(),
+        seco: await mide({ ruido: 0 }),
+        una: await mideSinPatas(red, 1, cuerpos),
+        dos: await mideSinPatas(red, 2, cuerpos),
+        tres: await mide({ patas: 3 }),
+        colinas: await mide({ suelo: 'colinas' }),
+        volcada: await mide({ volcada: true }),
+        cruz: await mide({ rodillas: -1 }),
+        cuestas: await mide({ suelo: 'colinas', alturasAlAzar: true }),
+        pata: await midePataSuelta(red, cuerpos.nervio, cuerpos.rumbo),
+      });
+    }
+  },
+
+  async suelos() {
+    for (const suelo of ['colinas', 'escalones']) {
+      const medida = await mideAndar(redFinal, { suelo, sorteados: true, lotes: MUCHOS });
+      guarda('suelo_' + suelo, medida);
+    }
+  },
+
+  async corta() {
+    guarda('corta', await mideCorte(redFinal));
+    for (const nervio of [1, 0.8, 0.6, 0.4, 0.2, 0])
+      guarda('nervio_' + nervio, await mideConNervio(redFinal, nervio));
+  },
+
+  // cómo se movía en cada momento del entrenamiento, y la que peor sale con dos patas menos
+  async posturas() {
+    const momentos = [];
+    for (const { f, ruido, rumbo, nervio } of RED.posturas) {
+      const { pesos, decisiones } = leeRed(f);
+      const c = await abre(pesos, { lotes: 1, ruido, rumbo, nervio });
+      const cuadros = [];
+      c.anda(1.5 * TICS);
+      c.anda(4 * TICS, (tic) => {
+        if (tic % CADA_CUADRO === 0) cuadros.push(articulaciones(c.piezas(), 0, 5));
+      });
+      momentos.push({
+        fichero: sinCarpeta(f),
+        min: minutoDe(RED.base, decisiones / 1e6),
+        azar: ruido,
+        fps: CUADROS_POR_SEGUNDO,
+        cuadros,
+      });
+    }
+    guarda('posturas', momentos);
+
+    // como mideSinPatas(redFinal, 2), pero apuntando las posturas de los 4 primeros segundos
+    const c = await abre(redFinal);
+    c.anda(10 * TICS);
+    c.arranca(2);
+    c.anda(2 * TICS);
+    const antes = c.centros();
+    const cuadros = [];
+    c.anda(8 * TICS, (tic) => {
+      if (tic % CADA_CUADRO === 0 && tic < 4 * TICS)
+        cuadros.push(antes.map((_, cuerpo) => articulaciones(c.piezas(), cuerpo, 5)));
+    });
+    const v = velocidades(antes, c.centros(), 8);
+    const peor = v.indexOf(Math.min(...v));
+    const [lote, criatura] = [Math.floor(peor / CRIATURAS), peor % CRIATURAS];
+    guarda('peor2', {
+      v: dosDecimales(v[peor]),
+      sueltas: lasQuePierde(lote, criatura, 2, 5),
+      fps: CUADROS_POR_SEGUNDO,
+      cuadros: cuadros.map((todos) => todos[peor]),
+    });
+  },
+
+  // qué pies pisan en cada tic, durante 5 segundos: con cinco patas y sin la primera
+  async pasos() {
+    const c = await abre(redFinal, { lotes: 1 });
+    const pisadas = () => {
+      const porPata = ['', '', '', '', ''];
+      c.anda(5 * TICS, () => {
+        const p = c.piezas();
+        // el último número de cada pieza lleva dos de más si su extremo de fuera apoya
+        for (let i = 0; i < 5; i++) porPata[i] += p[pie(i) * POR_PIEZA + 7] >= 2 ? 1 : 0;
+      });
+      return porPata;
+    };
+    c.anda(5 * TICS);
+    const antes = pisadas();
+    c.motor.suelta(0, 0, cadera(0));
+    c.anda(2 * TICS);
+    guarda('pasos', { porSegundo: TICS, quitada: 0, antes, despues: pisadas() });
+  },
+};
+
+for (const [nombre, mide] of Object.entries(PARTES)) if (!parte || parte === nombre) await mide();

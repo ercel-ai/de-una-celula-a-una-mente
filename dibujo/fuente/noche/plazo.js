@@ -1,4 +1,5 @@
-// Cuánto tarda la página en terminar sus búsquedas con pocos hilos: node plazo.js <carpeta> <núcleos que dice tener> <móvil 0/1> [arranques]
+// Cuánto tarda la página en terminar sus búsquedas con pocos hilos: node plazo.js <carpeta>
+// <núcleos que dice tener> <móvil 0/1> [arranques]
 const { chromium } = require('playwright'),
   http = require('http'),
   fs = require('fs'),

@@ -126,6 +126,9 @@ main {
 [data-fase='parte'] #voz [data-de='parte'],
 [data-fase='sin'] #voz [data-de='sin'],
 [data-fase='con'] #voz [data-de='con'],
+[data-fase='duo'] #voz [data-de='duo'],
+[data-fase='duo2'] #voz [data-de='duo2'],
+[data-fase='dormidas'] #voz [data-de='dormidas'],
 [data-fase='palabra'] #voz [data-de='palabra'],
 [data-fase='verso'] #voz [data-de='verso'],
 [data-fase='aprende'] #voz [data-de='aprende'],
@@ -592,6 +595,9 @@ html:not([data-acto='crece']) header {
 [data-fase='parte'] #voz [data-de='parte'] .pal > *,
 [data-fase='sin'] #voz [data-de='sin'] .pal > *,
 [data-fase='con'] #voz [data-de='con'] .pal > *,
+[data-fase='duo'] #voz [data-de='duo'] .pal > *,
+[data-fase='duo2'] #voz [data-de='duo2'] .pal > *,
+[data-fase='dormidas'] #voz [data-de='dormidas'] .pal > *,
 [data-fase='palabra'] #voz [data-de='palabra'] .pal > *,
 [data-fase='verso'] #voz [data-de='verso'] .pal > *,
 [data-fase='aprende'] #voz [data-de='aprende'] .pal > *,
@@ -637,8 +643,11 @@ html:not([data-acto='crece']) header {
 [data-acto='crece'][data-fase='curada'] #mano.ve,
 [data-acto='crece'][data-fase='sin'] #mano.ve,
 [data-acto='crece'][data-fase='con'] #mano.ve,
+[data-acto='crece'][data-fase='duo'] #mano.ve,
+[data-acto='crece'][data-fase='duo2'] #mano.ve,
 [data-acto='crece'][data-fase='palabra'] #mano.ve,
 [data-acto='crece'][data-fase='verso'] #mano.ve,
+[data-acto='crece'][data-fase='dormidas'] #mano.ve,
 [data-acto='crece'][data-fase='mutante'] #mano.ve {
   opacity: 0.75;
 }
@@ -789,11 +798,13 @@ header::before {
   transition: opacity 0.8s;
 }
 html:not([data-acto='crece']) header::before,
-html[data-acto='crece']:is([data-fase='verso'], [data-fase='sube']) header::before {
+html[data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube'])
+  header::before {
   opacity: 0.92;
 }
 @media (min-width: 701px) {
-  html[data-acto='crece']:is([data-fase='verso'], [data-fase='sube']) header::before {
+  html[data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube'])
+    header::before {
     height: 150px;
   }
 }
@@ -1051,8 +1062,9 @@ h1 .rot {
   }
 }
 @media (max-width: 700px) {
-  [data-acto='crece']:is([data-fase='verso'], [data-fase='sube']) #quita,
-  [data-acto='crece']:is([data-fase='verso'], [data-fase='sube']):not(.hoja) #directo {
+  [data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube']) #quita,
+  [data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube']):not(.hoja)
+    #directo {
     opacity: 0;
     pointer-events: none;
   }
@@ -1194,8 +1206,9 @@ table {
   z-index: 3;
   pointer-events: none;
   visibility: hidden;
-  -webkit-backdrop-filter: invert(0.94) hue-rotate(180deg) brightness(1.05);
-  backdrop-filter: invert(0.94) hue-rotate(180deg) brightness(1.05);
+  background: rgba(243, 218, 160, 0.12);
+  -webkit-backdrop-filter: invert(0.96) hue-rotate(180deg) saturate(0.92) contrast(1.24);
+  backdrop-filter: invert(0.96) hue-rotate(180deg) saturate(0.92) contrast(1.24);
   clip-path: circle(0px at var(--px, 50%) var(--py, 45%));
   transition:
     clip-path 2s cubic-bezier(0.35, 0.35, 0.3, 1),
@@ -1241,6 +1254,7 @@ html[data-acto='dibujo']:not(.hoja):has(#pz-dibujo.ve) #papel {
 }
 html.hoja[data-escena='adivina'] #papel,
 html.hoja[data-escena='antes'] #papel,
+html.hoja[data-escena='google'] #papel,
 html.hoja[data-escena='vivo-dibujo'] #papel,
 html.hoja[data-escena='hecha-dibujo'] #papel,
 html.hoja[data-escena='aprende-dibujo'] #papel,
@@ -1252,4 +1266,34 @@ html.hoja[data-escena='juez'] #papel {
   transition:
     clip-path 1.3s cubic-bezier(0.5, 0, 0.35, 1) 0.1s,
     visibility 0s;
+}
+
+/* las dos redes a la vez */
+#duo-rot {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#duo-rot.ve {
+  opacity: 1;
+}
+[data-acto]:not([data-acto='crece']) #duo-rot,
+.hoja #duo-rot {
+  opacity: 0;
+}
+#duo-rot p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #6cc4ea;
+  white-space: nowrap;
+}
+#duo-rot p + p {
+  color: #f0935f;
 }

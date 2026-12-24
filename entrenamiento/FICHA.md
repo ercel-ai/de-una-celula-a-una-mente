@@ -5,12 +5,12 @@
 | Qué hace | A partir de una célula, hace crecer una letra o el logotipo, y lo recompone en parte si se le quita un trozo |
 | Tipo | Autómata celular neuronal: 40 × 40 células, 16 números por célula |
 | Tamaño | 8.320 números comunes y 128 por forma: 36 formas y las nueve placas del símbolo, 14.080 en total |
-| Aprendió con | 36 formas a 40 × 40: letras y signos dibujados con la tipografía Archivo (OFL) y el logotipo de Ercel (`targets.py`) |
-| Entrenamiento | 30.000 vueltas desde cero, 4 núcleos, sin tarjeta gráfica. Compartió la máquina con otra red |
+| Aprendió con | 36 formas a 40 × 40: las 26 mayúsculas y cinco signos, dibujados con la tipografía Archivo (OFL, `targets.py`), y el símbolo y las letras e, r, c y l del logotipo de Ercel (`nuevared/glifos.py`) |
+| Entrenamiento | 51.000 vueltas desde cero, 78 minutos, sin tarjeta gráfica. Casi todo el rato compartió la máquina con otra red |
 | Corre en | La tarjeta gráfica del visitante, con WebGL2 (`web/vida.js`) |
 
-**Dónde falla.** Lo que se le borra vuelve solo en parte, y con miles de pasos las letras se van deformando. Las cifras, en [Resultados](../docs/RESULTADOS.md#la-que-escribe).
+**Dónde falla.** Lo que se le borra vuelve solo en parte. Y no sabe cuándo parar: a los 120 pasos de nacer, o de una herida, cada célula se duerme por una regla escrita a mano. Sin ella, con miles de pasos las letras se van deformando. Las cifras, en [Resultados](../docs/RESULTADOS.md#la-que-escribe).
 
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 
-**Ficheros.** `nca.cpp` es el entrenador, `targets.py` las formas, `exporta.py` y `exporta_hitos.py` pasan los números a la página, `mira.py` los prueba con numpy. El símbolo de la obra, en nueve placas, está en [`placas/`](placas/LEEME.md). El examen, con sus 2.304 heridas, está en [`examen/`](examen/LEEME.md), y `comprueba.cpp` es otro más corto, escrito aparte. Los registros y las órdenes, en [`registros/ORDENES.md`](registros/ORDENES.md).
+**Ficheros.** `nca.cpp` es el entrenador, `targets.py` las formas, `exporta.py` pasa los números a la página y `mira.py` los prueba con numpy. La red está escrita una vez, en `nucleo.h`, para los exámenes y para el navegador. Las letras de la marca, en `nuevared/`, y dormirse, en [`sueno/`](sueno/LEEME.md). El símbolo de la obra, en nueve placas, en [`placas/`](placas/LEEME.md). El examen, con sus 2.304 heridas, está en [`examen/`](examen/LEEME.md), y `comprueba.cpp` es otro más corto, escrito aparte. Los registros y las órdenes, en [`registros/ORDENES.md`](registros/ORDENES.md).

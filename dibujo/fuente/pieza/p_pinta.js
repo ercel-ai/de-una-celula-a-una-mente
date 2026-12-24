@@ -39,7 +39,8 @@ const mueveTodo = (dt) => {
   const R = onda ? onda.t * 900 : 0,
     fo = onda ? 1 - onda.t / 1.6 : 0;
   apaga += ((ia && lejosA === 0 ? 0.62 : 1) - apaga) * (1 - Math.exp(-dt * 3));
-  // la materia responde al puntero sin pulsar; si no hay puntero, una atención lenta la recorre sola
+  // la materia responde al puntero sin pulsar; si no hay puntero, una atención lenta la recorre
+  // sola
   const toca = quieto ? 0 : trazando ? 0 : raton.hay ? 1 : 0.45,
     ra = lejos > 0.35 ? cam.D * 0.045 : 46,
     ra2 = 2 * ra * ra;

@@ -20,14 +20,13 @@ El examen, con las 36 formas, ocho heridas cada una y la misma semilla para las 
 
 Practicar de vieja le cuesta crecer bien. A media edad se la lee algo más, pero al final ya no. Puede que 8.320 números comunes no den para las dos cosas. Lo siguiente sería una red el doble de ancha: otras dos horas de entrenamiento, y el doble de cuentas en el móvil de quien mira. No se ha hecho.
 
-- `nca_larga.cpp`: el entrenador, `../../nca.cpp`, con dos opciones. `VIDALARGA=1`: ocho ejemplares guardados de cada forma en vez de dieciséis, una letra nueva cada cuatro vueltas y edad máxima `EDADMAX`. `GENES=1`: solo se mueven los 128 números de cada forma.
-- `examen.cpp`: el examen de estas dos redes. `e_*.csv.gz`, sus casos; `python3 res.py` los resume.
+- El entrenador es el de siempre, `../../nca.cpp`, con dos opciones. `--vida-larga 2600`: ocho ejemplares guardados de cada forma en vez de dieciséis, una letra nueva cada cuatro vueltas y esa edad máxima. `--solo-genes`: solo se mueven los 128 números de cada forma. Aquel día eran una copia aparte del programa; al juntarlos comprobamos que da los mismos números.
+- `e_*.csv.gz`: los casos del examen de estas dos redes, hecho con `../../examen/examen.cpp`; `python3 res.py` los resume.
 
 De la red de `l3` no guardamos los números, y tampoco las órdenes con las que se lanzó cada intento. El examen de la red de la página sí se puede repetir, desde `entrenamiento/`:
 
 ```
-I=registros/intento-larga-vida; T=$(mktemp -d); O="-O3 -march=native -ffast-math -fno-finite-math-only -fopenmp"
-g++ $O -DHIDN=128 $I/nca_larga.cpp -o $T/nca_larga
-g++ $O -Iexamen $I/examen.cpp -o $T/examen
-python3 targets.py && $T/examen red-ercel-30000.bin 8 $T/e.csv AB 5    # las medias salen iguales o cambian en milésimas
+T=$(mktemp -d); O="-O3 -march=native -ffast-math -fno-finite-math-only -fopenmp"
+g++ $O examen/examen.cpp -o $T/examen
+python3 targets.py && $T/examen red-ercel-30000.bin 8 $T/e.csv AB 5 --datos .    # las medias salen iguales o cambian en milésimas
 ```

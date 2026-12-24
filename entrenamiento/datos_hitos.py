@@ -1,37 +1,125 @@
-# python3 datos_hitos.py : cómo sale el logotipo en cada momento guardado del entrenamiento, y cómo envejece con cada una de las tres redes del ensayo.
-# Escribe ../web/datos-crece-formas.js. Cada rejilla de 40x40 va en base64: un byte por célula, los 4 bits altos la opacidad y los 4 bajos el tono.
-import numpy as np,json,base64,os,sys
-from mira import carga,corre
-S=40;LOGO=41;log={};SAL=sys.argv[1] if len(sys.argv)>1 else '../web/datos-crece-formas.js'
-for f in ('registros/c.log',):
-    for l in open(f):
-        p=l.split()
-        if len(p)>5 and p[1]=='perdida': log[int(p[0])]=(float(p[2]),float(p[4]))
-def emp(x):
-    a=np.clip(np.where(x[...,0]>.1,x[...,0],0),0,1);t=np.clip(x[...,2]/.8,0,1);return base64.b64encode(((np.round(a*15).astype(int)<<4)|np.round(t*15).astype(int)).astype('u1').tobytes()).decode()
-def vueltas(f): return int(np.frombuffer(open(f,'rb').read()[-8:],'<i8')[0])
-hs=[]
-for v in (200,600,1400,3000,5000,8000,12000,17000,23000,30000):
-    f=f'momentos/h{v}.bin'
-    if os.path.exists(f): hs.append(dict(v=v,g=emp(corre(carga(f),[LOGO],90,rg=np.random.default_rng(3))[0])))
-def vida(L):
-    vidas=[];T=np.load('targets.npz')['T'][L]
-    for k,f in (('nada','sin-averias-30000.bin'),('memoria','memoria-sin-averias-30000.bin'),('todo','red-ercel-30000.bin')):
-        if not os.path.exists(f): continue
-        P=carga(f);rg=np.random.default_rng(5);x=None;ant=0;g=[]
-        for n in (60,100,101,160,300,1000,2000):
-            if n==101: # la herida: un disco de radio 9, el mismo sitio para las tres
-                i,j=np.mgrid[:S,:S];x=x.copy();x[0][(i-26)**2+(j-27)**2<81]=0;g.append(dict(p='herida',g=emp(x[0])));ant=100;continue
-            x=corre(P,[L],n-ant,x,rg);ant=n;g.append(dict(p=n,g=emp(x[0]),iou=round(float((((x[0,...,0]>.5)&(T[...,0]>.5)).sum())/max(1,((x[0,...,0]>.5)|(T[...,0]>.5)).sum())),3)))
-        vidas.append(dict(red=k,vueltas=vueltas(f),pasos=g));print(L,k,[(q['p'],q.get('iou')) for q in g])
+"""Cómo sale el logotipo en cada momento del entrenamiento y cómo envejece con cada red.
+
+    python3 datos_hitos.py ../web        # ../web/datos-crece-formas.js
+
+Deja correr las redes guardadas y apunta sus dibujos: el logotipo en el paso 90 con cada una de las
+redes de momentos/, y el logotipo y la «e» hasta el paso 2.000, con la misma herida, en las tres
+redes del ensayo. Necesita targets.npz, que escribe targets.py. Con las letras de la marca,
+nuevared/duerme.py vuelve a escribir la parte de la «e».
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from exporta import dibujo_de_estado
+from mira import AQUI, LOGOTIPO, MARCA
+from mira import carga_formas, carga_pesos, corre, disco, lee_vueltas, parecido, siembra
+from registro import lee_registro
+
+CABECERA = (
+    "// Lo escribe entrenamiento/datos_hitos.py a partir de los pesos guardados y los registros.\n"
+    "Object.assign((window.DATOS??={}).crece??={},"
+)
+PASO_DE_LOS_HITOS = 90
+REDES = (
+    ("nada", "sin-averias-30000.bin"),
+    ("memoria", "memoria-sin-averias-30000.bin"),
+    ("todo", "red-ercel-30000.bin"),
+)
+HERIDA = (26, 27, 9)  # fila, columna y radio
+PASO_DE_LA_HERIDA = 100
+PASOS = (60, PASO_DE_LA_HERIDA, 160, 300, 1000, 2000)
+
+
+def vida(pesos, forma, formas, herida, vigilia_al_nacer=None):
+    """Una forma desde su primera célula hasta el paso 2.000, con una herida en el 100.
+
+    Devuelve sus dibujos en PASOS y recién herida, con el parecido a su objetivo. El azar es siempre
+    el mismo, para que solo cambie la red. Con vigilia_al_nacer las células se duermen: es lo que
+    pasan despiertas al nacer y al tocarlas la herida.
+    """
+    azar = np.random.default_rng(5)
+    estado = siembra([forma], formas.semillas)
+    vigilia = None
+    if vigilia_al_nacer is not None:
+        # de momento solo hay una célula, la primera, con un 1
+        vigilia = estado[..., 0] * vigilia_al_nacer
+    pasos = []
+    andados = 0
+    for paso in PASOS:
+        estado, vigilia = corre(pesos, [forma], paso - andados, estado, azar, vigilia)
+        andados = paso
+        logrado = parecido(estado[0, ..., 0], formas.dibujos[forma][..., 0])
+        pasos.append(dict(p=paso, g=dibujo_de_estado(estado[0]), iou=round(logrado, 3)))
+        if paso == PASO_DE_LA_HERIDA:
+            tocadas = disco(*herida)
+            estado[0][tocadas] = 0
+            if vigilia is not None:
+                vigilia[0][tocadas] = vigilia_al_nacer
+            pasos.append(dict(p="herida", g=dibujo_de_estado(estado[0])))
+    return pasos
+
+
+def vidas_del_ensayo(forma, formas):
+    """La misma forma, con la misma herida, en las tres redes."""
+    vidas = []
+    for nombre, fichero in REDES:
+        pasos = vida(carga_pesos(AQUI / fichero), forma, formas, HERIDA)
+        vidas.append(dict(red=nombre, vueltas=lee_vueltas(AQUI / fichero), pasos=pasos))
+        print(forma, nombre, [(paso["p"], paso.get("iou")) for paso in pasos])
     return vidas
-vidas=vida(LOGO);letra=dict(nombre='e',que='La primera letra de ercel, con la misma herida en las tres redes',vidas=vida(42));T=np.load('targets.npz')['T'][LOGO]
-ls=sorted(log);cur=dict(x=ls,c=[log[i][0] for i in ls])
-for k,f in (('s','registros/s.log'),('m','registros/m.log')):
-    if os.path.exists(f):
-        d={}
-        for l in open(f):
-            p=l.split()
-            if len(p)>5 and p[1]=='perdida': d[int(p[0])]=float(p[2])
-        cur[k]=[d.get(i) for i in ls]
-open(SAL,'w').write('// Lo escribe entrenamiento/datos_hitos.py a partir de los pesos guardados y los registros.\nObject.assign((window.DATOS??={}).crece??={},'+json.dumps(dict(hitos=hs,vidas=vidas,letra=letra,registro=cur,objetivo=emp(np.concatenate([T[...,:1],np.zeros((S,S,1)),T[...,2:3]],-1))))+');\n');print(len(hs),os.path.getsize(SAL)//1024,'KB')
+
+
+def dibuja_hitos(formas):
+    """El logotipo recién crecido con cada red de momentos/, siempre con el mismo azar."""
+    hitos = []
+    for fichero in sorted(AQUI.glob("momentos/h*.bin"), key=lee_vueltas):
+        estado, _ = corre(
+            carga_pesos(fichero),
+            [LOGOTIPO],
+            PASO_DE_LOS_HITOS,
+            siembra([LOGOTIPO], formas.semillas),
+            np.random.default_rng(3),
+        )
+        hitos.append(dict(v=lee_vueltas(fichero), g=dibujo_de_estado(estado[0])))
+    return hitos
+
+
+def curvas_de_error():
+    """El error de las tres redes, en las vueltas apuntadas de la que lleva la página."""
+    curvas = {}
+    for red in "csm":
+        lineas = lee_registro(AQUI / f"registros/{red}.log")
+        curvas[red] = {linea.vuelta: linea.perdida for linea in lineas}
+    vueltas = sorted(curvas["c"])
+    return dict(
+        x=vueltas,
+        **{red: [curva.get(vuelta) for vuelta in vueltas] for red, curva in curvas.items()},
+    )
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("uso: python3 datos_hitos.py carpeta-web")
+    salida = Path(sys.argv[1], "datos-crece-formas.js")
+    formas = carga_formas()
+    datos = dict(
+        hitos=dibuja_hitos(formas),
+        vidas=vidas_del_ensayo(LOGOTIPO, formas),
+        letra=dict(
+            nombre="e",
+            que="La primera letra de ercel, con la misma herida en las tres redes",
+            vidas=vidas_del_ensayo(MARCA["e"], formas),
+        ),
+        registro=curvas_de_error(),
+        objetivo=dibujo_de_estado(formas.dibujos[LOGOTIPO]),
+    )
+    salida.write_text(CABECERA + json.dumps(datos) + ");\n", encoding="utf-8")
+    print(len(datos["hitos"]), salida.stat().st_size // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()

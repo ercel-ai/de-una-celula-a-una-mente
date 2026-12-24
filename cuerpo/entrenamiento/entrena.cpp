@@ -1,5 +1,12 @@
-// Aprendizaje por refuerzo (PPO) con memoria, escrito a mano. Un agente por trozo, todos con los
+// Aprendizaje por refuerzo (PPO) con memoria, escrito a mano. Un agente por pieza, todos con los
 // mismos pesos.
+//
+// Cada ronda: todos los lotes de criaturas viven TICS_ROLLO tics con los pesos de ahora y graban un
+// rollo con lo que pasa; con esos rollos se corrigen los pesos unas cuantas veces, y otra ronda.
+// Un tic es una decisión de una criatura.
+//
+// En los bucles: t, el tic; b, la pieza; k, el mundo del lote o el número de la memoria; x, cuál
+// de los dos ángulos; i, el lote o el peso. q: 0, las piezas sueltas; 1, las unidas al centro.
 #include "mundo.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,443 +17,630 @@
 #include <string>
 #include <algorithm>
 #include <atomic>
-static double ya() {
+// segundos, para cronometrar
+static double segundos() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
-constexpr int T = 24;
-static inline vf mix_(float a, float b, vf t) {
-  return F(a) + (F(b) - F(a)) * t;
-}  // los trozos sueltos se comparan entre sí, no con los que andan
-struct Rollo {
-  vf s0[NB][MEM], obs[T][NB][SENT], pv[T + 1][NB][PV], att[T][NB], a[T][NB][2], lp[T][NB],
-      v[T + 1][NB], r[T][NB], adv[T][NB], ret[T][NB], mu[T][NB][2], mt[T][NB][2], st[NB][MEM];
-  vf fin[T];
-};
-static int NH = 4;
-template <class Fn>
-static void paral(int n, Fn fn) {
-  std::atomic<int> i{0};
-  std::vector<std::thread> t;
-  for (int h = 0; h < NH; h++)
-    t.emplace_back([&, h] {
-      int k;
-      while ((k = i++) < n) fn(k, h);
-    });
-  for (auto& x : t) x.join();
+constexpr int TICS_ROLLO = 24;
+// un número para las piezas sueltas y otro para las unidas al centro (con_centro: 0 o 1).
+// Las piezas sueltas se comparan entre sí, no con las que andan
+static inline vf segun_centro(float sueltas, float unidas, vf con_centro) {
+  return F(sueltas) + (F(unidas) - F(sueltas)) * con_centro;
 }
-int main(int c, char** v) {
-  auto arg = [&](const char* n, double d) {
-    for (int i = 1; i < c - 1; i++)
-      if (!strcmp(v[i], n)) return atof(v[i + 1]);
-    return d;
+// lo que vive un lote en una ronda, grabado: [tic][pieza]
+struct Rollo {
+  vf memoria_inicial[PIEZAS][MEM], sentidos[TICS_ROLLO][PIEZAS][SENT];
+  vf sentidos_critico[TICS_ROLLO + 1][PIEZAS][SENT_CRITICO], unida[TICS_ROLLO][PIEZAS];
+  vf accion[TICS_ROLLO][PIEZAS][2];  // lo que pidió, ya con su azar
+  vf log_prob[TICS_ROLLO][PIEZAS];   // logaritmo de lo probable que era pedir eso
+  vf valor[TICS_ROLLO + 1][PIEZAS];  // el premio futuro que esperaba el crítico
+  vf premio[TICS_ROLLO][PIEZAS];
+  vf ventaja[TICS_ROLLO][PIEZAS];   // cuánto mejor salió de lo que esperaba el crítico
+  vf retorno[TICS_ROLLO][PIEZAS];   // lo que el crítico tendría que haber esperado
+  vf media[TICS_ROLLO][PIEZAS][2];  // lo que pedía la red antes de sumarle azar. Nadie lo lee
+  // si se imita a un maestro: lo que habría pedido él, y su memoria en el último tic
+  vf media_maestro[TICS_ROLLO][PIEZAS][2], memoria_maestro[PIEZAS][MEM];
+  vf acaba[TICS_ROLLO];  // 1 si la criatura se acaba en ese tic
+};
+static int N_HILOS = 4;
+// llama a tarea(i, hilo) para cada i de 0 a n-1, repartidas entre los hilos
+template <class Fn>
+static void paral(int n, Fn tarea) {
+  std::atomic<int> siguiente{0};
+  std::vector<std::thread> hilos;
+  for (int h = 0; h < N_HILOS; h++)
+    hilos.emplace_back([&, h] {
+      int i;
+      while ((i = siguiente++) < n) tarea(i, h);
+    });
+  for (auto& x : hilos) x.join();
+}
+namespace {
+// lo que acumula cada hilo por su cuenta. En los pares, 0 son las piezas sueltas y 1 las unidas
+struct Hilo {
+  Pesos gradiente;
+  double kl, n_kl;  // cuánto ha cambiado lo que hace la red, y de cuántas decisiones es la suma
+  double perdida_accion, perdida_valor, sin_uso;  // sin_uso: nadie lo lee
+  double exceso;                                  // cuánto se salen de -1..1 los ángulos que pide
+  // diferencia con lo que pide el maestro, al cuadrado, y de cuántos ángulos es la suma
+  double error_imita[2], n_imita[2];
+  double maestro2[2];  // lo que pide el maestro, al cuadrado
+  Paso pasos[TICS_ROLLO];
+};
+}  // namespace
+
+// ---------- para empezar ----------
+// los pesos con los que se empieza desde cero
+EN_LINEA void sortea_pesos(Pesos& pesos, Azar& azar) {
+  auto sortea = [&](float* matriz, int n_ent, int n_sal, float escala) {
+    for (int i = 0; i < n_ent * n_sal; i++) matriz[i] = azar.normal() * escala / sqrtf(n_ent);
   };
-  auto args = [&](const char* n, const char* d) -> std::string {
-    for (int i = 1; i < c - 1; i++)
-      if (!strcmp(v[i], n)) return v[i + 1];
-    return d;
+  sortea(pesos.W1[0], ENT, H1, 1.3f);
+  sortea(pesos.W2[0], H1, H2, 1.3f);
+  sortea(pesos.Wo[0], H2, SAL, .8f);
+  for (int i = 0; i < H2; i++) {  // al principio, casi sin mover los músculos
+    pesos.Wo[i][MEM] *= .05f;
+    pesos.Wo[i][MEM + 1] *= .05f;
+  }
+  sortea(pesos.critico_W1[0], H2 + SENT_CRITICO, H_CRITICO, 1.3f);
+  sortea(pesos.critico_W2[0], H_CRITICO, 1, .3f);
+  // memoria de todos los ritmos: de la que se renueva despacio a la que se renueva deprisa
+  for (int k = 0; k < MEM; k++) pesos.ritmo[k] = -1.5f + 3.f * k / (MEM - 1);
+  pesos.log_desv[0] = pesos.log_desv[1] = -.7f;
+}
+// ---------- para vivir (paso 2 de main) ----------
+// lo que notan las piezas en este tic, al rollo
+EN_LINEA void graba_lo_que_nota(const Mundo& mundo, Rollo& rollo, int t) {
+  memcpy(rollo.sentidos[t], mundo.sentidos, sizeof mundo.sentidos);
+  memcpy(rollo.sentidos_critico[t], mundo.sentidos_critico, sizeof mundo.sentidos_critico);
+  memcpy(rollo.unida[t], mundo.cuerpo.unida, sizeof mundo.cuerpo.unida);
+}
+// una decisión y su valor sin mover nada: deja en 'media' los ángulos y en 'paso', lo que espera
+// el crítico
+EN_LINEA void piensa_y_valora(const Pesos& pesos, const Mundo& mundo, vf (&media)[PIEZAS][2],
+                              Paso& paso) {
+  vf memoria_nueva[PIEZAS][MEM];
+  piensa(pesos, mundo.cuerpo.n_patas, mundo.sentidos, mundo.cuerpo.unida, mundo.memoria,
+         memoria_nueva, media, paso);
+  valora(pesos, mundo.cuerpo.n_patas, mundo.sentidos_critico, paso);
+}
+// lo que espera el crítico después del último tic
+EN_LINEA void valora_el_final(const Pesos& pesos, const Mundo& mundo, Rollo& rollo, Paso& paso) {
+  vf media[PIEZAS][2];
+  piensa_y_valora(pesos, mundo, media, paso);
+  memcpy(rollo.valor[TICS_ROLLO], paso.valor, sizeof paso.valor);
+}
+// Hace lo que se ha decidido y mira qué pasa. Las criaturas rotas nacen otra vez; las que acaban
+// por tiempo, todavía no
+EN_LINEA void avanza_un_tic(Mundo& mundo, const vf (&accion)[PIEZAS][2], vi& rotos, vi& acabados) {
+  mundo.actua(accion);
+  mundo.fisica();
+  mundo.azares();
+  acabados = mundo.acaba(rotos);
+  if (alguno(rotos)) {
+    for (int k = 0; k < W; k++)
+      if (rotos[k]) mundo.nace(k);
+  }
+  mundo.mide();
+}
+
+// ---------- para aprender (paso 3 de main) ----------
+// suma, cuadrado y cuántas son las ventajas de los lotes orden[desde..hasta-1]: de las piezas
+// sueltas (0) y de las unidas al centro (1)
+EN_LINEA void suma_ventajas(const std::vector<std::unique_ptr<Rollo>>& rollos,
+                            const std::vector<std::unique_ptr<Mundo>>& mundos,
+                            const std::vector<int>& orden, int desde, int hasta, double (&suma)[2],
+                            double (&suma2)[2], double (&cuantas)[2]) {
+  for (int i = desde; i < hasta; i++) {
+    Rollo& rollo = *rollos[orden[i]];
+    int n = mundos[orden[i]]->cuerpo.n_piezas();
+    for (int t = 0; t < TICS_ROLLO; t++)
+      for (int b = 1; b < n; b++) {
+        vf con_centro = rollo.sentidos_critico[t][b][0];
+        for (int q = 0; q < 2; q++) {
+          vf cuenta = rollo.unida[t][b] * (q ? con_centro : F(1) - con_centro);
+          vf ventaja = rollo.ventaja[t][b];
+          suma[q] += suma_mundos(ventaja * cuenta);
+          suma2[q] += suma_mundos(ventaja * ventaja * cuenta);
+          cuantas[q] += suma_mundos(cuenta);
+        }
+      }
+  }
+}
+// Cuántas veces más probable es ahora lo que hizo una pieza que cuando lo hizo (razon), y su
+// logaritmo. desvio: lo que puso el azar en cada ángulo, visto desde la red de ahora
+EN_LINEA void mide_razon(const vf (&accion)[2], const vf (&media)[2],
+                         const float (&inv_varianza)[2], const Pesos& pesos,
+                         const vf& log_prob_antes, vf (&desvio)[2], vf& log_razon, vf& razon) {
+  vf log_prob = F(0);
+  for (int x = 0; x < 2; x++) {
+    desvio[x] = accion[x] - media[x];
+    log_prob -= desvio[x] * desvio[x] * (.5f * inv_varianza[x]) + F(pesos.log_desv[x]);
+  }
+  log_razon = acota(log_prob - log_prob_antes, -3, 3);
+  for (int k = 0; k < W; k++) razon[k] = expf(log_razon[k]);
+}
+// apunta para el cuaderno cuánto se parece un ángulo al que pide el maestro. cuenta: 1 en los
+// mundos en que esa pieza mueve algo
+EN_LINEA void compara_con_maestro(const Rollo& rollo, int t, int b, int x,
+                                  const vf (&media)[PIEZAS][2], const vf& cuenta, Hilo& hilo) {
+  vf con_centro = rollo.sentidos_critico[t][b][0];
+  vf diferencia = media[b][x] - rollo.media_maestro[t][b][x];
+  for (int q = 0; q < 2; q++) {
+    vf cuenta_q = cuenta * (q ? con_centro : F(1) - con_centro);
+    hilo.error_imita[q] += suma_mundos(diferencia * diferencia * cuenta_q);
+    hilo.maestro2[q] +=
+        suma_mundos(rollo.media_maestro[t][b][x] * rollo.media_maestro[t][b][x] * cuenta_q);
+    hilo.n_imita[q] += suma_mundos(cuenta_q);
+  }
+}
+// la vuelta atrás de un rollo entero, del último tic al primero. d_media y d_valor: derivadas de
+// la pérdida respecto a los ángulos que pide la red y al valor del crítico, [tic][pieza]
+EN_LINEA void vuelve_atras(const Pesos& pesos, const PesosTraspuestos& traspuestos,
+                           const Rollo& rollo, int n_patas, int n, Hilo& hilo,
+                           const vf (*d_media)[PIEZAS][2], const vf (*d_valor)[PIEZAS]) {
+  vf d_memoria_nueva[PIEZAS][MEM], d_memoria[PIEZAS][MEM];
+  memset(d_memoria_nueva, 0, sizeof d_memoria_nueva);
+  for (int t = TICS_ROLLO - 1; t >= 0; t--) {
+    vf sigue = F(1) - rollo.acaba[t];
+    for (int b = 0; b < n; b++)
+      for (int k = 0; k < MEM; k++) d_memoria_nueva[b][k] *= sigue;
+    memset(d_memoria, 0, sizeof d_memoria);
+    aprende(pesos, traspuestos, n_patas, rollo.unida[t], hilo.pasos[t], d_memoria_nueva, d_memoria,
+            d_media[t], d_valor[t], hilo.gradiente);
+    memcpy(d_memoria_nueva, d_memoria, sizeof d_memoria);
+  }
+}
+// suma al gradiente del primer hilo los de los demás
+EN_LINEA void junta_gradientes(std::vector<std::unique_ptr<Hilo>>& hilos, float* gradiente) {
+  for (int h = 1; h < N_HILOS; h++) {
+    float* otro = (float*)&hilos[h]->gradiente;
+    for (int i = 0; i < N_PESOS; i++) gradiente[i] += otro[i];
+  }
+}
+// una corrección de los pesos con el método Adam. momento1 y momento2: medias móviles del
+// gradiente y de su cuadrado. Como empiezan en cero, al principio se quedan cortas: arranque1 y
+// arranque2 dicen qué parte llevan ya llena. recorte: por cuánto se multiplica antes el gradiente
+EN_LINEA void adam(float* peso, const float* gradiente, float* momento1, float* momento2,
+                   double recorte, const double& ritmo_aprendizaje, double arranque1,
+                   double arranque2) {
+  for (int i = 0; i < N_PESOS; i++) {
+    double x = gradiente[i] * recorte;
+    momento1[i] = .9f * momento1[i] + .1f * x;
+    momento2[i] = .999f * momento2[i] + .001f * x * x;
+    peso[i] -=
+        ritmo_aprendizaje * (momento1[i] / arranque1) / (sqrt(momento2[i] / arranque2) + 1e-6);
+  }
+}
+
+// ---------- para contar cómo va (paso 4 de main) ----------
+// lo que se cuenta en la pantalla, sumado de todos los mundos: ver las medidas de Mundo
+struct Cuaderno {
+  double avance[8] = {}, n_avance[8] = {}, suelta = 0, n_suelta = 0, altura = 0, n_altura = 0;
+};
+// lo suma, y lo deja a cero en los mundos
+EN_LINEA void recoge_medidas(std::vector<std::unique_ptr<Mundo>>& mundos, Cuaderno& c) {
+  for (auto& m : mundos) {
+    for (int i = 0; i < 8; i++) {
+      c.avance[i] += m->suma_avance[i];
+      c.n_avance[i] += m->n_avance[i];
+      m->suma_avance[i] = m->n_avance[i] = 0;
+    }
+    c.suelta += m->suma_avance_suelta;
+    c.n_suelta += m->n_avance_suelta;
+    c.altura += m->suma_altura;
+    c.n_altura += m->n_altura;
+    m->suma_avance_suelta = m->n_avance_suelta = m->suma_altura = m->n_altura = 0;
+  }
+}
+
+int main(int argc, char** argv) {
+  // ---------- opciones de la consola ----------
+  auto opcion = [&](const char* nombre, double por_defecto) {
+    for (int i = 1; i < argc - 1; i++)
+      if (!strcmp(argv[i], nombre)) return atof(argv[i + 1]);
+    return por_defecto;
   };
-  NERVIO = arg("-nervio", 1);
-  RUMBO = arg("-rumbo", 1);
-  const double cie0 = arg("-cie0", 0), cie1 = arg("-cie1", 0), cieA = arg("-ciea", 0),
-               cieB = arg("-cieb",
-                          1);  // de tics cieA a cieB, la parte de mundos «ciegos» va de cie0 a cie1
-  // segunda parte: a las patas se les deja de decir hacia dónde ir. Durante «imi» decisiones imita
-  // a la red que era antes, que sí lo sabía; luego sigue practicando sola
-  static Pesos MA;
-  const std::string maestro = args("-maestro", "");
-  const double imiN = arg("-imi", 0), imiA = arg("-imi0", 0), imiB = arg("-imib", 1),
-               imiX = arg("-imax", 1), imiM = arg("-imin", 0);
-  const float imiS = arg("-imis", 1);
-  const bool mudoM = arg("-mnervio", 1) < .5;
-  double imi = 0;
-  if (maestro.size()) {
-    FILE* f = fopen(maestro.c_str(), "rb");
-    if (!f || fread((float*)&MA, 4, NP, f) != NP) {
+  auto opcion_texto = [&](const char* nombre, const char* por_defecto) -> std::string {
+    for (int i = 1; i < argc - 1; i++)
+      if (!strcmp(argv[i], nombre)) return argv[i + 1];
+    return por_defecto;
+  };
+  NERVIO = opcion("-nervio", 1);
+  RUMBO = opcion("-rumbo", 1);
+  // qué parte de los mundos son «ciegos» (ver CIEGAS): de los tics ciegas_desde a ciegas_hasta,
+  // va de ciegas_primero a ciegas_luego
+  const double ciegas_primero = opcion("-cie0", 0), ciegas_luego = opcion("-cie1", 0);
+  const double ciegas_desde = opcion("-ciea", 0), ciegas_hasta = opcion("-cieb", 1);
+  // segunda parte: a las patas se les deja de decir hacia dónde ir. Al principio imita a la red
+  // que era antes, que sí lo sabía; lo va dejando durante «imi» tics y sigue practicando sola
+  static Pesos maestro;
+  const std::string fichero_maestro = opcion_texto("-maestro", "");
+  const double imita_tics = opcion("-imi", 0);     // en cuántos tics deja de imitar
+  const double imita_espera = opcion("-imi0", 0);  // tics antes de empezar a dejarlo
+  const double imita_fuerza = opcion("-imib", 1);  // cuánto pesa parecerse al maestro
+  const double imita_maximo = opcion("-imax", 1), imita_minimo = opcion("-imin", 0);
+  const float imita_sueltas = opcion("-imis", 1);        // cuánto más pesa en las piezas sueltas
+  const bool maestro_mudo = opcion("-mnervio", 1) < .5;  // el maestro no oía a las demás piezas
+  // de 0 a 1: cuánto imita ahora; lo demás, practicar. No sale de imita_minimo..imita_maximo
+  double imita = 0;
+  if (fichero_maestro.size()) {
+    FILE* f = fopen(fichero_maestro.c_str(), "rb");
+    if (!f || fread((float*)&maestro, 4, N_PESOS, f) != N_PESOS) {
       puts("no puedo leer al maestro");
       return 1;
     }
     fclose(f);
   }
-  const bool JUNTA =
-      arg("-junta", 0) > 0;  // ensayos: sin mensajes; una sola normalización para todos
-  NH = (int)arg("-h", 4);
-  int NL = (int)arg("-lotes", 96), EP = (int)arg("-ep", 3), MB = (int)arg("-mb", 4);
-  double prim = 0;
-  double lim = arg("-tics", 1e8), lr = arg("-lr", 1e-3), ent = arg("-ent", .003),
-         gam = arg("-gam", .98), lam = .95, kl0 = arg("-kl", .012), lrmin = arg("-lrmin", 5e-5),
-         lrmax = arg("-lrmax", 1e-2), suave = arg("-suave", .1), lsm = arg("-lsm", -1.6);
-  std::string sal = args("-o", "r"), ini = args("-i", "");
-  double cur = arg("-cur", 3e7);
-  double curA = arg("-cur0", 0);
-  float peso_s = arg("-ps", 1.);
-  double cab0 = arg("-cable", 1e18);
-  Azar z{(uint64_t)arg("-sem", 1) * 7919 + 13};
-  static Pesos P;
-  float* p = (float*)&P;
-  memset(p, 0, sizeof P);
-  auto ini_ = [&](float* w, int a, int b, float g) {
-    for (int i = 0; i < a * b; i++) w[i] = z.n() * g / sqrtf(a);
-  };
-  ini_(P.W1[0], ENT, H1, 1.3f);
-  ini_(P.W2[0], H1, H2, 1.3f);
-  ini_(P.Wo[0], H2, SAL, .8f);
-  for (int i = 0; i < H2; i++) {
-    P.Wo[i][MEM] *= .05f;
-    P.Wo[i][MEM + 1] *= .05f;
-  }
-  ini_(P.V1[0], H2 + PV, HV, 1.3f);
-  ini_(P.V2[0], HV, 1, .3f);
-  for (int k = 0; k < MEM; k++) P.al[k] = -1.5f + 3.f * k / (MEM - 1);
-  P.ls[0] = P.ls[1] = -.7f;
-  double tics0 = 0;
-  if (ini.size()) {
-    FILE* f = fopen(ini.c_str(), "rb");
-    if (!f || fread(p, 4, NP, f) != NP) {
+  // para ensayos: una sola media y desviación de las ventajas para todas las piezas, en vez de una
+  // para las sueltas y otra para las unidas al centro
+  const bool normaliza_junto = opcion("-junta", 0) > 0;
+  N_HILOS = (int)opcion("-h", 4);
+  int n_lotes = (int)opcion("-lotes", 96);  // de W criaturas cada uno
+  int vueltas = (int)opcion("-ep", 3);      // veces que se repasan los rollos de cada ronda
+  // en cuántas tandas de lotes se parte cada vuelta. Con cada tanda se corrigen los pesos una vez
+  int n_tandas = (int)opcion("-mb", 4);
+  // con -guarda: por cuánto se multiplica la espera hasta guardar otra vez
+  double crece_espera = 0;
+  double tics_totales = opcion("-tics", 1e8);
+  double ritmo_aprendizaje = opcion("-lr", 1e-3);  // tamaño de las correcciones
+  double entropia = opcion("-ent", .003);          // premio por seguir probando cosas
+  double descuento = opcion("-gam", .98);          // cuánto vale un premio un tic más tarde
+  double lambda = .95;  // cuánto se fían las ventajas de lo vivido, y no del crítico
+  double kl_buscada = opcion("-kl", .012);  // cuánto se quiere que cambie la red en cada ronda
+  double ritmo_aprendizaje_minimo = opcion("-lrmin", 5e-5),
+         ritmo_aprendizaje_maximo = opcion("-lrmax", 1e-2);
+  double suavidad = opcion("-suave", .1);  // cuánto cuesta que dos gestos seguidos sean distintos
+  double log_desv_minimo = opcion("-lsm", -1.6);  // el azar de los ángulos no baja de aquí
+  // cómo empiezan los nombres de los ficheros que escribe, y con qué pesos arranca
+  std::string salida = opcion_texto("-o", "r"), inicial = opcion_texto("-i", "");
+  double dificultad_tics = opcion("-cur", 3e7);  // en cuántos tics llega a la dificultad máxima
+  double dificultad_desde = opcion("-cur0", 0);  // y en cuál empieza a subir
+  float peso_sueltas = opcion("-ps", 1.);        // cuánto cuentan las piezas sueltas
+  double cables_desde = opcion("-cable", 1e18);  // tic en que empiezan a cruzarse los cables
+
+  // ---------- los pesos: al azar o los de un fichero ----------
+  Azar azar{(uint64_t)opcion("-sem", 1) * 7919 + 13};
+  static Pesos pesos;
+  float* peso = (float*)&pesos;  // los mismos, en fila
+  memset(peso, 0, sizeof pesos);
+  sortea_pesos(pesos, azar);
+  double tics_previos = 0;  // los que ya había practicado la red del fichero
+  if (inicial.size()) {
+    FILE* f = fopen(inicial.c_str(), "rb");
+    if (!f || fread(peso, 4, N_PESOS, f) != N_PESOS) {
       puts("no puedo leer");
       return 1;
     }
     double t;
-    if (fread(&t, 8, 1, f) == 1) tics0 = t;
+    if (fread(&t, 8, 1, f) == 1) tics_previos = t;
     fclose(f);
-    if (arg("-ls", 9) < 9) P.ls[0] = P.ls[1] = arg("-ls", 0);
+    if (opcion("-ls", 9) < 9) pesos.log_desv[0] = pesos.log_desv[1] = opcion("-ls", 0);
   }
-  static float m1[NP], m2[NP];
-  double paso = 0;
-  Suelos su;
-  su.crea(32, 99);
-  Mando md;
-  std::vector<std::unique_ptr<Mundo>> M(NL);
-  std::vector<std::unique_ptr<Rollo>> R(NL);
-  const int pl[8] = {4, 5, 6, 4, 3, 5, 4, 6};
-  for (int i = 0; i < NL; i++) {
-    M[i].reset(new (std::align_val_t(64)) Mundo);
-    R[i].reset(new (std::align_val_t(64)) Rollo);
-    M[i]->crea(pl[i % 8], i * 1234567ull + arg("-sem", 1) * 99991, &su, &md);
+
+  // ---------- mundos, rollos e hilos ----------
+  static float momento1[N_PESOS], momento2[N_PESOS];  // de Adam: medias del gradiente y su cuadrado
+  double correcciones = 0;                            // las que lleva hechas a los pesos
+  Suelos suelos;
+  suelos.crea(32, 99);
+  Mando mando;
+  std::vector<std::unique_ptr<Mundo>> mundos(n_lotes);
+  std::vector<std::unique_ptr<Rollo>> rollos(n_lotes);
+  const int PATAS_DE_LOTE[8] = {4, 5, 6, 4, 3, 5, 4, 6};
+  for (int i = 0; i < n_lotes; i++) {
+    mundos[i].reset(new (std::align_val_t(64)) Mundo);
+    rollos[i].reset(new (std::align_val_t(64)) Rollo);
+    mundos[i]->crea(PATAS_DE_LOTE[i % 8], i * 1234567ull + opcion("-sem", 1) * 99991, &suelos,
+                    &mando);
   }
-  struct Hilo {
-    Pesos G;
-    double kl, nk, pl, vl, en, sat, ei[2], en2[2], em[2];
-    Paso z[T];
+  std::vector<std::unique_ptr<Hilo>> hilos(N_HILOS);
+  for (auto& h : hilos) h.reset(new (std::align_val_t(64)) Hilo);
+  static PesosTraspuestos traspuestos;
+  double tics = tics_previos, empieza = segundos(), ultimo_aviso = empieza;
+  double proximo_guardado = opcion("-guarda", 0) > 0 ? tics_previos
+                            : tics_previos           ? tics_previos * 1.25
+                                                     : 1;
+  int ronda = 0;
+  // de 0 a 1, según pasan los tics
+  auto rampa = [&](double desde, double cuantos_tics) {
+    return std::min(1., std::max(0., (tics - desde) / cuantos_tics));
   };
-  std::vector<std::unique_ptr<Hilo>> H(NH);
-  for (auto& h : H) h.reset(new (std::align_val_t(64)) Hilo);
-  static Tras tr;
-  double tics = tics0, t0 = ya(), tl = t0,
-         prox = arg("-guarda", 0) > 0 ? tics0
-                : tics0               ? tics0 * 1.25
-                                      : 1;
-  int it = 0;
-  auto guarda = [&](std::string n) {
-    FILE* f = fopen(n.c_str(), "wb");
-    fwrite(p, 4, NP, f);
+  auto guarda = [&](std::string nombre) {
+    FILE* f = fopen(nombre.c_str(), "wb");
+    fwrite(peso, 4, N_PESOS, f);
     fwrite(&tics, 8, 1, f);
     fclose(f);
   };
-  while (tics < lim) {
-    double u = std::min(1., std::max(0., (tics - curA) / cur));
-    md.suelo = u;
-    md.rotura = std::min(1., .6 + u);
-    md.empuje = u;
-    CIEGAS = cie1 > 0
-                 ? cie0 + (cie1 - cie0) * std::min(1., std::max(0., (tics - cieA) / (cieB - cieA)))
-                 : 0;
-    md.cable = std::min(1., std::max(0., (tics - cab0) / 4e6));
-    if (tics >= prox) {
-      char b[256];
-      snprintf(b, 256, "%s_%011.0f.bin", sal.c_str(), tics);
-      guarda(b);
-      prox = arg("-guarda", 0) > 0 ? tics + arg("-guarda", 0) * (prim += prim * .35 + .02)
-                                   : std::max(tics * 1.25, 1e5);
+  while (tics < tics_totales) {
+    // ---------- 1. la dificultad de esta ronda, y guardar si toca ----------
+    double dificultad = rampa(dificultad_desde, dificultad_tics);
+    mando.suelo = dificultad;
+    mando.rotura = std::min(1., .6 + dificultad);
+    mando.empuje = dificultad;
+    CIEGAS =
+        ciegas_luego > 0
+            ? ciegas_primero + (ciegas_luego - ciegas_primero) *
+                                   std::min(1., std::max(0., (tics - ciegas_desde) /
+                                                                 (ciegas_hasta - ciegas_desde)))
+            : 0;
+    mando.cable = rampa(cables_desde, 4e6);
+    if (tics >= proximo_guardado) {
+      char nombre[256];
+      snprintf(nombre, 256, "%s_%011.0f.bin", salida.c_str(), tics);
+      guarda(nombre);
+      proximo_guardado =
+          opcion("-guarda", 0) > 0
+              ? tics + opcion("-guarda", 0) * (crece_espera += crece_espera * .35 + .02)
+              : std::max(tics * 1.25, 1e5);
     }
-    if (maestro.size() && imiN > 0)
-      imi = std::min(imiX, std::max(imiM, 1 - std::max(0., tics - tics0 - imiA) / imiN));
-    float sg[2] = {expf(P.ls[0]), expf(P.ls[1])};
-    paral(NL, [&](int l, int h) {
-      Mundo& m = *M[l];
-      Rollo& r = *R[l];
-      Paso& zz = H[h]->z[0];
-      int n = m.c.nb();
-      memcpy(r.s0, m.s, sizeof m.s);
-      for (int t = 0; t < T; t++) {
-        vf s1[NB][MEM], mu[NB][2], a[NB][2];
-        memcpy(r.obs[t], m.obs, sizeof m.obs);
-        memcpy(r.pv[t], m.pv, sizeof m.pv);
-        memcpy(r.att[t], m.c.att, sizeof m.c.att);
-        piensa(P, m.c.L, m.obs, m.c.att, m.s, s1, mu, zz);
-        valora(P, m.c.L, m.pv, zz);
-        memcpy(r.v[t], zz.v, sizeof zz.v);
-        memcpy(r.mu[t], mu, sizeof mu);
-        if (imi > 0) {
-          static thread_local Paso zm;
-          vf ob[NB][SENT], s2[NB][MEM], at[NB];
-          memcpy(ob, m.obs, sizeof ob);
+    if (fichero_maestro.size() && imita_tics > 0)
+      imita = std::min(imita_maximo,
+                       std::max(imita_minimo,
+                                1 - std::max(0., tics - tics_previos - imita_espera) / imita_tics));
+    float desv[2] = {expf(pesos.log_desv[0]), expf(pesos.log_desv[1])};
+
+    // ---------- 2. vivir: cada lote graba su rollo ----------
+    paral(n_lotes, [&](int lote, int hilo) {
+      Mundo& mundo = *mundos[lote];
+      Rollo& rollo = *rollos[lote];
+      Paso& paso = hilos[hilo]->pasos[0];
+      int n = mundo.cuerpo.n_piezas();
+      memcpy(rollo.memoria_inicial, mundo.memoria, sizeof mundo.memoria);
+      for (int t = 0; t < TICS_ROLLO; t++) {
+        // pensar
+        vf memoria_nueva[PIEZAS][MEM], media[PIEZAS][2], accion[PIEZAS][2];
+        graba_lo_que_nota(mundo, rollo, t);
+        piensa(pesos, mundo.cuerpo.n_patas, mundo.sentidos, mundo.cuerpo.unida, mundo.memoria,
+               memoria_nueva, media, paso);
+        valora(pesos, mundo.cuerpo.n_patas, mundo.sentidos_critico, paso);
+        memcpy(rollo.valor[t], paso.valor, sizeof paso.valor);
+        memcpy(rollo.media[t], media, sizeof media);
+        if (imita > 0) {  // qué habría pedido el maestro, que sabe el rumbo en todas las piezas
+          static thread_local Paso paso_maestro;
+          vf sentidos[PIEZAS][SENT], memoria_maestro[PIEZAS][MEM], unida[PIEZAS];
+          memcpy(sentidos, mundo.sentidos, sizeof sentidos);
           for (int b = 0; b < n; b++) {
-            at[b] = mudoM ? F(0) : m.c.att[b];
-            for (int x = 0; x < 3; x++) ob[b][3 + x] = m.guia[b][x];
+            unida[b] = maestro_mudo ? F(0) : mundo.cuerpo.unida[b];
+            for (int x = 0; x < 3; x++) sentidos[b][3 + x] = mundo.guia[b][x];
           }
-          piensa(MA, m.c.L, ob, at, r.st, s2, r.mt[t], zm);
-          memcpy(r.st, s2, sizeof s2);
+          piensa(maestro, mundo.cuerpo.n_patas, sentidos, unida, rollo.memoria_maestro,
+                 memoria_maestro, rollo.media_maestro[t], paso_maestro);
+          memcpy(rollo.memoria_maestro, memoria_maestro, sizeof memoria_maestro);
         }
+        // sumarle azar, y apuntar cómo de probable era
         for (int b = 0; b < n; b++) {
-          r.lp[t][b] = F(0);
+          rollo.log_prob[t][b] = F(0);
           for (int x = 0; x < 2; x++) {
-            vf e;
-            for (int k = 0; k < W; k++) e[k] = m.z.n();
-            a[b][x] = mu[b][x] + e * sg[x];
-            r.lp[t][b] -= e * e * .5f + F(P.ls[x]);
+            vf suerte;
+            for (int k = 0; k < W; k++) suerte[k] = mundo.azar.normal();
+            accion[b][x] = media[b][x] + suerte * desv[x];
+            rollo.log_prob[t][b] -= suerte * suerte * .5f + F(pesos.log_desv[x]);
           }
         }
-        memcpy(r.a[t], a, sizeof a);
-        memcpy(m.s, s1, sizeof s1);
-        m.actua(a);
-        m.fisica();
-        m.azares();
-        vi mal, f;
-        f = m.acaba(mal);
-        if (alguno(mal)) {
-          for (int k = 0; k < W; k++)
-            if (mal[k]) m.nace(k);
-        }
-        m.mide();
-        for (int b = 0; b < n; b++) r.r[t][b] = sel(mal, F(-1), clampv(m.rec[b], -1, 1));
-        r.fin[t] = sel(f, F(1), F(0));
-        if (imi > 0)
+        // hacerlo, y ver qué pasa
+        memcpy(rollo.accion[t], accion, sizeof accion);
+        memcpy(mundo.memoria, memoria_nueva, sizeof memoria_nueva);
+        vi rotos, acabados;
+        avanza_un_tic(mundo, accion, rotos, acabados);
+        for (int b = 0; b < n; b++)  // romperse cuesta un punto
+          rollo.premio[t][b] = elige(rotos, F(-1), acota(mundo.premio[b], -1, 1));
+        rollo.acaba[t] = elige(acabados, F(1), F(0));
+        if (imita > 0)
           for (int b = 0; b < n; b++)
-            for (int k = 0; k < MEM; k++) r.st[b][k] *= F(1) - r.fin[t];
-        vi corte = f & ~mal;
-        if (alguno(corte)) {  // se acaba el tiempo, no la vida: se añade lo que valía seguir
-          vf s2[NB][MEM];
-          piensa(P, m.c.L, m.obs, m.c.att, m.s, s2, mu, zz);
-          valora(P, m.c.L, m.pv, zz);
-          for (int b = 0; b < n; b++) r.r[t][b] += sel(corte, zz.v[b] * (float)gam, F(0));
+            for (int k = 0; k < MEM; k++) rollo.memoria_maestro[b][k] *= F(1) - rollo.acaba[t];
+        vi sin_tiempo = acabados & ~rotos;
+        if (alguno(sin_tiempo)) {
+          // se acaba el tiempo, no la vida: se añade lo que valía seguir
+          piensa_y_valora(pesos, mundo, media, paso);
+          for (int b = 0; b < n; b++)
+            rollo.premio[t][b] += elige(sin_tiempo, paso.valor[b] * (float)descuento, F(0));
           for (int k = 0; k < W; k++)
-            if (corte[k]) m.nace(k);
-          m.mide();
+            if (sin_tiempo[k]) mundo.nace(k);
+          mundo.mide();
         }
       }
-      {
-        vf s1[NB][MEM], mu[NB][2];
-        piensa(P, m.c.L, m.obs, m.c.att, m.s, s1, mu, zz);
-        valora(P, m.c.L, m.pv, zz);
-        memcpy(r.v[T], zz.v, sizeof zz.v);
-      }
+      valora_el_final(pesos, mundo, rollo, paso);
+      // ventajas, del último tic al primero (GAE)
       for (int b = 0; b < n; b++) {
-        vf g = F(0);
-        for (int t = T - 1; t >= 0; t--) {
-          vf nf = F(1) - r.fin[t];
-          vf d = r.r[t][b] + r.v[t + 1][b] * nf * (float)gam - r.v[t][b];
-          g = d + g * nf * (float)(gam * lam);
-          r.adv[t][b] = g;
-          r.ret[t][b] = g + r.v[t][b];
+        vf ventaja = F(0);
+        for (int t = TICS_ROLLO - 1; t >= 0; t--) {
+          vf sigue = F(1) - rollo.acaba[t];
+          vf sorpresa = rollo.premio[t][b] + rollo.valor[t + 1][b] * sigue * (float)descuento -
+                        rollo.valor[t][b];
+          ventaja = sorpresa + ventaja * sigue * (float)(descuento * lambda);
+          rollo.ventaja[t][b] = ventaja;
+          rollo.retorno[t][b] = ventaja + rollo.valor[t][b];
         }
       }
     });
-    double tn = 0;
-    for (int l = 0; l < NL; l++) tn += T * W;
-    tics += tn;
-    double kls = 0, nks = 0, pls = 0, vls = 0, sats = 0;
-    std::vector<int> ord(NL);
-    for (int i = 0; i < NL; i++) ord[i] = i;
-    for (int e = 0; e < EP; e++) {
-      for (int i = NL - 1; i > 0; i--) std::swap(ord[i], ord[z.u() % (i + 1)]);
-      for (int mb = 0; mb < MB; mb++) {
-        int a0 = mb * NL / MB, a1 = (mb + 1) * NL / MB;
-        trasponer(P, tr);
-        double sa[2] = {}, sq[2] = {}, nn[2] = {};
-        for (int i = a0; i < a1; i++) {
-          Rollo& r = *R[ord[i]];
-          int n = M[ord[i]]->c.nb();
-          for (int t = 0; t < T; t++)
-            for (int b = 1; b < n; b++) {
-              vf u = r.pv[t][b][0];
-              for (int q = 0; q < 2; q++) {
-                vf w = r.att[t][b] * (q ? u : F(1) - u), x = r.adv[t][b];
-                sa[q] += suma(x * w);
-                sq[q] += suma(x * x * w);
-                nn[q] += suma(w);
-              }
-            }
-        }
-        float med[2], des[2];
-        double na = nn[0] + nn[1];
-        if (JUNTA) {
-          sa[0] = sa[1] = sa[0] + sa[1];
-          sq[0] = sq[1] = sq[0] + sq[1];
-          nn[0] = nn[1] = nn[0] + nn[1];
+    double tics_ronda = 0;
+    for (int l = 0; l < n_lotes; l++) tics_ronda += TICS_ROLLO * W;
+    tics += tics_ronda;
+
+    // ---------- 3. aprender: unas vueltas a todos los rollos, por tandas ----------
+    double kl_ronda = 0, n_kl_ronda = 0, perdida_accion = 0, perdida_valor = 0, exceso = 0;
+    std::vector<int> orden(n_lotes);
+    for (int i = 0; i < n_lotes; i++) orden[i] = i;
+    for (int vuelta = 0; vuelta < vueltas; vuelta++) {
+      for (int i = n_lotes - 1; i > 0; i--) std::swap(orden[i], orden[azar.entero() % (i + 1)]);
+      for (int tanda = 0; tanda < n_tandas; tanda++) {
+        int desde = tanda * n_lotes / n_tandas, hasta = (tanda + 1) * n_lotes / n_tandas;
+        trasponer(pesos, traspuestos);
+        // 3a. media y desviación de las ventajas: de las piezas sueltas (0) y de las unidas (1)
+        double suma[2] = {}, suma2[2] = {}, cuantas[2] = {};
+        suma_ventajas(rollos, mundos, orden, desde, hasta, suma, suma2, cuantas);
+        float media_ventaja[2], desv_ventaja[2];
+        double n_acciones = cuantas[0] + cuantas[1];
+        if (normaliza_junto) {
+          suma[0] = suma[1] = suma[0] + suma[1];
+          suma2[0] = suma2[1] = suma2[0] + suma2[1];
+          cuantas[0] = cuantas[1] = cuantas[0] + cuantas[1];
         }
         for (int q = 0; q < 2; q++) {
-          double k = std::max(1., nn[q]);
-          med[q] = sa[q] / k;
-          des[q] = sqrt(std::max(1e-8, sq[q] / k - med[q] * med[q]));
+          double divisor = std::max(1., cuantas[q]);
+          media_ventaja[q] = suma[q] / divisor;
+          desv_ventaja[q] =
+              sqrt(std::max(1e-8, suma2[q] / divisor - media_ventaja[q] * media_ventaja[q]));
         }
-        double nt = 0;
-        for (int i = a0; i < a1; i++) nt += T * W * M[ord[i]]->c.nb();
-        for (auto& h : H) {
-          memset(&h->G, 0, sizeof(Pesos));
-          h->kl = h->nk = h->pl = h->vl = h->en = h->sat = 0;
+        double n_valores = 0;
+        for (int i = desde; i < hasta; i++)
+          n_valores += TICS_ROLLO * W * mundos[orden[i]]->cuerpo.n_piezas();
+        for (auto& h : hilos) {
+          memset(&h->gradiente, 0, sizeof(Pesos));
+          h->kl = h->n_kl = h->perdida_accion = h->perdida_valor = h->sin_uso = h->exceso = 0;
         }
-        if (e == 0 && mb == 0)
-          for (auto& h : H)
-            for (int q = 0; q < 2; q++) h->ei[q] = h->en2[q] = h->em[q] = 0;
-        float is2[2] = {expf(-2 * P.ls[0]), expf(-2 * P.ls[1])};
-        paral(a1 - a0, [&](int i, int hh) {
-          Hilo& h = *H[hh];
-          int l = ord[a0 + i];
-          Rollo& r = *R[l];
-          int L = M[l]->c.L, n = 1 + L * SEG;
-          vf s[NB][MEM], s1[NB][MEM], mu[NB][2];
-          memcpy(s, r.s0, sizeof s);
-          static thread_local vf dm[T][NB][2], dv[T][NB];
-          for (int t = 0; t < T; t++) {
-            Paso& q = h.z[t];
-            piensa(P, L, r.obs[t], r.att[t], s, s1, mu, q);
-            valora(P, L, r.pv[t], q);
-            vf viva = F(1) - r.fin[t];
+        if (vuelta == 0 && tanda == 0)
+          for (auto& h : hilos)
+            for (int q = 0; q < 2; q++) h->error_imita[q] = h->n_imita[q] = h->maestro2[q] = 0;
+        float inv_varianza[2] = {expf(-2 * pesos.log_desv[0]), expf(-2 * pesos.log_desv[1])};
+
+        // 3b. el gradiente de la tanda, cada hilo el de sus lotes
+        paral(hasta - desde, [&](int i, int que_hilo) {
+          Hilo& hilo = *hilos[que_hilo];
+          int lote = orden[desde + i];
+          Rollo& rollo = *rollos[lote];
+          int n_patas = mundos[lote]->cuerpo.n_patas, n = 1 + n_patas * SEG;
+          vf memoria[PIEZAS][MEM], memoria_nueva[PIEZAS][MEM], media[PIEZAS][2];
+          memcpy(memoria, rollo.memoria_inicial, sizeof memoria);
+          // derivadas de la pérdida respecto a los ángulos que pide y al valor del crítico
+          static thread_local vf d_media[TICS_ROLLO][PIEZAS][2], d_valor[TICS_ROLLO][PIEZAS];
+          for (int t = 0; t < TICS_ROLLO; t++) {
+            // se vuelve a pensar lo mismo, con los pesos de ahora
+            Paso& paso = hilo.pasos[t];
+            piensa(pesos, n_patas, rollo.sentidos[t], rollo.unida[t], memoria, memoria_nueva, media,
+                   paso);
+            valora(pesos, n_patas, rollo.sentidos_critico[t], paso);
+            vf sigue = F(1) - rollo.acaba[t];
             for (int b = 0; b < n; b++)
-              for (int k = 0; k < MEM; k++) s[b][k] = s1[b][k] * viva;
+              for (int k = 0; k < MEM; k++) memoria[b][k] = memoria_nueva[b][k] * sigue;
             for (int b = 0; b < n; b++) {
-              vf w = b ? r.att[t][b] : F(0);
-              vf lp = F(0), d[2];
+              // 1 si la pieza mueve algo: ni el centro ni una suelta de su padre tienen músculo
+              vf cuenta = b ? rollo.unida[t][b] : F(0);
+              vf desvio[2], log_razon, razon;
+              mide_razon(rollo.accion[t][b], media[b], inv_varianza, pesos, rollo.log_prob[t][b],
+                         desvio, log_razon, razon);
+              vf con_centro = rollo.sentidos_critico[t][b][0];
+              vf ventaja =
+                  (rollo.ventaja[t][b] -
+                   segun_centro(media_ventaja[0], media_ventaja[1], con_centro)) *
+                  segun_centro(peso_sueltas / desv_ventaja[0], 1 / desv_ventaja[1], con_centro);
+              // el recorte de PPO: si ya ha cambiado un 20 % en el buen sentido, no empuja más
+              vi empuja =
+                  ((ventaja > F(0)) & (razon < F(1.2f))) | ((ventaja <= F(0)) & (razon > F(.8f)));
+              vf d_log_prob =
+                  elige(empuja, -ventaja * razon, F(0)) * cuenta * (float)(1 / n_acciones);
               for (int x = 0; x < 2; x++) {
-                d[x] = r.a[t][b][x] - mu[b][x];
-                lp -= d[x] * d[x] * (.5f * is2[x]) + F(P.ls[x]);
-              }
-              vf dif = clampv(lp - r.lp[t][b], -3, 3), ra;
-              for (int k = 0; k < W; k++) ra[k] = expf(dif[k]);
-              vf jun = r.pv[t][b][0];
-              vf A = (r.adv[t][b] - mix_(med[0], med[1], jun)) *
-                     mix_(peso_s / des[0], 1 / des[1], jun);
-              vi lib = ((A > F(0)) & (ra < F(1.2f))) | ((A <= F(0)) & (ra > F(.8f)));
-              vf g = sel(lib, -A * ra, F(0)) * w * (float)(1 / na);
-              for (int x = 0; x < 2; x++) {
-                dm[t][b][x] = g * d[x] * is2[x] * (float)(1 - imi);
-                if (imi > 0) {
-                  vf u = r.pv[t][b][0], ee = mu[b][x] - r.mt[t][b][x];
-                  for (int q = 0; q < 2; q++) {
-                    vf ww = w * (q ? u : F(1) - u);
-                    h.ei[q] += suma(ee * ee * ww);
-                    h.em[q] += suma(r.mt[t][b][x] * r.mt[t][b][x] * ww);
-                    h.en2[q] += suma(ww);
-                  }
+                d_media[t][b][x] = d_log_prob * desvio[x] * inv_varianza[x] * (float)(1 - imita);
+                if (imita > 0) {  // cuánto se parece al maestro, para el cuaderno
+                  compara_con_maestro(rollo, t, b, x, media, cuenta, hilo);
                 }
-                if (imi > 0)
-                  dm[t][b][x] += clampv(mu[b][x] - r.mt[t][b][x], -1, 1) * w * mix_(imiS, 1, jun) *
-                                 (float)(imi * imiB * is2[x] / na);
-                h.G.ls[x] += suma(g * (d[x] * d[x] * is2[x] - F(1))) - (float)(ent * suma(w) / na);
-                vf ex = mu[b][x] - clampv(mu[b][x], -1, 1);
-                dm[t][b][x] += ex * w * (float)(.02 / na);
-                h.sat += suma(vabs(ex) * w);
+                if (imita > 0)  // y tirar hacia lo que pide él
+                  d_media[t][b][x] += acota(media[b][x] - rollo.media_maestro[t][b][x], -1, 1) *
+                                      cuenta * segun_centro(imita_sueltas, 1, con_centro) *
+                                      (float)(imita * imita_fuerza * inv_varianza[x] / n_acciones);
+                hilo.gradiente.log_desv[x] +=
+                    suma_mundos(d_log_prob * (desvio[x] * desvio[x] * inv_varianza[x] - F(1))) -
+                    (float)(entropia * suma_mundos(cuenta) / n_acciones);
+                // los músculos no pasan de -1..1: que no pida más
+                vf de_mas = media[b][x] - acota(media[b][x], -1, 1);
+                d_media[t][b][x] += de_mas * cuenta * (float)(.02 / n_acciones);
+                hilo.exceso += suma_mundos(valor_absoluto(de_mas) * cuenta);
               }
-              h.pl += suma(-A * ra * w) / na;
-              h.kl += suma((ra - F(1) - dif) * w);
-              h.nk += suma(w);
-              vf ev = q.v[b] - r.ret[t][b];
-              dv[t][b] = ev * (float)(1.0 / nt);
-              h.vl += suma(ev * ev) / nt;
+              hilo.perdida_accion += suma_mundos(-ventaja * razon * cuenta) / n_acciones;
+              hilo.kl += suma_mundos((razon - F(1) - log_razon) * cuenta);
+              hilo.n_kl += suma_mundos(cuenta);
+              vf error_valor = paso.valor[b] - rollo.retorno[t][b];
+              d_valor[t][b] = error_valor * (float)(1.0 / n_valores);
+              hilo.perdida_valor += suma_mundos(error_valor * error_valor) / n_valores;
             }
           }
           // gestos suaves: que lo que pide ahora se parezca a lo que pidió antes
-          for (int t = 1; t < T; t++) {
-            vf viva = F(1) - r.fin[t - 1];
+          for (int t = 1; t < TICS_ROLLO; t++) {
+            vf sigue = F(1) - rollo.acaba[t - 1];
             for (int b = 1; b < n; b++)
               for (int x = 0; x < 2; x++) {
-                vf e = (h.z[t].o[b][MEM + x] - h.z[t - 1].o[b][MEM + x]) * viva * r.att[t][b] *
-                       (float)(suave / na);
-                dm[t][b][x] += e;
-                dm[t - 1][b][x] -= e;
+                vf cambio = (hilo.pasos[t].o[b][MEM + x] - hilo.pasos[t - 1].o[b][MEM + x]) *
+                            sigue * rollo.unida[t][b] * (float)(suavidad / n_acciones);
+                d_media[t][b][x] += cambio;
+                d_media[t - 1][b][x] -= cambio;
               }
           }
-          vf g1[NB][MEM], g0[NB][MEM];
-          memset(g1, 0, sizeof g1);
-          for (int t = T - 1; t >= 0; t--) {
-            vf viva = F(1) - r.fin[t];
-            for (int b = 0; b < n; b++)
-              for (int k = 0; k < MEM; k++) g1[b][k] *= viva;
-            memset(g0, 0, sizeof g0);
-            aprende(P, tr, L, r.att[t], h.z[t], g1, g0, dm[t], dv[t], h.G);
-            memcpy(g1, g0, sizeof g0);
-          }
+          vuelve_atras(pesos, traspuestos, rollo, n_patas, n, hilo, d_media, d_valor);
         });
-        float* g = (float*)&H[0]->G;
-        for (int h = 1; h < NH; h++) {
-          float* q = (float*)&H[h]->G;
-          for (int i = 0; i < NP; i++) g[i] += q[i];
-        }
-        double kl = 0, nk = 0;
-        for (auto& h : H) {
+
+        // 3c. juntar lo de todos los hilos en el primero
+        float* gradiente = (float*)&hilos[0]->gradiente;
+        junta_gradientes(hilos, gradiente);
+        double kl = 0, n_kl = 0;
+        for (auto& h : hilos) {
           kl += h->kl;
-          nk += h->nk;
-          pls += h->pl;
-          vls += h->vl;
-          sats += h->sat;
+          n_kl += h->n_kl;
+          perdida_accion += h->perdida_accion;
+          perdida_valor += h->perdida_valor;
+          exceso += h->exceso;
         }
-        kls += kl;
-        nks += nk;
-        double gn = 0;
-        for (int i = 0; i < NP; i++) gn += (double)g[i] * g[i];
-        gn = sqrt(gn);
-        if (!(gn < 1e9)) {
+        kl_ronda += kl;
+        n_kl_ronda += n_kl;
+
+        // 3d. corregir los pesos (Adam), con el gradiente recortado a longitud 1. «Gradiente roto»
+        // solo nota un NaN si se compila con -fno-finite-math-only (entrena_todo.sh lo hace)
+        double norma = 0;
+        for (int i = 0; i < N_PESOS; i++) norma += (double)gradiente[i] * gradiente[i];
+        norma = sqrt(norma);
+        if (!(norma < 1e9)) {
           puts("gradiente roto");
           return 1;
         }
-        double cl = std::min(1., 1. / gn);
-        paso++;
-        double k1 = 1 - pow(.9, paso), k2 = 1 - pow(.999, paso);
-        for (int i = 0; i < NP; i++) {
-          double x = g[i] * cl;
-          m1[i] = .9f * m1[i] + .1f * x;
-          m2[i] = .999f * m2[i] + .001f * x * x;
-          p[i] -= lr * (m1[i] / k1) / (sqrt(m2[i] / k2) + 1e-6);
-        }
-        for (int x = 0; x < 2; x++) P.ls[x] = fminf(fmaxf(P.ls[x], (float)lsm), 0.f);
+        double recorte = std::min(1., 1. / norma);
+        correcciones++;
+        double arranque1 = 1 - pow(.9, correcciones), arranque2 = 1 - pow(.999, correcciones);
+        adam(peso, gradiente, momento1, momento2, recorte, ritmo_aprendizaje, arranque1, arranque2);
+        for (int x = 0; x < 2; x++)
+          pesos.log_desv[x] = fminf(fmaxf(pesos.log_desv[x], (float)log_desv_minimo), 0.f);
       }
-      double k = kls / nks;
-      if (k > kl0 * 2.5 && imi <= .05) break;
+      double kl = kl_ronda / n_kl_ronda;
+      if (kl > kl_buscada * 2.5 && imita <= .05) break;  // ya ha cambiado demasiado
     }
-    double k = kls / nks;
-    if (imi > .05) {
-    } else if (k > kl0 * 1.6)
-      lr = std::max(lrmin, lr / 1.4);
-    else if (k < kl0 * .6)
-      lr = std::min(lrmax, lr * 1.2);
-    if (++it % 20 == 0) {
-      double av[8] = {}, an[8] = {}, as = 0, ns = 0, al = 0, nl = 0;
-      for (auto& m : M) {
-        for (int i = 0; i < 8; i++) {
-          av[i] += m->av[i];
-          an[i] += m->an_[i];
-          m->av[i] = m->an_[i] = 0;
-        }
-        as += m->avs;
-        ns += m->ans;
-        al += m->alt_;
-        nl += m->nalt;
-        m->avs = m->ans = m->alt_ = m->nalt = 0;
-      }
-      double y = ya();
-      printf("%6d %7.2fM %4.0fk/s kl %.4f lr %.5f v %.4f sat %.3f s %.2f %.2f | patas", it,
-             tics / 1e6, 20 * tn / (y - tl) / 1e3, k, lr, vls / (EP * MB), sats / nks,
-             expf(P.ls[0]), expf(P.ls[1]));
-      for (int i = 1; i < 7; i++) printf(" %d:%.2f", i, an[i] ? av[i] / an[i] : 0.);
-      printf(" suelta %.3f alt %.3f dif %.2f min %.1f\n", ns ? as / ns : 0, al / nl, u,
-             (y - t0) / 60);
-      if (imi > 0) {
-        double a[6] = {};
-        for (auto& h : H)
+    // el ritmo sube o baja para que la red cambie en cada ronda lo que se busca. Mientras imita
+    // no se toca
+    double kl = kl_ronda / n_kl_ronda;
+    if (imita > .05) {
+    } else if (kl > kl_buscada * 1.6)
+      ritmo_aprendizaje = std::max(ritmo_aprendizaje_minimo, ritmo_aprendizaje / 1.4);
+    else if (kl < kl_buscada * .6)
+      ritmo_aprendizaje = std::min(ritmo_aprendizaje_maximo, ritmo_aprendizaje * 1.2);
+
+    // ---------- 4. cada 20 rondas, contar cómo va y guardar ----------
+    if (++ronda % 20 == 0) {
+      Cuaderno c;
+      recoge_medidas(mundos, c);
+      double ahora = segundos();
+      printf("%6d %7.2fM %4.0fk/s kl %.4f lr %.5f v %.4f sat %.3f s %.2f %.2f | patas", ronda,
+             tics / 1e6, 20 * tics_ronda / (ahora - ultimo_aviso) / 1e3, kl, ritmo_aprendizaje,
+             perdida_valor / (vueltas * n_tandas), exceso / n_kl_ronda, expf(pesos.log_desv[0]),
+             expf(pesos.log_desv[1]));
+      for (int i = 1; i < 7; i++)
+        printf(" %d:%.2f", i, c.n_avance[i] ? c.avance[i] / c.n_avance[i] : 0.);
+      printf(" suelta %.3f alt %.3f dif %.2f min %.1f\n", c.n_suelta ? c.suelta / c.n_suelta : 0,
+             c.altura / c.n_altura, dificultad, (ahora - empieza) / 60);
+      if (imita > 0) {
+        double error[2] = {}, maestro2[2] = {}, cuantas[2] = {};
+        for (auto& h : hilos)
           for (int q = 0; q < 2; q++) {
-            a[q] += h->ei[q];
-            a[2 + q] += h->em[q];
-            a[4 + q] += h->en2[q];
+            error[q] += h->error_imita[q];
+            maestro2[q] += h->maestro2[q];
+            cuantas[q] += h->n_imita[q];
           }
         printf(
             "       imita %.2f: error sueltas %.4f de %.4f (n %.0f), unidas %.4f de %.4f (n "
             "%.0f)\n",
-            imi, a[0] / a[4], a[2] / a[4], a[4], a[1] / a[5], a[3] / a[5], a[5]);
+            imita, error[0] / cuantas[0], maestro2[0] / cuantas[0], cuantas[0],
+            error[1] / cuantas[1], maestro2[1] / cuantas[1], cuantas[1]);
       }
       fflush(stdout);
-      tl = y;
-      guarda(sal + "_ult.bin");
+      ultimo_aviso = ahora;
+      guarda(salida + "_ult.bin");
     }
   }
-  guarda(sal + "_fin.bin");
+  guarda(salida + "_fin.bin");
 }

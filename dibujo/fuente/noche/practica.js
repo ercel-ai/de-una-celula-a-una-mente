@@ -1,5 +1,7 @@
-// La red practica: termina K veces cada arranque, y otra vez buscando como en la página (NB dibujos a la vez), y lo guarda todo en binario para ponerle nota
-// node practica.js arranques.json salida.bin pesos.js K parte de [temp=.62]. Registro: clase u8, arranque u32, intento u8, n_arranque u8, n u8, propia f32, puntos (x u8,y u8,pluma u8)
+// La red practica: termina K veces cada arranque, y otra vez buscando como en la página (NB dibujos
+// a la vez), y lo guarda todo en binario para ponerle nota
+// node practica.js arranques.json salida.bin pesos.js K parte de [temp=.62]. Registro: clase u8,
+// arranque u32, intento u8, n_arranque u8, n u8, propia f32, puntos (x u8,y u8,pluma u8)
 const NB = +process.env.NB || 0,
   C = require('../datosweb2/comun.js'),
   fs = require('fs'),

@@ -1,4 +1,6 @@
-// Comprobación posterior (24 dic 2026, 05:44 UTC): 32 intentos enteros, sin podas, y tres maneras de elegir entre los mismos: la que ella mejor reconoce al releer, nota + 0,8·ln(reconoce + 0,05), y la nota sola
+// Comprobación posterior (24 dic 2026, 05:44 UTC): 32 intentos enteros, sin podas, y tres maneras
+// de elegir entre los mismos: la que ella mejor reconoce al releer, nota + 0,8·ln(reconoce + 0,05),
+// y la nota sola
 // uso: node regla_vieja.js parte de [por clase=4] [fracción=.25]   deja rv<parte>.json
 const C = require('./comun.js'),
   fs = require('fs'),

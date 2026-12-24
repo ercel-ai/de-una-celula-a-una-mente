@@ -1,4 +1,5 @@
-// Como termina.js con la red que se pone nota: de 48 intentos por arranque guarda cuatro (el que elegiría, uno de los ocho mejores y dos al azar)
+// Como termina.js con la red que se pone nota: de 48 intentos por arranque guarda cuatro (el que
+// elegiría, uno de los ocho mejores y dos al azar)
 const C = require('../datosweb2/comun.js'),
   fs = require('fs'),
   [fe, fs_, pes] = process.argv.slice(2, 5),

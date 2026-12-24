@@ -1,4 +1,5 @@
-// Si el muestreo es fiel, a temperatura 1 y sin cortes la sorpresa media por ficha ronda la pérdida de validación «dicho»
+// Si el muestreo es fiel, a temperatura 1 y sin cortes la sorpresa media por ficha ronda la pérdida
+// de validación «dicho»
 const fs = require('fs'),
   vm = require('vm'),
   { Motor, red, R } = require('./nodo.cjs');

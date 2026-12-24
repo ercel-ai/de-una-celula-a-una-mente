@@ -9,10 +9,10 @@
 <!--tabla-->
 |  | What it does | Size and training | In the exam | Compared with |
 | --- | --- | --- | --- | --- |
-| [Writes](docs/en/MODEL-CARDS.md#the-writer) | Grows a letter from a single cell, and partly heals it when broken | 8,320 parameters plus 128 per shape (36 shapes), 30,000 steps | a wound leaves 60% of its letter; 100 steps later, 79%; after 1,900, 63% | trained without breaking its letters: 69% after 100 steps |
+| [Writes](docs/en/MODEL-CARDS.md#the-writer) | Grows a letter from a single cell, and partly heals it when broken | 8,320 parameters plus 128 per shape (36 shapes), 51,000 steps | a wound leaves 60% of its letter; 100 steps later, 80%, and after 1,900, 80% | if it only practised growing: 55% after 100 steps |
 | [Walks](docs/en/MODEL-CARDS.md#the-walker) | A body that learns to walk and puts itself back together | 8,690 parameters, 44 minutes | 0.9 m/s when asked for 1 (192 bodies) | a hand-written rule with a shared clock: 0.95 m/s. The rule wins |
-| [Draws](docs/en/MODEL-CARDS.md#the-drawer) | Finishes what you start drawing, hundreds of ways at once | 4,427,020 parameters, 207 minutes | from half a drawing it names 55.7% among 256 things (25,600 drawings) | looking up the closest among a stored million: 29.2% (5,120 drawings) |
-| [Hunts](docs/en/MODEL-CARDS.md#the-hunter) | Three bodies at half the speed of their prey surround it | 48,800 parameters, 34 minutes | 479 of 480 against a perfect prey | a good hand-written rule: 464 |
+| [Draws](docs/en/MODEL-CARDS.md#the-drawer) | Finishes what you start drawing, hundreds of ways at once | 4,427,020 parameters, 207 minutes | it makes 48 and shows one: 80.3% are recognised (752 beginnings by people) | Google's sketch-rnn: 74.5% out of 48. With a single try, 77.3%, which is a tie; ours with a single try, 55.3% |
+| [Hunts](docs/en/MODEL-CARDS.md#the-hunter) | Three bodies at half the speed of their prey surround it | 48,800 parameters, 34 minutes | 479 of 480 against a perfect prey. Another network, in a world we cannot solve, 211 of 240 | a good hand-written rule, 464; a smarter one, up to 476. In the other world, the best one we have: 143 |
 <!--/tabla-->
 
 The networks, their gradients, the trainers, the physics and the engines are all written here. The drawer also learned from marks given by AI reviewers. Not everything calls for a network: a hand-written rule walks better, and we say so. **[What it shows and what it does not](docs/en/WHAT-IT-SHOWS.md)** takes each decision away, one at a time, and tells what happens.

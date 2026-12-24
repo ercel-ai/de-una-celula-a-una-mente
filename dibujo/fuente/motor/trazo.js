@@ -1,7 +1,9 @@
 // De los trazos crudos del visitante a las fichas de la red
 // trazos: [[[x,y],[x,y],...],...] o [[{x,y},...],...], en coordenadas 0..256 del lienzo de la red
-// Devuelve un Float32Array x,y,pluma seguidos (pluma 1 = primer punto de un trazo), listo para el mensaje «prefijo»
-//   tol: tolerancia de Ramer-Douglas-Peucker · max: tope de puntos (si no caben, sube la tolerancia) · abierto: el último trazo aún se está dibujando
+// Devuelve un Float32Array x,y,pluma seguidos (pluma 1 = primer punto de un trazo), listo para el
+// mensaje «prefijo»
+// tol: tolerancia de Ramer-Douglas-Peucker · max: tope de puntos (si no caben, sube la tolerancia)
+// · abierto: el último trazo aún se está dibujando
 function fichasDeTrazos(trazos, { tol = 1.4, max = 120, abierto = false } = {}) {
   const limpios = [];
   for (const t of trazos) {
@@ -29,7 +31,8 @@ function fichasDeTrazos(trazos, { tol = 1.4, max = 120, abierto = false } = {}) 
       return Float32Array.from(o.length > 3 * max ? o.slice(0, 3 * max) : o);
   }
 }
-// Ramer-Douglas-Peucker sin recursión; distancia al segmento (no a la recta), para que valga también en trazos cerrados
+// Ramer-Douglas-Peucker sin recursión; distancia al segmento (no a la recta), para que valga
+// también en trazos cerrados
 function simplifica(p, tol) {
   const n = p.length;
   if (n < 3) return p.slice();

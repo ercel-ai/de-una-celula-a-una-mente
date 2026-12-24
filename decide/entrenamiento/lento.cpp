@@ -1,157 +1,176 @@
-// k=2 o 3 cazadoras que descansan 1 de cada P turnos (P=0: nunca)
+// ¿Cuánto más lentas pueden ser las cazadoras? Dos o tres, que descansan uno de cada tantos
+// turnos.
+//   ./lento ancho alto densidad largo_minimo largo_maximo cazadoras descanso cuantos
+// cazadoras: 2 o 3. descanso: cada cuántos turnos descansan uno; 0, nunca. Los demás, los de
+// genera(), en mapa.h. El método es el de exacto.h, con un conjunto por cada fase del descanso.
 #include "exacto.h"
-int main(int ac, char **av) {
-  int W = atoi(av[1]), H = atoi(av[2]);
-  double d = atof(av[3]);
-  int a = atoi(av[4]), b = atoi(av[5]);
-  int K = atoi(av[6]), P = atoi(av[7]);
-  int n = atoi(av[8]);
-  std::mt19937 g(11);
-  bool all = ac > 9;
-  int PP = std::max(P, 1);
-  for (int it = 0; it < n; it++) {
-    Mapa m = genera(g, W, H, d, a, b);
+int main(int argc, char** argv) {
+  int ancho = atoi(argv[1]), alto = atoi(argv[2]);
+  double densidad = atof(argv[3]);
+  int largo_minimo = atoi(argv[4]), largo_maximo = atoi(argv[5]);
+  int cazadoras = atoi(argv[6]), descanso = atoi(argv[7]);
+  int cuantos = atoi(argv[8]);
+  std::mt19937 generador(11);
+  int fases = std::max(descanso, 1);
+  for (int numero_mapa = 0; numero_mapa < cuantos; numero_mapa++) {
+    Mapa m = genera(generador, ancho, alto, densidad, largo_minimo, largo_maximo);
     int N = m.N;
-    vector<size_t> c3(N + 1), c2(N + 1);
+    // ---------- índices de tríos (o de pares, si son dos cazadoras) ----------
+    vector<size_t> trios_antes(N + 1), pares_antes(N + 1);
     for (size_t i = 0; i <= (size_t)N; i++) {
-      c3[i] = i * (i + 1) * (i + 2) / 6;
-      c2[i] = i * (i + 1) / 2;
+      trios_antes[i] = i * (i + 1) * (i + 2) / 6;
+      pares_antes[i] = i * (i + 1) / 2;
     }
-    // para K=2 se usa c fijo =0..: tuplas (a<=b)
-    auto ix = [&](int a, int b, int c) {
+    // con dos cazadoras, c no cuenta
+    auto indice = [&](int a, int b, int c) {
       if (a > b) std::swap(a, b);
-      if (K == 2) return c2[b] + a;
+      if (cazadoras == 2) return pares_antes[b] + a;
       if (b > c) std::swap(b, c);
       if (a > b) std::swap(a, b);
-      return c3[c] + c2[b] + a;
+      return trios_antes[c] + pares_antes[b] + a;
     };
-    auto ip = [&](int b, int c) {
+    auto indice_par = [&](int b, int c) {
       if (b > c) std::swap(b, c);
-      return c2[c] + b;
+      return pares_antes[c] + b;
     };
-    size_t NT = K == 2 ? c2[N] : c3[N], NP = c2[N];
-    vector<std::array<int, 3>> tup(NT);
-    if (K == 2) {
+    size_t n_trios = cazadoras == 2 ? pares_antes[N] : trios_antes[N], n_pares = pares_antes[N];
+    vector<std::array<int, 3>> trio(n_trios);
+    if (cazadoras == 2) {
       for (int b = 0; b < N; b++)
-        for (int a = 0; a <= b; a++) tup[ix(a, b, 0)] = {a, b, -1};
+        for (int a = 0; a <= b; a++) trio[indice(a, b, 0)] = {a, b, -1};
     } else
       for (int c = 0; c < N; c++)
         for (int b = 0; b <= c; b++)
-          for (int a = 0; a <= b; a++) tup[ix(a, b, c)] = {a, b, c};
-    int E = W + 1;
-    auto bit = [&](int n) {
-      int c = m.celda[n];
-      return (c / W) * E + c % W;
+          for (int a = 0; a <= b; a++) trio[indice(a, b, c)] = {a, b, c};
+    // ---------- conjuntos de casillas ----------
+    int bits_fila = ancho + 1;
+    auto bit_de = [&](int n) {
+      int celda = m.celda_de[n];
+      return (celda / ancho) * bits_fila + celda % ancho;
     };
-    alignas(64) uint64_t lib[8] = {}, par[8] = {}, imp[8] = {};
+    alignas(64) uint64_t todos[8] = {}, en_par[8] = {}, en_impar[8] = {};
     for (int n = 0; n < N; n++) {
-      int b = bit(n);
-      lib[b >> 6] |= 1ull << (b & 63);
-      ((m.celda[n] / W) & 1 ? imp : par)[b >> 6] |= 1ull << (b & 63);
+      int bit = bit_de(n);
+      todos[bit >> 6] |= 1ull << (bit & 63);
+      ((m.celda_de[n] / ancho) & 1 ? en_impar : en_par)[bit >> 6] |= 1ull << (bit & 63);
     }
-    __m512i LI = _mm512_load_si512(lib), PA = _mm512_load_si512(par), IM = _mm512_load_si512(imp);
+    __m512i libres = _mm512_load_si512(todos), filas_pares = _mm512_load_si512(en_par),
+            filas_impares = _mm512_load_si512(en_impar);
     auto shl = Exacto::shl, shr = Exacto::shr;
-    auto dil = [&](__m512i x) {
-      __m512i e = _mm512_and_si512(x, PA), o = _mm512_and_si512(x, IM), r = x;
-      for (__m512i y : {shl(x, 1), shr(x, 1), shl(x, E), shr(x, E), shl(e, E - 1), shr(e, E + 1),
-                        shl(o, E + 1), shr(o, E - 1)})
+    // cada casilla y sus seis vecinas
+    auto vecinas = [&](__m512i x) {
+      __m512i pares = _mm512_and_si512(x, filas_pares),
+              impares = _mm512_and_si512(x, filas_impares), r = x;
+      for (__m512i y :
+           {shl(x, 1), shr(x, 1), shl(x, bits_fila), shr(x, bits_fila), shl(pares, bits_fila - 1),
+            shr(pares, bits_fila + 1), shl(impares, bits_fila + 1), shr(impares, bits_fila - 1)})
         r = _mm512_or_si512(r, y);
-      return _mm512_and_si512(r, LI);
+      return _mm512_and_si512(r, libres);
     };
-    auto al = [](size_t n) { return (__m512i *)aligned_alloc(64, n * 64); };
-    vector<__m512i *> L(PP);
-    __m512i *A = al(K == 3 ? (size_t)N * NP : (size_t)N * N), *Wh = al(NT);
-    for (int f = 0; f < PP; f++) {
-      L[f] = al(NT);
+    auto pide = [](size_t n) { return (__m512i*)aligned_alloc(64, n * 64); };
+    // [fase][trío]: dónde está perdida la presa si le toca mover
+    vector<__m512i*> perdidas(fases);
+    __m512i *una_movida = pide(cazadoras == 3 ? (size_t)N * n_pares : (size_t)N * N),
+            *todas_movidas = pide(n_trios);
+    for (int f = 0; f < fases; f++) {
+      perdidas[f] = pide(n_trios);
 #pragma omp parallel for
-      for (size_t i = 0; i < NT; i++) {
-        alignas(64) uint64_t q[8] = {};
-        for (int h : tup[i])
-          if (h >= 0) {
-            int b = bit(h);
-            q[b >> 6] |= 1ull << (b & 63);
+      for (size_t i = 0; i < n_trios; i++) {
+        alignas(64) uint64_t palabras[8] = {};
+        for (int cazadora : trio[i])
+          if (cazadora >= 0) {
+            int bit = bit_de(cazadora);
+            palabras[bit >> 6] |= 1ull << (bit & 63);
           }
-        L[f][i] = _mm512_load_si512(q);
+        perdidas[f][i] = _mm512_load_si512(palabras);
       }
     }
-    auto cuenta = [&](__m512i *X) {
-      double f = 0;
-#pragma omp parallel for reduction(+ : f)
-      for (size_t i = 0; i < NT; i++) {
-        alignas(64) uint64_t q[8];
-        _mm512_store_si512(q, X[i]);
-        for (int w = 0; w < 8; w++) f += __builtin_popcountll(q[w]);
+    // qué parte de todas las situaciones está en los conjuntos
+    auto cuenta = [&](__m512i* conjuntos) {
+      double n = 0;
+#pragma omp parallel for reduction(+ : n)
+      for (size_t i = 0; i < n_trios; i++) {
+        alignas(64) uint64_t palabras[8];
+        _mm512_store_si512(palabras, conjuntos[i]);
+        for (int w = 0; w < 8; w++) n += __builtin_popcountll(palabras[w]);
       }
-      return f / NT / N;
+      return n / n_trios / N;
     };
-    // iteracion por turnos: t = turnos restantes; L[f] se recorre hacia atras en el tiempo por fase
-    vector<double> ant(PP, 0);
-    double med = 0;
-    int t;
-    double prev = cuenta(L[0]);
-    int quieto = 0;
-    int tj = 0;
-    double sumT = 0;
-    for (t = 1; t < 900; t++) {
-      int f = PP == 1 ? 0 : ((-t) % PP + PP) % PP, g2 = (f + 1) % PP;
-      __m512i *S = L[g2];
-      bool rest = P && f == PP - 1;
-      size_t ch = 0;
-      if (!rest) {
-        if (K == 3) {
+    // ---------- hacia atrás en el tiempo ----------
+    // turno: los que faltan. En cada vuelta se recalcula una fase, a partir de la que le sigue
+    vector<double> sin_uso(fases, 0);  // nadie lo lee
+    int turno;
+    double parte_perdida = cuenta(perdidas[0]);
+    int vueltas_iguales = 0;
+    int ultimo_cambio = 0;
+    double suma_turnos = 0;
+    for (turno = 1; turno < 900; turno++) {
+      int fase = fases == 1 ? 0 : ((-turno) % fases + fases) % fases,
+          siguiente_fase = (fase + 1) % fases;
+      __m512i* siguiente = perdidas[siguiente_fase];
+      bool descansan = descanso && fase == fases - 1;
+      size_t cambios = 0;
+      if (!descansan) {
+        if (cazadoras == 3) {
+          // primero los movimientos de una y luego los de las otras dos
 #pragma omp parallel for schedule(dynamic, 1)
           for (int a = 0; a < N; a++)
             for (int c = 0; c < N; c++)
               for (int b = 0; b <= c; b++) {
                 __m512i r = _mm512_setzero_si512();
-                for (int k = 0; k < m.nv[a]; k++) r = _mm512_or_si512(r, S[ix(m.v[a][k], b, c)]);
-                A[a * NP + ip(b, c)] = r;
+                for (int k = 0; k < m.n_vecinos[a]; k++)
+                  r = _mm512_or_si512(r, siguiente[indice(m.vecinos[a][k], b, c)]);
+                una_movida[a * n_pares + indice_par(b, c)] = r;
               }
 #pragma omp parallel for
-          for (size_t i = 0; i < NT; i++) {
-            auto [a, b, c] = tup[i];
+          for (size_t i = 0; i < n_trios; i++) {
+            auto [a, b, c] = trio[i];
             __m512i r = _mm512_setzero_si512();
-            for (int j = 0; j < m.nv[b]; j++)
-              for (int k = 0; k < m.nv[c]; k++)
-                r = _mm512_or_si512(r, A[a * NP + ip(m.v[b][j], m.v[c][k])]);
-            Wh[i] = r;
+            for (int j = 0; j < m.n_vecinos[b]; j++)
+              for (int k = 0; k < m.n_vecinos[c]; k++)
+                r = _mm512_or_si512(
+                    r, una_movida[a * n_pares + indice_par(m.vecinos[b][j], m.vecinos[c][k])]);
+            todas_movidas[i] = r;
           }
         } else {
 #pragma omp parallel for
-          for (size_t i = 0; i < NT; i++) {
-            auto [a, b, c] = tup[i];
+          for (size_t i = 0; i < n_trios; i++) {
+            auto [a, b, c] = trio[i];
             __m512i r = _mm512_setzero_si512();
-            for (int j = 0; j < m.nv[a]; j++)
-              for (int k = 0; k < m.nv[b]; k++)
-                r = _mm512_or_si512(r, S[ix(m.v[a][j], m.v[b][k], 0)]);
-            Wh[i] = r;
+            for (int j = 0; j < m.n_vecinos[a]; j++)
+              for (int k = 0; k < m.n_vecinos[b]; k++)
+                r = _mm512_or_si512(r, siguiente[indice(m.vecinos[a][j], m.vecinos[b][k], 0)]);
+            todas_movidas[i] = r;
           }
         }
-        S = Wh;
+        siguiente = todas_movidas;
       }
-      __m512i *Q = PP == 1 ? L[0] : L[f];
-#pragma omp parallel for reduction(+ : ch)
-      for (size_t i = 0; i < NT; i++) {
-        __m512i s = dil(_mm512_andnot_si512(S[i], LI)),
-                n = _mm512_or_si512(Q[i], _mm512_andnot_si512(s, LI)),
-                d = _mm512_andnot_si512(Q[i], n);
-        if (_mm512_test_epi64_mask(d, d)) ch++;
-        Q[i] = n;
+      // turno de la presa: pierde si todas sus salidas pierden
+      __m512i* esta = fases == 1 ? perdidas[0] : perdidas[fase];
+#pragma omp parallel for reduction(+ : cambios)
+      for (size_t i = 0; i < n_trios; i++) {
+        __m512i se_salva = vecinas(_mm512_andnot_si512(siguiente[i], libres)),
+                ahora = _mm512_or_si512(esta[i], _mm512_andnot_si512(se_salva, libres)),
+                cambian = _mm512_andnot_si512(esta[i], ahora);
+        if (_mm512_test_epi64_mask(cambian, cambian)) cambios++;
+        esta[i] = ahora;
       }
-      if (f == 0) {
-        double c = cuenta(L[0]);
-        sumT += (c - prev) * t;
-        prev = c;
+      if (fase == 0) {
+        double parte = cuenta(perdidas[0]);
+        suma_turnos += (parte - parte_perdida) * turno;
+        parte_perdida = parte;
       }
-      if (ch) quieto = 0;
-      else if (++quieto >= PP) break;
-      tj = ch ? t : tj;
+      if (cambios)
+        vueltas_iguales = 0;
+      else if (++vueltas_iguales >= fases)
+        break;
+      ultimo_cambio = cambios ? turno : ultimo_cambio;
     }
-    printf("K=%d descansa 1/%d N=%d max=%d escapa siempre=%.4f media=%.1f\n", K, P, N, tj, 1 - prev,
-           sumT / prev);
+    printf("K=%d descansa 1/%d N=%d max=%d escapa siempre=%.4f media=%.1f\n", cazadoras, descanso,
+           N, ultimo_cambio, 1 - parte_perdida, suma_turnos / parte_perdida);
     fflush(stdout);
-    for (auto *q : L) free(q);
-    free(A);
-    free(Wh);
+    for (auto* conjuntos : perdidas) free(conjuntos);
+    free(una_movida);
+    free(todas_movidas);
   }
 }

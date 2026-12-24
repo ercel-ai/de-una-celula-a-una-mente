@@ -1,151 +1,194 @@
-// El examen de medir.cpp dentro del navegador: genera un mundo nuevo, lo resuelve entero y juega contra la presa
-// perfecta. Mismo generador, mismas salidas y mismo orden de azar que medir.cpp. Cada Worker lleva un mundo.
+// El examen de medir.cpp dentro del navegador: genera un mundo nuevo, lo resuelve entero y juega
+// contra la presa perfecta. Mismo generador, mismas salidas y mismo orden de azar que medir.cpp.
+// Cada Worker lleva un mundo.
+//
+// La página llama a: mundo(), empieza() y paso() hasta que dé 0; y por cada partida, partida() y
+// juega() hasta que no dé 0.
 #include "arbol.h"
 #include "resuelve.h"
 #include "mundos.h"
-#define SALE(n) extern "C" __attribute__((export_name(#n)))
-extern "C" void *memset(void *d, int c, unsigned long n) {
-  u8 *p = (u8 *)d;
-  while (n--) *p++ = c;
-  return d;
+#define EXPORTA(nombre) extern "C" __attribute__((export_name(#nombre)))
+// En WebAssembly no hay biblioteca, y estas dos funciones las pide el compilador
+extern "C" void* memset(void* destino, int valor, unsigned long n) {
+  u8* p = (u8*)destino;
+  while (n--) *p++ = valor;
+  return destino;
 }
-extern "C" void *memcpy(void *d, const void *s, unsigned long n) {
-  u8 *p = (u8 *)d;
-  const u8 *q = (const u8 *)s;
+extern "C" void* memcpy(void* destino, const void* origen, unsigned long n) {
+  u8* p = (u8*)destino;
+  const u8* q = (const u8*)origen;
   while (n--) *p++ = *q++;
-  return d;
+  return destino;
 }
-typedef Arbol<120000, 20000> A;
-static Red R;
-static Mundo M;
-static Traza T;
-static Base B;
-static A arbol;
-static Historia H;
-static Resuelve X;
-static Azar y;
-static Estado S;
-static int mundoN = 0, turnos = 0, SIM = 1200, io[8];
-static double ops = 0;
+typedef Arbol<120000, 20000> Busqueda;
+constexpr int MAX_SITIOS_EXAMEN = 158;  // los mundos con más quedan fuera
+constexpr int LIMITE = 300;             // turnos: un minuto
+static Red pesos_red;
+static Mundo mapa;
+static Traza traza;
+static Base base;
+static Busqueda arbol;
+static Historia ya_vistas;
+static Resuelve exacta;
+static Azar azar;  // el de la partida
+static Estado situacion;
+static int numero_mundo = 0, turnos = 0, futuros_por_jugada = 1200, salida[8];
+static double n_multiplicaciones = 0;
 
-static bool fin(const Estado &s) { return s.p == s.h[0] || s.p == s.h[1] || s.p == s.h[2]; }
-static float mira(const Estado &s, float pol[3][7]) {
-  ops += multiplica(M, s);
-  float v = adelante(R, M, s, T, &B);
-  int k = s.tipo == 1 ? 3 : 1;
-  for (int i = 0; i < k; i++) A::blando(T.lg[i], pol[i], M.nv[k == 3 ? s.h[i] : s.p]);
-  return v;
+// Lo que el árbol pregunta en cada nodo: turnos que faltan y probabilidad de cada jugada
+static float evalua(const Estado& s, float politica[3][7]) {
+  n_multiplicaciones += cuenta_multiplicaciones(mapa, s);
+  float turnos = adelante(pesos_red, mapa, s, traza, &base);
+  int cuerpos = s.tipo == 1 ? 3 : 1;
+  for (int i = 0; i < cuerpos; i++)
+    Busqueda::a_probabilidades(traza.preferencia[i], politica[i],
+                               mapa.n_vecinos[cuerpos == 3 ? s.cazadora[i] : s.presa]);
+  return turnos;
 }
-static auto ojo = [](const Estado &s, float pol[3][7]) { return mira(s, pol); };
-SALE(pesos) float *pesos() { return (float *)&R; }
-SALE(npesos) int npesos() { return NPAR; }
-SALE(sal) int *sal() { return io; }
-SALE(libre) u8 *libre() { return M.libre; }
-SALE(ancho) int ancho() { return M.W; }
-SALE(alto) int alto() { return M.H; }
-SALE(operaciones) double operaciones() { return ops; }
+static auto evaluador = [](const Estado& s, float politica[3][7]) { return evalua(s, politica); };
 
-// el mundo número q de una semilla
-SALE(mundo) int mundo(int semilla, int q) {
-  Azar z;
-  z.s = 0x9E3779B97F4A7C15ull * semilla;
-  for (int i = 0; i < 20; i++) z.n();
-  for (int i = 0; i <= q; i++) do
-      genera(M, z);
-    while (M.N > 158);
-  mundoN = q;
-  prepara(R, M, B);
-  return M.N;
+// ---------- direcciones de memoria y datos que lee la página ----------
+EXPORTA(pesos) float* pesos() {
+  return (float*)&pesos_red;
 }
-// resolverlo entero: empieza() y luego paso() hasta que dé 0
-SALE(empieza) int empieza() {
-  static u64 desde = 0; // la memoria se pide una vez y se aprovecha en los mundos siguientes
+EXPORTA(npesos) int npesos() {
+  return NPAR;
+}
+// celdas de las tres cazadoras y de la presa, y turnos que van
+EXPORTA(sal) int* sal() {
+  return salida;
+}
+EXPORTA(libre) u8* libre() {
+  return mapa.libre;
+}
+EXPORTA(ancho) int ancho() {
+  return mapa.ancho;
+}
+EXPORTA(alto) int alto() {
+  return mapa.alto;
+}
+EXPORTA(operaciones) double operaciones() {
+  return n_multiplicaciones;
+}
+
+// ---------- el mundo ----------
+// Genera el mundo número 'numero' de una semilla. Devuelve cuántos sitios tiene
+EXPORTA(mundo) int mundo(int semilla, int numero) {
+  Azar azar_mundo;
+  azar_mundo.estado = MEZCLA * semilla;
+  for (int i = 0; i < 20; i++) azar_mundo.crudo();
+  for (int i = 0; i <= numero; i++) {
+    do {
+      genera(mapa, azar_mundo);
+    } while (mapa.N > MAX_SITIOS_EXAMEN);
+  }
+  numero_mundo = numero;
+  prepara(pesos_red, mapa, base);
+  return mapa.N;
+}
+// Resolverlo entero: empieza() y luego paso() hasta que dé 0. empieza() devuelve 0 si no cabe
+EXPORTA(empieza) int empieza() {
+  static u64 desde = 0;  // la memoria se pide una vez y se aprovecha en los mundos siguientes
   u64 hay = __builtin_wasm_memory_size(0) * 65536ull;
   if (!desde) desde = (hay + 63) & ~63ull;
-  u64 hasta = desde + Resuelve::memoria(M.N);
+  u64 hasta = desde + Resuelve::memoria(mapa.N);
   if (hasta > hay && __builtin_wasm_memory_grow(0, (hasta - hay + 65535) / 65536) == -1ul) return 0;
-  return X.empieza(M, (u8 *)desde);
+  return exacta.empieza(mapa, (u8*)desde);
 }
-SALE(paso) int paso() { return X.paso(); }
+EXPORTA(paso) int paso() {
+  return exacta.paso();
+}
+
+// ---------- la partida ----------
 static void apunta() {
-  for (int i = 0; i < 3; i++) io[i] = M.celda[S.h[i]];
-  io[3] = M.celda[S.p];
+  for (int i = 0; i < 3; i++) salida[i] = mapa.celda_de[situacion.cazadora[i]];
+  salida[3] = mapa.celda_de[situacion.presa];
 }
-// salida número g: las tres al azar y la presa donde más aguanta. Devuelve lo que tardarían unas cazadoras perfectas
-SALE(partida) int partida(int g, int futuros) {
-  y.s = (mundoN * 1000003ull + g * 7919ull + 1) * 0x9E3779B97F4A7C15ull | 1;
-  for (int i = 0; i < 20; i++) y.n();
-  for (int i = 0; i < 3; i++) S.h[i] = y.k(M.N);
-  S.tipo = 0;
-  int mayor = -1, n = 0, donde = 0;
-  for (int p = 0; p < M.N; p++) {
-    S.p = p;
-    int v = X.t(S);
-    if (v > mayor) mayor = v, n = 0;
-    if (v == mayor && y.k(++n) == 0) donde = p;
+// Salida número 'numero': las tres al azar y la presa donde más aguanta. Devuelve los turnos que
+// tardarían unas cazadoras perfectas
+EXPORTA(partida) int partida(int numero, int futuros) {
+  azar.estado = (numero_mundo * 1000003ull + numero * 7919ull + 1) * MEZCLA | 1;
+  for (int i = 0; i < 20; i++) azar.crudo();
+  for (int i = 0; i < 3; i++) situacion.cazadora[i] = azar.entero(mapa.N);
+  situacion.tipo = 0;
+  int mayor = -1, empatadas = 0, donde = 0;
+  for (int p = 0; p < mapa.N; p++) {
+    situacion.presa = p;
+    int aguanta = exacta.turnos(situacion);
+    if (aguanta > mayor) {
+      mayor = aguanta;
+      empatadas = 0;
+    }
+    if (aguanta == mayor && azar.entero(++empatadas) == 0) donde = p;
   }
-  S.p = donde;
-  for (int i = 0; i < 3;
-       i++) { // medir.cpp gasta aquí tres situaciones al azar; el examen de verdad sigue igual
+  situacion.presa = donde;
+  // medir.cpp gasta aquí tres situaciones al azar; el examen de verdad sigue igual
+  for (int i = 0; i < 3; i++) {
     Estado s;
     do {
-      for (int k = 0; k < 3; k++) s.h[k] = y.k(M.N);
-      s.p = y.k(M.N);
-      s.tipo = y.k(3);
-    } while (fin(s));
+      for (int k = 0; k < 3; k++) s.cazadora[k] = azar.entero(mapa.N);
+      s.presa = azar.entero(mapa.N);
+      s.tipo = azar.entero(3);
+    } while (cazada(s));
   }
-  SIM = futuros;
+  futuros_por_jugada = futuros;
   turnos = 0;
-  H.limpia();
-  H.mete(S);
-  arbol.his = &H;
+  ya_vistas.limpia();
+  ya_vistas.mete(situacion);
+  arbol.historia = &ya_vistas;
   apunta();
   return mayor;
 }
-static void perfecta(Estado &s) {
-  int mayor = -1, n = 0, b = s.p;
-  for (int i = 0; i < M.nv[s.p]; i++) {
+// La presa va a donde más aguanta; si hay varias iguales, a una al azar
+static void mueve_presa_perfecta(Estado& s) {
+  int mayor = -1, empatadas = 0, mejor = s.presa;
+  for (int i = 0; i < mapa.n_vecinos[s.presa]; i++) {
     Estado e = s;
-    e.p = M.v[s.p][i];
+    e.presa = mapa.vecinos[s.presa][i];
     e.tipo = s.tipo == 0 ? 1 : 0;
-    int v = fin(e) ? 0 : X.t(e);
-    if (v > mayor) mayor = v, n = 0;
-    if (v == mayor && y.k(++n) == 0) b = e.p;
+    int aguanta = cazada(e) ? 0 : exacta.turnos(e);
+    if (aguanta > mayor) {
+      mayor = aguanta;
+      empatadas = 0;
+    }
+    if (aguanta == mayor && azar.entero(++empatadas) == 0) mejor = e.presa;
   }
-  s.p = b;
+  s.presa = mejor;
 }
-static void cazadoras(Estado &s) {
-  arbol.reinicia(M, s);
-  arbol.simula(M, ojo);
-  for (int i = 1; i < SIM; i++)
-    if (arbol.simula(M, ojo) < 0) break;
-  int k = 0;
+// Las tres cazadoras imaginan y van a donde más futuros han ido
+static void mueve_cazadoras(Estado& s) {
+  arbol.reinicia(mapa, s);
+  arbol.simula(mapa, evaluador);
+  for (int i = 1; i < futuros_por_jugada; i++)
+    if (arbol.simula(mapa, evaluador) < 0) break;
+  int k = 0;  // el nodo por el que se va bajando; -1, el árbol ya no llega
   for (int i = 0; i < 3; i++) {
-    int b = k >= 0 ? arbol.masvisto(k) : -1;
-    if (b < 0) { // no ha imaginado nada: la jugada que prefiere la red
-      int j0 = 0;
-      const float *L = arbol.pol[0][i];
-      for (int j = 1; j < M.nv[s.h[i]]; j++)
-        if (L[j] > L[j0]) j0 = j;
-      s.h[i] = M.v[s.h[i]][j0];
+    int hijo = k >= 0 ? arbol.mas_visitado(k) : -1;
+    if (hijo < 0) {  // no ha imaginado nada: la jugada que prefiere la red
+      int mejor = 0;
+      const float* prob = arbol.politica[0][i];
+      for (int j = 1; j < mapa.n_vecinos[s.cazadora[i]]; j++)
+        if (prob[j] > prob[mejor]) mejor = j;
+      s.cazadora[i] = mapa.vecinos[s.cazadora[i]][mejor];
       k = -1;
       continue;
     }
-    k = b;
-    s.h[i] = arbol.a[b].h[i];
+    k = hijo;
+    s.cazadora[i] = arbol.a[hijo].cazadora[i];
   }
 }
-// una jugada. 0: sigue; 1: cazada; 2: se acabó el minuto
-SALE(juega) int juega() {
-  if (S.tipo == 1) cazadoras(S);
+// Una jugada. 0: sigue; 1: cazada; 2: se acabó el minuto
+EXPORTA(juega) int juega() {
+  if (situacion.tipo == 1)
+    mueve_cazadoras(situacion);
   else {
     turnos++;
-    perfecta(S);
+    mueve_presa_perfecta(situacion);
   }
-  S.tipo = (S.tipo + 1) % 3;
-  H.mete(S);
+  situacion.tipo = (situacion.tipo + 1) % 3;
+  ya_vistas.mete(situacion);
   apunta();
-  io[4] = turnos;
-  if (fin(S)) return 1;
-  return turnos >= 300 ? 2 : 0;
+  salida[4] = turnos;
+  if (cazada(situacion)) return 1;
+  return turnos >= LIMITE ? 2 : 0;
 }

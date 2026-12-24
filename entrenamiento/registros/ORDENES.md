@@ -5,7 +5,9 @@ Máquina: 4 núcleos con AVX-512, sin tarjeta gráfica. Horas UTC del 23-dic-202
 Compilar (igual todas las veces):
 `g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca128c`
 
-Argumentos: `salida minutos entrada ritmo d1 d2 lote LO HI`. El ritmo baja a 0,35 a partir de la vuelta d1 y a 0,1 a partir de d2.
+Estas son las órdenes tal como se lanzaron. Después el entrenador se reescribió para que se pueda leer y ahora todo se le pide con opciones (`./nca --ayuda`). Hace las mismas cuentas: con un hilo y la misma semilla salen los mismos números. Las órdenes de ahora están en `corre46.sh`, `corre_m.sh` y `nuevared/`.
+
+Argumentos de entonces: `salida minutos entrada ritmo d1 d2 lote LO HI`. El ritmo baja a 0,35 a partir de la vuelta d1 y a 0,1 a partir de d2.
 
 ## La red anterior, sin el logotipo (`anterior/b.log`)
 Desde cero, una sola tirada:
@@ -26,14 +28,14 @@ Parada en la vuelta 30.000. El reloj del registro marca 48,5 minutos porque la m
 
 Comprobación del gradiente de entonces (15:19; ahora la hace `pruebas/gradiente-letras.cpp`), numérico contra analítico: W1a -0,000204891 / -0,000205988; W1y -4,09782e-05 / -4,12602e-05; W2 -0,0377446 / -0,0377487; b1 -0,000733882 / -0,000725352; G 0,00051409 / 0,000510713.
 
-## La red de la página
-Desde cero, con el logotipo y «ercel» en minúscula añadidos (46 huecos de forma, 36 en uso). `corre46.sh` es la orden completa, tal como se lanzó a las 18:28:
+## La red de la página, hasta la vuelta 30.000
+Lo que vino después, las letras de la marca y dormirse, está en [`../sueno/`](../sueno/LEEME.md). Desde cero, con el logotipo y «ercel» en minúscula añadidos (46 huecos de forma, 36 en uso). `corre46.sh` es la orden completa, la misma que se lanzó a las 18:28:
 - `p`: 5.000 vueltas comunes, sin averías ni memoria larga (semilla 1223). Ahí se bifurca.
-- `c` (`red-ercel-30000.bin`, `c.log`): sigue hasta la 30.000 con averías y memoria larga (semilla 1224). Acabó a las 19:28. Es la de la obra.
+- `c` (`red-ercel-30000.bin`, `c.log`): sigue hasta la 30.000 con averías y memoria larga (semilla 1224). Acabó a las 19:28. Es la que llevó la obra hasta la versión 20.
 - `s` (`sin-averias-30000.bin`, `s.log`): lo mismo, sin averías ni memoria larga. Es el interruptor «A esta nunca la rompimos».
 - `m` (`corre_m.sh`, `memoria-sin-averias-30000.bin`): con memoria larga y sin averías.
 `../momentos/` son copias de los pesos de esa misma tirada (de la vuelta 200 a la 30.000); de ahí salen `hitos.js` y «Así aprendió a dibujar el logotipo».
-Las etiquetas `SINAV`, `SINHERIDA`, `TOPE` y `SEMILLA` son variables de entorno de `nca.cpp`. Compilar: `g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46`.
+Las etiquetas `SINAV`, `SINHERIDA`, `TOPE` y `SEMILLA` eran variables de entorno de `nca.cpp`. Se compiló con `g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46`.
 
 `intento-fallido/`: la primera tirada (18:23) entrenaba con averías desde la vuelta cero y se quedó con letras muertas para siempre. Por eso las 5.000 primeras van sin averías.
 

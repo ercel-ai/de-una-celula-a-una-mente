@@ -1,4 +1,5 @@
-// velocidad (de 1 m/s pedido) antes y después de arrancar patas en marcha: node rotas.mjs pesos L cuántas
+// velocidad (de 1 m/s pedido) antes y después de arrancar patas en marcha: node rotas.mjs pesos L
+// cuántas
 import fs from 'fs';
 const env = { sinf: Math.sin, cosf: Math.cos, expf: Math.exp, logf: Math.log, atan2f: Math.atan2 };
 const [, , f, L_, q_] = process.argv,

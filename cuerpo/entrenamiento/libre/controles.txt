@@ -1,0 +1,34 @@
+sin nada de azar en los gestos                 cinco      {"bien":178,"media":0.72}
+sin nada de azar en los gestos                 ocho       {"bien":23,"media":0.32}
+sin nada de azar en los gestos                 diez       {"bien":0,"media":0.17}
+sin nada de azar en los gestos                 doce       {"bien":0,"media":0.13}
+sin nada de azar en los gestos                 distintas  {"bien":171,"media":0.74}
+sin nada de azar en los gestos                 dos        {"bien":163,"media":0.67}
+sin nada de azar en los gestos                 tres       {"bien":180,"media":0.75}
+sin nada de azar en los gestos                 ciempies   {"bien":155,"media":0.68}
+sin nada de azar en los gestos                 largo      {"bien":156,"media":0.73}
+sin nada de azar en los gestos                 azar       {"bien":114,"media":0.56}
+sin nada de azar en los gestos                 dosreves   {"bien":158,"media":0.7}
+sin nada de azar en los gestos                 colgada    {"bien":117,"media":0.64}
+sin nada de azar en los gestos                 reves      {"bien":75,"media":0.42}
+sin nada de azar en los gestos                 lado       {"bien":6,"media":0.17}
+solo el primer centro ve la luz                dos        {"bien":44,"media":0.39}
+solo el primer centro ve la luz                tres       {"bien":10,"media":0.25}
+solo el primer centro ve la luz                ciempies   {"bien":6,"media":0.25}
+solo el primer centro ve la luz                largo      {"bien":12,"media":0.17}
+solo el primer centro ve la luz                azar       {"bien":35,"media":0.33,"variosCentros":[10,159]}
+la fórmula, con el mismo azar en los gestos    cinco      {"bien":192,"media":0.94}
+la fórmula, con el mismo azar en los gestos    ocho       {"bien":192,"media":0.98}
+la fórmula, con el mismo azar en los gestos    diez       {"bien":192,"media":0.98}
+la fórmula, con el mismo azar en los gestos    doce       {"bien":192,"media":0.98}
+la fórmula, con el mismo azar en los gestos    distintas  {"bien":190,"media":0.86}
+la fórmula, con el mismo azar en los gestos    dos        {"bien":192,"media":1.01}
+la fórmula, con el mismo azar en los gestos    tres       {"bien":192,"media":1.02}
+la fórmula, con el mismo azar en los gestos    ciempies   {"bien":192,"media":0.93}
+la fórmula, con el mismo azar en los gestos    largo      {"bien":192,"media":1.01}
+la fórmula, con el mismo azar en los gestos    azar       {"bien":180,"media":0.88}
+la fórmula, con el mismo azar en los gestos    dosreves   {"bien":172,"media":0.69}
+la fórmula, con el mismo azar en los gestos    colgada    {"bien":158,"media":0.73}
+la fórmula, con el mismo azar en los gestos    reves      {"bien":110,"media":0.52}
+la fórmula, con el mismo azar en los gestos    lado       {"bien":2,"media":0.11}
+fin

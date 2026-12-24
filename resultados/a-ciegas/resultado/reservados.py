@@ -1,39 +1,218 @@
-# Arranques reservados: 16 de personas (dibujos apartados del examen, primer o primeros trazos enteros) y 16 míos con temblor de mano.
-# La semilla se da por la línea de órdenes y no se publica hasta la prueba.
-import sys,json,random,math,numpy as np
-sem=sys.argv[1];rn=random.Random('reservados '+sem)
-B=open('../../../dibujo/registros/examen/25600/examen25600.bin','rb').read();E=[];i=0
-while i<len(B):
-    c,l=B[i],B[i+1];E.append((c,np.frombuffer(B,np.uint8,2*l,i+2).reshape(l,2).astype(float),np.frombuffer(B,np.uint8,l,i+2+2*l)));i+=2+3*l
-s=open('../../../dibujo/registros/primera-red/pesos.js').read();a=s.index('ES:[')+3;ES=json.loads(s[a:s.index(']',a)+1])
-fuera=['casa','cara','gato','bicicleta','pez','árbol','sol','flor','coche','barco','estrella','perro','mariposa','avión','pájaro','taza','helado','velero','tren','hoja','paraguas','manzana','conejo','caracol']
-pool=[c for c in fuera if c in ES];A=[]
-def largo(P,Q): return sum(math.hypot(*(P[i]-P[i-1])) for i in range(1,len(P)) if Q[i]!=1)
-for nom in rn.sample(pool,16):
-    c=ES.index(nom);J=[e for e in E if e[0]==c];rn.shuffle(J)
-    for _,X,P in J:
-        ini=[i for i in range(len(P)) if P[i]==1];T=largo(X,P)
-        if len(ini)<3 or len(P)>110: continue
-        k=next((k for k in range(1,len(ini)) if largo(X[:ini[k]],P[:ini[k]])>=.3*T),None)
-        if k is None or largo(X[:ini[k]],P[:ini[k]])>.7*T: continue
-        lo,hi=X.min(0),X.max(0);e=170/max((hi-lo).max(),1);o=6+.5*(244-(hi-lo)*e);n=ini[k]
-        A.append(dict(n='persona-'+nom,tipo='persona',queria=nom,red=[[round(float((X[q][0]-lo[0])*e+o[0]),1),round(float((X[q][1]-lo[1])*e+o[1]),1),int(P[q]==1)] for q in range(n)],entero=[[round(float((X[q][0]-lo[0])*e+o[0]),1),round(float((X[q][1]-lo[1])*e+o[1]),1),int(P[q]==1)] for q in range(len(P))]));break
-# los míos: formas básicas con tamaño, sitio, giro, cierre imperfecto y temblor al azar
-def ar(cx,cy,rx,ry,a0,a1,n=70): return [(cx+rx*math.cos(a0+(a1-a0)*i/n),cy+ry*math.sin(a0+(a1-a0)*i/n)) for i in range(n+1)]
-def li(*p):
-    o=[]
-    for (x0,y0),(x1,y1) in zip(p,p[1:]): o+=[(x0+(x1-x0)*k/16,y0+(y1-y0)*k/16) for k in range(16)]
-    return o+[p[-1]]
-def tiembla(T):
-    g=rn.uniform(-.12,.12);e=rn.uniform(.85,1.12);dx,dy=rn.uniform(-12,12),rn.uniform(-12,12);R=[]
-    for t in T:
-        f=[(rn.uniform(.6,2.2),rn.uniform(.03,.22),rn.uniform(0,6.28)) for _ in range(3)];h=[(rn.uniform(.6,2.2),rn.uniform(.03,.22),rn.uniform(0,6.28)) for _ in range(3)];q=[]
-        for i,(x,y) in enumerate(t):
-            x+=sum(a*math.sin(b*i+c) for a,b,c in f);y+=sum(a*math.sin(b*i+c) for a,b,c in h);u,v=(x-128)*e,(y-128)*e
-            q.append([min(250,max(6,128+u*math.cos(g)-v*math.sin(g)+dx)),min(250,max(6,128+u*math.sin(g)+v*math.cos(g)+dy))])
-        R.append(q)
-    return R
-v=lambda a,b:rn.uniform(a,b)
-M={'cara':[ar(128,128,75,80,-1.5,4.95)],'gato':[ar(128,145,60,55,-1.2,5.2),li((82,110),(78,60),(112,92)),li((146,92),(178,58),(176,112))],'bicicleta':[ar(68,160,36,36,0,6.4),ar(186,160,36,36,.4,6.6)],'casa':[li((70,205),(70,120),(186,120),(186,205),(70,205)),li((60,122),(128,60),(196,122))],'pez':[ar(120,128,68,36,.25,6.0)],'coche':[li((40,165),(40,130),(80,125),(100,90),(160,90),(182,125),(220,130),(220,165),(40,165))],'flor':[ar(128,90,16,16,0,6.4),li((128,106),(126,215))],'árbol':[li((112,215),(114,140)),li((142,215),(140,142))],'barco':[li((50,160),(75,200),(180,200),(206,160),(50,160))],'corazón':[li((128,200),(60,120))[:]+ar(94,105,36,34,2.7,6.1)+ar(162,105,36,34,3.3,6.7)],'estrella':[li((128,45),(150,190))],'sol':[ar(128,128,38,38,0,6.35)],'persona':[ar(128,70,24,24,-1.4,5.0),li((128,95),(128,165))],'perro':[ar(110,140,60,32,0,6.3),ar(185,100,26,24,2.6,8.7)],'taza':[li((75,90),(82,190),(165,190),(172,90),(75,90))],'pájaro':[ar(128,130,52,32,.3,6.2),ar(188,98,20,18,2,8.1)]}
-for n,T in M.items(): A.append(dict(n='mio-'+n,tipo='mio',queria=n,trazos=tiembla(T)))
-json.dump(A,open('reservados-crudo.json','w'),ensure_ascii=False);print(len(A),[a['n'] for a in A])
+"""Los 32 comienzos reservados: 16 de personas, el primer trazo o los primeros de dibujos apartados
+del examen, y 16 míos con temblor de mano.
+
+    python3 reservados.py semilla     # en esta carpeta
+
+La semilla se da por la línea de órdenes y no se publica hasta la prueba. Lee los dibujos del examen
+y, de los pesos de la primera red, cómo se llama cada cosa. Deja reservados-crudo.json: los de
+personas, ya como los pide la red (red, y entero, el dibujo acabado); los míos, solo los trazos.
+Todo va en una hoja de 256 por 256. Hace falta numpy.
+"""
+
+import json
+import math
+import random
+import sys
+
+import numpy as np
+
+DIBUJO = "../../../dibujo/registros/"
+EMPIEZA = 1  # el estado de un punto que empieza trazo
+DE_PERSONAS = 16
+COSAS = (
+    "casa cara gato bicicleta pez árbol sol flor coche barco estrella perro mariposa avión pájaro "
+    "taza helado velero tren hoja paraguas manzana conejo caracol"
+).split()
+
+# el orden de los sorteos no se puede cambiar
+azar = random.Random("reservados " + sys.argv[1])
+
+
+# ---------- los de personas ----------
+def lee_examen():
+    """De cada dibujo: qué cosa es, sus puntos y el estado de cada uno. En el fichero, un byte con
+    la cosa, otro con cuántos puntos tiene, las x e y, y los estados."""
+    with open(DIBUJO + "examen/25600/examen25600.bin", "rb") as f:
+        todo = f.read()
+    dibujos = []
+    i = 0
+    while i < len(todo):
+        cosa, n = todo[i], todo[i + 1]
+        puntos = np.frombuffer(todo, np.uint8, 2 * n, i + 2).reshape(n, 2).astype(float)
+        estados = np.frombuffer(todo, np.uint8, n, i + 2 + 2 * n)
+        dibujos.append((cosa, puntos, estados))
+        i += 2 + 3 * n
+    return dibujos
+
+
+def lee_nombres():
+    """Los de las cosas, en el orden en que las numera la red."""
+    with open(DIBUJO + "primera-red/pesos.js") as f:
+        codigo = f.read()
+    desde = codigo.index("ES:[") + 3
+    return json.loads(codigo[desde : codigo.index("]", desde) + 1])
+
+
+def largo(puntos, estados):
+    """Lo que mide el trazo, sin contar los saltos de uno a otro."""
+    return sum(
+        math.hypot(*(puntos[i] - puntos[i - 1]))
+        for i in range(1, len(puntos))
+        if estados[i] != EMPIEZA
+    )
+
+
+def puntos_del_comienzo(puntos, estados):
+    """Cuántos puntos tienen los primeros trazos enteros que hagan entre el 30 y el 70 % del dibujo.
+    None si no los hay, o si tiene menos de tres trazos o demasiados puntos."""
+    inicios = [i for i in range(len(estados)) if estados[i] == EMPIEZA]
+    if len(inicios) < 3 or len(estados) > 110:
+        return None
+    entero = largo(puntos, estados)
+    for corte in inicios[1:]:
+        parte = largo(puntos[:corte], estados[:corte])
+        if parte >= 0.3 * entero:
+            return corte if parte <= 0.7 * entero else None
+    return None
+
+
+def para_la_red(puntos, estados):
+    """[x, y, si empieza trazo], centrado en la hoja y con 170 de lado mayor."""
+    desde, hasta = puntos.min(0), puntos.max(0)
+    escala = 170 / max((hasta - desde).max(), 1)
+    margen = 6 + 0.5 * (244 - (hasta - desde) * escala)
+    return [
+        [
+            round(float((x - desde[0]) * escala + margen[0]), 1),
+            round(float((y - desde[1]) * escala + margen[1]), 1),
+            int(estado == EMPIEZA),
+        ]
+        for (x, y), estado in zip(puntos, estados)
+    ]
+
+
+def de_personas():
+    """De cada cosa sorteada, el primer dibujo, en orden sorteado, que tenga un buen comienzo."""
+    dibujos = lee_examen()
+    nombres = lee_nombres()
+    comienzos = []
+    for nombre in azar.sample([cosa for cosa in COSAS if cosa in nombres], DE_PERSONAS):
+        numero = nombres.index(nombre)
+        suyos = [dibujo for dibujo in dibujos if dibujo[0] == numero]
+        azar.shuffle(suyos)
+        for _, puntos, estados in suyos:
+            corte = puntos_del_comienzo(puntos, estados)
+            if corte is None:
+                continue
+            entero = para_la_red(puntos, estados)
+            comienzos.append(
+                dict(
+                    n="persona-" + nombre,
+                    tipo="persona",
+                    queria=nombre,
+                    red=entero[:corte],
+                    entero=entero,
+                )
+            )
+            break
+    return comienzos
+
+
+# ---------- los míos ----------
+# formas básicas con tamaño, sitio, giro, cierre imperfecto y temblor al azar
+def arco(centro_x, centro_y, radio_x, radio_y, desde, hasta, n=70):
+    """De una elipse, entre dos ángulos en radianes."""
+    angulos = [desde + (hasta - desde) * i / n for i in range(n + 1)]
+    return [(centro_x + radio_x * math.cos(a), centro_y + radio_y * math.sin(a)) for a in angulos]
+
+
+def linea(*vertices):
+    """Una línea quebrada, con 16 puntos en cada tramo."""
+    puntos = []
+    for (x0, y0), (x1, y1) in zip(vertices, vertices[1:]):
+        puntos += [(x0 + (x1 - x0) * k / 16, y0 + (y1 - y0) * k / 16) for k in range(16)]
+    return puntos + [vertices[-1]]
+
+
+def ondas():
+    """Tres, para el temblor: cuánto se aparta, a qué ritmo y desde dónde empieza."""
+    return [
+        (azar.uniform(0.6, 2.2), azar.uniform(0.03, 0.22), azar.uniform(0, 6.28)) for _ in range(3)
+    ]
+
+
+def tiembla(trazos):
+    """Los gira, los escala y los mueve a todos igual, y a cada uno le pone su temblor."""
+    giro = azar.uniform(-0.12, 0.12)
+    escala = azar.uniform(0.85, 1.12)
+    mueve_x, mueve_y = azar.uniform(-12, 12), azar.uniform(-12, 12)
+    dentro = lambda v: min(250, max(6, v))
+    temblados = []
+    for trazo in trazos:
+        ondas_x, ondas_y = ondas(), ondas()
+        puntos = []
+        for i, (x, y) in enumerate(trazo):
+            x += sum(cuanto * math.sin(ritmo * i + desde) for cuanto, ritmo, desde in ondas_x)
+            y += sum(cuanto * math.sin(ritmo * i + desde) for cuanto, ritmo, desde in ondas_y)
+            u, v = (x - 128) * escala, (y - 128) * escala  # desde el centro de la hoja
+            puntos.append(
+                [
+                    dentro(128 + u * math.cos(giro) - v * math.sin(giro) + mueve_x),
+                    dentro(128 + u * math.sin(giro) + v * math.cos(giro) + mueve_y),
+                ]
+            )
+        temblados.append(puntos)
+    return temblados
+
+
+MIOS = {
+    "cara": [arco(128, 128, 75, 80, -1.5, 4.95)],
+    "gato": [
+        arco(128, 145, 60, 55, -1.2, 5.2),
+        linea((82, 110), (78, 60), (112, 92)),
+        linea((146, 92), (178, 58), (176, 112)),
+    ],
+    "bicicleta": [arco(68, 160, 36, 36, 0, 6.4), arco(186, 160, 36, 36, 0.4, 6.6)],
+    "casa": [
+        linea((70, 205), (70, 120), (186, 120), (186, 205), (70, 205)),
+        linea((60, 122), (128, 60), (196, 122)),
+    ],
+    "pez": [arco(120, 128, 68, 36, 0.25, 6.0)],
+    "coche": [
+        linea(
+            (40, 165),
+            (40, 130),
+            (80, 125),
+            (100, 90),
+            (160, 90),
+            (182, 125),
+            (220, 130),
+            (220, 165),
+            (40, 165),
+        )
+    ],
+    "flor": [arco(128, 90, 16, 16, 0, 6.4), linea((128, 106), (126, 215))],
+    "árbol": [linea((112, 215), (114, 140)), linea((142, 215), (140, 142))],
+    "barco": [linea((50, 160), (75, 200), (180, 200), (206, 160), (50, 160))],
+    "corazón": [
+        linea((128, 200), (60, 120))
+        + arco(94, 105, 36, 34, 2.7, 6.1)
+        + arco(162, 105, 36, 34, 3.3, 6.7)
+    ],
+    "estrella": [linea((128, 45), (150, 190))],
+    "sol": [arco(128, 128, 38, 38, 0, 6.35)],
+    "persona": [arco(128, 70, 24, 24, -1.4, 5.0), linea((128, 95), (128, 165))],
+    "perro": [arco(110, 140, 60, 32, 0, 6.3), arco(185, 100, 26, 24, 2.6, 8.7)],
+    "taza": [linea((75, 90), (82, 190), (165, 190), (172, 90), (75, 90))],
+    "pájaro": [arco(128, 130, 52, 32, 0.3, 6.2), arco(188, 98, 20, 18, 2, 8.1)],
+}
+
+
+if __name__ == "__main__":
+    comienzos = de_personas()
+    for nombre, trazos in MIOS.items():
+        mio = dict(n="mio-" + nombre, tipo="mio", queria=nombre, trazos=tiembla(trazos))
+        comienzos.append(mio)
+    with open("reservados-crudo.json", "w") as f:
+        json.dump(comienzos, f, ensure_ascii=False)
+    print(len(comienzos), [comienzo["n"] for comienzo in comienzos])

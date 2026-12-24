@@ -1,0 +1,22 @@
+26x16 sitios 309 K 6 vel 3 | 76 s, 11.4 ms por jugada
+  g:r/qf.bin:1200              | g:r/qf.bin:400 30/32 31.0s | g:r/d-20.bin:400 32/32 29.5s
+  regla:.3:8:16                | g:r/qf.bin:400 29/32 43.9s | g:r/d-20.bin:400 26/32 39.9s
+l-26.csv ('g:r/qf.bin:1200', 'g:r/qf.bin:400') 32 en 1 min 28 en 2 30 | por mundo 2 2 0 2 2 2 2 2 2 2 2 2 2 2 2 2
+l-26.csv ('g:r/qf.bin:1200', 'g:r/d-20.bin:400') 32 en 1 min 31 en 2 32 | por mundo 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+l-26.csv ('regla:.3:8:16', 'g:r/qf.bin:400') 32 en 1 min 22 en 2 29 | por mundo 1 2 2 2 2 2 2 2 2 1 2 2 2 2 1 2
+l-26.csv ('regla:.3:8:16', 'g:r/d-20.bin:400') 32 en 1 min 21 en 2 26 | por mundo 0 2 1 2 2 1 2 2 2 1 2 2 1 2 2 2
+28x17 sitios 349 K 6 vel 3 | 88 s, 11.5 ms por jugada
+  g:r/qf.bin:1200              | g:r/qf.bin:400 29/32 35.1s | g:r/d-20.bin:400 31/32 31.2s
+  regla:.3:8:16                | g:r/qf.bin:400 24/32 47.7s | g:r/d-20.bin:400 30/32 46.8s
+l-28.csv ('g:r/qf.bin:1200', 'g:r/qf.bin:400') 32 en 1 min 25 en 2 29 | por mundo 2 1 1 2 2 2 2 2 2 2 2 2 2 1 2 2
+l-28.csv ('g:r/qf.bin:1200', 'g:r/d-20.bin:400') 32 en 1 min 30 en 2 31 | por mundo 2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2
+l-28.csv ('regla:.3:8:16', 'g:r/qf.bin:400') 32 en 1 min 17 en 2 24 | por mundo 2 0 0 1 2 2 2 2 2 2 2 2 2 0 1 2
+l-28.csv ('regla:.3:8:16', 'g:r/d-20.bin:400') 32 en 1 min 21 en 2 30 | por mundo 2 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2
+30x18 sitios 389 K 6 vel 3 | 106 s, 11.9 ms por jugada
+  g:r/qf.bin:1200              | g:r/qf.bin:400 29/32 47.7s | g:r/d-20.bin:400 31/32 32.5s
+  regla:.3:8:16                | g:r/qf.bin:400 23/32 60.1s | g:r/d-20.bin:400 24/32 42.3s
+l-30.csv ('g:r/qf.bin:1200', 'g:r/qf.bin:400') 32 en 1 min 22 en 2 29 | por mundo 2 2 2 1 1 2 2 1 2 2 2 2 2 2 2 2
+l-30.csv ('g:r/qf.bin:1200', 'g:r/d-20.bin:400') 32 en 1 min 29 en 2 31 | por mundo 2 2 2 2 2 2 2 1 2 2 2 2 2 2 2 2
+l-30.csv ('regla:.3:8:16', 'g:r/qf.bin:400') 32 en 1 min 14 en 2 23 | por mundo 2 2 2 0 1 2 1 1 2 1 0 2 2 2 1 2
+l-30.csv ('regla:.3:8:16', 'g:r/d-20.bin:400') 32 en 1 min 18 en 2 24 | por mundo 2 2 1 1 1 2 2 1 2 2 0 2 2 2 2 0
+Thu Dec 24 11:21:48 UTC 2026

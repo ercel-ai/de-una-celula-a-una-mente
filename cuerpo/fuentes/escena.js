@@ -1,6 +1,8 @@
 // «Cuerpo», visto al microscopio de campo oscuro: una gran célula con patas de células de cristal,
-// envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide nada.
-// Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado propio,
+// envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide
+// nada.
+// Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado
+// propio,
 // preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
 function creaEscena(canvas, opciones) {
   const { movil = false, quieto = false } = opciones || {};
@@ -53,18 +55,48 @@ function creaEscena(canvas, opciones) {
   };
   const CAB =
     '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;\n';
-  const COMUN = `layout(std140) uniform C{vec4 ojo,gx,gy,gz,pro,luz,cen,res,tie,cor;};
-vec3 aVista(vec3 p){p-=ojo.xyz;return vec3(dot(p,gx.xyz),dot(p,gy.xyz),dot(p,gz.xyz));}
-vec4 aClip(vec3 v){float w=-v.z;return vec4(v.x*pro.x,v.y*pro.y+pro.z*w,(w*${(LEJOS + CERCA).toFixed(3)}-${(2 * LEJOS * CERCA).toFixed(4)})/${(LEJOS - CERCA).toFixed(3)},w);}
-float hondo(float w){float x=max(0.,w-cen.w-.3)/5.2;return mix(1.12,.60,smoothstep(-.55,.85,w-cen.w))*exp(-x*x);}
-float bruma(float w){float x=max(0.,w-cen.w+.4)/res.w;return exp(-x*x);}
-float cua(float x){return x*x;}
-vec3 vaho(vec2 f){vec2 u=f/res.xy*2.-1.;vec4 q=aClip(aVista(cor.xyz));vec2 d=(u-q.xy/q.w)*vec2(pro.y/pro.x,1.);return vec3(.0016,.0011,.0095)+vec3(.0018,.0060,.026)*exp(-dot(d,d)*1.9);}
-const vec3 LV=vec3(-.4194,.6990,.5779);
-vec3 tinte(float hu){vec3 c=mix(vec3(.030,.055,.62),vec3(.055,.24,.93),smoothstep(0.,.42,hu));c=mix(c,vec3(.22,.67,.90),smoothstep(.36,.80,hu));return mix(c,vec3(.66,.90,1.),.8*smoothstep(.86,1.15,hu));}
-vec3 brasa(float a){a=clamp(a,0.,1.7);return mix(vec3(1.,.33,.095),vec3(1.,.60,.32),clamp(a*.7-.35,0.,1.))*a;}
-vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));}
-`;
+  const COMUN = `
+    layout(std140) uniform C {
+      vec4 ojo, gx, gy, gz, pro, luz, cen, res, tie, cor;
+    };
+    vec3 aVista(vec3 p) {
+      p -= ojo.xyz;
+      return vec3(dot(p, gx.xyz), dot(p, gy.xyz), dot(p, gz.xyz));
+    }
+    vec4 aClip(vec3 v) {
+      float w = -v.z;
+      return vec4(v.x * pro.x, v.y * pro.y + pro.z * w, (w * ${(LEJOS + CERCA).toFixed(3)} - ${(2 * LEJOS * CERCA).toFixed(4)}) / ${(LEJOS - CERCA).toFixed(3)}, w);
+    }
+    float hondo(float w) {
+      float x = max(0., w - cen.w - .3) / 5.2;
+      return mix(1.12, .60, smoothstep(-.55, .85, w - cen.w)) * exp(-x * x);
+    }
+    float bruma(float w) {
+      float x = max(0., w - cen.w + .4) / res.w;
+      return exp(-x * x);
+    }
+    float cua(float x) {
+      return x * x;
+    }
+    vec3 vaho(vec2 f) {
+      vec2 u = f / res.xy * 2. - 1.;
+      vec4 q = aClip(aVista(cor.xyz));
+      vec2 d = (u - q.xy / q.w) * vec2(pro.y / pro.x, 1.);
+      return vec3(.0016, .0011, .0095) + vec3(.0018, .0060, .026) * exp(-dot(d, d) * 1.9);
+    }
+    const vec3 LV = vec3(-.4194, .6990, .5779);
+    vec3 tinte(float hu) {
+      vec3 c = mix(vec3(.030, .055, .62), vec3(.055, .24, .93), smoothstep(0., .42, hu));
+      c = mix(c, vec3(.22, .67, .90), smoothstep(.36, .80, hu));
+      return mix(c, vec3(.66, .90, 1.), .8 * smoothstep(.86, 1.15, hu));
+    }
+    vec3 brasa(float a) {
+      a = clamp(a, 0., 1.7);
+      return mix(vec3(1., .33, .095), vec3(1., .60, .32), clamp(a * .7 - .35, 0., 1.)) * a;
+    }
+    vec3 templa(vec3 c, float a) {
+      return c * (1. - clamp(a * 1.25, 0., 1.) * vec3(.35, .80, .96));
+    }`;
   const UNIDAD = {
     s: 0,
     b: 1,
@@ -76,7 +108,8 @@ vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));
     tCel: 7,
     tSitio: 8,
   }; // cada textura, siempre en su sitio
-  // los programas se piden todos juntos (el navegador los compila en paralelo) y se rematan al final
+  // los programas se piden todos juntos (el navegador los compila en paralelo) y se rematan al
+  // final
   const progs = [],
     prog = (v, f) => {
       const p = guarda('Program', gl.createProgram()),
@@ -142,13 +175,15 @@ vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));
     'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 
   // ---------- formas precalculadas ----------
-  // radio de la envoltura a lo largo de cada segmento, sin contar uniones (f: 0 junto al centro, 1 en la punta)
+  // radio de la envoltura a lo largo de cada segmento, sin contar uniones (f: 0 junto al centro, 1
+  // en la punta)
   const VIS = [0.24, 0.082, 0.053, 0.034];
   const vientre = (tipo, f) =>
     tipo === 3
       ? 1 - 0.26 * suave(0.05, 0.62, f) + 0.46 * suave(0.7, 0.97, f)
       : 1 + (tipo === 1 ? 0.1 : 0.14) * Math.sin(Math.PI * lim(f, 0, 1));
-  // reparte 24 células grandes (una por cada número de la memoria), relleno y gránulos dentro de un segmento
+  // reparte 24 células grandes (una por cada número de la memoria), relleno y gránulos dentro de un
+  // segmento
   const empaqueta = (tipo) => {
     const z = azar(311 + tipo * 97),
       L = 0.3,
@@ -534,264 +569,902 @@ vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));
   // ---------- sombreadores ----------
   const pFondo = prog(
     PLENO,
-    `${COMUN}out vec4 o;void main(){vec2 u=gl_FragCoord.xy/res.xy*2.-1.;vec3 r=normalize(gx.xyz*(u.x/pro.x)+gy.xyz*((u.y-pro.z)/pro.y)-gz.xyz);
- vec3 c=mix(vec3(.0045,.0026,.021),vec3(.0009,.0006,.006),smoothstep(.1,1.5,length(u*vec2(.8,1.)+vec2(0,-.1))));o=vec4(mix(vaho(gl_FragCoord.xy),c+vaho(gl_FragCoord.xy)-vec3(.0016,.0011,.0095),smoothstep(.0,.16,r.z)),1);}`,
+    `
+      ${COMUN}out vec4 o;
+      void main() {
+        vec2 u = gl_FragCoord.xy / res.xy * 2. - 1.;
+        vec3 r = normalize(gx.xyz * (u.x / pro.x) + gy.xyz * ((u.y - pro.z) / pro.y) - gz.xyz);
+        vec3 c = mix(vec3(.0045, .0026, .021), vec3(.0009, .0006, .006),
+                     smoothstep(.1, 1.5, length(u * vec2(.8, 1.) + vec2(0, -.1))));
+        o = vec4(mix(vaho(gl_FragCoord.xy), c + vaho(gl_FragCoord.xy) - vec3(.0016, .0011, .0095),
+                     smoothstep(.0, .16, r.z)),
+                 1);
+      }`,
   );
 
-  // Suelo: una lámina de células. El vértice sigue el relieve; el fragmento busca a qué célula pertenece cada punto.
-  const RELIEVE = `uniform sampler2D tAlt;uniform float lado;
-float alt_(ivec2 c){return texelFetch(tAlt,c&(textureSize(tAlt,0)-1),0).r;} // el suelo se repite sin costuras
-vec4 cr(float f){float g=f*f,h=g*f;return vec4(-.5*h+g-.5*f,1.5*h-2.5*g+1.,-1.5*h+2.*g+.5*f,.5*h-.5*g);}
-vec4 dcr(float f){float g=f*f;return vec4(-1.5*g+2.*f-.5,4.5*g-5.*f,-4.5*g+4.*f+.5,1.5*g-f);}
-vec3 relieve(vec2 p){float T=float(textureSize(tAlt,0).x);vec2 g=(p/lado+.5)*T,b=floor(g),f=g-b;ivec2 c=ivec2(b);vec4 X=cr(f.x),DX=dcr(f.x),Y=cr(f.y),DY=dcr(f.y),s,d;
- for(int j=0;j<4;j++){vec4 h=vec4(alt_(c+ivec2(-1,j-1)),alt_(c+ivec2(0,j-1)),alt_(c+ivec2(1,j-1)),alt_(c+ivec2(2,j-1)));s[j]=dot(h,X);d[j]=dot(h,DX);}return vec3(dot(s,Y),dot(d,Y)*T/lado,dot(s,DY)*T/lado);}`;
+  // Suelo: una lámina de células. El vértice sigue el relieve; el fragmento busca a qué célula
+  // pertenece cada punto.
+  const RELIEVE = `
+    uniform sampler2D tAlt;
+    uniform float lado;
+    float alt_(ivec2 c) {
+      return texelFetch(tAlt, c & (textureSize(tAlt, 0) - 1), 0).r;
+    }  // el suelo se repite sin costuras
+    vec4 cr(float f) {
+      float g = f * f, h = g * f;
+      return vec4(-.5 * h + g - .5 * f, 1.5 * h - 2.5 * g + 1., -1.5 * h + 2. * g + .5 * f,
+                  .5 * h - .5 * g);
+    }
+    vec4 dcr(float f) {
+      float g = f * f;
+      return vec4(-1.5 * g + 2. * f - .5, 4.5 * g - 5. * f, -4.5 * g + 4. * f + .5, 1.5 * g - f);
+    }
+    vec3 relieve(vec2 p) {
+      float T = float(textureSize(tAlt, 0).x);
+      vec2 g = (p / lado + .5) * T, b = floor(g), f = g - b;
+      ivec2 c = ivec2(b);
+      vec4 X = cr(f.x), DX = dcr(f.x), Y = cr(f.y), DY = dcr(f.y), s, d;
+      for (int j = 0; j < 4; j++) {
+        vec4 h = vec4(alt_(c + ivec2(-1, j - 1)), alt_(c + ivec2(0, j - 1)),
+                      alt_(c + ivec2(1, j - 1)), alt_(c + ivec2(2, j - 1)));
+        s[j] = dot(h, X);
+        d[j] = dot(h, DX);
+      }
+      return vec3(dot(s, Y), dot(d, Y) * T / lado, dot(s, DY) * T / lado);
+    }`;
   const MALLA = movil ? 120 : 172;
   const pSuelo = prog(
-    `${COMUN}${RELIEVE}uniform vec3 malla;out vec3 mundo;out vec3 nor;
-void main(){ivec2 i=ivec2(gl_VertexID%${MALLA + 1},gl_VertexID/${MALLA + 1});vec2 u=(vec2(i)-${(MALLA / 2).toFixed(1)})/${(MALLA / 2).toFixed(1)},u2=u*u;vec2 p=malla.xy+(vec2(i)-${(MALLA / 2).toFixed(1)})*malla.z*(1.+u2*u2*u2*7.5);vec3 h=relieve(p);mundo=vec3(p,h.x);nor=normalize(vec3(-h.yz,1.));gl_Position=aClip(aVista(mundo));}`,
-    `${COMUN}uniform sampler2D tAzar,tCel,tRuido,tSitio;uniform float lado;in vec3 mundo,nor;out vec4 o;
-void main(){
- vec3 v=aVista(mundo);float w=-v.z,B=bruma(w);if(B<.012){o=vec4(vaho(gl_FragCoord.xy),1);return;}vec3 N=normalize(nor),V=normalize(ojo.xyz-mundo);float hie=tie.y;
- vec2 g=(mundo.xy/lado+.5)*${NC}.,b=floor(g),gdx=dFdx(g),gdy=dFdy(g);
- float D1=9.,D2=9.;vec2 c1=g,c2=g;ivec2 id=ivec2(0),id2=ivec2(0);
- vec2 lad=mix(vec2(-1.),vec2(1.),step(.5,g-b));bool menuda=max(dot(gdx,gdx),dot(gdy,gdy))>1.3;for(int n=0;n<6;n++){vec2 q=b+(n==0?vec2(0.):n==1?vec2(lad.x,0.):n==2?vec2(0.,lad.y):n==3?lad:n==4?vec2(-lad.x,0.):vec2(0.,-lad.y));ivec2 k=ivec2(q)%${NC};k=(k+${NC})%${NC};if(menuda&&n>1)break;vec3 z=texelFetch(tSitio,k,0).xyz;vec2 c=q+z.xy,d=c-g;float D=dot(d,d)-z.z;if(D<D1){D2=D1;c2=c1;id2=id;D1=D;c1=c;id=k;}else if(D<D2){D2=D;c2=c;id2=k;}}
- vec4 z=texelFetch(tAzar,id&255,0),S=texelFetch(tCel,id,0);S.g=min(S.g,.9);S=mix(.5*(S+texelFetch(tCel,id2,0)),S,smoothstep(.0,.10,.5*(D2-D1)));vec2 nn=c2-c1;float ln=max(length(nn),.05);nn/=ln;
- float e=.5*(D2-D1)/ln,aa=abs(dot(gdx,nn))+abs(dot(gdy,nn)),fw=max(length(gdx),length(gdy)),cerca=1.-smoothstep(.25,.9,aa);
- vec2 q=g-c1;float dq=length(q);
- // cada célula es una cúpula de cristal: blanda en el centro, cae hacia la pared
- float caida=1.-smoothstep(0.,.30,e);vec2 inc=(q/max(dq,.05)*caida*.85+q*.45)*cerca*mix(1.,.12,hie);
- vec3 n=normalize(N+vec3(inc,0.)-N*dot(vec3(inc,0.),N)*.5);
- vec3 l=luz.xyz-mundo;float dl=dot(l,l);l/=sqrt(dl+1e-4);float foco=luz.w*.55/(1.+dl*3.4),I=foco*(.25+.75*max(0.,dot(n,l)));
- vec3 k=cor.xyz-mundo;float dk=dot(k,k);k/=sqrt(dk);float lej=smoothstep(6.,11.,cen.w),cu=cor.w*.60*(1.+2.6*lej)/(1.+dk*dk*mix(7.,1.3,lej)+dk*2.),J=cu*(.3+.7*max(0.,dot(n,k)));
- vec3 nv=vec3(dot(n,gx.xyz),dot(n,gy.xyz),dot(n,gz.xyz));float K=max(0.,dot(nv,LV));
- float pared=(1.-smoothstep(.012,.012+aa*1.3,e-.028))*cerca+(1.-cerca)*.22,fino=exp(-e*9.)*cerca;
- vec2 nu=q-(z.zw-.5)*.34;float ndn=length(nu),rn=.07+.09*z.w,nuc=(1.-smoothstep(rn-.02,rn+.03+fw,ndn))*(1.-smoothstep(.10,.45,fw));
- float gr=texture(tRuido,g*.21+z.xy).b*(1.-smoothstep(.02,.09,fw));
- float vid=S.r+S.g*.45;
- // tejido en reposo: casi negro, solo se le ve la pared y el núcleo
- vec3 azul=vec3(.055,.20,.90),hielo=vec3(.42,.80,1.),frio=mix(azul,vec3(.30,.55,.95),hie*.7);
- float amb=.006+.010*K;
- vec3 c=frio*(pared*.55+fino*.45)*(amb*1.6+I*.40+J*.34)*(.35+1.1*z.z)+tinte(.30+.35*z.w)*(.05+.10*gr)*(amb+I*.9+J*.7)*(.35+.65*K);
- c+=hielo*nuc*(amb*.5+I*.20+J*.085)*(.06+1.5*z.z*z.z*z.z)*(1.-.6*hie);
- // brillo húmedo de la luz sobre cada cúpula
- vec3 h=normalize(l+V);float es=pow(max(0.,dot(normalize(mix(n,N,hie)),h)),mix(60.,240.,hie));c+=mix(vec3(.16,.50,1.),vec3(.45,.80,1.),hie)*es*foco*mix(.22,.6,hie)*(.3+.7*cerca);
- h=normalize(k+V);es=pow(max(0.,dot(n,h)),30.);c+=vec3(.14,.44,1.)*es*cu*.45;
- // anillo de una pisada, rastro y brasa de un desgarro: se encienden células enteras
- float a=min(S.r,.80)*(1.-min(1.,S.b*2.2));vec3 t1=tinte(.06+.88*a);float cen_=exp(-dq*dq*7.);c+=t1*vec3(.55,.85,1.15)*a*(.02+.20*cen_+.14*gr)+t1*a*(.46*pared+.38*fino)+hielo*(nuc*.8+.10*cen_)*a;
- c+=tinte(.18+.30*S.g)*S.g*(.035+.16*fino+.10*pared)+vec3(.10,.42,1.)*nuc*S.g*.55;
- c=c*(1.-.92*smoothstep(.0,.30,S.b))+vec3(1.,.38,.14)*S.b/(1.+.35*S.b)*(.40+1.2*z.z)*(.03+.16*cen_+.50*pared+.36*fino+.55*nuc);
- // hielo: placas pálidas, grietas largas y reflejo rasante
- if(hie>.001){vec2 m=mundo.xy;vec4 r=texture(tRuido,m*.085),r2=texture(tRuido,m*.62+r.rg*.05),r3=texture(tRuido,m*.23+.4);
-  float g1=abs(r.r-.5+.05*(r2.g-.5)),g2=abs(r3.a-.5+.09*(r2.g-.5)),lg=1.-smoothstep(0.,.0035+fwidth(r.r)*1.1,g1),l2=1.-smoothstep(0.,.004+fwidth(r3.a)*1.1,g2);
-  float fr=pow(1.-clamp(dot(N,V),0.,1.),2.6),cl=.030+I*.75+J*1.5,es_=smoothstep(.45,.95,r2.b)*.6+.55*r2.r;
-  vec3 h_=vec3(.050,.155,.40)*(.35+.65*es_+1.1*fr)*cl*1.5+vec3(.34,.66,1.)*(lg*.85+l2*.38)*(cl*.75)*(.4+r2.a)+vec3(.12,.34,.78)*exp(-g1*34.)*cl*.55;
-  c=mix(c,c*vec3(.16,.22,.32)+h_*1.15,hie);}
- // lomo de las colinas: el borde se recorta contra lo oscuro
- float lomo=pow(1.-clamp(dot(N,V),0.,1.),4.)*(1.-smoothstep(.93,.999,N.z));
- c*=mix(mix(.62,.38,smoothstep(.97,.999,N.z)),1.,smoothstep(.45,.92,w/cen.w));c+=vec3(.05,.19,.62)*lomo*.70;o=vec4(mix(vaho(gl_FragCoord.xy),c+vec3(.0016,.0011,.010),B),1);}`,
+    `
+      ${COMUN}${RELIEVE}uniform vec3 malla;
+      out vec3 mundo;
+      out vec3 nor;
+      void main() {
+        ivec2 i = ivec2(gl_VertexID % ${MALLA + 1}, gl_VertexID / ${MALLA + 1});
+        vec2 u = (vec2(i) - ${(MALLA / 2).toFixed(1)}) / ${(MALLA / 2).toFixed(1)}, u2 = u * u;
+        vec2 p = malla.xy + (vec2(i) - ${(MALLA / 2).toFixed(1)}) * malla.z * (1. + u2 * u2 * u2 * 7.5);
+        vec3 h = relieve(p);
+        mundo = vec3(p, h.x);
+        nor = normalize(vec3(-h.yz, 1.));
+        gl_Position = aClip(aVista(mundo));
+      }`,
+    `
+      ${COMUN}uniform sampler2D tAzar, tCel, tRuido, tSitio;
+      uniform float lado;
+      in vec3 mundo, nor;
+      out vec4 o;
+      void main() {
+        vec3 v = aVista(mundo);
+        float w = -v.z, B = bruma(w);
+        if (B < .012) {
+          o = vec4(vaho(gl_FragCoord.xy), 1);
+          return;
+        }
+        vec3 N = normalize(nor), V = normalize(ojo.xyz - mundo);
+        float hie = tie.y;
+        vec2 g = (mundo.xy / lado + .5) * ${NC}., b = floor(g), gdx = dFdx(g), gdy = dFdy(g);
+        float D1 = 9., D2 = 9.;
+        vec2 c1 = g, c2 = g;
+        ivec2 id = ivec2(0), id2 = ivec2(0);
+        vec2 lad = mix(vec2(-1.), vec2(1.), step(.5, g - b));
+        bool menuda = max(dot(gdx, gdx), dot(gdy, gdy)) > 1.3;
+        for (int n = 0; n < 6; n++) {
+          vec2 q = b + (n == 0   ? vec2(0.)
+                        : n == 1 ? vec2(lad.x, 0.)
+                        : n == 2 ? vec2(0., lad.y)
+                        : n == 3 ? lad
+                        : n == 4 ? vec2(-lad.x, 0.)
+                                 : vec2(0., -lad.y));
+          ivec2 k = ivec2(q) % ${NC};
+          k = (k + ${NC}) % ${NC};
+          if (menuda && n > 1) break;
+          vec3 z = texelFetch(tSitio, k, 0).xyz;
+          vec2 c = q + z.xy, d = c - g;
+          float D = dot(d, d) - z.z;
+          if (D < D1) {
+            D2 = D1;
+            c2 = c1;
+            id2 = id;
+            D1 = D;
+            c1 = c;
+            id = k;
+          } else if (D < D2) {
+            D2 = D;
+            c2 = c;
+            id2 = k;
+          }
+        }
+        vec4 z = texelFetch(tAzar, id & 255, 0), S = texelFetch(tCel, id, 0);
+        S.g = min(S.g, .9);
+        S = mix(.5 * (S + texelFetch(tCel, id2, 0)), S, smoothstep(.0, .10, .5 * (D2 - D1)));
+        vec2 nn = c2 - c1;
+        float ln = max(length(nn), .05);
+        nn /= ln;
+        float e = .5 * (D2 - D1) / ln, aa = abs(dot(gdx, nn)) + abs(dot(gdy, nn)),
+              fw = max(length(gdx), length(gdy)), cerca = 1. - smoothstep(.25, .9, aa);
+        vec2 q = g - c1;
+        float dq = length(q);
+        // cada célula es una cúpula de cristal: blanda en el centro, cae hacia la pared
+        float caida = 1. - smoothstep(0., .30, e);
+        vec2 inc = (q / max(dq, .05) * caida * .85 + q * .45) * cerca * mix(1., .12, hie);
+        vec3 n = normalize(N + vec3(inc, 0.) - N * dot(vec3(inc, 0.), N) * .5);
+        vec3 l = luz.xyz - mundo;
+        float dl = dot(l, l);
+        l /= sqrt(dl + 1e-4);
+        float foco = luz.w * .55 / (1. + dl * 3.4), I = foco * (.25 + .75 * max(0., dot(n, l)));
+        vec3 k = cor.xyz - mundo;
+        float dk = dot(k, k);
+        k /= sqrt(dk);
+        float lej = smoothstep(6., 11., cen.w),
+              cu = cor.w * .60 * (1. + 2.6 * lej) / (1. + dk * dk * mix(7., 1.3, lej) + dk * 2.),
+              J = cu * (.3 + .7 * max(0., dot(n, k)));
+        vec3 nv = vec3(dot(n, gx.xyz), dot(n, gy.xyz), dot(n, gz.xyz));
+        float K = max(0., dot(nv, LV));
+        float pared = (1. - smoothstep(.012, .012 + aa * 1.3, e - .028)) * cerca + (1. - cerca) * .22,
+              fino = exp(-e * 9.) * cerca;
+        vec2 nu = q - (z.zw - .5) * .34;
+        float ndn = length(nu), rn = .07 + .09 * z.w,
+              nuc = (1. - smoothstep(rn - .02, rn + .03 + fw, ndn)) * (1. - smoothstep(.10, .45, fw));
+        float gr = texture(tRuido, g * .21 + z.xy).b * (1. - smoothstep(.02, .09, fw));
+        float vid = S.r + S.g * .45;
+        // tejido en reposo: casi negro, solo se le ve la pared y el núcleo
+        vec3 azul = vec3(.055, .20, .90), hielo = vec3(.42, .80, 1.),
+             frio = mix(azul, vec3(.30, .55, .95), hie * .7);
+        float amb = .006 + .010 * K;
+        vec3 c =
+            frio * (pared * .55 + fino * .45) * (amb * 1.6 + I * .40 + J * .34) * (.35 + 1.1 * z.z) +
+            tinte(.30 + .35 * z.w) * (.05 + .10 * gr) * (amb + I * .9 + J * .7) * (.35 + .65 * K);
+        c += hielo * nuc * (amb * .5 + I * .20 + J * .085) * (.06 + 1.5 * z.z * z.z * z.z) *
+             (1. - .6 * hie);
+        // brillo húmedo de la luz sobre cada cúpula
+        vec3 h = normalize(l + V);
+        float es = pow(max(0., dot(normalize(mix(n, N, hie)), h)), mix(60., 240., hie));
+        c += mix(vec3(.16, .50, 1.), vec3(.45, .80, 1.), hie) * es * foco * mix(.22, .6, hie) *
+             (.3 + .7 * cerca);
+        h = normalize(k + V);
+        es = pow(max(0., dot(n, h)), 30.);
+        c += vec3(.14, .44, 1.) * es * cu * .45;
+        // anillo de una pisada, rastro y brasa de un desgarro: se encienden células enteras
+        float a = min(S.r, .80) * (1. - min(1., S.b * 2.2));
+        vec3 t1 = tinte(.06 + .88 * a);
+        float cen_ = exp(-dq * dq * 7.);
+        c += t1 * vec3(.55, .85, 1.15) * a * (.02 + .20 * cen_ + .14 * gr) +
+             t1 * a * (.46 * pared + .38 * fino) + hielo * (nuc * .8 + .10 * cen_) * a;
+        c += tinte(.18 + .30 * S.g) * S.g * (.035 + .16 * fino + .10 * pared) +
+             vec3(.10, .42, 1.) * nuc * S.g * .55;
+        c = c * (1. - .92 * smoothstep(.0, .30, S.b)) +
+            vec3(1., .38, .14) * S.b / (1. + .35 * S.b) * (.40 + 1.2 * z.z) *
+                (.03 + .16 * cen_ + .50 * pared + .36 * fino + .55 * nuc);
+        // hielo: placas pálidas, grietas largas y reflejo rasante
+        if (hie > .001) {
+          vec2 m = mundo.xy;
+          vec4 r = texture(tRuido, m * .085), r2 = texture(tRuido, m * .62 + r.rg * .05),
+               r3 = texture(tRuido, m * .23 + .4);
+          float g1 = abs(r.r - .5 + .05 * (r2.g - .5)), g2 = abs(r3.a - .5 + .09 * (r2.g - .5)),
+                lg = 1. - smoothstep(0., .0035 + fwidth(r.r) * 1.1, g1),
+                l2 = 1. - smoothstep(0., .004 + fwidth(r3.a) * 1.1, g2);
+          float fr = pow(1. - clamp(dot(N, V), 0., 1.), 2.6), cl = .030 + I * .75 + J * 1.5,
+                es_ = smoothstep(.45, .95, r2.b) * .6 + .55 * r2.r;
+          vec3 h_ = vec3(.050, .155, .40) * (.35 + .65 * es_ + 1.1 * fr) * cl * 1.5 +
+                    vec3(.34, .66, 1.) * (lg * .85 + l2 * .38) * (cl * .75) * (.4 + r2.a) +
+                    vec3(.12, .34, .78) * exp(-g1 * 34.) * cl * .55;
+          c = mix(c, c * vec3(.16, .22, .32) + h_ * 1.15, hie);
+        }
+        // lomo de las colinas: el borde se recorta contra lo oscuro
+        float lomo = pow(1. - clamp(dot(N, V), 0., 1.), 4.) * (1. - smoothstep(.93, .999, N.z));
+        c *= mix(mix(.62, .38, smoothstep(.97, .999, N.z)), 1., smoothstep(.45, .92, w / cen.w));
+        c += vec3(.05, .19, .62) * lomo * .70;
+        o = vec4(mix(vaho(gl_FragCoord.xy), c + vec3(.0016, .0011, .010), B), 1);
+      }`,
   );
 
-  // Estado de las células del suelo: una textura en la que cada punto es una célula. Anillo, rastro, brasa, hinchazón.
+  // Estado de las células del suelo: una textura en la que cada punto es una célula. Anillo,
+  // rastro, brasa, hinchazón.
   const pApaga = prog(PLENO, 'out vec4 o;void main(){o=vec4(0);}');
   const pAnillo = prog(
-    `layout(location=0) in vec4 p;layout(location=1) in vec4 k;uniform float lado;flat out vec4 P,K;
-uniform vec2 salto;void main(){P=p;P.xy=p.xy-lado*floor(p.xy/lado+.5)+salto;K=k;vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float r=.30+p.z*1.15;gl_Position=vec4((P.xy+e*r)/lado*2.,0,1);}`,
-    `uniform sampler2D tAzar;uniform float lado;flat in vec4 P,K;out vec4 o;
-void main(){vec2 q=floor(gl_FragCoord.xy);vec4 z=texelFetch(tAzar,ivec2(q)&255,0);vec2 c=((q+.5+(z.xy-.5)*.78)/${NC}.-.5)*lado;float d=length(c-P.xy),t=P.z,f=P.w;
- float r=.04+t*1.05,x=(d-r)/(.055+.05*t),frente=x>0.?exp(-x*x*1.6):exp(-x*x*.35),a=frente*exp(-t*2.5)*f/(1.+1.2*r);
- a+=exp(-d*d*130.)*exp(-t*5.)*f*.75;
- o=vec4(a*(1.-K.y),K.x*f*exp(-d*d*95.)*.9,a*K.y*1.3*exp(-t*1.4),exp(-d*d*70.)*f*exp(-t*3.2)*1.1);}`,
+    `
+      layout(location = 0) in vec4 p;
+      layout(location = 1) in vec4 k;
+      uniform float lado;
+      flat out vec4 P, K;
+      uniform vec2 salto;
+      void main() {
+        P = p;
+        P.xy = p.xy - lado * floor(p.xy / lado + .5) + salto;
+        K = k;
+        vec2 e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+        float r = .30 + p.z * 1.15;
+        gl_Position = vec4((P.xy + e * r) / lado * 2., 0, 1);
+      }`,
+    `
+      uniform sampler2D tAzar;
+      uniform float lado;
+      flat in vec4 P, K;
+      out vec4 o;
+      void main() {
+        vec2 q = floor(gl_FragCoord.xy);
+        vec4 z = texelFetch(tAzar, ivec2(q) & 255, 0);
+        vec2 c = ((q + .5 + (z.xy - .5) * .78) / ${NC}.- .5) * lado;
+        float d = length(c - P.xy), t = P.z, f = P.w;
+        float r = .04 + t * 1.05, x = (d - r) / (.055 + .05 * t),
+              frente = x > 0. ? exp(-x * x * 1.6) : exp(-x * x * .35),
+              a = frente * exp(-t * 2.5) * f / (1. + 1.2 * r);
+        a += exp(-d * d * 130.) * exp(-t * 5.) * f * .75;
+        o = vec4(a * (1. - K.y), K.x * f * exp(-d * d * 95.) * .9, a * K.y * 1.3 * exp(-t * 1.4),
+                 exp(-d * d * 70.) * f * exp(-t * 3.2) * 1.1);
+      }`,
   );
 
   // Dónde está el centro de cada célula del suelo y cuánto empuja a sus vecinas (crece al pisarla).
   const pSitio = prog(
     PLENO,
-    `uniform sampler2D tAzar,tCel;out vec4 o;void main(){ivec2 k=ivec2(gl_FragCoord.xy);vec4 z=texelFetch(tAzar,k&255,0);o=vec4(.5+(z.xy-.5)*.78,.16*z.z*z.z+.20*min(texelFetch(tCel,k,0).a,1.6),1);}`,
+    `
+      uniform sampler2D tAzar, tCel;
+      out vec4 o;
+      void main() {
+        ivec2 k = ivec2(gl_FragCoord.xy);
+        vec4 z = texelFetch(tAzar, k & 255, 0);
+        o = vec4(.5 + (z.xy - .5) * .78, .16 * z.z * z.z + .20 * min(texelFetch(tCel, k, 0).a, 1.6),
+                 1);
+      }`,
   );
 
   // Sombra de contacto: cada pieza oscurece el suelo que tiene debajo, más cuanto más cerca.
   const pSombra = prog(
-    `${COMUN}${RELIEVE}layout(location=0) in vec4 A;layout(location=1) in vec4 B;out vec2 q;flat out float l;flat out vec4 K;out float w;
-void main(){vec2 e=vec2(gl_VertexID%9,gl_VertexID/9)/vec2(8.,6.)*2.-1.;vec2 d=B.xy-A.xy;l=length(d);vec2 u=l>1e-4?d/l:vec2(1,0);float s=A.w*1.5+max(A.z,B.z)*.55+.03;
- q=vec2(mix(-2.1*s,l+2.1*s,e.x*.5+.5),e.y*2.1*s);K=vec4(A.z,B.z,A.w,B.w);vec2 p=A.xy+u*q.x+vec2(-u.y,u.x)*q.y;vec3 v=aVista(vec3(p,relieve(p).x+.004));v*=1.-.012/max(.3,-v.z);w=-v.z;gl_Position=aClip(v);}`,
-    `${COMUN}in vec2 q;flat in float l;flat in vec4 K;in float w;out vec4 o;void main(){float f=clamp(q.x/max(l,.001),0.,1.),h=max(0.,mix(K.x,K.y,f)),s=K.z*1.15+h*.5+.012;vec2 d=vec2(q.x-clamp(q.x,0.,l),q.y);float a=1.25*exp(-dot(d,d)/(s*s))*K.w*K.z/(K.z+h*.45);o=vec4(0,0,0,min(.93,a)*bruma(w));}`,
+    `
+      ${COMUN}${RELIEVE}layout(location = 0) in vec4 A;
+      layout(location = 1) in vec4 B;
+      out vec2 q;
+      flat out float l;
+      flat out vec4 K;
+      out float w;
+      void main() {
+        vec2 e = vec2(gl_VertexID % 9, gl_VertexID / 9) / vec2(8., 6.) * 2. - 1.;
+        vec2 d = B.xy - A.xy;
+        l = length(d);
+        vec2 u = l > 1e-4 ? d / l : vec2(1, 0);
+        float s = A.w * 1.5 + max(A.z, B.z) * .55 + .03;
+        q = vec2(mix(-2.1 * s, l + 2.1 * s, e.x * .5 + .5), e.y * 2.1 * s);
+        K = vec4(A.z, B.z, A.w, B.w);
+        vec2 p = A.xy + u * q.x + vec2(-u.y, u.x) * q.y;
+        vec3 v = aVista(vec3(p, relieve(p).x + .004));
+        v *= 1. - .012 / max(.3, -v.z);
+        w = -v.z;
+        gl_Position = aClip(v);
+      }`,
+    `
+      ${COMUN}in vec2 q;
+      flat in float l;
+      flat in vec4 K;
+      in float w;
+      out vec4 o;
+      void main() {
+        float f = clamp(q.x / max(l, .001), 0., 1.), h = max(0., mix(K.x, K.y, f)),
+              s = K.z * 1.15 + h * .5 + .012;
+        vec2 d = vec2(q.x - clamp(q.x, 0., l), q.y);
+        float a = 1.25 * exp(-dot(d, d) / (s * s)) * K.w * K.z / (K.z + h * .45);
+        o = vec4(0, 0, 0, min(.93, a) * bruma(w));
+      }`,
   );
 
-  // Curva de una pata: segmentos con las articulaciones redondeadas (la misma cuenta se hace en JS para las células).
-  const pTubo = (
-    v,
-  ) => `${COMUN}layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;layout(location=4) in vec4 a4;layout(location=5) in vec4 a5;layout(location=6) in vec4 a6;
-uniform sampler2D tBulto;uniform vec2 espejo;out vec3 nv,vp;out vec4 k;out vec2 m;out float rp,fr;
-const float DEL=.128;float ss(float a,float b,float x){return smoothstep(a,b,x);}
-void main(){int j=gl_VertexID/${LADOS + 1},i=gl_VertexID%${LADOS + 1};int tipo=int(a0.w);float l=length(a1.xyz-a0.xyz);vec3 u=(a1.xyz-a0.xyz)/l;
- // a5: radio al empezar, en medio, al acabar, unión (0 suelta, 1 a otra pieza, 2 al centro). a6: tensión al empezar y al acabar, ensanche, punta libre
- float fj=j<${PARTE[0]}?-1.+float(j)/${PARTE[0]}.:j<=${PARTE[0] + PARTE[1]}?float(j-${PARTE[0]})/${PARTE[1]}.:1.+float(j-${PARTE[0] + PARTE[1]})/${AROS - 1 - PARTE[0] - PARTE[1]}.;
- float ini=a5.w>1.5?.055:a5.w>.5?0.:a5.x*.95,fin=a6.w>.5?a5.z*(tipo==3?1.35:.95):0.;
- float s=fj<0.?fj*ini:fj<=1.?fj*l:l+sin((fj-1.)*1.5708)*fin;if(fj<0.&&a5.w<.5)s=-ini*sin(-fj*1.5708);
- float f=clamp(s/l,0.,1.),R=f<.5?mix(a5.x,a5.y,ss(0.,.5,f)):mix(a5.y,a5.z,ss(.5,1.,f));
- if(tipo==3)R*=1.-.26*ss(.05,.62,f)+.46*ss(.70,.97,f);
- float bul=texelFetch(tBulto,ivec2(i%${LADOS},(tipo-1)*${AROS}+j),0).r;R*=bul;
- R+=a6.z*exp(-max(s,-.02)/.040);R*=1.-.62*a6.x*exp(-s*s/.0032);R*=1.-.62*a6.y*exp(-(l-s)*(l-s)/.0032);
- if(fj<0.&&a5.w<.5)R*=sqrt(max(0.,1.-s*s/(ini*ini)));if(fj>1.&&fin>0.){float x=(s-l)/fin;R*=sqrt(max(0.,1.-x*x));}
- R*=a1.w;
- vec3 P,T;float d=min(DEL,l*.45);if(s<d){float t=.5+.5*s/d;if(t<0.){P=a0.xyz+a2.xyz*s;T=a2.xyz;}else{P=a0.xyz+d*(-(1.-t)*(1.-t)*a2.xyz+t*t*u);T=(1.-t)*a2.xyz+t*u;}}
- else if(s>l-d){float t=.5*(s-l+d)/d;P=a1.xyz+d*(-(1.-t)*(1.-t)*u+t*t*a3.xyz);T=(1.-t)*u+t*a3.xyz;}else{P=a0.xyz+u*s;T=u;}
- T=normalize(T);vec3 X=normalize(a4.xyz-T*dot(a4.xyz,T)),Y=cross(T,X);float an=float(i)*${(TAU / LADOS).toFixed(6)};vec3 n=X*cos(an)+Y*sin(an);
- // en los casquetes la normal se tumba hacia la punta
- vec3 nn=n;if(fj<0.&&a5.w<.5)nn=normalize(n*max(.02,sqrt(max(0.,1.-s*s/(ini*ini))))-T*(-s/ini));if(fj>1.&&fin>0.){float x=(s-l)/fin;nn=normalize(n*max(.02,sqrt(max(0.,1.-x*x)))+T*x);}
- vec3 p=P+n*R;if(espejo.x>0.){p.z=2.*espejo.y-p.z;nn.z=-nn.z;}fr=abs(dot(T,normalize(P-ojo.xyz)));vec3 v=aVista(p);nv=vec3(dot(nn,gx.xyz),dot(nn,gy.xyz),dot(nn,gz.xyz));vp=v;k=vec4(a2.w,a3.w,a4.w,a1.w*(espejo.x>0.?espejo.x*exp(-max(0.,espejo.y-p.z)*2.2):1.));m=vec2(max(a6.x*exp(-s*s/.006),a6.y*exp(-(l-s)*(l-s)/.006)),fj);rp=R*res.z/max(-v.z,.1);if(a5.w>1.5)k.w*=ss(.004,.085,s);
- ${v}}`;
+  // Curva de una pata: segmentos con las articulaciones redondeadas (la misma cuenta se hace en JS
+  // para las células).
+  const pTubo = (v) => `
+    ${COMUN}layout(location = 0) in vec4 a0;
+    layout(location = 1) in vec4 a1;
+    layout(location = 2) in vec4 a2;
+    layout(location = 3) in vec4 a3;
+    layout(location = 4) in vec4 a4;
+    layout(location = 5) in vec4 a5;
+    layout(location = 6) in vec4 a6;
+    uniform sampler2D tBulto;
+    uniform vec2 espejo;
+    out vec3 nv, vp;
+    out vec4 k;
+    out vec2 m;
+    out float rp, fr;
+    const float DEL = .128;
+    float ss(float a, float b, float x) {
+      return smoothstep(a, b, x);
+    }
+    void main() {
+      int j = gl_VertexID / ${LADOS + 1}, i = gl_VertexID % ${LADOS + 1};
+      int tipo = int(a0.w);
+      float l = length(a1.xyz - a0.xyz);
+      vec3 u = (a1.xyz - a0.xyz) / l;
+      // a5: radio al empezar, en medio, al acabar, unión (0 suelta, 1 a otra pieza, 2 al centro). a6: tensión al empezar y al acabar, ensanche, punta libre
+      float fj = j < ${PARTE[0]}    ? -1. + float(j) / ${PARTE[0]}.
+                 : j <= ${PARTE[0] + PARTE[1]} ? float(j - ${PARTE[0]}) / ${PARTE[1]}.
+                                : 1. + float(j - ${PARTE[0] + PARTE[1]}) / ${AROS - 1 - PARTE[0] - PARTE[1]}.;
+      float ini = a5.w > 1.5  ? .055
+                  : a5.w > .5 ? 0.
+                              : a5.x * .95,
+            fin = a6.w > .5 ? a5.z * (tipo == 3 ? 1.35 : .95) : 0.;
+      float s = fj < 0. ? fj * ini : fj <= 1. ? fj * l : l + sin((fj - 1.) * 1.5708) * fin;
+      if (fj < 0. && a5.w < .5) s = -ini * sin(-fj * 1.5708);
+      float f = clamp(s / l, 0., 1.),
+            R = f < .5 ? mix(a5.x, a5.y, ss(0., .5, f)) : mix(a5.y, a5.z, ss(.5, 1., f));
+      if (tipo == 3) R *= 1. - .26 * ss(.05, .62, f) + .46 * ss(.70, .97, f);
+      float bul = texelFetch(tBulto, ivec2(i % ${LADOS}, (tipo - 1) * ${AROS} + j), 0).r;
+      R *= bul;
+      R += a6.z * exp(-max(s, -.02) / .040);
+      R *= 1. - .62 * a6.x * exp(-s * s / .0032);
+      R *= 1. - .62 * a6.y * exp(-(l - s) * (l - s) / .0032);
+      if (fj < 0. && a5.w < .5) R *= sqrt(max(0., 1. - s * s / (ini * ini)));
+      if (fj > 1. && fin > 0.) {
+        float x = (s - l) / fin;
+        R *= sqrt(max(0., 1. - x * x));
+      }
+      R *= a1.w;
+      vec3 P, T;
+      float d = min(DEL, l * .45);
+      if (s < d) {
+        float t = .5 + .5 * s / d;
+        if (t < 0.) {
+          P = a0.xyz + a2.xyz * s;
+          T = a2.xyz;
+        } else {
+          P = a0.xyz + d * (-(1. - t) * (1. - t) * a2.xyz + t * t * u);
+          T = (1. - t) * a2.xyz + t * u;
+        }
+      } else if (s > l - d) {
+        float t = .5 * (s - l + d) / d;
+        P = a1.xyz + d * (-(1. - t) * (1. - t) * u + t * t * a3.xyz);
+        T = (1. - t) * u + t * a3.xyz;
+      } else {
+        P = a0.xyz + u * s;
+        T = u;
+      }
+      T = normalize(T);
+      vec3 X = normalize(a4.xyz - T * dot(a4.xyz, T)), Y = cross(T, X);
+      float an = float(i) * ${(TAU / LADOS).toFixed(6)};
+      vec3 n = X * cos(an) + Y * sin(an);
+      // en los casquetes la normal se tumba hacia la punta
+      vec3 nn = n;
+      if (fj < 0. && a5.w < .5)
+        nn = normalize(n * max(.02, sqrt(max(0., 1. - s * s / (ini * ini)))) - T * (-s / ini));
+      if (fj > 1. && fin > 0.) {
+        float x = (s - l) / fin;
+        nn = normalize(n * max(.02, sqrt(max(0., 1. - x * x))) + T * x);
+      }
+      vec3 p = P + n * R;
+      if (espejo.x > 0.) {
+        p.z = 2. * espejo.y - p.z;
+        nn.z = -nn.z;
+      }
+      fr = abs(dot(T, normalize(P - ojo.xyz)));
+      vec3 v = aVista(p);
+      nv = vec3(dot(nn, gx.xyz), dot(nn, gy.xyz), dot(nn, gz.xyz));
+      vp = v;
+      k = vec4(a2.w, a3.w, a4.w,
+               a1.w * (espejo.x > 0. ? espejo.x * exp(-max(0., espejo.y - p.z) * 2.2) : 1.));
+      m = vec2(max(a6.x * exp(-s * s / .006), a6.y * exp(-(l - s) * (l - s) / .006)), fj);
+      rp = R * res.z / max(-v.z, .1);
+      if (a5.w > 1.5) k.w *= ss(.004, .085, s);
+      ${v}
+    }`;
   const pFondoTubo = prog(
     pTubo('float w=-v.z;v*=1.+(.03+(a5.w>1.5?.15*(1.-ss(.0,.12,s)):0.))/w;gl_Position=aClip(v);'),
-    `${COMUN}in vec3 nv,vp;in vec4 k;in vec2 m;in float rp;out vec4 o;
-void main(){vec3 n=normalize(nv),V=normalize(-vp);float c=abs(dot(n,V)),B=hondo(-vp.z),x=sqrt(max(0.,1.-c*c)),px=(1.-x)*rp,a=smoothstep(0.,1.4,px)*k.w;
- vec3 q=mix(vec3(.006,.012,.075),vec3(.012,.050,.24),.5-.5*n.y)*(.6+k.z)+brasa(k.y*.3+m.x)*.045;o=vec4(q*a*B,a*.80);}`,
+    `
+      ${COMUN}in vec3 nv, vp;
+      in vec4 k;
+      in vec2 m;
+      in float rp;
+      out vec4 o;
+      void main() {
+        vec3 n = normalize(nv), V = normalize(-vp);
+        float c = abs(dot(n, V)), B = hondo(-vp.z), x = sqrt(max(0., 1. - c * c)), px = (1. - x) * rp,
+              a = smoothstep(0., 1.4, px) * k.w;
+        vec3 q = mix(vec3(.006, .012, .075), vec3(.012, .050, .24), .5 - .5 * n.y) * (.6 + k.z) +
+                 brasa(k.y * .3 + m.x) * .045;
+        o = vec4(q * a * B, a * .80);
+      }`,
   );
   const pMembrana = prog(
     pTubo('gl_Position=aClip(v);'),
-    `${COMUN}in vec3 nv,vp;in vec4 k;in vec2 m;in float rp,fr;out vec4 o;
-void main(){vec3 n=normalize(nv),V=normalize(-vp);float c=max(0.,dot(n,V)),B=hondo(-vp.z),x=sqrt(max(0.,1.-c*c)),px=(1.-x)*rp;
- float an=1.1+.035*rp,li=smoothstep(0.,1.1,px)*exp(-max(0.,px-1.)/an),dif=.30+.70*max(0.,dot(n,LV));
- vec3 q=mix(vec3(.10,.34,1.),vec3(.45,.84,1.),clamp(dif*.9+k.x*.25,0.,1.));
- float es=pow(max(0.,dot(reflect(-LV,n),V)),48.);
- float al=li*.42+pow(x,5.)*.14*smoothstep(0.,2.,px)+.03;
- vec3 r=q*(li*(.16+.80*dif*dif)+pow(x,5.)*.10*dif)*(.50+.6*k.z)+vec3(.8,.94,1.)*es*.22;
- {float a=k.y*.45+m.x*1.1;r=templa(r,a)+brasa(a)*(li*.75+.05*x);}
- float pu=mix(1.,.22,smoothstep(.45,.90,fr));o=vec4(r*B*k.w*pu*(1.+.8*smoothstep(6.,11.,cen.w)),al*pu*k.w*smoothstep(0.,1.1,px));}`,
+    `
+      ${COMUN}in vec3 nv, vp;
+      in vec4 k;
+      in vec2 m;
+      in float rp, fr;
+      out vec4 o;
+      void main() {
+        vec3 n = normalize(nv), V = normalize(-vp);
+        float c = max(0., dot(n, V)), B = hondo(-vp.z), x = sqrt(max(0., 1. - c * c)),
+              px = (1. - x) * rp;
+        float an = 1.1 + .035 * rp, li = smoothstep(0., 1.1, px) * exp(-max(0., px - 1.) / an),
+              dif = .30 + .70 * max(0., dot(n, LV));
+        vec3 q = mix(vec3(.10, .34, 1.), vec3(.45, .84, 1.), clamp(dif * .9 + k.x * .25, 0., 1.));
+        float es = pow(max(0., dot(reflect(-LV, n), V)), 48.);
+        float al = li * .42 + pow(x, 5.) * .14 * smoothstep(0., 2., px) + .03;
+        vec3 r = q * (li * (.16 + .80 * dif * dif) + pow(x, 5.) * .10 * dif) * (.50 + .6 * k.z) +
+                 vec3(.8, .94, 1.) * es * .22;
+        {
+          float a = k.y * .45 + m.x * 1.1;
+          r = templa(r, a) + brasa(a) * (li * .75 + .05 * x);
+        }
+        float pu = mix(1., .22, smoothstep(.45, .90, fr));
+        o = vec4(r * B * k.w * pu * (1. + .8 * smoothstep(6., 11., cen.w)),
+                 al * pu * k.w * smoothstep(0., 1.1, px));
+      }`,
   );
 
-  // Célula de cristal: pared de luz, interior translúcido, núcleo, y la luz que se concentra en el lado contrario.
+  // Célula de cristal: pared de luz, interior translúcido, núcleo, y la luz que se concentra en el
+  // lado contrario.
   const pCel = prog(
-    `${COMUN}layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;uniform float espejo;
-out vec2 uv;flat out vec4 e;flat out vec3 nu,ng,lz;flat out vec4 px;
-void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec3 p=a0.xyz;if(espejo>0.)p.z=2.*a3.w-p.z;vec3 v=aVista(p);float w=-v.z,r=a0.w,x=r*res.z/max(w,.01);
- if(x<.3||w<.12||a2.w<.01){gl_Position=vec4(2,2,2,1);return;}
- float ext=1.+max(1.6/x,espejo>0.?.4*(.12+max(0.,a0.z-a3.w)*1.4):0.);v.xy+=uv*r*ext;uv*=ext;gl_Position=aClip(v);
- nu=vec3(dot(a1.xyz,gx.xyz),dot(a1.xyz,gy.xyz),dot(a1.xyz,gz.xyz));ng=vec3(dot(a3.xyz,gx.xyz),dot(a3.xyz,gy.xyz),dot(a3.xyz,gz.xyz));
- vec3 l=luz.xyz-p;float d2=dot(l,l);l/=sqrt(d2+1e-4);lz=vec3(dot(l,gx.xyz),dot(l,gy.xyz),dot(l,gz.xyz))*luz.w*.62/(1.+d2*4.5);
- float foco=clamp((abs(w-cen.w)-.42)*.30,0.,.34)*step(espejo,.5);e=vec4(a2.x,a2.y,a2.z*hondo(w)*(1.+smoothstep(6.,11.,cen.w)*(.35+1.5*smoothstep(170.,280.,res.z/cen.w))),a2.w);px=vec4(x,a1.w,max(1.5/x,foco),r);
- if(espejo>0.){float h=max(0.,a0.z-a3.w);e.z*=espejo*exp(-h*2.6);px.z=max(px.z,.12+h*1.4);nu.y=-nu.y;ng.y=-ng.y;}}`,
-    `${COMUN}uniform sampler2D tRuido;uniform float espejo;in vec2 uv;flat in vec4 e;flat in vec3 nu,ng,lz;flat in vec4 px;out vec4 o;
-void main(){float d=length(uv),m=1.-smoothstep(1.-px.z,1.+px.z*.4,d);if(m<.004)discard;d=min(d,1.);
- float z=sqrt(max(0.,1.-d*d));vec3 n=vec3(uv,z);float ver=smoothstep(3.,9.,px.x),gran=smoothstep(11.,46.,px.x);
- vec3 c=tinte(clamp(e.x,0.,1.25)+(px.y-.5)*.14);c=mix(c,vec3(.30,.12,.95),.50*smoothstep(.50,1.,px.y)*(1.-smoothstep(.35,.8,e.x)));
- vec3 N=normalize(n+ng*1.15);float mac=smoothstep(-.40,.80,dot(normalize(ng+vec3(0,0,1e-3)),LV));float dif=max(0.,dot(N,LV)),lat=max(0.,dot(n,LV));
- vec2 q=uv*(.70+.30*d*d); // la pared curva agranda lo de dentro
- float g=1.;if(gran>0.){vec4 r=texture(tRuido,q*.13+px.yy*vec2(7.3,3.1)+tie.x*.004),s=texture(tRuido,q*.34-px.yy*vec2(2.1,5.7)-tie.x*.007);g=mix(1.,.40+.95*r.r+.75*s.b,gran);}
- vec2 dn=q-nu.xy*(.8+.2*z);float nd=length(dn)/(.34+.08*px.y),nuc=(1.-smoothstep(.80,1.,nd))*ver,halo=(1.-smoothstep(.9,1.7,nd))*ver;
- float bor=(d-.88)/.115,rim=exp(-bor*bor),cau=pow(max(0.,dot(uv,vec2(.514,-.857))),2.)*smoothstep(.25,.80,d)*(1.-rim*.6);
- vec3 col=c*g*(.05+.62*dif*dif)*(1.-.55*halo);
- col+=c*cau*(.55+.5*dif)*1.1+mix(c,vec3(.40,.78,1.),.22)*rim*(.12+1.25*dif)*1.10;
- col+=mix(c*1.7,vec3(.38,.78,1.),.45)*nuc*(.20+.75*dif)*(.30+1.25*pow(max(0.,1.-nd),1.4))*1.15;
- col+=vec3(.85,.96,1.)*pow(max(0.,dot(reflect(-LV,n),vec3(0,0,1))),42.)*(.05+.42*ver)*(.20+.80*dif);
- col+=c*vec3(1.5,1.7,1.8)*max(0.,dot(normalize(n+ng*.6),lz))*.80;
- col*=e.z*.47*mix(.30,1.30,mac);col=templa(col,e.y)+brasa(e.y)*(.05+.10*g*z+.42*rim*(.4+dif)+.80*nuc+.30*cau)*(espejo>0.?espejo*e.z:.75+.25*min(1.,e.z));
- float a=m*e.w*clamp(.50+.36*rim+.34*nuc+.12*z,0.,.97);
- if(espejo>0.)a=0.; // el reflejo solo suma luz
- o=vec4(col*m*e.w,a);}`,
+    `
+      ${COMUN}layout(location = 0) in vec4 a0;
+      layout(location = 1) in vec4 a1;
+      layout(location = 2) in vec4 a2;
+      layout(location = 3) in vec4 a3;
+      uniform float espejo;
+      out vec2 uv;
+      flat out vec4 e;
+      flat out vec3 nu, ng, lz;
+      flat out vec4 px;
+      void main() {
+        uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+        vec3 p = a0.xyz;
+        if (espejo > 0.) p.z = 2. * a3.w - p.z;
+        vec3 v = aVista(p);
+        float w = -v.z, r = a0.w, x = r * res.z / max(w, .01);
+        if (x < .3 || w < .12 || a2.w < .01) {
+          gl_Position = vec4(2, 2, 2, 1);
+          return;
+        }
+        float ext = 1. + max(1.6 / x, espejo > 0. ? .4 * (.12 + max(0., a0.z - a3.w) * 1.4) : 0.);
+        v.xy += uv * r * ext;
+        uv *= ext;
+        gl_Position = aClip(v);
+        nu = vec3(dot(a1.xyz, gx.xyz), dot(a1.xyz, gy.xyz), dot(a1.xyz, gz.xyz));
+        ng = vec3(dot(a3.xyz, gx.xyz), dot(a3.xyz, gy.xyz), dot(a3.xyz, gz.xyz));
+        vec3 l = luz.xyz - p;
+        float d2 = dot(l, l);
+        l /= sqrt(d2 + 1e-4);
+        lz = vec3(dot(l, gx.xyz), dot(l, gy.xyz), dot(l, gz.xyz)) * luz.w * .62 / (1. + d2 * 4.5);
+        float foco = clamp((abs(w - cen.w) - .42) * .30, 0., .34) * step(espejo, .5);
+        e = vec4(a2.x, a2.y,
+                 a2.z * hondo(w) *
+                     (1. + smoothstep(6., 11., cen.w) *
+                               (.35 + 1.5 * smoothstep(170., 280., res.z / cen.w))),
+                 a2.w);
+        px = vec4(x, a1.w, max(1.5 / x, foco), r);
+        if (espejo > 0.) {
+          float h = max(0., a0.z - a3.w);
+          e.z *= espejo * exp(-h * 2.6);
+          px.z = max(px.z, .12 + h * 1.4);
+          nu.y = -nu.y;
+          ng.y = -ng.y;
+        }
+      }`,
+    `
+      ${COMUN}uniform sampler2D tRuido;
+      uniform float espejo;
+      in vec2 uv;
+      flat in vec4 e;
+      flat in vec3 nu, ng, lz;
+      flat in vec4 px;
+      out vec4 o;
+      void main() {
+        float d = length(uv), m = 1. - smoothstep(1. - px.z, 1. + px.z * .4, d);
+        if (m < .004) discard;
+        d = min(d, 1.);
+        float z = sqrt(max(0., 1. - d * d));
+        vec3 n = vec3(uv, z);
+        float ver = smoothstep(3., 9., px.x), gran = smoothstep(11., 46., px.x);
+        vec3 c = tinte(clamp(e.x, 0., 1.25) + (px.y - .5) * .14);
+        c = mix(c, vec3(.30, .12, .95),
+                .50 * smoothstep(.50, 1., px.y) * (1. - smoothstep(.35, .8, e.x)));
+        vec3 N = normalize(n + ng * 1.15);
+        float mac = smoothstep(-.40, .80, dot(normalize(ng + vec3(0, 0, 1e-3)), LV));
+        float dif = max(0., dot(N, LV)), lat = max(0., dot(n, LV));
+        vec2 q = uv * (.70 + .30 * d * d);  // la pared curva agranda lo de dentro
+        float g = 1.;
+        if (gran > 0.) {
+          vec4 r = texture(tRuido, q * .13 + px.yy * vec2(7.3, 3.1) + tie.x * .004),
+               s = texture(tRuido, q * .34 - px.yy * vec2(2.1, 5.7) - tie.x * .007);
+          g = mix(1., .40 + .95 * r.r + .75 * s.b, gran);
+        }
+        vec2 dn = q - nu.xy * (.8 + .2 * z);
+        float nd = length(dn) / (.34 + .08 * px.y), nuc = (1. - smoothstep(.80, 1., nd)) * ver,
+              halo = (1. - smoothstep(.9, 1.7, nd)) * ver;
+        float bor = (d - .88) / .115, rim = exp(-bor * bor),
+              cau = pow(max(0., dot(uv, vec2(.514, -.857))), 2.) * smoothstep(.25, .80, d) *
+                    (1. - rim * .6);
+        vec3 col = c * g * (.05 + .62 * dif * dif) * (1. - .55 * halo);
+        col += c * cau * (.55 + .5 * dif) * 1.1 +
+               mix(c, vec3(.40, .78, 1.), .22) * rim * (.12 + 1.25 * dif) * 1.10;
+        col += mix(c * 1.7, vec3(.38, .78, 1.), .45) * nuc * (.20 + .75 * dif) *
+               (.30 + 1.25 * pow(max(0., 1. - nd), 1.4)) * 1.15;
+        col += vec3(.85, .96, 1.) * pow(max(0., dot(reflect(-LV, n), vec3(0, 0, 1))), 42.) *
+               (.05 + .42 * ver) * (.20 + .80 * dif);
+        col += c * vec3(1.5, 1.7, 1.8) * max(0., dot(normalize(n + ng * .6), lz)) * .80;
+        col *= e.z * .47 * mix(.30, 1.30, mac);
+        col = templa(col, e.y) +
+              brasa(e.y) * (.05 + .10 * g * z + .42 * rim * (.4 + dif) + .80 * nuc + .30 * cau) *
+                  (espejo > 0. ? espejo * e.z : .75 + .25 * min(1., e.z));
+        float a = m * e.w * clamp(.50 + .36 * rim + .34 * nuc + .12 * z, 0., .97);
+        if (espejo > 0.) a = 0.;  // el reflejo solo suma luz
+        o = vec4(col * m * e.w, a);
+      }`,
   );
 
-  // La célula central. Un solo cuadrado: se calcula por dónde entra y sale cada rayo de una bola deformada por sus patas.
-  const BOLA = `uniform vec4 cad[8];uniform vec4 her[6];uniform vec4 nuc,ondas;uniform vec3 pup,jig;uniform mat3 eje;uniform vec4 val;in vec3 mp;out vec4 o;
-float radio(vec3 d){float r=1.+dot(d,jig)+val.y*(d.z*d.z-.33);for(int i=0;i<8;i++){if(cad[i].w==0.)continue;r+=cad[i].w*exp(8.5*(dot(d,cad[i].xyz)-1.));}
- vec3 q=d*eje;r+=.010*sin(q.x*5.+tie.x*.9+q.z*3.)+.008*sin(q.y*7.-tie.x*1.1+q.x*4.);return r*cor.w;}
-vec3 normal(vec3 d,float R){vec3 g=vec3(0);for(int i=0;i<8;i++){if(cad[i].w==0.)continue;float c=dot(d,cad[i].xyz);g+=(cad[i].xyz-d*c)*8.5*cad[i].w*exp(8.5*(c-1.));}return normalize(d-g*cor.w/R);}
-bool rayo(out vec3 rd,out vec3 p0,out float largo,out float px,out vec3 pc,out float Rb){rd=normalize(mp-ojo.xyz);vec3 oc=ojo.xyz-cor.xyz;float b=dot(oc,rd);pc=oc-rd*b;float d=length(pc);Rb=radio(pc/max(d,1e-5));px=(Rb-d)*res.z/(-b);if(px<-.8)return false;
- float h=sqrt(max(0.,Rb*Rb-d*d));p0=pc-rd*h;vec3 n=normalize(p0);p0=n*mix(Rb,radio(n),smoothstep(0.,.35,h/Rb));largo=h+length(p0-pc);return true;}`;
-  const vBola = `${COMUN}out vec3 mp;void main(){vec2 e=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*cor.w*1.55;mp=cor.xyz+gx.xyz*e.x+gy.xyz*e.y;vec3 v=aVista(mp);gl_Position=aClip(v);
- // profundidad de su cara delantera: así no lo recortan las patas que nacen por detrás, pero sí las colinas
- vec4 q=aClip(vec3(0,0,min(v.z+cor.w,-.1)));gl_Position.z=q.z/q.w*gl_Position.w;}`;
+  // La célula central. Un solo cuadrado: se calcula por dónde entra y sale cada rayo de una bola
+  // deformada por sus patas.
+  const BOLA = `
+    uniform vec4 cad[8];
+    uniform vec4 her[6];
+    uniform vec4 nuc, ondas;
+    uniform vec3 pup, jig;
+    uniform mat3 eje;
+    uniform vec4 val;
+    in vec3 mp;
+    out vec4 o;
+    float radio(vec3 d) {
+      float r = 1. + dot(d, jig) + val.y * (d.z * d.z - .33);
+      for (int i = 0; i < 8; i++) {
+        if (cad[i].w == 0.) continue;
+        r += cad[i].w * exp(8.5 * (dot(d, cad[i].xyz) - 1.));
+      }
+      vec3 q = d * eje;
+      r += .010 * sin(q.x * 5. + tie.x * .9 + q.z * 3.) +
+           .008 * sin(q.y * 7. - tie.x * 1.1 + q.x * 4.);
+      return r * cor.w;
+    }
+    vec3 normal(vec3 d, float R) {
+      vec3 g = vec3(0);
+      for (int i = 0; i < 8; i++) {
+        if (cad[i].w == 0.) continue;
+        float c = dot(d, cad[i].xyz);
+        g += (cad[i].xyz - d * c) * 8.5 * cad[i].w * exp(8.5 * (c - 1.));
+      }
+      return normalize(d - g * cor.w / R);
+    }
+    bool rayo(out vec3 rd, out vec3 p0, out float largo, out float px, out vec3 pc, out float Rb) {
+      rd = normalize(mp - ojo.xyz);
+      vec3 oc = ojo.xyz - cor.xyz;
+      float b = dot(oc, rd);
+      pc = oc - rd * b;
+      float d = length(pc);
+      Rb = radio(pc / max(d, 1e-5));
+      px = (Rb - d) * res.z / (-b);
+      if (px < -.8) return false;
+      float h = sqrt(max(0., Rb * Rb - d * d));
+      p0 = pc - rd * h;
+      vec3 n = normalize(p0);
+      p0 = n * mix(Rb, radio(n), smoothstep(0., .35, h / Rb));
+      largo = h + length(p0 - pc);
+      return true;
+    }`;
+  const vBola = `
+    ${COMUN}out vec3 mp;
+    void main() {
+      vec2 e = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * cor.w * 1.55;
+      mp = cor.xyz + gx.xyz * e.x + gy.xyz * e.y;
+      vec3 v = aVista(mp);
+      gl_Position = aClip(v);
+      // profundidad de su cara delantera: así no lo recortan las patas que nacen por detrás, pero sí las colinas
+      vec4 q = aClip(vec3(0, 0, min(v.z + cor.w, -.1)));
+      gl_Position.z = q.z / q.w * gl_Position.w;
+    }`;
   const pCito = prog(
     vBola,
-    `${COMUN}uniform sampler3D tVol;${BOLA}
-void main(){vec3 rd,p0,pc;float la,px,Rb;if(!rayo(rd,p0,la,px,pc,Rb))discard;float m=smoothstep(-.8,.8,px);
- vec3 LW=gx.xyz*LV.x+gy.xyz*LV.y+gz.xyz*LV.z;int N=int(mix(${movil ? '9.,7.' : '16.,10.'},smoothstep(170.,480.,cor.w*res.z/cen.w)));float paso=la/float(N),j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453+tie.z);
- vec3 on=p0-nuc.xyz;float nb=dot(on,rd),nh=nb*nb-dot(on,on)+nuc.w*nuc.w,tn=nh>0.?-nb-sqrt(nh):1e3;
- float T=1.;vec3 C=vec3(0);bool hecho=false;float iR=1./cor.w,mt=0.;
- for(int i=0;i<=N;i++){float t=(float(i)+j)*paso;
-  if(!hecho&&(t>tn||(i==N&&tn<1e2))){hecho=true;vec3 q=p0+rd*tn,n=normalize(q-nuc.xyz);float c=clamp(dot(n,-rd),0.,1.);vec3 lo=(q-nuc.xyz)/nuc.w;
-   vec4 r=texture(tVol,(lo*eje)*.23+vec3(0,0,tie.x*.006)),r2=texture(tVol,(lo*eje)*.61+.3);
-   // el nucleolo: la pupila luminosa que apunta a lo que mira
-   vec3 op=q-pup;op-=rd*dot(op,rd);float pd=length(op)/(nuc.w*.40);float ra=texture(tVol,(op/max(length(op),1e-4)*eje)*1.35+vec3(0,0,pd*.05)).r;
-   float iris=pow(1.-c,1.6),fib=.55+.9*r.r+.7*r2.g;
-   vec3 k=mix(vec3(.022,.090,.78),vec3(.10,.48,1.),smoothstep(.15,.9,1.-c))*fib*(.25+1.9*ra*ra)*(.22+.70*max(0.,dot(n,LW)))*.50;
-   k*=mix(.18,1.,smoothstep(.80,1.65,pd));
-   k+=vec3(.42,.82,1.)*iris*iris*(.40+.60*r2.g)*2.1+vec3(.50,.86,1.)*val.x*(1.25*(1.-smoothstep(.55,1.,pd))+.32*exp(-pd*pd*.9));
-   k+=vec3(.6,.88,1.)*pow(max(0.,dot(reflect(-LW,n),-rd)),60.)*.35;k=templa(k,val.z*.5)+brasa(val.z)*(.12*fib+.35*iris);
-   float a=smoothstep(0.,.22,c);C+=T*k*a;T*=1.-.90*a;}
-  if(i==N)break;
-  vec3 p=p0+rd*t;float rr=length(p)/Rb;vec3 q=(p*eje)*iR;float gi=tie.x*.10*(1.2-rr),cs=cos(gi),sn=sin(gi);q.xy=mat2(cs,sn,-sn,cs)*q.xy;
-  vec4 v=texture(tVol,q*.42+vec3(0,0,tie.x*.008)),w=texture(tVol,q*1.15-vec3(tie.x*.006,0,0));
-  float endo=1.-smoothstep(.76,.955,rr),dn=length(p-nuc.xyz);float fi=texture(tVol,((p-nuc.xyz)/max(dn,.001)*eje)*.72+vec3(0,0,tie.x*.004)).r;float claro=smoothstep(1.02,1.42,dn/nuc.w),de=endo*claro*(.06+1.15*v.r*v.r)*(.25+1.7*fi*fi);
-  float lz=.12+.88*smoothstep(-.9,1.1,dot(p,LW)*iR+.10),luzn=val.x*.020/(.006+dn*dn);
-  float onda=ondas.x*exp(-cua((rr-ondas.y)*7.));
-  vec3 k=mix(vec3(.022,.060,.66),vec3(.06,.34,1.),clamp(v.a*1.2*lz+luzn*.25,0.,1.))*de*(lz*1.05+luzn*.85+onda)+vec3(.20,.60,1.)*(pow(w.g,2.4)*(.3+1.6*v.b)*endo*claro)*(lz*.95+luzn*.75+onda*1.6)*3.4;
-  C+=T*k*paso*iR*.47;T*=exp(-(de*1.6+.30)*paso*iR*1.15);}
- o=vec4(C*m*val.w*bruma(cen.w),(1.-T)*m*val.w);}`,
+    `
+      ${COMUN}uniform sampler3D tVol;
+      ${BOLA}
+      void main() {
+        vec3 rd, p0, pc;
+        float la, px, Rb;
+        if (!rayo(rd, p0, la, px, pc, Rb)) discard;
+        float m = smoothstep(-.8, .8, px);
+        vec3 LW = gx.xyz * LV.x + gy.xyz * LV.y + gz.xyz * LV.z;
+        int N = int(mix(${movil ? '9.,7.' : '16.,10.'}, smoothstep(170., 480., cor.w * res.z / cen.w)));
+        float paso = la / float(N),
+              j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453 + tie.z);
+        vec3 on = p0 - nuc.xyz;
+        float nb = dot(on, rd), nh = nb * nb - dot(on, on) + nuc.w * nuc.w,
+              tn = nh > 0. ? -nb - sqrt(nh) : 1e3;
+        float T = 1.;
+        vec3 C = vec3(0);
+        bool hecho = false;
+        float iR = 1. / cor.w, mt = 0.;
+        for (int i = 0; i <= N; i++) {
+          float t = (float(i) + j) * paso;
+          if (!hecho && (t > tn || (i == N && tn < 1e2))) {
+            hecho = true;
+            vec3 q = p0 + rd * tn, n = normalize(q - nuc.xyz);
+            float c = clamp(dot(n, -rd), 0., 1.);
+            vec3 lo = (q - nuc.xyz) / nuc.w;
+            vec4 r = texture(tVol, (lo * eje) * .23 + vec3(0, 0, tie.x * .006)),
+                 r2 = texture(tVol, (lo * eje) * .61 + .3);
+            // el nucleolo: la pupila luminosa que apunta a lo que mira
+            vec3 op = q - pup;
+            op -= rd * dot(op, rd);
+            float pd = length(op) / (nuc.w * .40);
+            float ra =
+                texture(tVol, (op / max(length(op), 1e-4) * eje) * 1.35 + vec3(0, 0, pd * .05)).r;
+            float iris = pow(1. - c, 1.6), fib = .55 + .9 * r.r + .7 * r2.g;
+            vec3 k = mix(vec3(.022, .090, .78), vec3(.10, .48, 1.), smoothstep(.15, .9, 1. - c)) *
+                     fib * (.25 + 1.9 * ra * ra) * (.22 + .70 * max(0., dot(n, LW))) * .50;
+            k *= mix(.18, 1., smoothstep(.80, 1.65, pd));
+            k += vec3(.42, .82, 1.) * iris * iris * (.40 + .60 * r2.g) * 2.1 +
+                 vec3(.50, .86, 1.) * val.x *
+                     (1.25 * (1. - smoothstep(.55, 1., pd)) + .32 * exp(-pd * pd * .9));
+            k += vec3(.6, .88, 1.) * pow(max(0., dot(reflect(-LW, n), -rd)), 60.) * .35;
+            k = templa(k, val.z * .5) + brasa(val.z) * (.12 * fib + .35 * iris);
+            float a = smoothstep(0., .22, c);
+            C += T * k * a;
+            T *= 1. - .90 * a;
+          }
+          if (i == N) break;
+          vec3 p = p0 + rd * t;
+          float rr = length(p) / Rb;
+          vec3 q = (p * eje) * iR;
+          float gi = tie.x * .10 * (1.2 - rr), cs = cos(gi), sn = sin(gi);
+          q.xy = mat2(cs, sn, -sn, cs) * q.xy;
+          vec4 v = texture(tVol, q * .42 + vec3(0, 0, tie.x * .008)),
+               w = texture(tVol, q * 1.15 - vec3(tie.x * .006, 0, 0));
+          float endo = 1. - smoothstep(.76, .955, rr), dn = length(p - nuc.xyz);
+          float fi =
+              texture(tVol, ((p - nuc.xyz) / max(dn, .001) * eje) * .72 + vec3(0, 0, tie.x * .004)).r;
+          float claro = smoothstep(1.02, 1.42, dn / nuc.w),
+                de = endo * claro * (.06 + 1.15 * v.r * v.r) * (.25 + 1.7 * fi * fi);
+          float lz = .12 + .88 * smoothstep(-.9, 1.1, dot(p, LW) * iR + .10),
+                luzn = val.x * .020 / (.006 + dn * dn);
+          float onda = ondas.x * exp(-cua((rr - ondas.y) * 7.));
+          vec3 k = mix(vec3(.022, .060, .66), vec3(.06, .34, 1.),
+                       clamp(v.a * 1.2 * lz + luzn * .25, 0., 1.)) *
+                       de * (lz * 1.05 + luzn * .85 + onda) +
+                   vec3(.20, .60, 1.) * (pow(w.g, 2.4) * (.3 + 1.6 * v.b) * endo * claro) *
+                       (lz * .95 + luzn * .75 + onda * 1.6) * 3.4;
+          C += T * k * paso * iR * .47;
+          T *= exp(-(de * 1.6 + .30) * paso * iR * 1.15);
+        }
+        o = vec4(C * m * val.w * bruma(cen.w), (1. - T) * m * val.w);
+      }`,
   );
   const pCorteza = prog(
     vBola,
-    `${COMUN}${BOLA}
-void main(){vec3 rd,p0,pc;float la,px,Rb;if(!rayo(rd,p0,la,px,pc,Rb))discard;float m=smoothstep(-.8,.8,px);vec3 LW=gx.xyz*LV.x+gy.xyz*LV.y+gz.xyz*LV.z;
- vec3 n=normal(normalize(p0),Rb);float c=clamp(dot(n,-rd),0.,1.),f=pow(1.-c,2.4),dif=.5+.5*dot(n,LW),r=length(pc)/Rb;
- float R=Rb*res.z/cen.w,g=1.3+.010*R,li=exp(-cua((px-1.6)/g)),li2=exp(-cua((px-.085*R)/(g*1.5)));
- vec3 azul=vec3(.10,.38,1.),hielo=vec3(.55,.88,1.);
- vec3 k=mix(azul,hielo,dif)*li*(.45+1.15*dif*dif)+azul*li2*(.10+.35*dif)+mix(azul,hielo,.15)*f*(.05+.30*dif*dif);
- // luz recogida en el lado opuesto y brillo de ventana arriba
- float cau=pow(max(0.,-dot(n,LW)),1.5)*smoothstep(.45,.93,r)*(1.-smoothstep(.95,1.,r));k+=vec3(.10,.40,1.)*cau*.55;
- vec3 h=reflect(rd,n);float e1=dot(h,LW);k+=vec3(.55,.84,1.)*(smoothstep(.978,.995,e1)*.26+pow(max(0.,e1),16.)*.07);
- vec3 l=luz.xyz-(cor.xyz+p0);float d2=dot(l,l);k+=vec3(.20,.62,1.)*max(0.,dot(n,l/sqrt(d2+1e-4)))*luz.w/(1.+d2*2.6)*(.03+.8*f);
- float he=0.;vec3 dn=normalize(p0);for(int i=0;i<6;i++)if(her[i].w>0.)he+=her[i].w*exp(16.*(dot(dn,her[i].xyz)-1.));
- {float a=he*1.25+val.z*.35;k=templa(k,a)+brasa(a)*(.16+li*.8+f*.2);}
- o=vec4(k*m*val.w*bruma(cen.w),clamp(li*.75+f*.28+.03+he*.3,0.,1.)*m*val.w);}`,
+    `
+      ${COMUN}${BOLA}
+      void main() {
+        vec3 rd, p0, pc;
+        float la, px, Rb;
+        if (!rayo(rd, p0, la, px, pc, Rb)) discard;
+        float m = smoothstep(-.8, .8, px);
+        vec3 LW = gx.xyz * LV.x + gy.xyz * LV.y + gz.xyz * LV.z;
+        vec3 n = normal(normalize(p0), Rb);
+        float c = clamp(dot(n, -rd), 0., 1.), f = pow(1. - c, 2.4), dif = .5 + .5 * dot(n, LW),
+              r = length(pc) / Rb;
+        float R = Rb * res.z / cen.w, g = 1.3 + .010 * R, li = exp(-cua((px - 1.6) / g)),
+              li2 = exp(-cua((px - .085 * R) / (g * 1.5)));
+        vec3 azul = vec3(.10, .38, 1.), hielo = vec3(.55, .88, 1.);
+        vec3 k = mix(azul, hielo, dif) * li * (.45 + 1.15 * dif * dif) +
+                 azul * li2 * (.10 + .35 * dif) + mix(azul, hielo, .15) * f * (.05 + .30 * dif * dif);
+        // luz recogida en el lado opuesto y brillo de ventana arriba
+        float cau =
+            pow(max(0., -dot(n, LW)), 1.5) * smoothstep(.45, .93, r) * (1. - smoothstep(.95, 1., r));
+        k += vec3(.10, .40, 1.) * cau * .55;
+        vec3 h = reflect(rd, n);
+        float e1 = dot(h, LW);
+        k += vec3(.55, .84, 1.) * (smoothstep(.978, .995, e1) * .26 + pow(max(0., e1), 16.) * .07);
+        vec3 l = luz.xyz - (cor.xyz + p0);
+        float d2 = dot(l, l);
+        k += vec3(.20, .62, 1.) * max(0., dot(n, l / sqrt(d2 + 1e-4))) * luz.w / (1. + d2 * 2.6) *
+             (.03 + .8 * f);
+        float he = 0.;
+        vec3 dn = normalize(p0);
+        for (int i = 0; i < 6; i++)
+          if (her[i].w > 0.) he += her[i].w * exp(16. * (dot(dn, her[i].xyz) - 1.));
+        {
+          float a = he * 1.25 + val.z * .35;
+          k = templa(k, a) + brasa(a) * (.16 + li * .8 + f * .2);
+        }
+        o = vec4(k * m * val.w * bruma(cen.w),
+                 clamp(li * .75 + f * .28 + .03 + he * .3, 0., 1.) * m * val.w);
+      }`,
   );
 
-  // Hilos: los nervios de luz que van del núcleo a cada punta. Por ellos sube el aviso de cada pisada.
+  // Hilos: los nervios de luz que van del núcleo a cada punta. Por ellos sube el aviso de cada
+  // pisada.
   const pHilo = prog(
-    `${COMUN}layout(location=0) in vec4 A;layout(location=1) in vec4 B;layout(location=2) in vec4 D;layout(location=3) in vec4 P;out vec2 q;flat out vec4 K;flat out float g;out float w;
-void main(){float t=float(gl_VertexID>>1)/14.,l=float(gl_VertexID&1)*2.-1.;vec3 a=aVista(A.xyz),b=aVista(B.xyz),c=aVista(D.xyz),p=mix(mix(a,b,t),mix(b,c,t),t),T=mix(b-a,c-b,t);
- vec2 n=normalize(vec2(-T.y*-p.z+p.y*T.z*-1.,T.x*-p.z+p.x*T.z)+1e-6);w=-p.z;float an=max(.0046,1.9*w/res.z);p.xy+=n*l*an;q=vec2(mix(A.w,B.w,t),l);K=P;g=D.w;gl_Position=aClip(p);}`,
-    `${COMUN}in vec2 q;flat in vec4 K;flat in float g;in float w;out vec4 o;void main(){float a=exp(-q.y*q.y*5.)-.0067,x=(q.x-K.x)/.085,y=(q.x-K.z)/.085,s=K.y*exp(-x*x)+K.w*exp(-y*y);vec3 c=g<0.?brasa(-g*1.1)*a*1.4:(vec3(.10,.42,1.)*.16+vec3(.55,.88,1.)*s*1.5)*a*g*.42;o=vec4(c*bruma(w),0);}`,
+    `
+      ${COMUN}layout(location = 0) in vec4 A;
+      layout(location = 1) in vec4 B;
+      layout(location = 2) in vec4 D;
+      layout(location = 3) in vec4 P;
+      out vec2 q;
+      flat out vec4 K;
+      flat out float g;
+      out float w;
+      void main() {
+        float t = float(gl_VertexID >> 1) / 14., l = float(gl_VertexID & 1) * 2. - 1.;
+        vec3 a = aVista(A.xyz), b = aVista(B.xyz), c = aVista(D.xyz),
+             p = mix(mix(a, b, t), mix(b, c, t), t), T = mix(b - a, c - b, t);
+        vec2 n = normalize(vec2(-T.y * -p.z + p.y * T.z * -1., T.x * -p.z + p.x * T.z) + 1e-6);
+        w = -p.z;
+        float an = max(.0046, 1.9 * w / res.z);
+        p.xy += n * l * an;
+        q = vec2(mix(A.w, B.w, t), l);
+        K = P;
+        g = D.w;
+        gl_Position = aClip(p);
+      }`,
+    `
+      ${COMUN}in vec2 q;
+      flat in vec4 K;
+      flat in float g;
+      in float w;
+      out vec4 o;
+      void main() {
+        float a = exp(-q.y * q.y * 5.) - .0067, x = (q.x - K.x) / .085, y = (q.x - K.z) / .085,
+              s = K.y * exp(-x * x) + K.w * exp(-y * y);
+        vec3 c = g < 0. ? brasa(-g * 1.1) * a * 1.4
+                        : (vec3(.10, .42, 1.) * .16 + vec3(.55, .88, 1.) * s * 1.5) * a * g * .42;
+        o = vec4(c * bruma(w), 0);
+      }`,
   );
 
-  // Cilios: un vello de luz que late en ola alrededor del centro. Solo se ve de perfil, como en el microscopio.
+  // Cilios: un vello de luz que late en ola alrededor del centro. Solo se ve de perfil, como en el
+  // microscopio.
   const pCilio = prog(
-    `${COMUN}uniform vec4 cad[8];uniform vec3 jig;uniform mat3 eje;uniform vec4 val;layout(location=0) in vec4 a;out vec2 q;out float w;flat out float k;
-void main(){float t=float(gl_VertexID>>1)/7.,l=float(gl_VertexID&1)*2.-1.;vec3 d=eje*a.xyz;float r=1.+dot(d,jig)+val.y*(d.z*d.z-.33),tapa=1.;for(int i=0;i<8;i++){if(cad[i].w==0.)continue;float c=dot(d,cad[i].xyz);r+=cad[i].w*exp(8.5*(c-1.));tapa*=1.-smoothstep(.86,.95,c);}
- vec3 e=normalize(eje*cross(vec3(.2,.1,1.),a.xyz)),f=cross(d,e);float fa=tie.x*5.2-a.x*7.-a.z*9.+a.w*.8,L=cor.w*(.13+.12*a.w);
- float s=sin(fa)*.75+.35,b=s*t*t;vec3 p=cor.xyz+d*(cor.w*r*.992+L*t*(1.-.22*b*b))+(e*b+f*.15*cos(fa)*t*t)*L*.80;
- vec3 v=aVista(p),v2=aVista(p+d*.01+e*b*.01);vec2 n=normalize(vec2(-(v2.y-v.y),v2.x-v.x)+1e-6);w=-v.z;float an=max(.0009,.62*w/res.z);v.xy+=n*l*an*(1.25-.6*t);
- vec3 V=normalize(ojo.xyz-cor.xyz);float pe=max(0.,1.-abs(dot(d,V)));k=tapa*val.w*pow(pe,2.2)*step(-.35,dot(d,V))*(.0009/an)*(.42+.6*max(0.,dot(d,gx.xyz*LV.x+gy.xyz*LV.y+gz.xyz*LV.z)));q=vec2(t,l);gl_Position=aClip(v);}`,
-    `${COMUN}in vec2 q;in float w;flat in float k;out vec4 o;void main(){float a=(1.-q.x*q.x)*smoothstep(0.,.10,q.x)*(1.-q.y*q.y*.6);o=vec4(mix(vec3(.30,.66,1.),vec3(.10,.34,1.),q.x)*a*k*.66*bruma(w),0);}`,
+    `
+      ${COMUN}uniform vec4 cad[8];
+      uniform vec3 jig;
+      uniform mat3 eje;
+      uniform vec4 val;
+      layout(location = 0) in vec4 a;
+      out vec2 q;
+      out float w;
+      flat out float k;
+      void main() {
+        float t = float(gl_VertexID >> 1) / 7., l = float(gl_VertexID & 1) * 2. - 1.;
+        vec3 d = eje * a.xyz;
+        float r = 1. + dot(d, jig) + val.y * (d.z * d.z - .33), tapa = 1.;
+        for (int i = 0; i < 8; i++) {
+          if (cad[i].w == 0.) continue;
+          float c = dot(d, cad[i].xyz);
+          r += cad[i].w * exp(8.5 * (c - 1.));
+          tapa *= 1. - smoothstep(.86, .95, c);
+        }
+        vec3 e = normalize(eje * cross(vec3(.2, .1, 1.), a.xyz)), f = cross(d, e);
+        float fa = tie.x * 5.2 - a.x * 7. - a.z * 9. + a.w * .8, L = cor.w * (.13 + .12 * a.w);
+        float s = sin(fa) * .75 + .35, b = s * t * t;
+        vec3 p = cor.xyz + d * (cor.w * r * .992 + L * t * (1. - .22 * b * b)) +
+                 (e * b + f * .15 * cos(fa) * t * t) * L * .80;
+        vec3 v = aVista(p), v2 = aVista(p + d * .01 + e * b * .01);
+        vec2 n = normalize(vec2(-(v2.y - v.y), v2.x - v.x) + 1e-6);
+        w = -v.z;
+        float an = max(.0009, .62 * w / res.z);
+        v.xy += n * l * an * (1.25 - .6 * t);
+        vec3 V = normalize(ojo.xyz - cor.xyz);
+        float pe = max(0., 1. - abs(dot(d, V)));
+        k = tapa * val.w * pow(pe, 2.2) * step(-.35, dot(d, V)) * (.0009 / an) *
+            (.42 + .6 * max(0., dot(d, gx.xyz * LV.x + gy.xyz * LV.y + gz.xyz * LV.z)));
+        q = vec2(t, l);
+        gl_Position = aClip(v);
+      }`,
+    `
+      ${COMUN}in vec2 q;
+      in float w;
+      flat in float k;
+      out vec4 o;
+      void main() {
+        float a = (1. - q.x * q.x) * smoothstep(0., .10, q.x) * (1. - q.y * q.y * .6);
+        o = vec4(mix(vec3(.30, .66, 1.), vec3(.10, .34, 1.), q.x) * a * k * .66 * bruma(w), 0);
+      }`,
   );
 
   // Luces sueltas: motas desenfocadas, halo de la luz que sigue y del dedo.
   const pMota = prog(
-    `${COMUN}layout(location=0) in vec4 a;layout(location=1) in vec4 k;out vec2 uv;flat out vec4 K;
-void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz);float r=a.w;if(k.w<.5){float w=-v.z,c=min(.05,abs(w-cen.w)*.016);r=a.w+c*w*.30;K.x*=a.w*a.w/(r*r)*smoothstep(.25,.9,w)*(w>cen.w?bruma(w):1.);}
- v.xy+=uv*r;if(-v.z<.12){gl_Position=vec4(2,2,2,1);return;}gl_Position=aClip(v);}`,
-    `${COMUN}in vec2 uv;flat in vec4 K;out vec4 o;void main(){float d=length(uv);if(d>1.)discard;vec3 c;if(K.w<.5)c=mix(vec3(.10,.36,1.),vec3(.42,.80,1.),K.y)*(.45+.9*exp(-cua((d-.82)/.12)))*(1.-smoothstep(.90,1.,d));
- else if(K.w<1.5)c=vec3(.10,.40,1.)*(exp(-d*d*10.)*.26+exp(-d*d*70.)*.9)*(1.-smoothstep(.7,1.,d));
- else{float r=exp(-cua((d-.62)/.035));c=mix(vec3(.45,.84,1.),vec3(1.,.34,.10),K.y)*(r*.34+exp(-d*d*7.)*.22)*(1.-smoothstep(.8,1.,d));}
- o=vec4(c*K.x,0);}`,
+    `
+      ${COMUN}layout(location = 0) in vec4 a;
+      layout(location = 1) in vec4 k;
+      out vec2 uv;
+      flat out vec4 K;
+      void main() {
+        uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+        K = k;
+        vec3 v = aVista(a.xyz);
+        float r = a.w;
+        if (k.w < .5) {
+          float w = -v.z, c = min(.05, abs(w - cen.w) * .016);
+          r = a.w + c * w * .30;
+          K.x *= a.w * a.w / (r * r) * smoothstep(.25, .9, w) * (w > cen.w ? bruma(w) : 1.);
+        }
+        v.xy += uv * r;
+        if (-v.z < .12) {
+          gl_Position = vec4(2, 2, 2, 1);
+          return;
+        }
+        gl_Position = aClip(v);
+      }`,
+    `
+      ${COMUN}in vec2 uv;
+      flat in vec4 K;
+      out vec4 o;
+      void main() {
+        float d = length(uv);
+        if (d > 1.) discard;
+        vec3 c;
+        if (K.w < .5)
+          c = mix(vec3(.10, .36, 1.), vec3(.42, .80, 1.), K.y) *
+              (.45 + .9 * exp(-cua((d - .82) / .12))) * (1. - smoothstep(.90, 1., d));
+        else if (K.w < 1.5)
+          c = vec3(.10, .40, 1.) * (exp(-d * d * 10.) * .26 + exp(-d * d * 70.) * .9) *
+              (1. - smoothstep(.7, 1., d));
+        else {
+          float r = exp(-cua((d - .62) / .035));
+          c = mix(vec3(.45, .84, 1.), vec3(1., .34, .10), K.y) * (r * .34 + exp(-d * d * 7.) * .22) *
+              (1. - smoothstep(.8, 1., d));
+        }
+        o = vec4(c * K.x, 0);
+      }`,
   );
 
   // Brillo y curva final: los mismos de la portada.
   const pBaja = prog(
     PLENO,
-    `uniform sampler2D s;uniform vec2 px;uniform float umb;out vec4 o;vec3 q(vec2 u){vec3 c=min(texture(s,u).rgb,vec3(8.));if(umb>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(umb*.4,umb*1.6,l);}return c;}
- void main(){vec2 u=gl_FragCoord.xy*px;o=vec4((q(u)*4.+q(u+px*vec2(1,1)*.5)+q(u-px*vec2(1,1)*.5)+q(u+px*vec2(-1,1)*.5)+q(u+px*vec2(1,-1)*.5))/8.,1);}`,
+    `
+      uniform sampler2D s;
+      uniform vec2 px;
+      uniform float umb;
+      out vec4 o;
+      vec3 q(vec2 u) {
+        vec3 c = min(texture(s, u).rgb, vec3(8.));
+        if (umb > 0.) {
+          float l = max(c.r, max(c.g, c.b));
+          c *= smoothstep(umb * .4, umb * 1.6, l);
+        }
+        return c;
+      }
+      void main() {
+        vec2 u = gl_FragCoord.xy * px;
+        o = vec4((q(u) * 4. + q(u + px * vec2(1, 1) * .5) + q(u - px * vec2(1, 1) * .5) +
+                  q(u + px * vec2(-1, 1) * .5) + q(u + px * vec2(1, -1) * .5)) /
+                     8.,
+                 1);
+      }`,
   );
   const pSube = prog(
     PLENO,
-    `uniform sampler2D s;uniform vec2 px;out vec4 o;void main(){vec2 u=gl_FragCoord.xy*px;vec2 d=px*2.;vec3 c=texture(s,u).rgb*4.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++)c+=texture(s,u+d*vec2(i,j)).rgb*float((2-abs(i))*(2-abs(j)));o=vec4(c/20.,1);}`,
+    `
+      uniform sampler2D s;
+      uniform vec2 px;
+      out vec4 o;
+      void main() {
+        vec2 u = gl_FragCoord.xy * px;
+        vec2 d = px * 2.;
+        vec3 c = texture(s, u).rgb * 4.;
+        for (int j = -1; j < 2; j++)
+          for (int i = -1; i < 2; i++)
+            c += texture(s, u + d * vec2(i, j)).rgb * float((2 - abs(i)) * (2 - abs(j)));
+        o = vec4(c / 20., 1);
+      }`,
   );
   const pFin = prog(
     PLENO,
-    `uniform sampler2D s,b;uniform vec2 res;uniform float t,velo;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
- void main(){vec2 u=gl_FragCoord.xy/res,c=u-.5;vec2 k=c*dot(c,c)*.006;vec3 x=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b)+texture(b,u).rgb*vec3(.42,.47,.58);
- x*=1.-.55*smoothstep(.35,.95,length(c*vec2(1.,.9)));x=aces(x*1.12);x=pow(x,vec3(1./2.2));x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;o=vec4(x*velo,1);}`,
+    `
+      uniform sampler2D s, b;
+      uniform vec2 res;
+      uniform float t, velo;
+      out vec4 o;
+      float h2(vec2 p) {
+        return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+      }
+      vec3 aces(vec3 x) {
+        return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.);
+      }
+      void main() {
+        vec2 u = gl_FragCoord.xy / res, c = u - .5;
+        vec2 k = c * dot(c, c) * .006;
+        vec3 x = vec3(texture(s, u + k).r, texture(s, u).g, texture(s, u - k).b) +
+                 texture(b, u).rgb * vec3(.42, .47, .58);
+        x *= 1. - .55 * smoothstep(.35, .95, length(c * vec2(1., .9)));
+        x = aces(x * 1.12);
+        x = pow(x, vec3(1. / 2.2));
+        x += (h2(gl_FragCoord.xy + fract(t) * 61.) - .5) * .028;
+        o = vec4(x * velo, 1);
+      }`,
   );
 
   // ---------- memoria de vídeo ----------
@@ -1119,7 +1792,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz)
     );
   };
 
-  // ---------- células: se calculan aquí, se ordenan de lejos a cerca y se mandan de una vez ----------
+  // ---------- células: se calculan aquí, se ordenan de lejos a cerca y se mandan de una vez
+  // ----------
   const tmp = F((MAXC + 1) * 16),
     llave = new Uint16Array(MAXC),
     cuentas = new Uint32Array(12290),
@@ -1161,7 +1835,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz)
       for (let k = 0; k < 16; k++) d[o + k] = tmp[q + k];
     }
   };
-  // punto de la curva de la pieza i a s metros de su arranque: centro, tangente y dos direcciones de lado
+  // punto de la curva de la pieza i a s metros de su arranque: centro, tangente y dos direcciones
+  // de lado
   let px = 0,
     py = 0,
     pz = 0,
@@ -2424,7 +3099,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz)
     );
     gl.bindVertexArray(vSuelo);
     gl.drawElements(gl.TRIANGLES, nSuelo, gl.UNSIGNED_SHORT, 0);
-    // 3. sombras de contacto y reflejo (lo reflejado queda por debajo del suelo: se pinta solo donde está detrás)
+    // 3. sombras de contacto y reflejo (lo reflejado queda por debajo del suelo: se pinta solo
+    // donde está detrás)
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);

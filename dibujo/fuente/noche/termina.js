@@ -1,4 +1,5 @@
-// Termina cada arranque K veces con la clase que elegiría la página (o la de verdad), como la obra: node termina.js entra.json sale.json pesos.js K parte de [temp]
+// Termina cada arranque K veces con la clase que elegiría la página (o la de verdad), como la obra:
+// node termina.js entra.json sale.json pesos.js K parte de [temp]
 const C = require('../datosweb/comun.js'),
   fs = require('fs'),
   [fe, fs_, pes] = process.argv.slice(2, 5),

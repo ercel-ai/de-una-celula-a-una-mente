@@ -1,378 +1,488 @@
-// Motor en el navegador: el mismo cerebro y el mismo arbol del entrenamiento, compilados a WebAssembly.
+// Motor en el navegador: el mismo cerebro y el mismo árbol del entrenamiento, compilados a
+// WebAssembly. La página llama a las funciones marcadas con EXPORTA, por su nombre.
+//
+// Lleva una partida: el mapa, la situación de ahora, lo que ya se ha visto y el árbol con los
+// futuros imaginados, del que se conserva lo que sirve después de cada movimiento.
 #include "arbol.h"
-#define SALE(n) extern "C" __attribute__((export_name(#n)))
+#define EXPORTA(nombre) extern "C" __attribute__((export_name(#nombre)))
+// Con -DNATIVO se compila dentro de otro programa (suenos.cpp). En WebAssembly no hay biblioteca, y
+// estas dos funciones las pide el compilador
 #ifndef NATIVO
-extern "C" void *memset(void *d, int c, unsigned long n) {
-  u8 *p = (u8 *)d;
-  while (n--) *p++ = c;
-  return d;
+extern "C" void* memset(void* destino, int valor, unsigned long n) {
+  u8* p = (u8*)destino;
+  while (n--) *p++ = valor;
+  return destino;
 }
-extern "C" void *memcpy(void *d, const void *s, unsigned long n) {
-  u8 *p = (u8 *)d;
-  const u8 *q = (const u8 *)s;
+extern "C" void* memcpy(void* destino, const void* origen, unsigned long n) {
+  u8* p = (u8*)destino;
+  const u8* q = (const u8*)origen;
   while (n--) *p++ = *q++;
-  return d;
+  return destino;
 }
 #endif
 #ifndef NODOS
-#define NODOS 240000
+#  define NODOS 240000
 #endif
-constexpr int EVALS = NODOS / 7, HOR = 64; // HOR: turnos hacia delante que se pueden dibujar
-typedef Arbol<NODOS, EVALS> A;
-static Red R;
-static Mundo M;
-static Traza T;
-static Base B;
-static A a1, a2, *t = &a1, *u = &a2;
-static Azar z;
-static u8 LIB[CMAX];
-static int io[64];
-static float campoT[NMAX];
-static u8 suenyo[4 * (HOR + 2)];
-static double evs = 0, ops = 0; // pasadas de la red y multiplicaciones que han costado
-static float flujo[2][HOR][NMAX][7];
+constexpr int EVALUACIONES = NODOS / 7;
+constexpr int HORIZONTE = 64;  // turnos hacia delante que se pueden dibujar
+constexpr int MAX_TRAMOS = 24000, MAX_TOCADOS = 60000;
+typedef Arbol<NODOS, EVALUACIONES> Busqueda;
+
+// ---------- la partida ----------
+static Red pesos_red;
+static Mundo mapa;
+static Traza traza;
+static Base base;
+// el árbol de ahora y otro al que se pasa lo que sirve al mover; se turnan
+static Busqueda arbol_1, arbol_2, *arbol = &arbol_1, *otro_arbol = &arbol_2;
+static bool lleno = false;  // no caben más nodos en el árbol
+static Azar azar;
+static Estado situacion;
+static Historia ya_vistas;
+
+// ---------- lo que se cambia con la página ----------
+static u8 suelo[MAX_CELDAS];  // la página escribe aquí el mundo, 1 o 0 por celda
+static int salida[64];
+static float turnos_campo[MAX_SITIOS];
+// el último futuro que ha seguido suenya(): [turno * 4], los sitios de las tres y el de la presa
+// al acabar cada turno; el 0, la situación de la que sale
+static u8 futuro[4 * (HORIZONTE + 2)];
+// pasadas de la red y multiplicaciones que han costado
+static double n_pasadas = 0, n_multiplicaciones = 0;
+// [0, ellas; 1, la presa][turno][sitio][jugada]: qué parte de los futuros pasa por ahí
+static float flujo[2][HORIZONTE][MAX_SITIOS][7];
 struct Tramo {
-  float w;
-  u32 k;
+  float parte;  // de los futuros, de 0 a 1
+  u32 clave;    // quién << 24 | turno << 16 | desde << 8 | hasta
 };
-static Tramo lista[24000];
-// toda pasada de la red va por aquí: así las cuentas salen exactas
-static float red(const Estado &s, Traza &t) {
-  evs++;
-  ops += multiplica(M, s);
-  return adelante(R, M, s, t, &B);
+static Tramo lista_tramos[MAX_TRAMOS];
+
+// Toda pasada de la red va por aquí: así las cuentas salen exactas
+static float pasa_la_red(const Estado& s, Traza& t) {
+  n_pasadas++;
+  n_multiplicaciones += cuenta_multiplicaciones(mapa, s);
+  return adelante(pesos_red, mapa, s, t, &base);
 }
-struct Ev {
-  float operator()(const Estado &s, float pol[3][7]) {
-    float v = red(s, T);
-    int k = s.tipo == 1 ? 3 : 1;
-    for (int i = 0; i < k; i++) A::blando(T.lg[i], pol[i], M.nv[k == 3 ? s.h[i] : s.p]);
-    return v;
+// Lo que el árbol pregunta en cada nodo: turnos que faltan y probabilidad de cada jugada
+struct Evaluador {
+  float operator()(const Estado& s, float politica[3][7]) {
+    float turnos = pasa_la_red(s, traza);
+    int cuerpos = s.tipo == 1 ? 3 : 1;
+    for (int i = 0; i < cuerpos; i++)
+      Busqueda::a_probabilidades(traza.preferencia[i], politica[i],
+                                 mapa.n_vecinos[cuerpos == 3 ? s.cazadora[i] : s.presa]);
+    return turnos;
   }
 };
-static Ev ev;
-static bool lleno = false;
-static bool fin(const Estado &s) { return s.p == s.h[0] || s.p == s.h[1] || s.p == s.h[2]; }
-static Estado S;
-static Historia HI;
-SALE(pesos) float *pesos() { return (float *)&R; }
-SALE(npesos) int npesos() { return NPAR; }
-SALE(libre) u8 *libre() { return LIB; }
-SALE(sal) int *sal() { return io; }
-SALE(ids) short *ids() { return M.id; }
-SALE(celdas) short *celdas() { return M.celda; }
-SALE(dist) u8 *dist() { return M.D[0]; }
-SALE(vecinos) u8 *vecinos() { return M.v[0]; }
-SALE(nvecinos) u8 *nvecinos() { return M.nv; }
-SALE(campo) float *campo() { return campoT; }
-SALE(camino) u8 *camino() { return suenyo; }
-SALE(tramos) Tramo *tramos() { return lista; }
-SALE(semilla) void semilla(int s) {
-  z.s = (u64)(u32)s * 0x9E3779B97F4A7C15ull | 1;
-  for (int i = 0; i < 20; i++) z.n();
+static Evaluador evaluador;
+
+// ---------- direcciones de memoria que lee o escribe la página ----------
+EXPORTA(pesos) float* pesos() {
+  return (float*)&pesos_red;
 }
-SALE(mundo) int mundo(int W, int H) {
-  static Mundo N;
-  N.W = W;
-  N.H = H;
-  for (int i = 0; i < W * H; i++) N.libre[i] = LIB[i];
-  if (!N.cierra()) return 0;
-  M = N;
-  prepara(R, M, B);
-  return M.N;
+EXPORTA(npesos) int npesos() {
+  return NPAR;
 }
-SALE(olvida) void olvida() { HI.limpia(); }
-SALE(gemela) void gemela(int v) { GEMELA = v; }
-SALE(cambiapesos) void cambiapesos() { prepara(R, M, B); }
-SALE(pon) void pon(int a, int b, int c, int p, int tipo) {
-  S.h[0] = a;
-  S.h[1] = b;
-  S.h[2] = c;
-  S.p = p;
-  S.tipo = tipo;
-  HI.mete(S);
-  a1.his = a2.his = &HI;
-  t->reinicia(M, S);
+EXPORTA(libre) u8* libre() {
+  return suelo;
+}
+EXPORTA(sal) int* sal() {
+  return salida;
+}
+EXPORTA(ids) short* ids() {
+  return mapa.sitio_de;
+}
+EXPORTA(celdas) short* celdas() {
+  return mapa.celda_de;
+}
+EXPORTA(dist) u8* dist() {
+  return mapa.distancia[0];
+}
+EXPORTA(vecinos) u8* vecinos() {
+  return mapa.vecinos[0];
+}
+EXPORTA(nvecinos) u8* nvecinos() {
+  return mapa.n_vecinos;
+}
+EXPORTA(campo) float* campo() {
+  return turnos_campo;
+}
+EXPORTA(camino) u8* camino() {
+  return futuro;
+}
+EXPORTA(tramos) Tramo* tramos() {
+  return lista_tramos;
+}
+
+// ---------- preparar la partida ----------
+EXPORTA(semilla) void semilla(int numero) {
+  azar.estado = (u64)(u32)numero * MEZCLA | 1;
+  for (int i = 0; i < 20; i++) azar.crudo();
+}
+// Pone el mundo escrito en libre(). Devuelve cuántos sitios tiene; si no vale, 0, y sigue el que
+// había
+EXPORTA(mundo) int mundo(int ancho, int alto) {
+  static Mundo nuevo;
+  nuevo.ancho = ancho;
+  nuevo.alto = alto;
+  for (int i = 0; i < ancho * alto; i++) nuevo.libre[i] = suelo[i];
+  if (!nuevo.cierra()) return 0;
+  mapa = nuevo;
+  prepara(pesos_red, mapa, base);
+  return mapa.N;
+}
+// Olvida las situaciones ya vistas
+EXPORTA(olvida) void olvida() {
+  ya_vistas.limpia();
+}
+// Si queda un cuerpo apagado, el tercero repite lo que hace el segundo
+EXPORTA(gemela) void gemela(int si) {
+  GEMELA = si;
+}
+// Hay que llamarla después de escribir otros números en pesos()
+EXPORTA(cambiapesos) void cambiapesos() {
+  prepara(pesos_red, mapa, base);
+}
+// Coloca los cuerpos, en los sitios a, b, c y p, y empieza un árbol nuevo
+EXPORTA(pon) void pon(int a, int b, int c, int p, int tipo) {
+  situacion.cazadora[0] = a;
+  situacion.cazadora[1] = b;
+  situacion.cazadora[2] = c;
+  situacion.presa = p;
+  situacion.tipo = tipo;
+  ya_vistas.mete(situacion);
+  arbol_1.historia = arbol_2.historia = &ya_vistas;
+  arbol->reinicia(mapa, situacion);
   lleno = false;
 }
-SALE(futuros) void futuros(int n) { A::FUTUROS = n; }
-SALE(piensa) int piensa(int n) {
-  if (t->a[0].fin) return t->a[0].n;
-  if (!t->piensa(M, ev, n)) lleno = true;
-  return t->a[0].n;
+
+// ---------- imaginar ----------
+EXPORTA(futuros) void futuros(int n) {
+  Busqueda::FUTUROS = n;
 }
-SALE(cabe) int cabe() { return !lleno; }
-SALE(simulaciones) int simulaciones() { return t->a[0].n; }
-SALE(evaluaciones) double evaluaciones() { return evs; }
-SALE(operaciones) double operaciones() { return ops; }
-SALE(profundidad) int profundidad() {
-  int m = 0;
-  for (int i = 0; i < t->nn; i++)
-    if (t->a[i].n) m = mx(m, t->a[i].prof);
-  return m;
+// Imagina hasta n futuros más. Devuelve los que lleva el árbol
+EXPORTA(piensa) int piensa(int n) {
+  if (arbol->a[0].fin) return arbol->a[0].n;
+  if (!arbol->piensa(mapa, evaluador, n)) lleno = true;
+  return arbol->a[0].n;
 }
-SALE(valor) float valor() {
-  if (t->a[0].n == 0) t->simula(M, ev);
-  return t->valor();
+// 0 si ya no caben más futuros en el árbol
+EXPORTA(cabe) int cabe() {
+  return !lleno;
 }
-// conserva la parte del arbol que sigue siendo verdad; el resto de futuros ha dejado de existir
+EXPORTA(simulaciones) int simulaciones() {
+  return arbol->a[0].n;
+}
+EXPORTA(evaluaciones) double evaluaciones() {
+  return n_pasadas;
+}
+EXPORTA(operaciones) double operaciones() {
+  return n_multiplicaciones;
+}
+// Turnos hacia delante a los que llega el futuro más largo
+EXPORTA(profundidad) int profundidad() {
+  int mayor = 0;
+  for (int i = 0; i < arbol->n_nodos; i++)
+    if (arbol->a[i].n) mayor = maximo(mayor, arbol->a[i].profundidad);
+  return mayor;
+}
+// Turnos que calcula que faltan
+EXPORTA(valor) float valor() {
+  if (arbol->a[0].n == 0) arbol->simula(mapa, evaluador);
+  return arbol->turnos();
+}
+
+// ---------- mover ----------
+// Conserva la parte del árbol que sigue siendo verdad, la que cuelga del nodo k; el resto de
+// futuros ha dejado de existir. La copia al otro árbol, nivel a nivel, y los intercambia
 static void injerta(int k) {
-  const A &o = *t;
-  A &d = *u;
-  d.nn = 1;
-  d.ne = 0;
-  static int cola[NODOS], de[NODOS];
-  int a = 0, b = 0;
-  d.a[0] = o.a[k];
-  d.a[0].pa = -1;
-  cola[b] = 0;
-  de[b++] = k;
-  int prof = o.a[k].prof;
-  d.a[0].prof = 0;
-  while (a < b) {
-    int n = cola[a], v = de[a++];
-    Nodo &x = d.a[n];
+  const Busqueda& viejo = *arbol;
+  Busqueda& nuevo = *otro_arbol;
+  nuevo.n_nodos = 1;
+  nuevo.n_evaluaciones = 0;
+  static int cola[NODOS], cola_viejo[NODOS];  // el mismo nodo, por su número en cada árbol
+  int leidos = 0, puestos = 0;
+  nuevo.a[0] = viejo.a[k];
+  nuevo.a[0].pa = -1;
+  cola[puestos] = 0;
+  cola_viejo[puestos++] = k;
+  int turnos_pasados = viejo.a[k].profundidad;
+  nuevo.a[0].profundidad = 0;
+  while (leidos < puestos) {
+    int n = cola[leidos], v = cola_viejo[leidos++];
+    Nodo& x = nuevo.a[n];
     if (x.ev >= 0) {
-      int e;
-      if (x.pa >= 0 && d.a[x.pa].tipo >= 1 && d.a[x.pa].tipo <= 2 && o.a[v].ev == o.a[o.a[v].pa].ev)
-        e = d.a[x.pa].ev;
+      int ev;
+      // a medio decidir las tres, la evaluación es la del padre
+      if (x.pa >= 0 && nuevo.a[x.pa].tipo >= 1 && nuevo.a[x.pa].tipo <= 2 &&
+          viejo.a[v].ev == viejo.a[viejo.a[v].pa].ev)
+        ev = nuevo.a[x.pa].ev;
       else {
-        e = d.ne++;
+        ev = nuevo.n_evaluaciones++;
         for (int i = 0; i < 3; i++)
-          for (int j = 0; j < 7; j++) d.pol[e][i][j] = o.pol[o.a[v].ev][i][j];
+          for (int j = 0; j < 7; j++)
+            nuevo.politica[ev][i][j] = viejo.politica[viejo.a[v].ev][i][j];
       }
-      x.ev = e;
+      x.ev = ev;
     }
-    if (o.a[v].h0 >= 0) {
-      x.h0 = d.nn;
-      for (int i = 0; i < x.nh; i++) {
-        int c = d.nn++;
-        d.a[c] = o.a[o.a[v].h0 + i];
-        d.a[c].pa = n;
-        d.a[c].prof -= prof;
-        if (d.a[c].n > 0 || d.a[c].h0 >= 0) {
-          cola[b] = c;
-          de[b++] = o.a[v].h0 + i;
+    if (viejo.a[v].h0 >= 0) {
+      x.h0 = nuevo.n_nodos;
+      for (int i = 0; i < x.n_hijos; i++) {
+        int hijo = nuevo.n_nodos++;
+        nuevo.a[hijo] = viejo.a[viejo.a[v].h0 + i];
+        nuevo.a[hijo].pa = n;
+        nuevo.a[hijo].profundidad -= turnos_pasados;
+        if (nuevo.a[hijo].n > 0 || nuevo.a[hijo].h0 >= 0) {
+          cola[puestos] = hijo;
+          cola_viejo[puestos++] = viejo.a[v].h0 + i;
         } else {
-          d.a[c].h0 = -1;
-          if (d.a[c].tipo <= 1 || d.a[c].tipo == 4) d.a[c].ev = -1;
+          nuevo.a[hijo].h0 = -1;
+          if (nuevo.a[hijo].tipo <= 1 || nuevo.a[hijo].tipo == 4)
+            nuevo.a[hijo].ev = -1;
           else {
-            cola[b] = c;
-            de[b++] = o.a[v].h0 + i;
+            cola[puestos] = hijo;
+            cola_viejo[puestos++] = viejo.a[v].h0 + i;
           }
         }
       }
     }
   }
-  u = t;
-  t = &d;
+  otro_arbol = arbol;
+  arbol = &nuevo;
   lleno = false;
 }
-SALE(muevepresa) int muevepresa(int p) {
+// La presa va al sitio p. Devuelve 1 si con eso la han cazado
+EXPORTA(muevepresa) int muevepresa(int p) {
   int k = -1;
-  const Nodo &r = t->a[0];
-  if (r.h0 >= 0)
-    for (int i = 0; i < r.nh; i++)
-      if (t->a[r.h0 + i].p == p) k = r.h0 + i;
-  S.p = p;
-  S.tipo = S.tipo == 0 ? 1 : 0;
-  HI.mete(S);
-  if (k >= 0 && t->a[k].n > 0 && t->a[k].fin != 2) injerta(k);
-  else pon(S.h[0], S.h[1], S.h[2], S.p, S.tipo);
-  return fin(S);
+  const Nodo& raiz = arbol->a[0];
+  if (raiz.h0 >= 0)
+    for (int i = 0; i < raiz.n_hijos; i++)
+      if (arbol->a[raiz.h0 + i].presa == p) k = raiz.h0 + i;
+  situacion.presa = p;
+  situacion.tipo = situacion.tipo == 0 ? 1 : 0;
+  ya_vistas.mete(situacion);
+  if (k >= 0 && arbol->a[k].n > 0 && arbol->a[k].fin != 2)
+    injerta(k);
+  else
+    pon(situacion.cazadora[0], situacion.cazadora[1], situacion.cazadora[2], situacion.presa,
+        situacion.tipo);
+  return cazada(situacion);
 }
-SALE(eligepresa) int eligepresa() {
-  if (t->a[0].n < 1) t->simula(M, ev); // sin futuros, lo que diga la red
-  int b = t->masvisto(0);
-  return b < 0 ? S.p : t->a[b].p;
+// A qué sitio iría la presa si la llevara la red
+EXPORTA(eligepresa) int eligepresa() {
+  if (arbol->a[0].n < 1) arbol->simula(mapa, evaluador);  // sin futuros, lo que diga la red
+  int mejor = arbol->mas_visitado(0);
+  return mejor < 0 ? situacion.presa : arbol->a[mejor].presa;
 }
-// movimiento conjunto de los tres cuerpos: io[0..2]. Devuelve 1 si caza
-SALE(mueveellas) int mueveellas() {
-  if (t->a[0].n < 1) t->simula(M, ev);
-  int k = 0;
-  Estado n = S;
+// Mueve los tres cuerpos a la vez y deja sus sitios en salida[0..2]. Devuelve 1 si caza
+EXPORTA(mueveellas) int mueveellas() {
+  if (arbol->a[0].n < 1) arbol->simula(mapa, evaluador);
+  int k = 0;  // el nodo por el que se va bajando; -1, el árbol ya no llega
+  Estado nueva = situacion;
   for (int i = 0; i < 3; i++) {
     if (i == 2 && GEMELA) {
-      n.h[2] = n.h[1];
-      if (k >= 0) k = t->a[k].h0 >= 0 ? t->a[k].h0 : -1;
+      nueva.cazadora[2] = nueva.cazadora[1];
+      if (k >= 0) k = arbol->a[k].h0 >= 0 ? arbol->a[k].h0 : -1;
       break;
     }
-    int b = k >= 0 && t->a[k].h0 >= 0 ? t->masvisto(k) : -1;
-    if (b >= 0 && t->a[b].n == 0 && i > 0) b = -1;
-    if (b < 0) {
-      const float *P = t->pol[t->a[0].ev][i];
-      int j = 0;
-      for (int q = 1; q < M.nv[S.h[i]]; q++)
-        if (P[q] > P[j]) j = q;
-      n.h[i] = M.v[S.h[i]][j];
+    int hijo = k >= 0 && arbol->a[k].h0 >= 0 ? arbol->mas_visitado(k) : -1;
+    if (hijo >= 0 && arbol->a[hijo].n == 0 && i > 0) hijo = -1;
+    if (hijo < 0) {  // la jugada que prefiere la red
+      const float* prob = arbol->politica[arbol->a[0].ev][i];
+      int mejor = 0;
+      for (int j = 1; j < mapa.n_vecinos[situacion.cazadora[i]]; j++)
+        if (prob[j] > prob[mejor]) mejor = j;
+      nueva.cazadora[i] = mapa.vecinos[situacion.cazadora[i]][mejor];
       k = -1;
     } else {
-      n.h[i] = t->a[b].h[i];
-      k = b;
+      nueva.cazadora[i] = arbol->a[hijo].cazadora[i];
+      k = hijo;
     }
   }
-  n.tipo = 2;
-  S = n;
-  for (int i = 0; i < 3; i++) io[i] = n.h[i];
-  HI.mete(S);
-  if (k > 0 && t->a[k].n > 0 && !t->a[k].fin && !fin(S)) injerta(k);
-  else pon(S.h[0], S.h[1], S.h[2], S.p, 2);
-  return fin(S);
+  nueva.tipo = 2;
+  situacion = nueva;
+  for (int i = 0; i < 3; i++) salida[i] = nueva.cazadora[i];
+  ya_vistas.mete(situacion);
+  if (k > 0 && arbol->a[k].n > 0 && !arbol->a[k].fin && !cazada(situacion))
+    injerta(k);
+  else
+    pon(situacion.cazadora[0], situacion.cazadora[1], situacion.cazadora[2], situacion.presa, 2);
+  return cazada(situacion);
 }
-// tejido de la intuicion: cuanto aguantarias en cada casilla
-SALE(calculacampo) void calculacampo(int de, int cada) {
-  Estado s = S;
+
+// ---------- lo que se dibuja ----------
+// Tejido de la intuición: cuántos turnos aguantarías en cada casilla. Calcula una de cada
+// 'cada', desde la número 'desde', para poder repartirlo en varias llamadas
+EXPORTA(calculacampo) void calculacampo(int desde, int cada) {
+  Estado s = situacion;
   if (s.tipo == 1) s.tipo = 0;
-  for (int p = de; p < M.N; p += cada) {
-    s.p = p;
-    if (fin(s)) {
-      campoT[p] = 0;
+  for (int p = desde; p < mapa.N; p += cada) {
+    s.presa = p;
+    if (cazada(s)) {
+      turnos_campo[p] = 0;
       continue;
     }
-    campoT[p] = red(s, T);
+    turnos_campo[p] = pasa_la_red(s, traza);
   }
 }
-// un futuro hasta el final: primero por donde va la busqueda; donde ya no llega, la red juega por los dos bandos. Tampoco aqui se repite una situacion. Devuelve los turnos; io[0]=1 si acaba en captura
+// jugadas de las tres que se comparan en cada paso de suenya()
 #ifndef CANDI
-#define CANDI 6
+#  define CANDI 6
 #endif
-static Traza TB;
-SALE(suenya) int suenya(int maxT, float temp) {
-  static Historia HS;
-  HS = HI;
-  Estado s = S;
-  int n = 0, k = 0;
-  auto pon4 = [&] {
-    for (int i = 0; i < 3; i++) suenyo[n * 4 + i] = s.h[i];
-    suenyo[n * 4 + 3] = s.p;
+static Traza traza_candidata;
+// Un futuro hasta el final, en 'futuro': primero por donde va la búsqueda; donde ya no llega, la
+// red juega por los dos bandos. Tampoco aquí se repite una situación.
+//   max_turnos: lo más que puede durar; caben HORIZONTE + 1
+//   temperatura, mayor que 0: cuanto más baja, más se repite la jugada preferida; cuanto más
+//   alta, más variado
+// Devuelve los turnos que dura; salida[0]=1 si acaba en captura
+EXPORTA(suenya) int suenya(int max_turnos, float temperatura) {
+  static Historia vistas;
+  vistas = ya_vistas;
+  Estado s = situacion;
+  int n = 0, k = 0;  // turnos que lleva; nodo del árbol en el que está, o -1
+  auto apunta = [&] {
+    for (int i = 0; i < 3; i++) futuro[n * 4 + i] = s.cazadora[i];
+    futuro[n * 4 + 3] = s.presa;
   };
-  pon4();
-  io[0] = fin(s);
-  auto saca = [&](const float *l, int k, float te) {
-    float p[7], q[7];
-    for (int i = 0; i < k; i++) q[i] = l[i] / te;
-    A::blando(q, p, k);
-    float r = z.u();
+  apunta();
+  salida[0] = cazada(s);
+  // una de las n jugadas, al azar según sus preferencias
+  auto sortea = [&](const float* preferencia, int n, float temp) {
+    float prob[7], templada[7];
+    for (int i = 0; i < n; i++) templada[i] = preferencia[i] / temp;
+    Busqueda::a_probabilidades(templada, prob, n);
+    float resto = azar.uniforme();
     int i = 0;
-    for (; i < k - 1; i++) {
-      r -= p[i];
-      if (r < 0) break;
+    for (; i < n - 1; i++) {
+      resto -= prob[i];
+      if (resto < 0) break;
     }
     return i;
   };
-  // jugada desde el nodo k del arbol si se ha mirado bastante; si no, por la intuicion l
-  auto da = [&](int &k, int de, const float *l, float te) {
+  // jugada desde el nodo k del árbol si se ha mirado bastante; si no, por la intuición de la red.
+  // Devuelve el sitio y deja en k el nodo siguiente
+  auto juega = [&](int& k, int desde, const float* preferencia, float temp) {
     if (k >= 0) {
-      const Nodo &x = t->a[k];
-      if (x.h0 >= 0 && x.nh == M.nv[de] && x.n >= 10) {
-        float q[7];
-        for (int j = 0; j < x.nh; j++) q[j] = lnat((float)t->a[x.h0 + j].n + .05f);
-        int j = saca(q, x.nh, fmx(te, .6f));
+      const Nodo& x = arbol->a[k];
+      if (x.h0 >= 0 && x.n_hijos == mapa.n_vecinos[desde] && x.n >= 10) {
+        float por_visitas[7];
+        for (int j = 0; j < x.n_hijos; j++)
+          por_visitas[j] = lnat((float)arbol->a[x.h0 + j].n + .05f);
+        int j = sortea(por_visitas, x.n_hijos, fmaximo(temp, .6f));
         k = x.h0 + j;
-        return (int)M.v[de][j];
+        return (int)mapa.vecinos[desde][j];
       }
     }
     k = -1;
-    return (int)M.v[de][saca(l, M.nv[de], te)];
+    return (int)mapa.vecinos[desde][sortea(preferencia, mapa.n_vecinos[desde], temp)];
   };
-  while (n < maxT && !fin(s)) {
-    red(s, T);
-    float te = temp;
-    const int k0 = k;
+  while (n < max_turnos && !cazada(s)) {
+    pasa_la_red(s, traza);
+    float temp = temperatura;
+    const int k_antes = k;
     Estado e;
-    if (s.tipo ==
-        1) { // varias jugadas posibles de los tres cuerpos; gana la que la red valora mejor
-      Estado mej = s;
-      float mv = 1e9f;
-      int mk = -1;
-      u32 ya[8];
-      int ny = 0;
-      static float lg0[3][7];
+    if (s.tipo == 1) {
+      // varias jugadas posibles de los tres cuerpos; gana la que la red valora mejor
+      Estado mejor = s;
+      float menos_turnos = 1e9f;
+      int k_mejor = -1;
+      u32 probadas[8];
+      int n_probadas = 0;
+      static float preferencia[3][7];
       for (int i = 0; i < 3; i++)
-        for (int j = 0; j < 7; j++) lg0[i][j] = T.lg[i][j];
-      for (int v = 0; v < CANDI * 3 && ny < CANDI; v++, te *= 1.12f) {
+        for (int j = 0; j < 7; j++) preferencia[i][j] = traza.preferencia[i][j];
+      for (int v = 0; v < CANDI * 3 && n_probadas < CANDI; v++, temp *= 1.12f) {
         e = s;
-        k = k0;
+        k = k_antes;
         for (int i = 0; i < 3; i++) {
           if (i == 2 && GEMELA) {
-            e.h[2] = e.h[1];
-            if (k >= 0) k = t->a[k].h0;
+            e.cazadora[2] = e.cazadora[1];
+            if (k >= 0) k = arbol->a[k].h0;
             break;
           }
-          e.h[i] = da(k, s.h[i], lg0[i], te);
+          e.cazadora[i] = juega(k, s.cazadora[i], preferencia[i], temp);
         }
         e.tipo = 2;
-        u32 c = clave(e.h, e.p);
-        bool rep = !fin(e) && HS.hay(2, c);
-        for (int i = 0; i < ny; i++) rep |= ya[i] == c;
-        if (rep) continue;
-        ya[ny++] = c;
-        float V = fin(e) ? -1 : k >= 0 && t->a[k].n >= 10 ? t->valor(k) - 2 : red(e, TB);
-        if (V < mv) {
-          mv = V;
-          mej = e;
-          mk = k;
+        u32 esta = clave(e.cazadora, e.presa);
+        bool repetida = !cazada(e) && vistas.hay(2, esta);
+        for (int i = 0; i < n_probadas; i++) repetida |= probadas[i] == esta;
+        if (repetida) continue;
+        probadas[n_probadas++] = esta;
+        // con dos turnos de ventaja para las que siguen en el árbol
+        float turnos = cazada(e)                       ? -1
+                       : k >= 0 && arbol->a[k].n >= 10 ? arbol->turnos(k) - 2
+                                                       : pasa_la_red(e, traza_candidata);
+        if (turnos < menos_turnos) {
+          menos_turnos = turnos;
+          mejor = e;
+          k_mejor = k;
         }
       }
-      if (mk < 0 && mv > 1e8f) {
-        mej = s;
-        mej.tipo = 2;
+      if (k_mejor < 0 && menos_turnos > 1e8f) {  // todas repetidas: se quedan quietas
+        mejor = s;
+        mejor.tipo = 2;
       }
-      k = mk;
-      s = mej;
-      HS.mete(s);
-      pon4();
+      k = k_mejor;
+      s = mejor;
+      vistas.mete(s);
+      apunta();
     } else {
-      for (int v = 0; v < 6; v++, te *= 1.3f) {
+      for (int v = 0; v < 6; v++, temp *= 1.3f) {  // hasta seis intentos de no repetir
         e = s;
-        k = k0;
-        e.p = da(k, s.p, T.lg[0], te);
+        k = k_antes;
+        e.presa = juega(k, s.presa, traza.preferencia[0], temp);
         e.tipo = s.tipo == 0 ? 1 : 0;
-        if (!fin(e) && !HS.hay(e.tipo, clave(e.h, e.p))) break;
+        if (!cazada(e) && !vistas.hay(e.tipo, clave(e.cazadora, e.presa))) break;
       }
       s = e;
-      HS.mete(s);
+      vistas.mete(s);
       n++;
-      pon4();
+      apunta();
     }
   }
-  io[0] = fin(s);
+  salida[0] = cazada(s);
   return n;
 }
-// flujo de futuros del arbol: por cada paso imaginado de cada cuerpo, cuantas simulaciones pasan por el
-SALE(calculaflujo) int calculaflujo(float minimo) {
-  static int tocados[60000];
-  int nt = 0;
-  float tot = fmx(1, t->a[0].n);
-  auto suma = [&](int e, int pr, int de, int a, float w) {
-    if (pr >= HOR) return;
+// Flujo de futuros del árbol: por cada paso imaginado de cada cuerpo, qué parte de los futuros
+// pasa por él. Deja en tramos() los que llegan a parte_minima y devuelve cuántos son
+EXPORTA(calculaflujo) int calculaflujo(float parte_minima) {
+  static int tocados[MAX_TOCADOS];  // los casos de 'flujo' que no están a cero
+  int n_tocados = 0;
+  float total = fmaximo(1, arbol->a[0].n);
+  auto suma = [&](int quien, int turno, int desde, int hasta, float parte) {
+    if (turno >= HORIZONTE) return;
     int j = 0;
-    for (; j < M.nv[de]; j++)
-      if (M.v[de][j] == a) break;
-    if (j == M.nv[de]) return;
-    float &f = flujo[e][pr][de][j];
-    if (f == 0 && nt < 60000) tocados[nt++] = (e * HOR + pr) * NMAX * 8 + de * 8 + j;
-    f += w;
+    for (; j < mapa.n_vecinos[desde]; j++)
+      if (mapa.vecinos[desde][j] == hasta) break;
+    if (j == mapa.n_vecinos[desde]) return;
+    float& f = flujo[quien][turno][desde][j];
+    if (f == 0 && n_tocados < MAX_TOCADOS)
+      tocados[n_tocados++] = (quien * HORIZONTE + turno) * MAX_SITIOS * 8 + desde * 8 + j;
+    f += parte;
   };
-  for (int i = 1; i < t->nn; i++) {
-    const Nodo &x = t->a[i];
+  for (int i = 1; i < arbol->n_nodos; i++) {
+    const Nodo& x = arbol->a[i];
     if (!x.n) continue;
-    const Nodo &p = t->a[x.pa];
-    float w = x.n / tot;
-    if (p.tipo == 0 || p.tipo == 4) suma(1, x.prof - 1, p.p, x.p, w);
+    const Nodo& padre = arbol->a[x.pa];
+    float parte = x.n / total;
+    if (padre.tipo == 0 || padre.tipo == 4)
+      suma(1, x.profundidad - 1, padre.presa, x.presa, parte);
     else {
-      int q = p.tipo - 1;
-      suma(0, x.prof, p.h[q], x.h[q], w);
+      int cual = padre.tipo - 1;
+      suma(0, x.profundidad, padre.cazadora[cual], x.cazadora[cual], parte);
     }
   }
   int n = 0;
-  for (int i = 0; i < nt; i++) {
-    int k = tocados[i], j = k & 7, de = (k >> 3) % NMAX, ep = (k >> 3) / NMAX, e = ep / HOR,
-        pr = ep % HOR;
-    float &f = flujo[e][pr][de][j];
-    if (f >= minimo && n < 24000) {
-      lista[n].w = f;
-      lista[n].k = (u32)e << 24 | (u32)pr << 16 | (u32)de << 8 | M.v[de][j];
+  for (int i = 0; i < n_tocados; i++) {
+    int codigo = tocados[i], j = codigo & 7, desde = (codigo >> 3) % MAX_SITIOS;
+    int quien_y_turno = (codigo >> 3) / MAX_SITIOS;
+    int quien = quien_y_turno / HORIZONTE, turno = quien_y_turno % HORIZONTE;
+    float& f = flujo[quien][turno][desde][j];
+    if (f >= parte_minima && n < MAX_TRAMOS) {
+      lista_tramos[n].parte = f;
+      lista_tramos[n].clave =
+          (u32)quien << 24 | (u32)turno << 16 | (u32)desde << 8 | mapa.vecinos[desde][j];
       n++;
     }
     f = 0;

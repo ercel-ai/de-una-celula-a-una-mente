@@ -1,4 +1,5 @@
-// prueba lo que pide la obra: sin, pulso, codigo, dentro, con el Worker de verdad. node api.mjs ANCHO ALTO
+// prueba lo que pide la obra: sin, pulso, codigo, dentro, con el Worker de verdad. node api.mjs
+// ANCHO ALTO
 const { chromium } = await import('playwright');
 import http from 'http';
 import fs from 'fs';

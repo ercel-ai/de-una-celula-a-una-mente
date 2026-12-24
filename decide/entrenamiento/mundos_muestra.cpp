@@ -1,18 +1,20 @@
-// Doce mundos del mismo generador con el que se entrenó. ./mundos_muestra semilla cuantos
+// Mundos de ejemplo, del mismo generador con el que se entrenó. Uno por línea: ancho, alto y las
+// celdas seguidas (1, suelo; 0, hueco)
+//   ./mundos_muestra semilla cuantos
 #include "cerebro.h"
 #include <cstdio>
 #include <cstdlib>
 #include "mundos.h"
-int main(int ac, char **av) {
-  Azar z;
-  z.s = 0x9E3779B97F4A7C15ull * atoi(av[1]);
-  for (int i = 0; i < 20; i++) z.n();
-  int n = atoi(av[2]);
+int main(int argc, char** argv) {
+  Azar azar;
+  azar.estado = MEZCLA * atoi(argv[1]);
+  for (int i = 0; i < 20; i++) azar.crudo();
+  int cuantos = atoi(argv[2]);
   static Mundo m;
-  for (int q = 0; q < n; q++) {
-    genera(m, z);
-    printf("%d %d ", m.W, m.H);
-    for (int i = 0; i < m.W * m.H; i++) putchar(m.libre[i] ? '1' : '0');
+  for (int numero_mundo = 0; numero_mundo < cuantos; numero_mundo++) {
+    genera(m, azar);
+    printf("%d %d ", m.ancho, m.alto);
+    for (int i = 0; i < m.ancho * m.alto; i++) putchar(m.libre[i] ? '1' : '0');
     puts("");
   }
 }

@@ -1,4 +1,5 @@
-// Examen grande: 25.600 dibujos no vistos, 100 por clase, con los pesos de 6 bits y el motor de la página
+// Examen grande: 25.600 dibujos no vistos, 100 por clase, con los pesos de 6 bits y el motor de la
+// página
 const C = require('./comun.js'),
   fs = require('fs'),
   [pa, de] = process.argv.slice(2).map(Number),

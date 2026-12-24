@@ -1,14 +1,47 @@
-#!/bin/bash
-# Los rivales de la que caza que se midieron después, en las mismas 480 partidas que ella: qué pone cada parte, quitando la otra.
-#   ./mide.sh [carpeta de salida]      media hora con cuatro núcleos; sin carpeta, deja las partidas aquí al lado
+#!/usr/bin/env bash
+# Los rivales de la que caza que se midieron después, en las mismas 480 partidas que ella: qué pone
+# cada parte, quitando la otra.
+#
+#   ./mide.sh [carpeta]          media hora con cuatro núcleos; sin carpeta, deja las partidas aquí
+#   AJUSTE=1 ./mide.sh carpeta   cómo se eligió, en otros mundos, el reparto de la regla que también
+#                                guía la búsqueda: el mejor de ocho pares
+#   MIRA=1 ./mide.sh carpeta     la regla que mira qué contestará la presa, con tres pesos
+#   OTROS=1 ./mide.sh carpeta    lo mismo en otros 30 mundos
 set -e
-S=$(realpath "${1:-$(dirname "$0")}"); cd "$(dirname "$0")"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-cp ../../decide/entrenamiento/{*.h,medir.cpp,pesos.bin} "$T"; cd "$T"
+salida=$(realpath "${1:-$(dirname "$0")}")
+cd "$(dirname "$0")"
+trabajo=$(mktemp -d)
+trap 'rm -rf "$trabajo"' EXIT
+mkdir "$trabajo/grande"
+cp ../../decide/entrenamiento/{*.h,medir.cpp,pesos.bin} "$trabajo"
+cp ../../decide/entrenamiento/grande/*.h "$trabajo/grande"
+cd "$trabajo"
 g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 -w medir.cpp -o medir
-# el reparto de la regla que también guía la búsqueda se eligió en otros mundos: el mejor de ocho pares
-if [ -n "$AJUSTE" ]; then
-  for s in 777 778; do ./medir "$S" 10 16 $s mano:1200:1:.6:{2,5,10,20} mano:1200:1:1:{2,5,10,20} mano:1200:1:1 mano:1200:1:.6 mano:0:1:.6; done
+
+mundos=10
+if [ -n "$MIRA$OTROS" ]; then
+  semillas=(424201 424202 424203)
+  rivales=(mano:0:1:.6 mira:{.3,.6,1}:8:16)
+  if [ -n "$OTROS" ]; then semillas=(2026) mundos=30; fi
+elif [ -n "$AJUSTE" ]; then
+  semillas=(777 778)
+  rivales=(
+    mano:1200:1:.6:{2,5,10,20} mano:1200:1:1:{2,5,10,20}   # la regla valora y guía
+    mano:1200:1:1 mano:1200:1:.6                           # solo valora
+    mano:0:1:.6                                            # sin imaginar
+  )
 else
-  for s in 424201 424202 424203; do ./medir "$S" 10 16 $s mano:1200:1:{.6,1}:5 mano2:1:.6 prefiere:pesos.bin:1200:1:{1,.6} valora:pesos.bin:1200{,:1:.6:5,:1:1:5} uno:pesos.bin mano:0:1:.6; done
+  semillas=(424201 424202 424203)
+  rivales=(
+    mano:1200:1:{.6,1}:5                                   # la regla valora y guía
+    mano2:1:.6                                             # la regla, con la mejor respuesta de la presa
+    prefiere:pesos.bin:1200:1:{1,.6}                       # guía la red y valora la regla
+    valora:pesos.bin:1200{,:1:.6:5,:1:1:5}                 # valora la red y guía nadie, o la regla
+    uno:pesos.bin                                          # la red, mirando un solo paso
+    mano:0:1:.6                                            # la regla, mirando un solo paso
+  )
 fi
-rm -f "$S"/*-calculo.csv "$S"/*-mundos.csv "$S"/*-trazas.txt
+for semilla in "${semillas[@]}"; do
+  ./medir "$salida" $mundos 16 "$semilla" "${rivales[@]}"
+done
+rm -f "$salida"/*-calculo.csv "$salida"/*-mundos.csv "$salida"/*-trazas.txt

@@ -1,4 +1,5 @@
-// Un trabajador mira (qué cree que dibujas y dónde iría la punta); los demás imaginan, varios dibujos a la vez cada uno.
+// Un trabajador mira (qué cree que dibujas y dónde iría la punta); los demás imaginan, varios
+// dibujos a la vez cada uno.
 const nucleos = navigator.hardwareConcurrency || 4,
   movil = matchMedia('(pointer:coarse)').matches,
   NT = Math.max(1, Math.min(movil ? 4 : 7, nucleos - 1)),
@@ -19,7 +20,8 @@ const nuevo = (ramas) => {
   w.addEventListener('message', apunta);
   return w;
 };
-// El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha hecho desde el anterior. Se suman las del último segundo
+// El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha hecho
+// desde el anterior. Se suman las del último segundo
 const golpes = [],
   apunta = ({ data: d, target: w }) => {
     if (d.ops > 0) golpes.push([performance.now(), d.ops, w, d.acabados || 0]);
@@ -102,7 +104,8 @@ vista.onmessage = ({ data: d }) => {
     }
   }
 };
-// Orden de los nombres por parecido, según la propia red: el ángulo de cada clase en sus dos direcciones principales
+// Orden de los nombres por parecido, según la propia red: el ángulo de cada clase en sus dos
+// direcciones principales
 const W = RED_DIBUJO.pesos()['hc.weight'],
   D = datos.cfg.d,
   ang = new Float32Array(NC);

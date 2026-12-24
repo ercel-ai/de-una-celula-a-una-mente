@@ -1,254 +1,287 @@
 // Marcha escrita a mano para el mismo cuerpo y la misma física que la red: una onda por pata, sin
-// red.
-// Sus 13 números se buscan al azar midiendo. Uso: ./marcha GENERACIONES SEMILLA [salida.csv]
+// red. Sus 13 números se buscan por evolución, midiendo cómo anda en llano. Luego se examina con
+// 192 cuerpos nuevos: en llano, recién perdida una pata y empezando volcada.
+//   ./marcha GENERACIONES SEMILLA [salida.csv]
+// Escribe lo que va encontrando, las cifras del examen y los números. En salida.csv, la velocidad
+// de cada cuerpo en los dos primeros casos. La orden de compilar está en LEEME.md
 #include "mundo.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <thread>
 #include <vector>
 #include <algorithm>
-// marcha escrita a mano: una onda por pata, sin red. 12 numeros buscados al azar.
 enum { NPAR = 13 };
-struct Gen {
-  float p[NPAR];
+// una marcha: sus 13 números, entre -1,3 y 1,3. Lo que hace cada uno se ve en corre()
+struct Marcha {
+  float numeros[NPAR];
 };
-static Suelos su;
-static Mando md;
-// lotes de 16 cuerpos sorteados como en el examen
-static void prep(Mundo& m, int L, uint64_t sem, float amp) {
-  m.crea(L, sem, &su, &md);
-  Azar u{sem * 77 + 5};
+static Suelos suelos;  // uno solo, llano
+static Mando mando;
+// Llena un lote con W cuerpos sorteados como en el examen, de pie sobre el llano
+static void prepara(Mundo& m, int n_patas, uint64_t semilla) {
+  m.crea(n_patas, semilla, &suelos, &mando);
+  Azar azar{semilla * 77 + 5};
   for (int k = 0; k < W; k++) {
-    m.c.amp[k] = 0;
-    m.c.mu[k] = .5f + .7f * u.f();
-    m.c.g[k] = 9.81f;
-    m.c.alt[k] = su.h[0].data();
-    Forma& f = m.f[k];
-    float e = .85f + .3f * u.f(), a0 = u.f() * 6.2832f;
-    f.esc = e;
-    f.R = .24f * (.88f + .24f * u.f()) * e;
-    f.l[0] = .3f * (.82f + .38f * u.f()) * e;
-    f.l[1] = .3f * (.82f + .38f * u.f()) * e;
-    f.l[2] = .28f * (.82f + .38f * u.f()) * e;
-    f.r[0] = .062f * e;
-    f.r[1] = .05f * e;
-    f.r[2] = .038f * e;
-    float fu = .85f + .35f * u.f();
-    for (int i = 0; i < PATAS; i++) f.ang[i] = a0 + (i + (u.f() - .5f) * .5f) * 6.2832f / L;
-    masas(m.c, k, f, fu);
-    for (int b = 1; b < NB; b++) {
-      m.c.att[b][k] = 1;
-      m.c.rig[b][k] = 1;
+    m.cuerpo.escala_suelo[k] = 0;
+    m.cuerpo.roce[k] = .5f + .7f * azar.uniforme();
+    m.cuerpo.gravedad[k] = 9.81f;
+    m.cuerpo.alturas_suelo[k] = suelos.relieves[0].data();
+    Forma& f = m.forma[k];
+    float escala = .85f + .3f * azar.uniforme(), primera = azar.uniforme() * 6.2832f;
+    f.escala = escala;
+    f.radio_centro = .24f * (.88f + .24f * azar.uniforme()) * escala;
+    f.largo[0] = .3f * (.82f + .38f * azar.uniforme()) * escala;
+    f.largo[1] = .3f * (.82f + .38f * azar.uniforme()) * escala;
+    f.largo[2] = .28f * (.82f + .38f * azar.uniforme()) * escala;
+    f.radio[0] = .062f * escala;
+    f.radio[1] = .05f * escala;
+    f.radio[2] = .038f * escala;
+    float fuerza = .85f + .35f * azar.uniforme();
+    for (int i = 0; i < PATAS; i++)
+      f.angulo[i] = primera + (i + (azar.uniforme() - .5f) * .5f) * 6.2832f / n_patas;
+    masas(m.cuerpo, k, f, fuerza);
+    for (int b = 1; b < PIEZAS; b++) {
+      m.cuerpo.unida[b][k] = 1;
+      m.cuerpo.rigidez[b][k] = 1;
     }
-    ponq(m.c.q[0], k, {0, 0, 0, 1});
-    pon3(m.c.p[0], k, 0, 0, .6f);
-    pon3(m.c.v[0], k, 0, 0, 0);
-    pon3(m.c.w[0], k, 0, 0, 0);
+    pon(m.cuerpo.orientacion[0], k, {0, 0, 0, 1});
+    pon(m.cuerpo.pos[0], k, 0, 0, .6f);
+    pon(m.cuerpo.vel[0], k, 0, 0, 0);
+    pon(m.cuerpo.vel_giro[0], k, 0, 0, 0);
     for (int i = 0; i < PATAS; i++) {
-      colocaPata(m.c, k, i, 0, 0, 0);
-      if (i >= L)
-        for (int s = 0; s < SEG; s++) pon3(m.c.p[1 + i * SEG + s], k, 300 + i * 3, s * 2, .1f);
-      m.rod[2 + i * SEG][k] = 1;
+      colocaPata(m.cuerpo, k, i, 0, 0, 0);
+      if (i >= n_patas)  // las que no existen, lejos
+        for (int s = 0; s < SEG; s++)
+          pon(m.cuerpo.pos[1 + i * SEG + s], k, 300 + i * 3, s * 2, .1f);
+      m.sentido_rodilla[2 + i * SEG][k] = 1;
     }
   }
 }
-static thread_local float ALT[W], UPZ[W], LAT[W];
-static bool volc = false;
-static void corre(const Gen& g, int L, uint64_t sem, float* v, int quita = -1) {
-  vf sh = F(0), su_ = F(0);
-  int nh = 0;
-  auto* pm = new (std::align_val_t(64)) Mundo;
-  Mundo& m = *pm;
-  prep(m, L, sem, 0);
-  if (volc) {
-    Azar u{sem + 3};
+// lo que mide corre() de cada cuerpo, además de la velocidad: a qué altura lleva el centro
+// (metros), cómo de derecha va (1, derecha; -1, boca arriba) y cuánto acaba desviado (metros)
+static thread_local float altura_media[W], derecha[W], desvio[W];
+static bool volcada = false;  // si empiezan volcadas
+// Anda con una marcha hacia +x y mide a qué velocidad, en m/s, del segundo 6 al 16. Si se le quita
+// una pata, es en el segundo 6, y se mide del 8 al 16. quita: qué pata se le quita al primer
+// cuerpo del lote; al siguiente, la siguiente
+static void corre(const Marcha& marcha, int n_patas, uint64_t semilla, float* velocidad,
+                  int quita = -1) {
+  vf suma_altura = F(0), suma_derecha = F(0);
+  int n_medidas = 0;
+  auto* p_mundo = new (std::align_val_t(64)) Mundo;
+  Mundo& m = *p_mundo;
+  prepara(m, n_patas, semilla);
+  if (volcada) {
+    Azar azar{semilla + 3};
     for (int k = 0; k < W; k++) {
-      float a = 1.2f + u.f() * 3.6f, b = u.f() * 6.28f;
-      ponq(m.c.q[0], k, {sinf(a / 2) * cosf(b), sinf(a / 2) * sinf(b), 0, cosf(a / 2)});
-      for (int i = 0; i < L; i++) colocaPata(m.c, k, i, 0, 0, 0);
+      float vuelta = 1.2f + azar.uniforme() * 3.6f, hacia = azar.uniforme() * 6.28f;
+      pon(m.cuerpo.orientacion[0], k,
+          {sinf(vuelta / 2) * cosf(hacia), sinf(vuelta / 2) * sinf(hacia), 0, cosf(vuelta / 2)});
+      for (int i = 0; i < n_patas; i++) colocaPata(m.cuerpo, k, i, 0, 0, 0);
     }
   }
-  vf x0, x1;
-  vf a[NB][2];
-  memset(a, 0, sizeof a);
-  const float* p = g.p;
-  int T0 = 180, T1 = 480;
-  int n0 = quita >= 0 ? 180 : 0;
-  for (int t = 0; t < T1 + n0; t++) {
-    if (t == T0 && quita >= 0)
-      for (int k = 0; k < W; k++) m.c.att[1 + ((quita + k) % L) * SEG][k] = 0;
-    if (t == T0 + (quita >= 0 ? 60 : 0)) x0 = m.c.p[0].x;
-    if (quita >= 0 && t == T0 + 300) {
-      x1 = m.c.p[0].x;
+
+  // ---------- anda, tic a tic ----------
+  vf x_antes, x_despues;
+  vf pide[PIEZAS][2];
+  memset(pide, 0, sizeof pide);
+  const float* p = marcha.numeros;
+  int desde = 180, hasta = 480;  // tics
+  int de_mas = quita >= 0 ? 180 : 0;
+  for (int t = 0; t < hasta + de_mas; t++) {
+    if (t == desde && quita >= 0)
+      for (int k = 0; k < W; k++) m.cuerpo.unida[1 + ((quita + k) % n_patas) * SEG][k] = 0;
+    if (t == desde + (quita >= 0 ? 60 : 0)) x_antes = m.cuerpo.pos[0].x;
+    if (quita >= 0 && t == desde + 300) {
+      x_despues = m.cuerpo.pos[0].x;
       break;
     }
-    V3 d = rotT(m.c.q[0], v3(F(1), F(0), F(0)));
-    float fr = 1.5f + 2.5f * fabsf(p[0]);
-    for (int i = 0; i < L; i++) {
-      float ph = 6.2832f * (fr * t * DT + i *
-                                              ((p[1] > .33f    ? 1.f
-                                                : p[1] > -.33f ? 2.f
-                                                               : (L % 2 ? 3.f : 3.f))) /
-                                              L);
-      float c = cosf(ph), s = sinf(ph), up = s > 0 ? s : 0;
+    // la marcha. rumbo: hacia dónde hay que ir, en los ejes del centro. orden: en cuál pisan
+    Vec3 rumbo = gira_al_reves(m.cuerpo.orientacion[0], vec3(F(1), F(0), F(0)));
+    float pasos_por_segundo = 1.5f + 2.5f * fabsf(p[0]);
+    for (int i = 0; i < n_patas; i++) {
+      float vueltas = pasos_por_segundo * t * DT;
+      float orden = p[1] > .33f    ? 1.f
+                    : p[1] > -.33f ? 2.f
+                                   : (n_patas % 2 ? 3.f : 3.f);  // siempre 3
+      float fase = 6.2832f * (vueltas + i * orden / n_patas);
+      float c = cosf(fase), s = sinf(fase), alza = s > 0 ? s : 0;
       for (int k = 0; k < W; k++) {
-        float A = m.f[k].ang[i], ca = cosf(A), sa = sinf(A);
-        float dx = d.x[k], dy = d.y[k];
-        float tan_ = -sa * dx + ca * dy, rad = ca * dx + sa * dy;
-        a[1 + i * 3][0][k] = p[2] * up + p[3] * rad * c + p[4] * .6f;
-        a[1 + i * 3][1][k] = p[5] * tan_ * c * 1.3f;
-        a[2 + i * 3][0][k] = p[6] * up + p[7] * rad * c + p[8] * .6f;
-        a[2 + i * 3][1][k] = p[9] * tan_ * c;
-        a[3 + i * 3][0][k] = p[10] * up + p[11] * rad * c + p[12] * .6f;
+        float angulo = m.forma[k].angulo[i], ca = cosf(angulo), sa = sinf(angulo);
+        float dx = rumbo.x[k], dy = rumbo.y[k];
+        // cuánto queda el rumbo hacia un lado de esta pata y cuánto hacia donde apunta
+        float lado = -sa * dx + ca * dy, frente = ca * dx + sa * dy;
+        pide[1 + i * 3][0][k] = p[2] * alza + p[3] * frente * c + p[4] * .6f;
+        pide[1 + i * 3][1][k] = p[5] * lado * c * 1.3f;
+        pide[2 + i * 3][0][k] = p[6] * alza + p[7] * frente * c + p[8] * .6f;
+        pide[2 + i * 3][1][k] = p[9] * lado * c;
+        pide[3 + i * 3][0][k] = p[10] * alza + p[11] * frente * c + p[12] * .6f;
       }
     }
-    m.actua(a);
+    m.actua(pide);
     m.fisica();
-    if (t >= T0) {
-      sh += m.c.p[0].z;
-      su_ += rot(m.c.q[0], v3(F(0), F(0), F(1))).z;
-      nh++;
+    if (t >= desde) {
+      suma_altura += m.cuerpo.pos[0].z;
+      suma_derecha += gira(m.cuerpo.orientacion[0], vec3(F(0), F(0), F(1))).z;
+      n_medidas++;
     }
   }
-  if (quita < 0) x1 = m.c.p[0].x;
+
+  // ---------- lo medido ----------
+  if (quita < 0) x_despues = m.cuerpo.pos[0].x;
   for (int k = 0; k < W; k++) {
-    ALT[k] = sh[k] / nh;
-    UPZ[k] = su_[k] / nh;
-    LAT[k] = fabsf(m.c.p[0].y[k]);
+    altura_media[k] = suma_altura[k] / n_medidas;
+    derecha[k] = suma_derecha[k] / n_medidas;
+    desvio[k] = fabsf(m.cuerpo.pos[0].y[k]);
   }
-  float dt = quita >= 0 ? 8.f : 10.f;
+  float segundos = quita >= 0 ? 8.f : 10.f;
   for (int k = 0; k < W; k++) {
-    float q = (x1[k] - x0[k]) / dt;
-    v[k] = q == q && fabsf(q) < 20 ? q : -9;
+    float v = (x_despues[k] - x_antes[k]) / segundos;
+    velocidad[k] = v == v && fabsf(v) < 20 ? v : -9;  // -9: la física se ha roto
   }
-  ::operator delete(pm, std::align_val_t(64));
+  ::operator delete(p_mundo, std::align_val_t(64));
 }
-static double ha = 0, hu = 0, hl_ = 0;
-int main(int c, char** v) {
+// sumas de lo que mide corre(), para enseñar la media del examen
+static double suma_alturas = 0, suma_derechas = 0, suma_desvios = 0;
+int main(int argc, char** argv) {
   setvbuf(stdout, 0, _IOLBF, 0);
-  int gens = atoi(v[1]);
-  su.h.assign(1, std::vector<float>(NSUELO * NSUELO, 0.f));
-  md = {0, 0, 0, 0};
-  Azar z{(uint64_t)atoi(v[2])};
-  Gen best;
-  float bf = -9;
-  for (auto& x : best.p) x = z.r(-1, 1);
-  int P = 64;
-  float sig = .35f;
-  std::vector<Gen> el;
-  auto eval = [&](const Gen& g, int nl, uint64_t sem, std::vector<float>* o) {
-    float s = 0;
+  int generaciones = atoi(argv[1]);
+  suelos.relieves.assign(1, std::vector<float>(CASILLAS_SUELO * CASILLAS_SUELO, 0.f));
+  mando = {0, 0, 0, 0};
+  Azar azar{(uint64_t)atoi(argv[2])};
+
+  // ---------- la búsqueda: evolución sencilla ----------
+  Marcha mejor;
+  float mejor_nota = -9;
+  for (auto& x : mejor.numeros) x = azar.entre(-1, 1);
+  int n_candidatas = 64;
+  float cambio = .35f;  // cuánto se cambia cada número al azar; va bajando
+  std::vector<Marcha> padres;
+  // nota media de una marcha en esos lotes de cuerpos. Si se le da 'velocidades', las apunta y suma
+  // las demás medidas
+  auto evalua = [&](const Marcha& marcha, int lotes, uint64_t semilla,
+                    std::vector<float>* velocidades) {
+    float suma = 0;
     int n = 0;
-    for (int l = 0; l < nl; l++) {
-      float r[W];
-      corre(g, 5, sem + l, r);
+    for (int l = 0; l < lotes; l++) {
+      float velocidad[W];
+      corre(marcha, 5, semilla + l, velocidad);
       for (int k = 0; k < W; k++) {
-        float q = r[k];
-        s += 1 - fabsf(std::max(-1.f, std::min(q, 3.f)) - 1) - .5f * (1 - UPZ[k]) -
-             .3f * std::max(0.f, .4f - ALT[k]) / .4f - .02f * LAT[k];
+        float v = velocidad[k];
+        suma += 1 - fabsf(std::max(-1.f, std::min(v, 3.f)) - 1) - .5f * (1 - derecha[k]) -
+                .3f * std::max(0.f, .4f - altura_media[k]) / .4f - .02f * desvio[k];
         n++;
-        if (o) {
-          o->push_back(q);
-          ha += ALT[k];
-          hu += UPZ[k];
-          hl_ += LAT[k];
+        if (velocidades) {
+          velocidades->push_back(v);
+          suma_alturas += altura_media[k];
+          suma_derechas += derecha[k];
+          suma_desvios += desvio[k];
         }
       }
     }
-    return s / n;
+    return suma / n;
   };
-  for (int g = 0; g < gens; g++) {
-    std::vector<Gen> pob(P);
-    std::vector<float> fi(P);
-    for (int i = 0; i < P; i++) {
-      if (g < 2) {
-        for (auto& x : pob[i].p) x = z.r(-1, 1);
+  for (int generacion = 0; generacion < generaciones; generacion++) {
+    std::vector<Marcha> candidatas(n_candidatas);
+    std::vector<float> notas(n_candidatas);
+    for (int i = 0; i < n_candidatas; i++) {
+      if (generacion < 2) {  // las dos primeras, a ciegas
+        for (auto& x : candidatas[i].numeros) x = azar.entre(-1, 1);
       } else {
-        const Gen& a = el[z.u() % el.size()];
-        pob[i] = a;
-        for (auto& x : pob[i].p) {
-          x += z.n() * sig;
+        candidatas[i] = padres[azar.entero() % padres.size()];
+        for (auto& x : candidatas[i].numeros) {
+          x += azar.normal() * cambio;
           x = x < -1.3f ? -1.3f : x > 1.3f ? 1.3f : x;
         }
       }
     }
-    std::vector<std::thread> th;
+    std::vector<std::thread> hilos;
     for (int h = 0; h < 4; h++)
-      th.emplace_back([&, h] {
-        for (int i = h; i < P; i += 4) fi[i] = eval(pob[i], 1, 1000 + (g % 4), 0);
+      hilos.emplace_back([&, h] {
+        for (int i = h; i < n_candidatas; i += 4)
+          notas[i] = evalua(candidatas[i], 1, 1000 + (generacion % 4), 0);
       });
-    for (auto& t : th) t.join();
-    std::vector<int> o(P);
-    for (int i = 0; i < P; i++) o[i] = i;
-    std::sort(o.begin(), o.end(), [&](int a, int b) { return fi[a] > fi[b]; });
-    std::vector<Gen> ne;
-    for (int i = 0; i < 10; i++) ne.push_back(pob[o[i]]);
-    if (fi[o[0]] > bf - .03f) {
-      bf = std::max(bf, fi[o[0]]);
-      best = pob[o[0]];
+    for (auto& t : hilos) t.join();
+    // las diez mejores, y la mejor de todas, son los padres de las siguientes
+    std::vector<int> orden(n_candidatas);
+    for (int i = 0; i < n_candidatas; i++) orden[i] = i;
+    std::sort(orden.begin(), orden.end(), [&](int a, int b) { return notas[a] > notas[b]; });
+    std::vector<Marcha> elegidas;
+    for (int i = 0; i < 10; i++) elegidas.push_back(candidatas[orden[i]]);
+    if (notas[orden[0]] > mejor_nota - .03f) {
+      mejor_nota = std::max(mejor_nota, notas[orden[0]]);
+      mejor = candidatas[orden[0]];
     }
-    ne.push_back(best);
-    el = ne;
-    sig = std::max(.05f, sig * .95f);
-    if (g % 10 == 0 || g == gens - 1) printf("gen %d mejor %.2f\n", g, fi[o[0]]);
+    elegidas.push_back(mejor);
+    padres = elegidas;
+    cambio = std::max(.05f, cambio * .95f);
+    if (generacion % 10 == 0 || generacion == generaciones - 1)
+      printf("gen %d mejor %.2f\n", generacion, notas[orden[0]]);
   }
-  std::vector<float> r;
-  eval(best, 12, 900000, &r);
-  if (c > 3) {
-    FILE* f = fopen(v[3], "w");
+
+  // ---------- el examen, con 192 cuerpos nuevos: en llano ----------
+  std::vector<float> en_llano;
+  evalua(mejor, 12, 900000, &en_llano);
+  if (argc > 3) {
+    FILE* f = fopen(argv[3], "w");
     fprintf(f, "caso,cuerpo,metros_por_segundo\n");
-    for (size_t i = 0; i < r.size(); i++) fprintf(f, "llano,%zu,%.4f\n", i, r[i]);
+    for (size_t i = 0; i < en_llano.size(); i++) fprintf(f, "llano,%zu,%.4f\n", i, en_llano[i]);
     fclose(f);
   }
-  std::sort(r.begin(), r.end());
-  double s = 0;
-  int par = 0;
-  for (float q : r) {
-    s += q;
-    par += q < .2f;
+  std::sort(en_llano.begin(), en_llano.end());
+  double suma = 0;
+  int parados = 0;
+  for (float v : en_llano) {
+    suma += v;
+    parados += v < .2f;
   }
-  printf("altura %.2f derecho %.2f desvio lateral en 16 s %.2f\n", ha / r.size(), hu / r.size(),
-         hl_ / r.size());
-  printf("EXAMEN mano 192 cuerpos nuevos: media %.2f p10 %.2f p90 %.2f parados %d\n", s / r.size(),
-         r[19], r[172], par);
-  std::vector<float> w;
+  printf("altura %.2f derecho %.2f desvio lateral en 16 s %.2f\n", suma_alturas / en_llano.size(),
+         suma_derechas / en_llano.size(), suma_desvios / en_llano.size());
+  printf("EXAMEN mano 192 cuerpos nuevos: media %.2f p10 %.2f p90 %.2f parados %d\n",
+         suma / en_llano.size(), en_llano[19], en_llano[172], parados);
+
+  // ---------- el examen, recién perdida una pata ----------
+  std::vector<float> otras;  // velocidades de los otros casos
   for (int l = 0; l < 12; l++) {
-    float q[W];
-    corre(best, 5, 900000 + l, q, l % 5);
-    for (float x : q) w.push_back(x);
+    float velocidad[W];
+    corre(mejor, 5, 900000 + l, velocidad, l % 5);
+    for (float x : velocidad) otras.push_back(x);
   }
-  if (c > 3) {
-    FILE* f = fopen(v[3], "a");
-    for (size_t i = 0; i < w.size(); i++) fprintf(f, "recien_perdida_una,%zu,%.4f\n", i, w[i]);
+  if (argc > 3) {
+    FILE* f = fopen(argv[3], "a");
+    for (size_t i = 0; i < otras.size(); i++)
+      fprintf(f, "recien_perdida_una,%zu,%.4f\n", i, otras[i]);
     fclose(f);
   }
-  s = 0;
-  par = 0;
-  for (float q : w) {
-    s += q;
-    par += q < .2f;
+  suma = 0;
+  parados = 0;
+  for (float v : otras) {
+    suma += v;
+    parados += v < .2f;
   }
   {
-    int m5 = 0;
-    for (float q : r) m5 += q >= .5f;
-    printf("avanzan 5 m en 10 s: %d de 192\n", m5);
+    int llegan = 0;
+    for (float v : en_llano) llegan += v >= .5f;
+    printf("avanzan 5 m en 10 s: %d de 192\n", llegan);
   }
-  printf("recien perdida una: media %.2f parados %d\n", s / w.size(), par);
-  volc = true;
-  w.clear();
+  printf("recien perdida una: media %.2f parados %d\n", suma / otras.size(), parados);
+
+  // ---------- el examen, empezando volcada ----------
+  volcada = true;
+  otras.clear();
   for (int l = 0; l < 12; l++) {
-    float q[W];
-    corre(best, 5, 900000 + l, q);
-    for (float x : q) w.push_back(x);
+    float velocidad[W];
+    corre(mejor, 5, 900000 + l, velocidad);
+    for (float x : velocidad) otras.push_back(x);
   }
-  s = 0;
-  par = 0;
-  for (float q : w) {
-    s += q;
-    par += q < .2f;
+  suma = 0;
+  parados = 0;
+  for (float v : otras) {
+    suma += v;
+    parados += v < .2f;
   }
-  printf("empieza volcada: media %.2f parados %d\n", s / w.size(), par);
+  printf("empieza volcada: media %.2f parados %d\n", suma / otras.size(), parados);
   printf("los 13 numeros:");
-  for (float x : best.p) printf(" %.6f", x);
+  for (float x : mejor.numeros) printf(" %.6f", x);
   puts("");
 }

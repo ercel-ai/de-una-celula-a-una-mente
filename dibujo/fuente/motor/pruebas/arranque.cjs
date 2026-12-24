@@ -1,4 +1,5 @@
-// Cuánto duran los primeros pasos tras iniciar (el navegador empieza con el compilador rápido y malo)
+// Cuánto duran los primeros pasos tras iniciar (el navegador empieza con el compilador rápido y
+// malo)
 const { chromium } = require('playwright'),
   fs = require('fs'),
   R = __dirname + '/..';

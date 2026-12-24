@@ -1,103 +1,124 @@
+// Comprueba la derivada escrita a mano en red.h (aprende) contra la que sale de mover cada peso un
+// poquito, y mide a qué velocidad van las dos cuentas.
 #include "red.h"
 #include <stdio.h>
 #include <chrono>
 #include <vector>
-static Pesos p, G, p2;
-static Tras t;
-static Paso z[4];
-static vf obs[4][NB][SENT], att[NB], pv[NB][PV], s0[NB][MEM];
-static float cu[4][NB][2], cv[4][NB], cs[NB][MEM];
-double perdida(const Pesos& p) {
-  vf s[NB][MEM], s1[NB][MEM], mu[NB][2];
-  memcpy(s, s0, sizeof s);
-  double l = 0;
-  for (int q = 0; q < 4; q++) {
-    piensa(p, 5, obs[q], att, s, s1, mu, z[q]);
-    valora(p, 5, pv, z[q]);
-    for (int b = 0; b < 16; b++) {
+enum { TICS = 4, N_PATAS = 5, N_PIEZAS = 1 + N_PATAS * SEG };
+static Pesos pesos, gradiente, pesos_movidos;
+static PesosTraspuestos traspuestos;
+static Paso pasos[TICS];
+static vf sentidos[TICS][PIEZAS][SENT], unida[PIEZAS], sentidos_critico[PIEZAS][SENT_CRITICO];
+static vf memoria_inicial[PIEZAS][MEM];
+// la pérdida es una suma de todo lo que sale, cada cosa por un número al azar: estos
+static float coef_angulos[TICS][PIEZAS][2], coef_valor[TICS][PIEZAS], coef_memoria[PIEZAS][MEM];
+
+// piensa TICS decisiones seguidas y suma la pérdida de todos los mundos
+double perdida(const Pesos& pesos) {
+  vf memoria[PIEZAS][MEM], memoria_nueva[PIEZAS][MEM], angulos[PIEZAS][2];
+  memcpy(memoria, memoria_inicial, sizeof memoria);
+  double total = 0;
+  for (int t = 0; t < TICS; t++) {
+    piensa(pesos, N_PATAS, sentidos[t], unida, memoria, memoria_nueva, angulos, pasos[t]);
+    valora(pesos, N_PATAS, sentidos_critico, pasos[t]);
+    for (int b = 0; b < N_PIEZAS; b++) {
       for (int k = 0; k < W; k++)
-        l += (double)mu[b][0][k] * cu[q][b][0] + (double)mu[b][1][k] * cu[q][b][1] +
-             (double)z[q].v[b][k] * cv[q][b];
+        total += (double)angulos[b][0][k] * coef_angulos[t][b][0] +
+                 (double)angulos[b][1][k] * coef_angulos[t][b][1] +
+                 (double)pasos[t].valor[b][k] * coef_valor[t][b];
     }
-    memcpy(s, s1, sizeof s);
+    memcpy(memoria, memoria_nueva, sizeof memoria);
   }
-  for (int b = 0; b < 16; b++)
-    for (int k = 0; k < MEM; k++)
-      for (int w = 0; w < W; w++) l += (double)s[b][k][w] * cs[b][k];
-  return l;
+  for (int b = 0; b < N_PIEZAS; b++)
+    for (int m = 0; m < MEM; m++)
+      for (int k = 0; k < W; k++) total += (double)memoria[b][m][k] * coef_memoria[b][m];
+  return total;
 }
 int main() {
-  Azar a{5};
-  float* P = (float*)&p;
-  for (int i = 0; i < NP; i++) P[i] = a.n() * .15f;
-  for (auto& q : obs)
-    for (auto& b : q)
-      for (auto& x : b)
-        for (int k = 0; k < W; k++) x[k] = a.n();
-  for (auto& b : pv)
-    for (auto& x : b)
-      for (int k = 0; k < W; k++) x[k] = a.n();
-  for (auto& b : s0)
-    for (auto& x : b)
-      for (int k = 0; k < W; k++) x[k] = a.n() * .4;
-  for (int b = 0; b < NB; b++)
-    for (int k = 0; k < W; k++) att[b][k] = a.f() < .7;
-  for (auto& q : cu)
-    for (auto& b : q)
-      for (auto& x : b) x = a.n();
-  for (auto& q : cv)
-    for (auto& x : q) x = a.n();
-  for (auto& b : cs)
-    for (auto& x : b) x = a.n();
-  perdida(p);
-  trasponer(p, t);
-  vf g1[NB][MEM], g0[NB][MEM];
-  for (int b = 0; b < NB; b++)
-    for (int k = 0; k < MEM; k++) g1[b][k] = F(cs[b][k]);
-  for (int q = 3; q >= 0; q--) {
-    vf dm[NB][2], dv[NB];
-    for (int b = 0; b < NB; b++) {
-      dm[b][0] = F(cu[q][b][0]);
-      dm[b][1] = F(cu[q][b][1]);
-      dv[b] = F(cv[q][b]);
+  // ---------- todo al azar: los pesos, lo que entra y los coeficientes de la pérdida ----------
+  Azar azar{5};
+  float* peso = (float*)&pesos;
+  for (int i = 0; i < N_PESOS; i++) peso[i] = azar.normal() * .15f;
+  for (auto& tic : sentidos)
+    for (auto& pieza : tic)
+      for (auto& x : pieza)
+        for (int k = 0; k < W; k++) x[k] = azar.normal();
+  for (auto& pieza : sentidos_critico)
+    for (auto& x : pieza)
+      for (int k = 0; k < W; k++) x[k] = azar.normal();
+  for (auto& pieza : memoria_inicial)
+    for (auto& x : pieza)
+      for (int k = 0; k < W; k++) x[k] = azar.normal() * .4;
+  for (int b = 0; b < PIEZAS; b++)
+    for (int k = 0; k < W; k++) unida[b][k] = azar.uniforme() < .7;
+  for (auto& tic : coef_angulos)
+    for (auto& pieza : tic)
+      for (auto& x : pieza) x = azar.normal();
+  for (auto& tic : coef_valor)
+    for (auto& x : tic) x = azar.normal();
+  for (auto& pieza : coef_memoria)
+    for (auto& x : pieza) x = azar.normal();
+
+  // ---------- la derivada a mano: hacia delante, y hacia atrás desde el último tic ----------
+  perdida(pesos);
+  trasponer(pesos, traspuestos);
+  vf d_memoria_nueva[PIEZAS][MEM], d_memoria[PIEZAS][MEM];
+  for (int b = 0; b < PIEZAS; b++)
+    for (int m = 0; m < MEM; m++) d_memoria_nueva[b][m] = F(coef_memoria[b][m]);
+  for (int t = TICS - 1; t >= 0; t--) {
+    vf d_angulos[PIEZAS][2], d_valor[PIEZAS];
+    for (int b = 0; b < PIEZAS; b++) {
+      d_angulos[b][0] = F(coef_angulos[t][b][0]);
+      d_angulos[b][1] = F(coef_angulos[t][b][1]);
+      d_valor[b] = F(coef_valor[t][b]);
     }
-    memset(g0, 0, sizeof g0);
-    aprende(p, t, 5, att, z[q], g1, g0, dm, dv, G);
-    memcpy(g1, g0, sizeof g0);
+    memset(d_memoria, 0, sizeof d_memoria);
+    aprende(pesos, traspuestos, N_PATAS, unida, pasos[t], d_memoria_nueva, d_memoria, d_angulos,
+            d_valor, gradiente);
+    memcpy(d_memoria_nueva, d_memoria, sizeof d_memoria);
   }
-  float* Gp = (float*)&G;
-  double mx = 0;
-  for (int r = 0; r < 400; r++) {
-    int i = a.u() % NP;
-    p2 = p;
-    ((float*)&p2)[i] += 1e-2;
-    double l1 = perdida(p2);
-    ((float*)&p2)[i] -= 2e-2;
-    double l0 = perdida(p2);
-    double n = (l1 - l0) / 2e-2;
-    double e = fabs(n - Gp[i]) / (fabs(n) + fabs(Gp[i]) + .3);
-    if (e > mx) {
-      mx = e;
-      printf("i %d num %.4f ana %.4f\n", i, n, Gp[i]);
+
+  // ---------- 400 pesos al azar: se mueven un poco a cada lado y se mira cuánto cambia ----------
+  float* a_mano = (float*)&gradiente;
+  double error_maximo = 0;
+  for (int prueba = 0; prueba < 400; prueba++) {
+    int i = azar.entero() % N_PESOS;
+    pesos_movidos = pesos;
+    ((float*)&pesos_movidos)[i] += 1e-2;
+    double por_encima = perdida(pesos_movidos);
+    ((float*)&pesos_movidos)[i] -= 2e-2;
+    double por_debajo = perdida(pesos_movidos);
+    double numerica = (por_encima - por_debajo) / 2e-2;
+    double error = fabs(numerica - a_mano[i]) / (fabs(numerica) + fabs(a_mano[i]) + .3);
+    if (error > error_maximo) {
+      error_maximo = error;
+      printf("i %d num %.4f ana %.4f\n", i, numerica, a_mano[i]);
     }
   }
-  printf("error max %.4f  params %d actor %d\n", mx, NP, NACT);
-  for (int m = 0; m < 2; m++) {
-    auto t0 = std::chrono::steady_clock::now();
-    int n = 3000;
-    vf s1[NB][MEM], mu[NB][2], dm[NB][2], dv[NB];
-    memset(dm, 0, sizeof dm);
-    memset(dv, 0, sizeof dv);
-    for (int i = 0; i < n; i++) {
-      if (!m)
-        piensa(p, 5, obs[0], att, s0, s1, mu, z[0]);
+  printf("error max %.4f  params %d actor %d\n", error_maximo, N_PESOS, N_PESOS_ACTOR);
+
+  // ---------- velocidad: 3000 decisiones hacia delante, y 3000 hacia atrás ----------
+  // GMAC: miles de millones de multiplicaciones. 16 son las piezas
+  for (int atras = 0; atras < 2; atras++) {
+    auto empieza = std::chrono::steady_clock::now();
+    int veces = 3000;
+    vf memoria_nueva[PIEZAS][MEM], angulos[PIEZAS][2], d_angulos[PIEZAS][2], d_valor[PIEZAS];
+    memset(d_angulos, 0, sizeof d_angulos);
+    memset(d_valor, 0, sizeof d_valor);
+    for (int i = 0; i < veces; i++) {
+      if (!atras)
+        piensa(pesos, N_PATAS, sentidos[0], unida, memoria_inicial, memoria_nueva, angulos,
+               pasos[0]);
       else {
-        memset(g0, 0, sizeof g0);
-        aprende(p, t, 5, att, z[0], g1, g0, dm, dv, G);
+        memset(d_memoria, 0, sizeof d_memoria);
+        aprende(pesos, traspuestos, N_PATAS, unida, pasos[0], d_memoria_nueva, d_memoria, d_angulos,
+                d_valor, gradiente);
       }
     }
-    double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    printf("%s %.0f mundos-tic/s, %.1f GMAC/s\n", m ? "atras" : "adelante", n * W / s,
-           n * W / s * 16 * (double)(m ? 2 * NP : NACT) / 1e9);
+    double segundos =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - empieza).count();
+    printf("%s %.0f mundos-tic/s, %.1f GMAC/s\n", atras ? "atras" : "adelante",
+           veces * W / segundos,
+           veces * W / segundos * 16 * (double)(atras ? 2 * N_PESOS : N_PESOS_ACTOR) / 1e9);
   }
 }

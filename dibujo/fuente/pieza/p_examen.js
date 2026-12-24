@@ -1,5 +1,6 @@
 // ---------- el examen, aquí y ahora ----------
-// 512 dibujos de otras personas que la red no ha visto. De cada uno ve la mitad, dice qué es y lo termina. Primero con memoria y luego sin ella, el mismo tiempo.
+// 512 dibujos de otras personas que la red no ha visto. De cada uno ve la mitad, dice qué es y lo
+// termina. Primero con memoria y luego sin ella, el mismo tiempo.
 let exa = null;
 const cargaExamen = () =>
   window.EXAMEN_DIBUJO

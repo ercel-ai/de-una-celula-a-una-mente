@@ -1,1 +1,1 @@
-{"casos":100,"brio":0.95,"ayuda":0,"prueba":"arma","clase":"largo","limite":30,"bien":100,"total":100,"mediana":6.4,"min":4.1,"max":12.8,"en9":95,"patas":12,"andaba":0.72}
+{"casos":100,"brio":0.95,"ayuda":0,"prueba":"arma","clase":"largo","limite":30,"despues":1,"bien":100,"total":100,"mediana":7.8,"min":4.5,"max":14.8,"en9":68,"patas":12,"andaba":0.72,"velAntes":0.7,"velDespues":0.49,"mismoReparto":100,"panzaArriba":32,"panzaMedioMinuto":12,"panzaMinuto":7}

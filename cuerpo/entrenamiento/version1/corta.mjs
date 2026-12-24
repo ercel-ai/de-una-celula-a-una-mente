@@ -1,4 +1,5 @@
-// la protagonista, en las mismas condiciones que en la película: se le cortan los mensajes 2,7 s y se le devuelven. ¿Cuánto tarda en andar otra vez?
+// la protagonista, en las mismas condiciones que en la película: se le cortan los mensajes 2,7 s y
+// se le devuelven. ¿Cuánto tarda en andar otra vez?
 import fs from 'fs';
 const D = './';
 const [, , N = 40, sinS = 2.7] = process.argv;

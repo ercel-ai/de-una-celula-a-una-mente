@@ -1,0 +1,95 @@
+// La comparación con sketch-rnn: las cuentas publicadas salen de lo guardado caso a caso, y el juez
+// de fotos, en otro programa, ve lo mismo en los dibujos.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import zlib from 'node:zlib';
+import { carpeta, hay, lanza, lee, ruta, texto } from './comun.mjs';
+
+const DE = 'resultados/sketch-rnn';
+const de = (f) => JSON.parse(texto(`${DE}/${f}.json`));
+const suma = (l) => l.reduce((a, b) => a + b, 0);
+const decimal = (x) => Math.round(10 * x) / 10;
+
+test('sketch-rnn: lo que reconoce el juez, contado caso a caso', () => {
+  const [juez, aciertos] = [de('juez'), de('aciertos')];
+  assert.equal(juez.casos, 752);
+  for (const [quien, casos] of Object.entries(aciertos)) {
+    assert.equal(casos.length, juez.casos);
+    const n = suma(casos);
+    assert.deepEqual(juez.reconoce[quien], [n, decimal((100 * n) / casos.length)], quien);
+  }
+  for (const [nombre, [diferencia, desde, hasta]] of Object.entries(juez.diferencias)) {
+    const [una, otra] = nombre.split(' menos ').map((q) => suma(aciertos[q]));
+    assert.equal(decimal((100 * (una - otra)) / juez.casos), diferencia, nombre);
+    assert.ok(desde < diferencia && diferencia < hasta);
+  }
+});
+
+test('sketch-rnn: los votos a ciegas, contados uno a uno', () => {
+  const [votos, revisores] = [de('votos'), de('revisores')];
+  for (const grupo of ['1', '48', '48 contra 1']) {
+    const parejas = votos.parejas.filter((p) => p.q === grupo);
+    const todos = parejas.flatMap((p) => p.votos);
+    const contado = revisores[`parejas ${grupo}`];
+    assert.equal(parejas.length, contado.parejas);
+    assert.deepEqual(
+      [1, -1, 0].map((v) => todos.filter((x) => x === v).length),
+      [contado.nuestra, contado.suya, contado.igual],
+      grupo,
+    );
+  }
+});
+
+test(
+  'sketch-rnn: todas las cuentas, con sus márgenes, salen iguales de lo guardado',
+  { skip: hay('python3', '-c', 'import numpy') ? false : 'hace falta numpy' },
+  () => {
+    const d = carpeta();
+    lanza('python3', ['-B', ruta(DE, 'programas/cuenta.py')], { cwd: d });
+    for (const f of ['juez', 'aciertos', 'revisores', 'votos'])
+      assert.ok(fs.readFileSync(path.join(d, `${f}.json`)).equals(lee(`${DE}/${f}.json`)), f);
+  },
+);
+
+test('sketch-rnn: las redes de Google suman los números que se dicen', () => {
+  const redes = Object.values(de('elegidas'));
+  const total = suma(redes.map((r) => r.numeros)).toLocaleString('es');
+  for (const f of [`${DE}/LEEME.md`, 'docs/RESULTADOS.md']) assert.ok(texto(f).includes(total), f);
+});
+
+const sinJuez = !hay('python3', '-c', 'import numpy')
+  ? 'hace falta numpy'
+  : !hay('cc', '--version')
+    ? 'hace falta un compilador de C'
+    : false;
+test(
+  'sketch-rnn: el juez de fotos, en otro programa, reconoce los mismos dibujos',
+  { skip: sinJuez },
+  () => {
+    const dibujos = JSON.parse(zlib.gunzipSync(lee(`${DE}/terminados.json.gz`)));
+    const aciertos = de('aciertos');
+    assert.equal(new Set(dibujos.map((d) => d.f)).size, 94);
+    // uno de cada ocho: con todos tarda más de lo que merece
+    const muestra = dibujos.map((d, i) => [d, i]).filter(([, i]) => i % 8 === 0);
+    const programa = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(ruta('dibujo/fuente/datos/respaldo'))})
+import juez_np, numpy
+print(json.dumps([[int(x) for x in juez_np.reconoce(d, numpy.array(c))] for d, c in json.load(sys.stdin)]))`;
+    const quienes = ['nuestra1', 'suya1', 'nuestra48', 'suya48'];
+    const cosas = muestra.map(([d]) => d.c);
+    const ahora = JSON.parse(
+      lanza('python3', ['-c', programa], {
+        input: JSON.stringify(quienes.map((q) => [muestra.map(([d]) => [...d.b, ...d[q]]), cosas])),
+        stdio: 'pipe',
+      }),
+    );
+    quienes.forEach((q, k) => {
+      const distintos = ahora[k].filter((x, j) => x !== aciertos[q][muestra[j][1]]).length;
+      // de un procesador a otro, y con menos decimales, puede cambiar algún dibujo dudoso
+      assert.ok(distintos <= 2, `${q}: ${distintos} de ${muestra.length} distintos`);
+    });
+  },
+);

@@ -1,20 +1,48 @@
 #!/bin/bash
-# Cuenta las multiplicaciones que hace el motor en una decisión: se compila igual que el de la página y, junto a cada
-# multiplicación, se apunta una más (cuatro si es de cuatro números a la vez). Uso: bash cuentas/cuenta.sh  (desde entrenamiento/)
-F="--target=wasm32 -O3 -msimd128 -mbulk-memory -ffast-math -std=c++20 -nostdlib -fno-exceptions -fno-rtti -Iweb_inc -DW=4 -DSUELTAS=0.f -DRUMBO0=0.f -Wno-deprecated-enum-float-conversion -fvisibility=hidden"
-clang++ $F -S -emit-llvm web.cpp -o cuentas/web.ll
+# Cuántas multiplicaciones hace el motor en una decisión. Se compila igual que el de la página y,
+# junto a cada multiplicación, se apunta una más (cuatro si es de cuatro números a la vez).
+#   bash cuentas/cuenta.sh     desde entrenamiento/
+# Deja las cifras en cuentas/cuenta.json, y ahí mismo el motor que cuenta, web.wasm, y sus pasos.
+clang++ --target=wasm32 -O3 -msimd128 -mbulk-memory -ffast-math -std=c++20 -nostdlib \
+  -fno-exceptions -fno-rtti -fvisibility=hidden -Iweb_inc -Wno-deprecated-enum-float-conversion \
+  -DW=4 -DSUELTAS=0.f -DRUMBO0=0.f \
+  -S -emit-llvm web.cpp -o cuentas/web.ll
+
+# El código intermedio de clang, con un contador de más
 python3 - <<'P'
 import re
-s=open('cuentas/web.ll').read().split('\n');o=[];n=0;d=False
-for l in s:
-    o.append(l)
-    m=re.search(r'= (?:tail )?(?:fmul|call [^@]*@llvm\.fmuladd\S*\()[^<f]*?(<4 x float>|float)',l) or re.search(r'= fmul [a-z ]*(<4 x float>|float)',l)
-    if m and ' fmul ' in l:
-        k=4 if '4 x' in m.group(1) else 1;n+=1
-        o.append(f'  %cu{n}a = load i64, ptr @CUENTAS, align 8\n  %cu{n}b = add i64 %cu{n}a, {k}\n  store i64 %cu{n}b, ptr @CUENTAS, align 8')
-i=next(i for i,l in enumerate(o) if l.startswith('target triple'))
-o.insert(i+1,'@CUENTAS = global i64 0, align 8')
-t='\n'.join(o)+'\ndefine double @cuentas() #999 {\n  %a = load i64, ptr @CUENTAS, align 8\n  store i64 0, ptr @CUENTAS, align 8\n  %b = uitofp i64 %a to double\n  ret double %b\n}\nattributes #999 = { "wasm-export-name"="cuentas" "target-features"="+simd128,+bulk-memory" }\n'
-open('cuentas/web2.ll','w').write(t);print('multiplicaciones marcadas',n)
+
+SUMA = """  %cu{i}a = load i64, ptr @CUENTAS, align 8
+  %cu{i}b = add i64 %cu{i}a, {cuantas}
+  store i64 %cu{i}b, ptr @CUENTAS, align 8"""
+# cuentas(): cuántas van desde la última vez que se le preguntó
+CUENTAS = """
+define double @cuentas() #999 {
+  %a = load i64, ptr @CUENTAS, align 8
+  store i64 0, ptr @CUENTAS, align 8
+  %b = uitofp i64 %a to double
+  ret double %b
+}
+attributes #999 = { "wasm-export-name"="cuentas" "target-features"="+simd128,+bulk-memory" }
+"""
+
+with open("cuentas/web.ll") as f:
+    lineas = f.read().split("\n")
+sale, marcadas = [], 0
+for linea in lineas:
+    sale.append(linea)
+    if linea.startswith("target triple"):
+        sale.append("@CUENTAS = global i64 0, align 8")
+    multiplica = re.search(r"= fmul [a-z ]*(<4 x float>|float)", linea)
+    if multiplica:
+        marcadas += 1
+        sale.append(SUMA.format(i=marcadas, cuantas=4 if "4 x" in multiplica[1] else 1))
+with open("cuentas/web2.ll", "w") as f:
+    f.write("\n".join(sale) + CUENTAS)
+print("multiplicaciones marcadas", marcadas)
 P
-clang --target=wasm32 -O1 -nostdlib -Wno-override-module -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,--export=cuentas -Wl,-z,stack-size=1048576 cuentas/web2.ll -o cuentas/web.wasm && node cuentas/cuenta.mjs
+
+clang --target=wasm32 -O1 -nostdlib -Wno-override-module \
+  -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,--export=cuentas \
+  -Wl,-z,stack-size=1048576 cuentas/web2.ll -o cuentas/web.wasm &&
+  node cuentas/cuenta.mjs

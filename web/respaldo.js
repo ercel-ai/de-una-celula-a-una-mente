@@ -1,5 +1,7 @@
-// El respaldo: detrás de la obra, sus datos. La misma materia, las mismas células: cada luz es una prueba que se hizo de verdad.
-// Orden: las luces, utilidades de dibujo, el recorrido (abrir, bajar, volver). Las escenas, con los datos, en escenas.js.
+// El respaldo: detrás de la obra, sus datos. La misma materia, las mismas células: cada luz es una
+// prueba que se hizo de verdad.
+// Orden: las luces, utilidades de dibujo, el recorrido (abrir, bajar, volver). Las escenas, con los
+// datos, en escenas.js.
 {
   const V = window.VIDA,
     O = window.OBRA;
@@ -57,12 +59,44 @@
       vuela = false,
       arco = 1;
     const pLuces = prog(
-      `layout(location=0) in vec4 p;layout(location=1) in vec4 c;uniform vec2 pant;uniform float dpr;out vec4 col;flat out vec2 rf;flat out float tam;
-void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c;gl_PointSize=tam;gl_Position=vec4(p.xy/pant*vec2(2,-2)+vec2(-1,1),0,1);if(c.a<.004||p.z<.02)gl_Position=vec4(2,2,2,1);}`,
-      `in vec4 col;flat in vec2 rf;flat in float tam;out vec4 o;void main(){vec2 u=(gl_PointCoord-.5)*tam;float d=length(u),r=rf.x,ra=max(r,.7),k=min(1.,r/.7);k*=k;float w=max(1.1,r*.16);
- float disco=1.-smoothstep(ra-.6,ra+.6,d),aro=disco*smoothstep(ra-w-.6,ra-w+.6,d),z=sqrt(max(0.,1.-d*d/(ra*ra)));
- float gr=smoothstep(2.5,7.,r);vec3 c=col.rgb*mix(1.12,.62+.62*z,gr);c+=gr*vec3(.7,.85,1.)*exp(-dot(u/ra-vec2(-.28,-.34),u/ra-vec2(-.28,-.34))*13.)*.22*rf.y;
- float al=mix(aro,disco,rf.y)*k;float halo=exp(-d*d/(ra*ra*1.7+2.))*.10*rf.y*k;o=vec4((c*al+col.rgb*halo)*col.a,al*col.a);}`,
+      `
+        layout(location = 0) in vec4 p;
+        layout(location = 1) in vec4 c;
+        uniform vec2 pant;
+        uniform float dpr;
+        out vec4 col;
+        flat out vec2 rf;
+        flat out float tam;
+        void main() {
+          float r = p.z * dpr;
+          tam = 2. * (r * 1.0 + max(3., r * 1.6) + 1.);
+          rf = vec2(r, p.w);
+          col = c;
+          gl_PointSize = tam;
+          gl_Position = vec4(p.xy / pant * vec2(2, -2) + vec2(-1, 1), 0, 1);
+          if (c.a < .004 || p.z < .02) gl_Position = vec4(2, 2, 2, 1);
+        }`,
+      `
+        in vec4 col;
+        flat in vec2 rf;
+        flat in float tam;
+        out vec4 o;
+        void main() {
+          vec2 u = (gl_PointCoord - .5) * tam;
+          float d = length(u), r = rf.x, ra = max(r, .7), k = min(1., r / .7);
+          k *= k;
+          float w = max(1.1, r * .16);
+          float disco = 1. - smoothstep(ra - .6, ra + .6, d),
+                aro = disco * smoothstep(ra - w - .6, ra - w + .6, d),
+                z = sqrt(max(0., 1. - d * d / (ra * ra)));
+          float gr = smoothstep(2.5, 7., r);
+          vec3 c = col.rgb * mix(1.12, .62 + .62 * z, gr);
+          c += gr * vec3(.7, .85, 1.) *
+               exp(-dot(u / ra - vec2(-.28, -.34), u / ra - vec2(-.28, -.34)) * 13.) * .22 * rf.y;
+          float al = mix(aro, disco, rf.y) * k;
+          float halo = exp(-d * d / (ra * ra * 1.7 + 2.)) * .10 * rf.y * k;
+          o = vec4((c * al + col.rgb * halo) * col.a, al * col.a);
+        }`,
     );
     const vao = gl.createVertexArray(),
       bL = gl.createBuffer(),
@@ -76,7 +110,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
     }
     gl.bindVertexArray(vao0);
-    // pon(i, x, y, radio, color, opacidad, llena): adónde va la luz i. Llena = la pasó; solo el contorno = no la pasó
+    // pon(i, x, y, radio, color, opacidad, llena): adónde va la luz i. Llena = la pasó; solo el
+    // contorno = no la pasó
     const pon = (i, x, y, r, c = 'con', a = 1, f = 1) => {
       if (i >= MAX) return;
       const q = COLOR[c] || c;
@@ -89,7 +124,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       M.a[i] = a;
       M.f[i] = f;
     };
-    // reparte las luces que hay entre las que hacen falta: cada columna va a su columna; si faltan, una se divide
+    // reparte las luces que hay entre las que hacen falta: cada columna va a su columna; si faltan,
+    // una se divide
     const reparte = (n) => {
       const viv = [];
       for (let i = 0; i < N; i++) if (A.a[i] > 0.01 && A.r[i] > 0.02) viv.push(i);
@@ -147,7 +183,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       mueve = (dt) => {
         T += dt;
         const h = innerHeight,
-          sg = 1 - Math.exp(-dt * 11);
+          sg = quieto ? 1 : 1 - Math.exp(-dt * 11);
         if (vuela) {
           let quedan = false;
           for (let i = 0; i < N; i++) {
@@ -179,7 +215,19 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
             for (let i = 0; i < N; i++) a[i] += (m[i] - a[i]) * sg;
           }
       };
+    const DE_PAPEL = new Set([
+      'adivina',
+      'antes',
+      'google',
+      'hecha-dibujo',
+      'aprende-dibujo',
+      'entrenador',
+      'pared',
+      'juez',
+    ]);
+    let brillo = 1;
     const pintaLuces = () => {
+      brillo += ((DE_PAPEL.has(raiz.dataset.escena) ? 0.1 : 1) - brillo) * 0.09;
       O.base();
       for (let i = 0, o = 0; i < N; i++) {
         buf[o++] = A.x[i];
@@ -201,7 +249,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       gl.uniform1f(pLuces.u.dpr, V.RH / innerHeight);
       gl.drawArrays(gl.POINTS, 0, N);
       gl.bindVertexArray(vao0);
-      revela(T, 1);
+      revela(T, 1, brillo);
     };
 
     // ---------- utilidades de dibujo ----------
@@ -485,14 +533,16 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       cancelAnimationFrame(clava.r);
       pliega(s.eje ? cap : s.cap);
       caja.scrollTo({ top: s.el.offsetTop, behavior: suave && !quieto ? 'smooth' : 'instant' });
-      // al abrir un capítulo, la pedida puede caer justo donde estaba la otra: no hay desplazamiento que avise
+      // al abrir un capítulo, la pedida puede caer justo donde estaba la otra: no hay
+      // desplazamiento que avise
       if (e >= 0 && !(suave && !quieto)) {
         if (i !== e) entra(i);
         clava(i);
       }
     };
 
-    // ---------- los capítulos: se bajan las pantallas principales; lo demás de cada IA está plegado detrás de la suya ----------
+    // ---------- los capítulos: se bajan las pantallas principales; lo demás de cada IA está
+    // plegado detrás de la suya ----------
     let cap = -1,
       tCap = -1e4;
     const plegada = (s) => !s.eje && s.cap !== cap,
@@ -524,7 +574,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       }
       if (s && !s.el.hidden) caja.scrollTo({ top: s.el.offsetTop + d, behavior: 'instant' });
     };
-    // a una pantalla que no es la de al lado no se llega pasando por todas: el texto se apaga, se cambia de sitio y las luces hacen el viaje
+    // a una pantalla que no es la de al lado no se llega pasando por todas: el texto se apaga, se
+    // cambia de sitio y las luces hacen el viaje
     const salta = (i, k) => {
       clearTimeout(salta.t);
       tip.hidden = true;
@@ -541,7 +592,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         quieto ? 0 : 230,
       );
     };
-    // si había una bajada en marcha, su último paso llega después del salto y dejaría la hoja a medias: se mira unos cuadros más
+    // si había una bajada en marcha, su último paso llega después del salto y dejaría la hoja a
+    // medias: se mira unos cuadros más
     const clava = (i, n = 5) => {
       cancelAnimationFrame(clava.r);
       clava.r = requestAnimationFrame(() => {
@@ -572,7 +624,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       if (!n) return;
       const d = document.createElement('div');
       d.className = 'cap' + (s.eje ? '' : ' den');
-      // el botón de dentro cae donde estaba el de abrir: un doble toque no puede cerrar ni saltar. Cuenta la hora del toque, no la de atenderlo
+      // el botón de dentro cae donde estaba el de abrir: un doble toque no puede cerrar ni saltar.
+      // Cuenta la hora del toque, no la de atenderlo
       d.addEventListener(
         'click',
         (ev) => {
@@ -609,7 +662,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       }
       a.append(d);
     };
-    // la guía de puntos de la obra, con las principales siempre y, más pequeñas, las del capítulo abierto
+    // la guía de puntos de la obra, con las principales siempre y, más pequeñas, las del capítulo
+    // abierto
     const guia = () => {
         const s = ESC[e];
         for (const q of ESC) {
@@ -795,6 +849,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       if (!abierta) return;
       const s = ESC[e],
         n = s?.ia && O.ACTOS.includes(s.ia) ? s.ia : 'crece';
+      if (s && !s.vivo) s.sal?.(st);
       abierta = false;
       pend++;
       clearTimeout(salta.t);
@@ -828,7 +883,8 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         }
       O.vuelveDe(n, X);
     };
-    // si se pulsa en mitad de un paso, el botón late y la hoja se abre al llegar. Un segundo toque nada más cerrarla no la vuelve a abrir
+    // si se pulsa en mitad de un paso, el botón late y la hoja se abre al llegar. Un segundo toque
+    // nada más cerrarla no la vuelve a abrir
     let cola = 0,
       cerro = -1e4;
     const alLlegar = () => {

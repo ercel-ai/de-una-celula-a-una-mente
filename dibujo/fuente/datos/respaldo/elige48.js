@@ -1,5 +1,7 @@
-// La última columna de «Así aprendió a dibujar»: los mismos seis encargos y la misma semilla que aprende.js, hoja en blanco,
-// pero como en la página: empieza 48 dibujos, aparta los flojos por el camino, relee a los ocho mejores y se queda uno
+// La última columna de «Así aprendió a dibujar»: los mismos seis encargos y la misma semilla que
+// aprende.js, hoja en blanco,
+// pero como en la página: empieza 48 dibujos, aparta los flojos por el camino, relee a los ocho
+// mejores y se queda uno
 // uso: node elige48.js [salida]
 const C = require('./comun.js'),
   fs = require('fs'),

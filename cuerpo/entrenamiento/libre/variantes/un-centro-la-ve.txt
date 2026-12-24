@@ -1,4 +1,0 @@
-dos         | con  0.39 parados  18 bien  44
-tres        | con  0.25 parados  76 bien  10
-ciempies    | con  0.25 parados  78 bien   6
-largo       | con  0.17 parados 110 bien  12

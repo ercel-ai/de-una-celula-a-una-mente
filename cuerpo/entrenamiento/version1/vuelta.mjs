@@ -1,4 +1,5 @@
-// cuántas veces vuelve la pata y cuánto tarda: node vuelta.mjs pesos.bin [intentos] [ruido] [auto 0/1: el cuerpo sale a su encuentro]
+// cuántas veces vuelve la pata y cuánto tarda: node vuelta.mjs pesos.bin [intentos] [ruido] [auto
+// 0/1: el cuerpo sale a su encuentro]
 import fs from 'fs';
 const D = './';
 const [, , f, N = 16, ru = 0.12, au = 1, seg = 40, off = '', lejos = ''] = process.argv;

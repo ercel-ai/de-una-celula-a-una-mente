@@ -1,4 +1,8 @@
-// Duelo en muchos mundos: ./duelo pesos sims mundos [semilla] -> cuánto caza contra sí misma, contra quien huye al sitio más lejano y contra quien huye al que más tarda ella en alcanzar
+// Duelo en muchos mundos: cuánto caza la red a tres presas distintas, en 45 segundos como mucho.
+//   ./duelo pesos futuros mundos [semilla]
+// Las presas: la propia red, imaginando; quien huye al sitio al que las tres tardan más en llegar,
+// y quien huye al sitio al que llega con más ventaja sobre ellas.
+// Variable de entorno SINHIS: la búsqueda no sabe qué situaciones se han repetido.
 #include "arbol.h"
 #include <cstdio>
 #include <cstdlib>
@@ -7,116 +11,132 @@
 #include <vector>
 #include <algorithm>
 #include "mundos.h"
-static Red R;
-typedef Arbol<60000, 9000> A;
-int main(int ac, char **av) {
-  FILE *f = fopen(av[1], "rb");
-  if (!f || !fread(&R, sizeof R, 1, f)) return 1;
+static Red red;
+typedef Arbol<60000, 9000> Busqueda;
+// Quién hace de presa
+enum { LA_MISMA_RED, HUYE_LEJOS, HUYE_CON_VENTAJA };
+int main(int argc, char** argv) {
+  FILE* f = fopen(argv[1], "rb");
+  if (!f || !fread(&red, sizeof red, 1, f)) return 1;
   fclose(f);
-  int SIM = atoi(av[2]), NM = atoi(av[3]);
-  u64 S0 = ac > 4 ? atoi(av[4]) : 1;
-  const int TOPE = 225;
-  std::vector<int> dur[3];
-  for (auto &d : dur) d.resize(NM);
+  int futuros = atoi(argv[2]), n_mundos = atoi(argv[3]);
+  u64 semilla = argc > 4 ? atoi(argv[4]) : 1;
+  const int TOPE = 225;        // turnos; a cinco por segundo, 45 segundos
+  std::vector<int> turnos[3];  // [presa][mundo]: los que tarda en cazar; 999, no la caza
+  for (auto& lista : turnos) lista.resize(n_mundos);
 #pragma omp parallel for schedule(dynamic, 1) collapse(2)
-  for (int q = 0; q < NM; q++)
+  for (int numero_mundo = 0; numero_mundo < n_mundos; numero_mundo++)
     for (int modo = 0; modo < 3; modo++) {
-      static thread_local A *t = new A;
-      static thread_local Traza *tr = new Traza;
-      static thread_local Base *B = (Base *)aligned_alloc(64, sizeof(Base));
+      static thread_local Busqueda* arbol = new Busqueda;
+      static thread_local Traza* traza = new Traza;
+      static thread_local Base* base = (Base*)aligned_alloc(64, sizeof(Base));
       auto m = std::make_unique<Mundo>();
-      Azar z;
-      z.s = (S0 * 1000003 + q) * 0x9E3779B97F4A7C15ull | 1;
-      for (int i = 0; i < 20; i++) z.n();
-      genera(*m, z);
-      prepara(R, *m, *B);
-      auto ev = [&](const Estado &s, float pol[3][7]) {
-        float v = adelante(R, *m, s, *tr, B);
-        int k = s.tipo == 1 ? 3 : 1;
-        for (int i = 0; i < k; i++) A::blando(tr->lg[i], pol[i], m->nv[k == 3 ? s.h[i] : s.p]);
-        return v;
+      Azar azar;
+      azar.estado = (semilla * 1000003 + numero_mundo) * MEZCLA | 1;
+      for (int i = 0; i < 20; i++) azar.crudo();
+      genera(*m, azar);
+      prepara(red, *m, *base);
+      auto evaluador = [&](const Estado& s, float politica[3][7]) {
+        float calcula = adelante(red, *m, s, *traza, base);
+        int cuerpos = s.tipo == 1 ? 3 : 1;
+        for (int i = 0; i < cuerpos; i++)
+          Busqueda::a_probabilidades(traza->preferencia[i], politica[i],
+                                     m->n_vecinos[cuerpos == 3 ? s.cazadora[i] : s.presa]);
+        return calcula;
       };
+      // ---------- la salida: las tres juntas y la presa en el sitio más lejano ----------
       Estado s;
-      int c = z.k(m->N);
-      s.h[0] = c;
-      s.h[1] = m->v[c][z.k(m->nv[c])];
-      s.h[2] = m->v[c][z.k(m->nv[c])];
-      int b = 0;
+      int salida = azar.entero(m->N);
+      s.cazadora[0] = salida;
+      s.cazadora[1] = m->vecinos[salida][azar.entero(m->n_vecinos[salida])];
+      s.cazadora[2] = m->vecinos[salida][azar.entero(m->n_vecinos[salida])];
+      int lejos = 0;
       for (int i = 0; i < m->N; i++)
-        if (m->D[c][i] > m->D[c][b]) b = i;
-      s.p = b;
+        if (m->distancia[salida][i] > m->distancia[salida][lejos]) lejos = i;
+      s.presa = lejos;
       s.tipo = 0;
-      int n = 0;
-      static thread_local Historia *H = new Historia;
-      H->limpia();
-      H->mete(s);
-      t->his = getenv("SINHIS") ? nullptr : H;
-      auto fin = [&] { return s.p == s.h[0] || s.p == s.h[1] || s.p == s.h[2]; };
-      while (n < TOPE && !fin()) {
-        if (s.tipo != 1 && modo) {
-          int o = 0, M = -999;
+      int n = 0;  // turnos
+      static thread_local Historia* historia = new Historia;
+      historia->limpia();
+      historia->mete(s);
+      arbol->historia = getenv("SINHIS") ? nullptr : historia;
+      auto atrapada = [&] {
+        return s.presa == s.cazadora[0] || s.presa == s.cazadora[1] || s.presa == s.cazadora[2];
+      };
+      while (n < TOPE && !atrapada()) {
+        if (s.tipo != 1 && modo != LA_MISMA_RED) {
+          // ---------- una presa sin red: elige un sitio y da un paso hacia él ----------
+          int destino = 0, mayor = -999;
           for (int i = 0; i < m->N; i++) {
-            int d = std::min({m->D[s.h[0]][i], m->D[s.h[1]][i], m->D[s.h[2]][i]}) * 2;
-            int v = modo == 1 ? d : d - m->D[s.p][i];
-            if (v > M) {
-              M = v;
-              o = i;
+            // turnos de la presa hasta que llega alguna: ellas mueven uno de cada dos
+            int tardan = std::min({m->distancia[s.cazadora[0]][i], m->distancia[s.cazadora[1]][i],
+                                   m->distancia[s.cazadora[2]][i]}) *
+                         2;
+            int puntos = modo == HUYE_LEJOS ? tardan : tardan - m->distancia[s.presa][i];
+            if (puntos > mayor) {
+              mayor = puntos;
+              destino = i;
             }
           }
-          int r = s.p, mm = 999;
-          for (int j = 0; j < m->nv[s.p]; j++) {
-            int y = m->v[s.p][j];
-            int pel = (y == s.h[0] || y == s.h[1] || y == s.h[2]) ? 500 : 0;
-            if (m->D[o][y] + pel < mm) {
-              mm = m->D[o][y] + pel;
-              r = y;
+          int paso = s.presa, menor = 999;
+          for (int j = 0; j < m->n_vecinos[s.presa]; j++) {
+            int vecino = m->vecinos[s.presa][j];
+            int peligro =
+                (vecino == s.cazadora[0] || vecino == s.cazadora[1] || vecino == s.cazadora[2])
+                    ? 500
+                    : 0;
+            if (m->distancia[destino][vecino] + peligro < menor) {
+              menor = m->distancia[destino][vecino] + peligro;
+              paso = vecino;
             }
           }
-          s.p = r;
+          s.presa = paso;
           n++;
         } else {
-          t->reinicia(*m, s);
-          t->simula(*m, ev);
-          for (int i = 1; i < SIM; i++)
-            if (t->simula(*m, ev) < 0) break;
-          int k = 0;
+          // ---------- la red, imaginando ----------
+          arbol->reinicia(*m, s);
+          arbol->simula(*m, evaluador);
+          for (int i = 1; i < futuros; i++)
+            if (arbol->simula(*m, evaluador) < 0) break;
+          int k = 0;  // el nodo por el que se va bajando; -1, el árbol ya no llega
           if (s.tipo == 1) {
             for (int i = 0; i < 3; i++) {
-              int b = k >= 0 ? t->masvisto(k) : -1;
-              if (b < 0) {
-                int j0 = 0;
-                float *P = t->pol[0][i];
-                for (int j = 1; j < m->nv[s.h[i]]; j++)
-                  if (P[j] > P[j0]) j0 = j;
-                s.h[i] = m->v[s.h[i]][j0];
+              int hijo = k >= 0 ? arbol->mas_visitado(k) : -1;
+              if (hijo < 0) {  // no ha imaginado nada: la jugada que prefiere la red
+                int mejor = 0;
+                float* prob = arbol->politica[0][i];
+                for (int j = 1; j < m->n_vecinos[s.cazadora[i]]; j++)
+                  if (prob[j] > prob[mejor]) mejor = j;
+                s.cazadora[i] = m->vecinos[s.cazadora[i]][mejor];
                 k = -1;
                 continue;
               }
-              k = b;
-              s.h[i] = t->a[b].h[i];
+              k = hijo;
+              s.cazadora[i] = arbol->a[hijo].cazadora[i];
             }
           } else {
-            s.p = t->a[t->masvisto(0)].p;
+            s.presa = arbol->a[arbol->mas_visitado(0)].presa;
             n++;
           }
         }
         s.tipo = (s.tipo + 1) % 3;
-        H->mete(s);
+        historia->mete(s);
       }
-      dur[modo][q] = fin() ? n : 999;
+      turnos[modo][numero_mundo] = atrapada() ? n : 999;
     }
-  const char *nom[3] = {"contra si misma", "huye al mas lejano", "huye al mas a mano"};
-  for (int k = 0; k < 3; k++) {
-    auto d = dur[k];
-    std::sort(d.begin(), d.end());
-    int c = 0;
-    double s = 0;
-    for (int x : d)
-      if (x < 999) {
-        c++;
-        s += x;
+  const char* nombre[3] = {"contra si misma", "huye al mas lejano", "huye al mas a mano"};
+  for (int modo = 0; modo < 3; modo++) {
+    auto lista = turnos[modo];
+    std::sort(lista.begin(), lista.end());
+    int cazadas = 0;
+    double suma = 0;
+    for (int n : lista)
+      if (n < 999) {
+        cazadas++;
+        suma += n;
       }
-    printf("  %-20s caza %5.1f%%  media %5.1f turnos  mediana %d  p90 %d\n", nom[k], 100. * c / NM,
-           s / fmax(c, 1), d[NM / 2], d[NM * 9 / 10]);
+    printf("  %-20s caza %5.1f%%  media %5.1f turnos  mediana %d  p90 %d\n", nombre[modo],
+           100. * cazadas / n_mundos, suma / fmax(cazadas, 1), lista[n_mundos / 2],
+           lista[n_mundos * 9 / 10]);
   }
 }

@@ -1,5 +1,7 @@
-// Con el mismo trabajo (puntos calculados), qué da mejores finales: muchos intentos y quedarse con el mejor, o ir podando los que prometen menos
-// MOTOR=../motor2/ node busca.js arranques.json salida.json pesos.js n_arranques presupuesto(puntos)
+// Con el mismo trabajo (puntos calculados), qué da mejores finales: muchos intentos y quedarse con
+// el mejor, o ir podando los que prometen menos
+// MOTOR=../motor2/ node busca.js arranques.json salida.json pesos.js n_arranques
+// presupuesto(puntos)
 const C = require('../datosweb/comun.js'),
   fs = require('fs'),
   [fe, fo, pes] = process.argv.slice(2, 5),
@@ -28,7 +30,8 @@ const lee = (B, r) => {
   }
   return f;
 };
-// etapas: [[a qué punto, cuántas quedan]...]; rebrota: rellena copiando las mejores en vez de solo quitar
+// etapas: [[a qué punto, cuántas quedan]...]; rebrota: rellena copiando las mejores en vez de solo
+// quitar
 function busca(c, sem, n, etapas, rebrota) {
   const r = new Map(),
     fin = [];

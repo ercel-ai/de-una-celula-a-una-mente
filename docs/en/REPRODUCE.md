@@ -6,13 +6,14 @@
 |---|---|
 | see the piece | a browser with WebGL2 |
 | `make prueba` | Linux, Node 22, g++ 13, clang 18.1.3 with lld, Python 3 |
+| `make formato` | clang-format 18, black and prettier: checks that all the code follows one style |
 | rebuild the writer's figures from its records | numpy and Pillow as well |
 | compare the graphics card program with the network | Playwright with Chromium (`npm install playwright && npx playwright install chromium`) |
 | rebuild the drawing engine | `pip install ziglang==0.17.1` (other versions do not give the same file) |
 | examine the writer and the hunter | AVX-512 |
 | train the writer again | AVX-512 |
 | train the walker again | clang 18 and AVX-512 |
-| train the drawer again | AVX-512 and AMX bf16, about 17 GB of disk, and PyTorch to round the weights |
+| train the drawer again | AVX-512 (and AMX bf16, or it takes days), about 17 GB of disk, and PyTorch to round the weights |
 | train the hunter again | AVX2 or better |
 
 On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, and Node 22 separately, from [nodejs.org](https://nodejs.org) (Ubuntu's is older). Whatever is missing is skipped by the tests, and they say what it is.
@@ -31,19 +32,19 @@ It takes about a minute. Without AVX-512, several are skipped.
 
 ## Full exams
 
-Each group that begins with `cd` or `mkdir salida` starts at the root of the repository. The three that come after the hunter's go on from its folder, `decide/entrenamiento`. The picture judge's, after the drawer's, goes on from `salida`.
+Each group that begins with `cd` or `mkdir salida` starts at the root of the repository. The ones that come after the hunter's go on from its folder, `decide/entrenamiento`. The picture judge's, after the drawer's, goes on from `salida`.
 
 ```
-# The writer: 2,304 wounds (a few minutes)
-cd entrenamiento/examen
-g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o examen
-./examen ../red-ercel-30000.bin 64 con.csv AB 1
+# The writer: the network on the page and the one that only practised growing, falling asleep and not,
+# 2,304 wounds each time, and the plates of the symbol (about ten minutes)
+entrenamiento/sueno/examina.sh salida-letras
 
 # The walker: 192 bodies per case (a minute and a half). mide_todo.sh repeats every measurement
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # identical
 controles/montarse/examina.sh pata   # putting itself back together with a formula, no network
 node libre/mide.mjs todas 192 20261224 raros.json && cmp raros.json libre/raros.json   # bodies it never practised; identical
+node libre/cadena/final.mjs 20261224 final.json && cmp final.json libre/cadena/medidas/final.json   # with a single centre that sees the light (half an hour); identical
 
 # The hunter: 480 games against the perfect prey (about 8 minutes)
 cd decide/entrenamiento
@@ -56,6 +57,15 @@ mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:
 
 # And mixing the network and the rule, and the network treated like the rule: all three at once, looking a single move ahead (a quarter of an hour)
 mkdir -p rivales && ../../resultados/rivales/mide.sh rivales
+
+# And the rule that looks at how the prey will answer, with three weights (about 5 minutes)
+mkdir -p mira && MIRA=1 ../../resultados/rivales/mide.sh mira
+
+# The other network, in the world we cannot solve: the whole exam (about an hour). The turns are the same as the saved ones
+cd grande && g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medirg.cpp -o medirg
+bash examen.sh examen                              # leaves one CSV per part, like the ones in medidas/
+MUNDOS=1 PARTIDAS=1 bash examen.sh muestra         # or just the first game of each part (about 5 minutes)
+cd ..
 
 # And with what runs on the page, WebAssembly and rounded numbers
 mkdir -p web && cp ../*.js web/
@@ -76,22 +86,27 @@ python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 Each line, also from the root.
 
 ```
-cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutes
+cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutes; the one for the large world, four hours, in grande/registros/ORDENES.md
 cd cuerpo/entrenamiento && ./entrena_todo.sh         # 44 minutes, and 16 more with reversed knees
 ```
 
 Times are for four-core virtual machines: Intel Xeon at 2.1 GHz, with AMX, for the walker and the drawer, and at 2.8 GHz for the hunter. Each script follows the phases of the original training and ends with weights that can be examined with the commands above.
 
-**The writer.** 30,000 steps. The network on the page and an identical one with neither damage nor long memory are trained at the same time, about 57 minutes for both:
+**The writer.** 51,000 steps in two parts, always with two networks at a time: the one on the page and an identical one that only practises growing, with neither damage nor long memory. The first part, 30,000 steps and about 57 minutes for both:
 
 ```
 cd entrenamiento && python3 targets.py            # draws the shapes with the Archivo typeface and the logo
-g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46
-mkdir -p momentos && ./corre46.sh                 # writes c.bin (the one on the page) and s.bin (neither damage nor long memory)
+./corre46.sh                                      # writes c.bin (the one that is damaged and heals) and s.bin (the one that only grows)
 g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba && ./comprueba c.bin
 ```
 
-The third one, with long memory and no damage, goes on from the same point: `cp nca46 nca46m && ./corre_m.sh` writes `m.bin`.
+The second part, about 38 more minutes: the letters of the Ercel logo, first on their own and then all 36 shapes together and falling asleep, and the nine plates of the symbol. It goes on from `red-ercel-30000.bin` and `sin-averias-30000.bin`. To go on from yours, copy them over those two first:
+
+```
+cd entrenamiento/nuevared && tren/corre.sh && junta/corre.sh && ./todo.sh   # and it ends with the exams
+```
+
+The third network of the ablation, with long memory and no damage, goes on from where the first two part: `./corre_m.sh` writes `m.bin`.
 
 **The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh e256x6 256 6`; the first network's trainer, with `192 6`) and train: 3 hours and 27 minutes in three stages, with another network that gives marks in between. `motor/exporta.py` rounds the weights for the page. The commands, one by one and with their seeds, are in [`dibujo/fuente/noche/LEEME.md`](../../dibujo/fuente/noche/LEEME.md). The 39,552 drawings with the reviewers' marks are in `dibujo/registros/noche/valoraciones.json.gz`, so there is no need to ask for them again. The weights of the network that gives the marks are not included: it has to be trained again, 37 minutes.
 

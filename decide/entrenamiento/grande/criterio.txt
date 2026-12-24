@@ -1,0 +1,9 @@
+Escrito el 24-dic-2026 a las 11:23 UTC, antes de acabar de entrenar la red g y antes del examen.
+- Mundo: 30x18 casillas, seis cazadoras, presa el triple de rápida.
+- Límite: dos minutos (el mundo tiene casi el triple de sitios que los del otro examen, que daba uno). Se da también lo que caza cada una en uno.
+- Presa del titular: la misma red final, 400 futuros por paso. Aparte: la red d-20 (400) y un programa que busca sin red (mano:400:.15:0).
+- Cazadoras: la red final con 1.200 futuros y los números redondeados que lleva la página; la regla nueva (regla:.3:8:16); la regla anterior (regla:.6); la regla con búsqueda (mano:1200:1:.6).
+- Semillas 424301, 424302 y 424303: 20 mundos cada una, 4 partidas por mundo. Una sola vez. Todas las cazadoras, las mismas salidas.
+- Si en las mismas salidas la diferencia no es clara (prueba de los signos, p > 0,01), se dice que empatan.
+- La red que se examina: la foto final de g, salvo que con semillas de elección (787 a 789) pierda contra f-90.
+Elegida a las 12:26 UTC: la foto final de g (r/qg.bin). Elección, semilla 788, 32 partidas contra cada presa: g caza 24 y 29; f-90, 20 y 23 (escoge.txt).

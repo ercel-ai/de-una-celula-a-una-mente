@@ -1,4 +1,5 @@
-// Termina dibujos no vistos a partir de su primera cuarta parte como lo hace la página: con su búsqueda, empezando 1, 4, 16, 32, 48 y 64 dibujos. Guarda el que enseña y la nota que se puso
+// Termina dibujos no vistos a partir de su primera cuarta parte como lo hace la página: con su
+// búsqueda, empezando 1, 4, 16, 32, 48 y 64 dibujos. Guarda el que enseña y la nota que se puso
 // uso: node intentos.js parte de [por clase=4] [fracción=.25]
 const C = require('./comun.js'),
   fs = require('fs'),

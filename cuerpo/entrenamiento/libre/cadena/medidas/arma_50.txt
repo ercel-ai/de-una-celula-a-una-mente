@@ -1,0 +1,1 @@
+{"casos":25,"brio":0.95,"ayuda":0,"prueba":"arma","clase":"largo","ini":50,"despues":1,"sigue":1,"sal":"cadena/fin/arma_50.json","limite":30,"bien":25,"total":25,"mediana":7.9,"min":5.1,"max":11.5,"en9":19,"patas":12,"andaba":0.67,"velAntes":0.68,"velDespues":0.44,"lentasAntes":0,"lentasDespues":11,"mismoReparto":25,"panzaArriba":11,"algunCentroSinPatas":0}

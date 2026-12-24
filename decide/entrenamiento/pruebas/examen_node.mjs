@@ -1,4 +1,5 @@
-// el examen del navegador, en node, comparado con medidas/: node examen_node.mjs semilla mundo partidas
+// el examen del navegador, en node, comparado con medidas/: node examen_node.mjs semilla mundo
+// partidas
 import fs from 'fs';
 const [, , sem = '424201', q = '0', np = '3'] = process.argv;
 const src =

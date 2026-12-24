@@ -1,4 +1,11 @@
-// Entrenamiento desde cero jugando sola: ./entrena salida minutos [entrada] [sims] [lr]
+// ¿Cabe en la red lo que hay que aprender? Entrena con la solución exacta de unos pocos mundos y
+// mira cuánto se equivoca en ellos y en dos que no ha visto. La red publicada no sale de aquí:
+// entrena.cpp aprende jugando sola.
+//   ./capacidad sin_uso minutos [entrada] [sin_uso] [ritmo]
+//   entrada: un entrenamiento guardado con el que seguir; -, de cero
+//   ritmo: el de aprendizaje; si no, 1e-3
+// Variables de entorno: SEMILLA, la del azar con el que se empieza; MAPAS, cuántos mundos (16)
+// No guarda los pesos.
 #define ENTRENA
 #include "arbol.h"
 #include <cstdio>
@@ -11,250 +18,278 @@
 #include <memory>
 #include <omp.h>
 using namespace std;
-static Red R;
-static Red M1, M2, MED; // MED: media movil de los pesos, la que se guarda y juega
+static Red red;
+static Red momento_1, momento_2, media;  // media: media móvil de red, la que se mide
 #include "exacto2.h"
 #include "mundos.h"
-typedef Arbol<9000, 1400> A;
-struct Pos {
-  int mapa, ver;
-  Estado s;
-  float pi[21];
-  float T;
-  bool corte;
-};
-int main(int ac, char **av) {
-  const char *out = av[1];
-  double mins = atof(av[2]);
-  const char *in = ac > 3 ? av[3] : "-";
-  int SIM = ac > 4 ? atoi(av[4]) : 48;
-  float lr0 = ac > 5 ? atof(av[5]) : 1e-3f;
-  int NT = omp_get_max_threads();
-  mt19937 mt(time(0));
-  normal_distribution<float> nd;
-  float *p = (float *)&R, *m1 = (float *)&M1, *m2 = (float *)&M2, *me = (float *)&MED;
-  memset(&R, 0, sizeof R);
-  auto ini = [&](float *q, int n, float s) {
-    for (int i = 0; i < n; i++) q[i] = nd(mt) * s;
+int main(int argc, char** argv) {
+  double minutos = atof(argv[2]);
+  const char* fichero_entrada = argc > 3 ? argv[3] : "-";
+  int sin_uso = argc > 4 ? atoi(argv[4]) : 48;
+  float ritmo_inicial = argc > 5 ? atof(argv[5]) : 1e-3f;
+  int n_hilos = omp_get_max_threads();
+
+  // ---------- pesos al azar ----------
+  mt19937 generador(getenv("SEMILLA") ? atoi(getenv("SEMILLA")) : 1);
+  normal_distribution<float> normal;
+  float *pesos = (float*)&red, *m1 = (float*)&momento_1, *m2 = (float*)&momento_2,
+        *pesos_media = (float*)&media;
+  memset(&red, 0, sizeof red);
+  auto sortea = [&](float* donde, int n, float desviacion) {
+    for (int i = 0; i < n; i++) donde[i] = normal(generador) * desviacion;
   };
-  ini(R.eS[0], ND * D1, .3);
-  ini(R.eA[0], ND * D1, .3);
-  ini(R.eB[0][0], 3 * ND * D1, .3);
-  ini(R.eM[0][0], 3 * 64 * D1, .3);
-  ini(R.e1[0], 64 * D1, .1);
-  ini(R.e2[0], 20 * D1, .1);
-  ini(R.e3[0], 32 * D1, .1);
-  ini(R.eT[0], 3 * D1, .2);
-  ini(R.W2[0], D1 * D2, sqrt(2. / D1));
-  ini(R.Wg[0], D2 * DG, sqrt(2. / D2));
-  ini(R.W3[0], D2 * D2, sqrt(2. / D2));
-  ini(R.Ug[0], DG * D2, .05);
-  ini(R.V1[0], 4 * D2 * DV, sqrt(1. / D2));
-  ini(R.V2, DV, .02);
-  R.c2 = 5;
-  ini(R.Q[0][0], 2 * D2 * K, .05);
-  ini(R.kap[0][0], 2 * ND * K, .2);
-  for (auto &r : R.gat)
-    for (auto &v : r) v = 1 + nd(mt) * .2;
-  for (auto &r : R.own)
-    for (auto &v : r) v = 1 + nd(mt) * .2;
-  long it = 0;
-  double partidas = 0, jugadas = 0, evals = 0;
-  MED = R;
-  FILE *f;
-  if ((f = fopen(in, "rb"))) {
-    if (fread(&MED, sizeof R, 1, f) && fread(&R, sizeof R, 1, f) && fread(&M1, sizeof R, 1, f) &&
-        fread(&M2, sizeof R, 1, f) && fread(&it, 8, 1, f) && fread(&partidas, 8, 1, f) &&
-        fread(&jugadas, 8, 1, f) && fread(&evals, 8, 1, f))
-      printf("sigo: %ld pasos, %.0f partidas\n", it, partidas);
+  sortea(red.tabla_terreno[0], N_DIST * D1, .3);
+  sortea(red.tabla_presa[0], N_DIST * D1, .3);
+  sortea(red.tabla_cazadora[0][0], 3 * N_DIST * D1, .3);
+  sortea(red.tabla_carrera[0][0], 3 * 64 * D1, .3);
+  sortea(red.tabla_forma[0], 64 * D1, .1);
+  sortea(red.tabla_dos_pasos[0], 20 * D1, .1);
+  sortea(red.tabla_lejania[0], 32 * D1, .1);
+  sortea(red.tabla_tipo[0], 3 * D1, .2);
+  sortea(red.W2[0], D1 * D2, sqrt(2. / D1));
+  sortea(red.Wg[0], D2 * DG, sqrt(2. / D2));
+  sortea(red.W3[0], D2 * D2, sqrt(2. / D2));
+  sortea(red.Ug[0], DG * D2, .05);
+  sortea(red.V1[0], 4 * D2 * DV, sqrt(1. / D2));
+  sortea(red.V2, DV, .02);
+  red.c2 = 5;
+  sortea(red.W_tiron[0][0], 2 * D2 * CANALES, .05);
+  sortea(red.tiron_destino[0][0], 2 * N_DIST * CANALES, .2);
+  for (auto& fila : red.tiron_relevo)
+    for (auto& x : fila) x = 1 + normal(generador) * .2;
+  for (auto& fila : red.tiron_propio)
+    for (auto& x : fila) x = 1 + normal(generador) * .2;
+
+  // ---------- o los de un entrenamiento guardado ----------
+  long paso = 0;
+  double partidas = 0, jugadas = 0, evaluaciones = 0;
+  media = red;
+  FILE* f;
+  if ((f = fopen(fichero_entrada, "rb"))) {
+    if (fread(&media, sizeof red, 1, f) && fread(&red, sizeof red, 1, f) &&
+        fread(&momento_1, sizeof red, 1, f) && fread(&momento_2, sizeof red, 1, f) &&
+        fread(&paso, 8, 1, f) && fread(&partidas, 8, 1, f) && fread(&jugadas, 8, 1, f) &&
+        fread(&evaluaciones, 8, 1, f))
+      printf("sigo: %ld pasos, %.0f partidas\n", paso, partidas);
     fclose(f);
   }
 
-  int NM = atoi(getenv("MAPAS") ? getenv("MAPAS") : "16");
-  Azar z;
-  z.s = 999331;
-  for (int i = 0; i < 20; i++) z.n();
-  vector<Mundo *> ms;
-  vector<Exacto *> xs;
-  for (int i = 0; i < NM + 2; i++) {
-    Mundo *m = new Mundo;
-    do genera(*m, z);
-    while (m->N > 150);
-    ms.push_back(m);
-    xs.push_back(new Exacto(*m));
+  // ---------- los mundos y su solución; los dos últimos no se usan para aprender ----------
+  int n_mapas = atoi(getenv("MAPAS") ? getenv("MAPAS") : "16");
+  Azar azar_mundos;
+  azar_mundos.estado = 999331;
+  for (int i = 0; i < 20; i++) azar_mundos.crudo();
+  vector<Mundo*> mapas;
+  vector<Exacto*> exactas;
+  for (int i = 0; i < n_mapas + 2; i++) {
+    Mundo* m = new Mundo;
+    do {
+      genera(*m, azar_mundos);
+    } while (m->N > 150);
+    mapas.push_back(m);
+    exactas.push_back(new Exacto(*m));
   }
   printf("mapas listos\n");
   fflush(stdout);
-  vector<unique_ptr<Traza>> TR(NT);
-  vector<Azar> Z(NT);
-  for (int i = 0; i < NT; i++) {
-    TR[i] = make_unique<Traza>();
-    Z[i].s = mt() * 7919ull + i + 1;
+  // lo que necesita cada hilo
+  vector<unique_ptr<Traza>> trazas(n_hilos);
+  vector<Azar> azares(n_hilos);
+  for (int i = 0; i < n_hilos; i++) {
+    trazas[i] = make_unique<Traza>();
+    azares[i].estado = generador() * 7919ull + i + 1;
   }
-  vector<Red *> G(NT);
-  for (auto &g : G) g = (Red *)aligned_alloc(64, sizeof(Red));
-  auto t0 = chrono::steady_clock::now();
-  auto el = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
-  const int B = 1024;
-  double lvA = 0, lpA = 0, leA = 0;
-  int cn = 0;
-  double ult = 0;
-  auto muestra = [&](Azar &z, int mi, Estado &s, float *pi, float &T) {
-    const Mundo &m = *ms[mi];
-    const Exacto &X = *xs[mi];
+  vector<Red*> gradientes(n_hilos);
+  for (auto& gradiente : gradientes) gradiente = (Red*)aligned_alloc(64, sizeof(Red));
+  auto empieza = chrono::steady_clock::now();
+  auto segundos = [&] {
+    return chrono::duration<double>(chrono::steady_clock::now() - empieza).count();
+  };
+  const int LOTE = 1024;
+  double suma_valor = 0, suma_politica = 0, suma_entropia = 0;  // desde el último registro
+  int pasos_registro = 0;
+  double ultimo_registro = 0;
+
+  // Una situación al azar del mundo 'cual' con su solución: turnos que faltan y, a partes
+  // iguales, las jugadas perfectas de cada cuerpo, [cuerpo * 7 + jugada]
+  auto muestra = [&](Azar& azar, int cual, Estado& s, float* politica, float& turnos) {
+    const Mundo& m = *mapas[cual];
+    const Exacto& exacta = *exactas[cual];
     do {
-      for (int k = 0; k < 3; k++) s.h[k] = z.k(m.N);
-      s.p = z.k(m.N);
-      s.tipo = z.k(3);
-    } while (s.p == s.h[0] || s.p == s.h[1] || s.p == s.h[2]);
-    for (int i = 0; i < 21; i++) pi[i] = 0;
-    auto fin = [](const Estado &s) { return s.p == s.h[0] || s.p == s.h[1] || s.p == s.h[2]; };
+      for (int k = 0; k < 3; k++) s.cazadora[k] = azar.entero(m.N);
+      s.presa = azar.entero(m.N);
+      s.tipo = azar.entero(3);
+    } while (s.presa == s.cazadora[0] || s.presa == s.cazadora[1] || s.presa == s.cazadora[2]);
+    for (int i = 0; i < 21; i++) politica[i] = 0;
+    auto atrapada = [](const Estado& s) {
+      return s.presa == s.cazadora[0] || s.presa == s.cazadora[1] || s.presa == s.cazadora[2];
+    };
     if (s.tipo != 1) {
-      int M = -1, v[7];
-      for (int i = 0; i < m.nv[s.p]; i++) {
+      int mayor = -1, aguanta[7];
+      for (int i = 0; i < m.n_vecinos[s.presa]; i++) {
         Estado e = s;
-        e.p = m.v[s.p][i];
+        e.presa = m.vecinos[s.presa][i];
         e.tipo = (s.tipo + 1) % 3;
-        v[i] = fin(e) ? 0 : X.t(e);
-        M = max(M, v[i]);
+        aguanta[i] = atrapada(e) ? 0 : exacta.turnos(e);
+        mayor = max(mayor, aguanta[i]);
       }
-      int c = 0;
-      for (int i = 0; i < m.nv[s.p]; i++) c += v[i] == M;
-      for (int i = 0; i < m.nv[s.p]; i++) pi[i] = v[i] == M ? 1.f / c : 0;
-      T = M + 1;
+      int empatadas = 0;
+      for (int i = 0; i < m.n_vecinos[s.presa]; i++) empatadas += aguanta[i] == mayor;
+      for (int i = 0; i < m.n_vecinos[s.presa]; i++)
+        politica[i] = aguanta[i] == mayor ? 1.f / empatadas : 0;
+      turnos = mayor + 1;
     } else {
-      int M = 999;
-      static thread_local int v[343];
-      int q = 0;
-      for (int i = 0; i < m.nv[s.h[0]]; i++)
-        for (int j = 0; j < m.nv[s.h[1]]; j++)
-          for (int k = 0; k < m.nv[s.h[2]]; k++) {
+      int menor = 999;
+      static thread_local int faltan[343];  // por cada jugada de las tres a la vez, 7 x 7 x 7
+      int jugada = 0;
+      for (int i = 0; i < m.n_vecinos[s.cazadora[0]]; i++)
+        for (int j = 0; j < m.n_vecinos[s.cazadora[1]]; j++)
+          for (int k = 0; k < m.n_vecinos[s.cazadora[2]]; k++) {
             Estado e = s;
-            e.h[0] = m.v[s.h[0]][i];
-            e.h[1] = m.v[s.h[1]][j];
-            e.h[2] = m.v[s.h[2]][k];
+            e.cazadora[0] = m.vecinos[s.cazadora[0]][i];
+            e.cazadora[1] = m.vecinos[s.cazadora[1]][j];
+            e.cazadora[2] = m.vecinos[s.cazadora[2]][k];
             e.tipo = 2;
-            v[q] = fin(e) ? 0 : X.t(e);
-            M = min(M, v[q]);
-            q++;
+            faltan[jugada] = atrapada(e) ? 0 : exacta.turnos(e);
+            menor = min(menor, faltan[jugada]);
+            jugada++;
           }
-      q = 0;
-      int c = 0;
-      for (int i = 0; i < m.nv[s.h[0]]; i++)
-        for (int j = 0; j < m.nv[s.h[1]]; j++)
-          for (int k = 0; k < m.nv[s.h[2]]; k++)
-            if (v[q++] == M) {
-              pi[i]++;
-              pi[7 + j]++;
-              pi[14 + k]++;
-              c++;
+      jugada = 0;
+      int empatadas = 0;
+      for (int i = 0; i < m.n_vecinos[s.cazadora[0]]; i++)
+        for (int j = 0; j < m.n_vecinos[s.cazadora[1]]; j++)
+          for (int k = 0; k < m.n_vecinos[s.cazadora[2]]; k++)
+            if (faltan[jugada++] == menor) {
+              politica[i]++;
+              politica[7 + j]++;
+              politica[14 + k]++;
+              empatadas++;
             }
-      for (int i = 0; i < 21; i++) pi[i] /= c;
-      T = M;
+      for (int i = 0; i < 21; i++) politica[i] /= empatadas;
+      turnos = menor;
     }
   };
-  while (el() < mins * 60) {
-    for (auto g : G) memset(g, 0, sizeof(Red));
-    double lv = 0, lp = 0, le = 0;
-#pragma omp parallel for schedule(dynamic, 16) reduction(+ : lv, lp, le)
-    for (int i = 0; i < B; i++) {
-      int id = omp_get_thread_num();
-      Azar &z = Z[id];
+
+  while (segundos() < minutos * 60) {
+    // ---------- aprender de un lote ----------
+    for (auto gradiente : gradientes) memset(gradiente, 0, sizeof(Red));
+    double perdida_valor = 0, perdida_politica = 0, entropia = 0;
+#pragma omp parallel for schedule(dynamic, 16) \
+    reduction(+ : perdida_valor, perdida_politica, entropia)
+    for (int i = 0; i < LOTE; i++) {
+      int hilo = omp_get_thread_num();
+      Azar& azar = azares[hilo];
       Estado s;
-      float pi[21], T;
-      int mi = z.k(NM);
-      muestra(z, mi, s, pi, T);
-      Perd P;
-      aprende(R, *ms[mi], s, pi, T, .5f / B, (s.tipo == 1 ? .5f : 1.f) / B, *TR[id], *G[id], P);
-      lv += P.v;
-      lp += P.p;
-      le += P.e;
+      float politica[21], turnos;
+      int cual = azar.entero(n_mapas);
+      muestra(azar, cual, s, politica, turnos);
+      Perdida perdida;
+      aprende(red, *mapas[cual], s, politica, turnos, .5f / LOTE, (s.tipo == 1 ? .5f : 1.f) / LOTE,
+              *trazas[hilo], *gradientes[hilo], perdida);
+      perdida_valor += perdida.valor;
+      perdida_politica += perdida.politica;
+      entropia += perdida.entropia;
     }
-    lvA += lv / B;
-    lpA += lp / B;
-    leA += le / B;
-    cn++;
-    it++;
-    float lr = lr0 * min(1., it / 300.) * (el() > mins * 60 * .7 ? .25f : 1.f);
-    double tot = 0;
-    float *g0 = (float *)G[0];
-#pragma omp parallel for reduction(+ : tot)
+    suma_valor += perdida_valor / LOTE;
+    suma_politica += perdida_politica / LOTE;
+    suma_entropia += entropia / LOTE;
+    pasos_registro++;
+    paso++;
+    // el ritmo sube en los 300 primeros pasos y baja a la cuarta parte en el 30 % final
+    float ritmo =
+        ritmo_inicial * min(1., paso / 300.) * (segundos() > minutos * 60 * .7 ? .25f : 1.f);
+    // el gradiente de todos los hilos, sumado en el primero
+    double norma2 = 0;
+    float* suma_gradiente = (float*)gradientes[0];
+#pragma omp parallel for reduction(+ : norma2)
     for (int i = 0; i < NPAR; i++) {
-      float s = 0;
-      for (auto g : G) s += ((float *)g)[i];
-      g0[i] = s;
-      tot += (double)s * s;
+      float suma = 0;
+      for (auto gradiente : gradientes) suma += ((float*)gradiente)[i];
+      suma_gradiente[i] = suma;
+      norma2 += (double)suma * suma;
     }
-    float cl = min(1., 1. / (sqrt(tot) + 1e-9));
-    float c1 = 1 - pow(.9, it), c2 = 1 - pow(.999, it), em = min(.998, (it + 1.) / (it + 10.));
+    // Adam. Los momentos empiezan en cero: arranque_1 y _2 dicen qué parte llevan ya llena.
+    // memoria: cuánto conserva la media móvil de la red en cada paso
+    float recorte = min(1., 1. / (sqrt(norma2) + 1e-9));
+    float arranque_1 = 1 - pow(.9, paso), arranque_2 = 1 - pow(.999, paso),
+          memoria = min(.998, (paso + 1.) / (paso + 10.));
 #pragma omp parallel for simd
     for (int i = 0; i < NPAR; i++) {
-      float g = g0[i] * cl;
+      float g = suma_gradiente[i] * recorte;
       m1[i] = .9f * m1[i] + .1f * g;
       m2[i] = .999f * m2[i] + .001f * g * g;
-      p[i] -= lr * (m1[i] / c1 / (sqrtf(m2[i] / c2) + 1e-8f) + 1e-5f * p[i]);
-      me[i] = em * me[i] + (1 - em) * p[i];
+      pesos[i] -=
+          ritmo * (m1[i] / arranque_1 / (sqrtf(m2[i] / arranque_2) + 1e-8f) + 1e-5f * pesos[i]);
+      pesos_media[i] = memoria * pesos_media[i] + (1 - memoria) * pesos[i];
     }
-    if (el() - ult > 15 || el() >= mins * 60) {
-      ult = el();
-      double r[2][6] = {};
-#pragma omp parallel for reduction(+ : r[ : 2][ : 6])
+
+    // ---------- cada 15 segundos, medirla ----------
+    if (segundos() - ultimo_registro > 15 || segundos() >= minutos * 60) {
+      ultimo_registro = segundos();
+      // [0, mundos de los que aprende; 1, nuevos][qué]. 0: error al calcular los turnos, sumado;
+      // 1: cuántas; 2 y 3: jugadas perfectas de la presa y de ellas; 4 y 5: turnos que pierden
+      double cuenta[2][6] = {};
+#pragma omp parallel for reduction(+ : cuenta[ : 2][ : 6])
       for (int i = 0; i < 3000; i++) {
-        int id = omp_get_thread_num();
-        Azar &z = Z[id];
+        int hilo = omp_get_thread_num();
+        Azar& azar = azares[hilo];
         Estado s;
-        float pi[21], T;
-        int f = i & 1, mi = f ? NM + z.k(2) : z.k(NM);
-        muestra(z, mi, s, pi, T);
-        Traza &t = *TR[id];
-        float v = adelante(MED, *ms[mi], s, t);
-        r[f][0] += fabs(v - T);
-        r[f][1]++;
-        int L = s.tipo == 1;
-        const Mundo &m = *ms[mi];
-        const Exacto &X = *xs[mi];
-        // jugada con un paso de busqueda: evalua todos los hijos con la red
-        Estado b = s;
-        float bv = L ? 1e9f : -1e9f;
-        auto fin = [](const Estado &s) { return s.p == s.h[0] || s.p == s.h[1] || s.p == s.h[2]; };
-        auto pr = [&](Estado e) {
+        float politica[21], turnos;
+        int nuevo = i & 1, cual = nuevo ? n_mapas + azar.entero(2) : azar.entero(n_mapas);
+        muestra(azar, cual, s, politica, turnos);
+        Traza& traza = *trazas[hilo];
+        float calcula = adelante(media, *mapas[cual], s, traza);
+        cuenta[nuevo][0] += fabs(calcula - turnos);
+        cuenta[nuevo][1]++;
+        int ellas = s.tipo == 1;
+        const Mundo& m = *mapas[cual];
+        const Exacto& exacta = *exactas[cual];
+        // juega sin búsqueda: valora con la red todas las jugadas y se queda con la mejor
+        Estado mejor = s;
+        float valor_mejor = ellas ? 1e9f : -1e9f;
+        auto atrapada = [](const Estado& s) {
+          return s.presa == s.cazadora[0] || s.presa == s.cazadora[1] || s.presa == s.cazadora[2];
+        };
+        auto prueba = [&](Estado e) {
           e.tipo = (s.tipo + 1) % 3;
-          float q = fin(e) ? 0 : adelante(MED, m, e, t);
-          if (L ? q < bv : q > bv) {
-            bv = q;
-            b = e;
+          float valor = atrapada(e) ? 0 : adelante(media, m, e, traza);
+          if (ellas ? valor < valor_mejor : valor > valor_mejor) {
+            valor_mejor = valor;
+            mejor = e;
           }
         };
-        if (!L)
-          for (int j = 0; j < m.nv[s.p]; j++) {
+        if (!ellas)
+          for (int j = 0; j < m.n_vecinos[s.presa]; j++) {
             Estado e = s;
-            e.p = m.v[s.p][j];
-            pr(e);
+            e.presa = m.vecinos[s.presa][j];
+            prueba(e);
           }
         else
-          for (int a = 0; a < m.nv[s.h[0]]; a++)
-            for (int c = 0; c < m.nv[s.h[1]]; c++)
-              for (int d = 0; d < m.nv[s.h[2]]; d++) {
+          for (int a = 0; a < m.n_vecinos[s.cazadora[0]]; a++)
+            for (int b = 0; b < m.n_vecinos[s.cazadora[1]]; b++)
+              for (int c = 0; c < m.n_vecinos[s.cazadora[2]]; c++) {
                 Estado e = s;
-                e.h[0] = m.v[s.h[0]][a];
-                e.h[1] = m.v[s.h[1]][c];
-                e.h[2] = m.v[s.h[2]][d];
-                pr(e);
+                e.cazadora[0] = m.vecinos[s.cazadora[0]][a];
+                e.cazadora[1] = m.vecinos[s.cazadora[1]][b];
+                e.cazadora[2] = m.vecinos[s.cazadora[2]][c];
+                prueba(e);
               }
-        int d = fin(b) ? 0 : X.t(b);
-        float reg = L ? d - T : T - 1 - d;
-        r[f][2 + L] += reg <= 0;
-        r[f][4 + L] += reg;
+        int despues = atrapada(mejor) ? 0 : exacta.turnos(mejor);
+        // turnos que pierde con esa jugada quien mueve; 0, jugada perfecta
+        float pierde = ellas ? despues - turnos : turnos - 1 - despues;
+        cuenta[nuevo][2 + ellas] += pierde <= 0;
+        cuenta[nuevo][4 + ellas] += pierde;
       }
-      printf("%.0fs paso %ld v %.4f p %.3f (e %.3f)", el(), it, lvA / cn, lpA / cn, leA / cn);
-      for (int f = 0; f < 2; f++)
+      printf("%.0fs paso %ld v %.4f p %.3f (e %.3f)", segundos(), paso, suma_valor / pasos_registro,
+             suma_politica / pasos_registro, suma_entropia / pasos_registro);
+      // de las 1500 de cada clase, unas mil son de la presa y unas quinientas de ellas
+      for (int nuevo = 0; nuevo < 2; nuevo++)
         printf(" | %s err %.2f, a un paso: presa %.0f%% (%.2f) ellas %.0f%% (%.2f)",
-               f ? "NUEVOS" : "vistos", r[f][0] / 1500, r[f][2] / 1000 * 100, r[f][4] / 1000,
-               r[f][3] / 500 * 100, r[f][5] / 500);
+               nuevo ? "NUEVOS" : "vistos", cuenta[nuevo][0] / 1500, cuenta[nuevo][2] / 1000 * 100,
+               cuenta[nuevo][4] / 1000, cuenta[nuevo][3] / 500 * 100, cuenta[nuevo][5] / 500);
       puts("");
       fflush(stdout);
-      lvA = lpA = leA = 0;
-      cn = 0;
+      suma_valor = suma_politica = suma_entropia = 0;
+      pasos_registro = 0;
     }
   }
 }

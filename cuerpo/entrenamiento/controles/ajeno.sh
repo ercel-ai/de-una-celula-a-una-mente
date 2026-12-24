@@ -1,13 +1,32 @@
 #!/bin/bash
-# Control: cada pieza oye la memoria de la misma pieza de OTRO cuerpo. La misma cantidad de señal, pero ajena.
-# Uso: bash controles/ajeno.sh (desde entrenamiento/) → controles/ajeno.wasm
-D=controles/ajeno; mkdir -p $D; cp *.h web.cpp $D/; cp -r web_inc $D/
-python3 - <<'P'
-f='controles/ajeno/red.h';r=open(f).read()
-a='    escucha(b, L, s, unida, u + SENT + MEM, u + SENT + 2 * MEM);';assert r.count(a)==1
-r=r.replace(a,'    escucha(b, L, otra, unida, u + SENT + MEM, u + SENT + 2 * MEM);')
-a='  ritmos(p, a);';assert r.count(a)==1
-r=r.replace(a,'  static vf otra[NB][MEM]; for(int b=0;b<NB;b++)for(int k=0;k<MEM;k++)for(int q=0;q<W;q++)otra[b][k][q]=s[b][k][(q+1)%W];\n'+a)
-open(f,'w').write(r)
+# Control: el motor en el que cada pieza oye la memoria de la misma pieza de otro cuerpo. Le llega
+# la misma cantidad de señal, pero ajena.
+#   bash controles/ajeno.sh     desde entrenamiento/
+# Deja controles/ajeno.wasm, el que usa datos.mjs, y en controles/ajeno/ las fuentes ya cambiadas.
+copia=controles/ajeno
+mkdir -p $copia
+cp *.h web.cpp $copia/
+cp -r web_inc $copia/
+
+python3 - $copia/red.h <<'P'
+import sys
+
+RITMOS = "  ritmos(p, a);"
+ESCUCHA = "    escucha(b, L, {}, unida, u + SENT + MEM, u + SENT + 2 * MEM);"
+# s es la memoria de las W criaturas del lote: a cada una le toca la de la siguiente
+OTRA = """  static vf otra[PIEZAS][MEM];
+  for (int b = 0; b < PIEZAS; b++)
+    for (int k = 0; k < MEM; k++)
+      for (int q = 0; q < W; q++) otra[b][k][q] = s[b][k][(q + 1) % W];
+"""
+
+fichero = sys.argv[1]
+with open(fichero) as f:
+    codigo = f.read()
+for viejo, nuevo in [(ESCUCHA.format("s"), ESCUCHA.format("otra")), (RITMOS, OTRA + RITMOS)]:
+    assert codigo.count(viejo) == 1, viejo
+    codigo = codigo.replace(viejo, nuevo)
+with open(fichero, "w") as f:
+    f.write(codigo)
 P
-(cd $D && bash ../../compila.sh && cp cuerpo.wasm ../ajeno.wasm)
+(cd $copia && bash ../../compila.sh && cp cuerpo.wasm ../ajeno.wasm)

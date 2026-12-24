@@ -4,6 +4,11 @@
 //
 //   g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba
 //   ./comprueba red-ercel-30000.bin [repeticiones=8] [semilla=1] [pasos=3000]
+//   ./comprueba nuevared/junta/con.bin 8 1 3000 nuevared duerme      # la de la página
+//
+// El quinto argumento es la carpeta de las formas (T.bin y S.bin); sin él, ésta. Con «duerme», cada
+// célula se para cuando se le acaban los pasos de vigilia: tiene 120 al nacer o al tocar una herida,
+// pierde uno por paso y, si una vecina está más despierta, se queda con los de ella menos uno.
 //
 // Cada forma crece desde una sola célula. A los 200 pasos se le borra un círculo de 8 células de radio,
 // centrado en una célula suya al azar, y se la deja seguir. Se mira:
@@ -15,6 +20,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <random>
+#include <string>
 #include <vector>
 using namespace std;
 
@@ -24,11 +30,13 @@ static vector<float> forma;  // N x S x S x 3: cuánta letra hay, relieve y tono
 static vector<int> semilla;
 static vector<float> peso;
 static int N;
+constexpr int VIGILIA = 120;
+static bool duerme = false;
 
 template <class T>
-static vector<T> lee(const char* f) {
-  FILE* a = fopen(f, "rb");
-  if (!a) printf("no encuentro %s\n", f), exit(1);
+static vector<T> lee(const string& f) {
+  FILE* a = fopen(f.c_str(), "rb");
+  if (!a) printf("no encuentro %s\n", f.c_str()), exit(1);
   fseek(a, 0, SEEK_END);
   vector<T> v(ftell(a) / sizeof(T));
   rewind(a);
@@ -40,6 +48,7 @@ static vector<T> lee(const char* f) {
 struct Hoja {
   float x[R * R][C], y[R * R][C];
   bool antes[R * R];
+  int vigilia[R * R];  // cuántos pasos le quedan despierta a cada célula
   bool viva(int k) const {
     float m = 0;
     for (int i = -1; i < 2; i++)
@@ -47,8 +56,22 @@ struct Hoja {
     return m > .1f;
   }
   void nace(int l) {
-    memset(x, 0, sizeof x);
-    for (float& v : x[(semilla[2 * l] + 1) * R + semilla[2 * l + 1] + 1]) v = 1;
+    const int k = (semilla[2 * l] + 1) * R + semilla[2 * l + 1] + 1;
+    memset(x, 0, sizeof x), memset(vigilia, 0, sizeof vigilia);
+    for (float& v : x[k]) v = 1;
+    vigilia[k] = VIGILIA;
+  }
+  void gasta_vigilia() {
+    int queda[R * R] = {};
+    for (int i = 1; i <= S; i++)
+      for (int j = 1; j <= S; j++) {
+        const int k = i * R + j;
+        int mayor = vigilia[k];
+        for (int di = -1; di < 2; di++)
+          for (int dj = -1; dj < 2; dj++) mayor = max(mayor, vigilia[k + di * R + dj] - 1);
+        queda[k] = max(0, mayor - 1);
+      }
+    memcpy(vigilia, queda, sizeof queda);
   }
   void paso(int l, mt19937& az) {
     memcpy(y, x, sizeof x);
@@ -56,13 +79,15 @@ struct Hoja {
       for (int j = 1; j <= S; j++) {
         const int k = i * R + j;
         antes[k] = viva(k);
-        if (!antes[k] || (az() >> 16 & 1)) continue;
+        if (!antes[k] || (az() >> 16 & 1) || (duerme && !vigilia[k])) continue;
         float s[SENT], h[H];
         for (int c = 0; c < C; c++) {
           auto en = [&](int di, int dj) { return x[k + di * R + dj][c]; };
           s[c] = en(0, 0);
-          s[c + 16] = (en(-1, 1) + 2 * en(0, 1) + en(1, 1) - en(-1, -1) - 2 * en(0, -1) - en(1, -1)) / 8;
-          s[c + 32] = (en(1, -1) + 2 * en(1, 0) + en(1, 1) - en(-1, -1) - 2 * en(-1, 0) - en(-1, 1)) / 8;
+          s[c + 16] =
+              (en(-1, 1) + 2 * en(0, 1) + en(1, 1) - en(-1, -1) - 2 * en(0, -1) - en(1, -1)) / 8;
+          s[c + 32] =
+              (en(1, -1) + 2 * en(1, 0) + en(1, 1) - en(-1, -1) - 2 * en(-1, 0) - en(-1, 1)) / 8;
         }
         for (int q = 0; q < H; q++) h[q] = b1[q] + G[l][q];
         for (int e = 0; e < SENT; e++)
@@ -78,6 +103,7 @@ struct Hoja {
     for (int i = 1; i <= S; i++)
       for (int j = 1; j <= S; j++)
         if (!sigue[i * R + j]) memset(x[i * R + j], 0, sizeof x[0]);
+    if (duerme) gasta_vigilia();
   }
   float parecido(int l) const {
     int los_dos = 0, alguno = 0;
@@ -96,7 +122,10 @@ int main(int n, char** a) {
   const float* q = p.data();
   auto saca = [&](float* d, int m) { memcpy(d, q, m * 4), q += m; };
   saca(W1[0], SENT * H), saca(b1, H), saca(W2[0], H * C), saca(G[0], 64 * H);
-  forma = lee<float>("T.bin"), semilla = lee<int>("S.bin"), peso = lee<float>("peso.bin");
+  const string carpeta = n > 5 ? string(a[5]) + "/" : "";
+  forma = lee<float>(carpeta + "T.bin"), semilla = lee<int>(carpeta + "S.bin"),
+  peso = lee<float>("peso.bin");
+  duerme = n > 6 && string(a[6]) == "duerme";
   N = semilla.size() / 2;
   const int veces = n > 2 ? atoi(a[2]) : 8, base = n > 3 ? atoi(a[3]) : 1;
   vector<int> mira = {24, 48, 96, 200, 201, 224, 248, 296, 400, 1000, 3000};
@@ -123,7 +152,10 @@ int main(int n, char** a) {
         const int w = suyas[az() % suyas.size()];
         for (int i = 0; i < S; i++)
           for (int j = 0; j < S; j++)
-            if (hypot(i - w / S, j - w % S) < 8) memset(h.x[(i + 1) * R + j + 1], 0, sizeof h.x[0]);
+            if (hypot(i - w / S, j - w % S) < 8) {
+              memset(h.x[(i + 1) * R + j + 1], 0, sizeof h.x[0]);
+              h.vigilia[(i + 1) * R + j + 1] = VIGILIA;
+            }
       }
       if (t != mira[m]) continue;
       par[m][c] = h.parecido(l);
@@ -132,13 +164,15 @@ int main(int n, char** a) {
       bien[m++][c] = gana;
     }
   }
-  printf("%s: %zu formas x %d veces\n paso  parecido  peor de cada diez  peor   acierta\n", a[1], usa.size(), veces);
+  printf("%s%s: %zu formas x %d veces\n paso  parecido  peor de cada diez  peor   acierta\n", a[1],
+         duerme ? " durmiéndose" : "", usa.size(), veces);
   for (size_t m = 0; m < mira.size(); m++) {
     auto v = par[m];
     sort(v.begin(), v.end());
     double s = 0;
     for (float x : v) s += x;
-    printf("%5d  %.3f     %.3f              %.3f  %d de %d%s\n", mira[m], s / casos, v[casos / 10], v[0],
-           int(count(bien[m].begin(), bien[m].end(), 1)), casos, mira[m] == 201 ? "  <- recién borrado" : "");
+    printf("%5d  %.3f     %.3f              %.3f  %d de %d%s\n", mira[m], s / casos, v[casos / 10],
+           v[0], int(count(bien[m].begin(), bien[m].end(), 1)), casos,
+           mira[m] == 201 ? "  <- recién borrado" : "");
   }
 }

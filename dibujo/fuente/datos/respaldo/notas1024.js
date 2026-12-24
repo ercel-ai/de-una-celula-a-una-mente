@@ -1,4 +1,5 @@
-// Los 1.024 finales del primer trazo de la película, como los hace la página: qué nota se pone la red en cada uno y cuál gana
+// Los 1.024 finales del primer trazo de la película, como los hace la página: qué nota se pone la
+// red en cada uno y cuál gana
 // uso: node notas1024.js [semillas=8] [salida]
 const C = require('./comun.js'),
   fs = require('fs'),
@@ -10,7 +11,8 @@ const saca = (a, b) => {
   const i = W.indexOf(a);
   return W.slice(i, W.indexOf(b, i));
 };
-// piezas literales de la página: el trazo de la película, cómo lo redondea y cómo lo pasa a puntos de la red
+// piezas literales de la página: el trazo de la película, cómo lo redondea y cómo lo pasa a puntos
+// de la red
 const P = new Function(
   'ES',
   'lim',

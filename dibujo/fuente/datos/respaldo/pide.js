@@ -1,4 +1,6 @@
-// Lo que pasa cuando se le pide algo por su nombre: 160 comienzos de personas, a cada uno se le pide una de 19 cosas, por turno, con la búsqueda de la página y la nota que se pone. uso: node pide.js [comienzos.json]
+// Lo que pasa cuando se le pide algo por su nombre: 160 comienzos de personas, a cada uno se le
+// pide una de 19 cosas, por turno, con la búsqueda de la página y la nota que se pone. uso: node
+// pide.js [comienzos.json]
 const C = require('./comun.js'),
   fs = require('fs'),
   { m, R, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64),

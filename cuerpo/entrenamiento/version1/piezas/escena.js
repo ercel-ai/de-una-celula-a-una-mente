@@ -1,6 +1,8 @@
 // «Cuerpo», visto al microscopio de campo oscuro: una gran célula con patas de células de cristal,
-// envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide nada.
-// Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado propio,
+// envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide
+// nada.
+// Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado
+// propio,
 // preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
 function creaEscena(canvas, opciones) {
   const { movil = false, quieto = false } = opciones || {};
@@ -76,7 +78,8 @@ vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));
     tCel: 7,
     tSitio: 8,
   }; // cada textura, siempre en su sitio
-  // los programas se piden todos juntos (el navegador los compila en paralelo) y se rematan al final
+  // los programas se piden todos juntos (el navegador los compila en paralelo) y se rematan al
+  // final
   const progs = [],
     prog = (v, f) => {
       const p = guarda('Program', gl.createProgram()),
@@ -142,13 +145,15 @@ vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));
     'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 
   // ---------- formas precalculadas ----------
-  // radio de la envoltura a lo largo de cada segmento, sin contar uniones (f: 0 junto al centro, 1 en la punta)
+  // radio de la envoltura a lo largo de cada segmento, sin contar uniones (f: 0 junto al centro, 1
+  // en la punta)
   const VIS = [0.24, 0.082, 0.053, 0.034];
   const vientre = (tipo, f) =>
     tipo === 3
       ? 1 - 0.26 * suave(0.05, 0.62, f) + 0.46 * suave(0.7, 0.97, f)
       : 1 + (tipo === 1 ? 0.1 : 0.14) * Math.sin(Math.PI * lim(f, 0, 1));
-  // reparte 24 células grandes (una por cada número de la memoria), relleno y gránulos dentro de un segmento
+  // reparte 24 células grandes (una por cada número de la memoria), relleno y gránulos dentro de un
+  // segmento
   const empaqueta = (tipo) => {
     const z = azar(311 + tipo * 97),
       L = 0.3,
@@ -538,7 +543,8 @@ vec3 templa(vec3 c,float a){return c*(1.-clamp(a*1.25,0.,1.)*vec3(.35,.80,.96));
  vec3 c=mix(vec3(.0045,.0026,.021),vec3(.0009,.0006,.006),smoothstep(.1,1.5,length(u*vec2(.8,1.)+vec2(0,-.1))));o=vec4(mix(vaho(gl_FragCoord.xy),c+vaho(gl_FragCoord.xy)-vec3(.0016,.0011,.0095),smoothstep(.0,.16,r.z)),1);}`,
   );
 
-  // Suelo: una lámina de células. El vértice sigue el relieve; el fragmento busca a qué célula pertenece cada punto.
+  // Suelo: una lámina de células. El vértice sigue el relieve; el fragmento busca a qué célula
+  // pertenece cada punto.
   const RELIEVE = `uniform sampler2D tAlt;uniform float lado;
 float alt_(ivec2 c){return texelFetch(tAlt,c&(textureSize(tAlt,0)-1),0).r;} // el suelo se repite sin costuras
 vec4 cr(float f){float g=f*f,h=g*f;return vec4(-.5*h+g-.5*f,1.5*h-2.5*g+1.,-1.5*h+2.*g+.5*f,.5*h-.5*g);}
@@ -591,7 +597,8 @@ void main(){
  c*=mix(mix(.62,.38,smoothstep(.97,.999,N.z)),1.,smoothstep(.45,.92,w/cen.w));c+=vec3(.05,.19,.62)*lomo*.70;o=vec4(mix(vaho(gl_FragCoord.xy),c+vec3(.0016,.0011,.010),B),1);}`,
   );
 
-  // Estado de las células del suelo: una textura en la que cada punto es una célula. Anillo, rastro, brasa, hinchazón.
+  // Estado de las células del suelo: una textura en la que cada punto es una célula. Anillo,
+  // rastro, brasa, hinchazón.
   const pApaga = prog(PLENO, 'out vec4 o;void main(){o=vec4(0);}');
   const pAnillo = prog(
     `layout(location=0) in vec4 p;layout(location=1) in vec4 k;uniform float lado;flat out vec4 P,K;
@@ -617,7 +624,8 @@ void main(){vec2 e=vec2(gl_VertexID%9,gl_VertexID/9)/vec2(8.,6.)*2.-1.;vec2 d=B.
     `${COMUN}in vec2 q;flat in float l;flat in vec4 K;in float w;out vec4 o;void main(){float f=clamp(q.x/max(l,.001),0.,1.),h=max(0.,mix(K.x,K.y,f)),s=K.z*1.15+h*.5+.012;vec2 d=vec2(q.x-clamp(q.x,0.,l),q.y);float a=1.25*exp(-dot(d,d)/(s*s))*K.w*K.z/(K.z+h*.45);o=vec4(0,0,0,min(.93,a)*bruma(w));}`,
   );
 
-  // Curva de una pata: segmentos con las articulaciones redondeadas (la misma cuenta se hace en JS para las células).
+  // Curva de una pata: segmentos con las articulaciones redondeadas (la misma cuenta se hace en JS
+  // para las células).
   const pTubo = (
     v,
   ) => `${COMUN}layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;layout(location=4) in vec4 a4;layout(location=5) in vec4 a5;layout(location=6) in vec4 a6;
@@ -660,7 +668,8 @@ void main(){vec3 n=normalize(nv),V=normalize(-vp);float c=max(0.,dot(n,V)),B=hon
  float pu=mix(1.,.22,smoothstep(.45,.90,fr));o=vec4(r*B*k.w*pu*(1.+.8*smoothstep(6.,11.,cen.w)),al*pu*k.w*smoothstep(0.,1.1,px));}`,
   );
 
-  // Célula de cristal: pared de luz, interior translúcido, núcleo, y la luz que se concentra en el lado contrario.
+  // Célula de cristal: pared de luz, interior translúcido, núcleo, y la luz que se concentra en el
+  // lado contrario.
   const pCel = prog(
     `${COMUN}layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;uniform float espejo;
 out vec2 uv;flat out vec4 e;flat out vec3 nu,ng,lz;flat out vec4 px;
@@ -691,7 +700,8 @@ void main(){float d=length(uv),m=1.-smoothstep(1.-px.z,1.+px.z*.4,d);if(m<.004)d
  o=vec4(col*m*e.w,a);}`,
   );
 
-  // La célula central. Un solo cuadrado: se calcula por dónde entra y sale cada rayo de una bola deformada por sus patas.
+  // La célula central. Un solo cuadrado: se calcula por dónde entra y sale cada rayo de una bola
+  // deformada por sus patas.
   const BOLA = `uniform vec4 cad[8];uniform vec4 her[6];uniform vec4 nuc,ondas;uniform vec3 pup,jig;uniform mat3 eje;uniform vec4 val;in vec3 mp;out vec4 o;
 float radio(vec3 d){float r=1.+dot(d,jig)+val.y*(d.z*d.z-.33);for(int i=0;i<8;i++){if(cad[i].w==0.)continue;r+=cad[i].w*exp(8.5*(dot(d,cad[i].xyz)-1.));}
  vec3 q=d*eje;r+=.010*sin(q.x*5.+tie.x*.9+q.z*3.)+.008*sin(q.y*7.-tie.x*1.1+q.x*4.);return r*cor.w;}
@@ -746,7 +756,8 @@ void main(){vec3 rd,p0,pc;float la,px,Rb;if(!rayo(rd,p0,la,px,pc,Rb))discard;flo
  o=vec4(k*m*val.w*bruma(cen.w),clamp(li*.75+f*.28+.03+he*.3,0.,1.)*m*val.w);}`,
   );
 
-  // Hilos: los nervios de luz que van del núcleo a cada punta. Por ellos sube el aviso de cada pisada.
+  // Hilos: los nervios de luz que van del núcleo a cada punta. Por ellos sube el aviso de cada
+  // pisada.
   const pHilo = prog(
     `${COMUN}layout(location=0) in vec4 A;layout(location=1) in vec4 B;layout(location=2) in vec4 D;layout(location=3) in vec4 P;out vec2 q;flat out vec4 K;flat out float g;out float w;
 void main(){float t=float(gl_VertexID>>1)/14.,l=float(gl_VertexID&1)*2.-1.;vec3 a=aVista(A.xyz),b=aVista(B.xyz),c=aVista(D.xyz),p=mix(mix(a,b,t),mix(b,c,t),t),T=mix(b-a,c-b,t);
@@ -754,7 +765,8 @@ void main(){float t=float(gl_VertexID>>1)/14.,l=float(gl_VertexID&1)*2.-1.;vec3 
     `${COMUN}in vec2 q;flat in vec4 K;flat in float g;in float w;out vec4 o;void main(){float a=exp(-q.y*q.y*5.)-.0067,x=(q.x-K.x)/.085,y=(q.x-K.z)/.085,s=K.y*exp(-x*x)+K.w*exp(-y*y);vec3 c=g<0.?brasa(-g*1.1)*a*1.4:(vec3(.10,.42,1.)*.16+vec3(.55,.88,1.)*s*1.5)*a*g*.42;o=vec4(c*bruma(w),0);}`,
   );
 
-  // Cilios: un vello de luz que late en ola alrededor del centro. Solo se ve de perfil, como en el microscopio.
+  // Cilios: un vello de luz que late en ola alrededor del centro. Solo se ve de perfil, como en el
+  // microscopio.
   const pCilio = prog(
     `${COMUN}uniform vec4 cad[8];uniform vec3 jig;uniform mat3 eje;uniform vec4 val;layout(location=0) in vec4 a;out vec2 q;out float w;flat out float k;
 void main(){float t=float(gl_VertexID>>1)/7.,l=float(gl_VertexID&1)*2.-1.;vec3 d=eje*a.xyz;float r=1.+dot(d,jig)+val.y*(d.z*d.z-.33),tapa=1.;for(int i=0;i<8;i++){if(cad[i].w==0.)continue;float c=dot(d,cad[i].xyz);r+=cad[i].w*exp(8.5*(c-1.));tapa*=1.-smoothstep(.86,.95,c);}
@@ -1119,7 +1131,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz)
     );
   };
 
-  // ---------- células: se calculan aquí, se ordenan de lejos a cerca y se mandan de una vez ----------
+  // ---------- células: se calculan aquí, se ordenan de lejos a cerca y se mandan de una vez
+  // ----------
   const tmp = F((MAXC + 1) * 16),
     llave = new Uint16Array(MAXC),
     cuentas = new Uint32Array(12290),
@@ -1161,7 +1174,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz)
       for (let k = 0; k < 16; k++) d[o + k] = tmp[q + k];
     }
   };
-  // punto de la curva de la pieza i a s metros de su arranque: centro, tangente y dos direcciones de lado
+  // punto de la curva de la pieza i a s metros de su arranque: centro, tangente y dos direcciones
+  // de lado
   let px = 0,
     py = 0,
     pz = 0,
@@ -2424,7 +2438,8 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;K=k;vec3 v=aVista(a.xyz)
     );
     gl.bindVertexArray(vSuelo);
     gl.drawElements(gl.TRIANGLES, nSuelo, gl.UNSIGNED_SHORT, 0);
-    // 3. sombras de contacto y reflejo (lo reflejado queda por debajo del suelo: se pinta solo donde está detrás)
+    // 3. sombras de contacto y reflejo (lo reflejado queda por debajo del suelo: se pinta solo
+    // donde está detrás)
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);

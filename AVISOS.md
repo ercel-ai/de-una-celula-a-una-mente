@@ -4,7 +4,11 @@
 
 **The Quick, Draw! Dataset**, publicado por Google, Inc. con licencia [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). <https://github.com/googlecreativelab/quickdraw-dataset>
 
-Con esos dibujos se entrenó la que dibuja. En este repositorio hay unos 42.000, pasados a otro formato: los 25.600 del examen y 5.120 que Google descartó, en `dibujo/registros/examen/`; 10.781 a los que pusieron nota los revisores, en `dibujo/registros/noche/valoraciones.json.gz`, junto con el comienzo de otros; y unos 500 ejemplos en `dibujo/datos.js` y su copia `web/datos-dibujo.js`.
+Con esos dibujos se entrenó la que dibuja. En este repositorio hay unos 42.000, pasados a otro formato: los 25.600 del examen y 5.120 que Google descartó, en `dibujo/registros/examen/`; 10.781 a los que pusieron nota los revisores, en `dibujo/registros/noche/valoraciones.json.gz`, junto con el comienzo de otros; unos 500 ejemplos en `dibujo/datos.js` y su copia `web/datos-dibujo.js`; y los 1.128 de la comparación con sketch-rnn, en `resultados/sketch-rnn/comienzos.json.gz`.
+
+## Una red de otros
+
+**sketch-rnn**, de Google. Sus pesos y el programa con el que se comprobó que aquí dibuja igual tienen licencia [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). No están en este repositorio: [de dónde se bajan](resultados/sketch-rnn/LEEME.md). Sí están los dibujos que hizo.
 
 ## Tipografía
 

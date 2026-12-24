@@ -1,192 +1,337 @@
-// Mide el símbolo de nueve placas con las reglas del examen grande: crece 100 pasos, se le arranca
-// un disco (radio 4 a 12, centro sobre la forma) y sigue hasta 2.000.
-// Uso: mide_placas red.bin veces [semilla] [salida.json]: con salida, guarda los valores y los
-// dibujos del caso del medio. Lee own.bin, sitio.bin y forma.bin (placas.npz). Los genes de las
-// placas son las formas 46 a 54.
-#include "nucleo.h"
+// Mide el símbolo escrito en nueve placas, con las reglas del examen de las letras: crece 100
+// pasos, se le arranca un disco (de 4 a 12 células de radio y con el centro sobre la forma) y sigue
+// hasta el paso 2.000.
+//
+//   g++ -O3 -march=native -ffast-math -fopenmp mide_placas.cpp -o mide_placas
+//   ./mide_placas red.bin veces [semilla=1] [salida.json] [opciones]
+//
+// Escribe un resumen y, si se le da un fichero de salida, guarda en él las medidas de cada vez y
+// tres dibujos de la vez que acaba en el medio: recién crecida, recién herida y al final.
+//
+// Opciones:
+//   --vigilia N         las células se duermen, y al nacer les quedan N pasos despiertas. La regla
+//                       publicada usa 120. Sin esta opción no se duerme ninguna
+//   --vigilia-herida N  pasos despiertas al recibir una herida; si falta, los mismos que al nacer
+//   --desgaste N        vigilia que se pierde al pasar de una célula a su vecina; si falta, 1
+//   --datos CARPETA     dónde están own.bin, sitio.bin y forma.bin; si falta, la actual
+//
+// Las órdenes de las medidas publicadas están en LEEME.md y en ../sueno/examina.sh.
+//
+// Cada placa es una forma más de la red, con sus genes y su propia hoja, y solo puede escribir en
+// su parcela: lo que se sale se borra en cada paso.
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <cmath>
+#include <memory>
+#include <numeric>
+#include <string>
 #include <vector>
-#include <algorithm>
 #include <omp.h>
+#include "../medir.h"
 using namespace std;
-static Red P;
-constexpr int N = 44;
-static int own[N * N], si[9][4];
-static uint8_t F[N * N];
-int main(int ac, char** av) {
-  auto lee = [](const char* n, void* p, size_t b) {
-    FILE* g = fopen(n, "rb");
-    if (!g || fread(p, 1, b, g) != b) {
-      perror(n);
-      exit(1);
+
+constexpr int PLACAS = 9;
+constexpr int PRIMERA_PLACA = 46;  // las formas 0 a 45 son las del examen
+constexpr int LIENZO = 44;         // células por lado del sitio donde se juntan las nueve
+constexpr int MARGEN = 2;          // lo que se recorta por cada lado al guardar el dibujo
+constexpr int PASO_DE_LA_HERIDA = 100;
+constexpr float BIEN = .9f;  // el parecido que se pide para darlo por bueno
+
+// Los pasos en los que se mide el parecido.
+static const vector<int> MEDIDAS = {30, 45, 60, 80, 100, 200, 300, 500, 1000, 2000};
+
+// En qué lugar de MEDIDAS está un paso, que tiene que ser uno de ellos.
+static size_t lugar_de(int paso) {
+  return find(MEDIDAS.begin(), MEDIDAS.end(), paso) - MEDIDAS.begin();
+}
+
+// De qué célula nace una placa, en su hoja, y dónde cae la esquina de esa hoja en el lienzo.
+struct Sitio {
+  int fila_semilla, columna_semilla;
+  int fila, columna;
+};
+
+struct Plano {
+  vector<int> parcelas;  // de qué placa es cada célula del lienzo, contando desde 1; 0, de ninguna
+  vector<Sitio> sitios;
+  vector<uint8_t> silueta;  // 1 en las células del símbolo entero
+
+  bool es_de_la_placa(int placa, int fila, int columna) const {
+    return fila >= 0 && columna >= 0 && fila < LIENZO && columna < LIENZO &&
+           parcelas[fila * LIENZO + columna] == placa + 1;
+  }
+};
+
+static Plano lee_plano(const string& carpeta) {
+  Plano plano{lee_fichero<int>(carpeta + "/own.bin"), lee_fichero<Sitio>(carpeta + "/sitio.bin"),
+              lee_fichero<uint8_t>(carpeta + "/forma.bin")};
+  if (plano.parcelas.size() != LIENZO * LIENZO || plano.sitios.size() != PLACAS ||
+      plano.silueta.size() != LIENZO * LIENZO)
+    falla("own.bin, sitio.bin o forma.bin no tienen el tamaño que toca");
+  return plano;
+}
+
+// Las nueve placas creciendo a la vez, cada una en su hoja.
+class Simbolo {
+ public:
+  Simbolo(const Red& red, const Plano& plano, const Sueno& sueno)
+      : red_(red), plano_(plano), sueno_(sueno) {
+    for (int placa = 0; placa < PLACAS; placa++) {
+      const Sitio& sitio = plano_.sitios[placa];
+      siembra(hojas_[placa], sitio.fila_semilla, sitio.columna_semilla);
+      reloj_nace(relojes_[placa], sitio.fila_semilla, sitio.columna_semilla, sueno_.regla);
     }
-    fclose(g);
-  };
-  lee("own.bin", own, sizeof own);
-  lee("sitio.bin", si, sizeof si);
-  lee("forma.bin", F, sizeof F);
-  lee(av[1], &P, sizeof P);
-  int R0 = atoi(av[2]);
-  uint64_t sem = ac > 3 ? atoll(av[3]) : 1;
-  {
-    f* q = (f*)&P;
-    for (size_t n : {(size_t)Y * H, (size_t)H, (size_t)H * C, (size_t)46 * H, (size_t)9 * H}) {
-      f m = 0;
-      for (size_t i = 0; i < n; i++) m = max(m, fabsf(q[i]));
-      double e = (double)m / 32767;
-      if (m > 0)
-        for (size_t i = 0; i < n; i++) q[i] = nearbyint(q[i] / e) * e;
-      q += n;
+  }
+
+  void anda(Azar& azar) {
+    for (int placa = 0; placa < PLACAS; placa++) {
+      paso(red_, PRIMERA_PLACA + placa, hojas_[placa], azar, cambios_, relojes_[placa], sueno_);
+      borra_lo_que_se_sale(placa);
     }
-  }  // 16 bits, como en la página
-  const vector<int> ps = {30, 45, 60, 80, 100, 200, 300, 500, 1000, 2000};
-  vector<vector<f>> v(ps.size() + 1, vector<f>(R0));
-  vector<f> rep(R0);
-  vector<vector<vector<uint8_t>>> dib(
-      R0, vector<vector<uint8_t>>(3));  // paso 100, recién herida, paso 2.000
-#pragma omp parallel for schedule(dynamic, 1)
-  for (int r = 0; r < R0; r++) {
-    Rng az{mezcla(sem * 1000003 + r) | 1}, he{mezcla(az.s ^ 0xabcdef) | 1};
-    for (int i = 0; i < 8; i++) az.n(), he.n();
-    vector<vector<f>> X(9, vector<f>(::R * ::R * C + 16));
-    Hueco w;
-    f* x[9];
-    for (int p = 0; p < 9; p++) {
-      x[p] = (f*)(((uintptr_t)X[p].data() + 63) & ~63ull);
-      siembra(x[p], si[p][0], si[p][1]);
-    }
-    auto en = [&](int p, int i, int j, int& u, int& c) {
-      u = i + si[p][2];
-      c = j + si[p][3];
-      return u >= 0 && c >= 0 && u < N && c < N && own[u * N + c] == p + 1;
-    };
-    auto ve = [&](vector<uint8_t>& a) {
-      a.assign(N * N, 0);
-      for (int p = 0; p < 9; p++)
-        for (int i = 0; i < S; i++)
-          for (int j = 0; j < S; j++) {
-            int u, c;
-            if (en(p, i, j, u, c) && x[p][id(i, j) * C] > .5f) a[u * N + c] = 1;
-          }
-    };
-    auto mide = [&] {
-      vector<uint8_t> a;
-      ve(a);
-      int y = 0, o = 0;
-      for (int i = 0; i < N * N; i++) {
-        y += a[i] && F[i];
-        o += a[i] || F[i];
-      }
-      return f(y) / o;
-    };
-    auto foto = [&] {
-      vector<uint8_t> g(1600, 0);
-      for (int p = 0; p < 9; p++)
-        for (int i = 0; i < S; i++)
-          for (int j = 0; j < S; j++) {
-            int u, c;
-            if (!en(p, i, j, u, c) || u < 2 || c < 2 || u >= 42 || c >= 42) continue;
-            const f* q = x[p] + id(i, j) * C;
-            int a = min(15, max(0, int(q[0] * 15 + .5f))),
-                h = min(15, max(0, int(q[2] * 15 + .5f)));
-            g[(u - 2) * 40 + c - 2] = a << 4 | h;
-          }
-      return g;
-    };
-    size_t k = 0;
-    vector<uint8_t> antes;
-    Disco d{};
-    for (int t = 1; t <= 2000; t++) {
-      for (int p = 0; p < 9; p++) {
-        paso(P, P.G[46 + p], x[p], az, w);
-        for (int i = 0; i < S; i++)
-          for (int j = 0; j < S; j++) {
-            int u, c;
-            if (!en(p, i, j, u, c))
-              for (int q = 0; q < C; q++) x[p][id(i, j) * C + q] = 0;
-          }
-      }
-      if (t == ps[k]) {
-        v[k][r] = mide();
-        if (t == 100) dib[r][0] = foto();
-        if (t == 2000) dib[r][2] = foto();
-        if (t == 200) {
-          vector<uint8_t> a;
-          ve(a);
-          int q = 0, b = 0;
-          for (int i = 0; i < N; i++)
-            for (int j = 0; j < N; j++)
-              if (d.en(i, j) && antes[i * N + j] && F[i * N + j]) {
-                q++;
-                b += a[i * N + j];
-              }
-          rep[r] = f(b) / max(1, q);
+  }
+
+  // El disco va en coordenadas del lienzo y puede tocar varias placas.
+  void hiere(const Disco& disco) {
+    for (int placa = 0; placa < PLACAS; placa++)
+      for (int i = 0; i < LADO; i++)
+        for (int j = 0; j < LADO; j++) {
+          if (!disco.tapa(i + plano_.sitios[placa].fila, j + plano_.sitios[placa].columna))
+            continue;
+          borra(placa, i, j);
+          relojes_[placa].vigilia[posicion(i, j)] = sueno_.regla.vigilia_tras_herida;
         }
-        k++;
+  }
+
+  // Las células del lienzo que se ven.
+  vector<uint8_t> visibles() const {
+    vector<uint8_t> se_ve(LIENZO * LIENZO, 0);
+    recorre_parcelas([&](int fila, int columna, const float* celula) {
+      if (celula[0] > SE_VE) se_ve[fila * LIENZO + columna] = 1;
+    });
+    return se_ve;
+  }
+
+  // Un byte por célula, sin el margen: el alfa en los cuatro bits altos y el tono en los bajos.
+  vector<uint8_t> dibujo() const {
+    vector<uint8_t> dibujo(CELULAS, 0);
+    recorre_parcelas([&](int fila, int columna, const float* celula) {
+      const int i = fila - MARGEN, j = columna - MARGEN;
+      if (i < 0 || j < 0 || i >= LADO || j >= LADO) return;
+      const int alfa = min(15, max(0, int(celula[0] * 15 + .5f)));
+      const int tono = min(15, max(0, int(celula[2] * 15 + .5f)));
+      dibujo[i * LADO + j] = alfa << 4 | tono;
+    });
+    return dibujo;
+  }
+
+ private:
+  const Red& red_;
+  const Plano& plano_;
+  const Sueno& sueno_;
+  alignas(64) float hojas_[PLACAS][NUMEROS_HOJA];
+  Reloj relojes_[PLACAS];
+  Cambios cambios_;
+
+  void borra(int placa, int i, int j) {
+    guarda(&hojas_[placa][posicion(i, j) * CANALES], Vector16{});
+  }
+
+  void borra_lo_que_se_sale(int placa) {
+    const Sitio& sitio = plano_.sitios[placa];
+    for (int i = 0; i < LADO; i++)
+      for (int j = 0; j < LADO; j++) {
+        if (plano_.es_de_la_placa(placa, i + sitio.fila, j + sitio.columna)) continue;
+        borra(placa, i, j);
+        relojes_[placa].vigilia[posicion(i, j)] = 0;
       }
-      if (t == 100) {
-        ve(antes);
-        do {
-          d.q = 4 + he.u() * 8;
-          d.cy = 3.5 + he.u() * 37;
-          d.cx = 3.5 + he.u() * 37;
-        } while (!F[int(d.cy + .5f) * N + int(d.cx + .5f)]);
-        for (int p = 0; p < 9; p++)
-          for (int i = 0; i < S; i++)
-            for (int j = 0; j < S; j++)
-              if (d.en(i + si[p][2], j + si[p][3]))
-                for (int q = 0; q < C; q++) x[p][id(i, j) * C + q] = 0;
-        v[ps.size()][r] = mide();
-        dib[r][1] = foto();
-      }
+  }
+
+  // Llama a haz(fila, columna, celula) con cada célula que está en su parcela, en coordenadas del
+  // lienzo.
+  template <class Haz>
+  void recorre_parcelas(Haz haz) const {
+    for (int placa = 0; placa < PLACAS; placa++)
+      for (int i = 0; i < LADO; i++)
+        for (int j = 0; j < LADO; j++) {
+          const int fila = i + plano_.sitios[placa].fila;
+          const int columna = j + plano_.sitios[placa].columna;
+          if (plano_.es_de_la_placa(placa, fila, columna))
+            haz(fila, columna, &hojas_[placa][posicion(i, j) * CANALES]);
+        }
+  }
+};
+
+static float parecido_con_la_silueta(const vector<uint8_t>& visibles,
+                                     const vector<uint8_t>& silueta) {
+  int en_los_dos = 0, en_alguno = 0;
+  for (size_t i = 0; i < silueta.size(); i++) {
+    en_los_dos += visibles[i] && silueta[i];
+    en_alguno += visibles[i] || silueta[i];
+  }
+  return float(en_los_dos) / en_alguno;
+}
+
+// El mismo radio y el mismo criterio que en las letras, pero en el lienzo, que es más grande.
+static Disco sortea_herida_en_el_lienzo(Azar& azar, const vector<uint8_t>& silueta) {
+  Disco disco;
+  do {
+    disco.radio = 4 + azar.entre_0_y_1() * 8;
+    disco.fila = 3.5 + azar.entre_0_y_1() * 37;
+    disco.columna = 3.5 + azar.entre_0_y_1() * 37;
+  } while (!silueta[int(disco.fila + .5f) * LIENZO + int(disco.columna + .5f)]);
+  return disco;
+}
+
+// De las células del símbolo que se veían y arrancó la herida, qué parte se ve ahora.
+static float repuesto(const vector<uint8_t>& antes, const vector<uint8_t>& ahora,
+                      const vector<uint8_t>& silueta, const Disco& herida) {
+  int arrancadas = 0, vuelven = 0;
+  for (int i = 0; i < LIENZO * LIENZO; i++)
+    if (herida.tapa(i / LIENZO, i % LIENZO) && antes[i] && silueta[i]) {
+      arrancadas++;
+      vuelven += ahora[i];
+    }
+  return float(vuelven) / max(1, arrancadas);
+}
+
+// Lo que se apunta de cada vez que se escribe el símbolo, desde cero y con su herida.
+struct Vez {
+  vector<float> parecidos;  // uno por cada paso de MEDIDAS
+  float parecido_recien_herida;
+  float repuesto;              // a los 100 pasos de la herida
+  vector<uint8_t> dibujos[3];  // recién crecida, recién herida y al final
+};
+
+static Vez mide_una_vez(const Red& red, const Plano& plano, const Sueno& sueno, uint64_t semilla,
+                        int repeticion) {
+  Azar azar, azar_herida;
+  prepara_azar(semilla, 0, repeticion, azar, azar_herida);
+  const auto simbolo = make_unique<Simbolo>(red, plano, sueno);
+  Vez vez;
+  vector<uint8_t> antes_de_la_herida;
+  Disco herida{};
+  for (int t = 1; t <= MEDIDAS.back(); t++) {
+    simbolo->anda(azar);
+    if (t == MEDIDAS[vez.parecidos.size()]) {
+      const vector<uint8_t> ahora = simbolo->visibles();
+      vez.parecidos.push_back(parecido_con_la_silueta(ahora, plano.silueta));
+      if (t == PASO_DE_LA_HERIDA + 100)
+        vez.repuesto = repuesto(antes_de_la_herida, ahora, plano.silueta, herida);
+    }
+    if (t == PASO_DE_LA_HERIDA) {
+      antes_de_la_herida = simbolo->visibles();
+      vez.dibujos[0] = simbolo->dibujo();
+      herida = sortea_herida_en_el_lienzo(azar_herida, plano.silueta);
+      simbolo->hiere(herida);
+      vez.parecido_recien_herida = parecido_con_la_silueta(simbolo->visibles(), plano.silueta);
+      vez.dibujos[1] = simbolo->dibujo();
     }
   }
-  auto di = [&](const char* n, int t, vector<f>& a) {
-    double s = 0;
-    int b = 0;
-    f p = 1;
-    for (f z : a) {
-      s += z;
-      b += z >= .9f;
-      p = min(p, z);
-    }
-    printf("%s %d: media %.3f, peor %.3f, %d de %d a 0,90 o mas\n", n, t, s / a.size(), p, b,
-           (int)a.size());
-  };
-  for (size_t i = 0; i < ps.size(); i++) {
-    if (ps[i] == 200) di("recien herida", 100, v[ps.size()]);
-    di("paso", ps[i], v[i]);
+  vez.dibujos[2] = simbolo->dibujo();
+  return vez;
+}
+
+// La misma medida de todas las veces, en fila.
+template <class Cual>
+static vector<float> de_cada_vez(const vector<Vez>& veces, Cual cual) {
+  vector<float> valores;
+  for (const Vez& vez : veces) valores.push_back(cual(vez));
+  return valores;
+}
+
+static vector<float> parecidos_en_el_paso(const vector<Vez>& veces, int paso) {
+  const size_t lugar = lugar_de(paso);
+  return de_cada_vez(veces, [=](const Vez& vez) { return vez.parecidos[lugar]; });
+}
+
+static vector<float> parecidos_recien_herida(const vector<Vez>& veces) {
+  return de_cada_vez(veces, [](const Vez& vez) { return vez.parecido_recien_herida; });
+}
+
+static vector<float> repuestos(const vector<Vez>& veces) {
+  return de_cada_vez(veces, [](const Vez& vez) { return vez.repuesto; });
+}
+
+// La vez que queda en el medio al ordenarlas por cómo acaban.
+static int la_del_medio(const vector<Vez>& veces) {
+  const vector<float> finales = parecidos_en_el_paso(veces, MEDIDAS.back());
+  vector<int> orden(finales.size());
+  iota(orden.begin(), orden.end(), 0);
+  sort(orden.begin(), orden.end(), [&](int a, int b) { return finales[a] < finales[b]; });
+  return orden[orden.size() / 2];
+}
+
+static void resume(const char* que, int paso, const vector<float>& parecidos) {
+  double suma = 0;
+  int bien = 0;
+  float peor = 1;
+  for (const float valor : parecidos) {
+    suma += valor;
+    bien += valor >= BIEN;
+    peor = min(peor, valor);
   }
-  double s = 0;
-  for (f z : rep) s += z;
-  if (ac > 4) {
-    vector<int> o(R0);
-    for (int i = 0; i < R0; i++) o[i] = i;
-    sort(o.begin(), o.end(),
-         [&](int a, int b) { return v[ps.size() - 1][a] < v[ps.size() - 1][b]; });
-    int m = o[R0 / 2];
-    FILE* g = fopen(av[4], "w");
-    auto li = [&](const char* n, vector<f>& a) {
-      fprintf(g, "\"%s\":[", n);
-      for (int i = 0; i < R0; i++) fprintf(g, "%s%.3f", i ? "," : "", a[i]);
-      fprintf(g, "],");
-    };
-    fprintf(g, "{");
-    li("p100", v[4]);
-    li("herida", v[ps.size()]);
-    li("p200", v[5]);
-    li("p2000", v.at(ps.size() - 1));
-    li("repuesto", rep);
-    fprintf(g, "\"medio\":%d,\"dibujos\":[", m);
-    for (int q = 0; q < 3; q++) {
-      fprintf(g, "%s[", q ? "," : "");
-      for (int i = 0; i < 1600; i++) fprintf(g, "%s%d", i ? "," : "", dib[m][q][i]);
-      fprintf(g, "]");
-    }
-    fprintf(g, "]}\n");
-    fclose(g);
+  printf("%s %d: media %.3f, peor %.3f, %d de %zu a 0,90 o mas\n", que, paso,
+         suma / parecidos.size(), peor, bien, parecidos.size());
+}
+
+static void escribe_resumen(const vector<Vez>& veces) {
+  for (const int paso : MEDIDAS) {
+    resume("paso", paso, parecidos_en_el_paso(veces, paso));
+    if (paso == PASO_DE_LA_HERIDA) resume("recien herida", paso, parecidos_recien_herida(veces));
   }
-  printf("celulas arrancadas que vuelven en 100 pasos: %.1f de cada 100\n", 100 * s / R0);
+  double suma = 0;
+  for (const Vez& vez : veces) suma += vez.repuesto;
+  printf("celulas arrancadas que vuelven en 100 pasos: %.1f de cada 100\n",
+         100 * suma / veces.size());
+}
+
+static void escribe_lista(FILE* salida, const char* nombre, const vector<float>& valores) {
+  fprintf(salida, "\"%s\":[", nombre);
+  for (size_t i = 0; i < valores.size(); i++) fprintf(salida, "%s%.3f", i ? "," : "", valores[i]);
+  fprintf(salida, "],");
+}
+
+static void escribe_json(const string& ruta, const vector<Vez>& veces) {
+  FILE* salida = fopen(ruta.c_str(), "w");
+  if (!salida) falla("no puedo escribir en " + ruta);
+  const int medio = la_del_medio(veces);
+  fprintf(salida, "{");
+  escribe_lista(salida, "p100", parecidos_en_el_paso(veces, 100));
+  escribe_lista(salida, "herida", parecidos_recien_herida(veces));
+  escribe_lista(salida, "p200", parecidos_en_el_paso(veces, 200));
+  escribe_lista(salida, "p2000", parecidos_en_el_paso(veces, 2000));
+  escribe_lista(salida, "repuesto", repuestos(veces));
+  fprintf(salida, "\"medio\":%d,\"dibujos\":[", medio);
+  for (int cual = 0; cual < 3; cual++) {
+    fprintf(salida, "%s[", cual ? "," : "");
+    for (int i = 0; i < CELULAS; i++)
+      fprintf(salida, "%s%d", i ? "," : "", veces[medio].dibujos[cual][i]);
+    fprintf(salida, "]");
+  }
+  fprintf(salida, "]}\n");
+  fclose(salida);
+}
+
+int main(int argc, char** argv) {
+  const Orden orden(argc, argv, {"--vigilia", "--vigilia-herida", "--desgaste", "--datos"}, {});
+  const vector<string>& sueltos = orden.sueltos;
+  if (sueltos.size() < 2)
+    falla("uso: mide_placas red.bin veces [semilla] [salida.json] [opciones]");
+  Red red;
+  lee_red(sueltos[0], red);
+  // En la página, los genes de las letras y los de las placas van en bloques distintos.
+  redondea_red(red, {PRIMERA_PLACA, PLACAS});
+  const Plano plano = lee_plano(orden.texto("--datos", "."));
+  const Sueno sueno = lee_sueno(orden);
+  const int cuantas = atoi(sueltos[1].c_str());
+  if (cuantas < 1) falla("hay que medirlo al menos una vez");
+  const uint64_t semilla = sueltos.size() > 2 ? strtoull(sueltos[2].c_str(), nullptr, 10) : 1;
+
+  vector<Vez> veces(cuantas);
+#pragma omp parallel for schedule(dynamic, 1)
+  for (int i = 0; i < cuantas; i++) veces[i] = mide_una_vez(red, plano, sueno, semilla, i);
+
+  escribe_resumen(veces);
+  if (sueltos.size() > 3) escribe_json(sueltos[3], veces);
 }

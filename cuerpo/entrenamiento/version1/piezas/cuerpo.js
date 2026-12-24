@@ -1,6 +1,8 @@
 // «Cuerpo»: cada trozo de la criatura lleva la misma red, y solo habla con los trozos que toca.
-// Aquí está la pieza: arranca a los obreros (física y redes), junta sus cuadros, cuenta la historia y atiende al dedo.
-// La imagen está en escena.js; la física y la red, en obrero.js y motor.js; los números entrenados, en red.js.
+// Aquí está la pieza: arranca a los obreros (física y redes), junta sus cuadros, cuenta la historia
+// y atiende al dedo.
+// La imagen está en escena.js; la física y la red, en obrero.js y motor.js; los números entrenados,
+// en red.js.
 window.PIEZAS = window.PIEZAS || {};
 window.PIEZAS.cuerpo = (() => {
   const Q = new URLSearchParams(location.search),
@@ -410,7 +412,8 @@ window.PIEZAS.cuerpo = (() => {
   // ---------- historia ----------
   let desmon = -1,
     ap = -1,
-    tMano = 0; // instante en que se desmontó entera; reloj del reaprendizaje; tiempo sin tocar la luz
+    // instante en que se desmontó entera; reloj del reaprendizaje; tiempo sin tocar la luz
+    tMano = 0;
   // a qué frase se vuelve cuando acaba un suceso: la que sea verdad en ese momento
   const reposo = () =>
     habla() ||
@@ -454,7 +457,8 @@ window.PIEZAS.cuerpo = (() => {
   const camara = (d, p, s = 1.6) => {
     camMeta = { d, p, s };
   };
-  // cuánto oye cada trozo a sus vecinos, en todos los cuerpos a la vez: 1, todo; 0, mensajes cortados
+  // cuánto oye cada trozo a sus vecinos, en todos los cuerpos a la vez: 1, todo; 0, mensajes
+  // cortados
   function ponNervio(v) {
     v = lim(+v || 0, 0, 1);
     const antes = mudo(),
@@ -585,7 +589,8 @@ window.PIEZAS.cuerpo = (() => {
       tf > 5
     )
       ponFase(reposo());
-    // cables cruzados: caen, y se les pone el entrenamiento de verdad que hizo falta para volver a andar. Lleva su propio reloj: tocar otra cosa no lo corta
+    // cables cruzados: caen, y se les pone el entrenamiento de verdad que hizo falta para volver a
+    // andar. Lleva su propio reloj: tocar otra cosa no lo corta
     if (ap >= 0) {
       ap += dt;
       if (ap > 4.6 && fase === 'cruce') {
@@ -797,7 +802,8 @@ window.PIEZAS.cuerpo = (() => {
     est.real = 0;
     if (real > 0 && real < 1500) ajusta(real);
   }
-  // si el aparato no llega a sesenta imágenes por segundo, baja la resolución; si bajarla no ayuda, la devuelve
+  // si el aparato no llega a sesenta imágenes por segundo, baja la resolución; si bajarla no ayuda,
+  // la devuelve
   const nit = { v: 1, m: 16, n: 0, t: 0, pasos: 0, antes: 0, quieto: false };
   function ajusta(ms) {
     nit.m += (Math.min(ms, 400) - nit.m) * (ms > 100 ? 0.3 : 0.09);
@@ -868,7 +874,8 @@ window.PIEZAS.cuerpo = (() => {
       mejor = 1e9,
       ml = null,
       mt = 0;
-    // manda lo que está delante: una pata que cruza por encima del centro se agarra antes que el centro
+    // manda lo que está delante: una pata que cruza por encima del centro se agarra antes que el
+    // centro
     const c0 = pos(0),
       v0 = [c0[0] - o[0], c0[1] - o[1], c0[2] - o[2]],
       t0 = v0[0] * d[0] + v0[1] * d[1] + v0[2] * d[2],
@@ -1437,7 +1444,8 @@ window.PIEZAS.cuerpo = (() => {
         return true;
       });
     },
-    // cada vez que arranca, la historia empieza desde el principio. Con azar:true se ve lo mismo que se examina: nadie corta el cable por ti y a la que se atasca no se la empuja
+    // cada vez que arranca, la historia empieza desde el principio. Con azar:true se ve lo mismo
+    // que se examina: nadie corta el cable por ti y a la que se atasca no se la empuja
     arranca(o = {}) {
       if (!esc) {
         if (o.solo && o.alAcabar) setTimeout(o.alAcabar, 2500);
@@ -1499,7 +1507,8 @@ window.PIEZAS.cuerpo = (() => {
       sec.classList.remove('cuerpo', 'cuerpo-lista');
     },
     sonido: ponSonido,
-    // la ingeniería a la vista: quitarle los mensajes, contar lo que calcula, enseñar el código que corre y abrir el panel
+    // la ingeniería a la vista: quitarle los mensajes, contar lo que calcula, enseñar el código que
+    // corre y abrir el panel
     quitado() {
       return esc ? mudo() : false;
     }, // ¿tiene ahora mismo el cable cortado?
@@ -1547,7 +1556,8 @@ window.PIEZAS.cuerpo = (() => {
     dentro(si) {
       if (esc && panel !== !!si) accion.dentro();
     },
-    // repite el examen aquí mismo, en otro obrero, con 96 cuerpos sorteados en este momento. Si el aparato va lento, para a los 15 segundos con los que lleve
+    // repite el examen aquí mismo, en otro obrero, con 96 cuerpos sorteados en este momento. Si el
+    // aparato va lento, para a los 15 segundos con los que lleve
     examen(
       avisa,
       { total = 96, semilla = crypto.getRandomValues(new Uint32Array(1))[0] >>> 1 } = {},

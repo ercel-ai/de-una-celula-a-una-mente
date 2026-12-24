@@ -1,5 +1,6 @@
 // La calma: lo pesado se trocea y se hace a ratos, para que la película no dé tirones.
-// Si alguien ya está esperando una pieza (CALMA.prisa), va seguido. En las pruebas (?prueba), también.
+// Si alguien ya está esperando una pieza (CALMA.prisa), va seguido. En las pruebas (?prueba),
+// también.
 {
   const prueba = /[?&]prueba/.test(location.search),
     pide = window.requestIdleCallback,
@@ -25,13 +26,15 @@
     prueba,
     prisa: prueba ? 1 : 0,
     espera,
-    // mientras no sea 0, la tarjeta está preparando algo: quien vaya a leer de ella, que lo deje para el fotograma siguiente
+    // mientras no sea 0, la tarjeta está preparando algo: quien vaya a leer de ella, que lo deje
+    // para el fotograma siguiente
     arde: 0,
     // ¿se ha gastado ya este rato?
     get harta() {
       return ya() > hasta;
     },
-    // cede el hilo y vuelve cuando el navegador tiene un hueco. Donde no se sabe cuándo lo hay, justo después de pintar
+    // cede el hilo y vuelve cuando el navegador tiene un hueco. Donde no se sabe cuándo lo hay,
+    // justo después de pintar
     cede: () =>
       new Promise((r) => {
         const v = (ms) => {
@@ -58,7 +61,8 @@
         C.prisa--;
       }
     },
-    // un trabajo escrito como generador (function*, con un yield de vez en cuando): deUna lo hace seguido; aRatos, cediendo el hilo
+    // un trabajo escrito como generador (function*, con un yield de vez en cuando): deUna lo hace
+    // seguido; aRatos, cediendo el hilo
     deUna(g) {
       let r;
       while (!(r = g.next()).done);
@@ -96,7 +100,8 @@
       }
       return d;
     },
-    // un programa de dibujo que no espera a nadie: se pide ya, y se remata la primera vez que se usa. alta(p,u) deja puesto lo que sea fijo
+    // un programa de dibujo que no espera a nadie: se pide ya, y se remata la primera vez que se
+    // usa. alta(p,u) deja puesto lo que sea fijo
     programa(gl, vs, fs, alta) {
       gl.aLaVez ??= gl.getExtension('KHR_parallel_shader_compile') || 0;
       const p = gl.createProgram(),
@@ -137,7 +142,8 @@
         },
       };
     },
-    // espera a que la tarjeta acabe con lo que ya se le ha pedido. Así, la primera pregunta que se le haga no deja a la página parada
+    // espera a que la tarjeta acabe con lo que ya se le ha pedido. Así, la primera pregunta que se
+    // le haga no deja a la página parada
     async vacia(gl, n = 250) {
       const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (!s) return;
@@ -170,8 +176,11 @@
         q.u;
       }
     },
-    // calienta: llama a pinta, pero solo deja salir un dibujo por vez, el primero que la tarjeta no haya hecho nunca (programa, mezcla, lienzo y forma de los datos),
-    // y en 4 × 4 píxeles. Así lo prepara todo en un rato tranquilo, y no en mitad de la película. Con prisa salen todos de una vez, y no se espera por ellos más de un segundo. Un lienzo dice de qué clase es en su campo «clase»
+    // calienta: llama a pinta, pero solo deja salir un dibujo por vez, el primero que la tarjeta no
+    // haya hecho nunca (programa, mezcla, lienzo y forma de los datos),
+    // y en 4 × 4 píxeles. Así lo prepara todo en un rato tranquilo, y no en mitad de la película.
+    // Con prisa salen todos de una vez, y no se espera por ellos más de un segundo. Un lienzo dice
+    // de qué clase es en su campo «clase»
     async calienta(gl, pinta, vale = () => true, cada = 4) {
       if (prueba) return;
       const { vistos, ids } = (gl.caliente ??= { vistos: new Set(), ids: new WeakMap() });

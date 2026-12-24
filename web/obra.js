@@ -1,4 +1,5 @@
-// El director: un solo plano continuo. Lleva las células de una pieza a la siguiente y dibuja el final.
+// El director: un solo plano continuo. Lleva las células de una pieza a la siguiente y dibuja el
+// final.
 // Orden: pequeñas utilidades, el vuelo, el final, la portada como pieza, el recorrido.
 {
   const V = window.VIDA;
@@ -29,13 +30,38 @@
 
     // ---------- el vuelo entre piezas ----------
     const pVuelo = prog(
-      `layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform float k,t,dpr;uniform vec2 pant;
-out vec2 uv;flat out vec4 est,oc;flat out float act,px,fade,sem;out vec3 mundo;
-void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float e=clamp(k*1.5-c.y*.5,0.,1.),s=e*e*e*(e*(e*6.-15.)+10.),m=sin(3.14159*s);
- vec2 d=b.xy-a.xy,p=mix(a.xy,b.xy,s)+vec2(-d.y,d.x)*.20*m*(c.z-.5)*2.+vec2(cos(c.x*40.+t*1.3),sin(c.x*57.+t*1.1))*m*pant.y*.07;
- p.y-=m*pant.y*.05*c.x;float r=mix(a.z,b.z,s)*(1.+.7*m*c.x);px=r*dpr;float ext=r*(1.+2.5/max(px,1.));
- est=vec4(1,.5,mix(a.w,b.w,s),0);oc=vec4(c.z-.5,c.x-.5,0,0)*1.4;act=m*.55*step(.55,c.z);fade=1.;sem=c.x;mundo=vec3((p-pant*.5)*vec2(1,-1)/pant.y*200.,0);
- vec2 q=p+uv*vec2(1,-1)*ext;uv*=ext/max(r,.01);gl_Position=vec4(q/pant*vec2(2,-2)+vec2(-1,1),0,1);if(r<.05)gl_Position=vec4(2,2,2,1);}`,
+      `
+        layout(location = 0) in vec4 a;
+        layout(location = 1) in vec4 b;
+        layout(location = 2) in vec4 c;
+        uniform float k, t, dpr;
+        uniform vec2 pant;
+        out vec2 uv;
+        flat out vec4 est, oc;
+        flat out float act, px, fade, sem;
+        out vec3 mundo;
+        void main() {
+          uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+          float e = clamp(k * 1.5 - c.y * .5, 0., 1.), s = e * e * e * (e * (e * 6. - 15.) + 10.),
+                m = sin(3.14159 * s);
+          vec2 d = b.xy - a.xy,
+               p = mix(a.xy, b.xy, s) + vec2(-d.y, d.x) * .20 * m * (c.z - .5) * 2. +
+                   vec2(cos(c.x * 40. + t * 1.3), sin(c.x * 57. + t * 1.1)) * m * pant.y * .07;
+          p.y -= m * pant.y * .05 * c.x;
+          float r = mix(a.z, b.z, s) * (1. + .7 * m * c.x);
+          px = r * dpr;
+          float ext = r * (1. + 2.5 / max(px, 1.));
+          est = vec4(1, .5, mix(a.w, b.w, s), 0);
+          oc = vec4(c.z - .5, c.x - .5, 0, 0) * 1.4;
+          act = m * .55 * step(.55, c.z);
+          fade = 1.;
+          sem = c.x;
+          mundo = vec3((p - pant * .5) * vec2(1, -1) / pant.y * 200., 0);
+          vec2 q = p + uv * vec2(1, -1) * ext;
+          uv *= ext / max(r, .01);
+          gl_Position = vec4(q / pant * vec2(2, -2) + vec2(-1, 1), 0, 1);
+          if (r < .05) gl_Position = vec4(2, 2, 2, 1);
+        }`,
       FSCEL,
     );
     const vao = gl.createVertexArray(),
@@ -102,6 +128,52 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float e=clamp(k*1.5-c.y*
     };
 
     // ---------- el final: todos los números a la vista ----------
+    // lo que está escribiendo la red, al lado de sus números: cada célula, una esfera
+    const pMini = prog(
+      `
+        uniform vec4 caja;
+        out vec2 v;
+        void main() {
+          vec2 u = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+          v = vec2(u.x, 1. - u.y);
+          gl_Position = vec4(caja.xy + (u * 2. - 1.) * caja.zw, 0, 1);
+        }`,
+      `
+        in vec2 v;
+        uniform sampler2D s;
+        uniform float luz;
+        out vec4 o;
+        float az(vec2 p) {
+          return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+        }
+        void main() {
+          ivec2 T = textureSize(s, 0);
+          vec2 g = v * vec2(T);
+          ivec2 c = ivec2(floor(g));
+          vec3 col = vec3(0);
+          float w = length(vec2(dFdx(g.x), dFdy(g.y)));
+          for (int j = -1; j < 2; j++)
+            for (int i = -1; i < 2; i++) {
+              ivec2 q = c + ivec2(i, j);
+              if (q.x < 0 || q.y < 0 || q.x >= T.x || q.y >= T.y) continue;
+              vec4 e = texelFetch(s, q, 0);
+              float a = clamp(e.r, 0., 1.3), h = az(vec2(q) + .5),
+                    r = .68 * smoothstep(.10, .85, a) * (.86 + .28 * h);
+              if (r < .05) continue;
+              vec2 d = (g - vec2(q) - .5 - (vec2(h, az(vec2(q) + 4.1)) - .5) * .3) / r;
+              float l = length(d), m = 1. - smoothstep(1. - w / r, 1. + w / r * .3, l);
+              if (m <= 0.) continue;
+              float z = sqrt(max(0., 1. - l * l)), hu = clamp(e.b, 0., 1.) + (h - .5) * .16;
+              vec3 n = vec3(d.x, -d.y, z);
+              vec3 k = mix(vec3(.030, .055, .62), vec3(.055, .24, .93), smoothstep(0., .42, hu));
+              k = mix(k, vec3(.22, .67, .90), smoothstep(.36, .80, hu));
+              k = mix(k, vec3(.66, .90, 1.), .8 * smoothstep(.86, 1.15, hu));
+              float dif = .25 + .9 * max(0., dot(n, normalize(vec3(-.45, .75, .62))));
+              col = max(col, (k * dif * 1.5 + vec3(.16, .48, 1.) * pow(1. - z, 2.6) * .3) * m);
+            }
+          o = vec4(col * luz, 0);
+        }`,
+    );
     const NOMBRE = {
         crece: 'La que escribe',
         cuerpo: 'La que anda',
@@ -110,30 +182,128 @@ void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float e=clamp(k*1.5-c.y*
       },
       ANCHO = 2048;
     const pLuz = prog(
-      `layout(location=0) in vec2 q;layout(location=1) in float w;uniform vec2 sitio,lado;uniform vec3 bola,dedo,elig;uniform float masa,relieve,alzado,niebla,nucleo,enc,suma,sentido,esf,R,t,alto,brillo,brilloE,gira;uniform vec4 onda;uniform float logo,cultivo;uniform sampler2D placas,tejido;uniform int centro;${CAM}flat out vec3 col;flat out float tam;
-uint hs(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}float az(int i,uint s){return float(hs(uint(i)*747796405u+s*2891336453u)>>8u)/16777216.;}
-void main(){int i=gl_VertexID;float m=abs(w);
- vec3 a=vec3(q+sitio,relieve*enc*(m*m*.8+m*.3)*alzado);float h1=az(i,1u),h2=az(i,2u),h3=az(i,3u),h4=az(i,4u);
- float wv=0.;if(onda.x>0.){vec2 qo=(a.xy-vec2(0.,onda.y))/onda.z;float dw=length(qo*vec2(1.,.8))+.05*sin(qo.x*9.+onda.w)+.04*sin(qo.y*11.-onda.w*1.3);wv=exp(-pow((fract(dw*1.6-onda.w*.34)-.5)*5.4,2.))*onda.x;a.z+=wv*onda.z*(.02+.19*pow(h3,6.))*(.35+m);}
- float u=h1*2.-1.,f=h2*6.2831853+gira;vec3 n=vec3(sqrt(1.-u*u)*cos(f),u,sqrt(1.-u*u)*sin(f));
- vec3 b=bola+(centro==1?vec3(.20,.20,.62)*R+n*R*.26*pow(h3,.4):n*R*(h3<.8?1.-.012*h4:pow((h3-.8)*5.,.4)));
- float e=clamp(esf*1.7-h4*.7,0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);
- // al final, la red de la portada vuelve a cultivar el símbolo de Ercel, y cada número va a un punto de sus placas cuando allí ya hay una célula viva
- vec4 pl=texelFetch(placas,ivec2(int(az(i,5u)*256.),int(az(i,6u)*256.)),0);float l=clamp(logo*1.6-h2*.6,0.,1.);if(cultivo>0.)l=min(l,clamp(texture(tejido,(vec2(pl.x*.5+.5,.5-pl.y*.5)*37.+3.5)/44.).r*1.5-h2*.4,0.,1.));l=l*l*l*(l*(l*6.-15.)+10.);
- vec3 fl=bola+vec3(pl.xy*1.12*R,(h4-.5)*R*.10*pl.z);b=mix(b,fl,l)+n*l*(1.-l)*4.*R*.22*h3;
- vec3 p=mix(a,b,e);float g=e*(1.-e)*4.,an=g*1.3;vec3 pb=p-bola;pb.xz=mix(pb.xz,mat2(cos(an),sin(an),-sin(an),cos(an))*pb.xz,e);p=pb+bola+n*g*R*.35*h3;
- float on=smoothstep(0.,.12,enc*1.12-(.5+sentido*q.y/lado.y)*.75-h1*.25),br=(.05+1.5*m*m+.35*m)*suma;br=mix(br,br*br*.42+.010,masa);br*=1.+.25*sin(t*1.7+h2*40.);
- br*=1.+onda.x*(wv*wv*(.75+2.2*m+9.*smoothstep(.90,1.,h3))-.78);float dd=length(a.xy-dedo.xy)/max(dedo.z,.01),toque=(1.-e)*exp(-dd*dd);p.z+=toque*dedo.z*.30*(.35+h3);br+=toque*(.5+2.2*m);
- vec3 c=w>0.?mix(vec3(.10,.38,.95),vec3(.42,.84,1.),m):mix(vec3(.07,.12,.80),vec3(.40,.22,1.),m);
- if(onda.x>0.)c=mix(c,vec3(1.,.62,.44),onda.x*wv*smoothstep(.93,1.,h3)*.85);
- vec3 vis=normalize(ojo-p);float fr=dot(n,vis),dif=.10+.9*max(0.,dot(n,normalize(vec3(-.45,.75,.62)))),rim=pow(1.-abs(fr),3.);
- vec3 nw=n+.55*vec3(sin(n.y*3.1+t*.35),sin(n.z*2.7-t*.28),sin(n.x*3.3+t*.31));float ve=.5+.5*sin(nw.x*4.2+2.1*sin(nw.y*3.6)+t*.2),ov=.5+.5*sin(nw.z*5.1+1.7*sin(nw.x*4.4)-t*.17);vec3 ce=mix(mix(vec3(.10,.30,1.),vec3(.36,.86,1.),ve),vec3(.62,.34,1.),ov*ov*.75);ce=mix(ce,vec3(1.,.70,.52),pow(ve*ov,3.)*.55)*(.30+1.5*pow(ve*(1.-.5*ov),1.6)+.25*m)*(dif*.85+.18)+vec3(.45,.82,1.)*rim*1.9;ce*=(fr<0.?.22:1.)*(.55+m);if(centro==1)ce=vec3(.55,.86,1.)*(.35+m)*nucleo*mix(1.,.12,l);if(l>0.)ce=mix(ce,mix(vec3(.30,.78,1.),vec3(.06,.26,1.),clamp(pl.x*.5+.5,0.,1.))*(.35+1.1*m+.5*pl.w)*2.3,l*(centro==1?.9:1.));
- bool este=elig.z>.5&&abs(q.x-elig.x)<.1&&abs(q.y-elig.y)<.1;
- float ds=length(ojo-p),nie=exp(-ds*niebla);vec3 k=mix(c*br*brillo*nie,ce*brilloE,e);if(este)k=vec3(9.,3.5,1.6);
- vec4 pp=pro(p);gl_Position=pp;float z=mix(.40,.34,e)*foco.y/max(pp.w,.01)*alto;if(este)z=max(z*2.2,9.);tam=max(z,1.6);gl_PointSize=min(tam,300.);col=k*on*min(1.,z*z/(tam*tam));if(on<.01||pp.w<.1)gl_Position=vec4(2,2,2,1);}`,
-      `flat in vec3 col;flat in float tam;out vec4 o;void main(){vec2 u=gl_PointCoord*2.-1.;float d=length(u),a=1.-smoothstep(1.-min(.9,3./tam),1.,d);if(tam>6.){float z=sqrt(max(0.,1.-d*d));a*=.35+.65*z+1.2*exp(-dot(u-vec2(-.3,-.35),u-vec2(-.3,-.35))*14.);}o=vec4(col*a,a);}`,
+      `
+        layout(location = 0) in vec2 q;
+        layout(location = 1) in float w;
+        uniform vec2 sitio, lado;
+        uniform vec3 bola, dedo, elig;
+        uniform float masa, relieve, alzado, niebla, nucleo, enc, suma, sentido, esf, R, t, alto,
+            brillo, brilloE, gira;
+        uniform vec4 onda;
+        uniform vec3 tinte;
+        uniform float logo, cultivo;
+        uniform sampler2D placas, tejido;
+        uniform int centro;
+        ${CAM}flat out vec3 col;
+        flat out float tam;
+        uint hs(uint x) {
+          x ^= x >> 16u;
+          x *= 0x7feb352du;
+          x ^= x >> 15u;
+          x *= 0x846ca68bu;
+          x ^= x >> 16u;
+          return x;
+        }
+        float az(int i, uint s) {
+          return float(hs(uint(i) * 747796405u + s * 2891336453u) >> 8u) / 16777216.;
+        }
+        void main() {
+          int i = gl_VertexID;
+          float m = abs(w);
+          vec3 a = vec3(q + sitio, relieve * enc * (m * m * .8 + m * .3) * alzado);
+          float h1 = az(i, 1u), h2 = az(i, 2u), h3 = az(i, 3u), h4 = az(i, 4u);
+          float wv = 0.;
+          if (onda.x > 0.) {
+            vec2 qo = (a.xy - vec2(0., onda.y)) / onda.z;
+            float dw = length(qo * vec2(1., .8)) + .05 * sin(qo.x * 9. + onda.w) +
+                       .04 * sin(qo.y * 11. - onda.w * 1.3);
+            wv = exp(-pow((fract(dw * 1.6 - onda.w * .34) - .5) * 5.4, 2.)) * onda.x;
+            a.z += wv * onda.z * (.02 + .19 * pow(h3, 6.)) * (.35 + m);
+          }
+          float u = h1 * 2. - 1., f = h2 * 6.2831853 + gira;
+          vec3 n = vec3(sqrt(1. - u * u) * cos(f), u, sqrt(1. - u * u) * sin(f));
+          vec3 b = bola + (centro == 1 ? vec3(.20, .20, .62) * R + n * R * .26 * pow(h3, .4)
+                                       : n * R * (h3 < .8 ? 1. - .012 * h4 : pow((h3 - .8) * 5., .4)));
+          float e = clamp(esf * 1.7 - h4 * .7, 0., 1.);
+          e = e * e * e * (e * (e * 6. - 15.) + 10.);
+          // al final, la red de la portada vuelve a cultivar el símbolo de Ercel, y cada número va a un punto de sus placas cuando allí ya hay una célula viva
+          vec4 pl = texelFetch(placas, ivec2(int(az(i, 5u) * 256.), int(az(i, 6u) * 256.)), 0);
+          float l = clamp(logo * 1.6 - h2 * .6, 0., 1.);
+          if (cultivo > 0.)
+            l = min(l,
+                    clamp(texture(tejido, (vec2(pl.x * .5 + .5, .5 - pl.y * .5) * 37. + 3.5) / 44.).r *
+                                  1.5 -
+                              h2 * .4,
+                          0., 1.));
+          l = l * l * l * (l * (l * 6. - 15.) + 10.);
+          vec3 fl = bola + vec3(pl.xy * 1.12 * R, (h4 - .5) * R * .10 * pl.z);
+          b = mix(b, fl, l) + n * l * (1. - l) * 4. * R * .22 * h3;
+          vec3 p = mix(a, b, e);
+          float g = e * (1. - e) * 4., an = g * 1.3;
+          vec3 pb = p - bola;
+          pb.xz = mix(pb.xz, mat2(cos(an), sin(an), -sin(an), cos(an)) * pb.xz, e);
+          p = pb + bola + n * g * R * .35 * h3;
+          float on = smoothstep(0., .12, enc * 1.12 - (.5 + sentido * q.y / lado.y) * .75 - h1 * .25),
+                br = (.05 + 1.5 * m * m + .35 * m) * suma;
+          br = mix(br, br * br * .42 + .010, masa);
+          br *= 1. + .25 * sin(t * 1.7 + h2 * 40.);
+          br *= 1. + onda.x * (wv * wv * (.75 + 2.2 * m + 9. * smoothstep(.90, 1., h3)) - .78);
+          float dd = length(a.xy - dedo.xy) / max(dedo.z, .01), toque = (1. - e) * exp(-dd * dd);
+          p.z += toque * dedo.z * .30 * (.35 + h3);
+          br += toque * (.5 + 2.2 * m);
+          vec3 c = w > 0. ? mix(vec3(.10, .38, .95), vec3(.42, .84, 1.), m)
+                          : mix(vec3(.07, .12, .80), vec3(.40, .22, 1.), m);
+          c = mix(c, tinte * (w > 0. ? .42 + m : .20 + .85 * m), .72);
+          if (onda.x > 0.) c = mix(c, vec3(1., .62, .44), onda.x * wv * smoothstep(.93, 1., h3) * .85);
+          vec3 vis = normalize(ojo - p);
+          float fr = dot(n, vis), dif = .10 + .9 * max(0., dot(n, normalize(vec3(-.45, .75, .62)))),
+                rim = pow(1. - abs(fr), 3.);
+          vec3 nw = n + .55 * vec3(sin(n.y * 3.1 + t * .35), sin(n.z * 2.7 - t * .28),
+                                   sin(n.x * 3.3 + t * .31));
+          float ve = .5 + .5 * sin(nw.x * 4.2 + 2.1 * sin(nw.y * 3.6) + t * .2),
+                ov = .5 + .5 * sin(nw.z * 5.1 + 1.7 * sin(nw.x * 4.4) - t * .17);
+          vec3 ce =
+              mix(mix(vec3(.10, .30, 1.), vec3(.36, .86, 1.), ve), vec3(.62, .34, 1.), ov * ov * .75);
+          ce = mix(ce, vec3(1., .70, .52), pow(ve * ov, 3.) * .55) *
+                   (.30 + 1.5 * pow(ve * (1. - .5 * ov), 1.6) + .25 * m) * (dif * .85 + .18) +
+               vec3(.45, .82, 1.) * rim * 1.9;
+          ce = mix(ce, tinte * (.25 + 1.3 * ve) * (dif * .9 + .2) + tinte * rim, .45);
+          ce *= (fr < 0. ? .22 : 1.) * (.55 + m);
+          if (centro == 1) ce = vec3(.55, .86, 1.) * (.35 + m) * nucleo * mix(1., .12, l);
+          if (l > 0.)
+            ce = mix(ce,
+                     mix(vec3(.30, .78, 1.), vec3(.06, .26, 1.), clamp(pl.x * .5 + .5, 0., 1.)) *
+                         (.35 + 1.1 * m + .5 * pl.w) * 2.3,
+                     l * (centro == 1 ? .9 : 1.));
+          bool este = elig.z > .5 && abs(q.x - elig.x) < .1 && abs(q.y - elig.y) < .1;
+          float ds = length(ojo - p), nie = exp(-ds * niebla);
+          vec3 k = mix(c * br * brillo * nie, ce * brilloE, e);
+          if (este) k = vec3(9., 3.5, 1.6);
+          vec4 pp = pro(p);
+          gl_Position = pp;
+          float z = mix(.40, .34, e) * foco.y / max(pp.w, .01) * alto;
+          if (este) z = max(z * 2.2, 9.);
+          tam = max(z, 1.6);
+          gl_PointSize = min(tam, 300.);
+          col = k * on * min(1., z * z / (tam * tam));
+          if (on < .01 || pp.w < .1) gl_Position = vec4(2, 2, 2, 1);
+        }`,
+      `
+        flat in vec3 col;
+        flat in float tam;
+        out vec4 o;
+        void main() {
+          vec2 u = gl_PointCoord * 2. - 1.;
+          float d = length(u), a = 1. - smoothstep(1. - min(.9, 3. / tam), 1., d);
+          if (tam > 6.) {
+            float z = sqrt(max(0., 1. - d * d));
+            a *= .35 + .65 * z + 1.2 * exp(-dot(u - vec2(-.3, -.35), u - vec2(-.3, -.35)) * 14.);
+          }
+          o = vec4(col * a, a);
+        }`,
     );
-    // 65.536 puntos repartidos por igual dentro de las placas del logotipo, sacados de su propio dibujo
+    // 65.536 puntos repartidos por igual dentro de las placas del logotipo, sacados de su propio
+    // dibujo
     const dPlacas = new Float32Array(256 * 256 * 4),
       tPlacas = tex(256, 256, gl.RGBA32F, gl.RGBA, gl.FLOAT);
     (async () => {
@@ -188,6 +358,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 1, gl.SHORT, true, 8, 4);
     gl.bindVertexArray(vaoCero);
+    const TINTE = {
+      crece: [0.34, 0.8, 1],
+      cuerpo: [0.22, 0.46, 1],
+      decide: [1, 0.55, 0.34],
+      dibujo: [0.6, 0.4, 1],
+    };
     const fin = {
       redes: [],
       N: 0,
@@ -207,7 +383,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
       masa: 1,
       tope: Math.min(innerWidth, innerHeight) < 600 ? 420000 : 3e6,
       lentos: 0,
-      // reparte cada red en el suelo: las pequeñas, en un cuadrado; las grandes, matriz a matriz, como manzanas de una ciudad
+      // reparte cada red en el suelo: las pequeñas, en un cuadrado; las grandes, matriz a matriz,
+      // como manzanas de una ciudad
       planta(q) {
         const n = q.trozos.reduce((a, v) => a + v.length, 0);
         if (n < GRANDE) {
@@ -287,7 +464,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
           });
           ini += p.n;
         }
-        // todas en el mismo suelo y a la misma escala: un número, una luz, siempre con la misma separación
+        // todas en el mismo suelo y a la misma escala: un número, una luz, siempre con la misma
+        // separación
         {
           const ch = redes.filter((r) => !r.grande),
             al = Math.max(0, ...ch.map((r) => r.fondo)),
@@ -347,6 +525,10 @@ void main(){int i=gl_VertexID;float m=abs(w);
           gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
           gl.bufferSubData(gl.ARRAY_BUFFER, i * 2, d, i, Math.min(L, d.length - i));
         }
+        {
+          const r = redes[0];
+          if (r && !r.grande) r.d = d.slice(r.ini * 4, (r.ini + r.n) * 4);
+        }
         this.clave = clave;
         this.redes = redes;
         this.N = ini;
@@ -362,7 +544,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const a = innerWidth / innerHeight;
         return (l * 1.12) / (FOV * Math.min(a * (a < 0.8 ? 1 : 0.62), a < 0.8 ? 0.62 : 0.74));
       },
-      // cámara: de frente a la primera red, vuelo bajo sobre cada una, subida para verlas todas, y la esfera
+      // cámara: de frente a la primera red, vuelo bajo sobre cada una, subida para verlas todas, y
+      // la esfera
       meta() {
         const r = this.redes,
           n = r.length,
@@ -376,6 +559,19 @@ void main(){int i=gl_VertexID;float m=abs(w);
             (1.12 * Math.max(w / (a * (a < 0.8 ? 0.86 : 0.8)), h / (a < 0.8 ? 0.46 : 0.56))) / FOV
           );
         };
+        if (this.paso === 0 && V.mini) {
+          const z = (q.lado * 1.12) / (FOV * (v ? 0.47 : 0.7)),
+            b = (z * FOV) / 2,
+            w = Math.min(1, this.dt / 7);
+          return {
+            z: v ? Math.max(z, (q.lado * 1.12) / (((FOV * innerWidth) / innerHeight) * 0.92)) : z,
+            x: q.x - (v ? 0 : (0.4 * b * innerWidth) / innerHeight),
+            y: q.y - b * (v ? -0.02 : 0.08),
+            cz: 0,
+            yaw: v ? 0 : -0.22 + 0.12 * w,
+            pit: 0.1 + 0.1 * w,
+          };
+        }
         if (this.paso === 0 && this.dt < 1.5)
           return { z: this.lejos(q.lado), x: q.x, y: q.y - q.lado * 0.06, cz: 0, yaw: 0, pit: 0 };
         // las demás pequeñas, al lado de la primera y sin cambiar de escala
@@ -394,7 +590,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           };
         }
         if (this.paso < n && q.grande) {
-          const w = Math.min(1, this.dt / 6),
+          const w = Math.min(1, this.dt / 4.8),
             e = 0.35 * w + 0.65 * w * w * (3 - 2 * w);
           return {
             z: 78 + 46 * w,
@@ -491,6 +687,14 @@ void main(){int i=gl_VertexID;float m=abs(w);
       recibe() {
         this.cultiva = this.rasgado = false;
         this.paso = 0;
+        this.sin = 0;
+        this.vuelve = false;
+        this.cola = new Set();
+        this.off = new Set();
+        if (V.mini) {
+          this.enciende();
+          V.mini.abre();
+        }
         this.gx = this.gy = 0;
         this.esf = 0;
         this.logo = 0;
@@ -510,7 +714,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
         }
         return { n, xyr, tono };
       },
-      // el nombre de cada red, a sus pies. Desde lejos, las tres pequeñas no caben y llevan uno para todas
+      // el nombre de cada red, a sus pies. Desde lejos, las tres pequeñas no caben y llevan uno
+      // para todas
       rotula() {
         let c = this.rot;
         if (!c) {
@@ -582,12 +787,18 @@ void main(){int i=gl_VertexID;float m=abs(w);
           this.dice(
             this.paso
               ? `${NOMBRE[q.nombre]}.<br><b>${num(q.n)}</b> números.`
-              : `Todo lo que sabe ${NOMBRE[q.nombre].toLowerCase()}:<br><b>${num(q.n)}</b> números. Toca uno.`,
+              : V.mini
+                ? this.sin
+                  ? `Sin <b>${num(this.sin)}</b> de sus números,<br>se le olvida escribir.`
+                  : this.vuelve
+                    ? 'Se los devolvemos<br>y vuelve a saber.'
+                    : `Escribe con estos <b>${num(q.n)}</b> números.<br>Apágale unos cuantos.`
+                : `Todo lo que sabe ${NOMBRE[q.nombre].toLowerCase()}:<br><b>${num(q.n)}</b> números. Toca uno.`,
           );
         } else if (this.paso === r.length)
           this.dice(
             r.length > 1
-              ? `Las cuatro, a la misma escala.<br>En total, <b>${num(this.N)}</b> números.`
+              ? `Estas cuatro, a la misma escala.<br>Suman <b>${num(this.N)}</b> números.`
               : 'Todo lo que ha aprendido está<br>en estos números.',
           );
         else if (this.paso === r.length + 1)
@@ -597,7 +808,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
               : 'Ocupa menos<br>que una foto.',
           );
         else if (this.paso === r.length + 2 && V.simbolo && this.dt < 4.6 && !quieto)
-          this.dice('La que escribe los va encendiendo.<br>Célula a célula, ahora mismo.');
+          this.dice('La que escribe va encendiendo<br>esos números, célula a célula.');
         else if (this.paso === r.length + 2)
           this.dice(
             '<svg class="firma" viewBox="1145 562 531 276" role="img" aria-label="ercel"><use href="#rotulo"/></svg><br>Cuatro inteligencias artificiales.<br>Entrenadas desde cero.<br>Examínalas tú en «Los datos».',
@@ -614,6 +825,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
       },
       avanza() {
         this.elegido = null;
+        if (this.off?.size) this.enciende();
         if (this.paso < this.redes.length + 2) {
           this.paso++;
           V.sonar.acorde(
@@ -640,14 +852,16 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const n = this.redes.length;
         return this.paso < n
           ? this.redes[this.paso].grande
-            ? 5.6
+            ? 4.8
             : this.paso
-              ? 3.4
-              : 6.2
+              ? 2.7
+              : V.mini
+                ? 8.4
+                : 6.2
           : this.paso === n
-            ? 6.2
+            ? 5
             : this.paso === n + 1
-              ? 5.5
+              ? 4.4
               : this.paso === n + 2
                 ? Infinity
                 : 2.6;
@@ -680,7 +894,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           this.gy *= 1 - f * 0.6;
         }
         this.redes.forEach((r, i) => {
-          if (i <= this.paso) r.enc = Math.min(1, r.enc + dt / (r.grande ? 6 : 2.2));
+          if (i <= this.paso) r.enc = Math.min(1, r.enc + dt / (r.grande ? 4 : 1.8));
         });
         this.mx += (pun.x - this.mx) * (1 - Math.exp(-dt * 3));
         this.my += (pun.y - this.my) * (1 - Math.exp(-dt * 3));
@@ -746,6 +960,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           } else if (!this.logo) this.cultiva = false;
           if (this.cultiva) V.simbolo.anda(dt);
         }
+        if (!this.paso && V.mini) this.escribe(dt);
         this.rotula();
         if (!V.mudo) this.pinta();
       },
@@ -790,7 +1005,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           tp = Math.max(1.6, ((0.34 * c.foco[1]) / this.cam.z) * V.RH);
         gl.uniform1f(
           u.brillo,
-          1.15 *
+          (this.paso ? 1.6 : 1.3) *
             (1 + 1.1 * (this.onda || 0)) *
             Math.min(2.6, Math.max(1, 2.6 / (((0.4 * c.foco[1]) / this.cam.z) * V.RH))),
         );
@@ -810,6 +1025,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           if (!ve[i]) return;
           const e = this.elegido;
           gl.uniform2f(u.sitio, r.x, r.y);
+          gl.uniform3fv(u.tinte, TINTE[r.nombre] || TINTE.crece);
           gl.uniform2f(u.lado, r.ancho, r.fondo);
           gl.uniform1f(u.alzado, r.alto);
           gl.uniform1f(u.masa, r.grande ? this.masa : 0);
@@ -821,9 +1037,115 @@ void main(){int i=gl_VertexID;float m=abs(w);
           gl.drawArrays(gl.POINTS, r.ini, ve[i]);
         });
         gl.bindVertexArray(vaoCero);
+        this.pintaMini();
         revela(this.t, 1);
       },
-      // en el símbolo ya cultivado, el dedo arranca células de verdad: la red las rehace y los números vuelven
+      // apagar números de la primera red: los que caen bajo el dedo se quedan a cero, en la
+      // pantalla y en la cuenta
+      suelo(cx, cy) {
+        const c = this.camara(),
+          x = ((cx / innerWidth) * 2 - 1) / c.foco[0],
+          y = (1 - (cy / innerHeight) * 2) / c.foco[1],
+          g = c.g,
+          r = [0, 1, 2].map((i) => g[i] * x + g[3 + i] * y - g[6 + i]),
+          s = -c.ojo[2] / r[2];
+        return [c.ojo[0] + r[0] * s, c.ojo[1] + r[1] * s];
+      },
+      borra(x0, y0, x1, y1) {
+        const r = this.redes[0],
+          R = 4.2,
+          n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
+        let si = false;
+        for (let k = 0; k <= n; k++) {
+          const X = x0 + ((x1 - x0) * k) / n - r.x + (r.ancho >> 1),
+            Y = (r.fondo >> 1) - (y0 + ((y1 - y0) * k) / n - r.y);
+          for (let j = Math.ceil(Y - R); j <= Y + R; j++)
+            for (let i = Math.ceil(X - R); i <= X + R; i++) {
+              if (i < 0 || j < 0 || i >= r.ancho || (i - X) ** 2 + (j - Y) ** 2 > R * R) continue;
+              const q = j * r.ancho + i;
+              if (q >= r.n) continue;
+              si = true;
+              if (!this.off.has(q)) this.cola.add(q);
+            }
+        }
+        if (si) this.quieto0 = 0;
+        return si;
+      },
+      aplica() {
+        if (!this.cola?.size) return;
+        const r = this.redes[0],
+          l = [...this.cola].sort((a, b) => a - b);
+        this.cola.clear();
+        gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
+        for (let i = 0; i < l.length; ) {
+          let j = i;
+          while (l[j + 1] === l[j] + 1) j++;
+          const p = r.d.slice(l[i] * 4, (l[j] + 1) * 4);
+          for (let k = 2; k < p.length; k += 4) p[k] = 0;
+          gl.bufferSubData(gl.ARRAY_BUFFER, (r.ini + l[i]) * 8, p);
+          i = j + 1;
+        }
+        if (!this.off.size) V.sonar.herida?.();
+        for (const q of l) this.off.add(q);
+        V.mini.apaga(l);
+        this.sin = this.off.size;
+        this.vuelve = false;
+        this.elegido = null;
+        this.texto();
+      },
+      enciende() {
+        const r = this.redes[0];
+        if (this.off?.size && r?.d) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
+          gl.bufferSubData(gl.ARRAY_BUFFER, r.ini * 8, r.d);
+        }
+        this.off = new Set();
+        this.cola = new Set();
+        this.sin = 0;
+        V.mini?.devuelve();
+      },
+      escribe(dt) {
+        const v = innerWidth / innerHeight < 0.8,
+          t = this.dt;
+        if (this.solo && t > 2.9 && t < 3.9 && !this.vuelve) {
+          const r = this.redes[0],
+            k = t - 2.9,
+            a = Math.max(0, k - dt),
+            p = (q) => [
+              r.x + r.ancho * (-0.3 + 0.62 * q),
+              r.y + r.fondo * (0.3 - 0.42 * q + 0.05 * Math.sin(q * 9)),
+            ];
+          this.borra(...p(a), ...p(k));
+          this.dedo = [...p(k), this.cam.z * 0.07];
+        }
+        this.aplica();
+        if (this.off.size) {
+          this.quieto0 = (this.quieto0 || 0) + dt;
+          if (this.quieto0 > (this.solo ? 2.1 : 3.2)) {
+            this.enciende();
+            V.mini.siembra();
+            this.vuelve = true;
+            this.texto();
+          }
+        }
+        V.mini.anda(dt);
+      },
+      pintaMini() {
+        if (!V.mini || this.paso || this.t < 0.05) return;
+        const v = innerWidth / innerHeight < 0.8,
+          W = v ? 0.9 : 0.44,
+          H = (((W * innerWidth) / innerHeight) * 40) / 94,
+          luz = sale(this.t / 0.8);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.useProgram(pMini.p);
+        gl.uniform4f(pMini.u.caja, v ? 0 : -0.47, v ? 0.6 : 0.1, W, H);
+        gl.uniform1f(pMini.u.luz, luz);
+        liga(pMini, 's', 0, V.mini.tela);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      },
+      // en el símbolo ya cultivado, el dedo arranca células de verdad: la red las rehace y los
+      // números vuelven
       celula(cx, cy) {
         const c = this.camara(),
           x = ((cx / innerWidth) * 2 - 1) / c.foco[0],
@@ -838,6 +1160,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
         ];
       },
       rasga(x0, y0, x1, y1) {
+        if (this.paso === 0 && V.mini) {
+          const a = this.suelo(x0, y0),
+            b = this.suelo(x1, y1);
+          return this.borra(...a, ...b);
+        }
         if (!this.cultiva || this.paso !== this.redes.length + 2) return false;
         const a = this.celula(x0, y0),
           b = this.celula(x1, y1);
@@ -886,7 +1213,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
     };
 
     // ---------- la portada, como una pieza más ----------
-    // el examen de la portada: crece, se le arranca un trozo y se la deja sola 1.900 pasos. Con la red entera y con la que nunca se rompió
+    // el examen de la portada: crece, se le arranca un trozo y se la deja sola 1.900 pasos. Con la
+    // red entera y con la que nunca se rompió
     const examenCrece = (avisa) => {
       const us = RED.usadas,
         q = RED.bloques.slice(0, 3).map((b) => b[0]),
@@ -962,63 +1290,71 @@ void main(){int i=gl_VertexID;float m=abs(w);
       },
       entrega: V.entrega,
       pesos: V.pesos,
-      // si nadie toca, una mano invisible le arranca un trozo
+      // si nadie toca, una mano invisible corta la primera letra; luego nacen dos redes, una sobre
+      // otra, y el mismo corte cae sobre las dos; y el verso
       vigila(dt) {
         const ya = performance.now();
         if (!V.mudo) dt = Math.min(0.16, (ya - (this.ya || ya)) / 1000);
         this.ya = ya;
         if (V.listo()) this.rato += dt;
+        this.rotula();
         if (!this.solo || !this.fin1 || !V.listo()) return;
+        const antes = this.t;
         this.t += dt;
-        const a = 6,
-          b = 0.7,
-          c = 1.3;
-        if (this.hecho === 1 && V.curando()) this.t = Math.min(this.t, a + b + 2.6);
-        if (this.t > a && this.t < a + b) {
-          const k = (this.t - a) / b;
-          V.mano(...V.corteEn(k), true);
-        } else if (this.t >= a + b && !this.hecho) {
-          this.hecho = 1;
-          V.mano(0, 0, false);
-        }
-        const d = V.haySin() ? 16.2 : 0,
-          h = a + b + c + 8.6,
-          h2 = a + b + c + 17.4;
-        if (this.hecho === 1.6 && this.t > h2 && this.t < h2 + b) {
-          V.callada = true;
-          V.mano(...V.corteEn((this.t - h2) / b), true);
-        } else if (this.hecho === 1.6 && this.t >= h2 + b) V.mano(0, 0, false);
-        if (this.hecho === 1.3 && this.t > h && this.t < h + b) {
-          const k = (this.t - h) / b;
-          V.mano(...V.corteEn(k), true);
-        } else if (this.hecho === 1.3 && this.t >= h + b) V.mano(0, 0, false);
-        if (d && this.t > a + b + c + 5 && this.hecho === 1) {
-          this.hecho = 1.3;
-          V.sin(true);
-        }
-        if (this.t > a + b + c + 14 && this.hecho === 1.3) {
-          this.hecho = 1.6;
-          V.sin(false);
-        }
-        if (this.t > a + b + c + 5 + d && (this.hecho === 1 || this.hecho === 1.6)) {
-          this.hecho = 2;
-          this.t += 13 - d;
-          V.mano(0, 0, false);
-        }
-        if (this.t > a + b + c + 20 && this.hecho === 2 && !V.aprendiendo()) {
-          this.t = Math.max(a + b + c + 20, Math.min(this.t, a + b + c + 20.2));
-          this.hecho = 3;
-          V.callada = false;
-          V.verso();
-        }
-        if (
-          this.hecho === 3 &&
-          ((this.t > a + b + c + 24.5 && !V.creciendo()) || this.t > a + b + c + 45)
-        ) {
+        const corta = (t0, d, n) => {
+            const k = (this.t - t0) / d;
+            if (k >= 0 && k < 1) V.mano(...V.corteEn(k, n), true);
+            else if (k >= 1 && (antes - t0) / d < 1) V.mano(0, 0, false);
+          },
+          A = 2,
+          B = A + 7.2,
+          C = B + 3.8,
+          F = C + 7.4;
+        if (this.hecho === 0) {
+          corta(A, 0.7);
+          if (this.t > A + 0.8) this.hecho = 1;
+        } else if (this.hecho === 1) {
+          if (V.curando()) this.t = Math.min(this.t, A + 4.4);
+          if (this.t > B && !V.aprendiendo()) {
+            if (V.haySin() && !V.quitado()) V.duo();
+            else this.t = F;
+            this.hecho = 2;
+          }
+        } else if (this.hecho === 2) {
+          if (this.t < C && (!V.enDuo() || V.creciendo())) this.t = Math.min(this.t, C - 1.1);
+          for (let n = 0; n < 4; n++) corta(C + [0, 0.42, 1.1, 1.52][n], 0.3, n);
+          if (this.t > C + 1.9) this.hecho = 3;
+        } else if (this.hecho === 3) {
+          if (this.t > F) {
+            V.mano(0, 0, false);
+            V.verso();
+            this.hecho = 4;
+            this.t = 0;
+          }
+        } else if ((this.t > 6.6 && !V.creciendo()) || this.t > 14) {
           const f = this.fin1;
           this.fin1 = null;
           f();
         }
+      },
+      // qué red es cada línea del dúo
+      rotula() {
+        let e = this.rot;
+        if (!e) {
+          e = this.rot = document.createElement('div');
+          e.id = 'duo-rot';
+          e.setAttribute('aria-hidden', 'true');
+          e.innerHTML = '<p>La que practicó curarse</p><p>La que solo practicó crecer</p>';
+          $('fin-voz').after(e);
+        }
+        const l = V.lineas();
+        e.classList.toggle('ve', !!l && V.listo());
+        if (l)
+          l.forEach(
+            (q, i) =>
+              (e.children[i].style.transform =
+                `translate(${Math.max(innerWidth < 700 ? 18 : 28, q[0]).toFixed(1)}px,${q[1].toFixed(1)}px) translateY(-100%)`),
+          );
       },
     };
 
@@ -1153,7 +1489,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
     let listaObra = null;
     const preparaObra = () =>
       (listaObra ??= (async () => {
-        await CALMA.listos(gl, [pBase, pVuelo, pLuz]);
+        await CALMA.listos(gl, [pBase, pVuelo, pLuz, pMini]);
         const u = { n: 1, xyr: [0, 0, 0], tono: [0] };
         if (!nVuelo) cargaVuelo(u, u);
         await CALMA.calienta(gl, () => {
@@ -1291,9 +1627,10 @@ void main(){int i=gl_VertexID;float m=abs(w);
         h.style.transition = '';
       }
     };
-    const pasa = () => {
+    const pasa = (o) => {
       if (hoja()) return;
-      if (solo) ve(sigue());
+      if (o?.sigue === false) solo = crece.solo = fin.solo = false;
+      if (solo || o?.sigue) ve(sigue());
       else raiz.classList.add('fin-de-acto');
     };
     // en cuanto alguien toca, manda él; al pasar a la siguiente, la película vuelve a contarse sola
@@ -1307,13 +1644,14 @@ void main(){int i=gl_VertexID;float m=abs(w);
       solo = crece.solo = fin.solo = false;
     };
     addEventListener('keydown', (e) => {
-      if (e.target.matches?.('input') || hoja()) return;
+      if (e.defaultPrevented || e.target.matches?.('input') || hoja()) return;
       if (e.key === 'ArrowRight') $('sigue').click();
       if (e.key === 'ArrowLeft' && act !== 'crece') ve(ACTOS[ACTOS.indexOf(act) - 1]);
     });
     for (const k of ['pointerdown', 'keydown', 'wheel'])
       addEventListener(k, suelta, { capture: true, passive: true });
-    // quien toca lleva el mando; si lo suelta y pasan 45 segundos sin mover nada, la película sigue sola
+    // quien toca lleva el mando; si lo suelta y pasan 45 segundos sin mover nada, la película sigue
+    // sola
     let calma = performance.now();
     for (const k of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove'])
       addEventListener(
@@ -1330,6 +1668,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         fijo ||
         yendo ||
         hoja() ||
+        P[act]?.ocupada?.() ||
         document.hidden ||
         performance.now() - calma < 45e3 ||
         raiz.classList.contains('con-panel') ||
@@ -1456,9 +1795,10 @@ void main(){int i=gl_VertexID;float m=abs(w);
       requestAnimationFrame(anima);
     };
     requestAnimationFrame(anima);
-    // lo que se está calculando ahora mismo, y el interruptor que le quita a cada IA su decisión de ingeniería
+    // lo que se está calculando ahora mismo, y el interruptor que le quita a cada IA su decisión de
+    // ingeniería
     const QUITA = {
-      crece: ['Practicó durar y curarse', 'Solo practicó crecer'],
+      crece: ['Practicó curarse', 'Solo practicó crecer'],
       cuerpo: ['Sus piezas se hablan', 'Les hemos cortado el cable'],
       dibujo: ['Se acuerda de lo que lleva dibujado', 'Sin memoria: relee todo en cada punto'],
       decide: ['Imagina antes de moverse', 'No imagina: se mueve por instinto'],
@@ -1498,7 +1838,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
       hist.copyWithin(0, 1);
       hist[55] = visto;
       const m = Math.max(1, ...hist);
-      cifra.textContent = visto ? grande(visto) : 'En espera';
+      cifra.textContent = visto
+        ? grande(visto)
+        : act === 'crece' && V.duermen()
+          ? 'Se han dormido: 0 multiplicaciones'
+          : 'En espera';
       $('directo').classList.toggle('quieta', !visto);
       lx.clearRect(0, 0, 112, 32);
       lx.strokeStyle = '#81d6f3';
@@ -1507,8 +1851,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
       hist.forEach((h, i) => lx.lineTo(i * 2, 29 - (h / m) * 25));
       lx.stroke();
       const p = pieza(act),
-        ok = !!p.sin && (act !== 'crece' || V.haySin()) && !!QUITA[act];
-      quita.hidden = !ok;
+        ok =
+          !!p.sin &&
+          (act !== 'crece' || V.haySin()) &&
+          !!QUITA[act] &&
+          (act === 'crece' || !!$('pz-' + act)?.classList.contains('ve'));
+      quita.hidden = !ok || (act === 'crece' && !!V.enDuo());
       if (ok) {
         const s = quitada(act);
         if (quita.getAttribute('aria-checked') !== String(s) || quita.dataset.n !== act) {
@@ -1517,7 +1865,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           quita.lastChild.textContent = QUITA[act][s ? 1 : 0];
           quita.setAttribute('aria-label', QUITA[act][s ? 1 : 0]);
         }
-        const v = act === 'crece' ? V.vueltasIguales() : 0,
+        const v = 0,
           l = QUITA[act][s ? 1 : 0] + (v ? `, paso ${num(v)}` : '');
         if (quita.lastChild.textContent !== l) quita.lastChild.textContent = l;
       }
@@ -1564,7 +1912,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
     marca();
     crece.arranca({ solo, alAcabar: pasa });
     fin.fin1 = null;
-    // la segunda se prepara desde la portada, también cuando quien mira ya la ha tocado y la película no corre
+    // la segunda se prepara desde la portada, también cuando quien mira ya la ha tocado y la
+    // película no corre
     V.cadaCuadro = (dt) => {
       if (act === 'crece' && !yendo && !hoja()) {
         crece.vigila(dt);
@@ -1582,21 +1931,31 @@ void main(){int i=gl_VertexID;float m=abs(w);
     };
     const alFin = fin.arranca.bind(fin);
     fin.arranca = (o) => alFin({ ...o, alAcabar: () => ve('crece') });
-    // lo que usa el respaldo (respaldo.js): poner una pieza sin vuelo y volver a la obra desde sus luces
-    const reanuda = (n) => {
-      act = n;
-      marca();
-      solo = crece.solo = fin.solo = !quieto && !fijo;
-      if (n === 'crece') {
-        crece.arranca({ solo: false, alAcabar: pasa });
-      } else adelanta(n);
-    };
+    // lo que usa el respaldo (respaldo.js): poner una pieza sin vuelo y volver a la obra desde sus
+    // luces
+    const borraFin = () => {
+        fin.dice('');
+        raiz.classList.remove('pista', 'fin-de-acto');
+      },
+      reanuda = (n) => {
+        act = n;
+        marca();
+        borraFin();
+        solo = crece.solo = fin.solo = !quieto && !fijo;
+        if (n === 'crece') {
+          crece.arranca({ solo: false, alAcabar: pasa });
+        } else {
+          solo = crece.solo = fin.solo = false;
+          adelanta(n);
+        }
+      };
     const vuelveDe = async (n, X) => {
       if (yendo) return;
       yendo = true;
       await espera(Promise.all([monta(n), preparaObra()]), 20000);
       act = n;
       marca();
+      borraFin();
       solo = crece.solo = fin.solo = !quieto && !fijo;
       let B = null;
       if (n !== 'crece')

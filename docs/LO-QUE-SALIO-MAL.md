@@ -26,6 +26,8 @@ La primera versión de este repositorio decía que buscar sin la red no ganaba n
 
 Y tampoco era ese el mejor rival. Una regla parecida pero sin búsqueda, que elige de golpe la jugada de los tres que más terreno le quita a la presa, gana 464. Buscar con ella no la mejora. La red sigue ganando más, 479, y más deprisa. Pero la diferencia es esa, no todo o nada.
 
+Ni siquiera esa era la última. La que escribimos luego para el mundo grande, que mira qué contestará la presa, gana aquí 476 con el mejor de tres pesos. En este examen se queda a 3 partidas de la red. En otros 30 mundos, a 13: 464 contra 477.
+
 Al repartir el mérito entre las dos partes de la red volvimos a correr. Con sus preferencias y el valor de la regla gana 474, y con su valor y ninguna preferencia, 446. Escribimos que lo que más ponía eran sus preferencias. Faltaba una mezcla, su valor con las preferencias de la regla, y la midió un revisor de IA: 478. No se puede decir cuál de las dos pone más.
 
 La lección: antes de decir que algo es imprescindible, poner en su lugar el mejor sustituto barato que se nos ocurra, no ruido.
@@ -82,11 +84,33 @@ Hay cosas que sí salen siempre. Las cuatro se paran si se les cortan los mensaj
 
 Pesos, registros y exámenes: `resultados/desde-cero/anda-1/`, `anda-2/` y `anda-3/`.
 
+## El entrenador no podía ver un número roto
+
+Al ordenar el código de la que anda apareció un fallo que llevaba ahí desde el principio. La física comprueba si alguna criatura ha acabado con un número imposible (NaN) y, si es así, la aparta. Pero para ir más deprisa se compilaba con una opción, `-ffast-math`, que deja al compilador suponer que esos números no existen, y quitaba la comprobación. Metiendo uno a propósito, 10.803 de los 10.805 números que se entrenan quedaban rotos sin un solo aviso. Con `-fno-finite-math-only`, ninguno, y tarda lo mismo.
+
+No afectó a la red de la página: sus pesos no tienen ninguno, y uno solo los habría roto casi todos. La que escribe ya se compilaba con esa opción.
+
+En el código: `cuerpo/entrenamiento/mundo.h` (`acaba`) y `entrena_todo.sh`.
+
 ## Quitarles el rumbo a las patas, a la primera, no funcionó
 
 Sin decírselo desde el primer día, a los 5 millones de decisiones no se movía. Quitándoselo de golpe a la que ya andaba, cayó a 0,11 de lo que se le pedía. Imitando a la que era antes funcionó, pero no a la primera: en un intento, por un fallo nuestro, las patas sueltas tampoco sabían el rumbo; en el siguiente, al acabar de imitar empezó a olvidar y bajó de 0,71 a 0,49. Se volvió al punto bueno y se siguió con pasos más cortos, sin dejar nunca de imitar del todo.
 
 Registros: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `hab`, `hab2`, `pru`).
+
+## A todos los centros se les decía dónde está la luz
+
+Enseñábamos que la que anda podía con cuerpos de varios centros que nunca había practicado, y era verdad solo a medias: a cada centro se le decía dónde estaba la luz, así que no tenían nada que contarse. Lo señaló un jurado de IA. Con uno solo viéndola, de los 159 cuerpos sorteados con varios centros andaban 5.
+
+Escribimos qué contaría como éxito y volvimos a entrenar. Con cuerpos de hasta tres centros no bastó: el de seis en fila andaba en 130 de 192, y en 152 con mejor receta. Al meter los de cuatro llegó a 190. Lo que creemos es que con tres a ningún centro le toca oír el aviso de otro que tampoco ve la luz y pasárselo a un tercero. Es un entrenamiento de cada tipo, así que no está demostrado.
+
+Tampoco salió todo. Si se la vuelca, la red nueva se levanta 342 veces de 384, y la de siempre, 361. Habíamos escrito que para sustituirla tenía que llegar a 175 de 192, que aquí son 350. Por eso va aparte. El criterio, las seis tandas y sus medidas, en [`cuerpo/entrenamiento/libre/cadena/`](../cuerpo/entrenamiento/libre/cadena/LEEME.md).
+
+## Fuera de su mundo se hundía
+
+La red que caza 479 de 480 aprendió en mundos de unas 150 casillas. Al llevarla a otros mayores, con más cazadoras, se hundió: contra sí misma cazaba 2 partidas de 16, y la regla escrita a mano, 16 de 16. No había aprendido a cazar, sino a cazar ahí.
+
+Se entrenó otra desde cero, y la primera, de 24 minutos, aprendió a huir mejor que a cazar: 1 de 16. Aprendió de verdad al darle 32 medidas del conjunto y buscar a fondo solo en una de cada tres jugadas. Cuando ya ganaba a nuestra regla, antes de presumir buscamos una regla mejor, que mira qué contestará la presa. Contra la misma presa caza 143 de 240, y la de antes, 99. Es la que se cita. Las cinco tandas y lo que dio cada una, en [`decide/entrenamiento/grande/`](../decide/entrenamiento/grande/LEEME.md).
 
 ## La ventaja sobre PyTorch era la mitad
 
@@ -124,9 +148,11 @@ Registros: `dibujo/registros/juez/`.
 
 ## Seguir reconociéndose no es curarse
 
-A los 1.900 pasos de arrancarle un trozo se reconocen 81 letras de cada 100, y lo contábamos como prueba de que se rehacen. Faltaba preguntar cuántas se reconocían recién heridas, antes de que la red hiciera nada: 89. Con esa medida la letra aguanta, no mejora. Lo que sí vuelve es la forma: en cien pasos el parecido sube de 0,60 a 0,79, y luego se va perdiendo. En las dos repetidas desde cero, las que se reconocen ni suben ni bajan: 88 de cada 100 recién heridas y 88 al final.
+A los 1.900 pasos de arrancarle un trozo se reconocían 81 letras de cada 100, y lo contábamos como prueba de que se rehacen. Faltaba preguntar cuántas se reconocían recién heridas, antes de que la red hiciera nada: 89. Con esa medida la letra aguantaba, no mejoraba. Lo que sí volvía era la forma: en cien pasos el parecido subía de 0,60 a 0,79, y luego se iba perdiendo. En las dos repetidas desde cero, las que se reconocen ni suben ni bajan: 88 de cada 100 recién heridas y 88 al final.
 
-Los casos: `entrenamiento/examen/base_con.csv.gz`.
+La red de ahora se duerme al acabar, así que no lo pierde: 91 recién heridas y 94 al final. La subida es pequeña, y se sigue diciendo con las dos cifras al lado.
+
+Los casos: `entrenamiento/examen/base_con.csv.gz` y `entrenamiento/sueno/oficial/`.
 
 ## Romper las letras antes de tiempo las mata
 
@@ -138,9 +164,17 @@ Registros: `entrenamiento/registros/intento-fallido/` y `entrenamiento/examen/or
 
 ## Practicar de vieja no la hizo durar más
 
-La letra crece hasta un parecido medio de 0,91. Herida, en cien pasos vuelve hasta 0,79, no del todo, y luego se va deformando: a los 2.000 pasos está en 0,64. Sin herirla también baja, hasta 0,72. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos. Tres se dejaron porque el error al practicar no bajaba, y solo el que llegó más lejos pasó el examen. Crece peor, 0,84 en vez de 0,91. Herida, a los 1.000 pasos se lee algo más, 265 veces de 288 contra 253, pero a los 2.000 ya no, y se parece menos, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
+La letra crecía hasta un parecido medio de 0,91. Herida, en cien pasos volvía hasta 0,79, no del todo, y luego se iba deformando: a los 2.000 pasos estaba en 0,64. Sin herirla también bajaba, hasta 0,72. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos. Tres se dejaron porque el error al practicar no bajaba, y solo el que llegó más lejos pasó el examen. Crece peor, 0,84 en vez de 0,91. Herida, a los 1.000 pasos se lee algo más, 265 veces de 288 contra 253, pero a los 2.000 ya no, y se parece menos, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
 
-Registros, programa y examen: `entrenamiento/registros/intento-larga-vida/`.
+Lo que funcionó no lo aprende la red: es una regla escrita a mano. A los 120 pasos de nacer, o de que le toque una herida, la célula se duerme y deja de cambiar. En el examen, con otras heridas, a los 1.900 pasos la letra sigue en 0,80. Se dice siempre que es una regla. Y también tuvo su intento fallido: que la red practicara durmiéndose, con las letras de antes, no daba más que ponerle la regla sin practicar.
+
+Registros, programa y examen: `entrenamiento/registros/intento-larga-vida/` y, de la regla, `entrenamiento/sueno/`.
+
+## Las letras nuevas se curaban peor
+
+Para escribir «ercel» con las letras del logotipo se enseñaron cuatro formas más a la red ya entrenada, moviendo solo los 128 números de cada una. Así no se toca lo que ya sabía. Las escribía bien, pero al romperlas la e, la r y la c volvían a 0,72 o 0,73, y la A, a 0,82. Hubo que practicar otra vez las 36 formas juntas, 12.000 vueltas más. Ahora vuelven entre 0,79 y 0,81.
+
+Los casos: `entrenamiento/sueno/cuatro/` y, los de ahora, `entrenamiento/sueno/oficial/`.
 
 ## La página recortaba lo que el entrenador no
 

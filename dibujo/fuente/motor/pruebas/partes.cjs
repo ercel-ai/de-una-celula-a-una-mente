@@ -1,4 +1,5 @@
-// Reparto del tiempo por partes, en un trabajador de Chromium (necesita el módulo compilado con -DPRUEBA)
+// Reparto del tiempo por partes, en un trabajador de Chromium (necesita el módulo compilado con
+// -DPRUEBA)
 const { chromium } = require('playwright'),
   fs = require('fs'),
   { wasm, R } = require('./nodo.cjs');

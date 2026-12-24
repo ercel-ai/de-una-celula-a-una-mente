@@ -32,7 +32,8 @@ const lee = (h, t) => {
 for (const d of J.dibujos) {
   const T = d.t,
     h = d.h,
-    H = e.buf(7); // fichas 0..h ciegas; la h se repite con clase y sigue una rama forzada entre otras que sueñan
+    // fichas 0..h ciegas; la h se repite con clase y sigue una rama forzada entre otras que sueñan
+    H = e.buf(7);
   m.prefijo(new Float32Array(0));
   const p = [];
   for (let i = 1; i <= h; i++) p.push(T[i].x, T[i].y, T[i].p === 1 ? 1 : 0);

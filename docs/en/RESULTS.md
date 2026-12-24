@@ -8,25 +8,38 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ![What happens when a piece is torn off](figures/repara.svg)
 
-**You tear off a piece and leave it alone. Is the letter still there?** 36 shapes with 64 different wounds each: 2,304 cases per row. It grows for 100 steps from a single cell, a disc with a radius of 4 to 12 cells is erased at a random centre on the shape, and it is left alone until step 2,000. Match: cells visible where they should be, out of all those that are visible or should be. The bar of 0.90 was set before measuring any network: shifting the whole shape by one cell already brings it down to 0.80. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks.
+**You tear off a piece and leave it alone. Is the letter still there?** 36 shapes with 64 different wounds each: 2,304 cases per row. It grows for 100 steps from a single cell, a disc with a radius of 4 to 12 cells is erased at a random centre on the shape, and it is left alone until step 2,000. Match: cells visible where they should be, out of all those that are visible or should be. The bar of 0.90 was set before measuring any network: shifting the whole shape by one cell already brings it down to 0.80. All of them get the same wounds and the same randomness. Falling asleep is a hand-written rule, the same for every cell: when it is born or touches a wound it has 120 waking steps left, and each step uses one up. Its two numbers were chosen with other wounds, and what was asked of it was written down before running this exam.
 
 | Case | Match | One in ten is below | 0.90 or more | Still recognised |
 |---|---|---|---|---|
-| Just grown, step 100 | 0.91 | 0.86 | 1,601 of 2,304 |  |
-| Just wounded: what would remain if the network did nothing | 0.6 | 0.3 | 2 of 2,304 | 2,049 of 2,304 |
-| 100 steps after the wound | 0.79 | 0.59 | 714 of 2,304 | 2,131 of 2,304 |
-| 1,900 steps after the wound | 0.63 | 0.33 | 67 of 2,304 | 1,870 of 2,304 |
-| Step 2,000, never touched | 0.73 | 0.52 | 143 of 2,304 |  |
-| No damage in training, no long memory: just grown | 0.89 | 0.83 | 970 of 2,304 |  |
-| No damage in training, no long memory: 100 steps after the wound | 0.53 | 0.01 | 35 of 2,304 | 1,788 of 2,304 |
-| No damage in training, no long memory: 1,900 steps after | 0.25 | 0 | 0 of 2,304 | 669 of 2,304 |
-| No damage in training, no long memory: step 2,000, never touched | 0.34 | 0 | 0 of 2,304 |  |
-| Long memory, no damage in training: just grown | 0.93 | 0.87 | 1,884 of 2,304 |  |
-| Long memory, no damage in training: 100 steps after the wound | 0.69 | 0.32 | 395 of 2,304 | 2,058 of 2,304 |
-| Long memory, no damage in training: 1,900 steps after | 0.57 | 0.01 | 141 of 2,304 | 1,756 of 2,304 |
-| Long memory, no damage in training: step 2,000, never touched | 0.8 | 0.59 | 560 of 2,304 |  |
+| Just grown, step 100 | 0.91 | 0.86 | 1,503 of 2,304 |  |
+| Just wounded: what would remain if the network did nothing | 0.6 | 0.3 | 3 of 2,304 | 2,090 of 2,304 |
+| Grows, heals and falls asleep (the one on the page): 100 steps after the wound | 0.8 | 0.65 | 761 of 2,304 | 2,161 of 2,304 |
+| Grows, heals and falls asleep (the one on the page): 1,900 steps later | 0.8 | 0.65 | 746 of 2,304 | 2,161 of 2,304 |
+| Grows, heals and falls asleep (the one on the page): step 2,000, never touched | 0.91 | 0.86 | 1,519 of 2,304 |  |
+| Grows and heals, never sleeps: 100 steps after the wound | 0.8 | 0.65 | 733 of 2,304 | 2,163 of 2,304 |
+| Grows and heals, never sleeps: 1,900 steps later | 0.65 | 0.38 | 56 of 2,304 | 2,032 of 2,304 |
+| Grows and heals, never sleeps: step 2,000, never touched | 0.73 | 0.55 | 105 of 2,304 |  |
+| Only practised growing, and falls asleep: 100 steps after the wound | 0.55 | 0 | 45 of 2,304 | 1,721 of 2,304 |
+| Only practised growing, and falls asleep: 1,900 steps later | 0.54 | 0 | 32 of 2,304 | 1,674 of 2,304 |
+| Only practised growing, and falls asleep: step 2,000, never touched | 0.89 | 0.84 | 1,069 of 2,304 |  |
+| Only practised growing, never sleeps: 100 steps after the wound | 0.55 | 0 | 46 of 2,304 | 1,722 of 2,304 |
+| Only practised growing, never sleeps: 1,900 steps later | 0.3 | 0 | 0 of 2,304 | 908 of 2,304 |
+| Only practised growing, never sleeps: step 2,000, never touched | 0.45 | 0 | 1 of 2,304 |  |
 
-"Still recognised": it looks more like its own shape than like any of the other 35. This is a softer measure, added after seeing the previous network and before measuring these. The three networks share the first 5,000 training steps and have 30,000 in total. Program and cases, in [`entrenamiento/examen/`](../../entrenamiento/examen/LEEME.md).
+"Still recognised": it looks more like its own shape than like any of the other 35. This is a softer measure, added after seeing the first network. The two networks have 51,000 training steps and share the first 5,000. The one that "only practised growing" always starts from a single cell and is never broken. What was asked of the sleep rule to accept it was written down before measuring it. Programs and cases, in [`entrenamiento/sueno/`](../../entrenamiento/sueno/LEEME.md).
+
+### The trial that decided how to train it
+
+Up to training step 30,000, before the letters of the brand and without falling asleep, there were three networks. With the same 2,304 wounds:
+
+| Practised | 100 steps after the wound | 1,900 steps later | Still recognised | Step 2,000, untouched |
+|---|---|---|---|---|
+| only growing | 0.53 | 0.25 | 29% | 0.34 |
+| growing and lasting | 0.69 | 0.57 | 76.2% | 0.8 |
+| growing, lasting and rebuilding itself | 0.79 | 0.63 | 81.2% | 0.73 |
+
+"Lasting" is staying alive from one training step to the next, without always starting from a single cell. The current network comes from the one that does all three. Cases, in [`entrenamiento/examen/`](../../entrenamiento/examen/LEEME.md).
 
 ### What happens when each decision is removed
 
@@ -42,17 +55,27 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 *First only growing, for 5,000 steps. Damage comes later.* The one that started with damage was stopped at step 2,800 and thrown away; it is compared with the other one at step 3,000. It is a single run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly.
 
-**Another exam, written separately.** `entrenamiento/comprueba.cpp` reimplements the network from scratch, with no SIMD intrinsics, and uses different wounds: a circle with a radius of 8 cells at step 200, on 288 letters per network. Two hundred steps later the match is 0.79 for the network on the page, 0.68 for the one with long memory and no damage, and 0.43 for the one with neither. Full outputs, in `resultados/letras*.txt`.
+**Another exam, written separately.** `entrenamiento/comprueba.cpp` has the network and the sleep rule programmed again, with no special instructions, and other wounds: a circle with a radius of 8 cells at step 200, on 288 letters per network. Two hundred steps later, the match is 0.81 for the network on the page, 0.8 if it never sleeps and 0.5 for the one that only practised growing and never sleeps. At step 3,000, 0.81, 0.6 and 0.3. The full outputs, in `resultados/letras*.txt`.
+
+### The symbol, in nine plates
+
+Each plate is born from its own cell and has its own 128 numbers and its own region of the sheet, which it is given. 64 times, with the rules of the exam: 100 steps, a wound with a radius of 4 to 12 cells, and 1,900 more steps.
+
+| Network | Just grown | Just wounded | 100 steps later | 1,900 later | End at 0.90 or more | Without sleeping |
+|---|---|---|---|---|---|---|
+| The one on the page | 0.93 | 0.8 | 0.9 | 0.9 | 41 of 64 | 53 of 64 |
+| Only practised growing | 0.96 | 0.83 | 0.78 | 0.77 | 0 of 64 | 0 of 64 |
+
+Here falling asleep costs something: 41 instead of 53. Without the outer edge of the regions, the logo does not come out ([`entrenamiento/placas/`](../../entrenamiento/placas/LEEME.md)).
 
 ### Where it fails
 
-- It gets deformed over time. When just wounded, 2,049 of 2,304 are recognised; 100 steps later, 2,131; at the end, 1,870. By step 2,000 the average match falls to 0.63, almost what the wound left, and only 67 of 2,304 reach 0.90. Untouched, 0.73 and 143. In training it almost never lived that long: at most 2 out of every 100 training updates started from a sheet more than 1,000 steps old (worked out by replaying the random draws).
+- It does not heal completely. After the wound the average match comes back to 0.80, not to the 0.91 of a letter just grown, and only 746 of 2,304 reach 0.90. Whatever it does not put back in the 120 steps it stays awake remains as it is.
+- Lasting is not something it learned: it is the sleep rule, written by hand. Without the rule, 1,900 steps after the wound it falls to 0.65; untouched, to 0.73. We tried four times to have it learn to last that long, and it did not work.
 - 119 wounds out of 2,304 left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
-- The logo never comes out perfect: 0.83 when just grown, and none of the 64 times does it reach 0.90. Healed, 0.76. At step 2,000, 0.70. That is why in the piece the symbol is nine plates, each with its own cell: 0.94 and 64 out of 64.
-- Learning to heal costs it drawing quality. At step 60, within what both of them practised, it scores 0.90; the one that only learned to grow, 0.94.
-- Untouched, it holds up worse than the one that saw no damage: 0.73 at step 2,000 against 0.80. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at 0.80 and 0.84. After the wound, the ones that end at 0.90 or above are 67 of 2,304, and 141 in the one that saw no damage, although on average that one does worse, 0.57 against 0.63.
-- The worst letters at the end: L 0.34, C 0.50, N 0.51, ¿ 0.52, D 0.53, Y 0.55.
-- A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.70; with a radius of 4 to 6, to 0.86.
+- The logo in one piece never comes out perfect: 0.76 when just grown, and none of the 64 times does it reach 0.90. That is why in the piece the symbol is nine plates, each with its own cell: 0.93 and 64 out of 64.
+- The worst letters at the end: logo 0.75, ¿ 0.79, r 0.79, C 0.79, c 0.80, e 0.81.
+- A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.73; with a radius of 4 to 6, to 0.86.
 
 ## The walker
 
@@ -175,10 +198,10 @@ The last column is misleading: the gait with 13 numbers reaches that speed almos
 | The same, with the messages cut | 33 of 100 | 25.7 | 38.2 | No help. The same network, with no messages between parts from the moment it is torn off. |
 | The same, with that leg's network switched off | 72 of 100 | 9.5 | 38.9 | No help. The leg does not move: it is the body that goes to fetch it. |
 | If the body leaves and does not wait, the leg catches up | 94 of 100 | 10.3 | 34.6 | With the page's help. The light is so far away that the body never stops walking. |
-| Taken fully apart, with the page's help | 100 of 100 | 7.1 | 11.3 | With the help. In the piece, with the current engine: a median of 6.5 seconds, and 9.8 at worst. |
+| Taken fully apart, with the page's help | 100 of 100 | 7.1 | 11.3 | With the help. In the piece, with the current engine: a median of 6.7 seconds, and 10.6 at worst. |
 | With the help and the messages cut | 0 of 100 |  |  |  |
 | With the help and the legs' network switched off | 12 of 100 | 28.2 | 29.9 |  |
-| A leg is torn off, with the page's help | 100 of 100 | 5.2 | 8 | With the help. In the piece, with the current engine: a median of 5.6 seconds, and 9.3 at worst. |
+| A leg is torn off, with the page's help | 100 of 100 | 5.2 | 8 | With the help. In the piece, with the current engine: a median of 5.6 seconds, and 8.7 at worst. |
 | One leg, with the help and the messages cut | 44 of 100 | 25 | 37.7 |  |
 | One leg, with the help and its network switched off | 100 of 100 | 9.1 | 13 |  |
 
@@ -193,9 +216,9 @@ Both the network and the formula get the action noise that the page carries, and
 
 So putting itself back together does not need a network either. Ours takes less time, and does not use the shared clock the formula needs. The idea of trying it came from an AI judge. The program and the measurements, in [`cuerpo/entrenamiento/controles/montarse/`](../../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
-### Bodies it never practised
+### In other bodies
 
-It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. 192 bodies per row, with random sizes and ground friction. The network has some action noise, as on the page; the formula does not, because it hinders it. They are asked for one metre per second in one direction; ten seconds are measured after a six-second start. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten instants: the first centre 20 centimetres above the ground or more, times the size of the body, and its back facing up. In the «All random» row the shape of each one is drawn at random: one to four centres and four to twelve legs, and none is one of those it practised. Every centre is told where the light is. The formula is the usual one, two gaits of 18 numbers, not tuned again. It has an edge: a shared clock, the heading in every leg and how many there are. Where there are several centres, they are joined in a single creature. An upside-down leg is turned half a turn, with its knee downwards.
+It practised with one centre, three to six equal legs; and with two, three and four centres, up to ten equal legs, all the right way up. Here it is given others. With a single centre, the network that walks is the usual one, without one more minute of practice. With several, it is the same network after practising for a while longer with bodies of two, three and four centres; never with six. 192 bodies per row, with randomly drawn measurements and ground friction. The network carries some action noise, as on the page; the formula does not, because it gets in its way. They are asked for one metre per second towards one side; ten seconds are measured, after six to get going. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten moments: the first centre 20 centimetres off the ground or more, scaled by the size of the body, and the back facing up. In the row «All at random» the shape of each one is drawn: from one to four centres and from four to twelve legs. 43 of the 192 are like the ones it practised, with other measurements; the rest are not. With several centres, only one, drawn at random, is told where the light is. The others are told that they do not see it and how many centres they touch. The centres hear one another at full volume; their legs, as always, at a third. The formula is the usual one, two gaits of 18 numbers, without tuning it again; with several centres, each one goes half a step behind the previous one. It has an advantage: it is given a shared clock, the heading in every leg, how many there are, at what angle each one is and which ones are missing. And with several centres it gets one more rule: each centre repeats the heading it hears from the neighbour closest to the one that sees it. Where there are several centres, they are joined into a single creature. An upside-down leg is turned half a turn, with the knee pointing down.
 
 | Body | The network walks | At (m/s) | Without messages | The formula walks | At (m/s) |
 |---|---|---|---|---|---|
@@ -204,25 +227,40 @@ It practised with a body with a single centre and three to six identical legs, a
 | Ten legs | 192 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.03 |
 | Twelve legs | 192 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.03 |
 | Each leg a different size | 190 of 192 | 0.83 | 0 of 192 | 190 of 192 | 0.96 |
-| Two centres joined, eight legs | 192 of 192 | 0.95 | 0 of 192 | 192 of 192 | 1.11 |
-| Three centres joined, nine legs | 192 of 192 | 0.93 | 0 of 192 | 192 of 192 | 1.09 |
-| Four centres in a row, eight legs | 185 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.02 |
-| Six centres in a row, twelve legs | 189 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.08 |
-| All random | 169 of 192 | 0.76 | 0 of 192 | 179 of 192 | 0.95 |
+| Two centres joined, eight legs | 192 of 192 | 0.91 | 0 of 192 | 192 of 192 | 1.11 |
+| Three centres joined, nine legs | 192 of 192 | 0.91 | 0 of 192 | 192 of 192 | 1.1 |
+| Four centres in a row, eight legs | 190 of 192 | 0.77 | 0 of 192 | 192 of 192 | 1.02 |
+| Six centres in a row, twelve legs | 190 of 192 | 0.77 | 0 of 192 | 192 of 192 | 1.07 |
+| All random | 167 of 192 | 0.75 | 0 of 192 | 179 of 192 | 0.95 |
 | Six legs, two upside down | 156 of 192 | 0.64 | 0 of 192 | 189 of 192 | 0.87 |
 | One leg hanging from another | 141 of 192 | 0.71 | 0 of 192 | 169 of 192 | 0.83 |
 | Five legs, one upside down | 128 of 192 | 0.56 | 0 of 192 | 161 of 192 | 0.76 |
 | All five legs on the same side | 1 of 192 | 0.18 | 0 of 192 | 30 of 192 | 0.23 |
 
-The random ones, by how unusual they are:
+Of the 43 drawn ones that resemble the ones it practised, 42 walk; of the other 149, 125. By how odd they are:
 
 | Drawn at random | Bodies | The network walks | The formula walks |
 |---|---|---|---|
-| Only the number of legs and centres changes | 73 | 73 | 73 |
-| Each leg is a different size as well | 59 | 55 | 57 |
-| With a leg upside down, hanging from another, or both | 60 | 41 | 49 |
+| Only the number of legs and centres changes | 73 | 72 | 73 |
+| Each leg is a different size as well | 59 | 53 | 57 |
+| With a leg upside down, hanging from another, or both | 60 | 42 | 49 |
 
-With another draw, the network walks in 164 out of 192, and the formula, in 178. The formula is faster in every class. That is with no action noise: with the same noise as the network it walks in 180 of the randomly drawn ones, but in only 115 with a leg upside down and in 2 with all of them on the same side. Where the network fails most is with legs that are upside down or hanging from another. And with all of them on the same side of the body hardly any walks.
+With another draw, the network walks in 167 out of 192, and the formula, in 178. On average the formula is faster in every class. That is without action noise: with the same as the network it walks in 183 of the drawn ones, but only in 110 with one upside-down leg and in 2 with all of them on the same side. The opposite happens to the network: without any noise it walks in 119, and with twelve legs on a single centre, in none. Where the network fails most is with upside-down legs or legs hanging from another. And with all of them on the same side of the body almost none walks.
+
+**Who sees the light, with several centres.** How many walk, out of 192:
+
+|  | At random | Three centres | Six in a row |
+|---|---|---|---|
+| The network, only one | 167 | 192 | 190 |
+| Without messages | 0 | 0 | 0 |
+| The network, all of them | 167 | 192 | 192 |
+| The earlier network, only one | 30 | 5 | 1 |
+| The earlier network, all of them | 169 | 192 | 189 |
+| The formula, only one | 90 | 58 | 5 |
+| And with the rule that repeats it | 179 | 192 | 192 |
+| The formula, all of them | 179 | 192 | 192 |
+
+The earlier network could not do it: of the 159 drawn ones with several centres, with only one seeing the light 5 walked, and now 142 walk. It practised for 29 more minutes imitating the earlier one, which moved them with every centre seeing the light. With bodies of up to three centres it was not enough: the one with six walked in 130 out of 192. Practising the same as this one, but without the ones with four, in 152. With three, no centre practises hearing the message from one that does not see it either and passing it on to another. With four, it does. It is one training run of each kind. A formula only needs a one-line rule that repeats the heading. The network for several centres is kept apart and does not replace the one on the page: when tipped over it gets up 342 times out of 384, and the usual one, 361. Before training it we had written that to swap it, it had to reach 350.
 
 The same exam, with one centre and equal legs. Three to six is what it did practise, and even so with three it fails a lot:
 
@@ -234,7 +272,7 @@ The same exam, with one centre and equal legs. Three to six is what it did pract
 | Five legs | 192 of 192 | 0.89 | 192 of 192 | 1.05 |
 | Six legs | 192 of 192 | 0.89 | 192 of 192 | 1.05 |
 
-**A centipede with six centres and twelve legs, taken apart.** It puts itself back together 100 times out of 100, in a median of 6.4 seconds (12.8 at worst). With no help from the program and in less than half a minute the twelve legs attach again, although not always in the same place. With the messages cut, none of the 100 times. A formula, with the same action noise, also rebuilds it all 100 times, in a median of 8.9 seconds. It is the same one as before, not tuned again, and at worst it takes 21.4. Without that noise, a median of 7.8 and 27.4 at worst. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
+**A centipede of six joined centres, with its twelve legs detached.** It puts itself back together 100 times out of 100, in a median of 8.3 seconds (the worst, 12.9). There are two on each centre again, as before. Only one centre sees the light. Each loose leg is told where the closest centre that is missing one lies. The centres do not come apart. That said: 40 of the 100 times it ends up belly up and struggles to get up: after a minute, 16 are still like that. On the page, the program turns it over. With the messages cut, none is put back together. A formula also does it all 100 times, in a median of 9.6 seconds, with every centre seeing the light. The formula is the earlier one, without tuning it again, with the same action noise, and the worst time takes 14.1. Without that noise, a median of 9 and 16.7 for the worst. The programs and each body are in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
 
 ### Where it fails
 
@@ -324,6 +362,26 @@ According to AI reviewers, yes. There are two blind tests, with different beginn
 
 The reviewers are AI, like the ones that guided it. The conditions, the votes and what this test does not prove are in [`resultados/a-ciegas/`](../../resultados/a-ciegas/RESULTADO.md) (in Spanish).
 
+### Against sketch-rnn, Google's network
+
+It is the public reference network for finishing drawings (Ha and Eck, 2017). Google published one per thing: the 94 in common add up to 234,492,202 parameters. Ours is a single one for 256 things, with 4,427,020. Both are given the same 752 beginnings by people, the first quarter of the stroke, and are told what it is. How many finished drawings the picture judge recognises, out of every 100, with the 95% margin of the difference:
+
+|  | Ours | sketch-rnn | Difference | Wins |
+|---|---|---|---|---|
+| A single try | 55.3 | 77.3 | -21.9 (-27.4 to -16.5) | sketch-rnn |
+| Choosing out of 48, both | 80.3 | 74.5 | 5.9 (1.3 to 10.5) | ours |
+| Ours out of 48, theirs in its best mode: a single try | 80.3 | 77.3 | 3.1 (-1.6 to 7.7) | tie |
+
+And what eight AI reviewers prefer, blind:
+
+|  | Votes for ours | For sketch-rnn | Our share | Wins |
+|---|---|---|---|---|
+| A single try | 93 | 189 | 33% (23.8 to 42.2) | sketch-rnn |
+| Choosing out of 48, both | 369 | 195 | 65.4% (58.7 to 72.2) | ours |
+| Ours out of 48, theirs in its best mode | 163 | 119 | 57.8% (48.2 to 66.7) | tie |
+
+Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing, because it learned to give itself marks. The rules were written before measuring, and sketch-rnn's settings were searched in its favour, with the same judge that decides. Everything that may tip the balance one way or the other, and the drawings, in [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md) (in Spanish).
+
 ### Where it fails
 
 - With the whole drawing it gets 18 out of 100 wrong.
@@ -393,6 +451,15 @@ The two numbers of the rule are the weight of each thing it adds up: how many si
 
 Without preferences neither of the two gets there. With them, it is enough for the network to supply one of the two parts to come very close to the whole network, and the difference is a few games: there is no telling which counts for more. Imagining does not help the rule, not even when the rule itself guides the search. The games, one by one, in [`resultados/rivales/`](../../resultados/rivales/LEEME.md).
 
+| No search, looking at how the prey will answer | In the exam | Seconds | In 30 other worlds |
+|---|---|---|---|
+| it does not look | 464 of 480 | 17.9 | 433 of 480 |
+| it looks, weight 0.3 | 465 of 480 | 15.5 | 451 of 480 |
+| it looks, weight 0.6 | 474 of 480 | 15.4 | 448 of 480 |
+| it looks, weight 1 | 476 of 480 | 15.4 | 464 of 480 |
+
+It is a rule written later, for the large world. The weight is what being close counts for against ground. It already carried the 0.3; the other two were tried on the exam itself, so 476 is the best of three. In those 30 other worlds the network wins 477.
+
 To know whether it plays well, the whole game was solved in every world of the exam: 138 million situations on average. With three bodies played well the prey always falls. With two, in 29 of the 30 worlds it escapes from more than 91% of the positions if it moves first. In 1, two are enough.
 
 ### What happens when each decision is removed
@@ -414,6 +481,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 - It thinks it plays better than it does: before starting it estimates 8.7 seconds, and it takes 14.4. In 92% of the games it guesses too low.
 - When estimating how long is left if both played perfectly it is off by 0.8 seconds on average. Always answering 8 would be off by 1.2: it is right, but not by much.
 - Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the 470 games both of them win, it takes 14.2 seconds instead of 17.7.
+- In the large world of the film, the start is chosen so that the hunt fits in the scene.
 - It has not been measured against people.
 - The figures come from the measuring program. As it runs on the page, with numbers rounded to 16 bits, it wins 476 of 480.
 - The result moves by a few games depending on how the processor rounds: 479 here, 474 when compiled another way.
@@ -421,6 +489,30 @@ To know whether it plays well, the whole game was solved in every world of the e
 - The prey that flees on its own in the animation is moved by the same network and search. The perfect prey is only in the exam.
 - It only knows this game, in worlds of this size.
 - The training games cannot be repeated exactly: the clock was used as the seed.
+
+### In a world we cannot solve
+
+This is another network, trained from scratch for this: six hunters against a prey three times as fast, in worlds of 30 by 18 squares. Storing the answer to every position, as in the exam above, would take thousands of trillions of them. There is no perfect prey here: the same network moves it, imagining 400 futures. There are 240 games in 60 new worlds, with the same starts for everyone and a two-minute limit. The criterion was written beforehand and the exam was run once. Repeated later on another machine, the 480 games of the network and of the best rule last the same turns.
+
+| Who hunts | Within two minutes | Within one | Average seconds, when it catches it |
+|---|---|---|---|
+| The network, imagining 1,200 futures | 211 of 240 | 174 | 44 |
+| Our best hand-written rule: it looks at how the prey will answer | 143 of 240 | 89 | 55 |
+| The earlier rule, which does not | 99 of 240 | 53 | 59 |
+| The earlier rule, imagining 1,200 futures | 41 of 240 | 20 | 61 |
+| The network, looking a single step ahead | 36 of 240 | 10 | 78 |
+| The network, without imagining | 1 of 240 | 1 | 42 |
+
+Start by start, in 78 only the network catches it and in 10, only the rule; in 133, both, and in 19, neither. If an earlier network moves the prey, the network catches 235 and the rule, 174. If a program that searches without a network moves it, 240 and 240.
+
+| Squares in the world | The network | The best rule |
+|---|---|---|
+| 26 by 16 | 32 of 32 | 28 of 32 |
+| 30 by 18 | 211 of 240 | 143 of 240 |
+| 34 by 20 | 17 of 32 | 8 of 32 |
+| 42 by 26 | 1 of 32 | 5 of 32 |
+
+The larger the world, the more often it escapes, and in the largest one the network no longer beats the rule. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
 
 ## Second measurement
 
@@ -488,7 +580,7 @@ Two more times, from scratch, with the same commands and other seeds. The exam i
 | 100 steps later | 78.6 | 77 | 76.6 |
 | 1,900 steps later | 62.5 | 70.2 | 71.3 |
 | Step 2,000, never touched | 72.7 | 80.1 | 83.5 |
-| Recognised, 1,900 steps later | 1,870 of 2,304 | 2,038 of 2,304 | 2,028 of 2,304 |
+| Recognised, 1,900 steps later | of 2,304 | 2,038 of 2,304 | 2,028 of 2,304 |
 | Reach 0.90, just grown | 1,601 | 1,196 | 1,148 |
 | Reach 0.90, 100 steps later | 714 | 432 | 406 |
 | Reach 0.90, 1,900 steps later | 67 | 88 | 128 |

@@ -530,6 +530,25 @@
 .cuerpo-tabla2 td {
   white-space: nowrap;
 }
+@media (max-width: 374px) {
+  .cuerpo-taller {
+    font-size: 14px;
+  }
+  .cuerpo-cuenta {
+    font-size: 13px;
+  }
+  .cuerpo-taller .cuerpo-botones button {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 340px) {
+  .cuerpo-cuenta {
+    flex: 1 1 100%;
+  }
+  .cuerpo-voz p {
+    font-size: 19px;
+  }
+}
 @media (min-width: 1240px) {
   .cuerpo-pie {
     grid-template-columns: minmax(0, 1fr) auto;

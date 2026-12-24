@@ -1,4 +1,5 @@
-// velocidad pedida=1 antes y después de cruzar los cables de TODAS las rodillas: node cable.mjs pesos ruido L
+// velocidad pedida=1 antes y después de cruzar los cables de TODAS las rodillas: node cable.mjs
+// pesos ruido L
 import fs from 'fs';
 const env = { sinf: Math.sin, cosf: Math.cos, expf: Math.exp, logf: Math.log, atan2f: Math.atan2 };
 const {

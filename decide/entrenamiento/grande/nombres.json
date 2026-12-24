@@ -1,0 +1,14 @@
+{
+ "quien": {
+  "g:r/qg.bin:1200": "La red, imaginando 1.200 futuros",
+  "regla:.3:8:16": "Nuestra mejor regla a mano: mira qué contestará la presa",
+  "regla:.6": "La regla de antes, que no lo mira",
+  "mano:1200:1:.6": "La regla de antes, imaginando 1.200 futuros",
+  "g:r/qg.bin:1": "La red, mirando un solo paso",
+  "g:r/qg.bin:0": "La red, sin imaginar"
+ },
+ "huye": {
+  "g:r/d-20.bin:400": "Si la presa la mueve una red anterior",
+  "mano:400:.15:0": "Si la mueve un programa que busca sin red"
+ }
+}

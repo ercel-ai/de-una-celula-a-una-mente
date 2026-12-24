@@ -1,0 +1,3 @@
+largo     con                         152 0.66 varios 152 de 192
+ciempies  con                         182 0.72 varios 182 de 192
+tres      con                         192 0.91 varios 192 de 192

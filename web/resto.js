@@ -1,4 +1,5 @@
-// primero la portada, que ya corre; detrás, en orden, las demás piezas. «Los datos» llegan después, de fichero en fichero, cuando la película ya anda, o en cuanto alguien los pide
+// primero la portada, que ya corre; detrás, en orden, las demás piezas. «Los datos» llegan después,
+// de fichero en fichero, cuando la película ya anda, o en cuanto alguien los pide
 {
   const q = new URL(document.currentScript.src).search,
     b = document.getElementById('b-datos'),
@@ -12,11 +13,11 @@
         document.body.append(s);
       }),
     datos =
-      'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-decide.js respaldo.js escenas.js'.split(
+      'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js respaldo.js escenas.js'.split(
         ' ',
       );
   const obra = Promise.all(
-    'cuerpo.js pesos.js motor.js celula.glsl.js dibujo.js decide-motor.js decide-pesos.js decide.js obra.js'
+    'cuerpo.js pesos.js motor.js celula.glsl.js dibujo.js decide-motor.js decide-pesos.js decide-grande.js decide.js obra.js'
       .split(' ')
       .map(trae),
   );

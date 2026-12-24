@@ -20,8 +20,10 @@ class Motor {
     this.puntos = new Float32Array(480);
     this.e.prefijo(0, 1, -1, 1);
   }
-  // Las versiones dan los mismos bits; cambia la velocidad. Con SIMD relajado: producto escalar i8 (VNNI o ARM) o vpmaddubsw (x86 sin VNNI).
-  // Sin él: i16x8.mul en ARM y dot_i16x8 en x86, que se distinguen por el signo del NaN que fabrica la máquina.
+  // Las versiones dan los mismos bits; cambia la velocidad. Con SIMD relajado: producto escalar i8
+  // (VNNI o ARM) o vpmaddubsw (x86 sin VNNI).
+  // Sin él: i16x8.mul en ARM y dot_i16x8 en x86, que se distinguen por el signo del NaN que fabrica
+  // la máquina.
   static elige(W) {
     const abre = (w) => new WebAssembly.Instance(new WebAssembly.Module(w)).exports;
     if (W.length < 4) return [abre(W[0]), 'suelta'];
@@ -119,7 +121,8 @@ class Motor {
       e.carga(id, f0, f);
     }
   }
-  // Fija el prefijo (x,y,pluma seguidos). Solo procesa desde el primer punto que cambia. Devuelve cuántas fichas ha recalculado
+  // Fija el prefijo (x,y,pluma seguidos). Solo procesa desde el primer punto que cambia. Devuelve
+  // cuántas fichas ha recalculado
   prefijo(p) {
     const n = Math.min(159, (p.length / 3) | 0),
       v = this.puntos;
@@ -144,7 +147,8 @@ class Motor {
     this.n = n;
     return n - i;
   }
-  // Sin memoria, cada punto obliga a releer el trazo y todo lo dibujado. Se puede quitar y devolver a mitad de un dibujo: los bits son los mismos
+  // Sin memoria, cada punto obliga a releer el trazo y todo lo dibujado. Se puede quitar y devolver
+  // a mitad de un dibujo: los bits son los mismos
   memoria(si) {
     this.recuerda = si;
     this.e.recuerda(si ? 1 : 0);
@@ -152,7 +156,8 @@ class Motor {
   probs(i = this.n) {
     return this.en(this.e.buf(1) + i * 1024, 256);
   } // clases vistas tras la ficha i
-  // cuánto reconoce una cosa en el dibujo entero (tu trazo más estos puntos) quien no sabe qué se quería dibujar
+  // cuánto reconoce una cosa en el dibujo entero (tu trazo más estos puntos) quien no sabe qué se
+  // quería dibujar
   reconoce(p, c) {
     const n = Math.min(p.length, 159 - this.n);
     this.f(0, 480).set(p.slice(0, n).flat(), 3 * this.n);
@@ -274,7 +279,8 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
       ult = 0,
       fich = 0,
       t0 = 0;
-    // todo lo que sale lleva la cuenta de multiplicaciones y dibujos hechos desde el mensaje anterior
+    // todo lo que sale lleva la cuenta de multiplicaciones y dibujos hechos desde el mensaje
+    // anterior
     let acabados = 0,
       exa = null,
       caso = null;
@@ -494,7 +500,8 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
         d.buffer,
       ]);
     }
-    // Examen: le llega medio dibujo de otra persona. Dice qué es y lo termina de tantas maneras como ramas tiene. Un paso cada vez, para poder ceder el turno
+    // Examen: le llega medio dibujo de otra persona. Dice qué es y lo termina de tantas maneras
+    // como ramas tiene. Un paso cada vez, para poder ceder el turno
     function examina() {
       if (!caso) {
         const q = exa.shift();

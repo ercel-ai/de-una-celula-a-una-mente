@@ -26,6 +26,8 @@ The first version of this repository said that searching without the network won
 
 And that was not the best rival either. A similar rule with no search, which picks in one go the joint move that takes the most ground from the prey, wins 464. Searching with it does not make it better. The network still wins more, 479, and faster. But that is the difference, not all or nothing.
 
+Not even that one was the last. The rule we wrote later for the large world, which looks at how the prey will answer, wins 476 here with the best of three weights. In this exam it ends 3 games behind the network. In 30 other worlds, 13: 464 against 477.
+
 When we shared out the credit between the two parts of the network, we rushed again. With its preferences and the rule's value it wins 474, and with its value and no preferences, 446. We wrote that its preferences were what counted most. One mixture was missing, its value with the rule's preferences, and an AI reviewer measured it: 478. There is no telling which of the two counts for more.
 
 The lesson: before saying that something is essential, put in its place the best cheap substitute we can think of, not noise.
@@ -82,11 +84,33 @@ Some things do come out every time. All four stop if their messages are cut. And
 
 Weights, logs and exams: `resultados/desde-cero/anda-1/`, `anda-2/` and `anda-3/`.
 
+## The trainer could not see a broken number
+
+Tidying up the walker's code uncovered a bug that had been there from the start. The physics checks whether any creature has ended up with an impossible number (NaN) and, if so, sets it aside. But to run faster it was compiled with an option, `-ffast-math`, that lets the compiler assume such numbers do not exist, and it removed the check. Putting one in on purpose, 10,803 of the 10,805 numbers being trained ended up broken without a single warning. With `-fno-finite-math-only`, none, and it takes just as long.
+
+It did not affect the network on the page: its weights contain none, and a single one would have broken almost all of them. The writer was already compiled with that option.
+
+In the code: `cuerpo/entrenamiento/mundo.h` (`acaba`) and `entrena_todo.sh`.
+
 ## Taking the heading away from the legs did not work first time
 
 Not telling them from day one, after 5 million decisions it was not moving. Taking it away all at once from the one that already walked, it fell to 0.11 of what it was asked for. Imitating what it was before did work, but not first time: in one attempt, through a mistake of ours, the loose legs did not know the heading either; in the next, once it stopped imitating it began to forget and went down from 0.71 to 0.49. We went back to the good point and carried on with shorter steps, never dropping the imitation completely.
 
 Records: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `hab`, `hab2`, `pru`).
+
+## Every centre was told where the light is
+
+We showed that the walker could handle bodies with several centres that it had never practised, and that was only half true: every centre was told where the light was, so they had nothing to tell each other. An AI jury pointed it out. With only one seeing it, out of the 159 drawn bodies with several centres, 5 walked.
+
+We wrote down what would count as success and trained again. Bodies of up to three centres were not enough: the one with six in a row walked in 130 out of 192, and in 152 with a better recipe. Adding the ones with four took it to 190. What we believe is that with three, no centre ever has to hear the message from another that does not see the light either and pass it on to a third. It is one training run of each kind, so it is not proven.
+
+Not everything worked either. When tipped over, the new network gets up 342 times out of 384, and the usual one, 361. We had written that to replace it, it had to reach 175 out of 192, which here is 350. That is why it is kept apart. The criterion, the six runs and their measurements are in [`cuerpo/entrenamiento/libre/cadena/`](../../cuerpo/entrenamiento/libre/cadena/LEEME.md) (in Spanish).
+
+## Out of its world it collapsed
+
+The network that catches 479 of 480 learned in worlds of about 150 squares. Taken to larger ones, with more hunters, it collapsed: against itself it caught the prey in 2 games of 16, and the hand-written rule, in 16 of 16. It had not learned to hunt, but to hunt there.
+
+Another one was trained from scratch, and the first, 24 minutes long, learned to escape better than to hunt: 1 of 16. It really learned when it was given 32 measurements of the whole and searched deeply on only one move out of three. Once it beat our rule, before boasting we looked for a better rule, one that looks at how the prey will answer. Against the same prey it catches 143 of 240, and the earlier one, 99. It is the one we quote. The five runs and what each one gave, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
 
 ## The lead over PyTorch was half of what we said
 
@@ -124,9 +148,11 @@ Records: `dibujo/registros/juez/`.
 
 ## Still being recognised is not healing
 
-At 1,900 steps after a piece is torn off, 81 letters out of 100 are recognised, and we counted it as proof that they rebuild themselves. The missing question was how many were recognised when just wounded, before the network did anything: 89. By that measure the letter holds on, it does not improve. What does come back is the shape: in a hundred steps the match goes up from 0.60 to 0.79, and then it is slowly lost. In the two repeats from scratch, the count of recognised letters neither rises nor falls: 88 out of 100 when just wounded and 88 at the end.
+At 1,900 steps after a piece was torn off, 81 letters out of 100 were recognised, and we counted it as proof that they rebuild themselves. The missing question was how many were recognised when just wounded, before the network did anything: 89. By that measure the letter held on, it did not improve. What did come back was the shape: in a hundred steps the match went up from 0.60 to 0.79, and then it was slowly lost. In the two repeats from scratch, the count of recognised letters neither rises nor falls: 88 out of 100 when just wounded and 88 at the end.
 
-The cases: `entrenamiento/examen/base_con.csv.gz`.
+The current network falls asleep when it is done, so it does not lose it: 91 when just wounded and 94 at the end. The rise is small, and we still quote the two figures side by side.
+
+The cases: `entrenamiento/examen/base_con.csv.gz` and `entrenamiento/sueno/oficial/`.
 
 ## Breaking the letters too soon kills them
 
@@ -138,9 +164,17 @@ Records: `entrenamiento/registros/intento-fallido/` and `entrenamiento/examen/or
 
 ## Practising old age did not make it last longer
 
-A letter grows to a mean similarity of 0.91. Wounded, in a hundred steps it gets back to 0.79, not all the way, and then slowly loses its shape: by step 2,000 it is at 0.64. Without a wound it drops too, to 0.72. In training it hardly ever reaches that age, so we tried making it practise with much older letters, up to 2,600 steps. Four attempts. Three were dropped because the training error did not come down, and only the one that got furthest took the exam. It grows worse, 0.84 instead of 0.91. Wounded, by step 1,000 it is read slightly more often, 265 times out of 288 against 253, but by step 2,000 no longer, and it looks less like the letter, 0.61. All four were thrown away. The network may be too small for both things; we have not checked with a larger one.
+A letter grew to a mean similarity of 0.91. Wounded, in a hundred steps it got back to 0.79, not all the way, and then slowly lost its shape: by step 2,000 it was at 0.64. Without a wound it dropped too, to 0.72. In training it hardly ever reaches that age, so we tried making it practise with much older letters, up to 2,600 steps. Four attempts. Three were dropped because the training error did not come down, and only the one that got furthest took the exam. It grows worse, 0.84 instead of 0.91. Wounded, by step 1,000 it is read slightly more often, 265 times out of 288 against 253, but by step 2,000 no longer, and it looks less like the letter, 0.61. All four were thrown away. The network may be too small for both things; we have not checked with a larger one.
 
-Records, program and exam: `entrenamiento/registros/intento-larga-vida/`.
+What worked is not something the network learns: it is a hand-written rule. 120 steps after being born, or after a wound touches it, a cell falls asleep and stops changing. In the exam, with other wounds, after 1,900 steps the letter is still at 0.80. We always say it is a rule. And that had its own failed attempt too: having the network practise while falling asleep, with the earlier letters, gave nothing beyond adding the rule without any practice.
+
+Records, program and exam: `entrenamiento/registros/intento-larga-vida/` and, for the rule, `entrenamiento/sueno/`.
+
+## The new letters healed worse
+
+To write "ercel" with the letters of the logo, four more shapes were taught to the trained network by moving only the 128 numbers of each one. That way nothing it already knew is touched. It wrote them well, but when broken the e, the r and the c came back to 0.72 or 0.73, and the A to 0.82. All 36 shapes had to practise together again, 12,000 more steps. Now they come back to between 0.79 and 0.81.
+
+The cases: `entrenamiento/sueno/cuatro/` and, for the current ones, `entrenamiento/sueno/oficial/`.
 
 ## The page clipped what the trainer did not
 

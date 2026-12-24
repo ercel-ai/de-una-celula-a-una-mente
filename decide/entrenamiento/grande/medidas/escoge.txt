@@ -1,0 +1,9 @@
+59.2m paso 71060 part 73890 evals 872M jug 20.90M | v 0.682 p 0.699 (e 0.658) | jugar 44% | 6G 0.64/350 | mundos hasta 150 200 260
+30x18 sitios 407 K 6 vel 3 | 234 s, 31.1 ms por jugada
+  g:r/qg.bin:1200              | g:r/qg.bin:400 24/32 47.5s | g:r/qf.bin:400 29/32 46.8s
+  g:r/qf.bin:1200              | g:r/qg.bin:400 20/32 60.5s | g:r/qf.bin:400 23/32 51.9s
+esc.csv ('g:r/qg.bin:1200', 'g:r/qg.bin:400') 32 en 1 min 18 en 2 24 | por mundo 1 2 2 2 2 2 0 2 1 2 2 2 0 2 2 0
+esc.csv ('g:r/qg.bin:1200', 'g:r/qf.bin:400') 32 en 1 min 22 en 2 29 | por mundo 1 2 2 2 2 2 1 2 2 2 2 2 1 2 2 2
+esc.csv ('g:r/qf.bin:1200', 'g:r/qg.bin:400') 32 en 1 min 9 en 2 20 | por mundo 1 0 2 2 2 2 0 1 1 2 2 1 0 2 2 0
+esc.csv ('g:r/qf.bin:1200', 'g:r/qf.bin:400') 32 en 1 min 15 en 2 23 | por mundo 1 1 2 2 2 2 0 2 0 2 2 1 2 2 2 0
+Thu Dec 24 12:26:03 UTC 2026

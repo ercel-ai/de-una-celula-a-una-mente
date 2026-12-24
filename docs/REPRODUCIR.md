@@ -6,13 +6,14 @@
 |---|---|
 | ver la obra | un navegador con WebGL2 |
 | `make prueba` | Linux, Node 22, g++ 13, clang 18.1.3 con lld, Python 3 |
+| `make formato` | clang-format 18, black y prettier: mira que todo el código sigue el mismo estilo |
 | rehacer las cifras de la que escribe desde sus registros | además, numpy y Pillow |
 | comparar el programa de la tarjeta gráfica con la red | Playwright con Chromium (`npm install playwright && npx playwright install chromium`) |
 | recompilar el motor de los dibujos | `pip install ziglang==0.17.1` (con otras versiones no sale el mismo fichero) |
 | examinar la que escribe y la que caza | AVX-512 |
 | volver a entrenar la que escribe | AVX-512 |
 | volver a entrenar la que anda | clang 18 y AVX-512 |
-| volver a entrenar la que dibuja | AVX-512 y AMX bf16, unos 17 GB de disco, y PyTorch para redondear los pesos |
+| volver a entrenar la que dibuja | AVX-512 (y AMX bf16, para que no tarde días), unos 17 GB de disco, y PyTorch para redondear los pesos |
 | volver a entrenar la que caza | AVX2 o mejor |
 
 En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, y Node 22 aparte, de [nodejs.org](https://nodejs.org) (el de Ubuntu es más antiguo). Lo que falte se salta en las pruebas y se dice cuál es.
@@ -31,19 +32,19 @@ Tarda alrededor de un minuto. Sin AVX-512 se saltan varias.
 
 ## Exámenes grandes
 
-Cada grupo que empieza con `cd` o con `mkdir salida` sale de la raíz del repositorio. Los tres que van detrás del de la que caza siguen en su carpeta, `decide/entrenamiento`. El del juez de fotos, detrás del de la que dibuja, sigue en `salida`.
+Cada grupo que empieza con `cd` o con `mkdir salida` sale de la raíz del repositorio. Los que van detrás del de la que caza siguen en su carpeta, `decide/entrenamiento`. El del juez de fotos, detrás del de la que dibuja, sigue en `salida`.
 
 ```
-# La que escribe: 2.304 heridas (unos minutos)
-cd entrenamiento/examen
-g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o examen
-./examen ../red-ercel-30000.bin 64 con.csv AB 1
+# La que escribe: la red de la página y la que solo practicó crecer, durmiéndose y sin dormirse,
+# 2.304 heridas cada vez, y las placas del símbolo (unos diez minutos)
+entrenamiento/sueno/examina.sh salida-letras
 
 # La que anda: 192 cuerpos por caso (minuto y medio). mide_todo.sh repite todas las medidas
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # iguales
 controles/montarse/examina.sh pata   # volver a montarse con una fórmula, sin red
 node libre/mide.mjs todas 192 20261224 raros.json && cmp raros.json libre/raros.json   # cuerpos que nunca practicó; iguales
+node libre/cadena/final.mjs 20261224 final.json && cmp final.json libre/cadena/medidas/final.json   # con un solo centro que ve la luz (media hora); iguales
 
 # La que caza: 480 partidas contra la presa perfecta (unos 8 minutos)
 cd decide/entrenamiento
@@ -56,6 +57,15 @@ mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:
 
 # Y mezclando la red y la regla, y la red con el mismo trato que la regla: las tres a la vez, mirando un solo movimiento (un cuarto de hora)
 mkdir -p rivales && ../../resultados/rivales/mide.sh rivales
+
+# Y la regla que mira qué contestará la presa, con tres pesos (unos 5 minutos)
+mkdir -p mira && MIRA=1 ../../resultados/rivales/mide.sh mira
+
+# La otra red, en el mundo que no podemos resolver: el examen entero (alrededor de una hora). Salen los mismos turnos que los guardados
+cd grande && g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medirg.cpp -o medirg
+bash examen.sh examen                              # deja un CSV por parte, como los de medidas/
+MUNDOS=1 PARTIDAS=1 bash examen.sh muestra         # o solo la primera partida de cada parte (unos 5 minutos)
+cd ..
 
 # Y con lo que corre en la página, WebAssembly y los números redondeados
 mkdir -p web && cp ../*.js web/
@@ -76,22 +86,27 @@ python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 También desde la raíz, cada línea.
 
 ```
-cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutos
+cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutos; la del mundo grande, cuatro horas, en grande/registros/ORDENES.md
 cd cuerpo/entrenamiento && ./entrena_todo.sh         # 44 minutos, y 16 más con las rodillas cruzadas
 ```
 
 Los tiempos son en máquinas virtuales de cuatro núcleos: Intel Xeon a 2,1 GHz, con AMX, para la que anda y la que dibuja, y a 2,8 GHz para la que caza. Cada guion sigue las fases del entrenamiento original y acaba con unos pesos que se pueden examinar con las órdenes de arriba.
 
-**La que escribe.** 30.000 vueltas. Se entrena a la vez la red de la página y otra igual sin averías ni memoria larga, unos 57 minutos las dos:
+**La que escribe.** 51.000 vueltas en dos partes, siempre con dos redes a la vez: la de la página y otra igual que solo practica crecer, sin averías ni memoria larga. La primera parte, 30.000 vueltas y unos 57 minutos las dos:
 
 ```
 cd entrenamiento && python3 targets.py            # dibuja las formas con la letra Archivo y el logotipo
-g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -DHIDN=128 nca.cpp -o nca46
-mkdir -p momentos && ./corre46.sh                 # escribe c.bin (la de la página) y s.bin (sin averías ni memoria larga)
+./corre46.sh                                      # escribe c.bin (la que se rompe y se cura) y s.bin (la que solo crece)
 g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba && ./comprueba c.bin
 ```
 
-La tercera, con memoria larga y sin averías, sigue desde el mismo punto: `cp nca46 nca46m && ./corre_m.sh` escribe `m.bin`.
+La segunda, unos 38 minutos más: las letras del logotipo de Ercel, primero ellas solas y después las 36 formas juntas y durmiéndose, y las nueve placas del símbolo. Sigue desde `red-ercel-30000.bin` y `sin-averias-30000.bin`. Para seguir desde las tuyas, cópialas antes encima de esas dos:
+
+```
+cd entrenamiento/nuevared && tren/corre.sh && junta/corre.sh && ./todo.sh   # y acaba con los exámenes
+```
+
+La tercera red del ensayo, con memoria larga y sin averías, sigue desde donde se separan las dos primeras: `./corre_m.sh` escribe `m.bin`.
 
 **La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh e256x6 256 6`; el de la primera red, con `192 6`) y entrenar: 3 horas y 27 minutos en tres etapas, con otra red que pone nota entre medias. `motor/exporta.py` redondea los pesos para la página. Las órdenes, una a una y con sus semillas, en [`dibujo/fuente/noche/LEEME.md`](../dibujo/fuente/noche/LEEME.md). Los 39.552 dibujos con las notas de los revisores están en `dibujo/registros/noche/valoraciones.json.gz`, así que no hay que volver a pedirlas. No se incluyen los pesos de la red que pone nota: hay que volver a entrenarla, 37 minutos.
 

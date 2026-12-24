@@ -8,7 +8,8 @@ function escalones(pagina, original, bloques) {
   let peor = 0;
   let o = 0;
   for (const [n, e] of bloques)
-    for (const fin = o + n; o < fin; o++) peor = Math.max(peor, Math.abs(pagina[o] - original[o]) / e);
+    for (const fin = o + n; o < fin; o++)
+      peor = Math.max(peor, Math.abs(pagina[o] - original[o]) / e);
   return peor;
 }
 
@@ -29,7 +30,9 @@ test('la que caza: 48.800 números, los mismos que salieron del entrenamiento', 
   const foto = constante('decide/decide-pesos.js', 'RED_DECIDE').fotos.at(-1);
   const w = desempaca(b64(foto.b64), foto.bloques, foto.bits);
   assert.equal(w.length, 48800);
-  assert.ok(escalones(w, flotantes(lee('decide/entrenamiento/pesos.bin'), 48800), foto.bloques) <= 0.7);
+  assert.ok(
+    escalones(w, flotantes(lee('decide/entrenamiento/pesos.bin'), 48800), foto.bloques) <= 0.7,
+  );
 });
 
 test('la que escribe: 8.320 números comunes y 128 por cada forma, los mismos que salieron del entrenamiento', () => {
@@ -72,9 +75,12 @@ test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 b
     numeros += v.length;
     // Al redondear se corrigen unos números con otros, así que se compara la matriz entera: su coseno.
     let [vw, vv, ww] = [0, 0, 0];
-    for (let i = 0; i < v.length; i++) (vw += v[i] * w[i]), (vv += v[i] ** 2), (ww += w[i] ** 2);
+    for (let i = 0; i < v.length; i++) ((vw += v[i] * w[i]), (vv += v[i] ** 2), (ww += w[i] ** 2));
     // La que sale peor es ry, 0,9899; todas las demás pasan de 0,997.
-    assert.ok(vw / Math.sqrt(vv * ww) > (nombre === 'ry.weight' ? 0.985 : 0.997), `${nombre}: coseno ${vw / Math.sqrt(vv * ww)}`);
+    assert.ok(
+      vw / Math.sqrt(vv * ww) > (nombre === 'ry.weight' ? 0.985 : 0.997),
+      `${nombre}: coseno ${vw / Math.sqrt(vv * ww)}`,
+    );
   }
   assert.equal(numeros, 4427020);
 });

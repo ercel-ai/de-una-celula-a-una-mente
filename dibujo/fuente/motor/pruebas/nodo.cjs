@@ -11,7 +11,8 @@ const Motor = vm.runInThisContext(
 const red = (f) =>
   vm.runInThisContext('(()=>{' + fs.readFileSync(f, 'utf8') + ';return RED_DIBUJO})()');
 const wasm = (n) => fs.readFileSync(R + '/sal/' + n + '.wasm');
-// motor en float32 con pesos densos (los originales o los cuantizados ya multiplicados por su escala)
+// motor en float32 con pesos densos (los originales o los cuantizados ya multiplicados por su
+// escala)
 class Denso extends Motor {
   pesos(D) {
     if (!D.denso) return super.pesos({ ...D, ...{ denso: 0 } });

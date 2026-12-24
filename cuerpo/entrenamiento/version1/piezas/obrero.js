@@ -1,5 +1,7 @@
-// El obrero: lleva la física y las redes en segundo plano, treinta decisiones por segundo. Se crea desde un Blob.
-// Cada obrero tiene lotes de cuatro criaturas. El primero lleva además a la protagonista (lote 0, carril 0).
+// El obrero: lleva la física y las redes en segundo plano, treinta decisiones por segundo. Se crea
+// desde un Blob.
+// Cada obrero tiene lotes de cuatro criaturas. El primero lleva además a la protagonista (lote 0,
+// carril 0).
 function OBRERO() {
   const NB = 19,
     SEG = 3,
@@ -499,11 +501,14 @@ function OBRERO() {
       }
     }
   }
-  // multiplicaciones de la física por criatura y decisión: siempre las mismas, contadas una a una con cuentas/cuenta.sh
+  // multiplicaciones de la física por criatura y decisión: siempre las mismas, contadas una a una
+  // con cuentas/cuenta.sh
   const FIS = (L) => 2617 + 22449 * L;
   let porLote = [],
     cuentas = 0;
-  let ayuda = true; // con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados 9 segundos. Sin ella, como en el examen, nada de eso
+  // con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados 9 segundos. Sin ella,
+  // como en el examen, nada de eso
+  let ayuda = true;
   let salto,
     quietas = false,
     cuentaT = 0,
@@ -528,7 +533,8 @@ function OBRERO() {
     if (cfg.prota) golpea(0, 0);
   }
   let pend = [];
-  // la que lleva unos segundos sin moverse aunque quiera ir a algún sitio recibe un empujoncito y lo vuelve a intentar
+  // la que lleva unos segundos sin moverse aunque quiera ir a algún sitio recibe un empujoncito y
+  // lo vuelve a intentar
   let anclas = null,
     plazo = 2.8;
   function reintenta() {

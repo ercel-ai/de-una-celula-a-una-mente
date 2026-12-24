@@ -74,12 +74,12 @@ La última fila es un empate: según los revisores dibuja mejor, pero no se la r
 
 ## Repetirlo
 
-El examen se repite en un minuto, sin descargar nada: ver [`docs/REPRODUCIR.md`](../docs/REPRODUCIR.md). Entrenarla otra vez pide los garabatos y un procesador con AMX. Desde la raíz del repositorio:
+El examen se repite en un minuto, sin descargar nada: ver [`docs/REPRODUCIR.md`](../docs/REPRODUCIR.md). Entrenarla otra vez pide los garabatos y, para acabar en horas y no en días, un procesador con AMX. Desde la raíz del repositorio:
 
 ```
 cd dibujo/fuente/datos && ./baja.sh && python3 prep.py   # descarga los garabatos y los convierte en puntos
 cd ../entrenador && python3 a_bin.py                     # los junta en tren.bin y examen.bin
-./compila.sh e256x6 256 6                                # necesita un procesador con AMX y AVX-512
+./compila.sh e256x6 256 6                                # pide AVX-512; sin AMX compila igual, pero va demasiado lento para entrenar
 # las tres etapas, orden a orden: dibujo/fuente/noche/LEEME.md
 python3 ../motor/exporta.py n3-fin.bin ../../pesos.js    # redondea los pesos (hace falta PyTorch)
 ```

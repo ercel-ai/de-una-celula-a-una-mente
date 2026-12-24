@@ -1,0 +1,39 @@
+    20  102.74M    8k/s kl 0.0031 lr 0.00100 v 0.1380 sat 0.050 s 0.17 0.17 | patas 1:0.46 2:0.27 3:0.62 4:0.69 5:0.76 6:0.71 | centros 2:0.65 3:0.62 suelta 0.665 alt 0.206 dif 1.00 min 1.5
+       imita 0.60: error sueltas 0.0006 de 0.7740 (n 405968), unidas 0.0007 de 0.2154 (n 1841924)
+       memoria de los centros: error 0.01063
+    40  103.48M   24k/s kl 0.0038 lr 0.00100 v 0.1351 sat 0.054 s 0.17 0.17 | patas 1:0.39 2:0.28 3:0.54 4:0.65 5:0.70 6:0.71 | centros 2:0.58 3:0.54 suelta 0.629 alt 0.185 dif 1.00 min 2.0
+       imita 0.60: error sueltas 0.0006 de 0.7845 (n 405168), unidas 0.0007 de 0.2363 (n 1844176)
+       memoria de los centros: error 0.01093
+    60  104.21M   12k/s kl 0.0041 lr 0.00100 v 0.1452 sat 0.056 s 0.17 0.17 | patas 1:0.45 2:0.25 3:0.53 4:0.63 5:0.72 6:0.75 | centros 2:0.55 3:0.54 suelta 0.636 alt 0.184 dif 1.00 min 3.1
+       imita 0.60: error sueltas 0.0006 de 0.7799 (n 431244), unidas 0.0008 de 0.2326 (n 1804528)
+       memoria de los centros: error 0.01084
+    80  104.95M   11k/s kl 0.0039 lr 0.00100 v 0.1350 sat 0.052 s 0.17 0.17 | patas 1:0.44 2:0.24 3:0.52 4:0.64 5:0.69 6:0.73 | centros 2:0.56 3:0.55 suelta 0.623 alt 0.183 dif 1.00 min 4.2
+       imita 0.60: error sueltas 0.0006 de 0.7769 (n 398080), unidas 0.0007 de 0.2269 (n 1855140)
+       memoria de los centros: error 0.01056
+   100  105.69M   11k/s kl 0.0031 lr 0.00100 v 0.1460 sat 0.055 s 0.17 0.17 | patas 1:0.44 2:0.25 3:0.53 4:0.66 5:0.69 6:0.68 | centros 2:0.57 3:0.55 suelta 0.619 alt 0.182 dif 1.00 min 5.2
+       imita 0.60: error sueltas 0.0006 de 0.7826 (n 432488), unidas 0.0007 de 0.2238 (n 1803492)
+       memoria de los centros: error 0.01013
+   120  106.43M   16k/s kl 0.0041 lr 0.00100 v 0.1601 sat 0.054 s 0.17 0.17 | patas 1:0.43 2:0.29 3:0.52 4:0.67 5:0.70 6:0.73 | centros 2:0.57 3:0.54 suelta 0.626 alt 0.186 dif 1.00 min 6.0
+       imita 0.56: error sueltas 0.0006 de 0.7734 (n 420432), unidas 0.0007 de 0.2255 (n 1816388)
+       memoria de los centros: error 0.01048
+   140  107.16M   21k/s kl 0.0027 lr 0.00100 v 0.1406 sat 0.053 s 0.17 0.17 | patas 1:0.38 2:0.26 3:0.52 4:0.66 5:0.71 6:0.67 | centros 2:0.59 3:0.53 suelta 0.612 alt 0.189 dif 1.00 min 6.6
+       imita 0.49: error sueltas 0.0007 de 0.7776 (n 414980), unidas 0.0007 de 0.2235 (n 1826808)
+       memoria de los centros: error 0.01013
+   160  107.90M   15k/s kl 0.0029 lr 0.00100 v 0.1419 sat 0.056 s 0.17 0.17 | patas 1:0.43 2:0.28 3:0.53 4:0.65 5:0.70 6:0.74 | centros 2:0.54 3:0.51 suelta 0.614 alt 0.182 dif 1.00 min 7.4
+       imita 0.41: error sueltas 0.0006 de 0.7782 (n 443508), unidas 0.0007 de 0.2289 (n 1784168)
+       memoria de los centros: error 0.01063
+   180  108.64M   18k/s kl 0.0030 lr 0.00100 v 0.1469 sat 0.055 s 0.17 0.17 | patas 1:0.43 2:0.30 3:0.55 4:0.65 5:0.68 6:0.69 | centros 2:0.53 3:0.53 suelta 0.619 alt 0.185 dif 1.00 min 8.1
+       imita 0.34: error sueltas 0.0007 de 0.7767 (n 426604), unidas 0.0007 de 0.2303 (n 1808572)
+       memoria de los centros: error 0.01119
+   200  109.38M   14k/s kl 0.0038 lr 0.00100 v 0.1428 sat 0.054 s 0.17 0.17 | patas 1:0.41 2:0.22 3:0.51 4:0.62 5:0.70 6:0.68 | centros 2:0.57 3:0.53 suelta 0.619 alt 0.184 dif 1.00 min 9.0
+       imita 0.27: error sueltas 0.0008 de 0.7769 (n 400900), unidas 0.0008 de 0.2381 (n 1849520)
+       memoria de los centros: error 0.01020
+   220  110.11M   23k/s kl 0.0033 lr 0.00100 v 0.1426 sat 0.053 s 0.17 0.17 | patas 1:0.44 2:0.26 3:0.51 4:0.62 5:0.70 6:0.70 | centros 2:0.58 3:0.52 suelta 0.615 alt 0.191 dif 1.00 min 9.5
+       imita 0.19: error sueltas 0.0009 de 0.7809 (n 418272), unidas 0.0008 de 0.2253 (n 1821544)
+       memoria de los centros: error 0.01071
+   240  110.85M   20k/s kl 0.0039 lr 0.00100 v 0.1373 sat 0.053 s 0.17 0.17 | patas 1:0.40 2:0.25 3:0.52 4:0.63 5:0.69 6:0.68 | centros 2:0.54 3:0.54 suelta 0.615 alt 0.185 dif 1.00 min 10.1
+       imita 0.15: error sueltas 0.0010 de 0.7733 (n 413688), unidas 0.0009 de 0.2292 (n 1828344)
+       memoria de los centros: error 0.00980
+   260  111.59M   17k/s kl 0.0037 lr 0.00100 v 0.1536 sat 0.054 s 0.17 0.17 | patas 1:0.43 2:0.29 3:0.52 4:0.65 5:0.69 6:0.68 | centros 2:0.54 3:0.53 suelta 0.635 alt 0.182 dif 1.00 min 10.8
+       imita 0.15: error sueltas 0.0010 de 0.7770 (n 429132), unidas 0.0009 de 0.2244 (n 1806404)
+       memoria de los centros: error 0.01196

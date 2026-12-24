@@ -34,7 +34,8 @@
         o += n;
       }
     }
-    // el símbolo de la marca son nueve placas: nueve formas más, cada una con su célula, sus 128 números y su sitio (placas.js)
+    // el símbolo de la marca son nueve placas: nueve formas más, cada una con su célula, sus 128
+    // números y su sitio (placas.js)
     const PL = window.PLACAS,
       NG = RED.letras.length + (PL ? 9 : 0),
       abrePl = (r) => {
@@ -57,7 +58,8 @@
       .forEach((e) => (e.textContent = NP.toLocaleString('es-ES', { useGrouping: 'always' })));
 
     // ---------- utilidades GL ----------
-    // los programas se piden todos a la vez y se rematan cuando la tarjeta los tiene (calma.js): nadie espera parado
+    // los programas se piden todos a la vez y se rematan cuando la tarjeta los tiene (calma.js):
+    // nadie espera parado
     const CAB =
         '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp usampler2D;\n',
       prog = (v, f, alta) => CALMA.programa(gl, CAB + v, CAB + f, alta);
@@ -92,25 +94,58 @@
       'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 
     // ---------- shaders de la red ----------
+    const VIGILIA = 120; // pasos que pasa despierta una célula recién nacida o recién herida
     const HV = H / 4,
       SALIDA = [0, 1, 2, 3].map((i) => `layout(location=${i}) out vec4 o${i};`).join(''),
       ENTRA = 'uniform sampler2D x0,x1,x2,x3;';
-    // lo que hace cada célula en cada paso. Es el texto que se enseña en el respaldo: el mismo que se compila
-    const CELULA = `// si ni ella ni sus ocho vecinas están vivas, muere
-if(viva<=.10||ge.b==0u){o0=o1=o2=o3=vec4(0);return;}
-// la mitad de las veces descansa: nadie marca el compás
-if((h3(uvec3(c.yx,azar+7u))&1u)==0u)return;
-// la red: lo que ve pasa por ${H} neuronas y sale lo que decide cambiar
-int l=int(ge.r);vec4 d0=vec4(0),d1=d0,d2=d0,d3=d0;
-for(int k=0;k<${HV};k++){
-  vec4 h=texelFetch(sesgo,ivec2(k,l),0);
-  for(int j=0;j<6;j++)h+=wa[k*6+j]*y[j]+wb[k*6+j]*y[6+j];
-  h=max(h,0.);
-  d0+=w2[k*4]*h;d1+=w2[k*4+1]*h;
-  d2+=w2[k*4+2]*h;d3+=w2[k*4+3]*h;
-}
-o0+=d0;o1+=d1;o2+=d2;o3+=d3;`;
-    const PASO_GLSL = `${ENTRA}uniform sampler2D sesgo;uniform highp usampler2D gen;uniform int paso;uniform uint azar;uniform float corte;${SALIDA}
+    // lo que hace cada célula en cada paso. Es el texto que se enseña en el respaldo: el mismo que
+    // se compila
+    const CELULA = `
+      // si ni ella ni sus ocho vecinas están vivas, muere
+      if (viva <= .10 || ge.b == 0u) {
+        o0 = o1 = o2 = o3 = vec4(0);
+        return;
+      }
+      // si se le ha acabado la vigilia, duerme: se queda como está
+      if (vigilia > 0u && texelFetch(reloj, c, 0).r == 0u) return;
+      // la mitad de las veces descansa: nadie marca el compás
+      if ((h3(uvec3(c.yx, azar + 7u)) & 1u) == 0u) return;
+      // la red: lo que ve pasa por ${H} neuronas y sale lo que decide cambiar
+      int l = int(ge.r);
+      vec4 d0 = vec4(0), d1 = d0, d2 = d0, d3 = d0;
+      for (int k = 0; k < ${HV}; k++) {
+        vec4 h = texelFetch(sesgo, ivec2(k, l), 0);
+        for (int j = 0; j < 6; j++)
+          h += wa[k * 6 + j] * y[j] + wb[k * 6 + j] * y[6 + j];
+        h = max(h, 0.);
+        d0 += w2[k * 4] * h;
+        d1 += w2[k * 4 + 1] * h;
+        d2 += w2[k * 4 + 2] * h;
+        d3 += w2[k * 4 + 3] * h;
+      }
+      o0 += d0;
+      o1 += d1;
+      o2 += d2;
+      o3 += d3;`;
+    // el reloj de cada célula, también tal como se compila. Es una regla escrita a mano: no la ha
+    // aprendido la red
+    const RELOJ = `
+      // recién nacida, o con una herida al lado: ${VIGILIA} pasos despierta
+      if (nace || herida) {
+        o = uvec4(vigilia);
+        return;
+      }
+      // se queda con lo suyo o con lo de la vecina más despierta, menos uno
+      uint mio = texelFetch(reloj, c, 0).r;
+      uint v = max(mio, vecina > 0u ? vecina - 1u : 0u);
+      // y en cada paso le queda uno menos. A cero, duerme
+      o = uvec4(v > 0u ? v - 1u : 0u);`;
+    const RELOJ_GLSL = `uniform highp usampler2D gen,reloj;uniform int paso;uniform uint vigilia;out uvec4 o;
+void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(reloj,0);uvec4 ge=texelFetch(gen,c,0);bool nace=int(ge.g)>0&&int(ge.g)==paso,herida=false;uint vecina=0u;
+ for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 q=c+ivec2(i,j);if(q.x<0||q.y<0||q.x>=t.x||q.y>=t.y||texelFetch(gen,q,0).b!=ge.b)continue;vecina=max(vecina,texelFetch(reloj,q,0).r);}
+${RELOJ}
+}`;
+    const PASO_GLSL = `${ENTRA}uniform sampler2D sesgo;uniform highp usampler2D gen,reloj;uniform uint vigilia;uniform int paso;uniform uint azar;uniform float corte;${SALIDA}
 layout(std140) uniform A{mat4 wa[${6 * HV}];};layout(std140) uniform B{mat4 wb[${6 * HV}];};layout(std140) uniform D{mat4 w2[${H}];};
 uint h3(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;return v.x+v.y;}
 void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);uvec4 ge=texelFetch(gen,c,0);
@@ -140,80 +175,290 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       'uniform vec4 br;uniform float rad;float dentro(vec2 p){vec2 a=br.xy,b=br.zw,d=b-a;float k=clamp(dot(p-a,d)/max(dot(d,d),1e-4),0.,1.);return length(p-a-d*k)-rad;}float az(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}';
     const pHerida = prog(
       PLENO,
-      `${ENTRA}${SALIDA}${CORTE}void main(){ivec2 c=ivec2(gl_FragCoord.xy);float k=dentro(vec2(c)+.5)+az(vec2(c))*1.4<0.?0.:1.;o0=texelFetch(x0,c,0)*k;o1=texelFetch(x1,c,0)*k;o2=texelFetch(x2,c,0)*k;o3=texelFetch(x3,c,0)*k;}`,
+      `
+        ${ENTRA}${SALIDA}${CORTE}void main() {
+          ivec2 c = ivec2(gl_FragCoord.xy);
+          float k = dentro(vec2(c) + .5) + az(vec2(c)) * 1.4 < 0. ? 0. : 1.;
+          o0 = texelFetch(x0, c, 0) * k;
+          o1 = texelFetch(x1, c, 0) * k;
+          o2 = texelFetch(x2, c, 0) * k;
+          o3 = texelFetch(x3, c, 0) * k;
+        }`,
     );
+    const pReloj = prog(PLENO, RELOJ_GLSL),
+      pHeridaR = prog(
+        PLENO,
+        `
+          uniform highp usampler2D reloj;
+          uniform uint vigilia;
+          out uvec4 o;
+          ${CORTE}void main() {
+            ivec2 c = ivec2(gl_FragCoord.xy);
+            o = dentro(vec2(c) + .5) + az(vec2(c)) * 1.4 < 0. ? uvec4(vigilia) : texelFetch(reloj, c, 0);
+          }`,
+      );
     const pResto = prog(
       PLENO,
-      `uniform sampler2D x0,rs;uniform float dt,barre;${CORTE}out vec4 o;void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 p=vec2(c)+.5;vec4 r=texelFetch(rs,c,0);r.a=max(0.,r.a-dt);float a=texelFetch(x0,c,0).r;
- bool toca=rad>0.&&dentro(p)+az(vec2(c))*1.4<0.;if(toca&&a>.25){vec2 d=br.zw-br.xy;float l=length(d);d=l>.01?d/l:vec2(0);float g=az(vec2(c)+3.)*6.283;r=vec4(d*(.6+az(vec2(c)+9.))*1.2+vec2(cos(g),sin(g))*(.35+.65*az(vec2(c)+5.)),texelFetch(x0,c,0).b,1.);}o=r;}`,
+      `
+        uniform sampler2D x0, rs;
+        uniform float dt, barre;
+        ${CORTE}out vec4 o;
+        void main() {
+          ivec2 c = ivec2(gl_FragCoord.xy);
+          vec2 p = vec2(c) + .5;
+          vec4 r = texelFetch(rs, c, 0);
+          r.a = max(0., r.a - dt);
+          float a = texelFetch(x0, c, 0).r;
+          bool toca = rad > 0. && dentro(p) + az(vec2(c)) * 1.4 < 0.;
+          if (toca && a > .25) {
+            vec2 d = br.zw - br.xy;
+            float l = length(d);
+            d = l > .01 ? d / l : vec2(0);
+            float g = az(vec2(c) + 3.) * 6.283;
+            r = vec4(d * (.6 + az(vec2(c) + 9.)) * 1.2 +
+                         vec2(cos(g), sin(g)) * (.35 + .65 * az(vec2(c) + 5.)),
+                     texelFetch(x0, c, 0).b, 1.);
+          }
+          o = r;
+        }`,
     );
 
     // ---------- shaders de la imagen ----------
     const CAM =
       'uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco;uniform float cerca;vec4 pro(vec3 p){vec3 q=transpose(giro)*(p-ojo);return vec4(q.xy*foco,-q.z*.0001,-q.z);}';
-    const FSCEL = `in vec2 uv;flat in vec4 est,oc;flat in float act,px,fade,sem;in vec3 mundo;uniform float t,desen;uniform vec3 luz;uniform float brasa;out vec4 o;
-float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float rui(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*rui(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
-void main(){float d=length(uv),w=max(1.6/max(px,1.),desen);float m=1.-smoothstep(1.-w,1.+w*.4,d);if(m<=.003)discard;
- vec3 n=vec3(uv,sqrt(max(0.,1.-d*d)));float gran=smoothstep(14.,90.,px);
- float hu=clamp(est.b,0.,1.)+.13*tanh(oc.z)+(sem-.5)*.16;
- vec3 c=mix(vec3(.030,.055,.62),vec3(.055,.24,.93),smoothstep(0.,.42,hu));c=mix(c,vec3(.22,.67,.90),smoothstep(.36,.80,hu));c=mix(c,vec3(.66,.90,1.),.8*smoothstep(.86,1.15,hu));
- c=mix(c,vec3(.30,.12,.95),.45*smoothstep(.2,1.1,tanh(oc.w)));
- if(gran>0.){float g=fbm(n.xy*2.6/(.6+n.z)+vec2(t*.05,sem*30.)),g2=fbm(n.xy*7./(.7+n.z)-vec2(t*.09,0));c*=mix(1.,.35+1.15*g+.5*g2*g2,gran);}
- vec2 nu=uv-.20*vec2(tanh(oc.x)+.25*sin(t*.7),tanh(oc.y)+.25*cos(t*.53));float nd=length(nu),nuc=1.-smoothstep(.30,.44,nd);float ver=smoothstep(4.,14.,px);
- vec3 L=normalize(vec3(-.45,.75,.62));float dif=.16+.84*max(0.,dot(n,L)),rim=pow(1.-n.z,2.6),esp=pow(max(0.,dot(reflect(-L,n),vec3(0,0,1))),36.);
- c=mix(c,c*.22,nuc*ver*.8);vec3 col=c*dif*1.05;
- col+=vec3(.42,.80,1.)*nuc*ver*pow(max(0.,1.-nd/.44),2.2)*(.7+1.6*gran);
- vec3 q=luz-mundo;float dl=dot(q,q);col+=c*vec3(1.5,1.7,1.8)*max(0.,dot(n,normalize(q)))*70./(80.+dl);
- col+=vec3(.16,.48,1.)*rim*(.22+.75*gran)+vec3(.8,.94,1.)*esp*(.28+.5*gran);
- float a=clamp(act*brasa,0.,1.7)*(1.-.70*gran);col+=mix(vec3(1.,.30,.10),vec3(1.,.78,.55),clamp(a-.35,0.,1.))*a*(.35+.65*n.z)*1.25;
- col*=1.+.55*(1.-smoothstep(1.,3.,px));o=vec4(col*fade*m,m*fade);}`;
+    const FSCEL = `
+      in vec2 uv;
+      flat in vec4 est, oc;
+      flat in float act, px, fade, sem;
+      in vec3 mundo;
+      uniform float t, desen;
+      uniform vec3 luz;
+      uniform float brasa;
+      out vec4 o;
+      float h2(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      float rui(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3. - 2. * f);
+        return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.), f.x),
+                   f.y);
+      }
+      float fbm(vec2 p) {
+        float s = 0., a = .5;
+        for (int i = 0; i < 5; i++) {
+          s += a * rui(p);
+          p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1;
+          a *= .5;
+        }
+        return s;
+      }
+      void main() {
+        float d = length(uv), w = max(1.6 / max(px, 1.), desen);
+        float m = 1. - smoothstep(1. - w, 1. + w * .4, d);
+        if (m <= .003) discard;
+        vec3 n = vec3(uv, sqrt(max(0., 1. - d * d)));
+        float gran = smoothstep(14., 90., px);
+        float hu = clamp(est.b, 0., 1.) + .13 * tanh(oc.z) + (sem - .5) * .16;
+        vec3 c = mix(vec3(.030, .055, .62), vec3(.055, .24, .93), smoothstep(0., .42, hu));
+        c = mix(c, vec3(.22, .67, .90), smoothstep(.36, .80, hu));
+        c = mix(c, vec3(.66, .90, 1.), .8 * smoothstep(.86, 1.15, hu));
+        c = mix(c, vec3(.30, .12, .95), .45 * smoothstep(.2, 1.1, tanh(oc.w)));
+        if (gran > 0.) {
+          float g = fbm(n.xy * 2.6 / (.6 + n.z) + vec2(t * .05, sem * 30.)),
+                g2 = fbm(n.xy * 7. / (.7 + n.z) - vec2(t * .09, 0));
+          c *= mix(1., .35 + 1.15 * g + .5 * g2 * g2, gran);
+        }
+        vec2 nu = uv - .20 * vec2(tanh(oc.x) + .25 * sin(t * .7), tanh(oc.y) + .25 * cos(t * .53));
+        float nd = length(nu), nuc = 1. - smoothstep(.30, .44, nd);
+        float ver = smoothstep(4., 14., px);
+        vec3 L = normalize(vec3(-.45, .75, .62));
+        float dif = .16 + .84 * max(0., dot(n, L)), rim = pow(1. - n.z, 2.6),
+              esp = pow(max(0., dot(reflect(-L, n), vec3(0, 0, 1))), 36.);
+        c = mix(c, c * .22, nuc * ver * .8);
+        vec3 col = c * dif * 1.05;
+        col += vec3(.42, .80, 1.) * nuc * ver * pow(max(0., 1. - nd / .44), 2.2) * (.7 + 1.6 * gran);
+        vec3 q = luz - mundo;
+        float dl = dot(q, q);
+        col += c * vec3(1.5, 1.7, 1.8) * max(0., dot(n, normalize(q))) * 70. / (80. + dl);
+        col += vec3(.16, .48, 1.) * rim * (.22 + .75 * gran) +
+               vec3(.8, .94, 1.) * esp * (.28 + .5 * gran);
+        float a = clamp(act * brasa, 0., 1.7) * (1. - .70 * gran);
+        col += mix(vec3(1., .30, .10), vec3(1., .78, .55), clamp(a - .35, 0., 1.)) * a *
+               (.35 + .65 * n.z) * 1.25;
+        col *= 1. + .55 * (1. - smoothstep(1., 3., px));
+        o = vec4(col * fade * m, m * fade);
+      }`;
     const pCel = prog(
-      `${ENTRA}uniform sampler2D a0,a1,rs;uniform float mez,t,alto;uniform vec4 rat;uniform int modo;uniform vec3 madre;${CAM}
-out vec2 uv;flat out vec4 est,oc;flat out float act,px,fade,sem;out vec3 mundo;
-float az(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){ivec2 T=textureSize(x0,0),c=ivec2(gl_InstanceID%T.x,gl_InstanceID/T.x);uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
- vec4 b0=texelFetch(x0,c,0),b1=texelFetch(x1,c,0),p0=texelFetch(a0,c,0),p1=texelFetch(a1,c,0);vec4 e=mix(p0,b0,mez),f=mix(p1,b1,mez);
- float s=az(vec2(c)+.5),v;if(madre.z>0.&&ivec2(madre.xy)==c){e=max(e,vec4(.95,1.,1.,1.)*madre.z);f=mix(f,vec4(1.),madre.z);}v=clamp(e.r,0.,1.35);sem=s;est=e;oc=f;act=length(vec3(b0.r-p0.r,b0.b-p0.b,b1.x-p1.x));fade=1.;
- vec2 j=vec2(az(vec2(c)+1.7),az(vec2(c)+4.1))-.5;float th=t*.9+s*6.283;
- vec3 p=vec3(vec2(c)+.5-vec2(T)*.5,0.);p.y=-p.y;p.xy+=j*.34+.07*vec2(cos(th),sin(th*1.3))+.10*vec2(tanh(f.x),tanh(f.y));
- p.z=clamp(e.g,-.2,1.3)*3.4+.5*tanh(f.z)+.12*sin(th*.7);
- {vec2 dr=p.xy-rat.xy;float g=exp(-dot(dr,dr)/(rat.w*rat.w))*rat.z;p.xy+=normalize(dr+1e-3)*g*rat.w*.22;p.z+=g*rat.w*.55*(.5+s);}
- float r=.66*mix(smoothstep(.06,.85,v),smoothstep(.38,.80,v),.75)*(.86+.28*s)*(1.+.10*tanh(f.w));
- if(modo==1){vec4 q=texelFetch(rs,c,0);float k=1.-q.a;fade=q.a;act=1.6*q.a;est=vec4(1,.8,q.z,0);p.xy+=vec2(q.x,-q.y)*(1.-pow(1.-k,3.))*13.;p.z=3.+k*16.*(.3+s);r=.6*(.5+.6*s)*smoothstep(0.,.35,q.a);}
- vec4 q=pro(p);px=r*foco.y/max(q.w,.01)*alto*.5;mundo=p;
- if(r<.02||q.w<.2){gl_Position=vec4(2,2,2,1);return;}
- vec3 dx=giro[0],dy=giro[1];float ext=r*(1.+2.5/max(px,1.));mundo=p+(dx*uv.x+dy*uv.y)*ext;uv*=ext/r;gl_Position=pro(mundo);}`,
-      FSCEL,
+      `
+        ${ENTRA}uniform highp usampler2D reloj;
+        uniform uint vigilia;
+        flat out float des;
+        uniform sampler2D a0, a1, rs;
+        uniform float mez, t, alto;
+        uniform vec4 rat;
+        uniform int modo;
+        uniform vec3 madre;
+        ${CAM}
+        out vec2 uv;
+        flat out vec4 est, oc;
+        flat out float act, px, fade, sem;
+        out vec3 mundo;
+        float az(vec2 p) {
+          return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+        }
+        void main() {
+          ivec2 T = textureSize(x0, 0), c = ivec2(gl_InstanceID % T.x, gl_InstanceID / T.x);
+          uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+          vec4 b0 = texelFetch(x0, c, 0), b1 = texelFetch(x1, c, 0), p0 = texelFetch(a0, c, 0),
+               p1 = texelFetch(a1, c, 0);
+          vec4 e = mix(p0, b0, mez), f = mix(p1, b1, mez);
+          float s = az(vec2(c) + .5), v;
+          if (madre.z > 0. && ivec2(madre.xy) == c) {
+            e = max(e, vec4(.95, 1., 1., 1.) * madre.z);
+            f = mix(f, vec4(1.), madre.z);
+          }
+          v = clamp(e.r, 0., 1.35);
+          sem = s;
+          est = e;
+          oc = f;
+          act = length(vec3(b0.r - p0.r, b0.b - p0.b, b1.x - p1.x));
+          fade = 1.;
+          des = vigilia == 0u ? 1. : clamp(float(texelFetch(reloj, c, 0).r) / 34., 0., 1.);
+          vec2 j = vec2(az(vec2(c) + 1.7), az(vec2(c) + 4.1)) - .5;
+          float th = t * .9 + s * 6.283;
+          vec3 p = vec3(vec2(c) + .5 - vec2(T) * .5, 0.);
+          p.y = -p.y;
+          p.xy += j * .34 + .07 * vec2(cos(th), sin(th * 1.3)) + .10 * vec2(tanh(f.x), tanh(f.y));
+          p.z = clamp(e.g, -.2, 1.3) * 3.4 + .5 * tanh(f.z) + .12 * sin(th * .7);
+          {
+            vec2 dr = p.xy - rat.xy;
+            float g = exp(-dot(dr, dr) / (rat.w * rat.w)) * rat.z;
+            p.xy += normalize(dr + 1e-3) * g * rat.w * .22;
+            p.z += g * rat.w * .55 * (.5 + s);
+          }
+          float r = .66 * mix(smoothstep(.06, .85, v), smoothstep(.38, .80, v), .75) * (.86 + .28 * s) *
+                    (1. + .10 * tanh(f.w));
+          if (modo == 1) {
+            vec4 q = texelFetch(rs, c, 0);
+            float k = 1. - q.a;
+            fade = q.a;
+            act = 1.6 * q.a;
+            est = vec4(1, .8, q.z, 0);
+            p.xy += vec2(q.x, -q.y) * (1. - pow(1. - k, 3.)) * 13.;
+            p.z = 3. + k * 16. * (.3 + s);
+            r = .6 * (.5 + .6 * s) * smoothstep(0., .35, q.a);
+          }
+          vec4 q = pro(p);
+          px = r * foco.y / max(q.w, .01) * alto * .5;
+          mundo = p;
+          if (r < .02 || q.w < .2) {
+            gl_Position = vec4(2, 2, 2, 1);
+            return;
+          }
+          vec3 dx = giro[0], dy = giro[1];
+          float ext = r * (1. + 2.5 / max(px, 1.));
+          mundo = p + (dx * uv.x + dy * uv.y) * ext;
+          uv *= ext / r;
+          gl_Position = pro(mundo);
+        }`,
+      FSCEL.replace('void main(){', 'flat in float des;void main(){').replace(
+        'o=vec4(col*fade*m',
+        'col*=mix(.66+.10*sin(t*1.15-(mundo.x*.8+mundo.y*.5)*.045),1.12,des);o=vec4(col*fade*m',
+      ),
     );
     const pFondo = prog(
       PLENO,
-      `uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,res,T;uniform vec3 luz;uniform float t;out vec4 o;
-float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float k=-ojo.z/r.z;vec3 p=ojo+r*k;
- vec3 c=mix(vec3(.0045,.0026,.021),vec3(.0009,.0006,.006),smoothstep(.1,1.5,length(u*vec2(.8,1.)+vec2(0,-.1))));
- vec2 g=p.xy+vec2(T)*.5,f=fract(g)-.5;float dl=dot(p.xy-luz.xy,p.xy-luz.xy),px=fwidth(g.x);
- dl+=(luz.z-13.)*60.;float en=step(0.,g.x)*step(0.,g.y)*step(g.x,T.x)*step(g.y,T.y);
- float pt=(1.-smoothstep(.05,.05+px*1.2,length(f)))*(1.-smoothstep(.12,.5,px));
- c+=vec3(.10,.22,.60)*pt*(.10+.55*exp(-dl/220.))*(.6+.4*h2(floor(g)));
- c+=vec3(.004,.010,.042)*exp(-dl/900.);o=vec4(c,1);}`,
+      `
+        uniform vec3 ojo;
+        uniform mat3 giro;
+        uniform vec2 foco, res, T;
+        uniform vec3 luz;
+        uniform float t;
+        out vec4 o;
+        float h2(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        void main() {
+          vec2 u = gl_FragCoord.xy / res * 2. - 1.;
+          vec3 r = giro * vec3(u / foco, -1.);
+          float k = -ojo.z / r.z;
+          vec3 p = ojo + r * k;
+          vec3 c = mix(vec3(.0045, .0026, .021), vec3(.0009, .0006, .006),
+                       smoothstep(.1, 1.5, length(u * vec2(.8, 1.) + vec2(0, -.1))));
+          vec2 g = p.xy + vec2(T) * .5, f = fract(g) - .5;
+          float dl = dot(p.xy - luz.xy, p.xy - luz.xy), px = fwidth(g.x);
+          dl += (luz.z - 13.) * 60.;
+          float en = step(0., g.x) * step(0., g.y) * step(g.x, T.x) * step(g.y, T.y);
+          float pt = (1. - smoothstep(.05, .05 + px * 1.2, length(f))) * (1. - smoothstep(.12, .5, px));
+          c += vec3(.10, .22, .60) * pt * (.10 + .55 * exp(-dl / 220.)) * (.6 + .4 * h2(floor(g)));
+          c += vec3(.004, .010, .042) * exp(-dl / 900.);
+          o = vec4(c, 1);
+        }`,
     );
     const pBaja = prog(
       PLENO,
-      `uniform sampler2D s;uniform vec2 px;uniform float umb;out vec4 o;vec3 q(vec2 u){vec3 c=min(texture(s,u).rgb,vec3(8.));if(umb>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(umb*.4,umb*1.6,l);}return c;}
- void main(){vec2 u=gl_FragCoord.xy*px;o=vec4((q(u)*4.+q(u+px*vec2(1,1)*.5)+q(u-px*vec2(1,1)*.5)+q(u+px*vec2(-1,1)*.5)+q(u+px*vec2(1,-1)*.5))/8.,1);}`,
+      `
+        uniform sampler2D s;
+        uniform vec2 px;
+        uniform float umb;
+        out vec4 o;
+        vec3 q(vec2 u) {
+          vec3 c = min(texture(s, u).rgb, vec3(8.));
+          if (umb > 0.) {
+            float l = max(c.r, max(c.g, c.b));
+            c *= smoothstep(umb * .4, umb * 1.6, l);
+          }
+          return c;
+        }
+        void main() {
+          vec2 u = gl_FragCoord.xy * px;
+          o = vec4((q(u) * 4. + q(u + px * vec2(1, 1) * .5) + q(u - px * vec2(1, 1) * .5) +
+                    q(u + px * vec2(-1, 1) * .5) + q(u + px * vec2(1, -1) * .5)) /
+                       8.,
+                   1);
+        }`,
     );
     const pSube = prog(
       PLENO,
-      `uniform sampler2D s;uniform vec2 px;out vec4 o;void main(){vec2 u=gl_FragCoord.xy*px;vec2 d=px*2.;vec3 c=texture(s,u).rgb*4.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++)c+=texture(s,u+d*vec2(i,j)).rgb*float((2-abs(i))*(2-abs(j)));o=vec4(c/20.,1);}`,
+      `
+        uniform sampler2D s;
+        uniform vec2 px;
+        out vec4 o;
+        void main() {
+          vec2 u = gl_FragCoord.xy * px;
+          vec2 d = px * 2.;
+          vec3 c = texture(s, u).rgb * 4.;
+          for (int j = -1; j < 2; j++)
+            for (int i = -1; i < 2; i++)
+              c += texture(s, u + d * vec2(i, j)).rgb * float((2 - abs(i)) * (2 - abs(j)));
+          o = vec4(c / 20., 1);
+        }`,
     );
     const pFin = prog(
       PLENO,
-      `uniform sampler2D s,b;uniform vec2 res;uniform float t,velo;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
- void main(){vec2 u=gl_FragCoord.xy/res,c=u-.5;vec2 k=c*dot(c,c)*.006;vec3 x=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b)+texture(b,u).rgb*vec3(.42,.47,.58);
- x*=1.-.55*smoothstep(.35,.95,length(c*vec2(1.,.9)));x=aces(x*1.12);x=pow(x,vec3(1./2.2));x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;o=vec4(x*velo,1);}`,
+      `
+        uniform sampler2D s, b;
+        uniform vec2 res;
+        uniform float t, velo, brillo;
+        out vec4 o;
+        float h2(vec2 p) {
+          return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+        }
+        vec3 aces(vec3 x) {
+          return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.);
+        }
+        void main() {
+          vec2 u = gl_FragCoord.xy / res, c = u - .5;
+          vec2 k = c * dot(c, c) * .006;
+          vec3 x = vec3(texture(s, u + k).r, texture(s, u).g, texture(s, u - k).b) +
+                   texture(b, u).rgb * vec3(.42, .47, .58) * brillo;
+          x *= 1. - .55 * smoothstep(.35, .95, length(c * vec2(1., .9)));
+          x = aces(x * 1.12);
+          x = pow(x, vec3(1. / 2.2));
+          x += (h2(gl_FragCoord.xy + fract(t) * 61.) - .5) * .028;
+          o = vec4(x * velo, 1);
+        }`,
     );
 
     // ---------- pesos en la tarjeta ----------
@@ -225,37 +470,69 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       uA = ubo(0),
       uB = ubo(1),
       uD = ubo(2);
+    let dos = 0,
+      otra = null; // dos: fila donde empieza la otra red
     const sube = () => {
-      const a = new Float32Array(6 * HV * 16),
-        b = new Float32Array(6 * HV * 16),
-        d = new Float32Array(H * 16);
-      for (let k = 0; k < HV; k++) {
-        for (let j = 0; j < 12; j++) {
-          const m = j < 6 ? a : b,
-            o = (k * 6 + (j % 6)) * 16;
-          for (let q = 0; q < 4; q++)
-            for (let r = 0; r < 4; r++) m[o + q * 4 + r] = W1[(j * 4 + q) * H + k * 4 + r];
+        otra = null;
+        tSes = mete([uA, uB, uD], W1, B1, W2, G, tSes);
+      },
+      mete = (us, W1, B1, W2, G, vieja) => {
+        const a = new Float32Array(6 * HV * 16),
+          b = new Float32Array(6 * HV * 16),
+          d = new Float32Array(H * 16);
+        for (let k = 0; k < HV; k++) {
+          for (let j = 0; j < 12; j++) {
+            const m = j < 6 ? a : b,
+              o = (k * 6 + (j % 6)) * 16;
+            for (let q = 0; q < 4; q++)
+              for (let r = 0; r < 4; r++) m[o + q * 4 + r] = W1[(j * 4 + q) * H + k * 4 + r];
+          }
+          for (let s = 0; s < 4; s++)
+            for (let q = 0; q < 4; q++)
+              for (let r = 0; r < 4; r++)
+                d[(k * 4 + s) * 16 + q * 4 + r] = W2[(k * 4 + q) * 16 + s * 4 + r];
         }
-        for (let s = 0; s < 4; s++)
-          for (let q = 0; q < 4; q++)
-            for (let r = 0; r < 4; r++)
-              d[(k * 4 + s) * 16 + q * 4 + r] = W2[(k * 4 + q) * 16 + s * 4 + r];
-      }
-      for (const [u, x] of [
-        [uA, a],
-        [uB, b],
-        [uD, d],
-      ]) {
-        gl.bindBuffer(gl.UNIFORM_BUFFER, u);
-        gl.bufferData(gl.UNIFORM_BUFFER, x, gl.DYNAMIC_DRAW);
-      }
-      const s = new Float32Array(NG * H);
-      for (let l = 0; l < NG; l++) for (let k = 0; k < H; k++) s[l * H + k] = B1[k] + G[l * H + k];
-      if (tSes) gl.deleteTexture(tSes);
-      tSes = tex(HV, NG, gl.RGBA32F, gl.RGBA, gl.FLOAT, s);
-    };
+        for (const [u, x] of [
+          [us[0], a],
+          [us[1], b],
+          [us[2], d],
+        ]) {
+          gl.bindBuffer(gl.UNIFORM_BUFFER, u);
+          gl.bufferData(gl.UNIFORM_BUFFER, x, gl.DYNAMIC_DRAW);
+        }
+        const s = new Float32Array(NG * H);
+        for (let l = 0; l < NG; l++)
+          for (let k = 0; k < H; k++) s[l * H + k] = B1[k] + G[l * H + k];
+        if (vieja) gl.deleteTexture(vieja);
+        return tex(HV, NG, gl.RGBA32F, gl.RGBA, gl.FLOAT, s);
+      };
     let tSes = null;
     sube();
+    const abreSin = () => {
+      const q = new Int16Array(Uint8Array.from(atob(SIN_AVERIAS.b), (c) => c.charCodeAt(0)).buffer),
+        n = [nW1, nB, nW2],
+        r = [];
+      let o = 0;
+      n.forEach((m, i) => {
+        r.push(Float32Array.from(q.subarray(o, o + m), (x) => x * SIN_AVERIAS.e[i]));
+        o += m;
+      });
+      const g = new Float32Array(NG * H);
+      RED.usadas.forEach((l, z) => {
+        for (let j = 0; j < H; j++) g[l * H + j] = q[o + z * H + j] * SIN_AVERIAS.e[3];
+      });
+      if (PL?.sin) g.set(abrePl(PL.sin), (NG - 9) * H);
+      r.push(g);
+      return r;
+    };
+    const ponOtra = () => {
+        if (!otra) {
+          const u = [0, 1, 2].map(() => gl.createBuffer());
+          otra = { u, s: mete(u, ...abreSin(), null) };
+        }
+        return otra;
+      },
+      ata = (us) => us.forEach((b, i) => gl.bindBufferBase(gl.UNIFORM_BUFFER, i, b));
     // cambia el umbral de vida en el propio código y lo vuelve a compilar
     const ponUmbral = (v) => {
       umbral = v;
@@ -270,9 +547,21 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       A,
       est = [],
       resto = [],
+      rel = [],
       cuenta,
       tGen,
       vertical;
+    let duerme = true,
+      // queda: pasos hasta que duerma la última. El más despierto baja uno por paso, así que se
+      // sabe sin preguntar a la tarjeta
+      queda = 0;
+    const ponReloj = (v) => {
+      for (const x of rel) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, x.f);
+        gl.viewport(0, 0, W, A);
+        gl.clearBufferuiv(gl.COLOR, 0, [v, v, v, v]);
+      }
+    };
     const nuevoEstado = () => {
       const t = [0, 1, 2, 3].map(() => tex(W, A, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT));
       const f = fbo(...t);
@@ -327,6 +616,15 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         gl.deleteFramebuffer(e.f);
       }
       est = [0, 1, 2, 3].map(nuevoEstado);
+      for (const x of rel) {
+        gl.deleteTexture(x.t);
+        gl.deleteFramebuffer(x.f);
+      }
+      rel = [0, 1].map(() => {
+        const t = tex(W, A, gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE);
+        return { t, f: fbo(t) };
+      });
+      ponReloj(0);
       resto = [0, 1].map(() => {
         const t = tex(W, A, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
         const f = fbo(t);
@@ -342,11 +640,14 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       ib = 1; // est[ib]: ahora; est[ia]: el paso anterior; los otros dos, de trabajo
     const HUECO = 4,
       PASO = 39;
-    // la marca: el símbolo (⊕) y el nombre en minúscula. Las redes de prueba que no conocen las placas escriben solo el nombre
+    // la marca: el símbolo (⊕) y el nombre en minúscula. Las redes de prueba que no conocen las
+    // placas escriben solo el nombre
     const MARCA = genes.includes('⊕') ? '⊕ercel' : 'ERCEL',
       NOMBRE = 'ercel',
+      VIEJO = 'ERCEL',
       aire = (c) => HUECO + (c === '⊕' ? 3 : 0);
-    // una letra puede llevar encima una marca (tilde de la eñe o acento), que es otra pieza con su propia semilla
+    // una letra puede llevar encima una marca (tilde de la eñe o acento), que es otra pieza con su
+    // propia semilla
     const GANCHO = 26; // fila de la letra donde acaba el gancho de «?»; debajo va el punto
     const trozos = (c) => {
       if (c === '?' || c === '¿') return { b: c, m: '.', abajo: c === '?' };
@@ -354,11 +655,17 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       const n = c.normalize('NFD');
       return { b: n[0], m: n.includes('\u0303') ? '˜' : n.includes('\u0301') ? '´' : '' };
     };
+    // «ercel» no son cinco letras puestas en fila: lleva el espaciado de la marca, y cada célula es
+    // de la letra que tiene más cerca
+    const ROT = window.ROTULO,
+      esRot = (s) => !!ROT && s.endsWith(NOMBRE);
     const ancho = (s) =>
-      [...s].reduce(
-        (a, c) => a + (c === ' ' ? 14 : RED.w[genes.indexOf(trozos(c).b)] + aire(c)),
-        -HUECO,
-      );
+      esRot(s)
+        ? ROT.w - 2 * ROT.m + (s[0] === '⊕' ? RED.w[genes.indexOf('⊕')] + aire('⊕') : 0)
+        : [...s].reduce(
+            (a, c) => a + (c === ' ' ? 14 : RED.w[genes.indexOf(trozos(c).b)] + aire(c)),
+            -HUECO,
+          );
     const limpia = (s) =>
       [...s.toUpperCase().normalize('NFC')]
         .map((c) =>
@@ -400,7 +707,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       return l;
     };
-    // el tejido que hace falta: que ninguna palabra se corte por los lados ni se parta sin necesidad, y que quepan todas las líneas
+    // el tejido que hace falta: que ninguna palabra se corte por los lados ni se parta sin
+    // necesidad, y que quepan todas las líneas
     const mide1 = (txt) => {
       const a = vertical ? 116 : 212,
         b = vertical ? 164 : 112,
@@ -438,6 +746,32 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         dims = null;
         rejilla();
       }
+    };
+    const nacen = () => {
+      ponReloj(0);
+      queda = Math.max(0, ...semillas.map((s) => s[2])) + 8 + VIGILIA;
+    };
+    const ponRotulo = (d, X, Y, par, desde, ritmo) => {
+      for (let y = 0; y < ROT.h; y++)
+        for (let x = 0; x < ROT.w; x++) {
+          const e = +ROT.sitio[y * ROT.w + x],
+            u = X + x,
+            v = Y + y;
+          if (!e || u < 0 || u >= W || v < 0 || v >= A) continue;
+          const o = (v * W + u) * 4;
+          if (d[o + 2]) continue;
+          d[o] = genes.indexOf(ROT.letras[e - 1]);
+          d[o + 2] = par + e;
+        }
+      ROT.sem.forEach(([sy, sx], i) => {
+        const u = X + sx,
+          v = Y + sy,
+          p = Math.min(250, desde + Math.round(i * ritmo));
+        if (u < 0 || v < 0 || u >= W || v >= A) return;
+        d[(v * W + u) * 4 + 1] = p;
+        semillas.push([u, v, p]);
+        letras1.push([u, v]);
+      });
     };
     let semillas = [],
       letras1 = [],
@@ -488,6 +822,23 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         const a = ancho(s);
         mx = Math.max(mx, a);
         let x = (W - a) / 2;
+        if (esRot(s)) {
+          const con = s[0] === '⊕',
+            Y = y0 + sube[i];
+          if (con) {
+            const w = RED.w[genes.indexOf('⊕')],
+              ox = Math.round(x + w / 2 - S / 2);
+            ponPlacas(d, ox - PL.o, Y + 4 - PL.o, 0, W, A, par, desde, ritmo * 0.22);
+            par += 9;
+            letras1.push([ox - PL.o + PL.n / 2, Y + 4 - PL.o + PL.n / 2]);
+            k++;
+            x += w + aire('⊕');
+          }
+          ponRotulo(d, Math.round(x) - ROT.m, Y, par, desde + Math.round(k * ritmo), ritmo);
+          par += 5;
+          k += 5;
+          return;
+        }
         const sitio = [];
         for (const c of s) {
           if (c === ' ') {
@@ -560,6 +911,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       if (tGen) gl.deleteTexture(tGen);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       tGen = tex(W, A, gl.RGBA8UI, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, d);
+      nacen();
       const s = semillas[0] || [W / 2, A / 2];
       centro1 = [s[0] + 0.5 - W / 2, A / 2 - s[1] - 0.5];
       caja = [mx, marcado ? (l.length > 1 ? 74 : 38) : alto];
@@ -580,20 +932,38 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
     const unPaso = () => {
       paso++;
+      if (queda > -3) queda--;
+      if (duerme && queda < -2 && corte < -1) return;
       pasos++;
       ops += vecindad * 0.5 * (nW1 + nW2);
       const [u, v] = libres();
+      if (dos && dos < A) ponOtra();
       gl.disable(gl.BLEND);
       gl.viewport(0, 0, W, A);
       gl.useProgram(pPaso.p);
       ligaEst(pPaso, est[ib]);
       liga(pPaso, 'sesgo', 4, tSes);
       liga(pPaso, 'gen', 5, tGen);
+      liga(pPaso, 'reloj', 6, rel[0].t);
+      gl.uniform1ui(pPaso.u.vigilia, duerme ? VIGILIA : 0);
       gl.uniform1i(pPaso.u.paso, paso);
       gl.uniform1ui(pPaso.u.azar, (Math.random() * 4294967295) >>> 0);
       gl.uniform1f(pPaso.u.corte, corte);
       gl.bindFramebuffer(gl.FRAMEBUFFER, est[u].f);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (dos && dos < A) {
+        const B = ponOtra();
+        gl.useProgram(pPaso.p);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, est[u].f);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(0, 0, W, dos);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        ata(B.u);
+        liga(pPaso, 'sesgo', 4, B.s);
+        gl.scissor(0, dos, W, A - dos);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        ata([uA, uB, uD]);
+        gl.disable(gl.SCISSOR_TEST);
+      } else gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.useProgram(pVida.p);
       ligaEst(pVida, est[u]);
       liga(pVida, 'gen', 5, tGen);
@@ -601,6 +971,19 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       ia = ib;
       ib = v;
+      gl.useProgram(pReloj.p);
+      liga(pReloj, 'gen', 5, tGen);
+      liga(pReloj, 'reloj', 6, rel[0].t);
+      gl.uniform1i(pReloj.u.paso, paso);
+      gl.uniform1ui(pReloj.u.vigilia, VIGILIA);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rel[1].f);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      rel.reverse();
+    };
+    // todas despiertas otra vez: al cambiar un número de la red
+    const despierta = () => {
+      ponReloj(VIGILIA);
+      queda = VIGILIA;
     };
     const hiere = (x0, y0, x1, y1, r, dt) => {
       gl.disable(gl.BLEND);
@@ -627,12 +1010,30 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           if (k === 'a') ia = u;
           else ib = u;
         }
+        gl.useProgram(pHeridaR.p);
+        liga(pHeridaR, 'reloj', 6, rel[0].t);
+        gl.uniform4f(pHeridaR.u.br, x0, y0, x1, y1);
+        gl.uniform1f(pHeridaR.u.rad, r);
+        gl.uniform1ui(pHeridaR.u.vigilia, VIGILIA);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rel[1].f);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        rel.reverse();
+        queda = Math.max(queda, VIGILIA);
       }
     };
     // cuenta las células vivas sin frenar la tarjeta
     const pCuenta = prog(
         PLENO,
-        `uniform sampler2D x0;out vec4 o;void main(){vec4 a=texelFetch(x0,ivec2(gl_FragCoord.xy),0);o=vec4(a.r,a.g*.5,a.b*.7,1);}`,
+        `
+          uniform sampler2D x0;
+          uniform highp usampler2D reloj;
+          uniform uint vigilia;
+          out vec4 o;
+          void main() {
+            ivec2 c = ivec2(gl_FragCoord.xy);
+            vec4 a = texelFetch(x0, c, 0);
+            o = vec4(a.r, a.g * .5, a.b * .7, vigilia == 0u || texelFetch(reloj, c, 0).r > 0u ? 1. : 0.);
+          }`,
       ),
       datos = () => new Uint8Array(W * A * 4);
     let mapa = null;
@@ -659,6 +1060,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         for (let y = 0; y < A; y++)
           for (let x = 0; x < W; x++) {
             let h = 0;
+            if (mapa[y * fila + x * 4 + 3] < 128) continue;
             for (let j = -1; j < 2 && !h; j++) {
               const b = y + j;
               if (b < 0 || b >= A) continue;
@@ -679,6 +1081,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       gl.viewport(0, 0, W, A);
       gl.useProgram(pCuenta.p);
       liga(pCuenta, 'x0', 0, est[ib].t[0]);
+      liga(pCuenta, 'reloj', 6, rel[0].t);
+      gl.uniform1ui(pCuenta.u.vigilia, duerme ? VIGILIA : 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, c.f);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       c.b ??= gl.createBuffer();
@@ -829,6 +1233,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       liga(pCel, 'a0', 4, est[ia].t[0]);
       liga(pCel, 'a1', 5, est[ia].t[1]);
       liga(pCel, 'rs', 6, resto[0].t);
+      liga(pCel, 'reloj', 7, rel[0].t);
+      gl.uniform1ui(pCel.u.vigilia, duerme && modo !== 'una' ? VIGILIA : 0);
       {
         const m = semillas[0] || [0, 0];
         gl.uniform3f(
@@ -860,7 +1266,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       revela(t, velo);
     };
-    const revela = (t, velo) => {
+    const revela = (t, velo, brillo = 1) => {
       gl.disable(gl.BLEND);
       gl.useProgram(pBaja.p);
       let s = hdr;
@@ -893,6 +1299,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       gl.uniform2f(pFin.u.res, RW, RH);
       gl.uniform1f(pFin.u.t, t);
       gl.uniform1f(pFin.u.velo, velo);
+      gl.uniform1f(pFin.u.brillo, brillo);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     let restos = 0,
@@ -902,14 +1309,15 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     // ---------- guion ----------
     let ponEdad = null,
       leccion = null,
-      visto = false; // la lección: nace sin saber y se la ve aprender con sus números reales de cada momento
+      // la lección: nace sin saber y se la ve aprender con sus números reales de cada momento
+      visto = false;
     const aprende = () => {
       if (!ponEdad) return false;
       if (sinEs) ponSin(false);
       const n = ponEdad.N,
         mejor = [0, 1, 2, 3, 5, n].filter((x, i, l) => x <= n && l.indexOf(x) === i);
       leccion = { t: 0, i: 0, k: mejor };
-      cola = NOMBRE;
+      cola = VIEJO;
       corte = -0.3;
       modo = 'vivo';
       curado = false;
@@ -943,7 +1351,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       palabra = MARCA,
       cola = null,
       cierra = 0;
-    const DUR = { una: 3.7, vuelo: 7.2, verso: 11 };
+    const DUR = { una: 3.1, vuelo: 6, verso: 7 };
     const empieza = () => {
       ajusta(MARCA);
       paso = 0;
@@ -956,6 +1364,20 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         for (let i = 0; i < 140; i++) unPaso();
         raiz.classList.add('lista');
       } else unPaso();
+    };
+    const duo = () => {
+      if (sinEs) ponSin(false);
+      if (leccion) {
+        leccion = null;
+        ponEdad(ponEdad.N);
+      }
+      cola = DUO;
+      corte = -0.3;
+      modo = 'vivo';
+      curado = false;
+      herido = 0;
+      lupa.a = 1;
+      raiz.classList.remove('pista');
     };
     const verso = () => {
       if (sinEs) ponSin(false);
@@ -971,13 +1393,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       lupa.a = 1;
       raiz.classList.remove('pista');
     };
-    const escribe = (t) => {
+    const escribe = (t, tal) => {
       leccion = null;
       vuelve = false;
       raiz.classList.remove('pista');
       if (t === VERSO) return verso();
       if (t !== MARCA && t !== NOMBRE) t = limpia(t);
-      if (t === 'ERCEL') t = MARCA;
+      if (t === VIEJO && !tal) t = MARCA;
       if (!t) return;
       cola = t;
       corte = -0.3;
@@ -985,8 +1407,19 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       curado = false;
       lupa.a = 1;
     };
+    const DUO = ['ercel', 'ercel'];
     const cultiva = (ritmo) => {
       // prepara una rejilla a la medida y siembra
+      dos = 0;
+      if (palabra === DUO) {
+        dims = [Math.round(ancho(NOMBRE) + 16), 2 * PASO + 34];
+        rejilla();
+        const u = siembra(DUO, 2, ritmo);
+        dos = Math.round(
+          (Math.min(...semillas.map((s) => s[1])) + Math.max(...semillas.map((s) => s[1]))) / 2,
+        );
+        return u;
+      }
       if (palabra === VERSO) {
         const l = versos();
         dims = [Math.round(Math.max(...l.map(ancho)) + 14), l.length * (PASO + 7) + 14];
@@ -1047,14 +1480,17 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         }
       } else if (herido > 0 && !sinEs) {
         herido -= dt;
-        const p = herido <= 0 ? parecido() : 1; // no se dice que se ha rehecho hasta que el sitio de la herida vuelve a parecerse a la foto de antes
-        if (herido <= 0 && p < 0.88 && tarda < 5) {
+        // no se dice que se ha rehecho hasta que el sitio de la herida vuelve a parecerse a la foto
+        // de antes
+        const p = herido <= 0 ? parecido() : 1;
+        if (herido <= 0 && p < 0.88 && tarda < 3 && palabra !== DUO) {
           herido = 0.12;
           tarda += 0.12;
         }
         if (herido <= 0) {
           const f = mutados ? 'mutante' : p < 0.7 ? 'parte' : p < 0.88 ? 'casi' : 'curada';
-          if (f !== 'curada' || !VIDA.callada) fase(f);
+          if (palabra === DUO) fase('duo2');
+          else if (f !== 'curada' || !VIDA.callada) fase(f);
           raiz.classList.add('lista');
           herido = 0;
           curado = true;
@@ -1069,7 +1505,12 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           paso = 0;
           palabra = t;
           if (leccion) ponEdad(leccion.k[0], false);
-          ultima = cultiva(leccion || quieto ? 0 : 4);
+          ultima = cultiva(leccion || quieto || t === DUO ? 0 : 4);
+          if (t === DUO) {
+            escrito = true;
+            fase('duo');
+            return;
+          }
           if (leccion) {
             fase('aprende');
             escrito = true;
@@ -1088,7 +1529,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       if (leccion && !cola) {
         const l = leccion,
-          fin = l.i === l.k.length - 1; // cada intento nace otra vez de una célula, con los números que tenía en ese momento
+          // cada intento nace otra vez de una célula, con los números que tenía en ese momento
+          fin = l.i === l.k.length - 1;
         if (l.t > 1.75 && !fin) {
           corte = -0.3 + (l.t - 1.75) * 4;
           if (l.t > 2.16) {
@@ -1120,6 +1562,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         }
       }
       if (sinEs && !cola && paso > 8 && raiz.dataset.fase !== 'sin') fase('sin');
+      if (palabra === VERSO && modo === 'vivo' && raiz.dataset.fase === 'verso' && VIDA.duermen())
+        fase('dormidas');
       if (cierra && paso > ultima + 48) {
         cierra = 0;
         if (!sinEs) fase(mutados ? 'mutante' : vuelve ? 'con' : 'palabra');
@@ -1130,27 +1574,31 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         ? 0
         : VIDA.callada && herido > 0
           ? 19
-          : (sinEs || vuelve) && !cola && paso < ultima + 900
-            ? paso < ultima + 60
+          : palabra === DUO && !cola
+            ? herido > 0 || curado
+              ? 26
+              : paso < ultima + 70
+                ? 34
+                : 14
+            : (sinEs || vuelve) && !cola && paso < ultima + 60
               ? 34
-              : 70
-            : leccion && !cola
-              ? 36
-              : palabra === VERSO && !cola
-                ? modo === 'vuelo' && tModo < 4
-                  ? 6 + 6 * tModo
-                  : paso < ultima + 50
-                    ? 30
-                    : herido > 0
-                      ? 19
-                      : 9
-                : modo === 'vuelo'
-                  ? 5 + 24 * suave(tModo / 4.5)
-                  : cola
-                    ? 14
-                    : paso < ultima + 60 || herido > 0
-                      ? 19
-                      : 11;
+              : leccion && !cola
+                ? 36
+                : palabra === VERSO && !cola
+                  ? modo === 'vuelo' && tModo < 4
+                    ? 6 + 6 * tModo
+                    : paso < ultima + 50
+                      ? 30
+                      : herido > 0
+                        ? 19
+                        : 9
+                  : modo === 'vuelo'
+                    ? 5 + 24 * suave(tModo / 4.5)
+                    : cola
+                      ? 14
+                      : paso < ultima + 60 || herido > 0
+                        ? 19
+                        : 11;
     const camaraPaso = (dt) => {
       const z = libre(),
         ancha = innerWidth > 700;
@@ -1276,7 +1724,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         restos = 1.3;
         if (vivas && toca(a) && !sinEs) {
           if (!herido) {
-            if (!VIDA.callada) fase('hueco');
+            if (!VIDA.callada && palabra !== DUO && !raton.peli) fase('hueco');
             sonar.herida();
             foto = mapa && mapa.slice();
             zona = [W, A, 0, 0];
@@ -1289,7 +1737,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
               Math.max(zona[2], q[0] + r, q[2] + r),
               Math.max(zona[3], q[1] + r, q[3] + r),
             ];
-          herido = 3.1;
+          herido = palabra === DUO ? 1.5 : 3.1;
           raiz.classList.remove('pista');
         }
       }
@@ -1370,6 +1818,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       antesMut = vivas;
       espera = 3.2;
       sube();
+      despierta();
       dibujaADN();
       $('mut-t').textContent = 'Mira qué hacen las demás con eso.';
       $('n-mut').textContent = mutados;
@@ -1393,10 +1842,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       sube();
       dibujaADN();
       $('b-sanar').hidden = true;
-      escribe(palabra);
+      escribe(palabra === DUO ? MARCA : palabra);
     });
     CALMA.cede().then(dibujaADN);
-    // ---------- rebobinar el aprendizaje: la misma red en varios momentos de su entrenamiento ----------
+    // ---------- rebobinar el aprendizaje: la misma red en varios momentos de su entrenamiento
+    // ----------
     if (typeof HITOS !== 'undefined' && HITOS.length > 1) {
       const us = RED.usadas,
         abre1 = (h) => {
@@ -1432,7 +1882,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
             ? `Ahora mismo: ${HITOS[N].v.toLocaleString('es-ES', { useGrouping: 'always' })} vueltas de prueba y error.`
             : `En la vuelta ${n} de ${HITOS[N].v.toLocaleString('es-ES', { useGrouping: 'always' })}.`;
       };
-      // pone la red como estaba en ese momento; entre dos momentos guardados, mezcla los números de ambos
+      // pone la red como estaba en ese momento; entre dos momentos guardados, mezcla los números de
+      // ambos
       ponEdad = (x, mira = true) => {
         const i = Math.min(N - 1, Math.floor(x)),
           k = x - i,
@@ -1470,11 +1921,16 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         espera1 = setTimeout(
           () =>
             escribe(
-              palabra === VERSO || palabra === MARCA || palabra === NOMBRE
+              palabra === VERSO ||
+                palabra === DUO ||
+                palabra === MARCA ||
+                palabra === NOMBRE ||
+                palabra === VIEJO
                 ? +ed.value >= N
                   ? MARCA
-                  : NOMBRE
+                  : VIEJO
                 : palabra,
+              +ed.value < N,
             ),
           220,
         );
@@ -1488,7 +1944,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       dice();
     }
 
-    // ---------- quitar la ingeniería: la misma red, el mismo tiempo de entrenamiento, pero sin romperla nunca ----------
+    // ---------- quitar la ingeniería: la misma red, el mismo tiempo de entrenamiento, pero sin
+    // romperla nunca ----------
     const ponSin = (si) => {
       if (typeof SIN_AVERIAS === 'undefined' || si === sinEs) return;
       sinEs = si;
@@ -1524,6 +1981,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       dibujaADN();
       const t =
         palabra === VERSO ||
+        palabra === DUO ||
         (palabra === NOMBRE && !(vertical && raiz.classList.contains('r-vivo')))
           ? MARCA
           : palabra;
@@ -1657,7 +2115,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
 
     // ---------- controles ----------
-    // acercarse: rueda en el ordenador, dos dedos en el móvil. El punto bajo el cursor se queda quieto.
+    // acercarse: rueda en el ordenador, dos dedos en el móvil. El punto bajo el cursor se queda
+    // quieto.
     const acerca = (k, cx, cy) => {
       if (modo !== 'vivo' || VIDA.turno) return;
       const m = aMundo(cx, cy),
@@ -1807,7 +2266,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     });
 
     // ---------- lo que usa el director (obra.js) ----------
-    // en el final, la misma red vuelve a cultivar el símbolo en una rejilla pequeña; la textura dice dónde hay ya una célula viva, sin parpadeos
+    // en el final, la misma red vuelve a cultivar el símbolo en una rejilla pequeña; la textura
+    // dice dónde hay ya una célula viva, sin parpadeos
     const pTejido =
       PL &&
       prog(
@@ -1844,6 +2304,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
             if (tGen) gl.deleteTexture(tGen);
             gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
             tGen = tex(W, A, gl.RGBA8UI, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, d);
+            nacen();
             corte = -2;
             paso = 0;
             this.resto = 0;
@@ -1881,6 +2342,103 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           },
           get paso() {
             return paso;
+          },
+        }
+      : null;
+    // en el final también, la red escribe «ercel» al lado de sus números. Apagar uno es ponerlo a
+    // cero de verdad: lo nota la siguiente cuenta de cada célula
+    const Gor = G.slice(),
+      pMez = prog(
+        PLENO,
+        'uniform sampler2D x0,a;uniform float k;out vec4 o;void main(){ivec2 c=ivec2(gl_FragCoord.xy);o=mix(texelFetch(a,c,0),clamp(texelFetch(x0,c,0),-4.,4.),k);}',
+      );
+    const filaG = (RED.usadas || [...Array(29).keys()]).concat(
+      PL ? [...Array(9).keys()].map((i) => NG - 9 + i) : [],
+    );
+    const mini = ROT
+      ? {
+          resto: 0,
+          t: null,
+          n: 0,
+          siembra() {
+            const d = new Uint8Array(W * A * 4);
+            semillas = [];
+            letras1 = [];
+            dos = 0;
+            ponRotulo(d, 0, 0, 0, 2, 2);
+            if (tGen) gl.deleteTexture(tGen);
+            gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+            tGen = tex(W, A, gl.RGBA8UI, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, d);
+            nacen();
+            corte = -2;
+            paso = 0;
+            this.resto = 0;
+            for (const e of est) {
+              gl.bindFramebuffer(gl.FRAMEBUFFER, e.f);
+              gl.viewport(0, 0, W, A);
+              gl.clearColor(0, 0, 0, 0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+            }
+          },
+          abre() {
+            sinEs = false;
+            leccion = cola = null;
+            this.devuelve();
+            dims = [ROT.w, ROT.h];
+            rejilla();
+            if (this.t)
+              for (const x of this.t) {
+                gl.deleteTexture(x.t);
+                gl.deleteFramebuffer(x.f);
+              }
+            this.t = [0, 1].map(() => {
+              const t = tex(W, A, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
+              const f = fbo(t);
+              gl.viewport(0, 0, W, A);
+              gl.clearColor(0, 0, 0, 0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+              return { t, f };
+            });
+            this.siembra();
+          },
+          anda(dt) {
+            this.resto += dt * (paso < 70 || this.n ? 32 : 16);
+            let n = 0;
+            while (this.resto >= 1) {
+              this.resto--;
+              if (n++ < 4) unPaso();
+            }
+            gl.disable(gl.BLEND);
+            gl.viewport(0, 0, W, A);
+            gl.useProgram(pMez.p);
+            liga(pMez, 'x0', 0, est[ib].t[0]);
+            liga(pMez, 'a', 1, this.t[0].t);
+            gl.uniform1f(pMez.u.k, 1 - Math.exp(-dt * 22));
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.t[1].f);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            this.t.reverse();
+          },
+          apaga(l) {
+            for (const i of l) {
+              if (i < NP) {
+                const [a, j] = cual(i);
+                a[j] = 0;
+              } else G[filaG[((i - NP) / H) | 0] * H + ((i - NP) % H)] = 0;
+            }
+            this.n += l.length;
+            sube();
+            despierta();
+          },
+          devuelve() {
+            this.n = 0;
+            W1.set(orig[0]);
+            B1.set(orig[1]);
+            W2.set(orig[2]);
+            G.set(Gor);
+            sube();
+          },
+          get tela() {
+            return this.t?.[0].t;
           },
         }
       : null;
@@ -1947,10 +2505,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     document.querySelectorAll('#voz p').forEach(palabras);
     window.VIDA = {
       soloLetras() {
-        if (vertical && (palabra === MARCA || palabra === VERSO) && !leccion) escribe(NOMBRE);
+        if (((vertical && (palabra === MARCA || palabra === VERSO)) || palabra === DUO) && !leccion)
+          escribe(NOMBRE);
       },
       conMarca() {
-        if (palabra === NOMBRE && !leccion) escribe(MARCA);
+        if ((palabra === NOMBRE || palabra === DUO) && !leccion) escribe(MARCA);
       },
       vueltasIguales: () =>
         (sinEs || vuelve) && !cola && modo === 'vivo' && palabra !== VERSO ? paso : 0,
@@ -1958,7 +2517,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         {
           titulo: 'Lo que hace cada célula en cada paso',
           fichero: 'web/vida.js',
-          texto: CELULA,
+          texto:
+            CELULA +
+            '\n\n// ---- y su reloj, aparte: esta regla la escribimos nosotros, no la ha aprendido la red\n' +
+            RELOJ,
           mando: {
             busca: '.10',
             min: 0,
@@ -1966,7 +2528,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
             paso: 0.02,
             valor: umbral,
             pon: ponUmbral,
-            siembra: () => escribe(palabra === VERSO ? MARCA : palabra),
+            siembra: () => escribe(palabra === VERSO || palabra === DUO ? MARCA : palabra),
           },
         },
       ],
@@ -1984,8 +2546,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       enVerso: () => palabra === VERSO || cola === VERSO,
       sigueVerso: () => modo === 'vuelo',
       creciendo: () => !!cola || paso < ultima + 50,
+      duermen: () => duerme && queda < -2 && corte < -1 && !cola && modo !== 'una',
       curando: () => herido > 0 && !sinEs,
       simbolo,
+      mini,
       gl,
       prog,
       tex,
@@ -2029,6 +2593,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       tocado: () => herido > 0 || curado || escrito || mutados > 0,
       listo: () => modo === 'vivo',
       reinicia() {
+        mini?.devuelve();
         this.callada = false;
         visto = false;
         vuelve = false;
@@ -2065,12 +2630,25 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         empieza();
       },
       // por dónde pasa el corte de la película: cruza la primera pieza de lado a lado
-      corteEn: (k) => {
-        const c = letras1[0] || [W / 2, A / 2];
-        return aPantalla(c[0] - W / 2 - 17 + 34 * k, A / 2 - c[1] + 11 - 20 * k);
+      corteEn: (k, n = 0) => {
+        const p = (l, x0, y0, x1, y1) =>
+          aPantalla(l[0] + x0 + (x1 - x0) * k - W / 2, A / 2 - l[1] - y0 - (y1 - y0) * k);
+        if (palabra === DUO) {
+          const l = letras1[[1, 6, 4, 9][n]] || letras1[0];
+          return n < 2 ? p(l, -3.5, -6, 9.5, 9) : p(l, -7, 3, 6, -7);
+        }
+        const l = letras1[palabra === MARCA && PL ? 5 : 4] || letras1[0] || [W / 2, A / 2];
+        return p(l, -7, 2, 11, -9);
       },
+      duo,
+      enDuo: () => palabra === DUO && !cola,
+      lineas: () =>
+        palabra === DUO && !cola && letras1.length > 5
+          ? [0, 5].map((i) => aPantalla(letras1[i][0] - W / 2 - 9, A / 2 - letras1[i][1] + 17))
+          : null,
       // una mano que no es del visitante
       mano(x, y, si) {
+        raton.peli = si;
         if (si) {
           if (!raton.act) {
             raton.ax = raton.ay = undefined;
@@ -2122,7 +2700,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       requestAnimationFrame(bucle);
     };
-    // en las pruebas todo está desde el principio. Fuera de ellas, la primera célula espera a que la tarjeta lo tenga todo hecho, también lo que hará falta más tarde (la herida, la cuenta)
+    // en las pruebas todo está desde el principio. Fuera de ellas, la primera célula espera a que
+    // la tarjeta lo tenga todo hecho, también lo que hará falta más tarde (la herida, la cuenta)
     if (Q.has('prueba')) {
       rejilla();
       medidas();
@@ -2165,6 +2744,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         await CALMA.listos(gl, [
           pPaso,
           pVida,
+          pReloj,
+          pHeridaR,
           pFondo,
           pCel,
           pBaja,
@@ -2174,6 +2755,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           pResto,
           pHerida,
           pTejido,
+          pMez,
         ]);
         await CALMA.cede();
         rejilla();
@@ -2189,6 +2771,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
             pinta(0, 1, 0);
             gl.useProgram(pCuenta.p);
             liga(pCuenta, 'x0', 0, est[ib].t[0]);
+            liga(pCuenta, 'reloj', 6, rel[0].t);
             gl.bindFramebuffer(gl.FRAMEBUFFER, cuenta.f);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             if (simbolo) {

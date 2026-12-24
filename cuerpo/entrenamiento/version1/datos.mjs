@@ -1,6 +1,7 @@
 // Todo lo que enseña la hoja de datos, medido de una vez con el mismo motor que corre en la página.
 // node datos.mjs salida.json [parte]   partes: curva, examen, suelos, posturas, pasos (o todas)
-// Cada velocidad es la de 48 cuerpos: se les pide 1 m/s hacia un punto fijo y se mide cuánto avanzan hacia él.
+// Cada velocidad es la de 48 cuerpos: se les pide 1 m/s hacia un punto fijo y se mide cuánto
+// avanzan hacia él.
 import fs from 'fs';
 const env = { sinf: Math.sin, cosf: Math.cos, expf: Math.exp, logf: Math.log, atan2f: Math.atan2 };
 const [, , salida, parte] = process.argv,
@@ -33,7 +34,8 @@ const suelos = {
     return Math.round(h / 0.11) * 0.11;
   },
 };
-// azarFormas: cuerpos sorteados dentro de los márgenes con los que practicó, con semillas que no vio
+// azarFormas: cuerpos sorteados dentro de los márgenes con los que practicó, con semillas que no
+// vio
 async function abre(
   red,
   {
@@ -154,8 +156,10 @@ const resume = (v, mas = {}) => {
   };
 };
 const vel = (a, b, s) => b.map((p, i) => (p.x - a[i].x) / s);
-// los cuerpos: 'iguales', el de la página en 48 posiciones; 'sorteados', cada uno con su tamaño (0,85 a 1,15), largo de cada tramo (0,82 a 1,2),
-// centro, sitio de cada pata, fuerza (0,85 a 1,2) y roce con el suelo (0,5 a 1,2). El peso sale de las medidas. Son los márgenes con los que practicó, con otras semillas.
+// los cuerpos: 'iguales', el de la página en 48 posiciones; 'sorteados', cada uno con su tamaño
+// (0,85 a 1,15), largo de cada tramo (0,82 a 1,2),
+// centro, sitio de cada pata, fuerza (0,85 a 1,2) y roce con el suelo (0,5 a 1,2). El peso sale de
+// las medidas. Son los márgenes con los que practicó, con otras semillas.
 // protocolo de medidas.mjs: 6 s para arrancar, 10 s midiendo
 async function sigue(red, o = {}) {
   const c = await abre(red, o);
@@ -168,7 +172,8 @@ async function sigue(red, o = {}) {
   const b = c.lee();
   return resume(vel(a, b, 10), { caida: red3(caida / 300 / b.length) });
 }
-// protocolo de rotas.mjs: anda 5 s, se mide 5 s, se le arrancan q patas y se mide de los 2 a los 10 s
+// protocolo de rotas.mjs: anda 5 s, se mide 5 s, se le arrancan q patas y se mide de los 2 a los 10
+// s
 async function rompe(red, q, o = {}) {
   const c = await abre(red, o),
     L = c.L;

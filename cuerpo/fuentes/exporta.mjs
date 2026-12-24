@@ -1,6 +1,7 @@
 // Junta en red.js los momentos del entrenamiento que enseña la pieza. Se lanza desde motor/:
 // node ../cuerpo/exporta.mjs salida.js primera=a,b,c segunda=d,e cruz=f,g
-// primera: a cada pieza se le decía hacia dónde ir y no se hablaban. segunda: solo lo sabe el centro y se hablan. cruz: rodillas cruzadas.
+// primera: a cada pieza se le decía hacia dónde ir y no se hablaban. segunda: solo lo sabe el
+// centro y se hablan. cruz: rodillas cruzadas.
 import fs from 'fs';
 const [, , out, ...r] = process.argv,
   L = Object.fromEntries(r.map((x) => x.split('='))),

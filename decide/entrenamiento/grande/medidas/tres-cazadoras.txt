@@ -1,0 +1,28 @@
+sitios 68 K 3 vel 3: se escapa desde el 0.00 % de las posiciones (12 vueltas, 7630 s)
+sitios 62 K 3 vel 3: se escapa desde el 0.00 % de las posiciones (9 vueltas, 7630 s)
+sitios 64 K 3 vel 3: se escapa desde el 0.00 % de las posiciones (12 vueltas, 7631 s)
+sitios 70 K 3 vel 3: se escapa desde el 92.84 % de las posiciones (8 vueltas, 7631 s)
+10x9 sitios 66 K 3 vel 3 | 20 s, 0.1 ms por jugada
+  regla:.6                     | mano:2000:.3:0 62/64 23.0s | mano:2000:1:0 64/64 20.6s
+  regla:2                      | mano:2000:.3:0 62/64 28.5s | mano:2000:1:0 64/64 21.6s
+sitios 91 K 3 vel 3: se escapa desde el 95.36 % de las posiciones (8 vueltas, 7652 s)
+sitios 96 K 3 vel 3: se escapa desde el 94.12 % de las posiciones (9 vueltas, 7654 s)
+sitios 95 K 3 vel 3: se escapa desde el 95.67 % de las posiciones (7 vueltas, 7655 s)
+sitios 83 K 3 vel 3: se escapa desde el 0.00 % de las posiciones (12 vueltas, 7656 s)
+12x10 sitios 92 K 3 vel 3 | 70 s, 0.2 ms por jugada
+  regla:.6                     | mano:2000:.3:0 46/64 48.0s | mano:2000:1:0 41/64 38.6s
+  regla:2                      | mano:2000:.3:0 46/64 35.4s | mano:2000:1:0 43/64 43.8s
+sitios 130 K 3 vel 3: se escapa desde el 97.07 % de las posiciones (8 vueltas, 7729 s)
+sitios 137 K 3 vel 3: se escapa desde el 97.29 % de las posiciones (12 vueltas, 7736 s)
+sitios 128 K 3 vel 3: se escapa desde el 96.96 % de las posiciones (12 vueltas, 7740 s)
+sitios 117 K 3 vel 3: se escapa desde el 0.00 % de las posiciones (15 vueltas, 7744 s)
+14x12 sitios 129 K 3 vel 3 | 139 s, 0.2 ms por jugada
+  regla:.6                     | mano:2000:.3:0 16/64 62.1s | mano:2000:1:0 9/64 53.6s
+  regla:2                      | mano:2000:.3:0 18/64 64.3s | mano:2000:1:0 25/64 63.8s
+sitios 170 K 3 vel 3: se escapa desde el 97.73 % de las posiciones (12 vueltas, 7894 s)
+sitios 159 K 3 vel 3: se escapa desde el 97.57 % de las posiciones (11 vueltas, 7902 s)
+sitios 192 K 3 vel 3: se escapa desde el 98.16 % de las posiciones (15 vueltas, 7930 s)
+sitios 174 K 3 vel 3: se escapa desde el 97.74 % de las posiciones (7 vueltas, 7937 s)
+17x13 sitios 168 K 3 vel 3 | 164 s, 0.2 ms por jugada
+  regla:.6                     | mano:2000:.3:0 3/64 30.0s | mano:2000:1:0 1/64 65.6s
+  regla:2                      | mano:2000:.3:0 2/64 92.6s | mano:2000:1:0 0/64 0.0s

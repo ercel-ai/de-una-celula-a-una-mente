@@ -1756,3 +1756,8 @@ header #b-datos:hover {
   stroke-width: 6px;
   stroke-linejoin: round;
 }
+@media (min-width: 1100px) and (max-height: 759px) {
+  #r-google .txt {
+    max-width: 49vw;
+  }
+}

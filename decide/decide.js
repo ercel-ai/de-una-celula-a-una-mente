@@ -1,6 +1,9 @@
-// «Decide»: una red neuronal con tres cuerpos persigue al visitante. Lo que crece hacia arriba son los futuros que imagina.
-// Orden del fichero: motor (corre en un Worker), utilidades, imagen, mundo, partida, texto y controles, lo que pide el director.
-// El cerebro y la búsqueda están en decide-motor.js (WebAssembly, fuente en motor.cpp) y sus números en decide-pesos.js.
+// «Decide»: una red neuronal con tres cuerpos persigue al visitante. Lo que crece hacia arriba son
+// los futuros que imagina.
+// Orden del fichero: motor (corre en un Worker), utilidades, imagen, mundo, partida, texto y
+// controles, lo que pide el director.
+// El cerebro y la búsqueda están en decide-motor.js (WebAssembly, fuente en motor.cpp) y sus
+// números en decide-pesos.js.
 (() => {
   window.PIEZAS = window.PIEZAS || {};
 
@@ -49,7 +52,8 @@
       }
       m.cambiapesos();
     };
-    // futuros por decisión; con el tiempo parado sigue sin límite. A menos futuros, menos caminos largos dibujados
+    // futuros por decisión; con el tiempo parado sigue sin límite. A menos futuros, menos caminos
+    // largos dibujados
     const limita = () => m.futuros(quieto && fut >= 1200 ? 1e9 : fut),
       largos = () => Math.min(maxS, Math.max(2, Math.round(fut / 13)));
     const base = () => {
@@ -97,12 +101,14 @@
       ev0 += e;
       if (d > 0) total += Math.min(d, Math.round(e));
     }; // solo cuentan los que llegan a una situación nueva
-    // sin imaginar no hay futuros que contar: solo la pasada con la que decide y los turnos que calcula
+    // sin imaginar no hay futuros que contar: solo la pasada con la que decide y los turnos que
+    // calcula
     const solaVe = (f) =>
       fut
         ? {}
         : { valor: f ? 0 : m.valor(), ops: m.operaciones() - ajenas, total: total + finales };
-    // el sitio donde más futuros en pie acaban en caza; y de los que acaban ahí, el que dura lo que la búsqueda calcula. No cambia de sitio por poco
+    // el sitio donde más futuros en pie acaban en caza; y de los que acaban ahí, el que dura lo que
+    // la búsqueda calcula. No cambia de sitio por poco
     const donde = (s) => (s.fin ? s.c[s.n * 4 + 3] : -1),
       nota = (s) => Math.abs(s.k + s.n - k - m.valor());
     const envia = () => {
@@ -230,7 +236,8 @@
         else if (d.t === 'presa') {
           veces();
           let p = d.p;
-          // cuando nadie juega, la presa la lleva la misma red. Si a las cazadoras se les quita la imaginación, a ella no: así huye de verdad. Lo suyo no entra en las cuentas
+          // cuando nadie juega, la presa la lleva la misma red. Si a las cazadoras se les quita la
+          // imaginación, a ella no: así huye de verdad. Lo suyo no entra en las cuentas
           const aparte = p < 0 && !fut;
           if (aparte) {
             const o = m.operaciones();
@@ -309,6 +316,152 @@
       },
     };
   }
+  // ---------- motor de los mundos grandes: seis cuerpos, hasta mil sitios
+  // (entrenamiento/grande/webg.cpp) ----------
+  function crearGrande(sale) {
+    let m = null,
+      mem,
+      g = 0,
+      K = 6,
+      N = 0;
+    const v = (T, p, n) => new T(mem.buffer, p, n),
+      lee = () => {
+        const s = v(Int32Array, m.sal(), K + 2);
+        return { h: [...s.subarray(0, K)], p: s[K], tipo: s[K + 1] };
+      },
+      terreno = () => v(Uint8Array, m.terreno(), N).slice();
+    return {
+      async recibe(d) {
+        if (d.t === 'inicio') {
+          const { instance } = await WebAssembly.instantiate(
+            Uint8Array.from(atob(d.wasm), (c) => c.charCodeAt(0)),
+          );
+          m = instance.exports;
+          m.__wasm_call_ctors();
+          mem = m.memory;
+          const q = new Int16Array(Uint8Array.from(atob(d.b64), (c) => c.charCodeAt(0)).buffer),
+            w = v(Float32Array, m.pesos(), m.npesos());
+          let o = 0;
+          for (const [n, s] of d.bloques) {
+            for (let j = 0; j < n; j++) w[o + j] = q[o + j] * s;
+            o += n;
+          }
+          sale({ t: 'glisto' });
+          return;
+        }
+        if (!m) return;
+        if (d.t === 'mundo') {
+          g = d.g;
+          K = d.K;
+          v(Uint8Array, m.libre(), d.libre.length).set(d.libre);
+          N = m.mundo(d.W, d.H, K, d.vel);
+          if (!N) return;
+          m.salida(d.semilla);
+          m.pon(0);
+          sale({ t: 'gsale', g, ...lee(), te: terreno() });
+        }
+        // un mundo nuevo, sorteado como los del examen
+        else if (d.t === 'sortea') {
+          g = d.g;
+          K = d.K;
+          N = m.inventa(d.semilla, d.W, d.H, K, d.vel);
+          m.salida(d.semilla);
+          m.pon(0);
+          sale({
+            t: 'gsale',
+            g,
+            libre: v(Uint8Array, m.libre(), d.W * d.H).slice(),
+            ...lee(),
+            te: terreno(),
+          });
+        }
+        // una jugada: la luz, un paso; ellas, uno cada tres. Las dos partes imaginan con la misma
+        // red, salvo que a ellas las mueva la regla escrita a mano
+        else if (d.t === 'paso' && d.g === g) {
+          const ella = lee().tipo === 1,
+            mano = ella && d.regla;
+          if (!mano) m.empieza();
+          const sims = mano ? 0 : m.piensa(ella ? d.f : d.q),
+            valor = mano ? 0 : m.valor(),
+            n = ella && sims ? m.calculaflujo(0.004) : 0,
+            fl = n ? v(Uint8Array, m.tramos(), n * 12).slice() : null,
+            fin = mano ? m.regla(0.3, 16) : ella ? m.mueveellas() : m.muevepresa(-1);
+          sale(
+            {
+              t: 'gpaso',
+              g,
+              ella,
+              sims,
+              valor,
+              n,
+              fl,
+              fin,
+              ops: m.operaciones(),
+              ...lee(),
+              te: terreno(),
+            },
+            fl ? [fl.buffer] : [],
+          );
+        }
+      },
+    };
+  }
+  const TRABAJOG = `const m=(${crearGrande.toString()})((d,t)=>postMessage(d,t||[]));onmessage=e=>m.recibe(e.data).catch(()=>postMessage({t:'groto'}))`;
+  const INICIOG = () => ({
+    t: 'inicio',
+    wasm: DECIDE_GRANDE.wasm,
+    b64: DECIDE_GRANDE.b64,
+    bloques: DECIDE_GRANDE.bloques,
+  });
+  // una partida entera en el aparato de quien mira, con el mismo motor del examen: sortea el mundo
+  // y la salida y la juega paso a paso, dos minutos como mucho
+  function partidaGrande(semilla, regla, avisa) {
+    let w = null,
+      ids = [],
+      n = 0;
+    const corta = () => {
+        w?.terminate();
+        w = null;
+      },
+      falla = () => {
+        if (w) {
+          corta();
+          avisa({ t: 'falla' });
+        }
+      },
+      paso = () => w?.postMessage({ t: 'paso', g: 1, f: 1200, q: 400, regla }),
+      cel = (d) => [...d.h, d.p].map((i) => ids[i]),
+      u = URL.createObjectURL(new Blob([TRABAJOG], { type: 'text/javascript' }));
+    try {
+      w = new Worker(u);
+      w.onerror = falla;
+      w.onmessage = ({ data: d }) => {
+        if (!w) return;
+        if (d.t === 'glisto')
+          w.postMessage({ t: 'sortea', g: 1, semilla, W: 30, H: 18, K: 6, vel: 3 });
+        else if (d.t === 'groto') falla();
+        else if (d.t === 'gsale') {
+          d.libre.forEach((l, i) => {
+            if (l) ids.push(i);
+          });
+          avisa({ t: 'sale', libre: d.libre, e: cel(d) });
+          paso();
+        } else if (d.t === 'gpaso') {
+          if (!d.ella) n++;
+          const fin = !!d.fin || n >= 600;
+          avisa({ t: 'paso', e: cel(d), caza: !!d.fin, fin });
+          if (fin) corta();
+          else paso();
+        }
+      };
+      w.postMessage(INICIOG());
+    } catch {
+      w ??= { terminate() {} };
+      setTimeout(falla);
+    }
+    URL.revokeObjectURL(u);
+    return { corta };
+  }
   const TRABAJO = `
 const motor=(${crearMotor.toString()})((d,t)=>postMessage(d,t||[]));const can=new MessageChannel();let en=false;const ya=()=>performance.now();
 const sigue=()=>{if(!en){en=true;can.port2.postMessage(0)}};can.port1.onmessage=()=>{en=false;if(motor.turno(7,ya))sigue();else setTimeout(sigue,30)};
@@ -316,61 +469,293 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
 
   // ---------- aspecto común de las células (comun/celula.glsl.js) ----------
   const CELULA = `
-float ce_h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float ce_r(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ce_h(i),ce_h(i+vec2(1,0)),f.x),mix(ce_h(i+vec2(0,1)),ce_h(i+1.),f.x),f.y);}
-float ce_f(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ce_r(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
-vec4 celula(vec2 uv,float px,float sem,float hu,float act,vec4 rasgo,float t){
- float d=length(uv),w=1.6/max(px,1.),m=1.-smoothstep(1.-w,1.+w*.4,d);if(m<=.003)return vec4(0);
- vec3 n=vec3(uv,sqrt(max(0.,1.-d*d)));float gran=smoothstep(14.,90.,px),ver=smoothstep(4.,14.,px);
- hu=clamp(hu,0.,1.2)+.13*tanh(rasgo.z)+(sem-.5)*.16;
- vec3 c=mix(vec3(.030,.055,.62),vec3(.055,.24,.93),smoothstep(0.,.42,hu));c=mix(c,vec3(.22,.67,.90),smoothstep(.36,.80,hu));c=mix(c,vec3(.66,.90,1.),.8*smoothstep(.86,1.15,hu));
- c=mix(c,vec3(.30,.12,.95),.45*smoothstep(.2,1.1,tanh(rasgo.w)));
- if(gran>0.){float g=ce_f(n.xy*2.6/(.6+n.z)+vec2(t*.05,sem*30.)),g2=ce_f(n.xy*7./(.7+n.z)-vec2(t*.09,0));c*=mix(1.,.35+1.15*g+.5*g2*g2,gran);}
- vec2 nu=uv-.20*vec2(tanh(rasgo.x)+.25*sin(t*.7+sem*9.),tanh(rasgo.y)+.25*cos(t*.53+sem*7.));float nd=length(nu),nuc=1.-smoothstep(.30,.44,nd);
- vec3 L=normalize(vec3(-.45,.75,.62));float dif=.16+.84*max(0.,dot(n,L)),rim=pow(1.-n.z,2.6),esp=pow(max(0.,dot(reflect(-L,n),vec3(0,0,1))),36.);
- c=mix(c,c*.22,nuc*ver*.8);vec3 col=c*dif*1.05+vec3(.42,.80,1.)*nuc*ver*pow(max(0.,1.-nd/.44),2.2)*(.7+1.6*gran);
- col+=vec3(.16,.48,1.)*rim*(.22+.75*gran)+vec3(.8,.94,1.)*esp*(.28+.5*gran);
- float a=clamp(act,0.,1.7);col=mix(col,col*vec3(.55,.35,.3),min(1.,a)*.7);col+=mix(vec3(1.,.30,.10),vec3(1.,.78,.55),clamp(a-.35,0.,1.))*a*(.35+.65*n.z)*1.25;
- return vec4(col*m,m);}`;
+
+    float ce_h(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    }
+    float ce_r(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3. - 2. * f);
+      return mix(mix(ce_h(i), ce_h(i + vec2(1, 0)), f.x),
+                 mix(ce_h(i + vec2(0, 1)), ce_h(i + 1.), f.x), f.y);
+    }
+    float ce_f(vec2 p) {
+      float s = 0., a = .5;
+      for (int i = 0; i < 4; i++) {
+        s += a * ce_r(p);
+        p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1;
+        a *= .5;
+      }
+      return s;
+    }
+    vec4 celula(vec2 uv, float px, float sem, float hu, float act, vec4 rasgo, float t) {
+      float d = length(uv), w = 1.6 / max(px, 1.), m = 1. - smoothstep(1. - w, 1. + w * .4, d);
+      if (m <= .003) return vec4(0);
+      vec3 n = vec3(uv, sqrt(max(0., 1. - d * d)));
+      float gran = smoothstep(14., 90., px), ver = smoothstep(4., 14., px);
+      hu = clamp(hu, 0., 1.2) + .13 * tanh(rasgo.z) + (sem - .5) * .16;
+      vec3 c = mix(vec3(.030, .055, .62), vec3(.055, .24, .93), smoothstep(0., .42, hu));
+      c = mix(c, vec3(.22, .67, .90), smoothstep(.36, .80, hu));
+      c = mix(c, vec3(.66, .90, 1.), .8 * smoothstep(.86, 1.15, hu));
+      c = mix(c, vec3(.30, .12, .95), .45 * smoothstep(.2, 1.1, tanh(rasgo.w)));
+      if (gran > 0.) {
+        float g = ce_f(n.xy * 2.6 / (.6 + n.z) + vec2(t * .05, sem * 30.)),
+              g2 = ce_f(n.xy * 7. / (.7 + n.z) - vec2(t * .09, 0));
+        c *= mix(1., .35 + 1.15 * g + .5 * g2 * g2, gran);
+      }
+      vec2 nu = uv - .20 * vec2(tanh(rasgo.x) + .25 * sin(t * .7 + sem * 9.),
+                                tanh(rasgo.y) + .25 * cos(t * .53 + sem * 7.));
+      float nd = length(nu), nuc = 1. - smoothstep(.30, .44, nd);
+      vec3 L = normalize(vec3(-.45, .75, .62));
+      float dif = .16 + .84 * max(0., dot(n, L)), rim = pow(1. - n.z, 2.6),
+            esp = pow(max(0., dot(reflect(-L, n), vec3(0, 0, 1))), 36.);
+      c = mix(c, c * .22, nuc * ver * .8);
+      vec3 col = c * dif * 1.05 + vec3(.42, .80, 1.) * nuc * ver *
+                                      pow(max(0., 1. - nd / .44), 2.2) * (.7 + 1.6 * gran);
+      col += vec3(.16, .48, 1.) * rim * (.22 + .75 * gran) +
+             vec3(.8, .94, 1.) * esp * (.28 + .5 * gran);
+      float a = clamp(act, 0., 1.7);
+      col = mix(col, col * vec3(.55, .35, .3), min(1., a) * .7);
+      col += mix(vec3(1., .30, .10), vec3(1., .78, .55), clamp(a - .35, 0., 1.)) * a *
+             (.35 + .65 * n.z) * 1.25;
+      return vec4(col * m, m);
+    }`;
   const PLENO =
     'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
-  const VCEL = `layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,desp;uniform float alto;
-out vec2 uv;flat out vec4 dat;flat out float px,sem;out vec3 mundo;
-void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec3 p=a.xyz;float r=a.w;dat=b;sem=fract(b.w);
- vec3 q=transpose(giro)*(p-ojo);px=r*foco.y/max(-q.z,.01)*alto*.5;if(r<=.001||-q.z<.3){gl_Position=vec4(2,2,2,1);return;}
- float ext=1.+2.5/max(px,1.);uv*=ext;vec2 v=uv*r;mundo=p+giro[0]*v.x+giro[1]*v.y;q.xy+=v;gl_Position=vec4(q.xy*foco+desp*-q.z,-q.z*.001,-q.z);}`;
+  const VCEL = `
+    layout(location = 0) in vec4 a;
+    layout(location = 1) in vec4 b;
+    uniform vec3 ojo;
+    uniform mat3 giro;
+    uniform vec2 foco, desp;
+    uniform float alto;
+    out vec2 uv;
+    flat out vec4 dat;
+    flat out float px, sem;
+    out vec3 mundo;
+    void main() {
+      uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+      vec3 p = a.xyz;
+      float r = a.w;
+      dat = b;
+      sem = fract(b.w);
+      vec3 q = transpose(giro) * (p - ojo);
+      px = r * foco.y / max(-q.z, .01) * alto * .5;
+      if (r <= .001 || -q.z < .3) {
+        gl_Position = vec4(2, 2, 2, 1);
+        return;
+      }
+      float ext = 1. + 2.5 / max(px, 1.);
+      uv *= ext;
+      vec2 v = uv * r;
+      mundo = p + giro[0] * v.x + giro[1] * v.y;
+      q.xy += v;
+      gl_Position = vec4(q.xy * foco + desp * -q.z, -q.z * .001, -q.z);
+    }`;
   // dat: tono, actividad (brasa), luz, semilla
-  const FCEL = `in vec2 uv;flat in vec4 dat;flat in float px,sem;in vec3 mundo;uniform float t;uniform mat3 giro;uniform vec3 brasa;uniform vec3 ellas[3];uniform float fb;out vec4 o;${CELULA}
-void main(){vec4 ra=vec4(sin(sem*91.),cos(sem*57.),sin(sem*33.),sin(sem*71.)*.8)*.9;vec4 c=celula(uv,px,sem,dat.x,dat.y,ra,t);if(c.a<=.003)discard;
- float l=dat.z;vec3 col=c.rgb*l*mix(vec3(1.),vec3(1.08,.50,.24),smoothstep(.15,.6,dat.y));float d2=dot(uv,uv);vec3 n=giro*vec3(uv,sqrt(max(0.,1.-min(1.,d2))));
- if(dat.y<.8){vec3 q=brasa-mundo;float k=dot(q,q);col+=vec3(1.,.42,.16)*max(0.,dot(n,normalize(q)))*fb*2.1/(1.1+k*k*.55)*c.a;
-  for(int i=0;i<3;i++){q=ellas[i]-mundo;k=dot(q,q);col+=vec3(.25,.62,.95)*max(0.,dot(n,normalize(q)))*1.15/(1.+k*k*.6)*c.a;}}
- o=vec4(col,c.a*min(1.,.35+l));}`;
+  const FCEL = `
+    in vec2 uv;
+    flat in vec4 dat;
+    flat in float px, sem;
+    in vec3 mundo;
+    uniform float t;
+    uniform mat3 giro;
+    uniform vec3 brasa;
+    uniform vec3 ellas[6];
+    uniform float fb;
+    out vec4 o;
+    ${CELULA}
+    void main() {
+      vec4 ra = vec4(sin(sem * 91.), cos(sem * 57.), sin(sem * 33.), sin(sem * 71.) * .8) * .9;
+      vec4 c = celula(uv, px, sem, dat.x, dat.y, ra, t);
+      if (c.a <= .003) discard;
+      float l = dat.z;
+      vec3 col = c.rgb * l * mix(vec3(1.), vec3(1.08, .50, .24), smoothstep(.15, .6, dat.y));
+      float d2 = dot(uv, uv);
+      vec3 n = giro * vec3(uv, sqrt(max(0., 1. - min(1., d2))));
+      if (dat.y < .8) {
+        vec3 q = brasa - mundo;
+        float k = dot(q, q);
+        col += vec3(1., .42, .16) * max(0., dot(n, normalize(q))) * fb * 2.1 / (1.1 + k * k * .55) *
+               c.a;
+        for (int i = 0; i < 6; i++) {
+          q = ellas[i] - mundo;
+          k = dot(q, q);
+          col +=
+              vec3(.25, .62, .95) * max(0., dot(n, normalize(q))) * 1.15 / (1. + k * k * .6) * c.a;
+        }
+      }
+      o = vec4(col, c.a * min(1., .35 + l));
+    }`;
   // hilo de luz entre dos momentos
-  const VHILO = `layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,desp;uniform float alto;out vec2 uv;flat out vec4 col;out float s;
-void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);vec3 p=transpose(giro)*(a.xyz-ojo),q=transpose(giro)*(b.xyz-ojo);float asp=foco.y/foco.x;vec2 A=p.xy*foco/-p.z,B=q.xy*foco/-q.z,d=(B-A)*vec2(asp,1.);float l=max(length(d),1e-5);d/=l;vec3 r=mix(p,q,k.x);float gr=max(a.w*foco.y/-r.z,2.6/alto);vec2 n=vec2(-d.y,d.x)*k.y*gr+d*(k.x*2.-1.)*gr*.12;uv=vec2(k.x,k.y);s=k.x;
- col=c;col.a*=min(1.,a.w*foco.y/-r.z/gr*1.6);if(r.z>-.3){gl_Position=vec4(2,2,2,1);return;}gl_Position=vec4(mix(A,B,k.x)+desp+n/vec2(asp,1.),0.,1.);}`;
-  const FHILO = `in vec2 uv;flat in vec4 col;in float s;uniform float t;out vec4 o;void main(){float d=abs(uv.y);float g=exp(-d*d*5.)*.55+exp(-d*d*38.);o=vec4(col.rgb*g*col.a,0.);}`;
-  // una hebra es el camino imaginado de un cuerpo: geometría fija en tiempo absoluto; nacer, crecer y morir lo hace la tarjeta
-  const VHEB = `layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform sampler2D est;uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,desp;uniform float alto,ahora,T,zs,lej,vista,brillo;out vec4 col;out vec2 uv;
-void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int id=int(a.w);vec4 e=texelFetch(est,ivec2(id,0),0),l=texelFetch(est,ivec2(id,1),0);gl_Position=vec4(2,2,2,1);
- float vida=T-e.x,tope=vida*(38.+l.z*34.)+.4,s0=a.z-ahora,s1=b.z-ahora;if(e.z<=0.||s1<.001||s0>tope||b.z<=a.z)return;float mu=e.y>0.?T-e.y:0.;if(mu>.7)return;
- float f=clamp(-s0/(s1-s0),0.,1.),g=clamp((tope-s0)/(s1-s0),0.,1.);vec3 A=mix(a.xyz,b.xyz,f),B=mix(a.xyz,b.xyz,g);s0=max(s0,0.);s1=max(B.z-ahora,s0);
- vec2 d0=l.xy*smoothstep(0.,4.,s0)+.07*vec2(sin(T*.8+s0*.23+l.z*40.),cos(T*.7+s0*.19+l.z*70.))*smoothstep(0.,6.,s0),d1=l.xy*smoothstep(0.,4.,s1)+.07*vec2(sin(T*.8+s1*.23+l.z*40.),cos(T*.7+s1*.19+l.z*70.))*smoothstep(0.,6.,s1);
- A.xy+=d0*(1.+mu*5.);B.xy+=d1*(1.+mu*5.);A.z=.35+lej*(1.-exp(-s0*zs/lej))+mu*1.2;B.z=.35+lej*(1.-exp(-s1*zs/lej))+mu*1.2;
- vec3 p=transpose(giro)*(A-ojo),q=transpose(giro)*(B-ojo);if(p.z>-.3||q.z>-.3)return;float asp=foco.y/foco.x;vec2 P=p.xy*foco/-p.z,Q=q.xy*foco/-q.z,d=(Q-P)*vec2(asp,1.);float len=max(length(d),1e-5);d/=len;
- float s=mix(s0,s1,k.x),an=.055+.03*e.z,gr0=an*foco.y/-mix(p.z,q.z,k.x),gr=max(gr0,2.4/alto);vec2 n=vec2(-d.y,d.x)*k.y*gr;
- float br=e.z*min(1.,gr0/gr*1.5)*(.10+.90*smoothstep(0.,4.5,s))*exp(-s/vista)*exp(-mu*7.)*smoothstep(0.,.12,vida);br+=e.z*.8*exp(-(tope-s)*(tope-s)*.10)*exp(-vida*2.);
- col=vec4(mix(vec3(.16,.55,1.),vec3(1.,.36,.13),l.w),br*brillo);gl_Position=vec4(mix(P,Q,k.x)+desp+n/vec2(asp,1.),0.,1.);}`;
-  const FHEB = `in vec4 col;in vec2 uv;out vec4 o;void main(){float d=abs(uv.y);o=vec4(col.rgb*(exp(-d*d*5.)*.5+exp(-d*d*40.))*col.a,0.);}`;
-  const FFONDO = `uniform vec2 res;uniform float t;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;o=vec4(mix(vec3(.0045,.0026,.021),vec3(.0009,.0006,.006),smoothstep(.1,1.5,length(u*vec2(.8,1.)+vec2(0,-.1)))),1);}`;
-  const FBAJA = `uniform sampler2D s;uniform vec2 px;uniform float umb;out vec4 o;vec3 q(vec2 u){vec3 c=min(texture(s,u).rgb,vec3(8.));if(umb>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(umb*.4,umb*1.6,l);}return c;}
- void main(){vec2 u=gl_FragCoord.xy*px;o=vec4((q(u)*4.+q(u+px*vec2(1,1)*.5)+q(u-px*vec2(1,1)*.5)+q(u+px*vec2(-1,1)*.5)+q(u+px*vec2(1,-1)*.5))/8.,1);}`;
-  const FSUBE = `uniform sampler2D s;uniform vec2 px;out vec4 o;void main(){vec2 u=gl_FragCoord.xy*px;vec2 d=px*2.;vec3 c=texture(s,u).rgb*4.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++)c+=texture(s,u+d*vec2(i,j)).rgb*float((2-abs(i))*(2-abs(j)));o=vec4(c/20.,1);}`;
-  const FFIN = `uniform sampler2D s,b;uniform vec2 res;uniform float t,velo;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
- void main(){vec2 u=gl_FragCoord.xy/res,c=u-.5;vec2 k=c*dot(c,c)*.006;vec3 x=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b)+texture(b,u).rgb*vec3(.42,.47,.58);
- x*=1.-.55*smoothstep(.35,.95,length(c*vec2(1.,.9)));x=aces(x*1.12);x=pow(x,vec3(1./2.2));x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;o=vec4(x*velo,1);}`;
+  const VHILO = `
+    layout(location = 0) in vec4 a;
+    layout(location = 1) in vec4 b;
+    layout(location = 2) in vec4 c;
+    uniform vec3 ojo;
+    uniform mat3 giro;
+    uniform vec2 foco, desp;
+    uniform float alto;
+    out vec2 uv;
+    flat out vec4 col;
+    out float s;
+    void main() {
+      vec2 k = vec2(gl_VertexID & 1, (gl_VertexID >> 1) * 2 - 1);
+      vec3 p = transpose(giro) * (a.xyz - ojo), q = transpose(giro) * (b.xyz - ojo);
+      float asp = foco.y / foco.x;
+      vec2 A = p.xy * foco / -p.z, B = q.xy * foco / -q.z, d = (B - A) * vec2(asp, 1.);
+      float l = max(length(d), 1e-5);
+      d /= l;
+      vec3 r = mix(p, q, k.x);
+      float gr = max(a.w * foco.y / -r.z, 2.6 / alto);
+      vec2 n = vec2(-d.y, d.x) * k.y * gr + d * (k.x * 2. - 1.) * gr * .12;
+      uv = vec2(k.x, k.y);
+      s = k.x;
+      col = c;
+      col.a *= min(1., a.w * foco.y / -r.z / gr * 1.6);
+      if (r.z > -.3) {
+        gl_Position = vec4(2, 2, 2, 1);
+        return;
+      }
+      gl_Position = vec4(mix(A, B, k.x) + desp + n / vec2(asp, 1.), 0., 1.);
+    }`;
+  const FHILO = `
+    in vec2 uv;
+    flat in vec4 col;
+    in float s;
+    uniform float t;
+    out vec4 o;
+    void main() {
+      float d = abs(uv.y);
+      float g = exp(-d * d * 5.) * .55 + exp(-d * d * 38.);
+      o = vec4(col.rgb * g * col.a, 0.);
+    }`;
+  // una hebra es el camino imaginado de un cuerpo: geometría fija en tiempo absoluto; nacer, crecer
+  // y morir lo hace la tarjeta
+  const VHEB = `
+    layout(location = 0) in vec4 a;
+    layout(location = 1) in vec4 b;
+    uniform sampler2D est;
+    uniform vec3 ojo;
+    uniform mat3 giro;
+    uniform vec2 foco, desp;
+    uniform float alto, ahora, T, zs, lej, vista, brillo;
+    out vec4 col;
+    out vec2 uv;
+    void main() {
+      vec2 k = vec2(gl_VertexID & 1, (gl_VertexID >> 1) * 2 - 1);
+      uv = k;
+      col = vec4(0);
+      int id = int(a.w);
+      vec4 e = texelFetch(est, ivec2(id, 0), 0), l = texelFetch(est, ivec2(id, 1), 0);
+      gl_Position = vec4(2, 2, 2, 1);
+      float vida = T - e.x, tope = vida * (38. + l.z * 34.) + .4, s0 = a.z - ahora,
+            s1 = b.z - ahora;
+      if (e.z <= 0. || s1 < .001 || s0 > tope || b.z <= a.z) return;
+      float mu = e.y > 0. ? T - e.y : 0.;
+      if (mu > .7) return;
+      float f = clamp(-s0 / (s1 - s0), 0., 1.), g = clamp((tope - s0) / (s1 - s0), 0., 1.);
+      vec3 A = mix(a.xyz, b.xyz, f), B = mix(a.xyz, b.xyz, g);
+      s0 = max(s0, 0.);
+      s1 = max(B.z - ahora, s0);
+      vec2 d0 = l.xy * smoothstep(0., 4., s0) +
+                .07 * vec2(sin(T * .8 + s0 * .23 + l.z * 40.), cos(T * .7 + s0 * .19 + l.z * 70.)) *
+                    smoothstep(0., 6., s0),
+           d1 = l.xy * smoothstep(0., 4., s1) +
+                .07 * vec2(sin(T * .8 + s1 * .23 + l.z * 40.), cos(T * .7 + s1 * .19 + l.z * 70.)) *
+                    smoothstep(0., 6., s1);
+      A.xy += d0 * (1. + mu * 5.);
+      B.xy += d1 * (1. + mu * 5.);
+      A.z = .35 + lej * (1. - exp(-s0 * zs / lej)) + mu * 1.2;
+      B.z = .35 + lej * (1. - exp(-s1 * zs / lej)) + mu * 1.2;
+      vec3 p = transpose(giro) * (A - ojo), q = transpose(giro) * (B - ojo);
+      if (p.z > -.3 || q.z > -.3) return;
+      float asp = foco.y / foco.x;
+      vec2 P = p.xy * foco / -p.z, Q = q.xy * foco / -q.z, d = (Q - P) * vec2(asp, 1.);
+      float len = max(length(d), 1e-5);
+      d /= len;
+      float s = mix(s0, s1, k.x), an = .055 + .03 * e.z, gr0 = an * foco.y / -mix(p.z, q.z, k.x),
+            gr = max(gr0, 2.4 / alto);
+      vec2 n = vec2(-d.y, d.x) * k.y * gr;
+      float br = e.z * min(1., gr0 / gr * 1.5) * (.10 + .90 * smoothstep(0., 4.5, s)) *
+                 exp(-s / vista) * exp(-mu * 7.) * smoothstep(0., .12, vida);
+      br += e.z * .8 * exp(-(tope - s) * (tope - s) * .10) * exp(-vida * 2.);
+      col = vec4(mix(vec3(.16, .55, 1.), vec3(1., .36, .13), l.w), br * brillo);
+      gl_Position = vec4(mix(P, Q, k.x) + desp + n / vec2(asp, 1.), 0., 1.);
+    }`;
+  const FHEB = `
+    in vec4 col;
+    in vec2 uv;
+    out vec4 o;
+    void main() {
+      float d = abs(uv.y);
+      o = vec4(col.rgb * (exp(-d * d * 5.) * .5 + exp(-d * d * 40.)) * col.a, 0.);
+    }`;
+  const FFONDO = `
+    uniform vec2 res;
+    uniform float t;
+    out vec4 o;
+    void main() {
+      vec2 u = gl_FragCoord.xy / res * 2. - 1.;
+      o = vec4(mix(vec3(.0045, .0026, .021), vec3(.0009, .0006, .006),
+                   smoothstep(.1, 1.5, length(u * vec2(.8, 1.) + vec2(0, -.1)))),
+               1);
+    }`;
+  const FBAJA = `
+    uniform sampler2D s;
+    uniform vec2 px;
+    uniform float umb;
+    out vec4 o;
+    vec3 q(vec2 u) {
+      vec3 c = min(texture(s, u).rgb, vec3(8.));
+      if (umb > 0.) {
+        float l = max(c.r, max(c.g, c.b));
+        c *= smoothstep(umb * .4, umb * 1.6, l);
+      }
+      return c;
+    }
+    void main() {
+      vec2 u = gl_FragCoord.xy * px;
+      o = vec4((q(u) * 4. + q(u + px * vec2(1, 1) * .5) + q(u - px * vec2(1, 1) * .5) +
+                q(u + px * vec2(-1, 1) * .5) + q(u + px * vec2(1, -1) * .5)) /
+                   8.,
+               1);
+    }`;
+  const FSUBE = `
+    uniform sampler2D s;
+    uniform vec2 px;
+    out vec4 o;
+    void main() {
+      vec2 u = gl_FragCoord.xy * px;
+      vec2 d = px * 2.;
+      vec3 c = texture(s, u).rgb * 4.;
+      for (int j = -1; j < 2; j++)
+        for (int i = -1; i < 2; i++)
+          c += texture(s, u + d * vec2(i, j)).rgb * float((2 - abs(i)) * (2 - abs(j)));
+      o = vec4(c / 20., 1);
+    }`;
+  const FFIN = `
+    uniform sampler2D s, b;
+    uniform vec2 res;
+    uniform float t, velo;
+    out vec4 o;
+    float h2(vec2 p) {
+      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+    vec3 aces(vec3 x) {
+      return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.);
+    }
+    void main() {
+      vec2 u = gl_FragCoord.xy / res, c = u - .5;
+      vec2 k = c * dot(c, c) * .006;
+      vec3 x = vec3(texture(s, u + k).r, texture(s, u).g, texture(s, u - k).b) +
+               texture(b, u).rgb * vec3(.42, .47, .58);
+      x *= 1. - .55 * smoothstep(.35, .95, length(c * vec2(1., .9)));
+      x = aces(x * 1.12);
+      x = pow(x, vec3(1. / 2.2));
+      x += (h2(gl_FragCoord.xy + fract(t) * 61.) - .5) * .028;
+      o = vec4(x * velo, 1);
+    }`;
 
   // ---------- «Cómo funciona» ----------
   // medidas del examen grande (medir.cpp y datos.py): las mismas que hay en datos.js
@@ -381,6 +766,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     regla: 464,
     reglaseg: '17,9',
     mano: 440,
+    guia: 462,
     pag: 476,
     pagsola: 41,
     otras: [473, 480, 480],
@@ -402,6 +788,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     sitios: 91,
     millones: 140,
   };
+  const GRANDE = typeof DECIDE_GRANDE !== 'undefined' && DECIDE_GRANDE.medido;
   const DEM = (x) => x + ' de ' + MEDIDO.de,
     LISTA = (a) => a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
   const EXAMEN = {
@@ -417,6 +804,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
         DEM(MEDIDO.regla),
       ],
       ['Una regla parecida, imaginando 1.200 futuros', DEM(MEDIDO.mano)],
+      ['Lo mismo, y la regla dice también qué jugadas mirar primero', DEM(MEDIDO.guia)],
       [
         'La red mirando un solo paso, con las tres a la vez: el mismo trato que la regla',
         DEM(MEDIDO.uno),
@@ -496,7 +884,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     });
   const nada = () => ({ n: 0, xyr: new Float32Array(0), tono: new Float32Array(0) });
 
-  // se monta a ratos (calma.js), como la que dibuja: pausa() cede el hilo cuando toca y corta si ya no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
+  // se monta a ratos (calma.js), como la que dibuja: pausa() cede el hilo cuando toca y corta si ya
+  // no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
   async function monta(sec, rehaz, pausa, tirar) {
     const Q = new URLSearchParams(location.search),
       PRUEBA = Q.has('prueba'),
@@ -506,16 +895,22 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     sec.innerHTML = `<canvas class="decide-lienzo" aria-hidden="true"></canvas>
 <p class="decide-dicho" aria-live="polite"></p>
 <div class="decide-voz" aria-hidden="true">
-<p data-de="huye">La luz naranja huye.<br>Una IA mueve las tres azules.</p>
-<p data-de="una">Sin imaginar el futuro,<br>se les escapa.</p>
+<p data-de="huye">La luz naranja corre el doble.<br>Una IA mueve las tres azules.</p>
+<p data-de="una">Sin imaginar, cada una por su cuenta,<br>casi siempre se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
-<p data-de="examen">En su examen gana <b>${MEDIDO.con}</b> de ${MEDIDO.de}.<br>Sin imaginar y cada una por su lado, <b>${MEDIDO.sola}</b>.</p>
+<p data-de="examen">En su examen falla <b>${MEDIDO.de - MEDIDO.pag}</b> de ${MEDIDO.de}.<br>Nuestra mejor regla, escrita a mano, <b>${MEDIDO.de - MEDIDO.regla}</b>.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
+<p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
+<p data-de="grande2">Este ya no lo podemos resolver:<br>son miles de billones de casos.</p>
+<p data-de="grande3">${GRANDE ? `Contra sí misma, caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>Nuestra mejor regla, <b>${GRANDE.regla}</b>.` : ''}</p>
+<p data-de="ahora">Ahora huye tú.<br>¿Cuántos segundos aguantas?</p>
+<p data-de="llevas">Llevas <b class="decide-b decide-llevas">0</b> segundo<i style="font-style:normal">s</i>.<br><i class="decide-esp" style="font-style:normal">La IA te espera en el anillo.</i></p>
+<p data-de="otra">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
-<p data-de="preve">Por eso la IA se adelanta.<br>El anillo es donde cree que la cogerá.</p>
-<p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde cree que te cogerá.</p>
+<p data-de="preve">Por eso la IA se adelanta. El anillo es donde<br>cree que la cogerá: lo rehace en cada jugada.</p>
+<p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde ahora cree que te cogerá.</p>
 <p data-de="anillo"><b class="decide-tot">0</b> futuros imaginados.<br>Llévale la contraria.</p>
 <p data-de="fallo">Ahí has perdido <b class="decide-b decide-menos">0</b> segundos.<span class="decide-queda"></span></p>
 <p data-de="bien">Eso no lo esperaba.<br>Tiene que volver a pensarlo todo.</p>
@@ -538,7 +933,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="cero">Una red como ella, antes de su primera partida.<br>Imagina, pero no entiende nada.</p>
 <p data-de="edad">Aquí llevaba <b class="decide-par">0</b> partidas<br>jugadas contra sí misma.</p>
 <p data-de="sin">Sin imaginar, va por instinto.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.sola} de ${MEDIDO.de} veces.</p>
-<p data-de="con">Vuelve a imaginar: 1.200 futuros por jugada.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.con} de ${MEDIDO.de} veces.</p>
+<p data-de="con">Vuelve a imaginar: 1.200 futuros por jugada.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.pag} de ${MEDIDO.de} veces.</p>
 <p data-de="sinx">Sin imaginar, va por instinto.<br>Hace lo primero que le sale.</p>
 <p data-de="conx">Vuelve a imaginar:<br>1.200 futuros antes de cada jugada.</p>
 <p data-de="quieto">Has parado el tiempo.<br>Arrastra para verla desde otro lado.</p>
@@ -600,7 +995,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     // ---------- tarjeta gráfica ----------
     const CAB =
       '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
-    const prog = (v, f) => CALMA.programa(gl, CAB + v, CAB + f); // se piden todos juntos y se rematan al final, cuando la tarjeta los tiene
+    // se piden todos juntos y se rematan al final, cuando la tarjeta los tiene
+    const prog = (v, f) => CALMA.programa(gl, CAB + v, CAB + f);
     const tex = (w, h) => {
       const x = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, x);
@@ -766,7 +1162,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         b = y + dy;
       return a < 0 || b < 0 || a >= W || b >= A ? -1 : b * W + a;
     };
-    const arma = (l) => {
+    const arma = (l, gr) => {
       const ce = [],
         i2 = new Int16Array(W * A).fill(-1);
       for (let c = 0; c < W * A; c++)
@@ -784,7 +1180,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           return r;
         }),
         d = [];
-      for (let s = 0; s < n; s++) {
+      for (let s = 0; s < (gr ? 1 : n); s++) {
         const q = [s],
           e = new Uint8Array(n).fill(255);
         e[s] = 0;
@@ -823,7 +1219,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         },
       };
     })();
-    const genera = () => {
+    const genera = (gr) => {
       for (;;) {
         const l = new Uint8Array(W * A).fill(1),
           isla = new Int16Array(W * A).fill(-1);
@@ -835,7 +1231,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         const obj = (0.27 + 0.1 * azar.f()) * W * A;
         let k = 0,
           mu = 0;
-        for (let t = 0; t < 1500 && mu < obj; t++) {
+        for (let t = 0; t < (gr ? 6000 : 1500) && mu < obj; t++) {
           const L = 3 + azar.k(9),
             gr = azar.k(4) === 0;
           let c = azar.k(W * A),
@@ -874,8 +1270,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           k++;
         }
         for (let c = 0; c < W * A; c++) if (isla[c] >= 0) l[c] = 0;
-        const m = arma(l);
-        if (m && m.n > 95) return m;
+        const m = arma(l, gr);
+        if (m && m.n > (gr ? 350 : 95) && m.n < (gr ? 430 : 1025)) return m;
       }
     };
 
@@ -895,6 +1291,18 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           FY.push(y);
         }
     }
+    const F1 = FX.length;
+    {
+      const S = 0.4,
+        n = Math.ceil(16.5 / S),
+        m = Math.ceil(16.5 / S / 0.866);
+      for (let b = -m; b <= m; b++)
+        for (let a = -n; a <= n; a++) {
+          FX.push((a + (b & 1 ? 0.5 : 0)) * S);
+          FY.push(b * S * 0.866);
+        }
+    }
+    let malla = 0;
     const FT = FX.length,
       ruido = (i) => {
         const x = Math.sin(i * 127.1 + 3.7) * 43758.5453;
@@ -914,8 +1322,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       for (let i = 0; i < FT; i++) {
         const x = FX[i],
           y = FY[i];
-        if (Math.abs(x) > W / 2 + 1.2 || Math.abs(y) > A * 0.433 + 1.2) {
+        if (i >= F1 !== !!malla || Math.abs(x) > W / 2 + 1.2 || Math.abs(y) > A * 0.433 + 1.2) {
           fm[i] = 0;
+          fa[i] = v ? T + Math.hypot(x - x0, y - y0) / v : 0;
           if (fr[i] > 0.002) ACT.push(i);
           continue;
         }
@@ -939,7 +1348,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           }
         }
         const q = lim((l / s - 0.45) / 0.17, 0, 1);
-        fm[i] = q > 0 ? 0.166 * (0.82 + 0.3 * ruido(i)) * (0.45 + 0.55 * q) : 0;
+        fm[i] = q > 0 ? (malla ? 0.2 : 0.166) * (0.82 + 0.3 * ruido(i)) * (0.45 + 0.55 * q) : 0;
         if (q > 0) {
           c3.sort((p, q) => q[0] - p[0]);
           let t = 0;
@@ -965,7 +1374,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     // ---------- partida ----------
     const PASO = 0.2,
       DEL = 0.45,
-      TD = 256; // segundos por paso; las cazadoras responden medio paso después
+      TD = 512; // segundos por paso; las cazadoras responden medio paso después
     const VIVAS = new Map();
     let flujoAnt = new Set();
     let techo = 40,
@@ -1044,8 +1453,14 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       apagada = false,
       peor = null,
       cercaF = 0,
-      finales = 0;
-    // la presentación, por pasos: 1 aparecen, 2 persigue sin imaginar, 3 se para el tiempo y crece un futuro, 4 crecen los demás, 5 caza imaginando. 0: juega el visitante
+      finales = 0,
+      turno = 0,
+      tTurno = 0,
+      luego = null,
+      gran = null,
+      KC = 3;
+    // la presentación, por pasos: 1 aparecen, 2 persigue sin imaginar, 3 se para el tiempo y crece
+    // un futuro, 4 crecen los demás, 5 caza imaginando. 0: juega el visitante
     let acto = 0,
       tActo = 0,
       vela = 1,
@@ -1064,7 +1479,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       TOPES = [0, 10, 25, 50, 100, 200, 400, 1200];
     nEdad = FOTOS.length;
     edad = nEdad - 1;
-    const medida = () => edad === nEdad - 1 && !apagada; // la red y los cuerpos con los que se hizo el examen
+    // la red y los cuerpos con los que se hizo el examen
+    const medida = () => edad === nEdad - 1 && !apagada;
     let w = null,
       directo = null,
       gen = 0;
@@ -1341,7 +1757,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         sucio = true;
       }
     };
-    // una hebra muere cuando su cuerpo hace otra cosa, y se apaga un poco si lo que falla es el resto
+    // una hebra muere cuando su cuerpo hace otra cosa, y se apaga un poco si lo que falla es el
+    // resto
     const descarta = (e) => {
       for (let i = 0; i < NHEB; i++) {
         const h = hs[i];
@@ -1370,7 +1787,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       chispas = [];
     };
 
-    // ---------- sonido: el corazón late según los segundos que ella cree que te quedan; cada futuro imaginado es una gota de cristal ----------
+    // ---------- sonido: el corazón late según los segundos que ella cree que te quedan; cada
+    // futuro imaginado es una gota de cristal ----------
     let ac = null,
       sal = null,
       filtro = null,
@@ -1623,7 +2041,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       luzH.fill(0);
       if (apagada) sombra.f = 0;
       for (const s of sat) s.length = 0;
-      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 2.6 : 1.5) : primero ? 2.1 : 1.5;
+      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 4 : pelicula ? 3.9 : 1.5) : primero ? 2.1 : 1.5;
       Tm = 0;
       teje(visP[0], visP[1], primero === 2 ? 0 : primera ? 9 : 26);
       if (!primero || p0 >= 0) onda(visP[0], visP[1], p0 >= 0 ? 1.1 : 0.6, 13);
@@ -1650,6 +2068,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     };
     // se para el tiempo: primero un futuro entero, luego todos los demás, y sigue
     const congela = () => {
+      if (pelicula) preparaG();
       acto = 3;
       tActo = tUnico = 0;
       unico = null;
@@ -1724,19 +2143,19 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           onda(x, y, 1.3, 9);
           suena('ellas');
         }
-        if (tUnico > CRECE + CAE + 0.85) {
+        if (tUnico > CRECE + CAE + (pelicula ? 1.5 : 0.85)) {
           acto = 4;
           tActo = 0;
         }
       } else {
-        const n = Math.min(NHEB / 4 - 8, 2 ** (tActo * 4.6)) + tActo * 3;
+        const n = Math.min(NHEB / 4 - 8, 2 ** (tActo * (pelicula ? 3.4 : 4.6))) + tActo * 3;
         while (sueltos < n && reserva.length) {
           const s = reserva.shift();
           siembra(s);
           suena('gota', s);
           sueltos++;
         }
-        if (tActo > 2.6) descongela();
+        if (tActo > (pelicula ? 4.5 : 2.6)) descongela();
       }
     };
     const CRECE = 1.6,
@@ -1799,7 +2218,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       modo = 'cayendo';
     };
     const elige = () => {
-      // hacia dónde va la luz naranja: el visitante señala un sitio y ella corre por el camino más corto
+      // hacia dónde va la luz naranja: el visitante señala un sitio y ella corre por el camino más
+      // corto
       let obj = null;
       const tx = (teclas.ArrowRight || teclas.d ? 1 : 0) - (teclas.ArrowLeft || teclas.a ? 1 : 0),
         ty = (teclas.ArrowUp || teclas.w ? 1 : 0) - (teclas.ArrowDown || teclas.s ? 1 : 0);
@@ -1841,6 +2261,24 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       lento = Math.max(0, lento - dt);
       ritmo += ((lento > 0 ? 0.16 : 1) - ritmo) * (1 - Math.exp(-dt * (lento > 0 ? 14 : 4)));
       const dp = (dt * ritmo) / PASO;
+      if (turno === 1) {
+        tTurno += dt;
+        if (tTurno > (calmado ? 9 : 7) && $('.decide-dentro').hidden) {
+          auto = true;
+          espera = 4;
+          acabaTurno(true);
+        }
+        return;
+      }
+      if (turno === 2) {
+        const s = Math.floor(ahora * PASO);
+        escribe($('.decide-llevas'), es(s));
+        $('.decide-llevas+i').hidden = s === 1;
+        escribe(
+          $('.decide-esp'),
+          fut ? 'La IA te espera en el anillo.' : 'Sin imaginar, va por instinto.',
+        );
+      }
       if (modo === 'juego' && encendido) {
         if (parado) return;
         if (quieta()) return presenta(dt);
@@ -1860,10 +2298,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             ahora = Math.min(k - 0.001, ahora + dp);
           return;
         }
-        // en la presentación persigue sin imaginar, se ve que no llega, y empieza a imaginar cuando la caza que queda es corta
+        // en la presentación persigue sin imaginar, se ve que no llega, y empieza a imaginar cuando
+        // la caza que queda es corta
         if (
           acto === 2 &&
-          ((ahora >= 20 && vSola > 14 && vSola < 28) || ahora >= 28 || (ahora >= 11 && vSola < 10))
+          ((ahora >= (pelicula ? 22 : 20) && vSola > 14 && vSola < 28) ||
+            ahora >= 28 ||
+            (ahora >= (pelicula ? 16 : 11) && vSola < 10))
         )
           return congela();
         ahora += dp;
@@ -1932,13 +2373,29 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             fr = 'cazadacon';
             $('.decide-trs').textContent = es((cap.t - tCon) * PASO, 1);
           }
+          if (turno === 2) {
+            turno = 3;
+            fr = 'otra';
+          }
           if (!auto || !acto) di(fr, 9);
           boton();
         }
       } else if (modo === 'fin') {
         tFin += dt;
-        if (tFin > (auto ? (solo ? lim(26 - (T - desde) + tFin, 3.6, 4.8) : 4.8) : peor ? 9 : 7)) {
+        if (tFin > (auto ? (solo ? 5.5 : 4.8) : peor ? 9 : 7)) {
+          if (turno === 3) {
+            if ($('.decide-dentro').hidden) acabaTurno(true);
+            return;
+          }
           if (solo && auto) {
+            if (
+              luego === null &&
+              !apagada &&
+              fut === 1200 &&
+              medida() &&
+              !document.documentElement.classList.contains('hoja')
+            )
+              return gListo ? abreG() : invita();
             const f = solo;
             solo = pelicula = null;
             queueMicrotask(f);
@@ -1947,7 +2404,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         }
       } else if (modo === 'libre') {
         tFin += dt;
-        if (tFin > 6.5) nuevo(0);
+        if (tFin > 6.5) {
+          if (turno === 2) return acabaTurno(true);
+          nuevo(0);
+        }
       }
     };
     const escapa = () => {
@@ -2154,7 +2614,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       return [c.ojo[0] + r[0] * q, c.ojo[1] + r[1] * q];
     };
     const encaja = (inc, yaw, m) => {
-      // distancia y desplazamiento para que el tejido quepa entre los márgenes m (arriba, abajo, lados) en fracción de pantalla
+      // distancia y desplazamiento para que el tejido quepa entre los márgenes m (arriba, abajo,
+      // lados) en fracción de pantalla
       const g0 = { ...cam };
       cam.inc = inc;
       cam.yaw = yaw;
@@ -2207,7 +2668,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     };
     const medio = (i) => (visP[i] * 2 + visH[0][i] + visH[1][i] + visH[2][i]) / 5;
     const contempla = () => parado || (modo === 'juego' && quieta());
-    // dónde poner la cámara para que quepan los cuatro cuerpos y el futuro entero, dejando sitio a la frase
+    // dónde poner la cámara para que quepan los cuatro cuerpos y el futuro entero, dejando sitio a
+    // la frase
     const encara = (P) => {
       const v = planos.v,
         g0 = { ...cam },
@@ -2321,6 +2783,16 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         };
         vel = parado ? 3.2 : 1.7;
       } else if (!parado) orbita = { y: cam.yaw, i: 0, a: 0, t: 0 };
+      if (gran) {
+        vel = gran.t < 3 ? 1.9 : 3;
+        o.yaw =
+          0.05 * Math.sin(T * 0.17) -
+          (calmado ? 0 : lim(visP[0] / W, -0.5, 0.5) * (v ? 0.05 : 0.1));
+        if (!calmado) {
+          o.x = visP[0] * 0.03;
+          o.y = visP[1] * 0.03;
+        }
+      }
       if (modo === 'fin' && deFrente()) {
         vel = 2;
       } else if (modo === 'fin' || modo === 'libre') {
@@ -2489,7 +2961,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           anillo.f) *
         (1 - Math.exp(-dt * 5));
       const cu = [];
-      for (let i = 0; i < 3; i++)
+      for (let i = 0; i < KC; i++)
         if (luzH[i] > 0.02) cu.push([visH[i][0], visH[i][1], -0.36 * luzH[i], 0.62]);
       if (sombra.f > 0.02) cu.push([sombra.x, sombra.y, -0.5 * sombra.f, 0.5]);
       if (luzP > 0.02 && modo !== 'fin') cu.push([visP[0], visP[1], -0.3 * luzP, 0.5]);
@@ -2539,16 +3011,16 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         if (T >= fa[i]) fr[i] += (fm[i] - fr[i]) * (1 - Math.exp(-dt * 6));
       }
       // cortejo de cada cuerpo: células con su propia inercia
-      for (let b = 0; b < 4; b++) {
-        const c = b < 3 ? visH[b] : visP,
+      for (let b = 0; b <= KC; b++) {
+        const c = b < KC ? visH[b] : visP,
           s = sat[b],
-          n = b < 3 ? 11 : 7;
+          n = b < KC ? 11 : 7;
         if (!s.length)
           for (let j = 0; j < n; j++) s.push({ x: c[0], y: c[1], z: 0.4, vx: 0, vy: 0, vz: 0 });
         for (let j = 0; j < n; j++) {
           const p = s[j],
             a = (j / n) * 6.283 + T * (1.3 + 0.25 * b) * (j % 2 ? 1 : -0.7),
-            r = (b < 3 ? 0.5 : 0.42) + 0.12 * Math.sin(T * 1.9 + j * 2.3 + b),
+            r = (b < KC ? 0.5 : 0.42) + 0.12 * Math.sin(T * 1.9 + j * 2.3 + b),
             X = c[0] + Math.cos(a) * r,
             Y = c[1] + Math.sin(a) * r,
             Z = 0.42 + 0.26 * Math.sin(a * 2 + T * 1.7 + j);
@@ -2564,10 +3036,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       tCola += dt * ritmo;
       if (tCola > 0.028) {
         tCola = 0;
-        for (let b = 0; b < 4; b++) {
-          const c = b < 3 ? visH[b] : visP;
+        for (let b = 0; b <= KC; b++) {
+          const c = b < KC ? visH[b] : visP;
           cola[b].unshift([c[0], c[1]]);
-          if (cola[b].length > (b < 3 ? 16 : 20)) cola[b].pop();
+          if (cola[b].length > (b < KC ? 16 : 20)) cola[b].pop();
         }
       }
     };
@@ -2648,15 +3120,23 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         }
       }
       const nBajo = ni;
-      // el tejido, encendido por lo que la red cree que aguantarías en cada sitio comparado con donde estás
+      // el tejido, encendido por lo que la red cree que aguantarías en cada sitio comparado con
+      // donde estás
       const ref = campoM[P] || 20,
         rng = Math.max(24, techo - ref + 10);
-      for (let i = 0; i < N; i++) {
-        campo[i] += (campoM[i] - campo[i]) * Math.min(1, dt * 8);
-        const q = lim((campo[i] - ref + 10) / rng, 0, 1) ** 1.5,
-          o = fin || !campoM[P] ? 0.16 : acto ? 0.16 + 0.2 * q * q : q * q * (3 - 2 * q);
-        luzC[i] += (o - luzC[i]) * Math.min(1, dt * 7);
-      }
+      if (gran)
+        for (let i = 0; i < N; i++) {
+          const e = gran.te?.[i] ?? 255,
+            o = e === 255 || gran.caza ? 0.13 : lim(0.74 - 0.013 * e, 0.38, 0.74);
+          luzC[i] += (o - luzC[i]) * Math.min(1, dt * 7);
+        }
+      else
+        for (let i = 0; i < N; i++) {
+          campo[i] += (campoM[i] - campo[i]) * Math.min(1, dt * 8);
+          const q = lim((campo[i] - ref + 10) / rng, 0, 1) ** 1.5,
+            o = fin || !campoM[P] ? 0.16 : acto ? 0.16 + 0.2 * q * q : q * q * (3 - 2 * q);
+          luzC[i] += (o - luzC[i]) * Math.min(1, dt * 7);
+        }
       const ap = fin ? 1 - 0.4 * qf : contempla() ? 0.62 : 1,
         ra = 0.66 + 0.07 * Math.sin(T * 5),
         at = anillo.f;
@@ -2694,7 +3174,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       // los cuerpos
       const br = [visP[0], visP[1], 0.5],
         latido = 1 + 0.05 * Math.sin(T * 5.2);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < KC; i++) {
         const e = 1 - Math.exp(-dt * 3.2);
         luzH[i] +=
           ((i === 2 && apagada
@@ -2706,10 +3186,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           e;
       }
       luzP +=
-        ((Tm > (acto === 1 ? 0.1 : 0.25) && modo !== 'fin' ? 1 : 0) - luzP) *
+        ((Tm > (acto === 1 ? 0.1 : 0.25) && modo !== 'fin' && !(gran && (gran.caza || !gran.va))
+          ? 1
+          : 0) -
+          luzP) *
         (1 - Math.exp(-dt * (modo === 'fin' ? 9 : 3.6)));
-      for (let b = 0; b < 4; b++) {
-        const f = b < 3 ? luzH[b] * (fin ? 1 - qf * 0.3 : 1) : luzP;
+      for (let b = 0; b <= KC; b++) {
+        const f = b < KC ? luzH[b] * (fin ? 1 - qf * 0.3 : 1) : luzP;
         if (f < 0.02) continue;
         const q = cola[b];
         for (let j = 1; j < q.length; j++) {
@@ -2718,23 +3201,23 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             q[j][0],
             q[j][1],
             0.3,
-            (b < 3 ? 0.23 : 0.27) * e * f,
+            (b < KC ? 0.23 : 0.27) * e * f,
             0.7,
-            b < 3 ? 0 : 0.9,
-            (b < 3 ? 0.55 : 0.9) * e * f,
+            b < KC ? 0 : 0.9,
+            (b < KC ? 0.55 : 0.9) * e * f,
             (j * 0.37) % 1,
           );
         }
-        const c = b < 3 ? visH[b] : visP,
+        const c = b < KC ? visH[b] : visP,
           s = sat[b];
         pon(
           c[0],
           c[1],
           0.45,
-          (b < 3 ? 0.56 : 0.6 * latido) * f,
+          (b < KC ? 0.56 : 0.6 * latido) * f,
           0.98,
-          b < 3 ? 0 : 0.92,
-          (b < 3 ? 0.5 + 0.42 * mente : 1.05) * f,
+          b < KC ? 0 : 0.92,
+          (b < KC ? 0.5 + 0.42 * mente : 1.05) * f,
           0.12 + b * 0.21,
         );
         for (let j = 0; j < s.length; j++)
@@ -2744,7 +3227,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             s[j].z,
             (0.1 + 0.05 * ((j * 7) % 3)) * f,
             0.9,
-            b < 3 ? 0 : 0.9,
+            b < KC ? 0 : 0.9,
             0.72 * f,
             (j * 0.29 + b * 0.17) % 1,
           );
@@ -2764,7 +3247,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           );
       }
       // el hilo que une a los tres: son la misma red
-      lazo += ((acto ? 0 : mente) - lazo) * (1 - Math.exp(-dt * 5));
+      lazo += ((acto || gran ? 0 : mente) - lazo) * (1 - Math.exp(-dt * 5));
       for (let i = 0; i < 3; i++) {
         const a = visH[i],
           b = visH[(i + 1) % 3],
@@ -2797,8 +3280,18 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       // lo que está calculando el árbol ahora mismo: hilos nítidos pegados a los cuerpos
       vela += ((acto === 5 ? 0.3 : acto ? 0 : 1) - vela) * (1 - Math.exp(-dt * 5));
       brillo +=
-        ((acto === 5 ? 0.2 : acto === 4 && tActo > 1.95 ? 0.06 : acto ? 1 : 0.8) - brillo) *
-        (1 - Math.exp(-dt * (acto === 5 ? 2.2 : acto === 4 && tActo > 1.95 ? 6 : 5)));
+        ((acto === 5
+          ? 0.2
+          : acto === 4 && tActo > (pelicula ? 3.8 : 1.95)
+            ? 0.06
+            : acto
+              ? 1
+              : 0.8) -
+          brillo) *
+        (1 -
+          Math.exp(
+            -dt * (acto === 5 ? 2.2 : acto === 4 && tActo > (pelicula ? 3.8 : 1.95) ? 6 : 5),
+          ));
       if (anillo.f > 0.03) {
         const r = 0.98 + 0.05 * Math.sin(T * 5);
         for (const [z, g, q] of [
@@ -2835,8 +3328,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         }
         if (o.de >= N || o.a >= N) continue;
         const e = o.e,
-          s0 = e ? o.t : o.t - 1 + DEL,
-          du = e ? 1 : 2;
+          s0 = o.du ? o.t : e ? o.t : o.t - 1 + DEL,
+          du = o.du || (e ? 1 : 2);
         if (s0 + du <= t) continue;
         const f0 = Math.max(0, (t - s0) / du),
           a0 = s0 + f0 * du - t,
@@ -3072,7 +3565,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       gl.uniform1f(u.fb, luzP);
       gl.uniform3fv(
         u.ellas,
-        visH.flatMap((h, i) => (luzH[i] > 0.05 ? [h[0], h[1], 0.9] : [99, 99, 9])),
+        [0, 1, 2, 3, 4, 5].flatMap((i) =>
+          luzH[i] > 0.05 ? [visH[i][0], visH[i][1], 0.9] : [99, 99, 9],
+        ),
       );
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n.nTej);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -3198,8 +3693,12 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             q[0] - q[2] - w > 8,
           izq = q[0] + q[2] + w > CW || choca;
         numL += ((izq ? -1 : 1) - numL) * (1 - Math.exp(-dt * 6));
-        const nx = q[0] + q[2] * 0.95 * numL - (1 - numL) * 0.5 * (w - 14),
+        let nx = q[0] + q[2] * 0.95 * numL - (1 - numL) * 0.5 * (w - 14),
           ny = q[1] - q[2] * 0.9;
+        if (pel && an[0] + an[2] + 12 + w < CW) {
+          nx = an[0] + an[2] + 12;
+          ny = an[1] - 18;
+        }
         cajaN = ve ? [nx - 8, ny - 6, nx + w, ny + 36] : null;
         eNum.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
         if (ve)
@@ -3230,7 +3729,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             sube = mn ? (finPrev - mn[1]) * PASO : 0,
             a = mx && instantes.find((q) => q.k === mx[0]);
           if (a && cae > 1.1 && (!peor || cae > peor.d)) peor = { ...a, d: cae };
-          if (k > 5 && ahora - ultFallo > 45) {
+          if (!turno && k > 5 && ahora - ultFallo > 45) {
             if (cae > 1.7) {
               $('.decide-menos').textContent = es(Math.round(cae));
               const q = Math.round(seg);
@@ -3253,7 +3752,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       if (modo === 'juego' && finPrev) ultValor = finPrev;
       if (modo === 'fin' && auto && (tCon >= 0 || suerte) && medida() && fut === 1200 && tFin > 0.5)
         return di('examen');
-      if (textoFijo > 0) return;
+      if (textoFijo > 0 || gran) return;
+      if (turno && turno < 3 && modo === 'juego' && !parado)
+        return di(turno === 1 ? 'ahora' : 'llevas', 1e9);
       if (parado) return di(fut >= 1200 ? 'parado' : 'quieto');
       if (modo === 'fin' || modo === 'libre') return;
       if (acto && (modo === 'juego' || modo === 'cayendo'))
@@ -3264,7 +3765,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
               ? 'mil'
               : acto === 5
                 ? 'preve'
-                : suerte || ahora < 7
+                : suerte || ahora < (pelicula ? 2 : 7)
                   ? pelicula
                     ? 'huye'
                     : 'tu'
@@ -3324,7 +3825,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           s = Math.max(1, Math.round((unico.k + unico.n - ahora) * PASO));
         return rotulo(
           2,
-          `en ${s} s la cogerá aquí`,
+          `ahora cree que aquí, en ${s} s`,
           x,
           y,
           0.42 + altura(unico.k + unico.n - ahora),
@@ -3376,7 +3877,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       } else
         rotulo(
           2,
-          auto ? 'aquí la cogerá' : 'aquí te cogerá',
+          auto ? 'ahora cree que aquí' : 'ahora cree que aquí',
           anillo.x,
           anillo.y,
           0.2,
@@ -3390,18 +3891,26 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           3,
         );
       const e = $('.decide-pista'),
-        v = auto && modo === 'juego' && espera <= 0 && !parado && !solo;
+        llamada =
+          turno === 1
+            ? `Eres esta luz: ${matchMedia('(pointer:coarse)').matches ? 'arrástrala' : 'mueve el ratón'}`
+            : (e.dataset.dice ??= e.textContent),
+        v =
+          turno === 1 ? tTurno > 0.5 : auto && modo === 'juego' && espera <= 0 && !parado && !solo;
       e.classList.toggle('decide-si', v);
       if (v) {
-        const q = pro(visP[0], visP[1], 0.5);
-        e.style.left = lim(q[0], 90, CW - 90) + 'px';
+        escribe(e, llamada);
+        const q = pro(visP[0], visP[1], 0.5),
+          w = Math.max(90, e.offsetWidth / 2 + 10);
+        e.style.left = lim(q[0], w, CW - w) + 'px';
         const y = q[1] + q[2] * 1.3 + 26,
           m = CH - (planos.v ? 190 : 150);
         e.style.top = (y > m ? q[1] - q[2] * 1.3 - 30 : y) + 'px';
       }
     };
     const boton = () => {
-      sec.classList.toggle('decide-manda', !auto);
+      $('.decide-mandos').inert = !!gran || !!turno;
+      sec.classList.toggle('decide-manda', !auto && !turno);
       $('.decide-vuelve').hidden = !(modo === 'fin' && peor && !auto);
       $('.decide-para').hidden = !$('.decide-vuelve').hidden;
       $('.decide-para').style.visibility = modo === 'fin' || modo === 'libre' ? 'hidden' : '';
@@ -3423,22 +3932,32 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       T += dt;
       Tm += dt;
       velo = Math.min(1, velo + dt / 0.35);
-      avanzaPartida(dt);
+      if (gran) avanzaG(dt);
+      else avanzaPartida(dt);
       const sig = (v, o, f) => {
           v[0] += (o[0] - v[0]) * f;
           v[1] += (o[1] - v[1]) * f;
         },
         f = 1 - Math.exp(-dt * 19 * Math.max(0.35, ritmo));
       sig(visP, ultimaPresa ? centro(ultimaPresa, ahora) : [px[P], py[P]], f);
-      for (let i = 0; i < 3; i++)
+      for (let i = 0; i < KC; i++)
         sig(visH[i], ultimasEllas[i] ? centro(ultimasEllas[i], ahora) : [px[HH[i]], py[HH[i]]], f);
       if (
         (!auto || (pelicula && !solo)) &&
         T - ultimoToque > 11 &&
+        !baja &&
         !parado &&
         modo === 'juego' &&
+        turno !== 1 &&
         $('.decide-dentro').hidden
       ) {
+        if (turno === 2) {
+          auto = true;
+          ultimoToque = T;
+          acabaTurno(true);
+          boton();
+          return;
+        }
         auto = true;
         solo = pelicula;
         desde = T;
@@ -3490,7 +4009,260 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       raf = requestAnimationFrame(bucle);
     };
 
+    // ---------- el mundo grande ----------
+    // Aparece al final de la caza de la película: el tejido crece, a los tres cuerpos se les suman
+    // otros tres y la luz corre el triple que ellos.
+    // La partida se juega en directo, pero la salida es una de las que caben en la escena
+    // (entrenamiento/grande/elige.mjs).
+    const GR = { K: 6, V: 3, W: 30, A: 18, PASO: 0.085, FE: 1200, FP: 400, med: GRANDE };
+    let wg = null,
+      gListo = false,
+      opsG = 0,
+      gGen = 0,
+      directoG = null;
+    const mandaG = (d) => (directoG ? directoG.recibe(d) : wg?.postMessage(d));
+    const llegaG = (d) => {
+      if (d.t === 'glisto') {
+        gListo = true;
+        opsG = 0;
+        return;
+      }
+      if (d.t === 'gpaso') {
+        latidos.push([performance.now(), d.ops - opsG, d.sims]);
+        opsG = d.ops;
+      }
+      if (d.t === 'groto') {
+        gListo = false;
+        wg?.terminate();
+        wg = null;
+        if (gran) salG();
+        return;
+      }
+      if (!gran || d.g !== gGen) return;
+      if (d.t === 'gsale') {
+        P = d.p;
+        HH = d.h;
+        visP = [px[P], py[P]];
+        sat[KC].length = cola[KC].length = 0;
+        for (let i = 3; i < KC; i++) {
+          visH[i] = [px[HH[i]], py[HH[i]]];
+          sat[i].length = cola[i].length = 0;
+        }
+        gran.te = d.te;
+        gran.va = true;
+        teje(visP[0], visP[1], 24);
+        onda(visP[0], visP[1], 1.6, 16);
+        pideG();
+      } else if (d.t === 'gpaso') {
+        gran.cola.push(d);
+        gran.pide--;
+        if (!d.fin) pideG();
+      }
+    };
+    const pideG = () => {
+      while (gran.pide + gran.cola.length < 4) {
+        gran.pide++;
+        mandaG({ t: 'paso', g: gGen, f: fut ? GR.FE : 0, q: GR.FP });
+      }
+    };
+    const preparaG = () => {
+      if (wg || directoG || gListo || typeof DECIDE_GRANDE === 'undefined' || !GR.med) return;
+      const d = INICIOG();
+      if (PRUEBA) {
+        directoG = crearGrande(llegaG);
+        return directoG.recibe(d);
+      }
+      const u = URL.createObjectURL(new Blob([TRABAJOG], { type: 'text/javascript' }));
+      try {
+        wg = new Worker(u);
+        wg.onmessage = (e) => llegaG(e.data);
+        wg.onerror = () => llegaG({ t: 'groto' });
+        mandaG(d);
+      } catch {
+        wg = null;
+      }
+      URL.revokeObjectURL(u);
+    };
+    const abreG = () => {
+      const v = planos.v;
+      gran = {
+        t: 0,
+        ahora: 0,
+        k: 0,
+        cola: [],
+        pide: 0,
+        va: false,
+        f: solo,
+        antes: [W, A],
+        caza: null,
+        tCaza: 0,
+        n: 0,
+        te: null,
+      };
+      solo = pelicula = null;
+      empieza();
+      VIVAS.clear();
+      guias = [];
+      chispas = [];
+      [W, A] = v ? [GR.A, GR.W] : [GR.W, GR.A];
+      const pe = DECIDE_GRANDE.peli?.[v ? 'v' : 'h'],
+        q = pe?.length && pe[azar.k(pe.length)];
+      usa(q ? arma(Uint8Array.from(q.c, Number), true) : genera(true));
+      KC = GR.K;
+      sat.splice(3, 0, [], [], []);
+      cola.splice(3, 0, [], [], []);
+      while (HH.length < KC) HH.push(HH[HH.length - 1]);
+      while (visH.length < KC) visH.push(visH[visH.length - 1].slice());
+      while (luzH.length < KC) luzH.push(0);
+      HH = HH.map(() => 0);
+      ultimasEllas = Array(KC).fill(null);
+      modo = 'gran';
+      campo.fill(0);
+      campoM.fill(0);
+      luzC.fill(0);
+      malla = 1;
+      encuadra();
+      boton();
+      di('grande1', 1e9);
+      mandaG({
+        t: 'mundo',
+        g: ++gGen,
+        W,
+        H: A,
+        libre,
+        K: GR.K,
+        vel: GR.V,
+        semilla: q ? q.s : azar.k(1e9),
+      });
+    };
+    const cierraG = () => {
+      if (!gran) return null;
+      const f = gran.f;
+      [W, A] = gran.antes;
+      gran = null;
+      gGen++;
+      KC = 3;
+      malla = 0;
+      sat.splice(3, 3);
+      cola.splice(3, 3);
+      visH.length = luzH.length = 3;
+      HH = [0, 0, 0];
+      ultimasEllas = [null, null, null];
+      ultimaPresa = null;
+      cap = null;
+      VIVAS.clear();
+      encuadra();
+      return f;
+    };
+    const avanzaG = (dt) => {
+      const o = gran;
+      o.t += dt;
+      if (!o.va) {
+        if (o.t > 6) salG();
+        return;
+      }
+      const lee1 = calmado ? 6 : 4.6,
+        lee2 = calmado ? 6 : 5; // lo que se tarda en leer cada frase
+      if (!o.caza && o.t > 1.7) {
+        const d = o.cola[0];
+        if (o.ahora < o.k || d || o.fin) o.ahora += dt / GR.PASO;
+        if (!o.fin && o.ahora >= o.k && !d) o.ahora = o.k;
+        while (!o.fin && o.cola.length && o.ahora >= (o.cola[0].ella ? o.k - 1 : o.k)) {
+          const d = o.cola.shift(),
+            de = P;
+          o.te = d.te;
+          o.n += d.sims;
+          if (d.ella) {
+            const s = o.k - 0.5;
+            for (let i = 0; i < KC; i++)
+              ultimasEllas[i] = { e: 0, s, d: 3, a: HH[i], b: d.h[i], i };
+            HH = d.h;
+            suena('ellas');
+            for (const v of VIVAS.values()) v.m = 0;
+            if (d.fl) {
+              const V = new Float32Array(d.fl.buffer, 0, d.n * 3),
+                U = new Uint32Array(d.fl.buffer, 0, d.n * 3);
+              for (let i = 0; i < d.n; i++) {
+                const a = U[i * 3 + 1],
+                  b = U[i * 3 + 2],
+                  q = a >>> 16,
+                  luz = q === GR.K ? 1 : 0,
+                  t = o.k + (a & 65535) + (luz ? 0 : -0.5),
+                  c =
+                    q * 2 ** 40 +
+                    (a & 65535) * 2 ** 20 +
+                    o.k * 2 ** 43 +
+                    (b >>> 16) * 1024 +
+                    (b & 1023);
+                VIVAS.set(c, {
+                  e: luz,
+                  t,
+                  du: luz ? 1 : 3,
+                  de: b >>> 16,
+                  a: b & 65535,
+                  m: V[i * 3],
+                  v: 0,
+                });
+              }
+            }
+          } else {
+            P = d.p;
+            ultimaPresa = { e: 1, s: o.k, d: 1, a: de, b: P };
+            if (de !== P) suena('presa');
+            o.k++;
+          }
+          if (d.fin) {
+            o.fin = true;
+            o.tf = d.ella ? o.k + 2.2 : o.k;
+            for (const v of VIVAS.values()) v.m = 0;
+          } else pideG();
+        }
+        if (o.fin && o.ahora >= o.tf) {
+          o.caza = true;
+          cap = { x: px[P], y: py[P], t: 0 };
+          luzP = 0;
+          estalla();
+        }
+      }
+      ahora = o.ahora;
+      if (o.caza) o.tCaza += dt;
+      if (o.t > lee1 + lee2 && (o.caza || o.t > 17)) {
+        di('grande3', 1e9);
+        o.tr = (o.tr || 0) + dt;
+        if (o.tr > (calmado ? 7 : 5.2) && $('.decide-dentro').hidden) salG();
+      } else if (o.t > lee1) di('grande2', 1e9);
+    };
+    const salG = () => {
+      solo = cierraG();
+      invita(true);
+    };
+
     // ---------- controles ----------
+    const invita = (otro) => {
+      luego = solo;
+      solo = pelicula = null;
+      auto = false;
+      nuevo(otro ? 0 : 2);
+      turno = 1;
+      tTurno = 0;
+      mueveTot = 0;
+      puntero = null;
+      espera = 1e9;
+      di('ahora', 1e9);
+      boton();
+      if (document.activeElement === document.body) sec.focus({ preventScroll: true });
+    };
+    const acabaTurno = (si) => {
+      const f = luego;
+      turno = 0;
+      luego = null;
+      ultimoToque = T;
+      if (si) {
+        textoFijo = 3;
+        tFin = 2;
+      } else boton();
+      if (f) queueMicrotask(() => f({ sigue: si }));
+    };
     const renace = () => {
       let p = P;
       if (puntero) {
@@ -3508,6 +4280,17 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     };
     const toma = (si) => {
       ultimoToque = T;
+      if (gran) return;
+      if (turno === 1) {
+        turno = 2;
+        espera = 0.35;
+        di('llevas', 1e9);
+        suena('pone');
+        onda(visP[0], visP[1], 1.4, 11);
+        boton();
+        return;
+      }
+      if (turno === 3) return;
       solo = null;
       if (auto) {
         auto = false;
@@ -3532,9 +4315,16 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     };
     let baja = null;
     cv.addEventListener('pointerdown', (e) => {
+      if (gran) return salG();
+      const otra = turno === 3;
+      if (otra) {
+        if (tFin < 0.7) return;
+        acabaTurno(false);
+        tFin = 9;
+      }
       puntero = donde(e);
       pm.t = T;
-      baja = { p: puntero, t: T, m: 0 };
+      baja = { p: puntero, t: T, m: otra ? 99 : 0 };
       try {
         cv.setPointerCapture(e.pointerId);
       } catch {}
@@ -3542,7 +4332,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         orbita.t = 1;
         return;
       }
-      if (e.pointerType !== 'mouse') toma(1);
+      if (e.pointerType !== 'mouse' || turno === 1) toma(1);
     });
     cv.addEventListener('pointermove', (e) => {
       const p = donde(e),
@@ -3561,19 +4351,21 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       }
       if (e.pointerType === 'mouse') {
         if (a) mueveTot += Math.hypot(p[0] - a[0], p[1] - a[1]);
-        if (!auto || mueveTot > 220) toma(1);
+        if (turno === 1 ? mueveTot > 60 : !auto || mueveTot > 220) toma(1);
       } else if (baja) toma(1);
     });
     const suelta = (e) => {
       const dedo = e.pointerType !== 'mouse',
-        rato = baja ? T - baja.t : 0; // con el dedo, un toque corto es para huir; cambiar el mundo, dejándolo puesto
+        // con el dedo, un toque corto es para huir; cambiar el mundo, dejándolo puesto
+        rato = baja ? T - baja.t : 0;
       if (
         baja &&
         e.type === 'pointerup' &&
         !parado &&
         baja.m < 9 &&
         (dedo ? rato < 1.5 : rato < 0.35) &&
-        modo === 'juego'
+        modo === 'juego' &&
+        !turno
       ) {
         const q = baja.p;
         let b = -1,
@@ -3745,7 +4537,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       imagina(TOPES[+r2.value]);
     });
     const abre = (v) => {
-      if (!v) prueba?.corta();
+      if (!v) {
+        prueba?.corta();
+        tTurno = 0;
+        ultimoToque = T;
+        if (turno === 3) tFin = Math.min(tFin, 2);
+        if (gran?.tr) gran.tr = 0;
+      }
       $('.decide-dentro').hidden = !v;
       $('.decide-como').setAttribute('aria-expanded', v);
       (v ? $('.decide-cierra') : $('.decide-como')).focus({ preventScroll: true });
@@ -3758,6 +4556,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     tirar.push(() => {
       corta.abort();
       w?.terminate();
+      wg?.terminate();
     });
     sec.tabIndex = -1;
     sec.addEventListener(
@@ -3779,9 +4578,21 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       (e) => {
         if (e.key === 'Escape' && !$('.decide-dentro').hidden) return abre(false);
         if (e.target.closest('input,.decide-dentro')) return;
+        if (
+          turno === 3 &&
+          !e.target.matches('button') &&
+          /^( |Enter|Arrow.*|[wasd])$/i.test(e.key)
+        ) {
+          e.preventDefault();
+          if (!e.repeat && tFin > 0.7) {
+            acabaTurno(false);
+            tFin = 9;
+          }
+          return;
+        }
         if (e.key === ' ' && !e.target.matches('button')) {
           e.preventDefault();
-          if (modo === 'juego') para(!parado);
+          if (modo === 'juego' && !turno) para(!parado);
           return;
         }
         const n = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -3866,8 +4677,15 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         medidas();
         const v = CW / CH < 0.8;
         if (v !== W < A && N) {
+          if (gran) {
+            gran.antes = v ? [11, 18] : [18, 11];
+            return salG();
+          }
           [W, A] = v ? [11, 18] : [18, 11];
-          if (encendido) nuevo(true);
+          if (turno) {
+            solo = luego;
+            invita(true);
+          } else if (encendido) nuevo(true);
         }
         boton();
         encuadra();
@@ -3877,10 +4695,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     cv.addEventListener('webglcontextlost', (e) => e.preventDefault(), oye);
     cv.addEventListener(
       'webglcontextrestored',
-      () =>
-        rehaz(
-          corre || sigueLuego ? { solo: !!solo, alAcabar: solo || undefined, azar: suerte } : null,
-        ),
+      () => {
+        const f = solo || gran?.f || luego;
+        rehaz(corre || sigueLuego ? { solo: !!f, alAcabar: f || undefined, azar: suerte } : null);
+      },
       oye,
     );
 
@@ -3962,6 +4780,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
     const yo = {
       arranca(o = {}) {
         if (corre || prueba) yo.para();
+        cierraG();
         if (rota) return void o.alAcabar?.();
         corre = true;
         suerte = !!o.azar;
@@ -3969,6 +4788,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         real = 0;
         if (oido) ac.resume();
         ta = performance.now();
+        turno = 0;
+        luego = null;
         solo = pelicula = o.solo && o.alAcabar ? o.alAcabar : null;
         guion = 0;
         primera = true;
@@ -3994,6 +4815,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       sonido: ponSonido,
       pulso,
       dentro: abre,
+      ocupada: () => !!(gran || turno),
       sin(si) {
         if (si === undefined) return !fut;
         if (!!si === !fut && ensayo !== 2) return;
@@ -4022,16 +4844,22 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         corta.abort();
         clearTimeout(tr);
         w?.terminate();
-        w = directo = null;
+        wg?.terminate();
+        w = directo = wg = directoG = null;
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         sec.replaceChildren();
         sec.classList.remove('decide', 'decide-manda', 'decide-rota');
       },
       recibe: () => {
+        if (gran) {
+          cierraG();
+          usa(genera());
+        }
         medidas();
         encuadra();
         planta();
         previsto = true;
+        fr.fill(0);
         const l = [];
         teje(0, 0, 0);
         for (const i of ACT) if (fr[i] > 0.02) l.push([FX[i], FY[i], -0.12, fr[i], 0.2]);
@@ -4090,6 +4918,12 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         cam,
         imagina,
         pulso,
+        get gran() {
+          return gran;
+        },
+        abreG,
+        salG,
+        preparaG,
         get e() {
           return {
             acto,
@@ -4144,7 +4978,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         },
         manda,
       };
-    // un dibujo de cada clase, en pequeño, antes de que se vea: así la tarjeta lo tiene todo hecho al llegar
+    // un dibujo de cada clase, en pequeño, antes de que se vea: así la tarjeta lo tiene todo hecho
+    // al llegar
     await CALMA.calienta(
       gl,
       () => pinta(0),
@@ -4156,7 +4991,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
   }
 
   // ---------- el examen, en el aparato de quien mira ----------
-  // Cada Worker inventa un mundo, lo resuelve entero (examen_web.cpp y resuelve.h) y juega la misma partida dos veces
+  // Cada Worker inventa un mundo, lo resuelve entero (examen_web.cpp y resuelve.h) y juega la misma
+  // partida dos veces
   // contra la presa perfecta: imaginando 1.200 futuros por decisión y sin imaginar ninguno.
   const EXAMINA = `let m;onmessage=async e=>{try{await hace(e)}catch{postMessage({t:'falta'})}};const hace=async({data:d})=>{if(d.wasm){m=(await WebAssembly.instantiate(d.wasm,{})).instance.exports;new Float32Array(m.memory.buffer,m.pesos(),m.npesos()).set(d.pesos);postMessage({t:'dame'});return}
 const q=d.q;m.mundo(d.semilla,q);const W=m.ancho(),H=m.alto(),pos=()=>[...new Int32Array(m.memory.buffer,m.sal(),4)];postMessage({t:'mundo',q,W,H,libre:new Uint8Array(m.memory.buffer,m.libre(),W*H).slice()});
@@ -4205,7 +5041,8 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
           media: con.bien ? Math.round((tiempo / con.bien) * 2) / 10 : null,
         });
       };
-    // el tiempo manda: pasado el tope no empieza ningún mundo más, y a la vez y media se corta lo que quede
+    // el tiempo manda: pasado el tope no empieza ningún mundo más, y a la vez y media se corta lo
+    // que quede
     const reloj = setTimeout(() => cierra('tiempo'), tope * 1.5);
     const reparte = (x) => {
       if (fuera || x.roto) return;
@@ -4515,11 +5352,15 @@ postMessage({t:'acaba',q,con,bien:r===1,turnos:new Int32Array(m.memory.buffer,m.
         }
       })()); // si el aparato pierde la imagen y la recupera, se monta de nuevo
   window.PIEZAS.decide = {
+    partidaGrande,
     sin(si) {
       return vivo?.sin(si);
     },
     quitado() {
       return !!vivo?.sin();
+    },
+    ocupada() {
+      return !!vivo?.ocupada();
     },
     examen,
     pulso() {

@@ -1,299 +1,331 @@
-#pragma once
-// Solucion exacta de la persecucion, pensada para el navegador (WebAssembly SIMD, un solo hilo).
-// Da los mismos valores que exacto2.h, sin biblioteca estandar y con un solo bloque de memoria.
+// Solución exacta de la persecución, pensada para el navegador (WebAssembly SIMD, un solo hilo).
+// Da los mismos valores que exacto2.h, sin biblioteca estándar y con un solo bloque de memoria.
 //
-// Tres ideas la hacen ligera:
-//  - Paridad. La presa siempre puede quedarse quieta, asi que solo la captura el movimiento de
-//    una cazadora. Por eso T0 es siempre impar y T2 siempre par: basta una vuelta cada 2 turnos.
-//  - T2 no se guarda: es 1 + el maximo de T0 entre las casillas a las que puede ir la presa.
-//  - Solo se recalculan las tuplas que tienen cerca alguna tupla que cambio en la vuelta anterior.
-//
-// S0[tupla] y S2[tupla] son conjuntos de casillas (256 bits) donde la presa sigue a salvo:
-//    S0: mueve la presa y despues ellas.  S2: mueve la presa y ellas descansan.
-// Cada vuelta:  R  = interseccion de S2 entre todos los movimientos de las tres
+// Un trío (a,b,c) son los sitios de las tres cazadoras, con a<=b<=c. S0[trío] y S2[trío] son
+// conjuntos de casillas (256 bits) donde la presa sigue a salvo:
+//    S0: mueve la presa y después ellas.  S2: mueve la presa y ellas descansan.
+// Cada vuelta:  R  = intersección de S2 entre todos los movimientos de las tres
 //               S0 = S0 y vecinas(R)
 //               S2 = S2 y vecinas(S0)
 //
-// Uso:  Resuelve x;  x.empieza(mundo,memoria);  while(x.paso());  x.t(estado);
+// Tres ideas la hacen ligera:
+//  - Paridad. La presa siempre puede quedarse quieta, así que solo la captura el movimiento de
+//    una cazadora. Por eso T0 es siempre impar y T2 siempre par: basta una vuelta cada 2 turnos.
+//    (T0 y T2: turnos que aguanta en una situación de tipo 0 o de tipo 2.)
+//  - T2 no se guarda: es 1 + el máximo de T0 entre las casillas a las que puede ir la presa.
+//  - Solo se recalculan los tríos que tienen cerca alguno que cambió en la vuelta anterior.
+//
+// Uso:  Resuelve x;  x.empieza(mundo, memoria);  while (x.paso());  x.turnos(estado);
+#pragma once
 #include "cerebro.h"
 
 struct Resuelve {
-  typedef u64 v2 __attribute__((vector_size(16)));
-  struct Bits { // 256 bits: uno por casilla de la rejilla
+  typedef u64 v2 __attribute__((vector_size(16)));  // 128 bits que se operan a la vez
+  struct Bits {                                     // 256 bits: uno por casilla de la rejilla
     v2 a, b;
   };
-  static constexpr int NR = 160; // como mucho, tantas casillas libres
+  static constexpr int TOPE_SITIOS = 160;  // como mucho, tantas casillas libres
 
-  int maxT = 0; // turnos de la captura mas larga
-  int N = 0;    // casillas libres
+  int max_turnos = 0;  // turnos de la captura más larga
+  int N = 0;           // casillas libres
 
   // bytes que hay que dar a empieza(), alineados a 64
   static u64 memoria(int N) {
     u64 cuadro = redondea((u64)N * N * 32);
-    return memoriaFinal(N) + redondea(tuplas(N) * 32) * 2 + cuadro * 4 + redondea(pares(N) * 32);
+    return memoria_final(N) + redondea(n_trios(N) * 32) * 2 + cuadro * 4 +
+           redondea(n_pares(N) * 32);
   }
   // bytes que hay que conservar al acabar (la tabla T0); el resto del bloque queda libre
-  static u64 memoriaFinal(int N) { return redondea(tuplas(N) * N); }
+  static u64 memoria_final(int N) { return redondea(n_trios(N) * N); }
 
-  // Prepara todo y hace la primera vuelta. false si el mundo no cabe: 256 bits, NR casillas
-  bool empieza(const Mundo &m, u8 *mem) {
+  // Prepara todo y hace la primera vuelta. false si el mundo no cabe: 256 bits, TOPE_SITIOS
+  bool empieza(const Mundo& m, u8* memoria_libre) {
     activo = false;
-    maxT = 0;
+    max_turnos = 0;
     N = m.N;
-    E = m.W + 1;
-    if (N < 1 || N > NR || E > 63 || E * m.H > 256) return false;
-    u64 bits = redondea(tuplas(N) * 32), cuadro = redondea((u64)N * N * 32);
-    auto trozo = [&](u64 n) {
-      u8 *p = mem;
-      mem += n;
-      return (Bits *)p;
+    bits_fila = m.ancho + 1;
+    if (N < 1 || N > TOPE_SITIOS || bits_fila > 63 || bits_fila * m.alto > 256) return false;
+    u64 bits = redondea(n_trios(N) * 32), cuadro = redondea((u64)N * N * 32);
+    auto trozo = [&](u64 bytes) {
+      u8* p = memoria_libre;
+      memoria_libre += bytes;
+      return (Bits*)p;
     };
-    T0 = (u8 *)trozo(memoriaFinal(N));
+    T0 = (u8*)trozo(memoria_final(N));
     S0 = trozo(bits);
     S2 = trozo(bits);
     toca = trozo(cuadro);
     tocara = trozo(cuadro);
     viva = trozo(cuadro);
     P1 = trozo(cuadro);
-    movida = trozo(redondea(pares(N) * 32));
-    tablas(m);
-    switch (E) {
-    case 12: primera<12>(); break;
-    case 19: primera<19>(); break;
-    default: primera<0>();
+    movida = trozo(redondea(n_pares(N) * 32));
+    prepara_tablas(m);
+    switch (bits_fila) {
+      case 12:
+        primera_vuelta<12>();
+        break;
+      case 19:
+        primera_vuelta<19>();
+        break;
+      default:
+        primera_vuelta<0>();
     }
     return true;
   }
-  // Una vuelta: dos turnos mas hacia atras. Devuelve true mientras quede trabajo
+  // Una vuelta: dos turnos más hacia atrás. Devuelve true mientras quede trabajo
   bool paso() {
     if (!activo) return false;
-    switch (E) {
-    case 12: vuelta<12>(); break;
-    case 19: vuelta<19>(); break;
-    default: vuelta<0>();
+    switch (bits_fila) {
+      case 12:
+        vuelta<12>();
+        break;
+      case 19:
+        vuelta<19>();
+        break;
+      default:
+        vuelta<0>();
     }
     return activo;
   }
   // Turnos hasta la captura con juego perfecto; 255 = nunca. Vale cuando paso() ya dio false
-  int t(const Estado &s) const {
-    int a = s.h[0], b = s.h[1], c = s.h[2], r = 255;
-    if (s.tipo == 0) return T0[(u64)indice(a, b, c) * N + s.p];
-    if (s.tipo == 2) return t2(a, b, c, s.p, 255);
-    for (int i = 0; i < nv[a]; i++)
-      for (int j = 0; j < nv[b]; j++)
-        for (int k = 0; k < nv[c]; k++) r = t2(vec[a][i], vec[b][j], vec[c][k], s.p, r);
-    return r;
+  int turnos(const Estado& s) const {
+    int a = s.cazadora[0], b = s.cazadora[1], c = s.cazadora[2], menos_turnos = 255;
+    if (s.tipo == 0) return T0[(u64)indice(a, b, c) * N + s.presa];
+    if (s.tipo == 2) return turnos_tipo_2(a, b, c, s.presa, 255);
+    for (int i = 0; i < n_vecinos[a]; i++)
+      for (int j = 0; j < n_vecinos[b]; j++)
+        for (int k = 0; k < n_vecinos[c]; k++)
+          menos_turnos =
+              turnos_tipo_2(vecinos[a][i], vecinos[b][j], vecinos[c][k], s.presa, menos_turnos);
+    return menos_turnos;
   }
 
-private:
-  int E;                        // bits por fila: una columna de margen ademas de las del mundo
-  int turno;                    // el ultimo que se ha calculado
-  bool activo, cambio;          // queda trabajo; esta vuelta ha cambiado algun S2
-  u8 *T0;                       // [tupla*N+presa]
-  Bits *S0, *S2;                // [tupla]
-  Bits *toca, *tocara;          // [x*N+y]: terceras con las que S2 cambio; simetrica
-  Bits *viva;                   // [c*N+b]: terceras que aun dejan alguna a salvo
-  Bits *movida;                 // [par b,c]: terceras cuyo S0 cambio en esta vuelta
-  Bits *P1;                     // [y*N+x]: S2 cruzado sobre los movimientos de c
-  Bits P2[NR];                  // [x]: P1 cruzado sobre los movimientos de b
-  Bits revisar[NR];             // [b]: terceras que hay que recalcular
-  Bits libres, pares_, impares; // casillas libres; filas pares e impares enteras
-  Bits hasta[NR], cerca[NR], uno[NR]; // casillas 0..n; n y sus vecinas; solo n
-  u32 c3[NR + 1], c2[NR + 1];
-  u8 vec[NR][8], nv[NR];                // vecinas (repite la propia al final) y cuantas son
-  u8 pos[NR], casilla[256];             // de casilla a bit y al reves
-  short alto[NR], bajo[NR], espejo[NR]; // limites de lo que se lee; ver tablas()
+ private:
+  int bits_fila;              // una columna de margen además de las del mundo
+  int turno;                  // el último que se ha calculado
+  bool activo, cambio;        // queda trabajo; esta vuelta ha cambiado algún S2
+  u8* T0;                     // [trío * N + presa]: turnos que aguanta
+  Bits *S0, *S2;              // [trío]
+  Bits *toca, *tocara;        // [x*N+y]: terceras con las que S2 cambió; simétrica
+  Bits* viva;                 // [c*N+b]: terceras que aún dejan alguna casilla a salvo
+  Bits* movida;               // [par b,c]: terceras cuyo S0 cambió en esta vuelta
+  Bits* P1;                   // [y*N+x]: S2 cruzado sobre los movimientos de c
+  Bits P2[TOPE_SITIOS];       // [x]: P1 cruzado sobre los movimientos de b
+  Bits revisar[TOPE_SITIOS];  // [b]: terceras que hay que recalcular
+  Bits libres, filas_pares, filas_impares;  // casillas libres; filas enteras
+  // [n]: casillas de 0 a n; n y sus vecinas; solo n
+  Bits hasta[TOPE_SITIOS], cerca[TOPE_SITIOS], solo[TOPE_SITIOS];
+  u32 trios_antes[TOPE_SITIOS + 1], pares_antes[TOPE_SITIOS + 1];  // ver indice()
+  // las seis vecinas y la propia (que se repite al final), y cuántas son
+  u8 vecinos[TOPE_SITIOS][8], n_vecinos[TOPE_SITIOS];
+  u8 bit_de[TOPE_SITIOS], sitio_de[256];  // de casilla a bit y al revés
+  // límites de lo que se lee; ver prepara_tablas()
+  short vecina_mayor[TOPE_SITIOS], vecina_menor[TOPE_SITIOS], primer_espejo[TOPE_SITIOS];
 
-  // ---------- indices ----------
-  static u64 redondea(u64 n) { return (n + 63) & ~63ull; }
-  static u64 pares(int n) { return (u64)n * (n + 1) / 2; }
-  static u64 tuplas(int n) { return (u64)n * (n + 1) * (n + 2) / 6; }
-  static void ordena(int &a, int &b) {
-    int q = mn(a, b);
-    b = mx(a, b);
-    a = q;
+  // ---------- índices ----------
+  static u64 redondea(u64 n) { return (n + 63) & ~63ull; }  // a múltiplo de 64
+  static u64 n_pares(int n) { return (u64)n * (n + 1) / 2; }
+  static u64 n_trios(int n) { return (u64)n * (n + 1) * (n + 2) / 6; }
+  static void ordena(int& a, int& b) {
+    int menor = minimo(a, b);
+    b = maximo(a, b);
+    a = menor;
   }
+  // puesto del trío: van ordenados por c, luego por b y luego por a
   int indice(int a, int b, int c) const {
     ordena(a, b);
     ordena(b, c);
     ordena(a, b);
-    return c3[c] + c2[b] + a;
+    return trios_antes[c] + pares_antes[b] + a;
   }
   // T2 a partir de T0. Deja de mirar en cuanto sabe que no baja de «tope»
-  int t2(int a, int b, int c, int p, int tope) const {
-    if (p == a || p == b || p == c) return 0;
-    const u8 *f = T0 + (u64)indice(a, b, c) * N;
-    int r = 0;
-    for (int k = 0; k < nv[p]; k++) {
-      r = mx(r, f[vec[p][k]]);
-      if (r + 1 >= tope) return tope;
+  int turnos_tipo_2(int a, int b, int c, int presa, int tope) const {
+    if (presa == a || presa == b || presa == c) return 0;
+    const u8* fila = T0 + (u64)indice(a, b, c) * N;
+    int mayor = 0;
+    for (int k = 0; k < n_vecinos[presa]; k++) {
+      mayor = maximo(mayor, fila[vecinos[presa][k]]);
+      if (mayor + 1 >= tope) return tope;
     }
-    return r + 1;
+    return mayor + 1;
   }
 
   // ---------- 256 bits ----------
-  SIEMPRE Bits y(Bits x, Bits z) { return {x.a & z.a, x.b & z.b}; }
-  SIEMPRE Bits o(Bits x, Bits z) { return {x.a | z.a, x.b | z.b}; }
-  SIEMPRE Bits menos(Bits x, Bits z) { return {x.a & ~z.a, x.b & ~z.b}; }
-  SIEMPRE bool hay(Bits x) {
-    v2 q = x.a | x.b;
+  EN_LINEA Bits y(Bits x, Bits z) { return {x.a & z.a, x.b & z.b}; }        // los de los dos
+  EN_LINEA Bits o(Bits x, Bits z) { return {x.a | z.a, x.b | z.b}; }        // los de cualquiera
+  EN_LINEA Bits menos(Bits x, Bits z) { return {x.a & ~z.a, x.b & ~z.b}; }  // los de x, no de z
+  EN_LINEA bool hay(Bits x) {
+    v2 alguno = x.a | x.b;
 #ifdef __wasm_simd128__
-    return __builtin_wasm_any_true_v128((i8 __attribute__((vector_size(16))))q);
+    return __builtin_wasm_any_true_v128((i8 __attribute__((vector_size(16))))alguno);
 #else
-    return (q[0] | q[1]) != 0;
+    return (alguno[0] | alguno[1]) != 0;
 #endif
   }
-  SIEMPRE void pon(Bits &x, int n) { ((u64 *)&x)[n >> 6] |= 1ull << (n & 63); }
-  SIEMPRE void quita(Bits &x, int n) { ((u64 *)&x)[n >> 6] &= ~(1ull << (n & 63)); }
-  SIEMPRE int menor(Bits x) {
-    u64 q[4] = {x.a[0], x.a[1], x.b[0], x.b[1]};
+  EN_LINEA void pon(Bits& x, int n) { ((u64*)&x)[n >> 6] |= 1ull << (n & 63); }
+  EN_LINEA void quita(Bits& x, int n) { ((u64*)&x)[n >> 6] &= ~(1ull << (n & 63)); }
+  // primer bit a uno, y último. Tiene que haber alguno
+  EN_LINEA int menor(Bits x) {
+    u64 palabras[4] = {x.a[0], x.a[1], x.b[0], x.b[1]};
     int w = 0;
-    while (!q[w]) w++;
-    return w * 64 + __builtin_ctzll(q[w]);
+    while (!palabras[w]) w++;
+    return w * 64 + __builtin_ctzll(palabras[w]);
   }
-  SIEMPRE int mayor(Bits x) {
-    u64 q[4] = {x.a[0], x.a[1], x.b[0], x.b[1]};
+  EN_LINEA int mayor(Bits x) {
+    u64 palabras[4] = {x.a[0], x.a[1], x.b[0], x.b[1]};
     int w = 3;
-    while (!q[w]) w--;
-    return w * 64 + 63 - __builtin_clzll(q[w]);
+    while (!palabras[w]) w--;
+    return w * 64 + 63 - __builtin_clzll(palabras[w]);
   }
-  template <class Fn> SIEMPRE void cada(Bits x, Fn fn) { // llama a fn con cada bit a uno
-    u64 q[4] = {x.a[0], x.a[1], x.b[0], x.b[1]};
+  template <class Fn>
+  EN_LINEA void cada(Bits x, Fn fn) {  // llama a fn con cada bit a uno
+    u64 palabras[4] = {x.a[0], x.a[1], x.b[0], x.b[1]};
     for (int w = 0; w < 4; w++)
-      for (u64 z = q[w]; z; z &= z - 1) fn(w * 64 + __builtin_ctzll(z));
+      for (u64 z = palabras[w]; z; z &= z - 1) fn(w * 64 + __builtin_ctzll(z));
   }
-  SIEMPRE Bits sube(Bits x, int k) {
+  // desplaza los 256 bits k puestos, con k entre 1 y 63
+  EN_LINEA Bits sube(Bits x, int k) {
     v2 cero = {}, c = __builtin_shufflevector(cero, x.a, 0, 2),
        d = __builtin_shufflevector(x.a, x.b, 1, 2);
     return {x.a << k | c >> (64 - k), x.b << k | d >> (64 - k)};
   }
-  SIEMPRE Bits baja(Bits x, int k) {
+  EN_LINEA Bits baja(Bits x, int k) {
     v2 cero = {}, c = __builtin_shufflevector(x.a, x.b, 1, 2),
        d = __builtin_shufflevector(x.b, cero, 1, 2);
     return {x.a >> k | c << (64 - k), x.b >> k | d << (64 - k)};
   }
   // Cada casilla y sus seis vecinas. Puede ensuciar huecos y margen: quien llama los quita.
-  // An: ancho de fila si se conoce al compilar (0 = leer E); con el constante va un 15% mejor
-  template <int An> inline __attribute__((always_inline)) Bits vecinas(Bits x) const {
-    const int e = An ? An : E;
-    Bits d = sube(x, 1), i = baja(x, 1), z = o(x, o(y(i, pares_), y(d, impares)));
-    return o(o(x, o(d, i)), o(sube(z, e), baja(z, e)));
+  // ANCHO: bits_fila si se conoce al compilar (0 = leerlo); con él constante va un 15% mejor
+  template <int ANCHO>
+  inline __attribute__((always_inline)) Bits vecinas(Bits x) const {
+    const int ancho = ANCHO ? ANCHO : bits_fila;
+    Bits derecha = sube(x, 1), izquierda = baja(x, 1);
+    // las que hay que subir y bajar una fila: la propia y la de al lado que toque
+    Bits z = o(x, o(y(izquierda, filas_pares), y(derecha, filas_impares)));
+    return o(o(x, o(derecha, izquierda)), o(sube(z, ancho), baja(z, ancho)));
   }
 
-  // ---------- preparacion ----------
-  void tablas(const Mundo &m) {
+  // ---------- preparación ----------
+  void prepara_tablas(const Mundo& m) {
     const Bits nada = {};
-    int W = m.W, H = m.H, tope = 0;
+    int ancho = m.ancho, alto = m.alto, tope = 0;
     for (int i = 0; i <= N; i++) {
-      c3[i] = tuplas(i);
-      c2[i] = pares(i);
+      trios_antes[i] = n_trios(i);
+      pares_antes[i] = n_pares(i);
     }
-    libres = pares_ = impares = nada;
-    for (int f = 0; f < H; f++)
-      for (int x = 0; x < W; x++) pon(f & 1 ? impares : pares_, f * E + x);
+    libres = filas_pares = filas_impares = nada;
+    for (int f = 0; f < alto; f++)
+      for (int x = 0; x < ancho; x++) pon(f & 1 ? filas_impares : filas_pares, f * bits_fila + x);
     for (int n = 0; n < N; n++) {
-      int c = m.celda[n], z = c / W * E + c % W;
-      pos[n] = z;
-      casilla[z] = n;
-      uno[n] = nada;
-      pon(uno[n], z);
-      pon(libres, z);
+      int celda = m.celda_de[n], bit = celda / ancho * bits_fila + celda % ancho;
+      bit_de[n] = bit;
+      sitio_de[bit] = n;
+      solo[n] = nada;
+      pon(solo[n], bit);
+      pon(libres, bit);
       hasta[n] = libres;
     }
     for (int n = 0; n < N; n++) {
-      nv[n] = m.nv[n];
-      bajo[n] = n;
+      n_vecinos[n] = m.n_vecinos[n];
+      vecina_menor[n] = n;
       cerca[n] = nada;
       for (int k = 0; k < 8; k++) {
-        int q = vec[n][k] = k < nv[n] ? m.v[n][k] : n;
-        cerca[n] = o(cerca[n], uno[q]);
-        bajo[n] = mn(bajo[n], q);
-        tope = mx(tope, q);
+        int vecina = vecinos[n][k] = k < n_vecinos[n] ? m.vecinos[n][k] : n;
+        cerca[n] = o(cerca[n], solo[vecina]);
+        vecina_menor[n] = minimo(vecina_menor[n], vecina);
+        tope = maximo(tope, vecina);
       }
-      alto[n] = tope; // la mayor vecina de cualquiera de 0..n
+      vecina_mayor[n] = tope;  // la mayor vecina de cualquiera de 0..n
     }
-    for (int q = 0; q < N; q++) { // la menor fila de P1 en la que se lee la columna q
-      espejo[q] = q;
+    for (int q = 0; q < N; q++) {  // la menor fila de P1 en la que se lee la columna q
+      primer_espejo[q] = q;
       for (int b = 0; b < N; b++)
-        if (alto[b] >= q) espejo[q] = mn(espejo[q], bajo[b]);
+        if (vecina_mayor[b] >= q) primer_espejo[q] = minimo(primer_espejo[q], vecina_menor[b]);
     }
     for (int n = N - 2; n >= 0; n--)
-      bajo[n] = mn(bajo[n], bajo[n + 1]); // la menor vecina de cualquiera de n..
+      vecina_menor[n] =
+          minimo(vecina_menor[n], vecina_menor[n + 1]);  // la menor vecina de cualquiera de n..
   }
-  // Al empezar solo estan perdidas las casillas de las cazadoras, asi que R es todo lo que ninguna
-  // de las tres alcanza: la primera vuelta sale sin mirar las demas tuplas
-  template <int An> void primera() {
+  // Al empezar solo están perdidas las casillas de las cazadoras, así que R es todo lo que
+  // ninguna de las tres alcanza: la primera vuelta sale sin mirar los demás tríos
+  template <int ANCHO>
+  void primera_vuelta() {
     u64 cuadro = (u64)N * N * 32;
-    __builtin_memset(T0, 255, memoriaFinal(N));
+    __builtin_memset(T0, 255, memoria_final(N));
     __builtin_memset(toca, 0, cuadro);
     __builtin_memset(viva, 0, cuadro);
-    __builtin_memset(movida, 0, pares(N) * 32);
+    __builtin_memset(movida, 0, n_pares(N) * 32);
     turno = 1;
-    maxT = 1;
+    max_turnos = 1;
     cambio = false;
     for (int c = 0; c < N; c++)
-      for (int b = 0; b <= c; b++) primeraFila<An>(c, b);
+      for (int b = 0; b <= c; b++) primeraFila<ANCHO>(c, b);
     activo = cambio;
   }
-  template <int An> __attribute__((noinline)) void primeraFila(int c, int b) {
+  template <int ANCHO>
+  __attribute__((noinline)) void primeraFila(int c, int b) {
     for (int a = 0; a <= b; a++) {
-      int i = c3[c] + c2[b] + a;
-      u8 *f = T0 + (u64)i * N;
-      Bits s = menos(libres, o(uno[a], o(uno[b], uno[c])));
+      int i = trios_antes[c] + pares_antes[b] + a;
+      u8* fila = T0 + (u64)i * N;
+      Bits antes = menos(libres, o(solo[a], o(solo[b], solo[c])));
       Bits r = menos(libres, o(cerca[a], o(cerca[b], cerca[c])));
-      Bits n = y(vecinas<An>(r), s), n2 = y(vecinas<An>(n), s);
-      S0[i] = n;
-      S2[i] = n2;
-      cada(menos(s, n), [&](int z) { f[casilla[z]] = 1; });
-      f[a] = f[b] = f[c] = 0;
-      if (hay(n)) {
-        pon(viva[c * N + b], pos[a]);
-        pon(viva[c * N + a], pos[b]);
+      Bits nuevo_S0 = y(vecinas<ANCHO>(r), antes), nuevo_S2 = y(vecinas<ANCHO>(nuevo_S0), antes);
+      S0[i] = nuevo_S0;
+      S2[i] = nuevo_S2;
+      cada(menos(antes, nuevo_S0), [&](int bit) { fila[sitio_de[bit]] = 1; });
+      fila[a] = fila[b] = fila[c] = 0;
+      if (hay(nuevo_S0)) {
+        pon(viva[c * N + b], bit_de[a]);
+        pon(viva[c * N + a], bit_de[b]);
       }
-      if (hay(menos(s, n2))) apunta(toca, a, b, c);
+      if (hay(menos(antes, nuevo_S2))) apunta(toca, a, b, c);
     }
   }
 
   // ---------- una vuelta ----------
-  // S2 de la tupla (a,b,c) ha cambiado
-  void apunta(Bits *q, int a, int b, int c) {
-    pon(q[c * N + b], pos[a]);
-    pon(q[c * N + a], pos[b]);
-    pon(q[b * N + a], pos[c]);
-    pon(q[b * N + c], pos[a]);
-    pon(q[a * N + c], pos[b]);
-    pon(q[a * N + b], pos[c]);
+  // S2 del trío (a,b,c) ha cambiado
+  void apunta(Bits* donde, int a, int b, int c) {
+    pon(donde[c * N + b], bit_de[a]);
+    pon(donde[c * N + a], bit_de[b]);
+    pon(donde[b * N + a], bit_de[c]);
+    pon(donde[b * N + c], bit_de[a]);
+    pon(donde[a * N + c], bit_de[b]);
+    pon(donde[a * N + b], bit_de[c]);
     cambio = true;
   }
-  template <int An> void vuelta() {
+  // Una rebanada son los tríos con la misma c
+  template <int ANCHO>
+  void vuelta() {
     turno += 2;
     cambio = false;
     __builtin_memset(tocara, 0, (u64)N * N * 32);
-    int s = 0;
+    int pendiente = 0;
     for (int c = 0; c < N; c++) {
-      rebanada<An>(c);
+      rebanada<ANCHO>(c);
       // S2 se cambia en su sitio, cuando ya nadie va a leer esa rebanada en esta vuelta
-      for (int l = c + 1 < N ? bajo[c + 1] : N; s < l; s++) actualiza<An>(s);
+      for (int tope = c + 1 < N ? vecina_menor[c + 1] : N; pendiente < tope; pendiente++)
+        actualiza<ANCHO>(pendiente);
     }
-    Bits *q = toca;
+    Bits* vieja = toca;
     toca = tocara;
-    tocara = q;
-    activo = cambio && turno < 253; // como exacto2.h: a partir de 254 es «nunca»
+    tocara = vieja;
+    activo = cambio && turno < 253;  // como exacto2.h: a partir de 254 es «nunca»
   }
-  // S0 de todas las tuplas (a,b,c) con a<=b<=c
-  template <int An> __attribute__((noinline)) void rebanada(int c) {
+  // S0 de todos los tríos de la rebanada c a los que les ha cambiado algo cerca
+  template <int ANCHO>
+  __attribute__((noinline)) void rebanada(int c) {
     const Bits nada = {};
-    Bits tocan[NR], alguna = nada;
-    for (int q = 0; q < N; q++) { // tocan[b][a]: S2 cambio en (a,b,una vecina de c)
+    Bits tocan[TOPE_SITIOS], alguna = nada;
+    for (int q = 0; q < N; q++) {  // tocan[b][a]: S2 cambió en (a,b,una vecina de c)
       Bits r = nada;
-      for (int k = 0; k < nv[c]; k++) r = o(r, toca[vec[c][k] * N + q]);
+      for (int k = 0; k < n_vecinos[c]; k++) r = o(r, toca[vecinos[c][k] * N + q]);
       tocan[q] = r;
     }
     for (int b = 0; b < N; b++) {
       Bits r = nada;
       if (b <= c) {
-        for (int k = 0; k < nv[b]; k++) r = o(r, tocan[vec[b][k]]);
-        r = y(vecinas<An>(r), viva[c * N + b]);
+        for (int k = 0; k < n_vecinos[b]; k++) r = o(r, tocan[vecinos[b][k]]);
+        r = y(vecinas<ANCHO>(r), viva[c * N + b]);
       }
       revisar[b] = r;
       alguna = o(alguna, r);
@@ -301,106 +333,129 @@ private:
     if (!hay(alguna)) return;
     int q = 0;
     for (int b = 0; b <= c; b++) {
-      Bits f = y(revisar[b], hasta[b]);
-      if (!hay(f)) continue;
-      for (; q <= alto[b]; q++) cruza1<An>(c, q);
-      cruza2<An>(b, f);
-      fila<An>(c, b, f);
+      Bits cuales = y(revisar[b], hasta[b]);
+      if (!hay(cuales)) continue;
+      for (; q <= vecina_mayor[b]; q++) cruza1<ANCHO>(c, q);
+      cruza2<ANCHO>(b, cuales);
+      fila<ANCHO>(c, b, cuales);
     }
   }
-  // Fila q de P1, solo entre la primera y la ultima columna que hacen falta
-  template <int An> __attribute__((noinline)) void cruza1(int c, int q) {
-    Bits g = {};
-    for (int k = 0; k < nv[q]; k++) g = o(g, revisar[vec[q][k]]);
-    g = y(vecinas<An>(g), hasta[q]);
-    if (!hay(g)) return;
-    int x0 = casilla[menor(g)], x1 = casilla[mayor(g)], n = 0;
-    Bits *d = P1 + q * N;
-    const Bits *s[8];
-    for (int k = 0; k < nv[c]; k++) {
-      int e = vec[c][k];
-      if (q <= e) s[n++] = S2 + c3[e] + c2[q];
+  // Fila q de P1, solo entre la primera y la última columna que hacen falta. S2 se guarda una vez
+  // por trío, así que dónde está el de (x,q,vecina) depende de cuál de los tres es mayor
+  template <int ANCHO>
+  __attribute__((noinline)) void cruza1(int c, int q) {
+    Bits columnas = {};
+    for (int k = 0; k < n_vecinos[q]; k++) columnas = o(columnas, revisar[vecinos[q][k]]);
+    columnas = y(vecinas<ANCHO>(columnas), hasta[q]);
+    if (!hay(columnas)) return;
+    int x0 = sitio_de[menor(columnas)], x1 = sitio_de[mayor(columnas)], n = 0;
+    Bits* fila = P1 + q * N;
+    const Bits* origen[8];
+    for (int k = 0; k < n_vecinos[c]; k++) {
+      int vecina = vecinos[c][k];
+      if (q <= vecina) origen[n++] = S2 + trios_antes[vecina] + pares_antes[q];
     }
-    cruza(d, s, n, x0, x1);
-    if (n < nv[c])
-      for (int k = 0; k < nv[c]; k++) { // q mayor que esa vecina: otro orden de indices
-        int e = vec[c][k];
-        const Bits *p = S2 + c3[q];
-        if (q > e)
-          for (int x = x0; x <= x1; x++) d[x] = y(d[x], p[x <= e ? c2[e] + x : c2[x] + e]);
+    cruza(fila, origen, n, x0, x1);
+    if (n < n_vecinos[c])
+      for (int k = 0; k < n_vecinos[c]; k++) {  // q mayor que esa vecina: otro orden de índices
+        int vecina = vecinos[c][k];
+        const Bits* S2_de_q = S2 + trios_antes[q];
+        if (q > vecina)
+          for (int x = x0; x <= x1; x++)
+            fila[x] = y(fila[x],
+                        S2_de_q[x <= vecina ? pares_antes[vecina] + x : pares_antes[x] + vecina]);
       }
-    for (int x = mx(x0, espejo[q]); x <= x1 && x < q; x++) P1[x * N + q] = d[x]; // P1 es simetrica
+    for (int x = maximo(x0, primer_espejo[q]); x <= x1 && x < q; x++)
+      P1[x * N + q] = fila[x];  // P1 es simétrica
   }
-  template <int An> __attribute__((noinline)) void cruza2(int b, Bits f) {
-    Bits g = y(vecinas<An>(f), libres);
-    const Bits *s[8];
-    for (int k = 0; k < nv[b]; k++) s[k] = P1 + vec[b][k] * N;
-    cruza(P2, s, nv[b], casilla[menor(g)], casilla[mayor(g)]);
+  template <int ANCHO>
+  __attribute__((noinline)) void cruza2(int b, Bits cuales) {
+    Bits columnas = y(vecinas<ANCHO>(cuales), libres);
+    const Bits* origen[8];
+    for (int k = 0; k < n_vecinos[b]; k++) origen[k] = P1 + vecinos[b][k] * N;
+    cruza(P2, origen, n_vecinos[b], sitio_de[menor(columnas)], sitio_de[mayor(columnas)]);
   }
-  // d[x] = interseccion de n filas, con x0<=x<=x1
-  static void cruza(Bits *d, const Bits *const *s, int n, int x0, int x1) {
+  // fila[x] = intersección de n filas de origen, con x0<=x<=x1
+  static void cruza(Bits* fila, const Bits* const* origen, int n, int x0, int x1) {
     switch (n) {
-    case 0:
-      for (int x = x0; x <= x1; x++) d[x] = {~v2{}, ~v2{}};
-      break;
-    case 1: cruzaK<1>(d, s, x0, x1); break;
-    case 2: cruzaK<2>(d, s, x0, x1); break;
-    case 3: cruzaK<3>(d, s, x0, x1); break;
-    case 4: cruzaK<4>(d, s, x0, x1); break;
-    case 5: cruzaK<5>(d, s, x0, x1); break;
-    case 6: cruzaK<6>(d, s, x0, x1); break;
-    default: cruzaK<7>(d, s, x0, x1);
+      case 0:
+        for (int x = x0; x <= x1; x++) fila[x] = {~v2{}, ~v2{}};
+        break;
+      case 1:
+        cruzaK<1>(fila, origen, x0, x1);
+        break;
+      case 2:
+        cruzaK<2>(fila, origen, x0, x1);
+        break;
+      case 3:
+        cruzaK<3>(fila, origen, x0, x1);
+        break;
+      case 4:
+        cruzaK<4>(fila, origen, x0, x1);
+        break;
+      case 5:
+        cruzaK<5>(fila, origen, x0, x1);
+        break;
+      case 6:
+        cruzaK<6>(fila, origen, x0, x1);
+        break;
+      default:
+        cruzaK<7>(fila, origen, x0, x1);
     }
   }
-  template <int K> __attribute__((noinline)) static void
-  cruzaK(Bits *__restrict d, const Bits *const *s, int x0, int x1) {
-    const Bits *p[K];
-    for (int k = 0; k < K; k++) p[k] = s[k];
+  template <int CUANTAS>
+  __attribute__((noinline)) static void cruzaK(Bits* __restrict fila, const Bits* const* origen,
+                                               int x0, int x1) {
+    const Bits* p[CUANTAS];
+    for (int k = 0; k < CUANTAS; k++) p[k] = origen[k];
     for (int x = x0; x <= x1; x++) {
       Bits r = p[0][x];
-      for (int k = 1; k < K; k++) r = y(r, p[k][x]);
-      d[x] = r;
+      for (int k = 1; k < CUANTAS; k++) r = y(r, p[k][x]);
+      fila[x] = r;
     }
   }
-  // S0 de las tuplas (a,b,c) con a en f; apunta en T0 las casillas que se pierden en este turno
-  template <int An> __attribute__((noinline)) void fila(int c, int b, Bits f) {
-    int i0 = c3[c] + c2[b], turno_ = turno;
-    Bits ch = {};
-    cada(f, [&](int z) {
-      int a = casilla[z], i = i0 + a;
-      const u8 *v = vec[a];
+  // S0 de los tríos (a,b,c) con a en 'cuales'; apunta en T0 las casillas que se pierden en este
+  // turno
+  template <int ANCHO>
+  __attribute__((noinline)) void fila(int c, int b, Bits cuales) {
+    int i0 = trios_antes[c] + pares_antes[b], este_turno = turno;
+    Bits cambian = {};
+    cada(cuales, [&](int bit) {
+      int a = sitio_de[bit], i = i0 + a;
+      const u8* v = vecinos[a];
       Bits r = P2[v[0]];
       for (int k = 1; k < 7; k++) r = y(r, P2[v[k]]);
-      Bits s = S0[i], n = y(vecinas<An>(r), s), d = menos(s, n);
-      if (!hay(d)) return;
-      u8 *t = T0 + (u64)i * N;
-      cada(d, [&](int p) { t[casilla[p]] = turno_; });
-      S0[i] = n;
-      pon(ch, z);
-      if (!hay(n)) {
-        quita(viva[c * N + b], z);
-        quita(viva[c * N + a], pos[b]);
+      Bits antes = S0[i], ahora = y(vecinas<ANCHO>(r), antes), perdidas = menos(antes, ahora);
+      if (!hay(perdidas)) return;
+      u8* fila = T0 + (u64)i * N;
+      cada(perdidas, [&](int p) { fila[sitio_de[p]] = este_turno; });
+      S0[i] = ahora;
+      pon(cambian, bit);
+      if (!hay(ahora)) {
+        quita(viva[c * N + b], bit);
+        quita(viva[c * N + a], bit_de[b]);
       }
     });
-    if (hay(ch)) {
-      movida[c2[c] + b] = ch;
-      maxT = mx(maxT, turno);
+    if (hay(cambian)) {
+      movida[pares_antes[c] + b] = cambian;
+      max_turnos = maximo(max_turnos, turno);
     }
   }
-  // S2 de las tuplas de la rebanada c cuyo S0 ha cambiado
-  template <int An> __attribute__((noinline)) void actualiza(int c) {
+  // S2 de los tríos de la rebanada c cuyo S0 ha cambiado
+  template <int ANCHO>
+  __attribute__((noinline)) void actualiza(int c) {
     for (int b = 0; b <= c; b++) {
-      Bits f = movida[c2[c] + b];
-      int i0 = c3[c] + c2[b];
-      if (!hay(f)) continue;
-      movida[c2[c] + b] = Bits{};
-      cada(f, [&](int z) {
-        int a = casilla[z], i = i0 + a;
-        Bits s = S2[i], n = y(vecinas<An>(S0[i]), s);
-        if (!hay(menos(s, n))) return;
-        S2[i] = n;
+      Bits cuales = movida[pares_antes[c] + b];
+      int i0 = trios_antes[c] + pares_antes[b];
+      if (!hay(cuales)) continue;
+      movida[pares_antes[c] + b] = Bits{};
+      cada(cuales, [&](int bit) {
+        int a = sitio_de[bit], i = i0 + a;
+        Bits antes = S2[i], ahora = y(vecinas<ANCHO>(S0[i]), antes);
+        if (!hay(menos(antes, ahora))) return;
+        S2[i] = ahora;
         apunta(tocara, a, b, c);
-        maxT = turno + 1;
+        max_turnos = turno + 1;
       });
     }
   }

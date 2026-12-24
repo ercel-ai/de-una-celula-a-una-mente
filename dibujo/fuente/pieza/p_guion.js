@@ -41,7 +41,8 @@ const di = (h) => {
   },
   dice = di;
 const cuantos = (n) => `<b>${miles(n)}</b>`;
-// La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más casas. Se le dice aquí, a mano: es una suposición, no una medida.
+// La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más
+// casas. Se le dice aquí, a mano: es una suposición, no una medida.
 // En los exámenes de adivinar no se usa. En las pruebas a ciegas sí: comparan la página entera
 const FRECUENTE = new Set(
   'casa cara gato perro pez sol flor árbol coche estrella bicicleta manzana nube luna pájaro avión velero mariposa conejo caballo montaña mano'.split(
@@ -247,7 +248,8 @@ const trabajos = (lista, esp, juicio) => {
 let semillaBase = 1,
   onda = null;
 const azarNuevo = () => window.SEMILLA_DIBUJO || 1 + ((Math.random() * 1e6) | 0);
-// Cuánto pesa la nota que se pone la red y desde dónde reconoce que no le ha salido: por debajo de 0,8, la mitad eran flojos en la prueba a ciegas
+// Cuánto pesa la nota que se pone la red y desde dónde reconoce que no le ha salido: por debajo de
+// 0,8, la mitad eran flojos en la prueba a ciegas
 const valor = (n) => Math.exp(0.8 * Math.max(-3, n)),
   FLOJO = 0.8;
 const lanzaOnda = (t) => {
@@ -658,7 +660,8 @@ const verTodo = () => {
   mente.suma(js, tandaN);
   cuentaTodo = 1;
 };
-// Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo lo dibujado: las mismas multiplicaciones
+// Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo lo
+// dibujado: las mismas multiplicaciones
 // por segundo y unas cuarenta veces menos dibujos. Los que están a medias siguen donde iban
 let muro = null,
   olvida = false,
@@ -723,7 +726,8 @@ const cerca = () => {
   if (ia && dichoIA) di(dichoIA);
 };
 // La película: se cuenta sola hasta que alguien toca
-// Los dos trazos son siempre los mismos. Lo que imagina la red, no: cada visita empieza con otro número al azar
+// Los dos trazos son siempre los mismos. Lo que imagina la red, no: cada visita empieza con otro
+// número al azar
 const DEMOS = [
   [
     [
@@ -832,7 +836,8 @@ let peli = null,
   dormir = 0,
   dtA = 0;
 const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
-// Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se apagan de peor a mejor
+// Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se
+// apagan de peor a mejor
 let criba = null;
 const cribalos = () => {
   cuentaTodo = 0;

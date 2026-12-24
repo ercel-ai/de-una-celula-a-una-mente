@@ -1,0 +1,40 @@
+30x18 sitios 397 K 6 vel 3 | 797 s, 9.0 ms por jugada
+  g:r/qg.bin:1200              | g:r/qg.bin:400 70/80 44.0s
+  regla:.3:8:16                | g:r/qg.bin:400 51/80 52.7s
+  regla:.6                     | g:r/qg.bin:400 34/80 65.1s
+  mano:1200:1:.6               | g:r/qg.bin:400 13/80 76.7s
+  g:r/qg.bin:1                 | g:r/qg.bin:400 12/80 79.1s
+  g:r/qg.bin:0                 | g:r/qg.bin:400 0/80 0.0s
+30x18 sitios 397 K 6 vel 3 | 167 s, 16.0 ms por jugada
+  g:r/qg.bin:1200              | g:r/d-20.bin:400 80/80 34.6s | mano:400:.15:0 80/80 7.0s
+  regla:.3:8:16                | g:r/d-20.bin:400 62/80 49.0s | mano:400:.15:0 80/80 9.5s
+Thu Dec 24 12:42:18 UTC 2026
+30x18 sitios 396 K 6 vel 3 | 782 s, 8.3 ms por jugada
+  g:r/qg.bin:1200              | g:r/qg.bin:400 75/80 46.8s
+  regla:.3:8:16                | g:r/qg.bin:400 45/80 60.6s
+  regla:.6                     | g:r/qg.bin:400 28/80 64.9s
+  mano:1200:1:.6               | g:r/qg.bin:400 8/80 57.0s
+  g:r/qg.bin:1                 | g:r/qg.bin:400 8/80 68.5s
+  g:r/qg.bin:0                 | g:r/qg.bin:400 0/80 0.0s
+30x18 sitios 396 K 6 vel 3 | 179 s, 15.1 ms por jugada
+  g:r/qg.bin:1200              | g:r/d-20.bin:400 79/80 37.9s | mano:400:.15:0 80/80 6.4s
+  regla:.3:8:16                | g:r/d-20.bin:400 58/80 57.9s | mano:400:.15:0 80/80 8.3s
+Thu Dec 24 12:58:19 UTC 2026
+30x18 sitios 388 K 6 vel 3 | 747 s, 8.8 ms por jugada
+  g:r/qg.bin:1200              | g:r/qg.bin:400 66/80 40.6s
+  regla:.3:8:16                | g:r/qg.bin:400 47/80 51.0s
+  regla:.6                     | g:r/qg.bin:400 37/80 48.8s
+  mano:1200:1:.6               | g:r/qg.bin:400 20/80 52.7s
+  g:r/qg.bin:1                 | g:r/qg.bin:400 16/80 82.2s
+  g:r/qg.bin:0                 | g:r/qg.bin:400 1/80 42.2s
+30x18 sitios 388 K 6 vel 3 | 200 s, 17.0 ms por jugada
+  g:r/qg.bin:1200              | g:r/d-20.bin:400 76/80 38.6s | mano:400:.15:0 80/80 6.6s
+  regla:.3:8:16                | g:r/d-20.bin:400 54/80 47.9s | mano:400:.15:0 80/80 10.3s
+Thu Dec 24 13:14:06 UTC 2026
+34x20 sitios 497 K 6 vel 3 | 110 s, 16.0 ms por jugada
+  g:r/qg.bin:1200              | g:r/qg.bin:400 17/32 53.8s
+  regla:.3:8:16                | g:r/qg.bin:400 8/32 72.0s
+26x16 sitios 300 K 6 vel 3 | 35 s, 9.3 ms por jugada
+  g:r/qg.bin:1200              | g:r/qg.bin:400 32/32 24.8s
+  regla:.3:8:16                | g:r/qg.bin:400 28/32 42.5s
+Thu Dec 24 13:16:31 UTC 2026

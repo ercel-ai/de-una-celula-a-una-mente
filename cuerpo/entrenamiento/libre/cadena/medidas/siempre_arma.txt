@@ -1,0 +1,1 @@
+{"casos":100,"brio":0.95,"ayuda":0,"prueba":"arma","limite":30,"bien":100,"total":100,"mediana":6.8,"min":4.5,"max":10.9,"en9":90,"patas":5,"andaba":0.95}

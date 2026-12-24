@@ -3,6 +3,7 @@ la red que se entrena, y el optimizador y el contador de pasos vuelven a cero.
 
     python3 a-cero.py entrada.bin salida.bin
 """
+
 import struct
 import sys
 

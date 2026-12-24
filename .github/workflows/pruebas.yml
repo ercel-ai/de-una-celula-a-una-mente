@@ -15,11 +15,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 clang-format-18
       - run: |
           sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
           sudo update-alternatives --install /usr/bin/wasm-ld wasm-ld /usr/bin/wasm-ld-18 100
-          python3 -m venv .venv && .venv/bin/pip install ziglang==0.17.1 numpy pillow
+          sudo update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-18 100
+          python3 -m venv .venv && .venv/bin/pip install ziglang==0.17.1 numpy pillow black==26.5.1
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright prettier@3.8.1 && npx playwright install --with-deps chromium
+      - run: make formato
       - run: make prueba

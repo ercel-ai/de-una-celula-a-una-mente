@@ -8,25 +8,38 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ![Lo que pasa al arrancarle un trozo](figuras/repara.svg)
 
-**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.
+**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas reciben las mismas heridas y el mismo azar. Dormirse es una regla escrita a mano, igual para todas las células: al nacer o al tocar una herida le quedan 120 pasos despierta, y cada paso gasta uno. Sus dos números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.
 
 | Caso | Parecido | En una de cada diez, menos de | 0,90 o más | Aún se reconoce |
 |---|---|---|---|---|
-| Recién crecida, paso 100 | 0,91 | 0,86 | 1.601 de 2.304 |  |
-| Recién herida: lo que quedaría si la red no hiciera nada | 0,6 | 0,3 | 2 de 2.304 | 2.049 de 2.304 |
-| 100 pasos después de la herida | 0,79 | 0,59 | 714 de 2.304 | 2.131 de 2.304 |
-| 1.900 pasos después de la herida | 0,63 | 0,33 | 67 de 2.304 | 1.870 de 2.304 |
-| Paso 2.000 sin haberla tocado | 0,73 | 0,52 | 143 de 2.304 |  |
-| Sin averías ni memoria larga: recién crecida | 0,89 | 0,83 | 970 de 2.304 |  |
-| Sin averías ni memoria larga: 100 pasos después de la herida | 0,53 | 0,01 | 35 de 2.304 | 1.788 de 2.304 |
-| Sin averías ni memoria larga: 1.900 pasos después | 0,25 | 0 | 0 de 2.304 | 669 de 2.304 |
-| Sin averías ni memoria larga: paso 2.000 sin haberla tocado | 0,34 | 0 | 0 de 2.304 |  |
-| Con memoria larga, sin averías: recién crecida | 0,93 | 0,87 | 1.884 de 2.304 |  |
-| Con memoria larga, sin averías: 100 pasos después de la herida | 0,69 | 0,32 | 395 de 2.304 | 2.058 de 2.304 |
-| Con memoria larga, sin averías: 1.900 pasos después | 0,57 | 0,01 | 141 de 2.304 | 1.756 de 2.304 |
-| Con memoria larga, sin averías: paso 2.000 sin haberla tocado | 0,8 | 0,59 | 560 de 2.304 |  |
+| Recién crecida, paso 100 | 0,91 | 0,86 | 1.503 de 2.304 |  |
+| Recién herida: lo que quedaría si la red no hiciera nada | 0,6 | 0,3 | 3 de 2.304 | 2.090 de 2.304 |
+| Crece, se cura y se duerme (la de la página): 100 pasos después de la herida | 0,8 | 0,65 | 761 de 2.304 | 2.161 de 2.304 |
+| Crece, se cura y se duerme (la de la página): 1.900 pasos después | 0,8 | 0,65 | 746 de 2.304 | 2.161 de 2.304 |
+| Crece, se cura y se duerme (la de la página): paso 2.000 sin haberla tocado | 0,91 | 0,86 | 1.519 de 2.304 |  |
+| Crece y se cura, sin dormirse: 100 pasos después de la herida | 0,8 | 0,65 | 733 de 2.304 | 2.163 de 2.304 |
+| Crece y se cura, sin dormirse: 1.900 pasos después | 0,65 | 0,38 | 56 de 2.304 | 2.032 de 2.304 |
+| Crece y se cura, sin dormirse: paso 2.000 sin haberla tocado | 0,73 | 0,55 | 105 de 2.304 |  |
+| Solo practicó crecer, y se duerme: 100 pasos después de la herida | 0,55 | 0 | 45 de 2.304 | 1.721 de 2.304 |
+| Solo practicó crecer, y se duerme: 1.900 pasos después | 0,54 | 0 | 32 de 2.304 | 1.674 de 2.304 |
+| Solo practicó crecer, y se duerme: paso 2.000 sin haberla tocado | 0,89 | 0,84 | 1.069 de 2.304 |  |
+| Solo practicó crecer, sin dormirse: 100 pasos después de la herida | 0,55 | 0 | 46 de 2.304 | 1.722 de 2.304 |
+| Solo practicó crecer, sin dormirse: 1.900 pasos después | 0,3 | 0 | 0 de 2.304 | 908 de 2.304 |
+| Solo practicó crecer, sin dormirse: paso 2.000 sin haberla tocado | 0,45 | 0 | 1 de 2.304 |  |
 
-«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras 35. Es una medida más blanda, añadida después de ver la red anterior y antes de medir estas. Las tres redes comparten las 5.000 primeras vueltas y tienen 30.000 en total. Programa y casos, en [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md).
+«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras 35. Es una medida más blanda, añadida después de ver la primera red. Las dos redes tienen 51.000 vueltas y comparten las 5.000 primeras. La que «solo practicó crecer» empieza siempre de una célula y nadie la rompe. Lo que se pedía para dar por buena la regla de dormirse se escribió antes de medirla. Programas y casos, en [`entrenamiento/sueno/`](../entrenamiento/sueno/LEEME.md).
+
+### El ensayo que decidió cómo entrenarla
+
+Hasta la vuelta 30.000, antes de las letras de la marca y sin dormirse, hubo tres redes. Con las mismas 2.304 heridas:
+
+| Practicó | 100 pasos después de la herida | 1.900 pasos después | Aún se reconoce | Paso 2.000, sin tocarla |
+|---|---|---|---|---|
+| solo crecer | 0,53 | 0,25 | 29 % | 0,34 |
+| crecer y durar | 0,69 | 0,57 | 76,2 % | 0,8 |
+| crecer, durar y rehacerse | 0,79 | 0,63 | 81,2 % | 0,73 |
+
+«Durar» es seguir viviendo de una vuelta a la siguiente, sin empezar siempre de una célula. De la que hace las tres cosas sale la de ahora. Casos, en [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md).
 
 ### Qué se quita y qué pasa
 
@@ -42,17 +55,27 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 *Primero solo crecer, 5.000 vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.
 
-**Otro examen, escrito aparte.** `entrenamiento/comprueba.cpp` tiene la red programada otra vez, sin instrucciones especiales, y otras heridas: un círculo de 8 células de radio en el paso 200, en 288 letras por red. Doscientos pasos después, el parecido es 0,79 en la red de la página, 0,68 en la de memoria larga sin averías y 0,43 en la que no tiene ninguna de las dos. Las salidas enteras, en `resultados/letras*.txt`.
+**Otro examen, escrito aparte.** `entrenamiento/comprueba.cpp` tiene la red y la regla de dormirse programadas otra vez, sin instrucciones especiales, y otras heridas: un círculo de 8 células de radio en el paso 200, en 288 letras por red. Doscientos pasos después, el parecido es 0,81 en la red de la página, 0,8 si no se duerme y 0,5 en la que solo practicó crecer y no se duerme. En el paso 3.000, 0,81, 0,6 y 0,3. Las salidas enteras, en `resultados/letras*.txt`.
+
+### El símbolo, en nueve placas
+
+Cada placa nace de su célula y tiene sus 128 números y su parcela, que se le da hecha. 64 veces, con las reglas del examen: 100 pasos, una herida de 4 a 12 células de radio y 1.900 pasos más.
+
+| Red | Recién crecido | Recién herido | 100 pasos después | 1.900 después | Acaban en 0,90 o más | Sin dormirse |
+|---|---|---|---|---|---|---|
+| La de la página | 0,93 | 0,8 | 0,9 | 0,9 | 41 de 64 | 53 de 64 |
+| Solo practicó crecer | 0,96 | 0,83 | 0,78 | 0,77 | 0 de 64 | 0 de 64 |
+
+Aquí dormirse resta: 41 en vez de 53. Sin el borde de fuera de las parcelas, el logotipo no sale ([`entrenamiento/placas/`](../entrenamiento/placas/LEEME.md)).
 
 ### Dónde falla
 
-- Se va deformando con el tiempo. Recién heridas se reconocen 2.049 de 2.304; 100 pasos después, 2.131; al final, 1.870. En el paso 2.000 el parecido medio baja a 0,63, casi lo que dejó la herida, y solo 67 de 2.304 llegan a 0,90. Sin tocarla, 0,73 y 143. Al entrenar casi nunca vivió tanto: como mucho 2 de cada 100 correcciones le llegaron con más de 1.000 pasos vividos (calculado repitiendo su sorteo).
+- No se cura del todo. Tras la herida el parecido medio vuelve a 0,80, no al 0,91 de recién crecida, y solo 746 de 2.304 llegan a 0,90. Lo que no repone en los 120 pasos que pasa despierta se queda así.
+- Que dure no lo ha aprendido ella: es la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Se intentó cuatro veces que aprendiera a durar tanto, y no salió.
 - 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
-- El logotipo nunca le sale perfecto: 0,83 recién crecido, y ninguna de las 64 veces llega a 0,90. Curado, 0,76. En el paso 2.000, 0,70. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,94 y 64 de 64.
-- Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos practicaron, saca 0,90; la que solo aprendió a crecer, 0,94.
-- Sin tocarla se conserva peor que la que no vio averías: 0,73 en el paso 2.000 frente a 0,80. No se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84. Tras la herida acaban en 0,90 o más 67 de 2.304, y 141 en la que no vio averías, aunque de media esa queda peor, 0,57 frente a 0,63.
-- Las peores letras al final: L 0,34, C 0,50, N 0,51, ¿ 0,52, D 0,53, Y 0,55.
-- Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,70; con radio de 4 a 6, a 0,86.
+- El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64.
+- Las peores letras al final: logotipo 0,75, ¿ 0,79, r 0,79, C 0,79, c 0,80, e 0,81.
+- Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,73; con radio de 4 a 6, a 0,86.
 
 ## La que anda
 
@@ -175,10 +198,10 @@ La última columna engaña: la marcha de 13 números llega a esa velocidad casi 
 | Lo mismo, con los mensajes cortados | 33 de 100 | 25,7 | 38,2 | Sin ayudas. La misma red, sin mensajes entre piezas desde que se le arranca. |
 | Lo mismo, con la red de esa pata apagada | 72 de 100 | 9,5 | 38,9 | Sin ayudas. La pata no se mueve: es el cuerpo el que va a buscarla. |
 | Si el cuerpo se va y no la espera, la pata lo alcanza | 94 de 100 | 10,3 | 34,6 | Con las ayudas de la pieza. La luz está tan lejos que el cuerpo no para de andar. |
-| Desmontada entera, con las ayudas de la pieza | 100 de 100 | 7,1 | 11,3 | Con las ayudas. En la obra, con el motor de ahora: 6,5 segundos de mediana, y la peor, 9,8. |
+| Desmontada entera, con las ayudas de la pieza | 100 de 100 | 7,1 | 11,3 | Con las ayudas. En la obra, con el motor de ahora: 6,7 segundos de mediana, y la peor, 10,6. |
 | Con las ayudas y los mensajes cortados | 0 de 100 |  |  |  |
 | Con las ayudas y la red de las patas apagada | 12 de 100 | 28,2 | 29,9 |  |
-| Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8 | Con las ayudas. En la obra, con el motor de ahora: 5,6 segundos de mediana, y la peor, 9,3. |
+| Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8 | Con las ayudas. En la obra, con el motor de ahora: 5,6 segundos de mediana, y la peor, 8,7. |
 | Una pata, con las ayudas y los mensajes cortados | 44 de 100 | 25 | 37,7 |  |
 | Una pata, con las ayudas y su red apagada | 100 de 100 | 9,1 | 13 |  |
 
@@ -193,9 +216,9 @@ A la red y a la fórmula se les suma el azar en los gestos que lleva la página,
 
 Así que para volver a montarse tampoco hace falta una red. La nuestra tarda menos, y no usa el reloj común que la fórmula necesita. La idea de probarlo es de un juez de IA. El programa y las medidas, en [`cuerpo/entrenamiento/controles/montarse/`](../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
-### Cuerpos que nunca practicó
+### En otros cuerpos
 
-Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. 192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba. En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas, y ninguna es de las que practicó. A cada centro se le dice hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de 18 números, sin volver a ajustarla. Juega con ventaja: un reloj común, el rumbo en cada pata y cuántas hay. Donde hay varios centros, van unidos en una sola criatura. Una pata del revés está girada media vuelta, con la rodilla hacia abajo.
+Practicó con un centro, de tres a seis patas iguales; con dos, tres y cuatro centros, hasta diez patas iguales, todas del derecho. Aquí se le ponen otros. Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, la misma red después de practicar otro rato con cuerpos de dos, tres y cuatro centros; con seis, nunca. 192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba. En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas. 43 de los 192 son como los que practicó, con otras medidas; los demás, no. Con varios centros, a uno solo, sorteado, se le dice hacia dónde está la luz. A los otros se les dice que no la ven y cuántos centros tocan. Los centros se oyen entre sí a volumen entero; a sus patas, como siempre, a un tercio. La fórmula es la misma de siempre, dos marchas de 18 números, sin volver a ajustarla; con varios centros, cada uno va medio paso detrás del anterior. Juega con ventaja: se le dan un reloj común, el rumbo en cada pata, cuántas hay, en qué ángulo está cada una y cuáles faltan. Y con varios centros se le añade una regla: cada centro repite el rumbo que oye del vecino más cercano al que la ve. Donde hay varios centros, van unidos en una sola criatura. Una pata del revés está girada media vuelta, con la rodilla hacia abajo.
 
 | Cuerpo | La red anda | A (m/s) | Sin mensajes | La fórmula anda | A (m/s) |
 |---|---|---|---|---|---|
@@ -204,25 +227,40 @@ Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas
 | Diez patas | 192 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,03 |
 | Doce patas | 192 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,03 |
 | Cada pata de un tamaño | 190 de 192 | 0,83 | 0 de 192 | 190 de 192 | 0,96 |
-| Dos centros unidos, ocho patas | 192 de 192 | 0,95 | 0 de 192 | 192 de 192 | 1,11 |
-| Tres centros unidos, nueve patas | 192 de 192 | 0,93 | 0 de 192 | 192 de 192 | 1,09 |
-| Cuatro centros en fila, ocho patas | 185 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,02 |
-| Seis centros en fila, doce patas | 189 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,08 |
-| Todo al azar | 169 de 192 | 0,76 | 0 de 192 | 179 de 192 | 0,95 |
+| Dos centros unidos, ocho patas | 192 de 192 | 0,91 | 0 de 192 | 192 de 192 | 1,11 |
+| Tres centros unidos, nueve patas | 192 de 192 | 0,91 | 0 de 192 | 192 de 192 | 1,1 |
+| Cuatro centros en fila, ocho patas | 190 de 192 | 0,77 | 0 de 192 | 192 de 192 | 1,02 |
+| Seis centros en fila, doce patas | 190 de 192 | 0,77 | 0 de 192 | 192 de 192 | 1,07 |
+| Todo al azar | 167 de 192 | 0,75 | 0 de 192 | 179 de 192 | 0,95 |
 | Seis patas, dos del revés | 156 de 192 | 0,64 | 0 de 192 | 189 de 192 | 0,87 |
 | Una pata colgada de otra | 141 de 192 | 0,71 | 0 de 192 | 169 de 192 | 0,83 |
 | Cinco patas, una del revés | 128 de 192 | 0,56 | 0 de 192 | 161 de 192 | 0,76 |
 | Las cinco patas al mismo lado | 1 de 192 | 0,18 | 0 de 192 | 30 de 192 | 0,23 |
 
-Los sorteados, según lo raros que son:
+De los 43 sorteados que se parecen a los que practicó andan 42; de los otros 149, 125. Según lo raros que son:
 
 | Sorteados al azar | Cuerpos | La red anda | La fórmula anda |
 |---|---|---|---|
-| Solo cambia cuántas patas y centros tiene | 73 | 73 | 73 |
-| Además, cada pata de un tamaño | 59 | 55 | 57 |
-| Con una pata del revés, colgada de otra o las dos cosas | 60 | 41 | 49 |
+| Solo cambia cuántas patas y centros tiene | 73 | 72 | 73 |
+| Además, cada pata de un tamaño | 59 | 53 | 57 |
+| Con una pata del revés, colgada de otra o las dos cosas | 60 | 42 | 49 |
 
-Con otro sorteo, la red anda en 164 de 192, y la fórmula, en 178. La fórmula va más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en 180 de los sorteados, pero solo en 115 con una pata del revés y en 2 con todas al mismo lado. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.
+Con otro sorteo, la red anda en 167 de 192, y la fórmula, en 178. La fórmula va de media más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en 183 de los sorteados, pero solo en 110 con una pata del revés y en 2 con todas al mismo lado. A la red le pasa lo contrario: sin nada de azar anda en 119, y con doce patas en un solo centro, en ninguno. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.
+
+**Quién ve la luz, con varios centros.** Cuántos andan, de 192:
+
+|  | Al azar | Tres centros | Seis en fila |
+|---|---|---|---|
+| La red, uno solo | 167 | 192 | 190 |
+| Sin mensajes | 0 | 0 | 0 |
+| La red, todos | 167 | 192 | 192 |
+| La red de antes, uno solo | 30 | 5 | 1 |
+| La red de antes, todos | 169 | 192 | 189 |
+| La fórmula, uno solo | 90 | 58 | 5 |
+| Y con la regla que lo repite | 179 | 192 | 192 |
+| La fórmula, todos | 179 | 192 | 192 |
+
+La red de antes no sabía hacerlo: de los 159 sorteados con varios centros, con uno solo viendo la luz andaban 5, y ahora andan 142. Practicó 29 minutos más imitando a la de antes, que los movía con todos los centros viendo la luz. Con cuerpos de hasta tres centros no bastaba: el de seis andaba en 130 de 192. Practicando lo mismo que esta, pero sin los de cuatro, en 152. Con tres, ningún centro practica oír el aviso de uno que tampoco la ve y pasárselo a otro. Con cuatro, sí. Es un entrenamiento de cada tipo. A una fórmula le basta una regla de una línea que repita el rumbo. La red de varios centros va aparte y no sustituye a la de la página: volcada se levanta 342 veces de 384, y la de siempre, 361. Antes de entrenarla habíamos escrito que para cambiarla tenía que llegar a 350.
 
 El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí practicó, y aun así con tres falla mucho:
 
@@ -234,7 +272,7 @@ El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí pra
 | Cinco patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
 | Seis patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
 
-**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar 100 de 100 veces, en 6,4 segundos de mediana (la peor, 12,8). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las 100 veces. Una fórmula, con el mismo azar en los gestos, también lo rehace las 100, en 8,9 segundos de mediana. Es la de antes, sin volver a ajustarla, y la peor vez tarda 21,4. Sin ese azar, 7,8 de mediana y 27,4 la peor. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
+**Un ciempiés de seis centros unidos, con sus doce patas sueltas.** Se vuelve a montar 100 de 100 veces, en 8,3 segundos de mediana (la peor, 12,9). Vuelven a quedar dos en cada centro, como antes. Solo un centro ve la luz. A cada pata suelta se le dice hacia dónde queda el centro más cercano al que le falten. Los centros no se separan. Eso sí: 40 de las 100 veces acaba panza arriba y le cuesta levantarse: al minuto, 16 siguen así. En la página, el programa le da la vuelta. Con los mensajes cortados no se rehace ninguna. Una fórmula también lo rehace las 100, en 9,6 segundos de mediana, con todos los centros viendo la luz. La fórmula es la de antes, sin volver a ajustarla, con el mismo azar en los gestos, y la peor vez tarda 14,1. Sin ese azar, 9 de mediana y 16,7 la peor. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
 
 ### Dónde falla
 
@@ -324,6 +362,26 @@ Según revisores de IA, sí. Son dos pruebas a ciegas con comienzos distintos.
 
 Los revisores son IA, como los que la guiaron. Las condiciones, los votos y lo que esta prueba no demuestra, en [`resultados/a-ciegas/`](../resultados/a-ciegas/RESULTADO.md).
 
+### Contra sketch-rnn, la red de Google
+
+Es la red pública de referencia para terminar dibujos (Ha y Eck, 2017). Google publicó una por cosa: las 94 que hay en común suman 234.492.202 números. La nuestra es una sola para 256 cosas, con 4.427.020. A las dos se les dan los mismos 752 comienzos de personas, la primera cuarta parte del trazo, y se les dice qué cosa es. Cuántos dibujos acabados reconoce el juez de fotos, de cada 100, con el margen del 95 % de la diferencia:
+
+|  | La nuestra | sketch-rnn | Diferencia | Gana |
+|---|---|---|---|---|
+| Un intento | 55,3 | 77,3 | -21,9 (-27,4 a -16,5) | sketch-rnn |
+| Eligiendo entre 48, las dos | 80,3 | 74,5 | 5,9 (1,3 a 10,5) | la nuestra |
+| La nuestra entre 48, la suya en su mejor modo: un intento | 80,3 | 77,3 | 3,1 (-1,6 a 7,7) | empate |
+
+Y lo que prefieren ocho revisores de IA, a ciegas:
+
+|  | Votos a la nuestra | A sketch-rnn | Parte de la nuestra | Gana |
+|---|---|---|---|---|
+| Un intento | 93 | 189 | 33 % (23,8 a 42,2) | sketch-rnn |
+| Eligiendo entre 48, las dos | 369 | 195 | 65,4 % (58,7 a 72,2) | la nuestra |
+| La nuestra entre 48, la suya en su mejor modo | 163 | 119 | 57,8 % (48,2 a 66,7) | empate |
+
+Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota. Las reglas se escribieron antes de medir, y los ajustes de sketch-rnn se buscaron a su favor, con el mismo juez que decide. Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../resultados/sketch-rnn/LEEME.md).
+
 ### Dónde falla
 
 - Con el dibujo entero falla 18 de cada 100.
@@ -393,6 +451,15 @@ Los dos números de la regla son lo que pesa cada cosa que suma: a cuántos siti
 
 Sin preferencias no llega ninguna de las dos. Con ellas, basta con que la red ponga una de las dos partes para quedarse muy cerca de la red entera, y la diferencia es de pocas partidas: no se puede decir cuál pone más. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).
 
+| Sin imaginar, mirando qué contestará la presa | En el examen | Segundos | En otros 30 mundos |
+|---|---|---|---|
+| no lo mira | 464 de 480 | 17,9 | 433 de 480 |
+| lo mira, peso 0,3 | 465 de 480 | 15,5 | 451 de 480 |
+| lo mira, peso 0,6 | 474 de 480 | 15,4 | 448 de 480 |
+| lo mira, peso 1 | 476 de 480 | 15,4 | 464 de 480 |
+
+Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno. El 0,3 ya lo llevaba; los otros dos se probaron en el propio examen, así que 476 es la mejor de tres. En esos otros 30 mundos la red gana 477.
+
 Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: 138 millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en 29 de los 30 mundos se escapa desde más del 91 % de las posiciones, si mueve ella primero. En 1, dos bastan.
 
 ### Qué se quita y qué pasa
@@ -414,6 +481,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - Cree que juega mejor de lo que juega: antes de empezar calcula 8,7 segundos y tarda 14,4. En el 92 % de las partidas dice de menos.
 - Al calcular cuánto quedaría si los dos jugaran perfecto falla 0,8 segundos de media. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.
 - Seguir entrenando la red entera la empeoró: de 471 partidas ganadas de 480 a 344 y 426, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las 470 partidas que ganan las dos, tarda 14,2 segundos en vez de 17,7.
+- En el mundo grande de la película, la salida está elegida para que la caza quepa en la escena.
 - No se ha medido contra personas.
 - Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.
 - El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.
@@ -421,6 +489,30 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - La presa que huye sola en la animación la mueve la misma red, imaginando. La presa perfecta solo está en el examen.
 - Solo conoce este juego, en mundos de este tamaño.
 - Las partidas del entrenamiento no se pueden repetir iguales: se usó la hora como semilla.
+
+### En un mundo que no podemos resolver
+
+Es otra red, entrenada desde cero para esto: seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 casillas. Guardar la respuesta de todas las posiciones, como en el examen de arriba, serían miles de billones. Aquí no hay presa perfecta: la mueve la misma red, imaginando 400 futuros. Son 240 partidas en 60 mundos nuevos, con las mismas salidas para todas y dos minutos de límite. El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las 480 partidas de la red y de la mejor regla duran los mismos turnos.
+
+| Quién caza | En dos minutos | En uno | Segundos de media, si la caza |
+|---|---|---|---|
+| La red, imaginando 1.200 futuros | 211 de 240 | 174 | 44 |
+| Nuestra mejor regla a mano: mira qué contestará la presa | 143 de 240 | 89 | 55 |
+| La regla de antes, que no lo mira | 99 de 240 | 53 | 59 |
+| La regla de antes, imaginando 1.200 futuros | 41 de 240 | 20 | 61 |
+| La red, mirando un solo paso | 36 de 240 | 10 | 78 |
+| La red, sin imaginar | 1 de 240 | 1 | 42 |
+
+Salida a salida, en 78 solo caza la red y en 10, solo la regla; en 133, las dos, y en 19, ninguna. Si a la presa la mueve una red anterior, la red caza 235 y la regla, 174. Si la mueve un programa que busca sin red, 240 y 240.
+
+| Casillas del mundo | La red | La mejor regla |
+|---|---|---|
+| 26 por 16 | 32 de 32 | 28 de 32 |
+| 30 por 18 | 211 de 240 | 143 de 240 |
+| 34 por 20 | 17 de 32 | 8 de 32 |
+| 42 por 26 | 1 de 32 | 5 de 32 |
+
+Cuanto mayor es el mundo, más se le escapa, y en el mayor la red ya no le gana a la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../decide/entrenamiento/grande/LEEME.md).
 
 ## Segunda medida
 
@@ -488,7 +580,7 @@ Dos veces más, desde cero, con las mismas órdenes y otras semillas. El examen 
 | 100 pasos después | 78,6 | 77 | 76,6 |
 | 1.900 pasos después | 62,5 | 70,2 | 71,3 |
 | Paso 2.000, sin haberla tocado | 72,7 | 80,1 | 83,5 |
-| Se reconocen, 1.900 pasos después | 1.870 de 2.304 | 2.038 de 2.304 | 2.028 de 2.304 |
+| Se reconocen, 1.900 pasos después |  de 2.304 | 2.038 de 2.304 | 2.028 de 2.304 |
 | Llegan a 0,90, recién crecidas | 1.601 | 1.196 | 1.148 |
 | Llegan a 0,90, 100 pasos después | 714 | 432 | 406 |
 | Llegan a 0,90, 1.900 pasos después | 67 | 88 | 128 |

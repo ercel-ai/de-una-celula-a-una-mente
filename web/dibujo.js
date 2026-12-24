@@ -1,17 +1,21 @@
 // Imagina: una red neuronal que termina lo que empiezas a dibujar.
-// Orden: utilidades GL, sombreadores, la mente (trabajadores), la escena, el guion, los controles y el contrato.
+// Orden: utilidades GL, sombreadores, la mente (trabajadores), la escena, el guion, los controles y
+// el contrato.
 (() => {
   'use strict';
   window.PIEZAS = window.PIEZAS || {};
   let P = null,
     montando = null,
     mia = 0,
-    deshaz = []; // la pieza montada, la que se está montando, la cuenta de montajes y cómo deshacer el que esté a medias
+    // la pieza montada, la que se está montando, la cuenta de montajes y cómo deshacer el que esté
+    // a medias
+    deshaz = [];
   const enLista = (p) => Object.keys(p).map((nombre) => ({ nombre, valores: p[nombre] })),
     pesosDibujo = () => enLista(RED_DIBUJO.pesos()),
     pesosAsi = async () => enLista(await RED_DIBUJO.pesosAsi());
 
-  // se monta a ratos (calma.js), porque suele hacerse mientras se ve otra pieza. pausa() cede el hilo cuando toca y corta si ya no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
+  // se monta a ratos (calma.js), porque suele hacerse mientras se ve otra pieza. pausa() cede el
+  // hilo cuando toca y corta si ya no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
   async function monta(sec, rehaz, pausa, tirar) {
     const Q = new URLSearchParams(location.search),
       PRUEBA = Q.has('prueba');
@@ -77,7 +81,8 @@
     // ---------- utilidades GL ----------
     const CAB =
       '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
-    const prog = (v, f) => CALMA.programa(gl, CAB + v, CAB + f); // se piden todos juntos y se rematan al final, cuando la tarjeta los tiene
+    // se piden todos juntos y se rematan al final, cuando la tarjeta los tiene
+    const prog = (v, f) => CALMA.programa(gl, CAB + v, CAB + f);
     const tex = (w, h, i, f, t, d = null, fil = gl.NEAREST) => {
       const x = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, x);
@@ -105,73 +110,279 @@
       'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
     const CAM =
       'uniform vec3 ojo;uniform mat3 giro;uniform vec2 foco,res;vec4 pro(vec3 p){vec3 q=transpose(giro)*(p-ojo);return vec4(q.xy*foco,0.,-q.z);}';
-    // Cadena de células: cada segmento del trazo pinta las que tienen el centro dentro de él. Muy lejos, la cadena se funde en un hilo de luz.
+    // Cadena de células: cada segmento del trazo pinta las que tienen el centro dentro de él. Muy
+    // lejos, la cadena se funde en un hilo de luz.
     const pHilo = prog(
-      `${CAM}uniform sampler2D ent,tru;uniform float R,minpx,gen,velo;uniform int modo,nU,fe;uniform vec4 fan;uniform float fcur;
-layout(location=0) in vec4 seg;layout(location=1) in vec4 dat;
-out vec2 lp;flat out float Lp,sp0,px,hu,luz,act,fun,sem,punta;
-void main(){int e;vec4 S;float s0,ord=0.;
- if(modo==1){int i=gl_InstanceID%nU;e=gl_InstanceID/nU;S=texelFetch(tru,ivec2(i,0),0);s0=texelFetch(tru,ivec2(i,1),0).x;}
- else{S=seg;s0=dat.x;ord=dat.y;e=int(dat.z);}bool ajeno=modo!=1&&s0<0.;if(ajeno)s0=-1.-s0;
- vec4 a0=texelFetch(ent,ivec2(e,0),0),a1=texelFetch(ent,ivec2(e,1),0),a2=texelFetch(ent,ivec2(e,2),0);
- if(modo==3){if(e!=fe||dat.w!=a2.z){gl_Position=vec4(2,2,2,1);return;}a0=vec4(fan.xy,1.,fan.z);a1=vec4(.55,.62,fan.w,fcur);}
- float cur=modo==2?999.:a1.w,rev=modo==1?1.:clamp(cur-ord,0.,1.);fun=modo==2?a2.w*velo:a1.z*velo;
- gl_Position=vec4(2,2,2,1);if(rev<=0.||fun<.004||a0.w<=0.||(modo==0&&dat.w!=a2.z)||(modo==2&&dat.w!=a2.y))return;
- vec2 a=S.xy,b=mix(a,S.zw,rev);vec4 ca=pro(a0.xyz+vec3(a.x-128.,128.-a.y,0)*a0.w),cb=pro(a0.xyz+vec3(b.x-128.,128.-b.y,0)*a0.w);if(ca.w<8.||cb.w<8.)return;
- vec2 h=res*.5,sa=ca.xy/ca.w*h,sb=cb.xy/cb.w*h;float pu=foco.y*h.y/ca.w*a0.w,rp=max(R*pu,minpx);
- if(max(abs(sa.x)-h.x,abs(sa.y)-h.y)>60.*pu+40.)return;
- vec2 d=sb-sa;float l=length(d);d=l>1e-4?d/l:vec2(1,0);float g=1.+1.6/rp;vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);
- vec2 q=vec2(mix(-rp*g,l+rp*g,c.x),(c.y*2.-1.)*rp*g);gl_Position=vec4((sa+d*q.x+vec2(-d.y,d.x)*q.y)/h,0,1);
- lp=q/rp;Lp=l/rp;sp0=s0*pu/rp;px=rp;float lej=smoothstep(3.2,1.2,R*pu);hu=ajeno?1.02:modo==1?mix(1.02,.72,lej):mix(a1.x,min(1.,a1.x+.34),lej);luz=a1.y*(modo==1?mix(1.1,.42,lej):mix(1.12,1.75,lej))*min(1.,.35+.65*R*pu/minpx);act=modo==1||ajeno?0.:1.3*exp(-max(0.,cur-ord-1.)*.42);punta=float(rev<1.);sem=a2.x;}`,
-      `${GLSL_CELULA}
-in vec2 lp;flat in float Lp,sp0,px,hu,luz,act,fun,sem,punta;uniform float t;out vec4 o;
-vec3 tono(float h){vec3 c=mix(vec3(.05,.08,.75),vec3(.07,.28,1.),smoothstep(0.,.42,h));c=mix(c,vec3(.26,.74,1.),smoothstep(.36,.80,h));return mix(c,vec3(.80,.95,1.),.85*smoothstep(.86,1.05,h));}
-void main(){float w=1.4/px,dl=length(lp-vec2(clamp(lp.x,0.,Lp),0.));
- float m=1.-smoothstep(1.-w,1.+w*.5,dl);vec3 L=tono(hu)*(.62+.5*(1.-dl*dl));L+=vec3(1.,.42,.16)*act*1.5;vec4 hilo=vec4(L*m,m);
- float k=smoothstep(1.7,3.,px);vec4 c=hilo;
- if(k>0.){const float SP=1.72;float s=sp0+lp.x,i=floor(s/SP+.5),x=i*SP-sp0;if(x<0.){i+=1.;x+=SP;}if(x>Lp&&Lp>0.){i-=1.;x-=SP;}
-  vec4 z=vec4(0);if(x>=-1e-3&&x<=Lp+1e-3){float r=ce_h(vec2(i,sem*91.));z=celula(vec2(lp.x-x,lp.y),px,r,hu*.95,act*1.25,vec4(r*2.-1.,sem*2.-1.,0.,-1.),t+r*9.,vec3(0,0,1),.25);}c=mix(hilo,z,k);}
- o=vec4(c.rgb*luz*fun,c.a*fun*min(1.,luz*1.4));}`,
+      `
+        ${CAM}uniform sampler2D ent, tru;
+        uniform float R, minpx, gen, velo;
+        uniform int modo, nU, fe;
+        uniform vec4 fan;
+        uniform float fcur;
+        layout(location = 0) in vec4 seg;
+        layout(location = 1) in vec4 dat;
+        out vec2 lp;
+        flat out float Lp, sp0, px, hu, luz, act, fun, sem, punta;
+        void main() {
+          int e;
+          vec4 S;
+          float s0, ord = 0.;
+          if (modo == 1) {
+            int i = gl_InstanceID % nU;
+            e = gl_InstanceID / nU;
+            S = texelFetch(tru, ivec2(i, 0), 0);
+            s0 = texelFetch(tru, ivec2(i, 1), 0).x;
+          } else {
+            S = seg;
+            s0 = dat.x;
+            ord = dat.y;
+            e = int(dat.z);
+          }
+          bool ajeno = modo != 1 && s0 < 0.;
+          if (ajeno) s0 = -1. - s0;
+          vec4 a0 = texelFetch(ent, ivec2(e, 0), 0), a1 = texelFetch(ent, ivec2(e, 1), 0),
+               a2 = texelFetch(ent, ivec2(e, 2), 0);
+          if (modo == 3) {
+            if (e != fe || dat.w != a2.z) {
+              gl_Position = vec4(2, 2, 2, 1);
+              return;
+            }
+            a0 = vec4(fan.xy, 1., fan.z);
+            a1 = vec4(.55, .62, fan.w, fcur);
+          }
+          float cur = modo == 2 ? 999. : a1.w, rev = modo == 1 ? 1. : clamp(cur - ord, 0., 1.);
+          fun = modo == 2 ? a2.w * velo : a1.z * velo;
+          gl_Position = vec4(2, 2, 2, 1);
+          if (rev <= 0. || fun < .004 || a0.w <= 0. || (modo == 0 && dat.w != a2.z) ||
+              (modo == 2 && dat.w != a2.y))
+            return;
+          vec2 a = S.xy, b = mix(a, S.zw, rev);
+          vec4 ca = pro(a0.xyz + vec3(a.x - 128., 128. - a.y, 0) * a0.w),
+               cb = pro(a0.xyz + vec3(b.x - 128., 128. - b.y, 0) * a0.w);
+          if (ca.w < 8. || cb.w < 8.) return;
+          vec2 h = res * .5, sa = ca.xy / ca.w * h, sb = cb.xy / cb.w * h;
+          float pu = foco.y * h.y / ca.w * a0.w, rp = max(R * pu, minpx);
+          if (max(abs(sa.x) - h.x, abs(sa.y) - h.y) > 60. * pu + 40.) return;
+          vec2 d = sb - sa;
+          float l = length(d);
+          d = l > 1e-4 ? d / l : vec2(1, 0);
+          float g = 1. + 1.6 / rp;
+          vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+          vec2 q = vec2(mix(-rp * g, l + rp * g, c.x), (c.y * 2. - 1.) * rp * g);
+          gl_Position = vec4((sa + d * q.x + vec2(-d.y, d.x) * q.y) / h, 0, 1);
+          lp = q / rp;
+          Lp = l / rp;
+          sp0 = s0 * pu / rp;
+          px = rp;
+          float lej = smoothstep(3.2, 1.2, R * pu);
+          hu = ajeno ? 1.02 : modo == 1 ? mix(1.02, .72, lej) : mix(a1.x, min(1., a1.x + .34), lej);
+          luz = a1.y * (modo == 1 ? mix(1.1, .42, lej) : mix(1.12, 1.75, lej)) *
+                min(1., .35 + .65 * R * pu / minpx);
+          act = modo == 1 || ajeno ? 0. : 1.3 * exp(-max(0., cur - ord - 1.) * .42);
+          punta = float(rev < 1.);
+          sem = a2.x;
+        }`,
+      `
+        ${GLSL_CELULA}
+        in vec2 lp;
+        flat in float Lp, sp0, px, hu, luz, act, fun, sem, punta;
+        uniform float t;
+        out vec4 o;
+        vec3 tono(float h) {
+          vec3 c = mix(vec3(.05, .08, .75), vec3(.07, .28, 1.), smoothstep(0., .42, h));
+          c = mix(c, vec3(.26, .74, 1.), smoothstep(.36, .80, h));
+          return mix(c, vec3(.80, .95, 1.), .85 * smoothstep(.86, 1.05, h));
+        }
+        void main() {
+          float w = 1.4 / px, dl = length(lp - vec2(clamp(lp.x, 0., Lp), 0.));
+          float m = 1. - smoothstep(1. - w, 1. + w * .5, dl);
+          vec3 L = tono(hu) * (.62 + .5 * (1. - dl * dl));
+          L += vec3(1., .42, .16) * act * 1.5;
+          vec4 hilo = vec4(L * m, m);
+          float k = smoothstep(1.7, 3., px);
+          vec4 c = hilo;
+          if (k > 0.) {
+            const float SP = 1.72;
+            float s = sp0 + lp.x, i = floor(s / SP + .5), x = i * SP - sp0;
+            if (x < 0.) {
+              i += 1.;
+              x += SP;
+            }
+            if (x > Lp && Lp > 0.) {
+              i -= 1.;
+              x -= SP;
+            }
+            vec4 z = vec4(0);
+            if (x >= -1e-3 && x <= Lp + 1e-3) {
+              float r = ce_h(vec2(i, sem * 91.));
+              z = celula(vec2(lp.x - x, lp.y), px, r, hu * .95, act * 1.25,
+                         vec4(r * 2. - 1., sem * 2. - 1., 0., -1.), t + r * 9., vec3(0, 0, 1), .25);
+            }
+            c = mix(hilo, z, k);
+          }
+          o = vec4(c.rgb * luz * fun, c.a * fun * min(1., luz * 1.4));
+        }`,
     );
     // Las células del dibujo central, una a una
     const pCel = prog(
-      `${CAM}layout(location=0) in vec4 a;layout(location=1) in vec4 b;out vec2 uv;flat out vec4 e;flat out float px;out vec3 mun;
-void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;e=b;vec4 q=pro(a.xyz);px=a.w*foco.y/max(q.w,.01)*res.y*.5;if(a.w<.02||q.w<4.||b.z<.004){gl_Position=vec4(2,2,2,1);return;}
- float g=1.+2.5/max(px,1.);uv*=g;mun=a.xyz+(giro[0]*uv.x+giro[1]*uv.y)*a.w;gl_Position=pro(mun);}`,
-      `${GLSL_CELULA}
-in vec2 uv;flat in vec4 e;flat in float px;in vec3 mun;uniform float t;uniform vec3 luz;out vec4 o;
-void main(){vec3 q=luz-mun;float d=dot(q,q);vec4 c=celula(uv,px,e.w,e.x,e.y,vec4(sin(e.w*40.),cos(e.w*57.),0.,-1.),t+e.w*20.,normalize(q),900./(1100.+d));if(c.a<=.003)discard;o=c*min(1.,e.z)*vec4(vec3(max(1.,e.z)),1.);}`,
+      `
+        ${CAM}layout(location = 0) in vec4 a;
+        layout(location = 1) in vec4 b;
+        out vec2 uv;
+        flat out vec4 e;
+        flat out float px;
+        out vec3 mun;
+        void main() {
+          uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+          e = b;
+          vec4 q = pro(a.xyz);
+          px = a.w * foco.y / max(q.w, .01) * res.y * .5;
+          if (a.w < .02 || q.w < 4. || b.z < .004) {
+            gl_Position = vec4(2, 2, 2, 1);
+            return;
+          }
+          float g = 1. + 2.5 / max(px, 1.);
+          uv *= g;
+          mun = a.xyz + (giro[0] * uv.x + giro[1] * uv.y) * a.w;
+          gl_Position = pro(mun);
+        }`,
+      `
+        ${GLSL_CELULA}
+        in vec2 uv;
+        flat in vec4 e;
+        flat in float px;
+        in vec3 mun;
+        uniform float t;
+        uniform vec3 luz;
+        out vec4 o;
+        void main() {
+          vec3 q = luz - mun;
+          float d = dot(q, q);
+          vec4 c = celula(uv, px, e.w, e.x, e.y, vec4(sin(e.w * 40.), cos(e.w * 57.), 0., -1.),
+                          t + e.w * 20., normalize(q), 900. / (1100. + d));
+          if (c.a <= .003) discard;
+          o = c * min(1., e.z) * vec4(vec3(max(1., e.z)), 1.);
+        }`,
     );
     // Halo: dónde cree la red que irá la punta del lápiz
     const pHalo = prog(
-      `${CAM}uniform vec4 marco;out vec2 u;void main(){u=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 p=marco.xy+marco.zw*vec2(u.x,-u.y);gl_Position=pro(vec3(p,0.));}`,
-      `in vec2 u;uniform sampler2D m;uniform float k;out vec4 o;void main(){vec2 T=vec2(64.),x=u*T-.5,f=fract(x);f=f*f*(3.-2.*f);float v=texture(m,(floor(x)+f+.5)/T).r;v=1.-exp(-v*1.6);float b=smoothstep(0.,.03,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));o=vec4(mix(vec3(.02,.09,.55),vec3(.30,.75,1.),v)*v*k*b,0.);}`,
+      `
+        ${CAM}uniform vec4 marco;
+        out vec2 u;
+        void main() {
+          u = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+          vec2 p = marco.xy + marco.zw * vec2(u.x, -u.y);
+          gl_Position = pro(vec3(p, 0.));
+        }`,
+      `
+        in vec2 u;
+        uniform sampler2D m;
+        uniform float k;
+        out vec4 o;
+        void main() {
+          vec2 T = vec2(64.), x = u * T - .5, f = fract(x);
+          f = f * f * (3. - 2. * f);
+          float v = texture(m, (floor(x) + f + .5) / T).r;
+          v = 1. - exp(-v * 1.6);
+          float b = smoothstep(0., .03, min(min(u.x, u.y), min(1. - u.x, 1. - u.y)));
+          o = vec4(mix(vec3(.02, .09, .55), vec3(.30, .75, 1.), v) * v * k * b, 0.);
+        }`,
     );
     const pFondo = prog(
       PLENO,
-      `uniform vec3 ojo,luz;uniform mat3 giro;uniform vec2 foco,res;uniform float claro;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p=ojo-r*(ojo.z/r.z);
- vec3 c=mix(vec3(.0045,.0026,.021),vec3(.0009,.0006,.006),smoothstep(.1,1.5,length(u*vec2(.8,1.)+vec2(0,-.1))));
- vec2 g=p.xy/8.,f=fract(g)-.5;float dl=dot(p.xy-luz.xy,p.xy-luz.xy),px=fwidth(g.x),en=smoothstep(150.,110.,max(abs(p.x),abs(p.y)));
- float pt=(1.-smoothstep(.05,.05+px*1.2,length(f)))*(1.-smoothstep(.10,.32,px));
- c+=vec3(.10,.22,.60)*pt*en*claro*(.16+.75*exp(-dl/2600.))*(.6+.4*h2(floor(g)));c+=vec3(.004,.010,.042)*exp(-dl/9000.)*claro;o=vec4(c,1);}`,
+      `
+        uniform vec3 ojo, luz;
+        uniform mat3 giro;
+        uniform vec2 foco, res;
+        uniform float claro;
+        out vec4 o;
+        float h2(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        void main() {
+          vec2 u = gl_FragCoord.xy / res * 2. - 1.;
+          vec3 r = giro * vec3(u / foco, -1.);
+          vec3 p = ojo - r * (ojo.z / r.z);
+          vec3 c = mix(vec3(.0045, .0026, .021), vec3(.0009, .0006, .006),
+                       smoothstep(.1, 1.5, length(u * vec2(.8, 1.) + vec2(0, -.1))));
+          vec2 g = p.xy / 8., f = fract(g) - .5;
+          float dl = dot(p.xy - luz.xy, p.xy - luz.xy), px = fwidth(g.x),
+                en = smoothstep(150., 110., max(abs(p.x), abs(p.y)));
+          float pt =
+              (1. - smoothstep(.05, .05 + px * 1.2, length(f))) * (1. - smoothstep(.10, .32, px));
+          c += vec3(.10, .22, .60) * pt * en * claro * (.16 + .75 * exp(-dl / 2600.)) *
+               (.6 + .4 * h2(floor(g)));
+          c += vec3(.001, .002, .008) * exp(-dl / 9000.) * claro;
+          o = vec4(c, 1);
+        }`,
     );
     // Brillo y color final: los mismos de la portada
     const pBaja = prog(
       PLENO,
-      `uniform sampler2D s;uniform vec2 px;uniform float umb;out vec4 o;vec3 q(vec2 u){vec3 c=min(texture(s,u).rgb,vec3(8.));if(umb>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(umb*.4,umb*1.6,l);}return c;}
- void main(){vec2 u=gl_FragCoord.xy*px;o=vec4((q(u)*4.+q(u+px*vec2(1,1)*.5)+q(u-px*vec2(1,1)*.5)+q(u+px*vec2(-1,1)*.5)+q(u+px*vec2(1,-1)*.5))/8.,1);}`,
+      `
+        uniform sampler2D s;
+        uniform vec2 px;
+        uniform float umb;
+        out vec4 o;
+        vec3 q(vec2 u) {
+          vec3 c = min(texture(s, u).rgb, vec3(8.));
+          if (umb > 0.) {
+            float l = max(c.r, max(c.g, c.b));
+            c *= smoothstep(umb * .4, umb * 1.6, l);
+          }
+          return c;
+        }
+        void main() {
+          vec2 u = gl_FragCoord.xy * px;
+          o = vec4((q(u) * 4. + q(u + px * vec2(1, 1) * .5) + q(u - px * vec2(1, 1) * .5) +
+                    q(u + px * vec2(-1, 1) * .5) + q(u + px * vec2(1, -1) * .5)) /
+                       8.,
+                   1);
+        }`,
     );
     const pSube = prog(
       PLENO,
-      `uniform sampler2D s;uniform vec2 px;out vec4 o;void main(){vec2 u=gl_FragCoord.xy*px;vec2 d=px*2.;vec3 c=texture(s,u).rgb*4.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++)c+=texture(s,u+d*vec2(i,j)).rgb*float((2-abs(i))*(2-abs(j)));o=vec4(c/20.,1);}`,
+      `
+        uniform sampler2D s;
+        uniform vec2 px;
+        out vec4 o;
+        void main() {
+          vec2 u = gl_FragCoord.xy * px;
+          vec2 d = px * 2.;
+          vec3 c = texture(s, u).rgb * 4.;
+          for (int j = -1; j < 2; j++)
+            for (int i = -1; i < 2; i++)
+              c += texture(s, u + d * vec2(i, j)).rgb * float((2 - abs(i)) * (2 - abs(j)));
+          o = vec4(c / 20., 1);
+        }`,
     );
     const pFin = prog(
       PLENO,
-      `uniform sampler2D s,b;uniform vec2 res;uniform float t,velo;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}vec3 halo(vec3 b){return b/(1.+1.1*max(b.r,max(b.g,b.b)))*vec3(.26,.44,.78);}
- void main(){vec2 u=gl_FragCoord.xy/res,c=u-.5;vec2 k=c*dot(c,c)*.006;vec3 x=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b)+halo(texture(b,u).rgb);
- x*=1.-.55*smoothstep(.35,.95,length(c*vec2(1.,.9)));x=aces(x*1.12);x=pow(x,vec3(1./2.2));x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;o=vec4(x*velo,1);}`,
+      `
+        uniform sampler2D s, b;
+        uniform vec2 res;
+        uniform float t, velo;
+        out vec4 o;
+        float h2(vec2 p) {
+          return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+        }
+        vec3 aces(vec3 x) {
+          return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.);
+        }
+        vec3 halo(vec3 b) {
+          return b / (1. + 1.1 * max(b.r, max(b.g, b.b))) * vec3(.09, .16, .30);
+        }
+        void main() {
+          vec2 u = gl_FragCoord.xy / res, c = u - .5;
+          vec2 k = c * dot(c, c) * .006;
+          vec3 x =
+              vec3(texture(s, u + k).r, texture(s, u).g, texture(s, u - k).b) + halo(texture(b, u).rgb);
+          x *= 1. - .55 * smoothstep(.35, .95, length(c * vec2(1., .9)));
+          x = aces(x * 1.12);
+          x = pow(x, vec3(1. / 2.2));
+          x += (h2(gl_FragCoord.xy + fract(t) * 61.) - .5) * .028;
+          o = vec4(x * velo, 1);
+        }`,
     );
 
     // ---------- memoria de los dibujos imaginados ----------
@@ -317,7 +528,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
             );
           (cubos[d >> 3] ??= []).push([X, Y, d]);
         }
-      // de cerca a lejos, por anillos: ordenar cada uno por separado da el mismo orden y no para a nadie
+      // de cerca a lejos, por anillos: ordenar cada uno por separado da el mismo orden y no para a
+      // nadie
       for (const c of cubos)
         if (c) {
           c.sort((p, q) => p[2] - q[2]);
@@ -378,7 +590,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       meta = { x: 0, y: 0, D: 800 },
       paseo = { x: 0, y: 0 };
     let lejos = 0,
-      zoom = 1; // lejos: 0 junto a tu dibujo, 1 para verlo todo
+      zoom = 1,
+      primer = 0; // lejos: 0 junto a tu dibujo, 1 para verlo todo
     const altoVisto = () => (256 * AL) / S;
     const encuadra = () => {
       const h = altoVisto(),
@@ -391,7 +604,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       );
       const D1 = (Hf / FOV) * 1.04;
       const k = lejos;
-      meta.D = Math.exp(mez(Math.log(D0), Math.log(D1), k)) / zoom;
+      meta.D =
+        (Math.exp(mez(Math.log(D0), Math.log(D1), k)) / zoom) *
+        (1 - (vertical ? 0.1 : 0.3) * primer * (1 - k));
       meta.y = -meta.D * FOV * mez(sube, vertical ? 0.1 : 0.03, k) + paseo.y;
       meta.x = paseo.x;
       if (!$('panel').hidden) {
@@ -444,7 +659,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
 
     // ---------- trazos ----------
-    // Coordenadas de la hoja: 0..256, y hacia abajo. La red ve la hoja; si te sales, la hoja crece contigo.
+    // Coordenadas de la hoja: 0..256, y hacia abajo. La red ve la hoja; si te sales, la hoja crece
+    // contigo.
     const trazos = [];
     let hoja = { x: 128, y: 128, k: 1 };
     const aRed = (p) => [(p[0] - hoja.x) * hoja.k + 128, (p[1] - hoja.y) * hoja.k + 128],
@@ -561,7 +777,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
 
     // ---------- la mente: los trabajadores ----------
     const mente = await (async () => {
-      // Un trabajador mira (qué cree que dibujas y dónde iría la punta); los demás imaginan, varios dibujos a la vez cada uno.
+      // Un trabajador mira (qué cree que dibujas y dónde iría la punta); los demás imaginan, varios
+      // dibujos a la vez cada uno.
       const nucleos = navigator.hardwareConcurrency || 4,
         movil = matchMedia('(pointer:coarse)').matches,
         NT = Math.max(1, Math.min(movil ? 4 : 7, nucleos - 1)),
@@ -583,7 +800,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         tirar.push(() => w.terminate());
         return w;
       };
-      // El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha hecho desde el anterior. Se suman las del último segundo
+      // El pulso: cada mensaje de un trabajador trae las multiplicaciones y los dibujos que ha
+      // hecho desde el anterior. Se suman las del último segundo
       const golpes = [],
         apunta = ({ data: d, target: w }) => {
           if (d.ops > 0) golpes.push([performance.now(), d.ops, w, d.acabados || 0]);
@@ -651,7 +869,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           plazo: recuerda ? (peli ? 3200 : 1500) : 12000,
         };
       };
-      // La mirada: para cada punto que dibuja la red, su duda (mapa) y a qué parte del dibujo atiende
+      // La mirada: para cada punto que dibuja la red, su duda (mapa) y a qué parte del dibujo
+      // atiende
       let mir = null;
       const pasoMirada = () => {
         const m = mir;
@@ -674,7 +893,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           }
         }
       };
-      // Orden de los nombres por parecido, según la propia red: el ángulo de cada clase en sus dos direcciones principales
+      // Orden de los nombres por parecido, según la propia red: el ángulo de cada clase en sus dos
+      // direcciones principales
       const W = (await RED_DIBUJO.pesosAsi('hc.weight'))['hc.weight'],
         D = datos.cfg.d,
         ang = new Float32Array(NC);
@@ -840,7 +1060,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         foco: 0,
         viejo: 0,
       });
-    // Cuánto tiene que añadir la red para que valga: mucho si solo hay un trazo, poco si tu dibujo ya está casi hecho
+    // Cuánto tiene que añadir la red para que valga: mucho si solo hay un trazo, poco si tu dibujo
+    // ya está casi hecho
     const umbral = (f) => {
       let l = 0;
       for (let i = 1; i < f.length; i++)
@@ -848,7 +1069,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       return lim(190 - 0.4 * l, 30, 150);
     };
     const orden = () => [...prob.keys()].sort((a, b) => prob[b] - prob[a]);
-    // Si cambia el tamaño de la ventana los sitios son otros: cada uno pasa al que tiene su mismo número
+    // Si cambia el tamaño de la ventana los sitios son otros: cada uno pasa al que tiene su mismo
+    // número
     let sitDe = null;
     const recoloca = () => {
       if (SIT === sitDe) return;
@@ -973,7 +1195,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         e.tf = 1;
       }
     };
-    // Cada borrón y cuenta nueva sube la vuelta del dibujo: los trazos de vueltas anteriores dejan de pintarse
+    // Cada borrón y cuenta nueva sube la vuelta del dibujo: los trazos de vueltas anteriores dejan
+    // de pintarse
     const borra = (e) => {
         e.pts = [];
         e.n = 0;
@@ -1063,7 +1286,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
 
     // ---------- el dibujo central, célula a célula ----------
     const cel = [];
-    const SEP = 4.7,
+    const SEP = 3.5,
       RC = 2.95;
     const nace = (x, y, tipo, o = {}) => {
       const c = {
@@ -1153,7 +1376,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       },
       dice = di;
     const cuantos = (n) => `<b>${miles(n)}</b>`;
-    // La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más casas. Se le dice aquí, a mano: es una suposición, no una medida.
+    // La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más
+    // casas. Se le dice aquí, a mano: es una suposición, no una medida.
     // En los exámenes de adivinar no se usa. En las pruebas a ciegas sí: comparan la página entera
     const FRECUENTE = new Set(
       'casa cara gato perro pez sol flor árbol coche estrella bicicleta manzana nube luna pájaro avión velero mariposa conejo caballo montaña mano'.split(
@@ -1360,7 +1584,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       onda = null;
     const PRUEBA_S = +new URLSearchParams(location.search).get('semilla') || null,
       azarNuevo = () => PRUEBA_S ?? 1 + ((Math.random() * 1e6) | 0);
-    // Cuánto pesa la nota que se pone la red y desde dónde reconoce que no le ha salido: por debajo de 0,8, la mitad eran flojos en la prueba a ciegas
+    // Cuánto pesa la nota que se pone la red y desde dónde reconoce que no le ha salido: por debajo
+    // de 0,8, la mitad eran flojos en la prueba a ciegas
     const valor = (n) => Math.exp(0.8 * Math.max(-3, n)),
       FLOJO = 0.8;
     const lanzaOnda = (t) => {
@@ -1546,7 +1771,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         di(`Duda entre ${nombre(o[0])} y ${nombre(e.c)}.<br>De momento, ${nombre(e.c)}.`);
       else di(`Podría ser casi cualquier cosa.<br>Se queda con ${nombre(e.c)}.`);
     };
-    // Una célula de la red ocupa su sitio: sale de las que ya había, del dibujo elegido o de la nada
+    // Una célula de la red ocupa su sitio: sale de las que ya había, del dibujo elegido o de la
+    // nada
     const ponIA = (x, y, o) => {
       const a = ia,
         bc = a.banco;
@@ -1772,7 +1998,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       mente.suma(js, tandaN);
       cuentaTodo = 1;
     };
-    // Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo lo dibujado: las mismas multiplicaciones
+    // Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo
+    // lo dibujado: las mismas multiplicaciones
     // por segundo y unas cuarenta veces menos dibujos. Los que están a medias siguen donde iban
     let muro = null,
       olvida = false,
@@ -1837,7 +2064,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       if (ia && dichoIA) di(dichoIA);
     };
     // La película: se cuenta sola hasta que alguien toca
-    // Los dos trazos son siempre los mismos. Lo que imagina la red, no: cada visita empieza con otro número al azar
+    // Los dos trazos son siempre los mismos. Lo que imagina la red, no: cada visita empieza con
+    // otro número al azar
     const DEMOS = [
       [
         [
@@ -1882,7 +2110,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const leida = () => T - tDicho >= dicho.replace(/<[^>]+>/g, '').length / 15 + 0.35,
       quietaYleida = () => quietud() && leida(),
       llenoYleido = () => hechos >= NF * 0.97 && leida();
-    // De todos los dibujos lejanos, el que mejor nota tiene, de otra cosa y cuanto más distinta mejor
+    // De todos los dibujos lejanos, el que mejor nota tiene, de otra cosa y cuanto más distinta
+    // mejor
     const sorpresa = () => {
       const o = orden()
           .filter((c) => !vistas.has(c))
@@ -1946,7 +2175,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       dormir = 0,
       dtA = 0;
     const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
-    // Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se apagan de peor a mejor
+    // Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se
+    // apagan de peor a mejor
     let criba = null;
     const cribalos = () => {
       cuentaTodo = 0;
@@ -2043,6 +2273,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         di(
           `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos ${trazos.length > 1 ? 'y todos empiezan con tus trazos' : 'y un solo trazo'}.<br>Ninguno existía hace\u00a0un\u00a0momento.`,
         );
+      primer += ((peli && ia && !lejosA ? 1 : 0) - primer) * (1 - Math.exp(-dt * 1.6));
       cuentaSin();
       lejos += (lejosA - lejos) * (1 - Math.exp(-dt * (lejosA ? 1.5 : 2.6)));
       if (Math.abs(lejosA - lejos) < 0.001) lejos = lejosA;
@@ -2115,7 +2346,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       const R = onda ? onda.t * 900 : 0,
         fo = onda ? 1 - onda.t / 1.6 : 0;
       apaga += ((ia && lejosA === 0 ? 0.62 : 1) - apaga) * (1 - Math.exp(-dt * 3));
-      // la materia responde al puntero sin pulsar; si no hay puntero, una atención lenta la recorre sola
+      // la materia responde al puntero sin pulsar; si no hay puntero, una atención lenta la recorre
+      // sola
       const toca = quieto ? 0 : trazando ? 0 : raton.hay ? 1 : 0.45,
         ra = lejos > 0.35 ? cam.D * 0.045 : 46,
         ra2 = 2 * ra * ra;
@@ -3251,7 +3483,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       };
 
     // ---------- el examen, aquí y ahora ----------
-    // 512 dibujos de otras personas que la red no ha visto. De cada uno ve la mitad, dice qué es y lo termina. Primero con memoria y luego sin ella, el mismo tiempo.
+    // 512 dibujos de otras personas que la red no ha visto. De cada uno ve la mitad, dice qué es y
+    // lo termina. Primero con memoria y luego sin ella, el mismo tiempo.
     let exa = null;
     const cargaExamen = () =>
       window.EXAMEN_DIBUJO
@@ -3465,7 +3698,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         `${exa.fase === 'con' ? `Medio dibujo de otra persona. Dice qué es e imagina ${mente.ramas} finales.` : 'Lo mismo sin memoria, y el mismo tiempo.'}<br>Acierta ${cuantos(r.bien)} de ${miles(r.hechos)}.`,
       );
     };
-    // un cuadro que pasa por todos los dibujos que hará falta más tarde, para que la tarjeta los tenga hechos (calma.js). Deja las cuentas como estaban
+    // un cuadro que pasa por todos los dibujos que hará falta más tarde, para que la tarjeta los
+    // tenga hechos (calma.js). Deja las cuentas como estaban
     await CALMA.calienta(
       gl,
       () => {
@@ -3484,7 +3718,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     await pausa();
     return api;
   }
-  // Qué cree la red que es un dibujo a medias, calculado al preguntar, con un trabajador aparte. trazos: [[x,y,x,y…]…] en 0..255; n: cuántos puntos ve.
+  // Qué cree la red que es un dibujo a medias, calculado al preguntar, con un trabajador aparte.
+  // trazos: [[x,y,x,y…]…] en 0..255; n: cuántos puntos ve.
   // El dibujo se encaja entero en la hoja y luego se corta, igual que en el examen
   let ojo = null;
   const mira = (trazos, n = 1e9) => {

@@ -1,4 +1,5 @@
-// Comprobaciones de la página suelta: examen entero, sin memoria, volver a la pestaña, pedir una idea, verlo todo
+// Comprobaciones de la página suelta: examen entero, sin memoria, volver a la pestaña, pedir una
+// idea, verlo todo
 const { chromium } = require('playwright'),
   http = require('http'),
   fs = require('fs'),

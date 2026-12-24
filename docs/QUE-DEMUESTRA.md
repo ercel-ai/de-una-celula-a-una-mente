@@ -25,13 +25,17 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 
 **La red sin búsqueda se queda corta.** Gana 38 si cada cuerpo elige por su cuenta, y 447 si se le deja comparar todas las jugadas de las tres a la vez, mirando un solo paso.
 
-**El rival serio es una buena regla escrita a mano**, que también mira un solo paso: quitarle terreno a la presa y acercarse. Gana 464. Lo que la red y la búsqueda ponen encima es el final: pierden una de 480 en vez de 16, y cazan en 14,4 segundos en vez de 17,9.
+**El rival serio es una buena regla escrita a mano.** La primera mira un solo paso, quitarle terreno a la presa y acercarse, y gana 464. Otra, escrita después para un mundo más grande, mira además qué contestará la presa: gana 465, 474 o 476, según el peso que se le dé a estar cerca. El 476 es el mejor de tres pesos probados en este mismo examen. En otros 30 mundos esa versión gana 464 y la red, 477. Lo que la red y la búsqueda ponen encima es ese final. También cazan antes: en 14,4 segundos, contra 17,9 y 15,4 de las reglas.
 
 **La red no conoce esa regla, pero se le da el dato en que se apoya:** el terreno que le queda a la presa. Para saber cuánto pesa se entrenaron otras desde cero con la misma receta, con el dato y sin él. <!--terreno-->Las que reciben el dato ganan 479, 473, 480 y 480 partidas de 480; las que no, 409, 415 y 398.<!--/terreno--> O sea que ayuda. Sin él la red sigue cazando, pero gana menos que la regla escrita a mano, que sí lo usa.
 
 **El juego es pequeño y se puede resolver entero** a fuerza de cálculo, unos 140 millones de situaciones por mundo. Esa solución está aquí, mueve a la presa y sirve para poner nota. La red no se entrenó con ella, aunque fue una prueba con ella la que nos llevó a darle el terreno.
 
 Lo que corre en la página, WebAssembly con los números redondeados para que se descargue antes, gana 476 en el mismo examen.
+
+**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada a propósito para ponérselo difícil, <!--grande-regla-->143<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: en mundos todavía mayores, de 42 por 26 casillas, la red ya no caza más que la regla ([todas las medidas](RESULTADOS.md#en-un-mundo-que-no-podemos-resolver)).
+
+![Quién caza en un mundo que no podemos resolver](figuras/grande.svg)
 
 ## Quitando las decisiones, una a una
 
@@ -47,7 +51,7 @@ No siempre fue así: en la primera versión los mensajes sobraban, y lo descubri
 
 **Lo que la red hace y las fórmulas no** es pasarse sin reloj común y sin que cada pata sepa el rumbo y cuáles faltan, con los mismos números en cada pieza. Al centro se le dice también cuántas patas le quedan, pero no cuáles, y al primer tramo de una pata suelta, dónde está su cuerpo.
 
-**Se le puede cambiar el cuerpo sin entrenarla más.** Anda en 169 de 192 cuerpos sorteados que nunca practicó, de hasta cuatro centros, todos con el rumbo dicho, y doce patas. La fórmula, con sus pistas, en 179. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
+**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 29 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: 179 y 192. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
 
 ## La que dibuja: aprende qué es un buen dibujo
 
@@ -59,17 +63,19 @@ No siempre fue así: en la primera versión los mensajes sobraban, y lo descubri
 
 **¿Dibuja mejor que la primera?** En una prueba a ciegas, con las condiciones escritas antes de que existiera, otros revisores de IA la prefieren 359 veces de 384, y los dibujos flojos bajan del 60 al 7 %. Son 32 comienzos de cosas muy corrientes; en otra, que hizo quien la entrenó, con 256 de personas y de muchas más cosas, bajan del 57 al 16 %. No se la reconoce más que a la primera, ahí empatan: según esos revisores, los dibujos están mejor hechos. Cambiaron a la vez el tamaño, las notas, la práctica y la forma de elegir, y no sabemos cuánto pone cada cosa.
 
+**¿Y contra la de Google?** sketch-rnn, de 2017, es la red pública de referencia para terminar dibujos: una por cosa, 94 en común, 234 millones de números en total. La nuestra es una sola, con 4,4. Con las reglas escritas antes de medir y 752 comienzos de personas, al primer intento gana la de Google: se reconoce un 77 % de sus dibujos y un 55 % de los nuestros. Eligiendo entre 48, como trabaja la página, gana la nuestra, 80 a 74. Y contra el mejor modo de la suya, que es no elegir, 80 a 77: un empate. Los revisores de IA, a ciegas, dicen lo mismo en los tres casos. [Las reglas, los votos y los dibujos](../resultados/sketch-rnn/LEEME.md).
+
 ## La que escribe: aguanta las heridas
 
 No guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más por letra. Cada célula solo ve a sus ocho vecinas. Se entrena rompiendo letras y dejándolas vivas de una vuelta a otra.
 
-**Romperlas al entrenar sirve.** En el examen, arrancarle un trozo la deja en un 60 % de la letra que toca; 100 pasos después coincide en un 79 %. Entrenada igual pero sin romperlas, en un 69 %. Sin ninguna de las dos cosas, en un 53 %.
+**Romperlas al entrenar sirve.** En el examen, arrancarle un trozo la deja en un 60 % de la letra que toca; 100 pasos después coincide en un 80 %. La que solo practicó crecer, en un 55 %. Para saber qué pone cada cosa se compararon antes tres redes, en la vuelta 30.000. Practicándolo todo, un 79 %. Dejándolas vivas pero sin romperlas, un 69 %. Sin ninguna de las dos cosas, un 53 %.
 
 ![Lo que pasa al arrancarle un trozo a la letra](figuras/repara.svg)
 
-**Con muchos más pasos todas se deforman.** A los 1.900 coincide en un 63 %, poco más de lo que dejó la herida. O sea que aguanta, no mejora: recién heridas se reconocen 89 de cada 100, y al final 81. En las otras dos redes, 76 y 29.
+**Que dure no lo ha aprendido ella: es una regla escrita a mano.** A los 120 pasos de nacer, o de que le toque una herida, cada célula se duerme y deja de cambiar. Así a los 1.900 pasos sigue en un 80 %, y se reconocen 94 de cada 100; recién heridas eran 91. Sin la regla se va deformando y baja a un 65 %. La regla conserva lo que hay, no cura: con ella, la que solo practicó crecer se queda en un 54 %. Se intentó cuatro veces que la red aprendiera a durar tanto, y no salió.
 
-**Entrenada dos veces más desde cero**, a los 100 pasos sale parecido, un 77 % las dos veces. El final cambia más de una vez a otra: un 70 y un 71 %, y se reconocen 88 de cada 100. Las otras dos redes solo se han entrenado una vez.
+**Entrenada dos veces más desde cero** hasta la vuelta 30.000, a los 100 pasos sale parecido, un 77 % las dos veces. El final, sin dormirse, cambia más de una vez a otra: un 70 y un 71 %, y la nuestra, en esa vuelta, un 63 %. Lo de después, hasta la 51.000, y las redes de comparar se han entrenado una sola vez.
 
 ## Cómo aprenden
 

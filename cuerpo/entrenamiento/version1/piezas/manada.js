@@ -1,4 +1,5 @@
-// La manada: cientos de criaturas dibujadas de una vez. Las posturas llegan de los obreros en una textura
+// La manada: cientos de criaturas dibujadas de una vez. Las posturas llegan de los obreros en una
+// textura
 // y la tarjeta gráfica dobla cada pata. Comparte cámara, bruma y suelo con la protagonista.
 function creaManada({ gl, prog, guarda, COMUN, pega, movil, NC }) {
   const NB = 19,

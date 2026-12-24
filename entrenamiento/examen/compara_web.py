@@ -1,12 +1,77 @@
-# python3 compara_web.py web.json : lo que da escribe-examen.js en Node frente a examen.cpp, en los mismos casos y contra los 2.304
-import json,sys,numpy as np
-from resume import lee,paso,U
-W=json.load(open(sys.argv[1])); sal=dict(semilla=W['semilla'],casos=len(W['casos']),filas=[])
-for red in('con','sin'):
-    _,d=lee(f'casos_{red}.csv'); ix={(f,r,t):p for f,r,t,p in zip(*[d[k][d['brazo']=='A'] for k in('forma','rep','paso','parecido')])}; bs={(f,r):b for f,r,b in zip(*[d[k][paso(d,'A',100)] for k in('forma','rep','base_parecido')])}; lz={(f,r):a==f for f,r,a in zip(*[d[k][paso(d,'A',2000)] for k in('forma','rep','se_lee_como')])}
-    for k,t in(('antes',100),('herida',-1),('curada',200),('final',2000)):
-        w=np.array([c[red][k] for c in W['casos']]); m=np.array([bs[c['forma'],c['rep']] if t<0 else ix[c['forma'],c['rep'],t] for c in W['casos']]); tod=np.array(list(bs.values())) if t<0 else d['parecido'][paso(d,'A',t)]
-        fo=np.array([c['forma'] for c in W['casos']]); esp=np.array([ (np.array([v for (f,r),v in bs.items() if f==x]) if t<0 else d['parecido'][paso(d,'A',t,d['forma']==x)]) for x in fo],dtype=object); se=np.sqrt(sum(np.var(e.astype(float)) for e in esp))/len(w) # margen del azar con ese reparto de letras
-        r=dict(red=red,momento=k,web=round(float(w.mean()),4),nativo_mismos=round(float(m.mean()),4),nativo_todos=round(float(tod.mean()),4),margen95=round(float(1.96*se),4),bien_web=round(100*float((w>=U).mean()),1),bien_nativo=round(100*float((tod>=U).mean()),1)); r['dentro']=bool(abs(r['web']-r['nativo_todos'])<=r['margen95']+1e-9); sal['filas'].append(r); print(r)
-    a=np.mean([c[red]['seLee'] for c in W['casos']]); print(red,'se lee web %.3f nativo %.3f'%(a,np.mean(list(lz.values())))); sal['se_lee_'+red]=[round(float(a),4),round(float(np.mean(list(lz.values()))),4)]
-json.dump(sal,open('comprobacion_web_%d.json'%W['semilla'],'w'),indent=1)
+"""Compara el examen que se lanza desde la página con el de examen.cpp.
+
+    python3 compara_web.py web1.json
+
+web1.json es lo que devolvió escribe-examen.js en Node: unos cuantos casos con las dos redes. De
+cada momento se compara su media con la de los mismos casos en examen.cpp y con la de los 2.304, y
+se dice si cabe en el margen del azar. Escribe comprobacion_web_<semilla>.json.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent))
+from examen.resume import UMBRAL, en_el_paso, lee_casos, se_leen
+
+# Cada momento y de dónde sale en el registro: la columna y el paso.
+MOMENTOS = {
+    "antes": ("parecido", 100),
+    "herida": ("base_parecido", 100),
+    "curada": ("parecido", 200),
+    "final": ("parecido", 2000),
+}
+
+
+def compara(red, momento, casos_web, registro):
+    """Una fila de la comparación: un momento de una red."""
+    columna, paso = MOMENTOS[momento]
+    filas = en_el_paso(registro, "A", paso)
+    todos = registro[columna][filas]
+    formas = registro["forma"][filas]
+    por_caso = dict(zip(zip(formas, registro["rep"][filas]), todos))
+
+    web = np.array([caso[red][momento] for caso in casos_web])
+    mismos = np.array([por_caso[caso["forma"], caso["rep"]] for caso in casos_web])
+    # el margen del azar, con el mismo reparto de letras que tocó en la web
+    varianzas = [np.var(todos[formas == caso["forma"]]) for caso in casos_web]
+    margen = 1.96 * np.sqrt(sum(varianzas)) / len(web)
+
+    fila = dict(
+        red=red,
+        momento=momento,
+        web=round(float(web.mean()), 4),
+        nativo_mismos=round(float(mismos.mean()), 4),
+        nativo_todos=round(float(todos.mean()), 4),
+        margen95=round(float(margen), 4),
+        bien_web=round(100 * float((web >= UMBRAL).mean()), 1),
+        bien_nativo=round(100 * float((todos >= UMBRAL).mean()), 1),
+    )
+    fila["dentro"] = bool(abs(fila["web"] - fila["nativo_todos"]) <= fila["margen95"] + 1e-9)
+    return fila
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("uso: python3 compara_web.py web.json")
+    web = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    comparacion = dict(semilla=web["semilla"], casos=len(web["casos"]), filas=[])
+    for red in ("con", "sin"):
+        _, registro = lee_casos(AQUI / f"casos_{red}.csv")
+        for momento in MOMENTOS:
+            fila = compara(red, momento, web["casos"], registro)
+            comparacion["filas"].append(fila)
+            print(fila)
+        en_la_web = float(np.mean([caso[red]["seLee"] for caso in web["casos"]]))
+        nativo = float(se_leen(registro, 2000).mean())
+        print(f"{red} se lee web {en_la_web:.3f} nativo {nativo:.3f}")
+        comparacion[f"se_lee_{red}"] = [round(en_la_web, 4), round(nativo, 4)]
+    salida = AQUI / f"comprobacion_web_{web['semilla']}.json"
+    salida.write_text(json.dumps(comparacion, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

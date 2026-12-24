@@ -14,12 +14,13 @@ Cada una de las nueve placas es una forma más (46 a 54): su célula de partida,
     python3 placas/haz.py 37     # parte el logotipo oficial en placas y parcelas -> placas/placas.npz
     python3 placas/bin.py        # placas/P/: T.bin, S.bin y M.bin con las 55 formas, iguales que los de esta carpeta
     cd placas
-    g++ -O3 -march=native -ffast-math -fopenmp -DHIDN=128 -o ncap nca_p.cpp
-    DESDE=46 COPIA=26 ./ncap prueba.bin 1.2 ../red-ercel-30000.bin 5e-3 1000000 2000000 16 40 68
-    DESDE=46 ./ncap c1.bin 3 prueba.bin 5e-3 1000000 2000000 16 40 68
-    DESDE=46 ./ncap c2.bin 3 c1.bin 1e-3 1000000 2000000 16 60 110      # red-con-placas.bin
+    g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp ../nca.cpp -o nca
+    placas="--formas . --parcelas M.bin --solo-formas 46 54 --solo-genes --lote 16 --baja-ritmo 1000000 2000000"
+    ./nca prueba.bin --desde ../red-ercel-30000.bin --minutos 1.2 $placas --genes-de 26 --ritmo 0.005 --pasos 40 68
+    ./nca c1.bin --desde prueba.bin --minutos 3 $placas --ritmo 0.005 --pasos 40 68
+    ./nca c2.bin --desde c1.bin --minutos 3 $placas --ritmo 0.001 --pasos 60 110      # red-con-placas.bin
 
-7,2 minutos en cuatro núcleos. La de comparar (`sin-averias-con-placas.bin`): las mismas vueltas desde `sin-averias-30000.bin` con `SINAV=1`.
+7,2 minutos en cuatro núcleos. La de comparar (`sin-averias-con-placas.bin`): las mismas vueltas desde `sin-averias-30000.bin` con `--sin-averias --sin-memoria`.
 
 ## Medido (`mide_placas.cpp`, 64 veces, semilla 1, reglas del examen grande)
 | | paso 100 | recién herido | 100 después | 1.900 después | llegan a 0,90 al final | células que vuelven en 100 pasos |
@@ -37,6 +38,19 @@ Para repetir las medidas, desde esta carpeta. La última orden devuelve las parc
     ./mide_placas red-con-placas.bin 64 1 con.json
     ./mide_placas sin-averias-con-placas.bin 64 1 sin.json
     cp own-sin-borde.bin own.bin && ./mide_placas red-con-placas.bin 64 1 sin-borde.json; git checkout own.bin
+
+## Con la red de ahora
+
+Todo lo de arriba es de la red de la vuelta 30.000. La de ahora siguió hasta la 51.000 y se duerme (`../sueno/`). Sus placas practicaron otras 3.000 vueltas partiendo de estas, y están en `../nuevared/placas/`. La misma medida, con las mismas heridas:
+
+| | paso 100 | recién herido | 100 después | 1.900 después | llegan a 0,90 al final | células que vuelven en 100 pasos |
+|---|---|---|---|---|---|---|
+| nueve placas, durmiéndose (la de la página) | 0,93 | 0,80 | 0,90 | 0,90 | 41 de 64 | 74 de cada 100 |
+| nueve placas, sin dormirse | 0,93 | 0,80 | 0,91 | 0,94 | 53 de 64 | 73 de cada 100 |
+| sin el borde de fuera, durmiéndose | 0,79 | 0,69 | 0,73 | 0,73 | 0 de 64 | 75 de cada 100 |
+| sin el borde de fuera, sin dormirse | 0,79 | 0,69 | 0,71 | 0,69 | 0 de 64 | 76 de cada 100 |
+
+Aquí dormirse resta: hay heridas que aún se estaban cerrando cuando se les acaba el tiempo. Y el borde sigue haciendo falta. Las cuatro medidas, en `con.json`, `con_despiertas.json`, `sin-borde.json` y `sin-borde_despiertas.json`. Las dos primeras se repiten con `../sueno/examina.sh`; las otras, igual, con `own-sin-borde.bin` en el sitio de `own.bin`.
 
 La herida no es idéntica a la del examen de una pieza: mismo radio (4 a 12) y mismo criterio (centro sobre la forma), otro sorteo.
 

@@ -1,8 +1,0 @@
-cinco       | manoConAzar  0.95 parados   0 bien 192
-reves       | manoConAzar  0.52 parados  26 bien 115
-dosreves    | manoConAzar  0.69 parados   6 bien 172
-colgada     | manoConAzar  0.73 parados   5 bien 159
-lado        | manoConAzar  0.11 parados 162 bien   2
-ciempies    | manoConAzar  0.93 parados   0 bien 192
-largo       | manoConAzar  1.00 parados   0 bien 192
-azar        | manoConAzar  0.88 parados   6 bien 180

@@ -1,4 +1,5 @@
-// El mismo encargo a la red en ocho momentos de su entrenamiento: primer intento, misma semilla, hoja en blanco
+// El mismo encargo a la red en ocho momentos de su entrenamiento: primer intento, misma semilla,
+// hoja en blanco
 const C = require('./comun.js'),
   fs = require('fs'),
   T = process.env.T ? +process.env.T : 0.62,

@@ -1,106 +1,131 @@
 --- a/entrenador.cpp
 +++ b/entrenador.cpp
-@@ -296,7 +296,9 @@
-       B2 = new Banco(a.otros);
-       trae(a.otros + ".notas", B2->nota, B2->n);
-       trae(a.otros + ".puntos", B2->pun, B2->n);
-+      trae(a.otros + ".nb", B2->nb, B2->n);
-       gr2 = new Grupos(*B2, {}, a.tok, std::min<int64_t>(60000, B2->n), a.sem * 7919 + time(0) + 1);
-+      gr2->flojos = a.flojos;
-       printf("otros %ld\n", (long)B2->n);
+@@ -44,7 +44,7 @@
+   std::string buenos;           // --buenos: un byte por dibujo; se entrena con los que no son 0
+   std::string notas;            // --notas: un byte por dibujo, de 0 a 3 (Dibujo::nota)
+   std::string puntuaciones;     // --puntos: un byte por dibujo; 0, sin puntuación
+-  std::string otros;            // --otros: segundo banco de dibujos, con sus .notas y .puntos
++  std::string otros;            // --otros: segundo banco de dibujos, con sus .notas, .puntos y .nb
+   std::string cabeza;           // --cabeza: no entrena, puntúa los dibujos con esta red pequeña
+   std::string prueba;           // --prueba: un paso con cada lote de este fichero, y acaba
+   std::string vuelca;           // --vuelca: prefijo donde --prueba deja gradientes y pesos
+@@ -328,9 +328,11 @@
+       banco_otros = new Banco(args.otros);
+       trae(args.otros + ".notas", banco_otros->nota, banco_otros->n_dibujos);
+       trae(args.otros + ".puntos", banco_otros->puntuacion, banco_otros->n_dibujos);
++      trae(args.otros + ".nb", banco_otros->puntos_ajenos, banco_otros->n_dibujos);
+       grupos_otros =
+           new Grupos(*banco_otros, {}, args.fichas_lote,
+                      std::min<int64_t>(60000, banco_otros->n_dibujos), args.semilla * 7919 + 1);
++      grupos_otros->flojos = args.flojos;
+       printf("otros %ld\n", (long)banco_otros->n_dibujos);
      }
-     auto ok = lee_buenos(a.buenos, B->n);
-@@ -539,8 +541,8 @@
+     auto buenos = lee_buenos(args.buenos, banco->n_dibujos);
+@@ -607,8 +609,8 @@
        }
-       double x = 0, y = 0, w = 0;
-       for (auto d : dp) {
--        x += d->T;
--        y += std::min(d->hh, d->T);
-+        x += d->T - d->des;
-+        y += std::max(0, std::min(d->hh, d->T) - d->des);
-         w += d->y == d->y && d->hh < d->T;
+       double cuentan = 0, adivinan = 0, puntuados = 0;
+       for (auto d : dibujos) {
+-        cuentan += d->n_fichas;
+-        adivinan += std::min(d->sabe_desde, d->n_fichas);
++        cuentan += d->n_fichas - d->cuenta_desde;
++        adivinan += std::max(0, std::min(d->sabe_desde, d->n_fichas) - d->cuenta_desde);
+         puntuados += d->puntuacion == d->puntuacion && d->sabe_desde < d->n_fichas;  // no es NAN
        }
-       ns[id * 8] = x;
+       fichas_de[id * 8] = cuentan;
 --- a/red.h
 +++ b/red.h
-@@ -145,8 +145,9 @@
- 
- // --- un dibujo ya convertido en fichas ---
+@@ -207,6 +207,7 @@
  struct Dibujo {
--  int T, c, hh, q = 0; /* q: 0 sin nota, 1 bueno, 2 regular, 3 flojo */
--  float y = NAN;       /* nota del maestro, si la hay */
-+  int T, c, hh, des = 0; /* des: desde qué ficha cuenta; lo de antes lo puso otro */
-+  int q = 0;             /* q: 0 sin nota, 1 bueno, 2 regular, 3 flojo */
-+  float y = NAN;         /* nota del maestro, si la hay */
-   float xy[TX][2], ini[TX][2];
-   uint8_t pen[TX];
-   int8_t obp[TX];
-@@ -709,7 +710,7 @@
-     float *gw = g(TB.HPW), *gb = g(TB.HPB);
-     for (int i = 0; i < ns; i++) {
-       const Dibujo& d = *sd[i];
--      for (int k = 0; k < sT[i]; k++) {
-+      for (int k = d.des; k < sT[i]; k++) {
-         int m = so[i] + k;
-         const float* h = H + (size_t)m * D;
-         float z[3];
+   int n_fichas, clase;
+   int sabe_desde;          // desde qué ficha sabe la red qué clase se le pide
++  int cuenta_desde = 0;    // desde qué ficha cuenta; lo de antes no lo puso la red
+   int nota = 0;            // 0 sin nota, 1 bueno, 2 regular, 3 flojo
+   float puntuacion = NAN;  // la del maestro (Args::cabeza), si la hay, en desviaciones típicas
+   float xy[MAX_FICHAS][2], inicio_trazo[MAX_FICHAS][2];  // el punto y el primero de su trazo
+@@ -921,7 +922,7 @@
+     float *g_peso_pluma = grad_de(TABLA.pluma_peso), *g_sesgo_pluma = grad_de(TABLA.pluma_sesgo);
+     for (int i = 0; i < n_dibujos; i++) {
+       const Dibujo& d = *dibujos[i];
+-      for (int k = 0; k < dib_fichas[i]; k++) {
++      for (int k = d.cuenta_desde; k < dib_fichas[i]; k++) {
+         int ficha = dib_inicio[i] + k;
+         const float* est = estado + (size_t)ficha * ANCHO;
+         float logits[3];
 --- a/datos.h
 +++ b/datos.h
-@@ -38,7 +38,7 @@
-   const int64_t* ini;
-   const uint8_t *L, *xy, *pl;
-   std::vector<uint32_t> O;
--  std::vector<uint8_t> nota, pun;  // nota de cada dibujo, si la hay
-+  std::vector<uint8_t> nota, pun, nb;  // nota de cada dibujo, si la hay
+@@ -43,8 +43,9 @@
+   const uint8_t *largo, *xy;     // puntos de cada dibujo; x e y de cada punto, de 0 a 255
+   const uint8_t* salto;          // 1 bit por punto: se llega a él saltando
+   std::vector<uint32_t> inicio;  // primer punto de cada dibujo
+-  // un byte por dibujo, o vacíos: nota (0 a 3, como en Dibujo) y puntuación (1 a 255; 0, sin ella)
+-  std::vector<uint8_t> nota, puntuacion;
++  // un byte por dibujo, o vacíos: nota (0 a 3, como en Dibujo), puntuación (1 a 255; 0, sin
++  // ella) y, en los que terminó la red, cuántos puntos del principio no los puso ella
++  std::vector<uint8_t> nota, puntuacion, puntos_ajenos;
    explicit Banco(const std::string& ruta) {
-     int f = open(ruta.c_str(), O_RDONLY);
-     struct stat e;
-@@ -127,6 +127,11 @@
-   }
- };
+     int fichero = open(ruta.c_str(), O_RDONLY);
+     struct stat info;
+@@ -148,6 +149,11 @@
+ // nunca o desde el principio
  enum Modo { MEZCLA, CIEGO, DICHO };
-+// Lo que lleva letras o números no se pone del revés: despertador, reloj, calculadora, calendario,
-+// coche de policía y señal de stop
-+static bool derecho(int c) {
-+  return c == 1 || c == 29 || c == 142 || c == 143 || c == 206 || c == 232;
+ enum { NUNCA = 999 };  // para Dibujo::sabe_desde: más allá de la última ficha
++// Lo que lleva letras o números no se pone del revés: despertador, reloj, calculadora,
++// calendario, coche de policía y señal de stop (datos.py sí les da la vuelta)
++static bool derecho(int clase) {
++  return clase == 1 || clase == 29 || clase == 142 || clase == 143 || clase == 206 || clase == 232;
 +}
- static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
-   int L = B.L[id];
-   const uint32_t o = B.O[id];
-@@ -134,7 +139,8 @@
-   float x[TX], y[TX];
-   uint8_t p[TX];
+ // Convierte en fichas el dibujo `id` del banco, deformado y colocado al azar en el lienzo
+ static void prepara_dibujo(const Banco& banco, uint32_t id, Azar& azar, Modo modo, Dibujo& d) {
+   int n = banco.largo[id];  // puntos
+@@ -157,7 +163,7 @@
+   uint8_t salto[MAX_FICHAS];
    // giro, espejo, estirón e inclinación
--  double a = z.normal(.07), f = z.u() < .5 ? -1 : 1, ex = exp(z.normal(.07));
-+  double a = z.normal(.07), f = z.u() < .5 && !derecho(B.clase(id)) ? -1 : 1,
-+         ex = exp(z.normal(.07));
-   float sh = z.normal(.05), c = cos(a), sn = sin(a), fx = f * ex, lx = 1e9, ly = 1e9, hx = -1e9,
-         hy = -1e9;
-   for (int i = 0; i < L; i++) {
-@@ -164,7 +170,7 @@
-     y[i] = (y[i] - ly) * e + oy;
+   double angulo = azar.normal(.07);
+-  double espejo = azar.uniforme() < .5 ? -1 : 1;
++  double espejo = azar.uniforme() < .5 && !derecho(banco.clase(id)) ? -1 : 1;
+   double estiron = exp(azar.normal(.07));
+   float inclinacion = azar.normal(.05), coseno = cos(angulo), seno = sin(angulo);
+   float factor_x = espejo * estiron;
+@@ -191,6 +197,7 @@
+     y[i] = (y[i] - min_y) * escala + arriba;
    }
    // punto de más a mitad de un segmento
--  int h = -1;
-+  int nb = B.nb.empty() ? 0 : B.nb[id], h = -1;
-   bool q = z.u() < .35;
-   int i = 1 + int(z.u() * (L - 1));
-   if (q && i < L && !p[i]) {
-@@ -179,6 +185,7 @@
-     p[i] = 0;
-     L++;
-     if (z.u() < .5) h = i + 1;
-+    if (i < nb) nb++;
++  int ajenos = banco.puntos_ajenos.empty() ? 0 : banco.puntos_ajenos[id];
+   int sabe_en_extra = -1;
+   bool con_extra = azar.uniforme() < .35;
+   int extra = 1 + int(azar.uniforme() * (n - 1));
+@@ -206,6 +213,7 @@
+     salto[extra] = 0;
+     n++;
+     if (azar.uniforme() < .5) sabe_en_extra = extra + 1;
++    if (extra < ajenos) ajenos++;
    }
    // fichas: inicio + puntos. Pluma: 0 línea, 1 salto, 2 inicio/fin
-   d.T = L + 1;
-@@ -217,6 +224,9 @@
-   d.hh = h > 0 ? h : r < .17 ? 0 : r < .37 ? 999 : r < .75 ? hs : hu;
-   if (modo == CIEGO) d.hh = 999;
-   if (modo == DICHO) d.hh = 0;
-+  d.des = 0;
-+  if (nb)
-+    d.hh = d.des = std::min(nb, L - 1);  // lo practicado: solo se aprende de lo que añadió la red
+   d.n_fichas = n + 1;
+@@ -249,6 +257,9 @@
+                                    : cualquiera;
+   if (modo == CIEGO) d.sabe_desde = NUNCA;
+   if (modo == DICHO) d.sabe_desde = 0;
++  d.cuenta_desde = 0;
++  if (ajenos)  // lo practicado: solo se aprende de lo que añadió la red
++    d.sabe_desde = d.cuenta_desde = std::min(ajenos, n - 1);
  }
- // Sin deformar, centrado y a 170 de lado, con la cosa dicha desde el principio: para ponerle nota
- static void dibuja_fijo(const Banco& B, uint32_t id, Dibujo& d) {
+ // Sin deformar, centrado y a 170 de lado, con la cosa dicha desde el principio: para puntuarlo. No
+ // pone los objetivos
+@@ -301,7 +312,7 @@
+     lotes.emplace_back(n);
+     for (auto& dibujo : lotes.back()) {
+       // c es la cabecera del dibujo: fichas, clase y, juntos en c[2], sabe_desde (16 bits), la nota
+-      // (2 bits) y la puntuación como la de Banco (8 bits; 0, sin ella)
++      // (2 bits), la puntuación como la de Banco (8 bits; 0, sin ella) y si es de los practicados (1)
+       int c[3];
+       lee(c, 12);
+       dibujo.n_fichas = c[0];
+@@ -309,6 +320,7 @@
+       dibujo.sabe_desde = c[2] & 0xffff;
+       dibujo.nota = c[2] >> 16 & 3;
+       if (int punt = c[2] >> 18 & 255) dibujo.puntuacion = (punt - 1) * (5.f / 254) - 2.5f;
++      if (c[2] >> 26 & 1) dibujo.cuenta_desde = std::min(dibujo.sabe_desde, dibujo.n_fichas - 1);
+       lee(dibujo.xy, 8 * dibujo.n_fichas);
+       lee(dibujo.inicio_trazo, 8 * dibujo.n_fichas);
+       lee(dibujo.pluma, dibujo.n_fichas);
