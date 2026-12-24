@@ -125,13 +125,16 @@ static float peor_caso(const AManoG& regla, const MundoG& m, int n_cazadoras, co
   }
   return peor;
 }
-// Mueve a las cazadoras de s, sin repetir situación. cuantas_mira: jugadas que compara, 256 como
-// mucho
+// Cuántas jugadas puede comparar como mucho. Con más no caza más: ver afina.sh
+#ifndef TOPE_MIRA
+#  define TOPE_MIRA 256
+#endif
+// Mueve a las cazadoras de s, sin repetir situación. cuantas_mira: jugadas que compara
 static void caza_mirando(const AManoG& regla, const MundoG& m, int n_cazadoras, EstadoG& s,
                          const HistoriaG& historia, int cuantas_mira) {
-  static thread_local Jugada lista[256];
+  static thread_local Jugada lista[TOPE_MIRA];
   int n = 0;
-  cuantas_mira = minimo(cuantas_mira, 256);
+  cuantas_mira = minimo(cuantas_mira, TOPE_MIRA);
   mejor_jugada(regla, m, n_cazadoras, s, 2, &historia, -1e9f, lista, cuantas_mira, n);
   if (!n) return;  // todo repetido: se quedan quietas
   int mejor = 0;

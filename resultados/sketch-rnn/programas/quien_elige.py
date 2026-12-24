@@ -12,6 +12,8 @@ Cruza las dos cosas: los 48 finales de cada red, elegidos de cinco maneras.
 
 quien_elige_casos.json.gz: por cada manera de elegir y cada red, qué final se eligió en cada
 comienzo y si el juez lo reconoce, en el orden de terminados.json.
+quien_elige_finales.json.gz: los dibujos que se eligen como en la página, de las dos redes, en el
+mismo orden. Son los puntos que añaden al comienzo.
 """
 
 import gzip
@@ -121,20 +123,25 @@ def cuenta(cual_juez):
     juez = carga_juez(cual_juez)
     cosas = [caso["c"] for caso in terminados]
 
+    def finales(red, cuales):
+        de_cada_caso = [
+            suyos[str(caso["i"])] if red == "suya" else valorados[caso["i"]]["nuestros"]
+            for caso in terminados
+        ]
+        return [final[cual]["p"] for final, cual in zip(de_cada_caso, cuales)]
+
     def aciertos(red, cuales):
-        dibujos = []
-        for caso, cual in zip(terminados, cuales):
-            i = caso["i"]
-            finales = suyos[str(i)] if red == "suya" else valorados[i]["nuestros"]
-            dibujos.append(caso["b"] + finales[cual]["p"])
+        dibujos = [caso["b"] + p for caso, p in zip(terminados, finales(red, cuales))]
         return [int(acierta) for acierta in reconoce(juez, dibujos, cosas)]
 
     guardado = {
         manera: {red: dict(elegidos=l, aciertos=aciertos(red, l)) for red, l in por_red.items()}
         for manera, por_red in elegidos.items()
     }
-    with gzip.open("quien_elige_casos.json.gz", "wt", encoding="utf8") as fichero:
-        json.dump(guardado, fichero, ensure_ascii=False)
+    como_en_la_pagina = {red: finales(red, l) for red, l in elegidos[PAGINA].items()}
+    for nombre, lo_que_hay in (("casos", guardado), ("finales", como_en_la_pagina)):
+        with gzip.open(f"quien_elige_{nombre}.json.gz", "wt", encoding="utf8") as fichero:
+            json.dump(lo_que_hay, fichero, ensure_ascii=False)
 
 
 def de_red(valorados, red, caso, elige_uno):

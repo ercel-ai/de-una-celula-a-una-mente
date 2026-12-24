@@ -216,8 +216,9 @@ export default [
     DISENO,
   ],
   [
-    '# cuerpos practicaron a la vez durante # minutos, con # núcleos de un procesador de servidor y sin tarjeta gráfica.',
-    [CUERPOS, minutos, nucleos],
+    '# cuerpos practicaron a la vez durante # minutos, con # a # núcleos de un procesador de servidor y sin tarjeta gráfica.',
+    [CUERPOS, minutos, 2, nucleos],
+    'los núcleos que se usaron están en las órdenes de los registros',
   ],
   [
     'Entre todos suman # días de práctica simulada, unos # minutos cada uno.',

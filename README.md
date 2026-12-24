@@ -9,9 +9,9 @@
 <!--tabla-->
 |  | Qué hace | Tamaño y entrenamiento | En el examen | Con qué se compara |
 | --- | --- | --- | --- | --- |
-| [Escribe](entrenamiento/FICHA.md) | De una célula hace crecer una letra, y la recompone en parte si se rompe | 8.320 números y 128 por forma (36 formas), 51.000 vueltas | una herida la deja en un 60 % de su letra; 100 pasos después, un 80 %, y a los 1.900, un 80 % | si solo practicó crecer: 55 % a los 100 pasos |
+| [Escribe](entrenamiento/FICHA.md) | De una célula hace crecer una letra, y la recompone en parte si se rompe | 8.320 números y 128 por forma (36 formas), 51.000 vueltas | una herida la deja en un 60 % de su letra; 100 pasos después, un 80 %, y a los 1.900, un 80 %, por una regla escrita a mano que la duerme | a los 100 pasos, si solo practicó crecer, un 55 %; a los 1.900, sin esa regla, un 65 % |
 | [Anda](cuerpo/FICHA.md) | Un cuerpo que aprende a andar y se vuelve a montar | 8.690 números, 44 minutos | va a 0,9 m/s si se le pide 1 (192 cuerpos). Es la mejor de cuatro: las otras, de 0,68 a 0,75 | una regla escrita a mano, con reloj común: 0,95 m/s. Gana la regla |
-| [Dibuja](dibujo/FICHA.md) | Termina de cientos de maneras lo que empiezas | 4.427.020 números, 207 minutos | hace 48 y enseña uno: se reconoce el 80,3 % (752 comienzos de personas) | sketch-rnn, de Google, también con 48: 74,5 %. Con un solo intento gana la suya, 77,3 % contra 55,3 % |
+| [Dibuja](dibujo/FICHA.md) | Termina de cientos de maneras lo que empiezas | 4.427.020 números, 207 minutos | hace 48 y enseña uno: otra red, que solo ve la foto, reconoce el 80,3 % (752 comienzos de personas) | sketch-rnn, de Google, también con 48: 74,5 %. Con un solo intento gana la suya, 77,3 % contra 55,3 %. La nuestra gana por elegir, no por dibujar |
 | [Caza](decide/FICHA.md) | Tres cuerpos a la mitad de velocidad que su presa la rodean | 48.800 números, 34 minutos | 479 de 480 contra una presa perfecta. Otra red, en un mundo que no podemos resolver, 211 de 240 | una buena regla escrita a mano, 464; otra más lista, hasta 476. En el otro mundo, la mejor que tenemos: 173 |
 <!--/tabla-->
 

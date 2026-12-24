@@ -909,7 +909,7 @@ ${
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
 <p data-de="regla1">Este mundo no sabemos resolverlo.${matchMedia('(max-width:700px)').matches ? ' ' : '<br>'}Primero caza una regla escrita a mano.</p>
-<p data-de="regla2">Dos minutos después,<br>no la ha cogido.</p>
+<p data-de="regla2">Dos minutos después, no la ha cogido.<br>Hemos elegido una salida en la que falla.</p>
 <p data-de="red1">Misma salida, ahora otra red.<br>Mueve a las seis y a la presa.</p>
 <p data-de="red2">${GRANDE ? `La red caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>La regla, <b>${GRANDE.regla}</b>.` : ''}</p>
 <p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>
@@ -944,7 +944,7 @@ ${
 <p data-de="enciende">Vuelven a ser tres.<br>Otra vez puede rodearte.</p>
 <p data-de="cero">Una red como ella, antes de su primera partida.<br>Imagina, pero no entiende nada.</p>
 <p data-de="edad">Aquí llevaba <b class="decide-par">0</b> partidas<br>jugadas contra sí misma.</p>
-<p data-de="sin">Sin imaginar, va por instinto.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.sola} de ${MEDIDO.de} veces.</p>
+<p data-de="sin">Sin imaginar, va por instinto.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.pagsola} de ${MEDIDO.de} veces.</p>
 <p data-de="con">Vuelve a imaginar: 1.200 futuros por jugada.<br>En el examen, contra una presa perfecta,<br>así cazó ${MEDIDO.pag} de ${MEDIDO.de} veces.</p>
 <p data-de="sinx">Sin imaginar, va por instinto.<br>Hace lo primero que le sale.</p>
 <p data-de="conx">Vuelve a imaginar:<br>1.200 futuros antes de cada jugada.</p>

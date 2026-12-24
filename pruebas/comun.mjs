@@ -111,9 +111,10 @@ export function partidas(dir) {
     .filter((f) => f.endsWith('-partidas.csv'))
     .sort())
     for (const l of texto(path.join(dir, f)).trim().split('\n').slice(1)) {
-      const [, , , config, turnos] = l.split(',');
-      const c = (t[config] ??= { de: 0, gana: 0, suma: 0 });
+      const [semilla, mundo, partida, config, turnos] = l.split(',');
+      const c = (t[config] ??= { de: 0, gana: 0, suma: 0, cazada: {} });
       c.de++;
+      c.cazada[`${semilla}-${mundo}-${partida}`] = +turnos > 0;
       if (+turnos > 0) (c.gana++, (c.suma += +turnos));
     }
   for (const c of Object.values(t)) c.segundos = c.gana ? (c.suma * 0.2) / c.gana : null;

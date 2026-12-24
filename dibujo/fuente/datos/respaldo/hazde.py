@@ -69,7 +69,7 @@ def memoria():
             sin=round(sin[1] * 1000 / sin[0]),
             unidad="millones de multiplicaciones por dibujo",
         ),
-        nota="El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a "
+        nota="El procesador hace en los dos casos parecidas multiplicaciones por segundo; sin la memoria, cada dibujo necesita muchas más. Los dibujos salen idénticos, bit a "
         "bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de "
         "servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.",
     )
@@ -108,7 +108,7 @@ def juez():
             f"de {con_coma(antes)} a {con_coma(ahora)} de cada 100.",
         ),
         juez=dict(numeros=1618016, acierta=juzgado["juezEn25600"], casos=25600),
-        nota="Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada "
+        nota="Se le da el primer cuarto de cada uno de 1.024 dibujos que no ha visto, cuatro de cada "
         "cosa, y se le dice qué tiene que ser. «Sin» es enseñar el primer intento. Lo que sube es "
         "hacer varios y elegir uno. Eligiendo solo por la nota ya pasa de "
         f"{con_coma(al_primero)} a {con_coma(antes)}, pero la regla sencilla de la primera sube "

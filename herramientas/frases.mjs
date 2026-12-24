@@ -121,6 +121,7 @@ function nada() {
 const PANTALLAS = [
   [1440, 900],
   [390, 844],
+  [390, 700], // hay textos más cortos en los móviles bajos
 ];
 const DEL_NAVEGADOR =
   `document navigator WebAssembly URL Worker ResizeObserver IntersectionObserver MutationObserver
@@ -593,11 +594,31 @@ export function cuadra({ pone, valor, paso, vaga, modo = '' }, sale, copiada = f
   return Math.abs(valor - sale) <= margen + EPSILON * Math.max(1, Math.abs(sale));
 }
 
+/**
+ * Las frases iguales menos en la cifra van en su fichero del registro en el orden en que salen en
+ * la página: si dos se cambian las cifras, cada una sigue cuadrando, pero con la cuenta de la otra.
+ */
+function cruzadas(porPatron, primera, frases) {
+  const sitio = new Map(frases.map((f, i) => [f, i]));
+  return [...porPatron.values()].flatMap((iguales) =>
+    [...Map.groupBy(iguales, (r) => r.fichero).values()].flatMap((r) => {
+      const van = r.filter((x) => primera.has(x));
+      return van.flatMap((registro, i) => {
+        const [antes, f] = [primera.get(van[i - 1]), primera.get(registro)];
+        if (!i || sitio.get(antes) < sitio.get(f)) return [];
+        const pega = `sale antes que «${antes.frase}», y en ${registro.fichero} va después: ¿se han cambiado las cifras?`;
+        return [{ ...f, pegas: [pega], registro }];
+      });
+    }),
+  );
+}
+
 const conHueco = (x) => /\$\{/.test(x.replace(NOMBRES, ''));
 /** Compara las frases con el registro: { nuevas, sobran, mal, pendientes }. «mal» lleva por qué. */
 export function compara(frases, registro) {
   const porPatron = Map.groupBy(registro, (r) => r.patron);
   const usadas = new Set();
+  const primera = new Map();
   const nuevas = [];
   const mal = [];
   for (const f of frases) {
@@ -627,13 +648,17 @@ export function compara(frases, registro) {
       });
     });
     const buenas = suyas.filter((_, i) => !pegas[i].length);
-    if (buenas.length) for (const r of buenas) usadas.add(r);
-    else {
+    for (const r of buenas) {
+      usadas.add(r);
+      if (!primera.has(r)) primera.set(r, f);
+    }
+    if (!buenas.length) {
       const mejor = pegas.reduce((a, b) => (b.length < a.length ? b : a));
       mal.push({ ...f, pegas: mejor, registro: suyas[pegas.indexOf(mejor)] });
       for (const r of suyas) usadas.add(r);
     }
   }
+  mal.push(...cruzadas(porPatron, primera, frases));
   const pendientes = frases.flatMap((f) => {
     const registro = porPatron
       .get(f.patron)

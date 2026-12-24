@@ -82,10 +82,13 @@ const [enElExamen, enOtrosMundos] = ['mira', 'otros-mundos'].map((d) =>
 );
 const reglas = [
   ['no lo mira', 'mano:0:1:.6'],
-  ['lo mira, peso 0,3', 'mira:.3:8:16'],
-  ['lo mira, peso 0,6', 'mira:.6:8:16'],
-  ['lo mira, peso 1', 'mira:1:8:16'],
+  ['lo mira, peso 0,3 y 16 jugadas', 'mira:.3:8:16'],
+  ['lo mira, peso 0,6 y 16 jugadas', 'mira:.6:8:16'],
+  ['lo mira, peso 1 y 16 jugadas', 'mira:1:8:16'],
+  ['lo mira, peso 0,1 y 256 jugadas', 'mira:.1:8:256'],
 ].map(([que, k]) => ({ que, aqui: enElExamen[k], fuera: enOtrosMundos[k] }));
+// los 21 ajustes, en otros mundos
+const afinada = partidas('resultados/rivales/ajuste-mira');
 const laQueMira = [
   '## Contra una regla que mira qué contestará la presa',
   tabla(
@@ -102,7 +105,12 @@ const laQueMira = [
       `${fuera.gana} de ${fuera.de}`,
     ]),
   ),
-  'Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno. El 0,3 ya lo llevaba; los otros dos se probaron en el propio examen, así que 476 es la mejor de tres. En esos otros 30 mundos la red gana 477.',
+  'Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno, y las jugadas, cuántas compara. En esos otros 30 mundos la red gana 477.',
+  lista([
+    'El primer ajuste ya lo llevaba. Los dos siguientes se probaron en el propio examen.',
+    `Después se afinó en otros mundos, con ${Object.keys(afinada).filter((k) => k.startsWith('mira')).length} ajustes y ${afinada['mira:1:8:16'].de} partidas. Los dos mejores empatan: el de peso 1 y 16 jugadas y el de peso 0,1 y 256, con ${afinada['mira:1:8:16'].gana}. La red, ahí, gana ${afinada['pesos.bin:1200'].gana}.`,
+    'Así que 476 es la mejor de los cuatro ajustes que han pasado por el examen. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no.',
+  ]),
   '## El juego, resuelto entero',
   decide.exacta.texto,
 ];
@@ -116,6 +124,10 @@ const porTamano = [
   ['34 por 20', cazaGrande('z-34')],
   ['42 por 26', cazaGrande('z-42')],
 ].map(([casillas, t]) => ({ casillas, red: t[GRANDE.red], regla: t[GRANDE.regla] }));
+const cazada = (turnos) => turnos > 0 && turnos <= 600;
+/** Cuántas caza un ajuste de la regla en los dos sorteos con los que se afinó, juntos. */
+const enLasDos = (tanda, ajuste) =>
+  ['801', '660001'].reduce((s, sorteo) => s + cazaGrande(`${tanda}-${sorteo}`)[ajuste].gana, 0);
 const enElGrande = (() => {
   const quien = {
     [GRANDE.red]: 'La red, imaginando 1.200 futuros',
@@ -126,7 +138,6 @@ const enElGrande = (() => {
     'g:r/qg.bin:1': 'La red, mirando un solo paso',
     'g:r/qg.bin:0': 'La red, sin imaginar',
   };
-  const cazada = (x) => x > 0 && x <= 600;
   const juntas = [0, 0, 0, 0]; // ninguna, solo la regla, solo la red, las dos
   red.turnos.forEach((x, i) => juntas[2 * cazada(x) + cazada(regla.turnos[i])]++);
   const presas = [
@@ -142,7 +153,7 @@ const enElGrande = (() => {
       'Aquí no hay presa perfecta: la mueve la misma red, imaginando 400 futuros.',
       `Son ${red.de} partidas en ${red.mundos.size} mundos nuevos, con las mismas salidas para todas y dos minutos de límite.`,
       'El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.',
-      `La regla se afinó después del examen, porque un jurado vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas por separado, en otros mundos y con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Por el examen han pasado cuatro ajustes, que cazan ${enumera([grande[GRANDE.sinAfinar], grande['regla:.1:8:16'], grande['regla:1:8:64'], regla].map((x) => x.gana))}. Se cita el que más, que es el que eligieron las dos.`,
+      `La regla se afinó después del examen, porque un jurado de IA vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas en otros mundos, con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Al empezar la segunda ya se sabía, por el propio examen, que comparar más ayudaba. Por el examen han pasado cuatro ajustes, que cazan ${enumera([grande[GRANDE.sinAfinar], grande['regla:.1:8:16'], grande['regla:1:8:64'], regla].map((x) => x.gana))}. Se cita el que más, que es el que eligieron las dos. Comparar todavía más jugadas no ayuda: en los mundos de esas búsquedas, con ${es(512)} caza ${enLasDos('tope', 'regla:.6:8:512')} de 96, con ${es(1024)}, ${enLasDos('tope', 'regla:.6:8:1024')}, y con 256, ${enLasDos('afina', GRANDE.regla)}.`,
     ]),
     tabla(
       ['Quién caza', 'En dos minutos', 'En uno', 'Segundos de media, si la caza'],
@@ -170,22 +181,42 @@ const enElGrande = (() => {
       ['Casillas del mundo', 'La red', 'La mejor regla'],
       porTamano.map((t) => [t.casillas, deLas(t.red), deLas(t.regla)]),
     ),
-    'Cuanto mayor es el mundo, más se le escapa, y en el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).',
+    'Cuanto mayor es el mundo, más se le escapa. En los de 26 por 16 y de 34 por 20 la diferencia puede ser azar: es un empate. En el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).',
   ];
 })();
 
+/** Cuántas gana de cuántas y, partida a partida, si la caza. */
+const deUnaEnUna = ({ gana, de, cazada: c, turnos }) => ({
+  gana,
+  de,
+  // las del examen que se puede resolver, por su nombre; las del mundo grande, por orden
+  cual: turnos
+    ? turnos.map(cazada)
+    : Object.keys(c)
+        .sort()
+        .map((k) => c[k]),
+});
+const deLasDos = (t) => ({ red: deUnaEnUna(t.red), regla: deUnaEnUna(t.regla) });
+const laMejor = reglas.reduce((a, b) => (b.aqui.gana > a.aqui.gana ? b : a));
+const redFuera = Object.entries(partidas(`${MEDIDAS}/otrosmundos`)).find(([k]) =>
+  k.endsWith(':1200'),
+)[1];
 /** Lo que el resumen toma de aquí. */
 export const caza = {
-  red: filas[0],
-  regla: filas[1],
-  unPaso: decide.cuadro.casos.find((c) => c.red === 'entrenada' && c.paso),
-  mejorRegla: Math.max(...reglas.map((r) => r.aqui.gana)),
-  grande: { red, regla },
-  elMayor: porTamano.at(-1),
+  red: deUnaEnUna(conLaRed),
+  regla: deUnaEnUna(rivales['mano:0:1:.6']),
+  lista: deUnaEnUna(laMejor.aqui),
+  enOtros: { red: deUnaEnUna(redFuera), lista: deUnaEnUna(laMejor.fuera) },
+  unPaso: deUnaEnUna(rivales['uno:pesos.bin']),
+  // la misma red redondeada, que es la que lleva la página
+  enPagina: partidas(`${MEDIDAS}/pagina`)['pagina:1200'].gana,
+  sola: decide.cuadro.casos.find((c) => c.red === 'entrenada' && !c.paso && !c.futuros),
+  grande: deLasDos({ red, regla }),
+  elMayor: deLasDos(porTamano.at(-1)),
 };
 export default {
   titulo: 'La que caza, medida entera',
-  resumen: `Contra una presa perfecta, el doble de rápida, gana ${caza.red.gana} de ${caza.red.de}. Una buena regla escrita a mano se le acerca, con ${caza.regla.gana}, y otra más lista, con ${caza.mejorRegla}; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: ${red.gana} de ${red.de}, y nuestra mejor regla, ${regla.gana}.`,
+  resumen: `Contra una presa perfecta, el doble de rápida, gana ${caza.red.gana} de ${caza.red.de}. Una buena regla escrita a mano se le acerca, con ${caza.regla.gana}, y otra más lista, con ${caza.lista.gana}; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: ${red.gana} de ${red.de}, y nuestra mejor regla, ${regla.gana}.`,
   cuerpo: [
     '![Partidas ganadas según los futuros](../figuras/futuros.svg)',
     ...examen,

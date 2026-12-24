@@ -71,18 +71,18 @@ Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra s
 
 | Caso | La de la página | Repetida 1 | Repetida 2 | Repetida 3 |
 |---|---|---|---|---|
-| 5 patas | 0,9 (0) | 0,68 (0) | 0,75 (0) | 0,69 (0) |
+| 5 patas | 0,90 (0) | 0,68 (0) | 0,75 (0) | 0,69 (0) |
 | Recién perdida una | 0,76 (0) | 0,61 (6) | 0,39 (31) | 0,46 (21) |
 | Recién perdidas dos | 0,43 (61) | 0,45 (60) | 0,25 (82) | 0,22 (99) |
 | 4 patas de nacimiento | 0,78 (0) | 0,62 (0) | 0,51 (4) | 0,57 (3) |
 | 3 patas de nacimiento | 0,62 (2) | 0,49 (30) | 0,37 (21) | 0,26 (80) |
 | Colinas | 0,29 (64) | 0,19 (98) | 0,21 (96) | 0,23 (95) |
 | Escalones | 0,28 (77) | 0,18 (125) | 0,23 (92) | 0,22 (106) |
-| Hielo | 1,1 (0) | 0,72 (0) | 0,87 (0) | 0,87 (0) |
+| Hielo | 1,10 (0) | 0,72 (0) | 0,87 (0) | 0,87 (0) |
 | Gravedad de la Luna | 0,85 (0) | 0,87 (0) | 1,03 (1) | 0,85 (0) |
 | Empieza volcada | 0,88 (3) | 0,67 (1) | 0,67 (18) | 0,62 (16) |
-| Sin mensajes entre piezas | -0,01 (192) | 0 (192) | 0 (192) | 0 (192) |
-| 5 patas, sin nada de azar en los gestos | 0,7 (1) | 0,27 (71) | 0,59 (24) | 0,31 (87) |
+| Sin mensajes entre piezas | -0,01 (192) | 0,00 (192) | 0,00 (192) | 0,00 (192) |
+| 5 patas, sin nada de azar en los gestos | 0,70 (1) | 0,27 (71) | 0,59 (24) | 0,31 (87) |
 | 5 patas, al acabar la primera fase | 0,97 (0) | 0,74 (0) | 0,84 (0) | 0,72 (0) |
 
 - Con el azar con el que acabaron de practicar, todas andan, y todas se paran si se les cortan los mensajes.

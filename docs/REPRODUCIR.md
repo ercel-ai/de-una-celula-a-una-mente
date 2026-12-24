@@ -13,7 +13,7 @@
 | examinar la que escribe y la que caza | AVX-512 |
 | volver a entrenar la que escribe | AVX-512 |
 | volver a entrenar la que anda | clang 18 y AVX-512 |
-| volver a entrenar la que dibuja | AVX-512 (y AMX bf16, para que no tarde días), unos 17 GB de disco, y PyTorch para redondear los pesos |
+| volver a entrenar la que dibuja | AVX-512 (y AMX bf16, para que no tarde días), unos 17 GB de disco, y PyTorch para entrenar la red que pone nota y redondear los pesos |
 | volver a entrenar la que caza | AVX2 o mejor |
 
 En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, y Node 22 aparte, de [nodejs.org](https://nodejs.org) (el de Ubuntu es más antiguo). Lo que falte se salta en las pruebas y se dice cuál es.
@@ -56,16 +56,16 @@ for s in 424201 424202 424203; do ./medir salida 10 16 $s pesos.bin:1200 pesos.b
 # Lo mismo con reglas escritas a mano en vez de la red: sin imaginar y con 1.200 futuros (unos 5 minutos)
 mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:0:1:.6 mano:1200:1:1; done
 
-# Y mezclando la red y la regla, y la red con el mismo trato que la regla: las tres a la vez, mirando un solo movimiento (un cuarto de hora)
+# Y mezclando la red y la regla, y la red con el mismo trato que la regla: las tres a la vez, mirando un solo movimiento (media hora)
 mkdir -p rivales && ../../resultados/rivales/mide.sh rivales
 
-# Y la regla que mira qué contestará la presa, con tres pesos (unos 5 minutos)
+# Y la regla que mira qué contestará la presa, con cuatro ajustes (unos 5 minutos)
 mkdir -p mira && MIRA=1 ../../resultados/rivales/mide.sh mira
 
-# La otra red, en el mundo que no podemos resolver: el examen entero (alrededor de una hora). Salen los mismos turnos que los guardados
+# La otra red, en el mundo que no podemos resolver: el examen entero (unas dos horas). Salen los mismos turnos que los guardados
 cd grande && g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medirg.cpp -o medirg
 bash examen.sh examen                              # deja un CSV por parte, como los de medidas/
-MUNDOS=1 PARTIDAS=1 bash examen.sh muestra         # o solo la primera partida de cada parte (unos 5 minutos)
+MUNDOS=1 PARTIDAS=1 bash examen.sh muestra         # o solo la primera partida de cada parte (unos diez minutos)
 cd ..
 
 # Y con lo que corre en la página, WebAssembly y los números redondeados

@@ -2,7 +2,7 @@
 
 <!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
 
-Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a 0,95 metros por segundo, y ella, a 0,9. Ellas tienen un reloj común y más pistas. De 192 cuerpos sorteados, la red anda en 167, y ellas, en 183.
+Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a 0,95 metros por segundo, y ella, a 0,90. Ellas tienen un reloj común y más pistas. De 192 cuerpos sorteados, la red anda en 167, y ellas, en 183.
 
 - [El examen](#el-examen)
 - [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
@@ -43,7 +43,7 @@ Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
 
 | Caso | Media (m/s) | Mediana | Percentil 10 | Percentil 90 | Casi parados |
 |---|---|---|---|---|---|
-| 5 patas | 0,9 | 0,9 | 0,78 | 1,03 | 0 de 192 |
+| 5 patas | 0,90 | 0,90 | 0,78 | 1,03 | 0 de 192 |
 | Recién perdida una | 0,76 | 0,75 | 0,53 | 0,99 | 0 de 192 |
 | Recién perdidas dos | 0,43 | 0,48 | 0,02 | 0,86 | 61 de 192 |
 | Recién perdidas tres | 0,12 | 0,08 | 0,01 | 0,31 | 161 de 192 |
@@ -51,17 +51,17 @@ Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
 | Con los mensajes de otro cuerpo | 0,02 | -0,01 | -0,33 | 0,42 | 142 de 192 |
 | Rodillas cruzadas, sin practicar | 0,53 | 0,59 | -0,01 | 0,87 | 39 de 192 |
 | Rodillas cruzadas y 16 minutos más de práctica | 0,77 | 0,78 | 0,65 | 0,88 | 0 de 192 |
-| 5 patas, sin nada de azar en los gestos | 0,7 | 0,71 | 0,46 | 0,9 | 1 de 192 |
+| 5 patas, sin nada de azar en los gestos | 0,70 | 0,71 | 0,46 | 0,90 | 1 de 192 |
 | 6 patas | 0,89 | 0,88 | 0,77 | 1,01 | 0 de 192 |
-| 4 patas de nacimiento | 0,78 | 0,8 | 0,6 | 0,96 | 0 de 192 |
-| 3 patas de nacimiento | 0,62 | 0,6 | 0,41 | 0,85 | 2 de 192 |
-| Hielo | 1,1 | 1,11 | 0,97 | 1,25 | 0 de 192 |
+| 4 patas de nacimiento | 0,78 | 0,80 | 0,60 | 0,96 | 0 de 192 |
+| 3 patas de nacimiento | 0,62 | 0,60 | 0,41 | 0,85 | 2 de 192 |
+| Hielo | 1,10 | 1,11 | 0,97 | 1,25 | 0 de 192 |
 | Gravedad de la Luna | 0,85 | 0,86 | 0,75 | 0,97 | 0 de 192 |
-| Empieza volcada | 0,88 | 0,9 | 0,74 | 1,01 | 3 de 192 |
+| Empieza volcada | 0,88 | 0,90 | 0,74 | 1,01 | 3 de 192 |
 | Colinas | 0,29 | 0,31 | 0,01 | 0,56 | 64 de 192 |
 | Escalones | 0,28 | 0,26 | 0,04 | 0,53 | 77 de 192 |
-| Las mismas colinas, con altura al azar entre nada y toda | 0,7 | 0,76 | 0,34 | 0,94 | 9 de 192 |
-| Las mismas colinas a altura al azar, sin mensajes | -0,01 | 0 | -0,08 | 0,07 | 192 de 192 |
+| Las mismas colinas, con altura al azar entre nada y toda | 0,70 | 0,76 | 0,34 | 0,94 | 9 de 192 |
+| Las mismas colinas a altura al azar, sin mensajes | -0,01 | 0,00 | -0,08 | 0,07 | 192 de 192 |
 
 ## Qué se quita y qué pasa
 
@@ -83,12 +83,12 @@ Aquí se bajan los mensajes en marcha, tras 6 segundos andando, y se mide de los
 
 | Volumen | Velocidad (m/s) | Casi parados |
 |---|---|---|
-| 100 % | 0,9 | 0 de 192 |
+| 100 % | 0,90 | 0 de 192 |
 | 80 % | 0,53 | 0 de 192 |
 | 60 % | 0,23 | 44 de 192 |
 | 40 % | 0,09 | 192 de 192 |
 | 20 % | 0,02 | 192 de 192 |
-| 0 % | 0 | 192 de 192 |
+| 0 % | 0,00 | 192 de 192 |
 
 ### Entrenadas sin poder hablarse
 
@@ -107,7 +107,7 @@ Otra red que nunca pudo hablarse: la misma primera parte y los mismos 8 millones
 | Recién perdida una | 0,78 | 0,83 | 192 |
 | Recién perdidas dos | 0,41 | 0,52 | 192 |
 | 3 patas de nacimiento | 0,47 | 0,67 | 192 |
-| Colinas | 0,3 | 0,33 | 192 |
+| Colinas | 0,30 | 0,33 | 192 |
 
 ## Contra una marcha escrita a mano
 
@@ -121,24 +121,24 @@ Pasan el mismo examen, con los mismos cuerpos, pero sin azar en los gestos, que 
 
 | Caso | La red | Marcha erguida | Dos que se turnan | Practicó de todo | No se le pide ir erguida | De 13 números |
 |---|---|---|---|---|---|---|
-| 5 patas | 0,9 (0) | 1,04 (0) | 1,04 (0) | 1,03 (0) | 1,03 (0) | 1,06 (0) |
-| Recién perdida una | 0,76 (0) | 1 (0) | 1 (0) | 0,76 (23) | 0,95 (1) | 0,86 (2) |
-| Recién perdidas dos | 0,43 (61) | 0,52 (54) | 0,53 (41) | 0,16 (134) | 0,67 (29) | 0,6 (49) |
+| 5 patas | 0,90 (0) | 1,04 (0) | 1,04 (0) | 1,03 (0) | 1,03 (0) | 1,06 (0) |
+| Recién perdida una | 0,76 (0) | 1,00 (0) | 1,00 (0) | 0,76 (23) | 0,95 (1) | 0,86 (2) |
+| Recién perdidas dos | 0,43 (61) | 0,52 (54) | 0,53 (41) | 0,16 (134) | 0,67 (29) | 0,60 (49) |
 | 4 patas de nacimiento | 0,78 (0) | 1,04 (0) | 1,04 (0) | 1,26 (2) | 0,97 (0) | 0,89 (0) |
 | 3 patas de nacimiento | 0,62 (2) | 0,82 (26) | 0,91 (5) | 0,25 (88) | 0,89 (10) | 0,57 (31) |
 | Colinas | 0,29 (64) | 0,42 (56) | 0,42 (56) | 0,06 (167) | 0,54 (26) | 0,31 (78) |
 | Escalones | 0,28 (77) | 0,43 (48) | 0,42 (49) | 0,09 (152) | 0,25 (91) | 0,24 (106) |
-| Hielo | 1,1 (0) | 0,92 (0) | 0,92 (0) | 1,05 (0) | 0,74 (1) | 0,96 (0) |
+| Hielo | 1,10 (0) | 0,92 (0) | 0,92 (0) | 1,05 (0) | 0,74 (1) | 0,96 (0) |
 | Gravedad de la Luna | 0,85 (0) | 0,86 (51) | 0,89 (38) | 0,66 (49) | 1,32 (0) | 1,29 (0) |
-| Rodillas cruzadas, sin practicar | 0,53 (39) | 0,54 (45) | 0,5 (50) | 0,67 (12) | -0,09 (169) | -0,04 (140) |
+| Rodillas cruzadas, sin practicar | 0,53 (39) | 0,54 (45) | 0,50 (50) | 0,67 (12) | -0,09 (169) | -0,04 (140) |
 | Empieza volcada | 0,88 (3) | 0,11 (165) | 1,04 (0) | 0,98 (4) | 0,55 (0) | 0,82 (3) |
 | Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 0,1 % | 1,5 % | 75,3 % | 27,4 % |
 | Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 0,7 % | 5 % | 97,8 % | 87,6 % |
 
-Con el mismo azar en los gestos que la red, las dos que se turnan van a 0,95 metros por segundo con 5 patas, a 0,87 recién perdida una, a 0,3 en colinas y a 0,29 en escalones.
+Con el mismo azar en los gestos que la red, las dos que se turnan van a 0,95 metros por segundo con 5 patas, a 0,87 recién perdida una, a 0,30 en colinas y a 0,29 en escalones.
 
-- Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo.
-- La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos.
+- Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan las mismas veces, tres más o menos, como se ve aquí debajo. En cuestas, con el mismo azar, empatan.
+- Con ese mismo azar, van peor que la red en hielo (a 0,81), con las rodillas cruzadas (a -0,08, y casi se paran 122) y en la Luna (a 0,66, y casi se paran 36). Sin él, alguna de las marchas la gana en las rodillas y en la Luna.
 - Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas.
 - Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y con él, cuántas patas le quedan.
 
@@ -184,9 +184,9 @@ La última columna engaña: la marcha de 13 números llega a esa velocidad casi 
 | Desmontada entera, con las ayudas de la pieza | 100 de 100 | 7,1 | 11,3 | Con las ayudas. En la obra, con el motor de ahora: 6,7 segundos de mediana, y la peor, 10,6. |
 | Con las ayudas y los mensajes cortados | 0 de 100 |  |  |  |
 | Con las ayudas y la red de las patas apagada | 12 de 100 | 28,2 | 29,9 |  |
-| Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8 | Con las ayudas. En la obra, con el motor de ahora: 5,6 segundos de mediana, y la peor, 8,7. |
-| Una pata, con las ayudas y los mensajes cortados | 44 de 100 | 25 | 37,7 |  |
-| Una pata, con las ayudas y su red apagada | 100 de 100 | 9,1 | 13 |  |
+| Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8,0 | Con las ayudas. En la obra, con el motor de ahora: 5,6 segundos de mediana, y la peor, 8,7. |
+| Una pata, con las ayudas y los mensajes cortados | 44 de 100 | 25,0 | 37,7 |  |
+| Una pata, con las ayudas y su red apagada | 100 de 100 | 9,1 | 13,0 |  |
 
 Y sin red, con las dos marchas que se turnan y una fórmula de 14 números para cada pata suelta. El mismo examen y sin ayudas:
 
@@ -206,7 +206,7 @@ Practicó con un centro, de tres a seis patas iguales; con dos, tres y cuatro ce
 ### Cómo se mide
 
 - Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, otra igual: partió de ella y practicó 28 minutos más, con cuerpos de dos, tres y cuatro centros; con seis, nunca.
-- 192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba.
+- 192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque con él va más despacio.
 - Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba.
 - En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas. 43 de los 192 son como los que practicó, con otras medidas; los demás, no.
 - Con varios centros, a uno solo, sorteado, se le dice hacia dónde está la luz. A los otros se les dice que no la ven y cuántos centros tocan. Los centros se oyen entre sí a volumen entero; a sus patas, como siempre, a un tercio.
@@ -224,7 +224,7 @@ Practicó con un centro, de tres a seis patas iguales; con dos, tres y cuatro ce
 | Doce patas | 192 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,03 |
 | Cada pata de un tamaño | 190 de 192 | 0,83 | 0 de 192 | 190 de 192 | 0,96 |
 | Dos centros unidos, ocho patas | 192 de 192 | 0,91 | 0 de 192 | 192 de 192 | 1,11 |
-| Tres centros unidos, nueve patas | 192 de 192 | 0,91 | 0 de 192 | 192 de 192 | 1,1 |
+| Tres centros unidos, nueve patas | 192 de 192 | 0,91 | 0 de 192 | 192 de 192 | 1,10 |
 | Cuatro centros en fila, ocho patas | 190 de 192 | 0,77 | 0 de 192 | 192 de 192 | 1,02 |
 | Seis centros en fila, doce patas | 190 de 192 | 0,77 | 0 de 192 | 192 de 192 | 1,07 |
 | Todo al azar | 167 de 192 | 0,75 | 0 de 192 | 179 de 192 | 0,95 |
@@ -242,8 +242,8 @@ De los 43 sorteados que se parecen a los que practicó andan 42; de los otros 14
 | Con una pata del revés, colgada de otra o las dos cosas | 60 | 42 | 49 |
 
 - Con otro sorteo, la red anda en 167 de 192, y la fórmula, en 178.
-- La fórmula va de media más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en 183 de los sorteados, pero solo en 110 con una pata del revés y en 2 con todas al mismo lado.
-- A la red le pasa lo contrario: sin nada de azar anda en 119, y con doce patas en un solo centro, en ninguno.
+- La fórmula va de media más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red va más despacio y anda en 183 de los sorteados, casi igual, pero solo en 110 con una pata del revés y en 2 con todas al mismo lado.
+- La red, en cambio, lo necesita: sin nada de azar anda en 119, y con doce patas en un solo centro, en ninguno.
 - Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.
 
 ### Quién ve la luz, con varios centros
@@ -275,7 +275,7 @@ El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí pra
 |---|---|---|---|---|
 | Dos patas | 0 de 192 | 0,13 | 0 de 192 | -0,02 |
 | Tres patas | 52 de 192 | 0,62 | 170 de 192 | 0,91 |
-| Cuatro patas | 180 de 192 | 0,8 | 192 de 192 | 1,03 |
+| Cuatro patas | 180 de 192 | 0,80 | 192 de 192 | 1,03 |
 | Cinco patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
 | Seis patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
 

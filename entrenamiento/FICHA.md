@@ -11,7 +11,7 @@
 
 **Dónde falla.** Lo que se le borra vuelve solo en parte. Y no sabe cuándo parar: a los 120 pasos de nacer, o de una herida, cada célula se duerme por una regla escrita a mano. Sin ella, con miles de pasos las letras se van deformando. Las cifras, en [Resultados](../docs/resultados/la-que-escribe.md).
 
-**Cuánto se recupera.** Con la fórmula de una [revisión de estos autómatas](https://arxiv.org/abs/2604.24990), en la que 100 % es volver a estar como antes de la herida y 0 % quedarse como recién herida: 65,5 % a los 100 pasos y 65,7 % a los 1.900. La que solo practicó crecer va a peor: −13,1 y −16,9 %. Las cifras de esa revisión se miden de otra manera y no se pueden comparar con estas ([por qué](sueno/LEEME.md#con-la-fórmula-de-otros)).
+**Cuánto se recupera.** Con la fórmula de una [revisión de estos autómatas](https://arxiv.org/abs/2604.24990), en la que 100 % es volver a estar como antes de la herida y 0 % quedarse como recién herida: 65,5 % a los 100 pasos y 65,7 % a los 1.900. Es con la regla de dormirse: sin ella, a los 1.900 se queda en un 16,5 %. La que solo practicó crecer va a peor: −13,1 y −16,9 %. Las cifras de esa revisión se miden de otra manera y no se pueden comparar con estas ([por qué](sueno/LEEME.md#con-la-fórmula-de-otros)).
 
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 

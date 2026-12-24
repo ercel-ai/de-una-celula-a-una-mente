@@ -47,19 +47,24 @@ def frase_arrasadas(resumen):
     casos = cifras_en(resumen, HERIDA, 2000)["casos"]
     return (
         f"{arrasadas} heridas de {con_puntos(casos)} no dejaron ninguna célula a la vista y "
-        "ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la "
-        "herida."
+        "ninguna volvió a estar bien: como mucho, rebrotó un trozo. Todas en el acento, el punto y "
+        "la tilde, que son más pequeños que la herida."
     )
 
 
-def peores_letras(resumen):
-    """Las seis formas que peor acaban, sin contar las que caben en una herida."""
-    return [forma for forma in resumen["formas"] if forma["letra"] not in PIEZAS_PEQUENAS][:6]
-
-
 def frase_peores(resumen):
-    lista = [f"{forma['nombre']} {en_espanol(forma['final'])}" for forma in peores_letras(resumen)]
-    return f"Las peores letras al final: {', '.join(lista)}."
+    """Las formas que peor acaban: las que caben casi enteras en una herida, y otras seis."""
+
+    def con_nota(formas):
+        return [f"{forma['nombre']} {en_espanol(forma['final'])}" for forma in formas]
+
+    formas = resumen["formas"]  # de peor a mejor
+    *primeras, ultima = con_nota(f for f in formas if f["letra"] in PIEZAS_PEQUENAS)
+    demas = con_nota([f for f in formas if f["letra"] not in PIEZAS_PEQUENAS][:6])
+    return (
+        "Lo que peor acaba es lo que cabe casi entero en una herida: "
+        f"{', '.join(primeras)} y {ultima}. Después, {', '.join(demas)}."
+    )
 
 
 def frase_herida_grande(resumen):

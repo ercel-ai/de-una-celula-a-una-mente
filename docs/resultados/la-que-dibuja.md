@@ -2,7 +2,7 @@
 
 <!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
 
-A medio dibujo adivina qué es el 54,9 % de las veces; buscando el más parecido entre un millón, el 29,2 %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen 48 y eligen uno: se reconocen 80,3 de cada 100, y de la otra, 74,5. Con un solo intento gana la de Google. Quien dice que dibuja mejor que nuestra primera red son otras IA, no personas.
+A medio dibujo adivina qué es el 54,9 % de las veces; buscando el más parecido entre un millón, el 29,2 %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen 48 y eligen uno: se reconocen 80,3 de cada 100, y de la otra, 74,5. Con un solo intento gana la de Google, que dibuja mejor; la nuestra gana por saber elegir. Quien dice que dibuja mejor que nuestra primera red son otras IA, no personas.
 
 - [El examen](#el-examen)
 - [Contra buscar el dibujo más parecido](#contra-buscar-el-dibujo-más-parecido)
@@ -24,8 +24,8 @@ Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
 
 | Lo que ha visto | Acierta a la primera (%) | Entre sus tres primeras (%) |
 |---|---|---|
-| con el 15 % del dibujo | 20 | 37,8 |
-| con el 25 % del dibujo | 31,2 | 53 |
+| con el 15 % del dibujo | 20,0 | 37,8 |
+| con el 25 % del dibujo | 31,2 | 53,0 |
 | con el 50 % del dibujo | 55,7 | 77,5 |
 | con el 75 % del dibujo | 75,8 | 91,3 |
 | con el 100 % del dibujo | 82,2 | 94,7 |
@@ -54,7 +54,7 @@ El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron.
 |---|---|---|
 | con el 15 % del dibujo | 7,5 | 15,3 |
 | con el 25 % del dibujo | 11,2 | 22,5 |
-| con el 50 % del dibujo | 20 | 36,3 |
+| con el 50 % del dibujo | 20,0 | 36,3 |
 | con el 75 % del dibujo | 26,4 | 43,5 |
 | con el 100 % del dibujo | 27,8 | 44,2 |
 
@@ -69,12 +69,12 @@ El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron.
 
 *Memoria.* Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.
 
-- El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta.
+- El procesador hace en los dos casos parecidas multiplicaciones por segundo; sin la memoria, cada dibujo necesita muchas más. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta.
 - Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa la página, 24 dibujos a la vez.
 
 *Que haga varios, se ponga nota y enseñe uno.* Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.
 
-- Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. «Sin» es enseñar el primer intento.
+- Se le da el primer cuarto de cada uno de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. «Sin» es enseñar el primer intento.
 - Lo que sube es hacer varios y elegir uno. Eligiendo solo por la nota ya pasa de 64,7 a 75,1, pero la regla sencilla de la primera sube más: con esta misma red, haciendo 32 y quedándose con el que mejor reconoce, el juez reconoce 89,6 de cada 100. Se midió después de cerrar la regla.
 - Lo que mejora con la regla nueva es lo que dicen los revisores, y eso se midió con otros dibujos, los de los 32 comienzos de la prueba a ciegas: la prefieren 309 veces de 380. Ahí el juez reconoce casi lo mismo con las dos reglas, 90,6 y 92,2.
 - Los 1.024 dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque más no quiere decir que dibuje mejor: elige los más típicos.
@@ -104,9 +104,9 @@ El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron.
 | Intentos | Eligiendo como la página: con su nota (%) | Quedándose con el que mejor reconoce al releer (%) |
 |---|---|---|
 | 1 | 64,7 | 61,1 |
-| 4 | 79,5 | 79 |
+| 4 | 79,5 | 79,0 |
 | 16 | 79,7 | 87,2 |
-| 32 | 82 | 89,6 |
+| 32 | 82,0 | 89,6 |
 | 48 | 82,1 |  |
 | 64 | 84,1 | 90,7 |
 | los de las personas | 80,1 |  |
@@ -172,13 +172,15 @@ Medido después, porque lo pidió quien revisó la prueba. Los 48 finales de cad
 |---|---|---|
 | Nadie: uno cualquiera | 55,3 | 73,9 |
 | La probabilidad que daba a cada punto, como sketch-rnn | 55,2 | 74,5 |
-| La nota que pone la nuestra | 69 | 86,4 |
-| La nota de la nuestra y si lo reconoce, como la página | 81 | 90,2 |
+| La nota que pone la nuestra | 69,0 | 86,4 |
+| La nota de la nuestra y si lo reconoce, como la página | 81,0 | 90,2 |
 | La nuestra, solo por si lo reconoce | 87,8 | 91,2 |
 
-- Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota.
-- Con los dibujos de Google elegidos por la nuestra se reconocen 9,8 más de cada 100 que en la página, de 5,1 a 14,8.
+- Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir. Solo con la nota no le bastaría: 69, y la de Google, 74,5. Lo que la pone por delante es volver a mirar los dibujos y ver si los reconoce.
+- Aquí la nuestra acaba sus 48 dibujos; en la página abandona a medias los que prometen menos, y por eso son 81 y no 80,3. Y sketch-rnn dibuja los 48 con más azar que su intento suelto: por eso uno cualquiera da 73,9 y no 77,3.
+- Con los dibujos de Google elegidos por la nuestra se reconocen 9,8 más de cada 100 que en la página, que es 80,3, de 5,1 a 14,8.
 - La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.
+- Lo dice solo el juez de fotos. Estos dibujos no los han visto los revisores.
 
 Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md).
 

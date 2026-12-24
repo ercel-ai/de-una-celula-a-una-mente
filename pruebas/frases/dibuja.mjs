@@ -289,15 +289,19 @@ export default [
   ['# dibujo de otra persona.', [0.5], DISENO],
 
   // qué es: el examen
-  ['El procesador trabaja lo mismo en los # casos.', [2], DISENO],
+  [
+    'El procesador hace en los # casos parecidas multiplicaciones por segundo; sin la memoria, cada dibujo necesita muchas más.',
+    [2],
+    DISENO,
+  ],
   [
     'Medido en un núcleo de servidor a # GHz con el mismo motor que usa esta página, # dibujos a la vez.',
     [2.1, 24],
     'la máquina, en dibujo/registros/lscpu.txt, y cómo se midió, en dibujo/registros/ORDENES.md',
   ],
   [
-    'Se le da la primera # de # dibujos que no ha visto, # de cada cosa, y se le dice qué tiene que ser.',
-    [1 / 4, juez.casos, juez.casos / COSAS],
+    'Se le da el primer # de cada # de # dibujos que no ha visto, # de cada cosa, y se le dice qué tiene que ser.',
+    [1 / 4, 1, juez.casos, juez.casos / COSAS],
   ],
   [
     'Eligiendo solo por la nota ya pasa de # a #, pero la regla sencilla de la primera sube más: con esta misma red, haciendo # y quedándose con el que mejor reconoce, el juez reconoce # de cada 100.',
@@ -401,8 +405,8 @@ export default [
     [1],
     DISENO,
   ],
-  ['# dibujos por segundo', [memoria[0]]],
   ['# dibujos por segundo', [memoria[1]]],
+  ['# dibujos por segundo', [memoria[0]]],
   [
     'A los # con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.',
     [8],

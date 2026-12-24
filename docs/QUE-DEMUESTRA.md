@@ -25,7 +25,7 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 
 **La red sin búsqueda se queda corta.** Gana 38 si cada cuerpo elige por su cuenta, y 447 si se le deja comparar todas las jugadas de las tres a la vez, mirando un solo paso.
 
-**El rival serio es una buena regla escrita a mano.** La primera mira un solo paso, quitarle terreno a la presa y acercarse, y gana 464. Otra, escrita después para un mundo más grande, mira además qué contestará la presa: gana 465, 474 o 476, según el peso que se le dé a estar cerca. El 476 es el mejor de tres pesos probados en este mismo examen. En otros 30 mundos esa versión gana 464 y la red, 477. Lo que la red y la búsqueda ponen encima es ese final. También cazan antes: en 14,4 segundos, contra 17,9 y 15,4 de las reglas.
+**El rival serio es una buena regla escrita a mano.** La primera mira un solo paso, quitarle terreno a la presa y acercarse, y gana 464. Otra, escrita después para un mundo más grande, mira además qué contestará la presa: gana entre 465 y 476, según cómo se ajuste. El 476 es el mejor de los cuatro ajustes que han pasado por este examen, y uno de los dos mejores al buscarlo en otros mundos, entre 21. A 3 partidas de la red, es un empate. En otros 30 mundos esa versión gana 464 y la red, 477, y ahí ya no lo es. Lo que la red y la búsqueda ponen encima es ese final. También cazan antes: en 14,4 segundos, contra 17,9 y 15,4 de las reglas.
 
 **La red no conoce esa regla, pero se le da el dato en que se apoya:** el terreno que le queda a la presa. Para saber cuánto pesa se entrenaron otras desde cero con la misma receta, con el dato y sin él. <!--terreno-->Las que reciben el dato ganan 479, 473, 480 y 480 partidas de 480; las que no, 409, 415 y 398.<!--/terreno--> O sea que ayuda. Sin él la red sigue cazando, pero gana menos que la regla escrita a mano, que sí lo usa.
 
@@ -33,7 +33,7 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 
 Lo que corre en la página, WebAssembly con los números redondeados para que se descargue antes, gana 476 en el mismo examen.
 
-**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada y afinada a propósito para ponérselo difícil, <!--grande-regla-->173<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: cuanto mayor es el mundo, menos ventaja, y en los de 42 por 26 casillas gana la regla, 9 a 1 de 32 partidas ([todas las medidas](resultados/la-que-caza.md#en-un-mundo-que-no-podemos-resolver)).
+**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada y afinada a propósito para ponérselo difícil, <!--grande-regla-->173<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: en los mundos de 34 por 20 casillas empatan, 17 a 15 de 32 partidas, y en los de 42 por 26 gana la regla, 9 a 1 ([todas las medidas](resultados/la-que-caza.md#en-un-mundo-que-no-podemos-resolver)).
 
 ![Quién caza en un mundo que no podemos resolver](figuras/grande.svg)
 
@@ -51,7 +51,7 @@ No siempre fue así: en la primera versión los mensajes sobraban, y lo descubri
 
 **Lo que la red hace y las fórmulas no** es pasarse sin reloj común y sin que cada pata sepa el rumbo y cuáles faltan, con los mismos números en cada pieza. Al centro se le dice también cuántas patas le quedan, pero no cuáles, y al primer tramo de una pata suelta, dónde está su cuerpo.
 
-**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 28 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: 179 y 192. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
+**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 28 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30, y de los 159 con varios centros, solo en 5; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: 179 y 192. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
 
 ## La que dibuja: aprende qué es un buen dibujo
 
@@ -63,9 +63,9 @@ No siempre fue así: en la primera versión los mensajes sobraban, y lo descubri
 
 **¿Dibuja mejor que la primera?** En una prueba a ciegas, con las condiciones escritas antes de que existiera, otros revisores de IA la prefieren 359 veces de 384, y los dibujos flojos bajan del 60 al 7 %. Son 32 comienzos de cosas muy corrientes; en otra, que hizo quien la entrenó, con 256 de personas y de muchas más cosas, bajan del 57 al 16 %. No se la reconoce más que a la primera, ahí empatan: según esos revisores, los dibujos están mejor hechos. Cambiaron a la vez el tamaño, las notas, la práctica y la forma de elegir, y no sabemos cuánto pone cada cosa.
 
-**¿Y contra la de Google?** sketch-rnn, de 2017, es la red pública de referencia para terminar dibujos: una por cosa, 94 en común, 234 millones de números en total. La nuestra es una sola, con 4,4. Con las reglas escritas antes de medir y 752 comienzos de personas, al primer intento gana la de Google: se reconoce un 77 % de sus dibujos y un 55 % de los nuestros. Eligiendo entre 48, como trabaja la página, gana la nuestra, 80 a 74. Y contra el mejor modo de la suya, que es no elegir, 80 a 77: un empate. También empatan, 83 a 80 eligiendo las dos entre 48, en las 40 cosas donde la red de Google es de las grandes, de 4,3 millones de números. Los revisores de IA, a ciegas, dicen lo mismo en los tres casos.
+**¿Y contra la de Google?** sketch-rnn, de 2017, es la red pública de referencia para terminar dibujos: una por cosa, 94 en común, 234 millones de números en total. La nuestra es una sola, con 4,4. Con las reglas escritas antes de medir y 752 comienzos de personas, al primer intento gana la de Google: se reconoce un 77 % de sus dibujos y un 55 % de los nuestros. Eligiendo entre 48, como trabaja la página, gana la nuestra, 80 a 74. Y contra el mejor modo de la suya, que es no elegir, 80 a 77: un empate. Los revisores de IA, a ciegas, dicen lo mismo en esos tres casos. En las 40 cosas donde la red de Google es de las grandes, de 4,3 millones de números, eligiendo las dos entre 48 se reconocen casi las mismas, 83 a 80, y eso es otro empate; los revisores siguen prefiriendo la nuestra, 157 votos a 83.
 
-**¿Gana porque dibuja mejor?** No: porque elige mejor. Si la nuestra elige entre los 48 dibujos de Google, se reconocen 90 de cada 100, diez más que eligiendo entre los suyos. Trazo a trazo dibujan mejor las redes de Google; lo que aprendió la nuestra es a saber cuándo un dibujo está bien. [Las reglas, los votos, los dibujos y este control](../resultados/sketch-rnn/LEEME.md).
+**¿Gana porque dibuja mejor?** No: porque elige mejor. Si la nuestra elige entre los 48 dibujos de Google, se reconocen 90 de cada 100, diez más que eligiendo entre los suyos. Trazo a trazo dibujan mejor las redes de Google. Lo que hace mejor la nuestra es ver cuál de los 48 se entiende, y no por su nota sola, que no le basta para ganar: por volver a mirarlos. Lo dice el juez de fotos; a los revisores no se les ha preguntado. [Las reglas, los votos, los dibujos y este control](../resultados/sketch-rnn/LEEME.md).
 
 ## La que escribe: aguanta las heridas
 
@@ -81,7 +81,7 @@ No guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más p
 
 ## Entrenadas otra vez
 
-La que escribe, a los 100 pasos de la herida, y la que caza salen parecidas cada vez. La que anda no: la de la página es la más rápida de las cuatro. La que dibuja y la red del mundo grande se han entrenado una sola vez.
+La que escribe, a los 100 pasos de la herida, y la que caza, imaginando 1.200 futuros, salen parecidas cada vez. Lo que lo iguala en la que caza es imaginar: esas mismas redes, sin hacerlo, ganan entre 38 y 106 de 480. La que anda no sale igual: la de la página es la más rápida de las cuatro. La que dibuja y la red del mundo grande se han entrenado una sola vez.
 
 ![Lo que cambia de un entrenamiento a otro](figuras/repetir.svg)
 

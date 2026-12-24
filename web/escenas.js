@@ -3061,7 +3061,7 @@
                   : /regla/.test(c.red || '')
                     ? [
                         {
-                          que: 'Otra regla posterior, que mira qué contestará la presa: el mejor de tres ajustes, sin imaginar',
+                          que: 'Otra regla posterior, que mira qué contestará la presa: el mejor de cuatro ajustes, sin imaginar',
                           gana: 476,
                           de: Q.cuadro.de,
                           segundos: 15.4,
@@ -3164,7 +3164,7 @@
         escena({
           ia: 'decide',
           id: 'regla',
-          t: `Mundo pequeño: la regla falla ${CU.de - RE.gana}.<br>La red, solo ${CU.de - CU.casos[0].gana}.`,
+          t: `Mundo pequeño: la regla falla ${CU.de - RE.gana}.<br>Otra mejor, ${CU.de - 476}. La red, ${CU.de - CU.casos[0].gana}.`,
           p: `Es la red de tres cazadoras, en ${CU.de} partidas${ancha() ? ' contra una presa que no se equivoca' : ''}. ${CG ? `Imaginar sin haber aprendido nada no caza nunca. ` : ''}${UN ? `Mirando un solo paso, como la regla, gana ${UN.gana}${ancha() ? ': es imaginar lo que le quita los fallos' : ''}.` : ''}`,
           forma(z, st) {
             return depositos(L3, z, st, (d) => [d.v, d.k]);
@@ -3487,7 +3487,7 @@
           id: 'exacta',
           lado: 1,
           t: 'En el mundo pequeño, contra tres no hay escapatoria.',
-          p: `Contra dos, casi siempre la hay. Lo sabemos porque estos mundos sí los resolvimos enteros, con la presa al doble: ${esc((/([\d.]+ millones)/.exec(Q.exacta.texto) || [])[1] || 'millones')} de situaciones cada uno.${ancha() ? ' Sirvió para examinarla y para elegir qué datos darle. Nunca para entrenarla.' : ' Sirvió para examinarla, nunca para entrenarla.'}`,
+          p: `Contra dos, casi siempre la hay. Lo sabemos porque estos mundos sí los resolvimos enteros, con la presa al doble: ${esc((/([\d.]+ millones)/.exec(Q.exacta.texto) || [])[1] || 'millones')} de situaciones de media.${ancha() ? ' Sirvió para examinarla y para elegir qué datos darle. Nunca para entrenarla.' : ' Sirvió para examinarla, nunca para entrenarla.'}`,
           ley: [
             ['t', 'los cuerpos'],
             ['', 'sale de aquí y cae'],

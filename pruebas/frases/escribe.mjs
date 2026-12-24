@@ -75,11 +75,12 @@ const radios = final.son.map((x) => x.radio);
 const RADIOS = [Math.floor(Math.min(...radios)), Math.ceil(Math.max(...radios))];
 const formas = [...new Set(final.son.map((x) => x.forma))];
 const pequenas = new Set(arrasadas.map((x) => x.forma));
-const peores = formas
-  .filter((f) => !pequenas.has(f))
-  .map((f) => media(deForma(f, final).map((x) => x.parecido)))
-  .sort((a, b) => a - b)
-  .slice(0, 6);
+const dePeorAMejor = (fs) =>
+  fs.map((f) => media(deForma(f, final).map((x) => x.parecido))).sort((a, b) => a - b);
+const peores = [
+  ...dePeorAMejor([...pequenas]),
+  ...dePeorAMejor(formas.filter((f) => !pequenas.has(f))).slice(0, 6),
+];
 
 // ---------- las tres redes del ensayo, en la vuelta 30.000 ----------
 export const [ensayo, soloMemoria, soloNacer] = ['con', 'memoria', 'sin'].map((f) =>
@@ -91,6 +92,28 @@ export const repetidas = [1, 2].map((i) =>
 export const [averiasPrimero, crecerPrimero] = ['orden_desde_cero', 'orden_despues'].map((f) =>
   examen(`${DIR}/examen/${f}.csv.gz`),
 );
+
+/** Cuánto se parece cada forma a ella misma corrida una célula: la media, de lado y hacia abajo. */
+const corrida = (() => {
+  const ventana = {};
+  vm.runInNewContext(texto('web/objetivos.js'), { window: ventana });
+  const { S, usadas, mascara } = ventana.ESCRIBE_OBJETIVOS;
+  const bits = Buffer.from(mascara, 'base64');
+  const se = (i) => (bits[i >> 3] >> (i & 7)) & 1;
+  // van seguidas, una por cada forma de `usadas`
+  const parecidos = usadas.flatMap((_, forma) =>
+    [1, S].map((paso) => {
+      let [juntas, alguna] = [0, 0];
+      for (let i = 0; i < S * S; i++) {
+        const [a, b] = [i, i - paso].map((j) => (j < 0 ? 0 : se(forma * S * S + j)));
+        juntas += a & b;
+        alguna += a | b;
+      }
+      return juntas / alguna;
+    }),
+  );
+  return parecidos.reduce((a, b) => a + b) / parecidos.length;
+})();
 
 // ---------- las placas del símbolo ----------
 const [placas, placasSolo] = ['con', 'sin'].map((f) => json(`${DIR}/nuevared/placas/${f}.json`));
@@ -272,7 +295,7 @@ export default [
   ],
   ['Se intentó # veces que aprendiera a durar tanto, y no salió.', [intentosDeDurar]],
   [
-    '# heridas de # no dejaron # célula a la vista y # volvió.',
+    '# heridas de # no dejaron # célula a la vista y # volvió a estar bien: como mucho, rebrotó un trozo.',
     [arrasadas.length, casos, 0, vuelven.length],
   ],
   [
@@ -283,7 +306,10 @@ export default [
     'Por eso en la obra el símbolo son # placas, cada una con su célula: # y # de #.',
     [PLACAS, media(placas.p100), llegan(placas.p100), placas.p100.length],
   ],
-  ['Las peores letras al final: logotipo #, ¿ #, r #, C #, c #, e #.', [...peores]],
+  [
+    'Lo que peor acaba es lo que cabe casi entero en una herida: punto #, acento # y tilde #. Después, logotipo #, ¿ #, r #, C #, c #, e #.',
+    peores,
+  ],
   [
     'Con radio de # a # células el parecido vuelve a #; con radio de # a #, a #.',
     [10, 12, conRadio(10), 4, 6, conRadio(4)],
@@ -345,7 +371,7 @@ export default [
   ],
   [
     'El # se fijó antes de medir # red: correr la forma entera una célula ya la deja en #.',
-    [UMBRAL, 0, 0.8],
+    [UMBRAL, 0, corrida],
     'está contado en entrenamiento/examen/UMBRAL.md',
   ],
   [

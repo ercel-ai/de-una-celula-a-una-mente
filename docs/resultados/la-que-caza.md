@@ -79,7 +79,7 @@ La búsqueda necesita dos cosas: qué jugadas mirar primero (las preferencias) y
 | todas iguales | la regla, 1 y 0,6 | 1.200 | 426 de 480 | 22,5 |
 | todas iguales | la red | 1.200 | 446 de 480 | 23,1 |
 | la regla, 1 y 1 | la regla, 1 y 1 | 1.200 | 465 de 480 | 17,5 |
-| la regla, 1 y 0,6 | la regla, 1 y 0,6 | 1.200 | 462 de 480 | 18 |
+| la regla, 1 y 0,6 | la regla, 1 y 0,6 | 1.200 | 462 de 480 | 18,0 |
 | la red | la regla, 1 y 1 | 1.200 | 470 de 480 | 15,8 |
 | la red | la regla, 1 y 0,6 | 1.200 | 474 de 480 | 15,9 |
 | la regla, 1 y 1 | la red | 1.200 | 476 de 480 | 15,4 |
@@ -99,11 +99,16 @@ Las partidas, una a una, en [`resultados/rivales/`](../../resultados/rivales/LEE
 | Sin imaginar, mirando qué contestará la presa | En el examen | Segundos | En otros 30 mundos |
 |---|---|---|---|
 | no lo mira | 464 de 480 | 17,9 | 433 de 480 |
-| lo mira, peso 0,3 | 465 de 480 | 15,5 | 451 de 480 |
-| lo mira, peso 0,6 | 474 de 480 | 15,4 | 448 de 480 |
-| lo mira, peso 1 | 476 de 480 | 15,4 | 464 de 480 |
+| lo mira, peso 0,3 y 16 jugadas | 465 de 480 | 15,5 | 451 de 480 |
+| lo mira, peso 0,6 y 16 jugadas | 474 de 480 | 15,4 | 448 de 480 |
+| lo mira, peso 1 y 16 jugadas | 476 de 480 | 15,4 | 464 de 480 |
+| lo mira, peso 0,1 y 256 jugadas | 471 de 480 | 15,0 | 456 de 480 |
 
-Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno. El 0,3 ya lo llevaba; los otros dos se probaron en el propio examen, así que 476 es la mejor de tres. En esos otros 30 mundos la red gana 477.
+Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno, y las jugadas, cuántas compara. En esos otros 30 mundos la red gana 477.
+
+- El primer ajuste ya lo llevaba. Los dos siguientes se probaron en el propio examen.
+- Después se afinó en otros mundos, con 21 ajustes y 320 partidas. Los dos mejores empatan: el de peso 1 y 16 jugadas y el de peso 0,1 y 256, con 317. La red, ahí, gana 319.
+- Así que 476 es la mejor de los cuatro ajustes que han pasado por el examen. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no.
 
 ## El juego, resuelto entero
 
@@ -130,7 +135,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - Aquí no hay presa perfecta: la mueve la misma red, imaginando 400 futuros.
 - Son 240 partidas en 60 mundos nuevos, con las mismas salidas para todas y dos minutos de límite.
 - El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.
-- La regla se afinó después del examen, porque un jurado vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas por separado, en otros mundos y con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Por el examen han pasado cuatro ajustes, que cazan 143, 141, 165 y 173. Se cita el que más, que es el que eligieron las dos.
+- La regla se afinó después del examen, porque un jurado de IA vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas en otros mundos, con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Al empezar la segunda ya se sabía, por el propio examen, que comparar más ayudaba. Por el examen han pasado cuatro ajustes, que cazan 143, 141, 165 y 173. Se cita el que más, que es el que eligieron las dos. Comparar todavía más jugadas no ayuda: en los mundos de esas búsquedas, con 512 caza 66 de 96, con 1.024, 67, y con 256, 77.
 
 | Quién caza | En dos minutos | En uno | Segundos de media, si la caza |
 |---|---|---|---|
@@ -162,7 +167,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 | 34 por 20 | 17 de 32 | 15 de 32 |
 | 42 por 26 | 1 de 32 | 9 de 32 |
 
-Cuanto mayor es el mundo, más se le escapa, y en el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
+Cuanto mayor es el mundo, más se le escapa. En los de 26 por 16 y de 34 por 20 la diferencia puede ser azar: es un empate. En el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
 
 ## Dónde falla
 

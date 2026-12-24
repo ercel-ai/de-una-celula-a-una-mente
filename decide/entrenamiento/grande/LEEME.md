@@ -53,7 +53,9 @@ Repetir con el motor de la página las dos partidas de la película, la de la re
 Los datos de la pantalla, con el examen entero ya pasado (en `medidas/` faltan las trazas, y de ellas sale la partida que se enseña):
 
     python3 ficha.py
-    python3 datosg.py $(ls examen/[xy]-*.csv | paste -sd,) grande_datos.json medido.json
+    python3 datosg.py $(ls examen/[xy]-*.csv medidas/x-otras-*.csv | paste -sd,) grande_datos.json medido.json
+
+Los `x-otras` son los dos ajustes de la regla que pasaron por el examen antes que el elegido: `examen.sh` no los repite, y la pantalla cuenta los cuatro.
 
 Redondear una red, y contar lo que caza cada una en un examen:
 
@@ -69,7 +71,7 @@ Unas cuatro horas en cuatro núcleos:
 
     ./desde-cero.sh nueva
 
-Son las cinco tandas de la red de la obra, seguidas: b, c, d, f y g, con los mismos programas, los mismos ajustes y los mismos minutos. Entre b y c, `injerta.cpp` añade las 32 medidas del conjunto. Al final `cuantiza.py` redondea la red, y el guion dice con qué orden se examina.
+Son las cinco tandas de la red de la obra, seguidas: b, c, d, f y g, con los mismos programas (el de c, rehecho de una copia de aquel día, como cuenta `registros/ORDENES.md`), los mismos ajustes y los mismos minutos. Entre b y c, `injerta.cpp` añade las 32 medidas del conjunto. Al final `cuantiza.py` redondea la red, y el guion dice con qué orden se examina.
 
 - **Otro azar:** `SEMILLA=2 ./desde-cero.sh otra`.
 - **Otros minutos:** `MINUTOS=12,19,12,45,30 ./desde-cero.sh media` los da por tandas. Con un solo número valen para todas: `MINUTOS=0.2 ./desde-cero.sh prueba` solo sirve para ver que todo funciona. Cada tanda dura al menos lo que tarda en jugar 15.000 situaciones, porque antes no aprende nada. Con dos hilos, en una máquina ocupada con otras cosas, la prueba tardó ocho minutos.
@@ -91,7 +93,9 @@ Partidas cazadas de las jugadas, en dos minutos. Las de los primeros pasos son p
 9. **El examen** (`examen.sh`), con el criterio escrito antes y semillas sin usar: `medidas/examen.txt`. La red caza 211 de 240 y la regla que mira, 143. Aparte, en otros tamaños, de 32: 26 por 16, 32 y 28; 34 por 20, 17 y 8; 42 por 26, 1 y 5.
 10. **Después del examen, la regla con otros pesos** (`medidas/ajustes-regla.txt`, semilla 793, 64 salidas): con 0,1 caza 33; con 0,3, el del examen, 37; con 0,6, 34; con 1, 32, y con 2, 31. En el mundo pequeño gana más con 1; aquí no. Solo se movió el peso, y no era lo que faltaba.
 11. **El examen, repetido en otra máquina**, solo la red y la mejor regla (`medidas/repetido-*.csv`): las 480 partidas duran los mismos turnos que en `medidas/x-*.csv`.
-12. **La regla, afinada de verdad** (`afina.sh`). Un jurado vio que, comparando más jugadas, la regla cazaba más. Se buscó dos veces por separado, con 14 ajustes cada vez y sorteos que no son del examen. En el 801, de 32 salidas, el mejor es `regla:.6:8:256`, con 26 (el siguiente, 22). En el 660001, de 64, el mismo, con 51 (el siguiente, 46). En el examen caza 173 de 240 (`medidas/x-afinada-*.csv`). Contra una red anterior caza 208 (la red, 235), y contra un programa que busca sin red, 240 las dos. En los otros tamaños, de 32: 29 a 26 por 16, 15 a 34 por 20 y 9 a 42 por 26, donde la red solo caza 1. Pensar más le cuesta: a un núcleo, 71 milésimas de segundo por jugada; la red, 29, y la regla sin afinar, 5 (`medidas/tiempos-afinada.txt`). Antes habían pasado por él otros dos ajustes, `regla:.1:8:16` y `regla:1:8:64`, que cazan 141 y 165 (`medidas/x-otras-*.csv`). Quien hizo la segunda búsqueda también pasó el elegido por el examen, en otra máquina, y salen los mismos turnos (`medidas/repetido-afinada-*.csv`).
+12. **La regla, afinada de verdad** (`afina.sh`). Un jurado de IA vio que no la habíamos afinado como a la red, y que comparando más jugadas cazaba más. Se buscó dos veces, con 14 ajustes cada vez y sorteos que no son del examen. En el 660001, de 64 salidas, el mejor es `regla:.6:8:256`, con 51 (el siguiente, 46). En el 801, de 32, el mismo, con 26 (el siguiente, 22). Comparar aún más no ayuda: en los dos sorteos juntos, con 512 jugadas caza 66 de 96 y con 1.024, 67, y con 256, 77 (`medidas/tope-*.csv`; antes de medirlo se escribió que solo pasaría por el examen si cazaba más de 77). En el examen caza 173 de 240 (`medidas/x-afinada-*.csv`). Contra una red anterior caza 208 (la red, 235), y contra un programa que busca sin red, 240 las dos. En los otros tamaños, de 32 partidas, caza 29 en los mundos de 26 por 16, 15 en los de 34 por 20 y 9 en los de 42 por 26; la red, 32, 17 y 1. Con el criterio del examen, los dos primeros son empates y en el último gana la regla. Pensar más le cuesta: a un núcleo, 71 milésimas de segundo por jugada; la red, 29, y la regla sin afinar, 5 (`medidas/tiempos-afinada.txt`).
+
+    Las dos búsquedas no fueron ajenas al examen. La del 660001 la hizo el jurado, en otra máquina, y a medio camino pasó por el examen otros dos ajustes, `regla:.1:8:16` y `regla:1:8:64`, que cazan 141 y 165 (`medidas/x-otras-*.csv`). La del 801 empezó después, sabiendo ya que comparar más jugadas ayudaba. Y el elegido pasó por el examen dos veces, una en cada máquina, con los mismos turnos (`medidas/repetido-afinada-*.csv`). Todo eso favorece a la regla, no a la red.
 
 En total, unas cuatro horas de cuatro núcleos y unas 83.000 partidas.
 

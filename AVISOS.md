@@ -8,7 +8,7 @@ Con esos dibujos se entrenó la que dibuja. En este repositorio hay unos 42.000,
 
 ## Una cifra de otros
 
-**Las posiciones de los finales de ajedrez** con las que la página compara el mundo grande. Las de siete piezas, 423.836.835.667.331, las publicó [lichess](https://lichess.org/blog/W3WeMyQAACQAdfAL/7-piece-syzygy-tablebases-are-complete) al completar las tablas Syzygy; con las de seis o menos, que da [Wikipedia](https://en.wikipedia.org/wiki/Endgame_tablebase), suman 427.650.028.316.940.
+**Las posiciones de los finales de ajedrez** con las que la página compara el mundo grande: 427.650.028.316.940 con siete piezas o menos. Las contó [Kirill Kryukov](https://kirill-kryukov.com/chess/nulp/results.html) en 2013 (licencia CC BY 3.0). De siete piezas son 423.836.835.667.331, la cifra que cita también [lichess](https://lichess.org/blog/W3WeMyQAACQAdfAL/7-piece-syzygy-tablebases-are-complete).
 
 ## Una red de otros
 
@@ -47,13 +47,13 @@ El código no copia el de ninguno de estos trabajos.
 
 ### Trabajos cercanos
 
-Hacen cosas parecidas a las nuestras, y casi todos antes. No partimos de ellos, pero quien quiera situar este repositorio debe conocerlos.
+Hacen cosas parecidas a las nuestras, y todos antes. No partimos de ellos, pero quien quiera situar este repositorio debe conocerlos.
 
 | Pieza | Trabajo | Qué comparte |
 |---|---|---|
 | Escribe | A. Hernandez Ruiz, A. Vilalta y F. Moreno-Noguer. [*Neural Cellular Automata Manifold*](https://arxiv.org/abs/2006.12155). CVPR 2021 | una sola red hace muchas imágenes, y un código dice cuál. Es lo que aquí llamamos gen |
 | Escribe | R. B. Palm, M. González-Duque, S. Sudhakaran y S. Risi. [*Variational Neural Cellular Automata*](https://arxiv.org/abs/2201.12360). 2022 | un modelo que genera muchas formas a partir de un vector |
-| Escribe | S. Sudhakaran, E. Najarro y S. Risi. [*Goal-Guided Neural Cellular Automata*](https://arxiv.org/abs/2205.06806). 2022 | decirles a las células, mientras crecen, qué se quiere de ellas |
+| Escribe | S. Sudhakaran, E. Najarro y S. Risi. [*Goal-Guided Neural Cellular Automata: Learning to Control Self-Organising Systems*](https://arxiv.org/abs/2205.06806). 2022 | decirles a las células, mientras crecen, qué se quiere de ellas |
 | Escribe | M.-M. Catrina, I. C. Plajer y A. Baicoianu. [*Multi-Texture Synthesis through Signal Responsive Neural Cellular Automata*](https://arxiv.org/abs/2407.05991). 2024 | una señal en cada célula elige entre varias texturas |
 | Escribe | E. Pajouheshgar y otros. [*Neural Cellular Automata: From Cells to Pixels*](https://arxiv.org/abs/2506.22899). 2025 | autómatas con mucha más resolución que el nuestro |
 | Escribe | A. Sakour. [*Conditional Morphogenesis: Emergent Generation of Structural Digits via Neural Cellular Automata*](https://arxiv.org/abs/2512.08360). 2025 | una sola red hace crecer las diez cifras desde la misma célula. A todas las células se les dice en cada paso cuál toca. También les quita la mitad de los píxeles y mira cómo se rehacen |
@@ -61,14 +61,14 @@ Hacen cosas parecidas a las nuestras, y casi todos antes. No partimos de ellos, 
 | Anda | A. Gupta, L. Fan, S. Ganguli y L. Fei-Fei. [*MetaMorph: Learning Universal Controllers with Transformers*](https://arxiv.org/abs/2203.11931). ICLR 2022 | una sola red mueve muchos cuerpos distintos |
 | Anda | C. Yu, D. Matthews, J. Wang, J. Gu, D. Blackiston, M. Rubenstein y S. Kriegman. [*Agile legged locomotion in reconfigurable modular robots*](https://arxiv.org/abs/2505.00784). En arXiv, 2025; en PNAS, 2026 | robots de verdad hechos de patas iguales, cada una con su motor, que se montan de muchas maneras y, según sus autores, siguen funcionando con daños graves. Los nuestros solo existen simulados |
 | Anda | A. Mishra y otros. [*Multi-Modal Decentralized Reinforcement Learning for Modular Reconfigurable Lunar Robots*](https://arxiv.org/abs/2510.20347). 2025 | robots de piezas en los que cada una aprende y decide por su cuenta, con pruebas en un terreno que imita la Luna. Allí hay redes distintas para las ruedas y para los brazos; aquí, la misma en todas las piezas |
-| Dibuja | L. Sampaio Ferraz Ribeiro, T. Bui, J. Collomosse y M. Ponti. [*Sketchformer*](https://arxiv.org/abs/2002.10381). 2020 | un transformer para dibujos a trazos |
-| Dibuja | A. Tiwari, S. Biswas y J. Lladós. [*SketchGPT*](https://arxiv.org/abs/2405.03099). 2024 | dibujar y terminar dibujos prediciendo lo siguiente |
+| Dibuja | L. Sampaio Ferraz Ribeiro, T. Bui, J. Collomosse y M. Ponti. [*Sketchformer: Transformer-based Representation for Sketched Structure*](https://arxiv.org/abs/2002.10381). 2020 | un transformer para dibujos a trazos |
+| Dibuja | A. Tiwari, S. Biswas y J. Lladós. [*SketchGPT: Autoregressive Modeling for Sketch Generation and Recognition*](https://arxiv.org/abs/2405.03099). 2024 | dibujar y terminar dibujos prediciendo lo siguiente |
 | Caza | C. de Souza, R. Newbury, A. Cosgun, P. Castillo, B. Vidolov y D. Kulić. [*Decentralized Multi-Agent Pursuit using Deep Reinforcement Learning*](https://arxiv.org/abs/2010.08193). IEEE Robotics and Automation Letters, 2021 | varios perseguidores con la misma red, cada uno por su cuenta, contra una presa que llega a ir el doble de rápido. También se comparan con reglas escritas a mano, y lo prueban con drones |
-| Caza | R. Lu, P. Zhang, R. Shi, Y. Zhu, D. Zhao, Y. Liu, D. Wang y C. Alippi. [*Equilibrium Policy Generalization: A Reinforcement Learning Framework for Cross-Graph Zero-Shot Generalization in Pursuit-Evasion Games*](https://arxiv.org/abs/2511.00811). NeurIPS 2025 | varios perseguidores en grafos que la red no ha visto, y la solución exacta del juego calculada aparte. Ellos entrenan con esa solución; nosotros solo examinamos con ella |
+| Caza | R. Lu, P. Zhang, R. Shi, Y. Zhu, D. Zhao, Y. Liu, D. Wang y C. Alippi. [*Equilibrium Policy Generalization: A Reinforcement Learning Framework for Cross-Graph Zero-Shot Generalization in Pursuit-Evasion Games*](https://arxiv.org/abs/2511.00811). NeurIPS 2025 | varios perseguidores en grafos que la red no ha visto, y la solución del juego calculada aparte: exacta con dos o tres perseguidores y aproximada con más. Ellos entrenan con ella; nosotros solo examinamos con la exacta, en el mundo pequeño |
 
 ## Herramientas
 
-GCC, Clang y LLVM, Zig, Node, Playwright, numpy, Pillow, orjson, PyTorch y JAX, solo para compilar, preparar datos, redondear los pesos de la que dibuja y comprobar. Ninguna viaja en la página.
+GCC, Clang y LLVM, Zig, Node, Playwright, numpy, Pillow, orjson, PyTorch y JAX, solo para compilar, preparar datos, entrenar la red que pone nota y el juez de fotos, redondear los pesos de la que dibuja y comprobar. Ninguna viaja en la página.
 
 ## Marca
 

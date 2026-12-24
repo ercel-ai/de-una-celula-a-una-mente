@@ -13,7 +13,7 @@
 | examine the writer and the hunter | AVX-512 |
 | train the writer again | AVX-512 |
 | train the walker again | clang 18 and AVX-512 |
-| train the drawer again | AVX-512 (and AMX bf16, or it takes days), about 17 GB of disk, and PyTorch to round the weights |
+| train the drawer again | AVX-512 (and AMX bf16, or it takes days), about 17 GB of disk, and PyTorch to train the network that gives marks and to round the weights |
 | train the hunter again | AVX2 or better |
 
 On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, and Node 22 separately, from [nodejs.org](https://nodejs.org) (Ubuntu's is older). Whatever is missing is skipped by the tests, and they say what it is.
@@ -56,16 +56,16 @@ for s in 424201 424202 424203; do ./medir salida 10 16 $s pesos.bin:1200 pesos.b
 # The same with hand-written rules instead of the network: with no search and with 1,200 futures (about 5 minutes)
 mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:0:1:.6 mano:1200:1:1; done
 
-# And mixing the network and the rule, and the network treated like the rule: all three at once, looking a single move ahead (a quarter of an hour)
+# And mixing the network and the rule, and the network treated like the rule: all three at once, looking a single move ahead (half an hour)
 mkdir -p rivales && ../../resultados/rivales/mide.sh rivales
 
-# And the rule that looks at how the prey will answer, with three weights (about 5 minutes)
+# And the rule that looks at how the prey will answer, with four settings (about 5 minutes)
 mkdir -p mira && MIRA=1 ../../resultados/rivales/mide.sh mira
 
-# The other network, in the world we cannot solve: the whole exam (about an hour). The turns are the same as the saved ones
+# The other network, in the world we cannot solve: the whole exam (about two hours). The turns are the same as the saved ones
 cd grande && g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 medirg.cpp -o medirg
 bash examen.sh examen                              # leaves one CSV per part, like the ones in medidas/
-MUNDOS=1 PARTIDAS=1 bash examen.sh muestra         # or just the first game of each part (about 5 minutes)
+MUNDOS=1 PARTIDAS=1 bash examen.sh muestra         # or just the first game of each part (about ten minutes)
 cd ..
 
 # And with what runs on the page, WebAssembly and rounded numbers

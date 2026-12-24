@@ -77,7 +77,7 @@ const segundo = ['letras', 'letras-sin-dormirse', 'letras-solo-crecer'].map((f) 
 const alPaso = (n, i) => segundo[i].filas.find((f) => f.paso === n).parecido;
 const otroExamen = [
   '## Otro examen, escrito aparte',
-  `\`entrenamiento/comprueba.cpp\` tiene la red y la regla de dormirse programadas otra vez, sin instrucciones especiales, y otras heridas: un círculo de 8 células de radio en el paso 200, en ${segundo[0].formas * segundo[0].veces} letras por red. El parecido:`,
+  `\`entrenamiento/comprueba.cpp\` tiene la red y la regla de dormirse programadas otra vez, en C++ corriente, sin instrucciones vectoriales, y otras heridas: un círculo de 8 células de radio en el paso 200, en ${segundo[0].formas * segundo[0].veces} letras por red. El parecido:`,
   tabla(
     ['Red', 'Doscientos pasos después', 'En el paso 3.000'],
     [

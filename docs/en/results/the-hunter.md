@@ -79,7 +79,7 @@ The search needs two things: which moves to look at first (the preferences) and 
 | all equal | the rule, 1 and 0.6 | 1,200 | 426 of 480 | 22.5 |
 | all equal | the network | 1,200 | 446 of 480 | 23.1 |
 | the rule, 1 and 1 | the rule, 1 and 1 | 1,200 | 465 of 480 | 17.5 |
-| the rule, 1 and 0.6 | the rule, 1 and 0.6 | 1,200 | 462 of 480 | 18 |
+| the rule, 1 and 0.6 | the rule, 1 and 0.6 | 1,200 | 462 of 480 | 18.0 |
 | the network | the rule, 1 and 1 | 1,200 | 470 of 480 | 15.8 |
 | the network | the rule, 1 and 0.6 | 1,200 | 474 of 480 | 15.9 |
 | the rule, 1 and 1 | the network | 1,200 | 476 of 480 | 15.4 |
@@ -99,11 +99,16 @@ The games, one by one, in [`resultados/rivales/`](../../../resultados/rivales/LE
 | No search, looking at how the prey will answer | In the exam | Seconds | In 30 other worlds |
 |---|---|---|---|
 | it does not look | 464 of 480 | 17.9 | 433 of 480 |
-| it looks, weight 0.3 | 465 of 480 | 15.5 | 451 of 480 |
-| it looks, weight 0.6 | 474 of 480 | 15.4 | 448 of 480 |
-| it looks, weight 1 | 476 of 480 | 15.4 | 464 of 480 |
+| it does, weight 0.3 and 16 moves | 465 of 480 | 15.5 | 451 of 480 |
+| it does, weight 0.6 and 16 moves | 474 of 480 | 15.4 | 448 of 480 |
+| it does, weight 1 and 16 moves | 476 of 480 | 15.4 | 464 of 480 |
+| it does, weight 0.1 and 256 moves | 471 of 480 | 15.0 | 456 of 480 |
 
-It is a rule written later, for the large world. The weight is what being close counts for against ground. It already carried the 0.3; the other two were tried on the exam itself, so 476 is the best of three. In those 30 other worlds the network wins 477.
+This rule was written later, for the large world. The weight is how much being close counts against the ground left, and the moves, how many it compares. In those other 30 worlds the network wins 477.
+
+- It already had the first setting. The next two were tried in the exam itself.
+- It was tuned afterwards in other worlds, with 21 settings and 320 games. The two best ones tie: weight 1 with 16 moves, and weight 0.1 with 256, both with 317. The network, there, wins 319.
+- So 476 is the best of the four settings that have been through the exam. Comparing more moves, which makes it much better in the large world, does not help here.
 
 ## The game, solved in full
 
@@ -130,7 +135,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 - There is no perfect prey here: the same network moves it, imagining 400 futures.
 - There are 240 games in 60 new worlds, with the same starts for everyone and a two-minute limit.
 - The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look ahead last the same turns.
-- The rule was tuned after the exam, because a jury saw that we had not given it the same treatment as the network. Two separate searches, in other worlds and with 14 settings each, chose the same one: it compares 256 moves, not 16. Four settings have been through the exam, and they catch 143, 141, 165 and 173. We quote the best one, which is the one both searches chose.
+- The rule was tuned after the exam, because an AI jury saw that we had not treated it the same way as the network. Two searches in other worlds, with 14 settings each, chose the same one: it compares 256 moves, not 16. By the time the second one started we already knew, from the exam itself, that comparing more helped. Four settings have been through the exam, and they catch 143, 141, 165 and 173. We quote the highest, which is the one both searches chose. Comparing even more moves does not help: in the worlds of those searches, with 512 it catches 66 of 96, with 1,024, 67, and with 256, 77.
 
 | Who hunts | Within two minutes | Within one | Average seconds, when it catches it |
 |---|---|---|---|
@@ -162,7 +167,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 | 34 by 20 | 17 of 32 | 15 of 32 |
 | 42 by 26 | 1 of 32 | 9 of 32 |
 
-The larger the world, the more often it gets away, and in the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../decide/entrenamiento/grande/LEEME.md).
+The larger the world, the more often the prey escapes it. In the 26 by 16 and 34 by 20 worlds the difference could be chance: it is a tie. In the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../../decide/entrenamiento/grande/LEEME.md).
 
 ## Where it fails
 

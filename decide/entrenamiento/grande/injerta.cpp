@@ -18,8 +18,10 @@ struct alignas(64) Vieja {
 };
 static Vieja vieja;
 static RedG red;
-int main(int, char** argv) {
+int main(int argumentos, char** argv) {
+  if (argumentos != 3) return fputs("uso: ./injerta vieja.bin nueva.bin\n", stderr), 1;
   FILE* f = fopen(argv[1], "rb");
+  if (!f) return perror(argv[1]), 1;
   fseek(f, 0, SEEK_END);
   long bytes = ftell(f);
   rewind(f);
@@ -44,6 +46,7 @@ int main(int, char** argv) {
   }
   // como lo guarda entrenag.cpp: la media, la red, los dos momentos y las cuentas
   f = fopen(argv[2], "wb");
+  if (!f) return perror(argv[2]), 1;
   static RedG ceros;
   double cuentas[4] = {};
   fwrite(&red, sizeof red, 1, f);

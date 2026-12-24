@@ -1,6 +1,6 @@
 """Pone nota con el último maestro, sin PyTorch.
 
-    python3 puntua.py                 los 384 dibujos que valoró el jurado: con esos no aprendió
+    python3 puntua.py                 los 384 dibujos que valoró un jurado de IA: con esos no aprendió
     python3 puntua.py apartados       los 4.029 de las valoraciones que se guardaron para probar
     python3 puntua.py dibujos.json    una nota por línea para otros: una lista de {c, p}, con la
                                       clase en español y los puntos [x, y, empieza trazo] en un
@@ -113,7 +113,8 @@ def estados(red, clase, puntos):
 
 
 def nota(red, cabeza, clase, puntos):
-    """De 0 a 3. Sale de la media de los estados y del último."""
+    """Sale de la media de los estados y del último. La escala es la de los revisores, de 0 a 3, pero
+    sin topes: a sus notas se les quitó antes lo que cada uno tira hacia arriba o hacia abajo."""
     x = estados(red, clase, np.asarray(puntos, float)[:158])
     a, sesgo_a, b, sesgo_b = cabeza
     medio = np.maximum(a @ np.concatenate([x.mean(0), x[-1]]) + sesgo_a, 0)

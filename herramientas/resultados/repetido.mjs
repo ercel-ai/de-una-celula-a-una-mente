@@ -166,6 +166,11 @@ const nuestra = (() => {
   };
 })();
 const escriben = repeticiones('escribe').map((d) => json(`${d}/examen.json`));
+/** Cuántas letras de las 2.304 llegan a 0,90, 100 pasos después de la herida. */
+export const letrasDeNuevo = {
+  nuestra: nuestra.paso_200.llegan_a_0_90,
+  otras: escriben.map((x) => x.paso_200.llegan_a_0_90),
+};
 const escribeDeNuevo = (() => {
   const todas = [nuestra, ...escriben];
   const fila = (que, cual) => [que, ...todas.map(cual)];

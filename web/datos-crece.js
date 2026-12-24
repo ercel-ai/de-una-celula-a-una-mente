@@ -253,7 +253,7 @@
       unidad: 'parecido con la forma (1 es idéntica)',
       umbral: 0.9,
       condiciones:
-        '36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas reciben las mismas heridas y el mismo azar. Dormirse es una regla escrita a mano, igual para todas las células: al nacer o al tocar una herida le quedan 120 pasos despierta, y cada paso gasta uno. Sus dos números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.',
+        '36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,79. Todas reciben las mismas heridas y el mismo azar. Dormirse es una regla escrita a mano, igual para todas las células: al nacer o al tocar una herida le quedan 120 pasos despierta, y cada paso gasta uno. Sus dos números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.',
       filas: [
         {
           que: 'Recién crecida, paso 100',
@@ -950,12 +950,12 @@
         t: 'Que dure no lo ha aprendido ella: es la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Se intentó cuatro veces que aprendiera a durar tanto, y no salió.',
       },
       {
-        t: '119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.',
+        t: '119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió a estar bien: como mucho, rebrotó un trozo. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.',
       },
       {
         t: 'El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64.',
       },
-      { t: 'Las peores letras al final: logotipo 0,75, ¿ 0,79, r 0,79, C 0,79, c 0,80, e 0,81.' },
+      { t: 'Lo que peor acaba es lo que cabe casi entero en una herida: punto 0,08, acento 0,09 y tilde 0,35. Después, logotipo 0,75, ¿ 0,79, r 0,79, C 0,79, c 0,80, e 0,81.' },
       {
         t: 'Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,74; con radio de 4 a 6, a 0,86.',
       },

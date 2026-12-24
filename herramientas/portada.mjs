@@ -79,7 +79,7 @@ const conRed = caso('entrenada', 1200);
 const rivales = partidas('resultados/rivales');
 const unPaso = rivales['uno:pesos.bin'];
 const reglaAfinada = rivales['mano:1200:1:.6:5'];
-// La que mira además qué contestará la presa, con el mejor de sus tres pesos
+// La que mira además qué contestará la presa, con el mejor de sus cuatro ajustes
 const mejorRegla = Math.max(
   ...Object.entries(partidas('resultados/rivales/mira'))
     .filter(([k]) => k.startsWith('mira:'))
@@ -100,8 +100,8 @@ const portada = {
         '[Escribe](entrenamiento/FICHA.md)',
         'De una célula hace crecer una letra, y la recompone en parte si se rompe',
         `8.320 números y 128 por forma (${formas} formas), ${num(vueltas, 'es')} vueltas`,
-        `una herida la deja en un ${herida} % de su letra; 100 pasos después, un ${alos100} %, y a los 1.900, un ${alFinal} %`,
-        `si solo practicó crecer: ${porCien(soloCrecer.parecido200)} % a los 100 pasos`,
+        `una herida la deja en un ${herida} % de su letra; 100 pasos después, un ${alos100} %, y a los 1.900, un ${alFinal} %, por una regla escrita a mano que la duerme`,
+        `a los 100 pasos, si solo practicó crecer, un ${porCien(soloCrecer.parecido200)} %; a los 1.900, sin esa regla, un ${porCien(sinDormirse.parecido2000)} %`,
       ],
       [
         '[Anda](cuerpo/FICHA.md)',
@@ -114,8 +114,8 @@ const portada = {
         '[Dibuja](dibujo/FICHA.md)',
         'Termina de cientos de maneras lo que empiezas',
         `4.427.020 números, ${dibujo.coste.minutos} minutos`,
-        `hace 48 y enseña uno: se reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
-        `sketch-rnn, de Google, también con 48: ${num(google.suya48[1], 'es')} %. Con un solo intento gana la suya, ${num(google.suya1[1], 'es')} % contra ${num(google.nuestra1[1], 'es')} %`,
+        `hace 48 y enseña uno: otra red, que solo ve la foto, reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
+        `sketch-rnn, de Google, también con 48: ${num(google.suya48[1], 'es')} %. Con un solo intento gana la suya, ${num(google.suya1[1], 'es')} % contra ${num(google.nuestra1[1], 'es')} %. La nuestra gana por elegir, no por dibujar`,
       ],
       [
         '[Caza](decide/FICHA.md)',
@@ -133,8 +133,8 @@ const portada = {
         '[Writes](docs/en/MODEL-CARDS.md#the-writer)',
         'Grows a letter from a single cell, and partly heals it when broken',
         `8,320 parameters plus 128 per shape (${formas} shapes), ${num(vueltas, 'en')} steps`,
-        `a wound leaves ${herida}% of its letter; 100 steps later, ${alos100}%, and after 1,900, ${alFinal}%`,
-        `if it only practised growing: ${porCien(soloCrecer.parecido200)}% after 100 steps`,
+        `a wound leaves ${herida}% of its letter; 100 steps later, ${alos100}%, and after 1,900, ${alFinal}%, thanks to a hand-written rule that puts it to sleep`,
+        `after 100 steps, if it only practised growing, ${porCien(soloCrecer.parecido200)}%; after 1,900, without that rule, ${porCien(sinDormirse.parecido2000)}%`,
       ],
       [
         '[Walks](docs/en/MODEL-CARDS.md#the-walker)',
@@ -147,8 +147,8 @@ const portada = {
         '[Draws](docs/en/MODEL-CARDS.md#the-drawer)',
         'Finishes what you start drawing, hundreds of ways at once',
         `4,427,020 parameters, ${dibujo.coste.minutos} minutes`,
-        `it makes 48 and shows one: ${num(google.nuestra48[1], 'en')}% are recognised (${contraGoogle.casos} beginnings by people)`,
-        `Google's sketch-rnn, also with 48: ${num(google.suya48[1], 'en')}%. With a single try theirs wins, ${num(google.suya1[1], 'en')}% against ${num(google.nuestra1[1], 'en')}%`,
+        `it makes 48 and shows one: another network, which only sees the picture, recognises ${num(google.nuestra48[1], 'en')}% (${contraGoogle.casos} beginnings by people)`,
+        `Google's sketch-rnn, also with 48: ${num(google.suya48[1], 'en')}%. With a single try theirs wins, ${num(google.suya1[1], 'en')}% against ${num(google.nuestra1[1], 'en')}%. Ours wins by choosing, not by drawing`,
       ],
       [
         '[Hunts](docs/en/MODEL-CARDS.md#the-hunter)',

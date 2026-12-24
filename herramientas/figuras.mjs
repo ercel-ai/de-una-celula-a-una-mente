@@ -218,16 +218,20 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
 // ---- futuros: cuánto gana por imaginar ----
 {
   const d = decide.dosis;
+  const [x0, y0, w, h] = [76, 118, d.a_mano ? 640 : 740, 190];
+  // la mejor manera de usar la regla no es esa: es no imaginar nada
+  const buena = decide.examen.filas[1].gana;
+  const alli = y0 + h - (h * buena) / d.de;
   F.futuros = hoja(
     920,
     380,
     'Cuántos futuros imagina antes de moverse',
     `Partidas ganadas de ${d.de} a una presa que corre el doble y juega con la solución exacta.`,
     ejes({
-      x0: 76,
-      y0: 118,
-      w: d.a_mano ? 640 : 740,
-      h: 190,
+      x0,
+      y0,
+      w,
+      h,
       log: true,
       series: [
         ...(d.a_mano
@@ -237,7 +241,7 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
                 y: d.a_mano.gana,
                 c: BRASA,
                 puntos: true,
-                nombre: 'con una regla a mano',
+                nombre: 'con una regla parecida',
               },
             ]
           : []),
@@ -248,7 +252,10 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
       ymax: d.de,
       marcasY: [0, d.de / 2, d.de],
       marcasX: d.x,
-    }),
+      miles: true,
+    }) +
+      `<path d="M${x0} ${n1(alli)}H${x0 + w}" stroke="${BRASA}" stroke-width="2" stroke-dasharray="5 5"/>` +
+      t(x0 + 8, alli + 20, `${buena} una buena regla, sin imaginar`, { c: TINTA, w: 600 }),
   );
 }
 
@@ -409,12 +416,13 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
       .filter((d) => d.startsWith(`${clase}-`))
       .sort()
       .map((d) => json(`resultados/desde-cero/${d}/examen.json`));
-  const ganan = (clase) => repetidas(clase).map((r) => r.con.gana);
+  const ganan = (clase, como = 'con') => repetidas(clase).map((r) => r[como].gana);
+  const sola = decide.cuadro.casos.find((c) => c.red === 'entrenada' && !c.paso && !c.futuros);
   const porCien = (x) => n1(100 * x);
   const { de } = repetidas('con')[0].con;
-  // las repetidas de la que escribe llegan a la vuelta 30.000: la de la página, en esa misma
+  // las repetidas de la que escribe llegan a la vuelta 30.000: la nuestra, en esa misma
   const escribe = json('entrenamiento/examen/examen.json').con.herida_en_100;
-  // [pieza, qué se mide, escala, [de quién, la de la página, las repetidas]...]
+  // [pieza, qué se mide, escala, [de quién, la nuestra, las repetidas]...]
   const paneles = [
     [
       'Escribe',
@@ -436,8 +444,9 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
       'Caza',
       `partidas ganadas de ${de}`,
       de,
-      ['si se le da el terreno de la presa', decide.examen.filas[0].gana, ganan('con')],
-      ['si no se le da', null, ganan('sin')],
+      ['imaginando 1.200 futuros', decide.examen.filas[0].gana, ganan('con')],
+      ['las mismas redes, sin imaginar', sola.gana, ganan('con', 'sola')],
+      ['otras, sin el dato del terreno de la presa', null, ganan('sin')],
     ],
   ];
   const x0 = 360;
@@ -452,9 +461,9 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
     `<circle cx="${n1(x)}" cy="${n1(y)}" r="5" fill="${FONDO}" stroke="${SUAVE}" stroke-width="2"/>`;
   let o =
     punto(33, 88, AZUL, 7) +
-    t(46, 92, 'la de la página', { c: TINTA }) +
+    t(46, 92, 'la nuestra', { c: TINTA }) +
     aro(193, 88) +
-    t(206, 92, 'repetida, entrenada otra vez', { c: TINTA });
+    t(206, 92, 'entrenada otra vez', { c: TINTA });
   let y = 124;
   for (const [pieza, que, max, ...filas] of paneles) {
     const alto = 60 * filas.length;
@@ -480,8 +489,11 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
       );
       o += dibuja.reverse().join('');
       if (pagina !== null)
-        o += t(x0 + w + 30, medio - 4, `${es(pagina)} la de la página`, { c: TINTA, w: 600 });
-      o += t(x0 + w + 30, medio + (pagina === null ? 4 : 15), `${y_lista(otras)} las repetidas`);
+        o += t(x0 + w + 30, medio - 4, `${es(pagina)} la nuestra`, { c: TINTA, w: 600 });
+      o +=
+        pagina === null
+          ? t(x0 + w + 30, medio + 4, `${y_lista(otras)}, tres sin ese dato`)
+          : t(x0 + w + 30, medio + 15, `${y_lista(otras)} las repetidas`);
     });
     y += alto + 44;
   }
@@ -491,7 +503,7 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
     920,
     y + 32,
     'Lo que cambia de un entrenamiento a otro',
-    'Cada punto es una red entrenada desde cero con la misma receta. Cada escala empieza en cero.',
+    'Cada punto es una red entrenada desde cero; en cada fila, todas con la misma receta. Cada escala empieza en cero.',
     o,
   );
 }

@@ -35,17 +35,20 @@ Sigue siendo verdad que a la regla imaginar no le ayuda: con sus propias prefere
 
 ## La regla que mira qué contestará la presa
 
-Se escribió después, para el mundo grande (`decide/entrenamiento/grande/mira.h`). Apunta las 16 jugadas que mejor dejan las cosas, mira a dónde puede ir la presa tras cada una y con qué le contestarían las tres, y elige la que menos deja en el peor caso. El peso es lo que cuenta estar cerca frente al terreno.
+Se escribió después, para el mundo grande (`decide/entrenamiento/grande/mira.h`). Apunta las 16 jugadas que mejor dejan las cosas, o las que se le digan, mira a dónde puede ir la presa tras cada una y con qué le contestarían las tres, y elige la que menos deja en el peor caso. El peso es lo que cuenta estar cerca frente al terreno.
 
 | Quién | En el examen, de 480 | Segundos | En otros 30 mundos, de 480 |
 |---|---|---|---|
 | la regla que no lo mira | 464 | 17,9 | 433 |
-| la que lo mira, peso 0,3 | 465 | 15,5 | 451 |
-| la que lo mira, peso 0,6 | 474 | 15,4 | 448 |
-| la que lo mira, peso 1 | 476 | 15,4 | 464 |
+| la que lo mira, peso 0,3 y 16 jugadas | 465 | 15,5 | 451 |
+| la que lo mira, peso 0,6 y 16 jugadas | 474 | 15,4 | 448 |
+| la que lo mira, peso 1 y 16 jugadas | 476 | 15,4 | 464 |
+| la que lo mira, peso 0,1 y 256 jugadas | 471 | 15,0 | 456 |
 | la red, imaginando 1.200 futuros | **479** | 14,4 | 477 |
 
-El 0,3 es el que ya llevaba en el mundo grande. Los otros dos se probaron en el propio examen, así que 476 es la mejor de tres. Se queda a 3 partidas de la red en el examen y a 13 en los otros mundos. Las partidas, en `mira/` y en `otros-mundos/`; las de la red en esos otros mundos, en `decide/entrenamiento/medidas/otrosmundos/`.
+El primero es el que ya llevaba en el mundo grande. Los dos siguientes se probaron en el propio examen. El último salió de afinarla después como es debido, en otros mundos: 21 ajustes, siete pesos con 16, 64 y 256 jugadas, en las 320 partidas de las semillas 777 y 778 (`ajuste-mira/`). Los dos mejores empatan a 317, el de peso 1 y 16 jugadas y el de peso 0,1 y 256; la red gana 319 y la regla que no lo mira, 304. De los dos se midió el que faltaba.
+
+Así que 476 es la mejor de los cuatro ajustes que han pasado por el examen. Se queda a 3 partidas de la red, que puede ser azar, y a 13 en los otros mundos, que no lo parece: de las que caza solo una de las dos, 16 son de la red y 3 de la regla. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no. Las partidas, en `mira/` y en `otros-mundos/`; las de la red en esos otros mundos, en `decide/entrenamiento/medidas/otrosmundos/`.
 
 ## Repetirlo
 
@@ -54,4 +57,5 @@ El 0,3 es el que ya llevaba en el mundo grande. Los otros dos se probaron en el 
 AJUSTE=1 ./mide.sh ajuste
 MIRA=1 ./mide.sh mira           # la que mira qué contestará la presa
 OTROS=1 ./mide.sh otros-mundos
+AFINA=1 ./mide.sh ajuste-mira   # los 21 ajustes, en veinte minutos
 ```

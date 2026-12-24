@@ -166,4 +166,9 @@ test('caza grande: los dos sorteos con los que se afinó la regla eligen el mism
     assert.equal(mejor, GRANDE.regla, tanda);
     assert.ok(suya.gana > segunda.gana);
   }
+  // y comparar más jugadas no la mejora
+  const suma = (tanda, ajuste) =>
+    ['801', '660001'].reduce((s, sorteo) => s + cazaGrande(`${tanda}-${sorteo}`)[ajuste].gana, 0);
+  for (const mas of ['regla:.6:8:512', 'regla:.6:8:1024'])
+    assert.ok(suma('tope', mas) < suma('afina', GRANDE.regla), mas);
 });

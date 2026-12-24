@@ -63,6 +63,16 @@ const escapan = mundos.map((m) => m.escapa_con_dos).filter((x) => x > 0.5);
 const situaciones = media(mundos.map((m) => m.posiciones));
 const mundos2 = todas('otrosmundos', '-mundos.csv');
 const otros = de('otrosmundos')['pesos.bin:1200'];
+/** De los mundos que salen del generador, uno de cada cuántos tiene más sitios que el tope. */
+const deCadaCuantos = (tope) => {
+  const mundos = texto(`${DIR}/medidas/sitios.csv`)
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map((l) => l.split(',').map(Number));
+  const cuantos = (f) => mundos.filter(f).reduce((s, [, n]) => s + n, 0);
+  return cuantos(() => true) / cuantos(([sitios]) => sitios > tope);
+};
 const tope = +texto(`${DIR}/examen.cpp`).match(/MAX_SITIOS_EXAMEN = (\d+)/)[1];
 const mayor = Math.max(...mundos.map((m) => m.sitios));
 const suyas = unaAUna('examen', 's2.bin:1200');
@@ -311,7 +321,10 @@ export default [
   ['# cuerpos, la misma inteligencia.', [K - 1]],
   ['Vuelven a ser #. Otra vez puede rodearte.', [K]],
   ['Aquí llevaba # partidas jugadas contra sí misma.', [null], AHORA],
-  ['En el examen, contra una presa perfecta, así cazó # de # veces.', [sola.gana, sola.de]],
+  [
+    'En el examen, contra una presa perfecta, así cazó # de # veces.',
+    [pagina['pagina:0'].gana, red.de],
+  ],
   ['Vuelve a imaginar: # futuros por jugada.', [FUTUROS]],
   [
     'En el examen, contra una presa perfecta, así cazó # de # veces.',
@@ -352,8 +365,7 @@ export default [
   ['La presa corre el # y juega con la solución exacta. Límite de # minuto.', [2, 1], CASO],
   [
     'Quedan fuera los mundos de más de # sitios, # de cada # de los que salen del generador.',
-    [tope + 1, 1, 6],
-    'cuántos salen del generador no está medido en ningún fichero',
+    [tope + 1, 1, deCadaCuantos(tope)],
   ],
   [
     'Con los mismos mundos se hicieron después las demás comparaciones, y # sirvió para cambiar la red.',
@@ -501,7 +513,10 @@ export default [
     'es cómo se reparten los números en el dibujo',
   ],
   ['La red, a # solo paso', [1], CASO],
-  ['Mundo pequeño: la regla falla #. La red, solo #.', [regla.de - regla.gana, red.de - red.gana]],
+  [
+    'Mundo pequeño: la regla falla #. Otra mejor, #. La red, #.',
+    [regla.de - regla.gana, red.de - Math.max(...MIRA), red.de - red.gana],
+  ],
   ['Es la red de # cazadoras, en # partidas contra una presa que no se equivoca.', [K, red.de]],
   [
     'Mirando # solo paso, como la regla, gana #: es imaginar lo que le quita los fallos.',
@@ -563,7 +578,7 @@ export default [
   ['En el mundo pequeño, contra # no hay escapatoria.', [K]],
   ['Contra #, casi siempre la hay.', [K - 1]],
   [
-    'Lo sabemos porque estos mundos sí los resolvimos enteros, con la presa al #: # de situaciones cada uno.',
+    'Lo sabemos porque estos mundos sí los resolvimos enteros, con la presa al #: # de situaciones de media.',
     [2, situaciones],
   ],
   ['Solo #', [K - 1]],
@@ -583,7 +598,10 @@ export default [
     'El mundo tiene # de posiciones: unas # veces los finales de ajedrez de hasta # piezas, los mayores calculados enteros.',
     [redondea(posicionesG, 1e14), posicionesG / AJEDREZ, 7],
   ],
-  ['La red caza # de #. Nuestra mejor regla, #.', [redG.gana, redG.de, reglaG.gana]],
+  [
+    'La red caza # de #. Nuestra mejor regla, #. Hay # de posiciones.',
+    [redG.gana, redG.de, reglaG.gana, redondea(posicionesG, 1e14)],
+  ],
   [
     'Hay # de posiciones, unas # veces los finales de ajedrez de hasta # piezas.',
     [redondea(posicionesG, 1e14), posicionesG / AJEDREZ, 7],
@@ -644,7 +662,10 @@ export default [
     'Si la mueve un programa que busca sin red: la red, # de #; la regla, #.',
     [sinRed[GRANDE.red].gana, sinRed[GRANDE.red].de, sinRed[GRANDE.regla].gana],
   ],
-  ['La regla se afinó después del examen, con # ajustes y partidas de otros sorteos.', [probados]],
+  [
+    'La regla se afinó después del examen, en # búsquedas con # ajustes cada una y partidas de otros sorteos.',
+    [2, probados],
+  ],
   ['Por este han pasado # ajustes, que cazan #, #, # y #.', [ajustes.length, ...ajustes]],
   [
     'Los finales de ajedrez de hasta # piezas son # posiciones, según los recuentos de Kirill Kryukov.',

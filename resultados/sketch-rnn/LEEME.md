@@ -33,7 +33,7 @@ Y con nota de 0 a 3, también a ciegas y mezclados, con 94 comienzos y dos notas
 
 ## ¿Dibuja mejor o elige mejor?
 
-Elige mejor. Lo preguntó quien revisó la prueba, y se midió después de ella con los mismos 752 comienzos: los 48 finales de cada red, elegidos de cinco maneras. Cuántos se reconocen, de cada 100:
+Elige mejor. Lo preguntó quien revisó la prueba, y se midió después de ella con los mismos 752 comienzos: los 48 finales de cada red, elegidos de cinco maneras (la del más probable, con tres cuentas). Cuántos se reconocen, de cada 100:
 
 | Quién elige, entre 48 | Dibuja la nuestra | Dibuja sketch-rnn |
 |---|---|---|
@@ -45,16 +45,19 @@ Elige mejor. Lo preguntó quien revisó la prueba, y se midió después de ella 
 | La nota y si lo reconoce, como la página | 81,0 | **90,2** |
 | El que mejor reconoce la nuestra | 87,8 | 91,2 |
 
+Las casillas vacías no se midieron: la cuenta de sketch-rnn se fijó antes de la prueba, con los comienzos de ajuste.
+
 - **Con los dibujos de Google y nuestra forma de elegir se llega más lejos que con cualquiera de las dos por separado**: 90,2, que son 9,8 más que la página (de 5,1 a 14,8) y 12,9 más que el mejor modo de la suya (de 8,8 a 17,0).
 - La misma forma de elegir sube a las dos: 26 puntos a la nuestra y 16 a la suya. La regla de la suya, a ninguna.
-- O sea, la victoria «eligiendo entre 48» es de la nota y de releer, no del trazo.
+- O sea, la victoria «eligiendo entre 48» no es del trazo. Es de la nota y, sobre todo, de releer: solo con la nota nos quedaríamos en 69,0, por debajo de los 74,5 de la suya.
+- Los 48 de sketch-rnn se dibujaron a 0,4 de temperatura y su intento suelto, a 0,1: lo que mejor le iba en cada caso. Por eso uno cualquiera de los 48 da 73,9, y el intento suelto, 77,3.
 - El juez mide si se reconoce, así que esta tabla premia a quien elige por eso. No se ha pasado a ciegas por los revisores.
 - En la página la nuestra abandona a medias los que prometen menos. Aquí acaba los 48, y sale lo mismo: 81,0 y 80,3.
 
 ## Por qué sale así
 
 - Trazo a trazo, sus redes dibujan mejor: cada una aprendió una sola cosa. La nuestra reparte entre 256 los mismos números que una de las grandes suyas.
-- La nuestra sube de 55 a 80 al elegir porque aprendió a ponerse nota y vuelve a mirar los ocho mejores para ver si los reconoce. La suya elige por lo probable que ve cada dibujo, y eso no la mejora: baja de 77 a 74.
+- La nuestra sube de 55 a 80 al elegir porque aprendió a ponerse nota y vuelve a mirar los ocho mejores para ver si los reconoce. La suya elige por lo probable que ve cada dibujo, y eso casi no cambia nada: de 73,9 a 74,5 con los mismos 48.
 - No es la temperatura. Con los comienzos de ajuste, la nuestra a siete temperaturas entre 0,1 y 0,8 va de 49 a 59 con un intento, y de 70 a 81 con 48 (`nuestra_temperaturas.json`, medido después de la prueba, sin cambiar nada).
 
 ## Lo que puede inclinar la balanza
@@ -81,6 +84,7 @@ Elige mejor. Lo preguntó quien revisó la prueba, y se midió después de ella 
 | `terminados.json.gz`, `comienzos.json.gz` | todos los dibujos, para volver a contarlos |
 | `elegidas.json`, `ajustes.json`, `aj_*.json` | qué red y qué tamaño se usó en cada cosa, y la temperatura |
 | `quien_elige.json`, `quien_elige_casos.json.gz` | el control de quién dibuja y quién elige, y caso a caso |
+| `quien_elige_finales.json.gz` | los dibujos que elige la nuestra entre los 48 de cada red, para volver a pasarlos por el juez |
 | `vistos.json` | cuáles de los dibujos están en los datos con los que aprendió |
 | `otra-vez/` | el segundo programa y lo que dio |
 | `programas/` | con qué se hizo; las órdenes, en [`programas/ORDENES.md`](programas/ORDENES.md) |

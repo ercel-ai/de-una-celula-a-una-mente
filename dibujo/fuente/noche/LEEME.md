@@ -28,12 +28,13 @@ python3 maestro.py --de base_m3.bin --lab lab123.json --ep 5 --sal m3 ; python3 
 python3 maestro.py --de ../corre/n2-fin.bin --sigue m3.pt --lab lab1234.json --ep 2.2 --lr 1e-4 --sal m4 ; python3 saca_maestro.py m4   # lo lanza noche2.sh
 ```
 
-`maestro.py` mide además cada versión con 384 dibujos que había valorado antes el jurado. No entrena con ellos. Están en `registros/noche/jueces/` y los busca en `jueces/`, donde se lance.
+`maestro.py` mide además cada versión con 384 dibujos que había valorado antes un jurado de IA. No entrena con ellos. Están en `registros/noche/jueces/` y los busca en `jueces/`, donde se lance.
 
 La última, la que puntuó la segunda práctica, está aquí entera: `m4.bin`, la red, y `m4.cab`, la cabeza. Para ponerle nota a algo no hacen falta PyTorch ni un procesador con AMX:
 
 ```
-python3 puntua.py              # los 384 del jurado: correlación 0,729; al elegir, 2,31 de 3, contra 0,78 al azar
+python3 puntua.py              # los 384 del jurado: correlación 0,729. Son 12 comienzos con 32 finales cada uno;
+                               # al elegir uno en cada comienzo, 2,31 de 3 de media, contra 0,78 al azar
 python3 puntua.py apartados    # los 4.029 que no se usaron para aprender: correlación 0,739, como en su registro
 ```
 

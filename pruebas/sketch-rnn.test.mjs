@@ -89,7 +89,19 @@ test(
   { skip: sinJuez },
   () => {
     const dibujos = JSON.parse(zlib.gunzipSync(lee(`${DE}/terminados.json.gz`)));
-    const aciertos = de('aciertos');
+    const comprimido = (n) => JSON.parse(zlib.gunzipSync(lee(`${DE}/${n}.json.gz`)));
+    const elegidos = comprimido('quien_elige_finales');
+    const porLaNuestra =
+      comprimido('quien_elige_casos')['la nota y si lo reconoce, como la página'];
+    const aciertos = {
+      ...de('aciertos'),
+      'los suyos, elegidos por la nuestra': porLaNuestra.suya.aciertos,
+      'los nuestros, sin abandonar ninguno': porLaNuestra.nuestra.aciertos,
+    };
+    dibujos.forEach((d, i) => {
+      d['los suyos, elegidos por la nuestra'] = elegidos.suya[i];
+      d['los nuestros, sin abandonar ninguno'] = elegidos.nuestra[i];
+    });
     assert.equal(new Set(dibujos.map((d) => d.f)).size, 94);
     // uno de cada ocho: con todos tarda más de lo que merece
     const muestra = dibujos.map((d, i) => [d, i]).filter(([, i]) => i % 8 === 0);
@@ -98,7 +110,7 @@ import json, sys
 sys.path.insert(0, ${JSON.stringify(ruta('dibujo/fuente/datos/respaldo'))})
 import juez_np, numpy
 print(json.dumps([[int(x) for x in juez_np.reconoce(d, numpy.array(c))] for d, c in json.load(sys.stdin)]))`;
-    const quienes = ['nuestra1', 'suya1', 'nuestra48', 'suya48'];
+    const quienes = Object.keys(aciertos).filter((q) => dibujos[0][q]);
     const cosas = muestra.map(([d]) => d.c);
     const ahora = JSON.parse(
       lanza('python3', ['-c', programa], {

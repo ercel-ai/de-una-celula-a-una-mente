@@ -1,6 +1,6 @@
 // docs/resultados/la-que-anda.md
 import { datos } from '../../pruebas/comun.mjs';
-import { corta, decisiones, es, fallos, json, lista, tabla } from './comun.mjs';
+import { corta, decisiones, dos, es, fallos, json, lista, tabla } from './comun.mjs';
 
 const cuerpo = datos('cuerpo');
 const CONTROLES = 'cuerpo/entrenamiento/controles';
@@ -65,7 +65,7 @@ const [erguida, completa, volcada, levantada, relevo] = [
 ].map(marcha);
 export const relevoConAzar = marcha('relevo-con-azar');
 /** «0,9 (0)»: a qué velocidad va y, entre paréntesis, cuántos casi se paran. */
-export const va = (x) => `${es(x.media)} (${x.parados})`;
+export const va = (x) => `${dos(x.media)} (${x.parados})`;
 export const casos = [
   ['5', '5 patas'],
   ['quita1', 'Recién perdida una'],
@@ -106,10 +106,10 @@ const contraLaMarcha = [
       ['Rato que pasa por el suelo, si empieza volcada', ...suelo('sorteados_volcada')],
     ],
   ),
-  `Con el mismo azar en los gestos que la red, las dos que se turnan van a ${es(relevoConAzar.sorteados_5.media)} metros por segundo con 5 patas, a ${es(relevoConAzar.sorteados_quita1.media)} recién perdida una, a ${es(relevoConAzar.suelo_colinas.media)} en colinas y a ${es(relevoConAzar.suelo_escalones.media)} en escalones.`,
+  `Con el mismo azar en los gestos que la red, las dos que se turnan van a ${dos(relevoConAzar.sorteados_5.media)} metros por segundo con 5 patas, a ${dos(relevoConAzar.sorteados_quita1.media)} recién perdida una, a ${dos(relevoConAzar.suelo_colinas.media)} en colinas y a ${dos(relevoConAzar.suelo_escalones.media)} en escalones.`,
   lista([
-    'Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo.',
-    'La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos.',
+    'Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan las mismas veces, tres más o menos, como se ve aquí debajo. En cuestas, con el mismo azar, empatan.',
+    `Con ese mismo azar, van peor que la red en hielo (a ${dos(relevoConAzar.sorteados_hielo.media)}), con las rodillas cruzadas (a ${dos(relevoConAzar.sorteados_cruz.media)}, y casi se paran ${relevoConAzar.sorteados_cruz.parados}) y en la Luna (a ${dos(relevoConAzar.sorteados_luna.media)}, y casi se paran ${relevoConAzar.sorteados_luna.parados}). Sin él, alguna de las marchas la gana en las rodillas y en la Luna.`,
     'Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas.',
     'Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y con él, cuántas patas le quedan.',
   ]),
@@ -120,12 +120,16 @@ const levanta = json(`${CONTROLES}/volcada/medidas.json`);
 // mide.mjs los gira 1,2 radianes y 0,6 más cada vez, en series de siete: los primeros de cada
 // serie, 69 grados, ya cuentan como de pie
 const soloInclinado = (i) => i % 7 === 0;
-const cuenta = (n, vale) =>
-  levanta[n].velocidad.filter((v, i) =>
+const siNo = (n, vale) =>
+  levanta[n].velocidad.map((v, i) =>
     vale(v >= 0.5, levanta[n].de_pie[i] >= 0.9, !soloInclinado(i)),
-  ).length;
+  );
+const cuenta = (n, vale) => siNo(n, vale).filter(Boolean).length;
+const andaDePie = (anda, dePie) => anda && dePie;
 /** Cuántos de los 192 que empiezan volcados acaban de pie y andando. */
-export const seLevantan = (n) => cuenta(n, (anda, dePie) => anda && dePie);
+export const seLevantan = (n) => cuenta(n, andaDePie);
+/** Y cuáles, uno a uno. */
+export const cualesSeLevantan = (n) => siNo(n, andaDePie);
 const deLado = levanta.red.velocidad.filter((_, i) => !soloInclinado(i)).length;
 const quienSeLevanta = [
   '## Quién se levanta si empieza volcada',
@@ -200,9 +204,15 @@ const { raros } = cuerpo;
 const { ficha, con, conPie, mano, manoPie } = raros.azar;
 const anda = (v, pie) => (i) => v[i] >= raros.umbral && pie[i] >= raros.pie;
 const control = (que) => raros.controles.filas.find(([q]) => q === que)[1][0];
+const conSuAzar = libre('cadena/medidas/final').azar['mano, se repite, con azar'];
 /** Los 192 cuerpos sorteados: en cuántos anda la red, en cuántos la fórmula y en cuántos la fórmula con azar. */
 export const sorteados = {
   de: ficha.length,
+  // uno a uno, la red y la fórmula con azar
+  cuales: [
+    ficha.map((_, i) => anda(con, conPie)(i)),
+    ficha.map((_, i) => anda(conSuAzar.valores, conSuAzar.pie)(i)),
+  ],
   red: ficha.filter((_, i) => anda(con, conPie)(i)).length,
   formula: ficha.filter((_, i) => anda(mano, manoPie)(i)).length,
   formulaConAzar: control('La fórmula, con ese azar'),
@@ -222,6 +232,8 @@ const otroSorteo = libre('cadena/medidas/otro-sorteo').azar;
 const conAzar = libre('controles')['la fórmula, con el mismo azar en los gestos'];
 const pocas = libre('pocas-patas');
 const deLasQue = (r) => `${r.bien} de ${r.valores.length}`;
+/** Con tres patas, que sí practicó, en cuántos cuerpos anda. */
+export const conTresPatas = deLasQue(pocas.tresPatas.con);
 const sinRed = libre('montaje/ciempies-con-formula');
 const conSuRuido = libre('montaje/ciempies-con-formula-y-azar');
 const { practicados, montaje } = raros;
@@ -257,8 +269,8 @@ const otrosCuerpos = [
   tabla(['Sorteados al azar', 'Cuerpos', 'La red anda', 'La fórmula anda'], grupos),
   lista([
     `Con otro sorteo, la red anda en ${otroSorteo.con.bien} de 192, y la fórmula, en ${otroSorteo['mano, se repite'].bien}.`,
-    `La fórmula va de media más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en ${sorteados.formulaConAzar} de los sorteados, pero solo en ${conAzar.reves.bien} con una pata del revés y en ${conAzar.lado.bien} con todas al mismo lado.`,
-    `A la red le pasa lo contrario: sin nada de azar anda en ${control('Sin azar en los gestos')}, y con doce patas en un solo centro, en ninguno.`,
+    `La fórmula va de media más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red va más despacio y anda en ${sorteados.formulaConAzar} de los sorteados, casi igual, pero solo en ${conAzar.reves.bien} con una pata del revés y en ${conAzar.lado.bien} con todas al mismo lado.`,
+    `La red, en cambio, lo necesita: sin nada de azar anda en ${control('Sin azar en los gestos')}, y con doce patas en un solo centro, en ninguno.`,
     'Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.',
   ]),
   `### ${raros.uno.que}, con varios centros`,
@@ -309,7 +321,7 @@ const [desmontada] = cuerpo.examen.montaje;
 export const anda5 = { velocidad: andaDe5.valor, casos: andaDe5.casos, desmontada };
 export default {
   titulo: 'La que anda, medida entera',
-  resumen: `Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a ${es(relevoConAzar.sorteados_5.media)} metros por segundo, y ella, a ${es(andaDe5.valor)}. Ellas tienen un reloj común y más pistas. De ${sorteados.de} cuerpos sorteados, la red anda en ${sorteados.red}, y ellas, en ${sorteados.formulaConAzar}.`,
+  resumen: `Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a ${dos(relevoConAzar.sorteados_5.media)} metros por segundo, y ella, a ${dos(andaDe5.valor)}. Ellas tienen un reloj común y más pistas. De ${sorteados.de} cuerpos sorteados, la red anda en ${sorteados.red}, y ellas, en ${sorteados.formulaConAzar}.`,
   cuerpo: [
     '![Un punto por cuerpo](../figuras/anda.svg)',
     ...examen,

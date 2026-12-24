@@ -3,7 +3,8 @@
 # Unas cuatro horas en cuatro núcleos. Las de la red de la obra, en registros/ORDENES.md.
 #   ./desde-cero.sh [carpeta de salida]
 #   SEMILLA=2 ./desde-cero.sh otra                con otro azar
-#   MINUTOS=0.2 ./desde-cero.sh prueba            0,2 minutos cada tanda, solo para probar el guion
+#   MINUTOS=0.2 ./desde-cero.sh prueba            solo para probar el guion: lo mínimo de cada tanda,
+#                                                 de uno a dos minutos (diez en total con un hilo)
 #   MINUTOS=12,19,12,45,30 ./desde-cero.sh media  los minutos de cada una, por orden
 #   OMP_NUM_THREADS=2 ./desde-cero.sh             con dos hilos
 # Si se corta, se lanza otra vez igual, con la misma carpeta. Se salta las tandas acabadas; f y g,
@@ -14,6 +15,7 @@
 # - Las tandas b, c y d se pararon a mano, y la siguiente siguió de lo último que habían guardado.
 #   Aquí se cortan solas en ese minuto, que está sacado de los pasos que llevan los ficheros de
 #   pesos/ y de los registros.
+# - El programa de c no se guardó tal cual: se rehízo de una copia de aquel día.
 # - La semilla de b fue la hora. Aquí es fija. Las demás son las de entonces.
 # - Mientras entrenaba, la máquina hacía otras cosas. En los mismos minutos se dan más o menos
 #   pasos según lo rápida y lo ocupada que esté: tras cada tanda se dice cuántos y cuántos fueron.
@@ -113,7 +115,9 @@ una=$((($(stat -c %s "$carpeta/g-lista.bin") - 32) / 4))
 python3 cuantiza.py "$carpeta/final.bin" "$carpeta/final-pagina.bin"
 cat <<FIN
 == La red está en $carpeta/final-pagina.bin, con los números ya redondeados.
-Se examina, en cerca de una hora, desde $PWD:
+Se examina, en unas dos horas con cuatro núcleos, desde $PWD:
   bash examen.sh $carpeta/examen $carpeta/final-pagina.bin
-  python3 cuenta.py $carpeta/examen/x-424301.csv
+  python3 cuenta.py $carpeta/examen/{x,y}-*.csv
+En los x-* la presa la mueve la propia red nueva, así que su cuenta no se compara con las 211 de
+240 de la obra. Para comparar dos redes, los y-*: ahí la presa es siempre la misma.
 FIN

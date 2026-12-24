@@ -54,6 +54,14 @@ test('una cifra que se sabe que no cuadra se da por sabida, pero otra en su siti
   assert.deepEqual([29, 28, 31].map(mal), [0, 1, 1]);
 });
 
+test('si dos frases iguales se cambian la cifra entre ellas, se nota', () => {
+  const frase = (x) => ({ frase: `Duró ${x} minutos.`, ...cifras(`Duró ${x} minutos.`) });
+  const salen = [28, 44].map((x) => ({ patron: 'Duró # minutos.', salen: [x], fichero: 'x' }));
+  const mal = (...orden) => compara(orden.map(frase), salen).mal.map((f) => f.frase);
+  assert.deepEqual(mal(28, 44, 28), []);
+  assert.deepEqual(mal(44, 28), ['Duró 44 minutos.']);
+});
+
 test('una cifra cambiada en la página, un dato cambiado y una frase de más o de menos se notan', () => {
   const programa = 'escenas.js';
   // frases que están tal cual en el programa, una sola vez, y que se comprueban con las medidas

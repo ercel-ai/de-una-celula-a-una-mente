@@ -58,7 +58,7 @@ The recipe of the page, in full, being handed or not the ground the prey has lef
 | Repeated | no | 38,951 | 415 | 21.4 | 14 |
 | Repeated | no | 50,569 | 398 | 23 | 15 |
 
-- With the fact they win between 473 and 480; without it, between 398 and 415.
+- With that input they win between 473 and 480; without it, between 398 and 415.
 - The one with 37,274 games took almost the same number of steps per phase as the one on the page. The other five repeats are cut by the clock, so some practise more games than others.
 - That is not what separates the two groups: 50,569 practice games without the fact give less than 28,552 with it.
 - The first time we measured 266 and it did not count, because that network had trained less (see [What went wrong](../WHAT-WENT-WRONG.md#the-clock-fooled-a-comparison)).
@@ -71,18 +71,18 @@ Three more times, from scratch, with the same commands and, from the second one 
 
 | Case | The one on the page | Repeat 1 | Repeat 2 | Repeat 3 |
 |---|---|---|---|---|
-| 5 legs | 0.9 (0) | 0.68 (0) | 0.75 (0) | 0.69 (0) |
+| 5 legs | 0.90 (0) | 0.68 (0) | 0.75 (0) | 0.69 (0) |
 | One leg just lost | 0.76 (0) | 0.61 (6) | 0.39 (31) | 0.46 (21) |
 | Two just lost | 0.43 (61) | 0.45 (60) | 0.25 (82) | 0.22 (99) |
 | Born with 4 legs | 0.78 (0) | 0.62 (0) | 0.51 (4) | 0.57 (3) |
 | Born with 3 legs | 0.62 (2) | 0.49 (30) | 0.37 (21) | 0.26 (80) |
 | Hills | 0.29 (64) | 0.19 (98) | 0.21 (96) | 0.23 (95) |
 | Steps | 0.28 (77) | 0.18 (125) | 0.23 (92) | 0.22 (106) |
-| Ice | 1.1 (0) | 0.72 (0) | 0.87 (0) | 0.87 (0) |
+| Ice | 1.10 (0) | 0.72 (0) | 0.87 (0) | 0.87 (0) |
 | Moon gravity | 0.85 (0) | 0.87 (0) | 1.03 (1) | 0.85 (0) |
 | Starts tipped over | 0.88 (3) | 0.67 (1) | 0.67 (18) | 0.62 (16) |
-| No messages between parts | -0.01 (192) | 0 (192) | 0 (192) | 0 (192) |
-| 5 legs, no action noise | 0.7 (1) | 0.27 (71) | 0.59 (24) | 0.31 (87) |
+| No messages between parts | -0.01 (192) | 0.00 (192) | 0.00 (192) | 0.00 (192) |
+| 5 legs, no action noise | 0.70 (1) | 0.27 (71) | 0.59 (24) | 0.31 (87) |
 | 5 legs, at the end of the first phase | 0.97 (0) | 0.74 (0) | 0.84 (0) | 0.72 (0) |
 
 - With the action noise they finished practising with, they all walk, and they all stop if their messages are cut.

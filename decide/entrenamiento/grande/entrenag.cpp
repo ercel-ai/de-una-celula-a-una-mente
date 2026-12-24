@@ -6,7 +6,7 @@
 //   presa, la cuarta parte
 //   ritmo: el de aprendizaje (2e-3)
 // Variables de entorno, todas opcionales; entre paréntesis, lo que vale si no se dice:
-//   SEMILLA   la del azar con el que se empieza (la hora)
+//   SEMILLA   la del azar con el que se empieza (1)
 //   CERO      con entrada: sigue desde su media móvil, con los momentos y los pasos a cero. Así la
 //             entrada puede ser también una foto
 //   DESDE     minutos que ya lleva hechos la entrada, si se cortó: el reloj empieza ahí (0)
@@ -84,7 +84,7 @@ int main(int argc, char** argv) {
   int n_hilos = omp_get_max_threads();
 
   // ---------- pesos al azar ----------
-  mt19937 generador(getenv("SEMILLA") ? atoi(getenv("SEMILLA")) : time(0));
+  mt19937 generador(getenv("SEMILLA") ? atoi(getenv("SEMILLA")) : 1);
   normal_distribution<float> normal;
   float *pesos = (float*)&red, *m1 = (float*)&momento_1, *m2 = (float*)&momento_2,
         *pesos_media = (float*)&media;

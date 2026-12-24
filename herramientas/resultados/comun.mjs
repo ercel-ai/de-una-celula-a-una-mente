@@ -2,10 +2,16 @@
 // hoja.
 import { ancla, texto } from '../../pruebas/comun.mjs';
 
-export const es = (x) =>
+export const es = (x, decimales = 0) =>
   typeof x === 'number'
-    ? x.toLocaleString('es', { maximumFractionDigits: 2, useGrouping: 'always' })
+    ? x.toLocaleString('es', {
+        minimumFractionDigits: decimales,
+        maximumFractionDigits: 2,
+        useGrouping: 'always',
+      })
     : (x ?? '');
+/** Velocidades y parecidos, siempre con dos: 0,90 y no 0,9. */
+export const dos = (x) => es(x, 2);
 /** De 0,801 a 80. */
 export const entero = (x) => Math.round(100 * x);
 /** De 0,801 a «80,1». */
@@ -20,12 +26,39 @@ export const enumera = (l) =>
 export const decima = (x) => Math.round(x * 10) / 10;
 export const json = (f) => JSON.parse(texto(f));
 
-export const tabla = (cab, filas) =>
-  [
+/**
+ * Quién gana, caso a caso, con la prueba de los signos: de los casos en que a una le va mejor que a
+ * la otra, cuántos son de cada una. Es un empate si repartidos a cara o cruz saldría una diferencia
+ * así, o mayor, más de una vez de cada veinte.
+ */
+export function ganador(nuestra, suya, rival) {
+  const mejor = (a, b) => a.filter((x, i) => x > b[i]).length;
+  const [ella, el] = [mejor(nuestra, suya), mejor(suya, nuestra)];
+  const n = ella + el;
+  let [hasta, caso] = [0, 0.5 ** n];
+  for (let i = 0; i <= Math.min(ella, el); i++) {
+    hasta += caso;
+    caso *= (n - i) / (i + 1);
+  }
+  if (2 * hasta > 0.05) return 'empate';
+  return ella > el ? 'la red' : rival;
+}
+
+const cuantosDecimales = (x) => (typeof x === 'number' ? (es(x).split(',')[1] ?? '').length : 0);
+/**
+ * Los números de una columna llevan los mismos decimales, menos donde la columna mezcla cosas
+ * distintas.
+ */
+export function tabla(cab, filas, { mezcla = false } = {}) {
+  const decimales = cab.map((_, j) =>
+    mezcla ? 0 : Math.max(0, ...filas.map((f) => cuantosDecimales(f[j]))),
+  );
+  return [
     `| ${cab.join(' | ')} |`,
     `|${cab.map(() => '---|').join('')}`,
-    ...filas.map((f) => `| ${f.map(es).join(' | ')} |`),
+    ...filas.map((f) => `| ${f.map((x, j) => es(x, decimales[j])).join(' | ')} |`),
   ].join('\n');
+}
 
 /** Cada punto es un texto, o una lista: el primero y, debajo, los que cuelgan de él. */
 export const lista = (puntos) =>
@@ -72,6 +105,7 @@ export const decisiones = (todas, cortes = []) => [
   tabla(
     ['Decisión', 'Qué se mide', 'Con', 'Sin', 'Unidad', 'Casos'],
     todas.map((x) => [nombre(x).replace(/\.$/, ''), x.que, x.con, x.sin, x.unidad, x.casos]),
+    { mezcla: true },
   ),
   ...todas.flatMap((x, i) => {
     if (!x.nota) return [];

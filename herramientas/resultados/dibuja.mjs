@@ -8,6 +8,7 @@ const { rival, descartados } = dibujo.examen;
 export const aMedias = {
   ...rival.filas.find((f) => /50 %/.test(f.que)),
   casos: rival.casos,
+  descartados: descartados.filas.find((f) => /50 %/.test(f.que)).valor,
 };
 const examen = [
   '## El examen',
@@ -152,6 +153,12 @@ const [juez, votos, elegidas] = ['juez', 'revisores', 'elegidas'].map((f) =>
   json(`resultados/sketch-rnn/${f}.json`),
 );
 const redes = Object.values(elegidas);
+/** Cuántas redes de Google hay, cuántas son de las grandes, como la nuestra, y cuánto acierta quien juzga. */
+export const susRedes = {
+  todas: redes.length,
+  grandes: redes.filter((r) => r.numeros > 2e6).length,
+  juez: es(revisa.juez.acierta),
+};
 const quien = ([d, desde, hasta], medio = 0) =>
   desde > medio ? 'la nuestra' : hasta < medio ? 'sketch-rnn' : 'empate';
 /** Cuántos de cada 100 dibujos reconoce el juez, de la nuestra y de la de Google, y quién gana. */
@@ -160,6 +167,7 @@ export const contra = (nuestra, suya) => {
   const [n, s] = [nuestra, suya].map((q) => juez.reconoce[q][1]);
   return { n, s, dif, gana: quien(dif), casos: juez.casos };
 };
+const elegida = contra('nuestra48', 'suya48');
 // el control de quién dibuja y quién elige
 const quienElige = json('resultados/sketch-rnn/quien_elige.json');
 const cruzado = quienElige.reconoce;
@@ -169,7 +177,7 @@ const cruce = (manera) => [cruzado[manera].nuestra[1], cruzado[manera].suya[1]];
 const masQuePagina = quienElige.diferencias['sus 48 elegidos por la nuestra menos la de la página'];
 const contraGoogle = (() => {
   const suma = redes.reduce((n, r) => n + r.numeros, 0);
-  const grandes = redes.filter((r) => r.numeros > 2e6).length;
+  const { grandes } = susRedes;
   const ahi = juez['donde la suya es de 4,3 millones'];
   const difAhi = juez['y ahí, la diferencia']['nuestra48 menos suya48'];
   const nota = (q) => votos.notas[q].media.toFixed(2).replace('.', ',');
@@ -242,18 +250,19 @@ const contraGoogle = (() => {
       ],
     ),
     lista([
-      `Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota.`,
-      `Con los dibujos de Google elegidos por la nuestra se reconocen ${es(masQuePagina[0])} más de cada 100 que en la página, de ${es(masQuePagina[1])} a ${es(masQuePagina[2])}.`,
+      `Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir. Solo con la nota no le bastaría: ${es(cruce('el de mejor nota')[0])}, y la de Google, ${es(cruzado['el más probable: media por punto'].suya[1])}. Lo que la pone por delante es volver a mirar los dibujos y ver si los reconoce.`,
+      `Aquí la nuestra acaba sus 48 dibujos; en la página abandona a medias los que prometen menos, y por eso son ${es(cruce('la nota y si lo reconoce, como la página')[0])} y no ${es(elegida.n)}. Y sketch-rnn dibuja los 48 con más azar que su intento suelto: por eso uno cualquiera da ${es(cruce('nadie: uno cualquiera')[1])} y no ${es(contra('nuestra1', 'suya1').s)}.`,
+      `Con los dibujos de Google elegidos por la nuestra se reconocen ${es(masQuePagina[0])} más de cada 100 que en la página, que es ${es(elegida.n)}, de ${es(masQuePagina[1])} a ${es(masQuePagina[2])}.`,
       'La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.',
+      'Lo dice solo el juez de fotos. Estos dibujos no los han visto los revisores.',
     ]),
     'Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md).',
   ];
 })();
 
-const elegida = contra('nuestra48', 'suya48');
 export default {
   titulo: 'La que dibuja, medida entera',
-  resumen: `A medio dibujo adivina qué es el ${es(aMedias.red)} % de las veces; buscando el más parecido entre un millón, el ${es(aMedias.rival)} %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen 48 y eligen uno: se reconocen ${es(elegida.n)} de cada 100, y de la otra, ${es(elegida.s)}. Con un solo intento gana la de Google. Quien dice que dibuja mejor que nuestra primera red son otras IA, no personas.`,
+  resumen: `A medio dibujo adivina qué es el ${es(aMedias.red)} % de las veces; buscando el más parecido entre un millón, el ${es(aMedias.rival)} %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen 48 y eligen uno: se reconocen ${es(elegida.n)} de cada 100, y de la otra, ${es(elegida.s)}. Con un solo intento gana la de Google, que dibuja mejor; la nuestra gana por saber elegir. Quien dice que dibuja mejor que nuestra primera red son otras IA, no personas.`,
   cuerpo: [
     '![Aciertos según lo visto](../figuras/adivina.svg)',
     ...examen,

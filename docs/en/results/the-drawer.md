@@ -2,7 +2,7 @@
 
 <!-- Written by herramientas/ingles.mjs from the Spanish version. Do not edit by hand. -->
 
-From half a drawing it guesses what it is 54.9% of the time; searching a million drawings for the closest one gets 29.2%. At finishing drawings it beats sketch-rnn, Google's network, if both make 48 and choose one: 80.3 out of every 100 of its drawings are recognised, against 74.5. With a single try Google's wins. The ones who say it draws better than our first network are other AIs, not people.
+Halfway through a drawing it guesses what it is 54.9% of the time; searching for the closest match among a million, 29.2%. When finishing drawings it beats sketch-rnn, Google's network, if both make 48 and choose one: 80.3 out of every 100 are recognised, and 74.5 of the other's. With a single try Google's wins, as it draws better; ours wins by knowing how to choose. Those who say it draws better than our first network are other AIs, not people.
 
 - [The exam](#the-exam)
 - [Against searching for the closest drawing](#against-searching-for-the-closest-drawing)
@@ -24,8 +24,8 @@ All four, in short, in [Results](../RESULTS.md).
 
 | What it has seen | Top-1 (%) | Top-3 (%) |
 |---|---|---|
-| with 15% of the drawing | 20 | 37.8 |
-| with 25% of the drawing | 31.2 | 53 |
+| with 15% of the drawing | 20.0 | 37.8 |
+| with 25% of the drawing | 31.2 | 53.0 |
 | with 50% of the drawing | 55.7 | 77.5 |
 | with 75% of the drawing | 75.8 | 91.3 |
 | with 100% of the drawing | 82.2 | 94.7 |
@@ -54,7 +54,7 @@ The exam only uses drawings that Google's game recognised when they were made. T
 |---|---|---|
 | with 15% of the drawing | 7.5 | 15.3 |
 | with 25% of the drawing | 11.2 | 22.5 |
-| with 50% of the drawing | 20 | 36.3 |
+| with 50% of the drawing | 20.0 | 36.3 |
 | with 75% of the drawing | 26.4 | 43.5 |
 | with 100% of the drawing | 27.8 | 44.2 |
 
@@ -69,13 +69,13 @@ The exam only uses drawings that Google's game recognised when they were made. T
 
 *Memory (a KV cache).* Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.
 
-- The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs.
+- The processor does about as many multiplications per second in both cases; without the memory, each drawing needs many more. The drawings come out identical, bit for bit: the memory does not change what it draws, only what it costs.
 - Measured on one server core at 2.1 GHz with the same engine the page uses, 24 drawings at a time.
 
 *Making several, giving itself a mark and showing one.* It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without telling itself what it meant to draw, and lowers the mark of those that not even it recognises.
 
-- It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. “Without” means showing the first attempt.
-- What raises the figure is making several and choosing one. Choosing by the mark alone already takes it from 64.7 to 75.1, but the first one's simple rule raises it more: with this same network, making 32 and keeping the one it recognises best, the judge recognises 89.6 out of every 100. That was measured after the rule was closed.
+- It is given the first quarter of each of 1,024 drawings it has not seen, four of each thing, and told what it has to be. "Without" is showing the first attempt.
+- What raises the figure is making several and choosing one. Choosing by the mark alone already takes it from 64.7 to 75.1, but the first one's simple rule raises it more: with this same network, making 32 and keeping the one it recognises best, the judge recognises 89.6 out of every 100. That was measured after the rule was frozen.
 - What the new rule does improve is what the reviewers say, and that was measured on other drawings, those of the 32 beginnings of the blind test: they prefer it 309 times out of 380. There the judge recognises almost the same with both rules, 90.6 and 92.2.
 - The 1,024 drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring higher does not mean it draws better: it picks the most typical ones.
 - The judge did not train the network, but the rule was changed because of it: before, it chose by the mark alone. That was seen on these same 1,024 drawings, so the 82.1 is not independent.
@@ -104,9 +104,9 @@ The exam only uses drawings that Google's game recognised when they were made. T
 | Attempts | Choosing as the page does: with its own mark (%) | Keeping the one it recognises best on rereading (%) |
 |---|---|---|
 | 1 | 64.7 | 61.1 |
-| 4 | 79.5 | 79 |
+| 4 | 79.5 | 79.0 |
 | 16 | 79.7 | 87.2 |
-| 32 | 82 | 89.6 |
+| 32 | 82.0 | 89.6 |
 | 48 | 82.1 |  |
 | 64 | 84.1 | 90.7 |
 | the ones made by people | 80.1 |  |
@@ -121,7 +121,7 @@ According to AI reviewers, yes. There are two blind tests, with different beginn
 
 |  | 32 encrypted beginnings, of very common things | 256 beginnings by people, of 161 things |
 |---|---|---|
-| Who prepared it | another session, which did not train it | whoever trained it, with the network already closed |
+| Who prepared it | another session, which did not train it | whoever trained it, with the network already final |
 | They choose the current one, side by side | 359 of 384 | 443 of 512 |
 | Weak drawings (average mark below 1.5) | from 60 to 7% | from 57 to 16% |
 | Average mark, from 0 to 3 | from 1.23 to 2.46 | from 1.34 to 2.15 |
@@ -172,13 +172,15 @@ Measured afterwards, at the request of whoever reviewed the test. The 48 endings
 |---|---|---|
 | Nobody: any one of them | 55.3 | 73.9 |
 | The probability it gave to each point, like sketch-rnn | 55.2 | 74.5 |
-| The mark ours gives | 69 | 86.4 |
-| The mark ours gives and whether it recognises it, like the page | 81 | 90.2 |
+| The mark ours gives | 69.0 | 86.4 |
+| The mark ours gives and whether it recognises it, like the page | 81.0 | 90.2 |
 | Ours, only by whether it recognises it | 87.8 | 91.2 |
 
-- Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing, because it learned to give itself marks.
-- With Google's drawings chosen by ours, 9.8 more out of every 100 are recognised than on the page, 5.1 to 14.8.
+- Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing. The mark alone would not be enough: 69, against 74.5 for Google's. What puts it ahead is looking at the drawings again to see whether it recognises them.
+- Here ours finishes its 48 drawings; on the page it drops the least promising ones halfway, and that is why it is 81 and not 80.3. And sketch-rnn draws its 48 with more randomness than its single attempt: that is why one picked at random gives 73.9 and not 77.3.
+- With Google's drawings chosen by ours, 9.8 more out of every 100 are recognised than on the page, which is 80.3, from 5.1 to 14.8.
 - The probability score is, for each network, the one that suits it best of the three tried.
+- Only the picture judge says so. The reviewers have not seen these drawings.
 
 Everything that may tip the balance one way or the other, and the drawings, in [`resultados/sketch-rnn/`](../../../resultados/sketch-rnn/LEEME.md) (in Spanish).
 

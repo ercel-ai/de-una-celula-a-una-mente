@@ -21,7 +21,7 @@ clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -Wno-everything -I../.
 AZAR=1 ./examina.sh relevo           # relevo-con-azar.json, igual que el de medidas/
 ```
 
-**Lo que dice.** Para andar no hace falta una red, y para levantarse, tampoco. Las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan 189 de 192 veces; la red, 184 ([`../volcada/`](../volcada/LEEME.md)).
+**Lo que dice.** Para andar no hace falta una red, y para levantarse, tampoco. Las dos marchas que se turnan van más deprisa que ella en llano y sin una pata (en cuestas también, pero con el mismo azar en los gestos empatan), y se levantan 189 de 192 veces; la red, 184 ([`../volcada/`](../volcada/LEEME.md)).
 
 **Lo que se le da y la red no tiene.** Un reloj común a todas las patas, el rumbo en cada una y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y con él, cuántas patas le quedan, no cuáles. Lo demás es lo que nota cada pieza y lo que le cuentan las que toca.
 
