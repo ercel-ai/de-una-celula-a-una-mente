@@ -17,6 +17,18 @@
 
 En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, y Node 22 aparte, de [nodejs.org](https://nodejs.org) (el de Ubuntu es más antiguo). Lo que falte se salta en las pruebas y se dice cuál es.
 
+## Qué comprueba `make prueba`
+
+1. El código de este repositorio es el que corre en la página: los cuatro motores (la que anda lleva dos) y el examen de las letras, recompilados, salen **iguales byte a byte**.
+2. Los pesos de la página son los que salieron de los entrenamientos.
+3. Las derivadas escritas a mano de tres de los entrenadores son correctas, comparadas con diferencias finitas. El de los dibujos necesita un procesador con AMX: se comparó aparte con PyTorch y no pasa la comprobación más estricta (ver [LIMITES.md](LIMITES.md)).
+4. Las redes siguen sabiendo hacer lo suyo: cuatro exámenes en pequeño.
+5. El entrenamiento de la que anda, vuelto a lanzar desde cero con un solo hilo, pasa en los primeros segundos por los mismos pesos que se guardaron aquel día.
+6. El programa que hace crecer las letras en la tarjeta gráfica calcula lo mismo que la red, comparado célula a célula en un navegador (si está Playwright).
+7. Las tablas y las figuras dicen las mismas cifras que los datos, y las principales de los textos de la página, también.
+
+Tarda alrededor de un minuto. Sin AVX-512 se saltan varias.
+
 ## Exámenes grandes
 
 Cada grupo que empieza con `cd` o con `mkdir salida` sale de la raíz del repositorio. Los tres que van detrás del de la que caza siguen en su carpeta, `decide/entrenamiento`. El del juez de fotos, detrás del de la que dibuja, sigue en `salida`.

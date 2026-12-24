@@ -22,6 +22,7 @@ test('los enlaces de los documentos llevan a algún sitio', () => {
 
 const PAREJAS = [
   ['README.md', 'README.en.md'],
+  ['docs/QUE-DEMUESTRA.md', 'docs/en/WHAT-IT-SHOWS.md'],
   ['docs/INGENIERIA.md', 'docs/en/ENGINEERING.md'],
   ['docs/LIMITES.md', 'docs/en/LIMITS.md'],
   ['AVISOS.md', 'docs/en/CREDITS.md'],

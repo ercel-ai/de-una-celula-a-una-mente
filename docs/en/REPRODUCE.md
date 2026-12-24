@@ -17,6 +17,18 @@
 
 On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil python3-orjson`, and Node 22 separately, from [nodejs.org](https://nodejs.org) (Ubuntu's is older). Whatever is missing is skipped by the tests, and they say what it is.
 
+## What `make prueba` checks
+
+1. The code in this repository is the code running on the page: all four engines (two of them the walker's) and the letters' in-browser exam, rebuilt, come out **the same byte for byte**.
+2. The weights on the page are the ones that came out of training.
+3. The hand-written gradients of three of the trainers are right, compared with finite differences. The drawer's needs a CPU with AMX: it was compared with PyTorch separately and does not pass our strictest check (see [LIMITS.md](LIMITS.md)).
+4. The networks can still do their job: four small exams.
+5. The walker's training, started again from scratch on one thread, goes in its first seconds through the same weights saved that day.
+6. The program that grows the letters on the graphics card computes what the network computes, compared cell by cell in a browser (if Playwright is there).
+7. Tables and charts say the same figures as the data, and so do the main ones in the page's own texts.
+
+It takes about a minute. Without AVX-512, several are skipped.
+
 ## Full exams
 
 Each group that begins with `cd` or `mkdir salida` starts at the root of the repository. The three that come after the hunter's go on from its folder, `decide/entrenamiento`. The picture judge's, after the drawer's, goes on from `salida`.
