@@ -638,6 +638,7 @@ def examen(dicho):
         "semillas": sorted({semilla for semilla, _, _ in CLAVES}),
         "filas": filas,
         "minimo": MINIMO,
+        **en_la_pagina(),
         "partidas": {
             "que": "Una posición por partida, en el mismo orden en las cuatro listas. Segundos"
             " hasta cazarla; null si no la cazó en un minuto. «minimo» es lo que tardarían unas"
@@ -651,6 +652,19 @@ def examen(dicho):
     }
     parte.update(repeticiones())
     return parte
+
+
+def en_la_pagina():
+    """Una a una, las partidas con lo que corre en el navegador: la página las enseña."""
+    if not completa(PAGINA, "pagina:1200"):
+        return {}
+    return {
+        "pagina": {
+            "que": "Las mismas 480 partidas con los números redondeados que lleva la página",
+            "imaginando": [segundos(PAGINA["pagina:1200"][clave][0]) for clave in CLAVES],
+            "red_sola": [segundos(PAGINA["pagina:0"][clave][0]) for clave in CLAVES],
+        }
+    }
 
 
 def repeticiones():

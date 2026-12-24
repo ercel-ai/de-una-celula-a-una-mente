@@ -205,7 +205,7 @@ It practised with one centre, three to six equal legs; and with two, three and f
 
 ### How it is measured
 
-- With a single centre, the network that walks is the usual one, without one more minute of practice. With several, it is the same network after practising for a while longer with bodies of two, three and four centres; never with six.
+- With a single centre, the network that walks is the usual one, without one more minute of practice. With several, another just like it: it started from that one and practised for 29 more minutes, with bodies of two, three and four centres; never with six.
 - 192 bodies per row, with randomly drawn measurements and ground friction. The network carries some action noise, as on the page; the formula does not, because it gets in its way.
 - They are asked for one metre per second towards one side; ten seconds are measured, after six to get going. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten moments: the first centre 20 centimetres off the ground or more, scaled by the size of the body, and the back facing up.
 - In the row "All at random" the shape of each one is drawn: from one to four centres and from four to twelve legs. 43 of the 192 are like the ones it practised, with other measurements; the rest are not.

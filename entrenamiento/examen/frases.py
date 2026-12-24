@@ -366,8 +366,8 @@ def decision_memoria_larga(medidas):
         casos=medidas.casos_por_fila,
         que="parecido en el paso 2.000, sin tocarla",
         nota=(
-            "La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se "
-            f"enseña, que además las vio, se queda en {en_espanol(con)}."
+            "La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que "
+            f"además las vio se queda en {en_espanol(con)}."
         ),
     )
 
@@ -395,8 +395,8 @@ def decision_averias(medidas):
         nota=(
             "Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio "
             f"{round(100 * curada['repuesto'])} de cada 100 células arrancadas, frente a "
-            f"{round(100 * curada_memoria['repuesto'])}. Sin tocarla, en el paso 2.000 la de la "
-            f"página se conserva peor, {en_espanol(sola)} frente a {en_espanol(sola_memoria)}. "
+            f"{round(100 * curada_memoria['repuesto'])}. Sin tocarla, en el paso 2.000 la que las "
+            f"vio se conserva peor, {en_espanol(sola)} frente a {en_espanol(sola_memoria)}. "
             "Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las "
             f"vieron, se quedan en {frase_repetidas(medidas)}."
         ),

@@ -2064,8 +2064,8 @@
 "It practised with one centre, three to six equal legs; and with two, three and four centres, up to ten equal legs, all the right way up. Here it is given others."
 ],
 [
-"Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, la misma red después de practicar otro rato con cuerpos de dos, tres y cuatro centros; con seis, nunca.",
-"With a single centre, the network that walks is the usual one, without one more minute of practice. With several, it is the same network after practising for a while longer with bodies of two, three and four centres; never with six."
+"Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, otra igual: partió de ella y practicó # minutos más, con cuerpos de dos, tres y cuatro centros; con seis, nunca.",
+"With a single centre, the network that walks is the usual one, without one more minute of practice. With several, another just like it: it started from that one and practised for # more minutes, with bodies of two, three and four centres; never with six."
 ],
 [
 "# cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba.",

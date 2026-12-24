@@ -1351,7 +1351,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       palabra = MARCA,
       cola = null,
       cierra = 0;
-    const DUR = { una: 3.1, vuelo: 6, verso: 7 };
+    const DUR = { una: 3.5, vuelo: 6, verso: 7 };
     const empieza = () => {
       ajusta(MARCA);
       paso = 0;

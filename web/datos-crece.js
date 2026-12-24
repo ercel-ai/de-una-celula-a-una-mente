@@ -223,7 +223,7 @@
         unidad: 'parecido (1 es idéntica)',
         casos: 2304,
         que: 'parecido en el paso 2.000, sin tocarla',
-        nota: 'La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se enseña, que además las vio, se queda en 0,73.',
+        nota: 'La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que además las vio se queda en 0,73.',
       },
       {
         problema: 'Si le arrancabas un trozo, volvía a su sitio menos de la mitad.',
@@ -234,7 +234,7 @@
         unidad: 'parecido (1 es idéntica)',
         casos: 2304,
         que: 'parecido 100 pasos después de la herida. La herida lo deja en 0,60',
-        nota: 'Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. Sin tocarla, en el paso 2.000 la de la página se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.',
+        nota: 'Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. Sin tocarla, en el paso 2.000 la que las vio se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.',
       },
       {
         problema:

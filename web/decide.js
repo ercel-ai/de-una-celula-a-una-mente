@@ -905,7 +905,7 @@ ${
 <p data-de="una">Sin imaginar, cada una por su cuenta,<br>casi siempre se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
-<p data-de="examen">En su examen caza <b>${MEDIDO.pag}</b> de ${MEDIDO.de}.<br>Una regla escrita a mano, <b>${MEDIDO.regla}</b>.</p>
+<p data-de="examen">En su examen la presa juega perfecto.<br>La caza <b>${MEDIDO.pag}</b> de ${MEDIDO.de} veces.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
 <p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>

@@ -6490,7 +6490,7 @@
 <button type="button" class="cuerpo-gordo" data-b="nervio" aria-pressed="false">Cortar los mensajes</button>
 <h3>Quién pisa y cuándo</h3><canvas class="cuerpo-paso" role="img" aria-label="Apoyos de cada pata en los últimos seis segundos"></canvas>
 <p class="cuerpo-pasot">Una línea por pata, encendida mientras pisa. Arranca una y mira cómo las demás se reparten el turno. Ahora avanza a <span class="cuerpo-vel">0,0</span> metros por segundo.</p>
-<h3>Móntale otro cuerpo</h3><p>Con un centro practicó con entre tres y seis patas, iguales y del derecho. Nunca con más, ni con una del revés. Si le juntas otros cuerpos, <b>la luz la ve uno solo</b> y se lo tiene que contar a los demás. Eso pidió practicar otro rato, con hasta cuatro cuerpos. Con seis, nunca. En el suelo se enciende hacia dónde cree cada uno que está la luz, leído de su memoria. Toca otro y pasa a verla él.</p><div class="cuerpo-tabla2"></div><div class="cuerpo-fila" role="group" aria-label="Cuerpo y gravedad"><button type="button" data-b="otro">Otro cuerpo</button><button type="button" data-g="1" aria-pressed="false">Gravedad de la Luna</button></div>
+<h3>Móntale otro cuerpo</h3><p>Con un centro practicó con entre tres y seis patas, iguales y del derecho. Nunca con más, ni con una del revés. Si le juntas otros cuerpos, <b>la luz la ve uno solo</b> y se lo tiene que contar a los demás. Eso lo hace otra red igual: partió de esta y practicó 29 minutos más, con hasta cuatro cuerpos. Con seis, nunca. En el suelo se enciende hacia dónde cree cada uno que está la luz, leído de su memoria. Toca otro y pasa a verla él.</p><div class="cuerpo-tabla2"></div><div class="cuerpo-fila" role="group" aria-label="Cuerpo y gravedad"><button type="button" data-b="otro">Otro cuerpo</button><button type="button" data-g="1" aria-pressed="false">Gravedad de la Luna</button></div>
 <h3>Qué se ha medido</h3><div class="cuerpo-tabla"></div>
 <h3>Cómo se ha hecho</h3><div class="cuerpo-hecho"></div>
 <p class="cuerpo-cred">La idea de repetir la misma red en cada pieza del cuerpo es de Pathak y otros (NeurIPS 2019) y de Huang, Mordatch y Pathak (ICML 2020), que ya vieron que así anda en cuerpos que no practicó. Imitar a una red que sabe más, para arreglarse con menos, de Lee y otros (Science Robotics, 2020). Hablar solo con los vecinos, como en la portada, de Mordvintsev y otros (Distill, 2020). Se entrena con PPO, un método que prueba, puntúa y corrige la red a pasos cortos, de Schulman y otros (2017), con muchas copias a la vez, como Rudin y otros (2021). La física sigue los pasos pequeños de Macklin y otros (2019) y las uniones blandas de Erin Catto (2024). Robots reales que se rehacen tras un golpe: Yim y otros (2007).</p></section>`;
@@ -7229,7 +7229,7 @@
           cuentas.otro = 1;
           forma({ que: 'clase', v: 'largo', semilla: OTRO });
         }
-        if (modo.otro && cuentas.otro && fase === 'cuerpo' && tf > 3 && veo >= 0) {
+        if (modo.otro && cuentas.otro && fase === 'cuerpo' && tf > 3.6 && veo >= 0) {
           ponFase('avisan');
           salta();
         }
@@ -7980,8 +7980,9 @@
           : q.centros > 1
             ? q.centros > 4
               ? 'Nunca practicó con tantos.'
-              : 'Solo uno ve la luz.'
+              : 'Otra red. Solo uno ve la luz.'
             : 'Así no ha practicado nunca.';
+      if (q.centros > 4) a = 'Otra red mueve ' + NUM[q.centros] + ' cuerpos';
       if (q.patas <= [0, 0, 0, 3, 4, 6, 8][q.centros]) y = 'Con tan pocas patas casi no avanza.';
       if (suyo()) {
         if (fase === 'cuerpo') ponFase(reposo());

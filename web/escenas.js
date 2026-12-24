@@ -430,7 +430,7 @@
       );
     });
     dato('decide', (D) => {
-      const p = D.examen.partidas;
+      const p = D.examen.pagina || D.examen.partidas;
       return {
         n: 'Caza',
         a: p.imaginando.map((x) => x != null),
@@ -512,8 +512,8 @@
       dice: (i, st) => casoDe(i, st),
       pie:
         DEP[0]?.ia === 'crece' && DT.crece.cuatro
-          ? (([a, b, , d]) =>
-              `La que escribe: cada prueba le arranca un trozo a una forma. Aguanta si, 1.900 pasos después, se parece más a la suya que a las otras 35.${ancha() ? ` Casi idénticas quedan ${num(a.bien2000)}; en la que solo sabe crecer, ${+d.bien2000 ? num(d.bien2000) : 'ninguna'}.` : ''}`)(
+          ? (() =>
+              `La que escribe: cada prueba le arranca un trozo a una forma. Aguanta si, 1.900 pasos después, se parece más a la suya que a las otras 35.${ancha() ? ' Recién heridas ya se reconocían 2.090. Lo que vuelve es la forma: el parecido sube de 0,60 a 0,80.' : ' Recién heridas, ya se reconocían 2.090: lo que sube es el parecido, de 0,60 a 0,80.'}`)(
               DT.crece.cuatro,
             )
           : '',
@@ -739,11 +739,12 @@
         `<h3>La que escribe</h3>${
           L.examen
             ? `<p>${esc(L.examen.condiciones)}</p>${tabla(
-                ['Caso', 'Parecido medio', 'Llegan a 0,90'],
+                ['Caso', 'Parecido medio', 'Llegan a 0,90', 'Se reconocen'],
                 L.examen.filas.map((f) => [
                   esc(f.que),
                   num(f.valor, 2),
                   `${num(f.bien)}\u00a0de\u00a0${num(f.casos)}`,
+                  f.seLee ? num(f.seLee) : /^Recién herida/.test(f.que) ? '2.090' : '',
                 ]),
               )}${ficha({ ...L, frase: '' }).replace('<h3></h3>', '')}`
             : ''
@@ -1183,7 +1184,7 @@
           ],
           [
             'Costó',
-            `${coste(C.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(C.coste.kb)} kB`,
+            `${coste(C.coste)} en cuatro núcleos, sin tarjeta gráfica; la de varios centros, 29 más. Pesa ${num(C.coste.kb)} kB`,
           ],
           [
             'Le dimos hecho',
@@ -1653,6 +1654,7 @@
           peor = RA.clases.find((q) => q.id === 'lado'),
           anda = (q, k) => q[0][k] >= RA.umbral && q[1][k] >= RA.pie,
           AN = ancha(),
+          UN1 = nuestros.f.filter((f) => f.c === 1).length,
           SO = AN ? 'Sortear otros ahora' : 'Sortear otros',
           T1 = `En cada cuerpo, solo un centro ve la luz. Andan ${bienZ} de ${Z.con.length}.`,
           fijo = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1888,8 +1890,8 @@
             return `${f.c > 1 ? `${f.c} centros` : 'Un centro'}, ${f.p} patas${x.length ? `<br>${x.join(', ')}` : ''}<br><b>${num(Math.max(0, v[0][k]), 2)} m/s</b>, de pie el ${num(v[1][k] * 100)} % del rato`;
           },
           pie: AN
-            ? `Vistos desde arriba. No es mérito solo de la red: una fórmula escrita a mano, con más pistas y una regla que repite el aviso, anda en ${manoZ} de los ${Z.con.length} del examen y, de media, va más deprisa. Y hay límites: de otros ${peor.casos} con todas las patas al mismo lado, la red anda en ${peor.con.bien}; con solo tres patas, que sí practicó, en 52.`
-            : `Una fórmula a mano, con más pistas, anda en ${manoZ} de los ${Z.con.length} del examen. Con las patas a un solo lado, la red anda en ${peor.con.bien} de otros ${peor.casos}.`,
+            ? `Los ${UN1} de un centro los mueve la red de siempre; los otros ${Z.con.length - UN1}, otra igual con 29 minutos más de práctica. Una fórmula a mano, con más pistas y una regla que repite el aviso, anda en ${manoZ} y va más deprisa. De otros ${peor.casos} con las patas a un solo lado, la red anda en ${peor.con.bien}; con tres patas, en 52.`
+            : `Los de varios centros los mueve otra red igual, con 29 minutos más de práctica. Una fórmula a mano, con más pistas, anda en ${manoZ} de los ${Z.con.length} del examen. Con las patas a un solo lado, la red anda en ${peor.con.bien} de otros ${peor.casos}.`,
           tabla: () =>
             ficha(
               { ...C },
@@ -2132,11 +2134,11 @@
           ],
           [
             'Costó',
-            `${coste(I.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(I.coste.kb / 1000, 1)} MB`,
+            `${coste(I.coste)} en cuatro núcleos, sin tarjeta gráfica, más casi dos horas de la red que le pone nota y de preparar la práctica. Pesa ${num(I.coste.kb / 1000, 1)} MB`,
           ],
           [
             'Le dimos hecho',
-            'el nombre de lo que había en cada dibujo, y que se dibujan más casas y gatos que graneros',
+            'el nombre de cada dibujo, que se dibujan más casas y gatos que graneros, y las notas que revisores de IA pusieron a 39.552 dibujos',
           ],
         ],
         col: (q) => {
@@ -2500,8 +2502,8 @@
         escena({
           ia: 'dibujo',
           id: 'antes',
-          t: `De cada 100 dibujos, ${MJ.flojosAntes} salían flojos. Ahora, ${MJ.flojosAhora}.`,
-          p: `La volvimos a entrenar en una noche. Con 256 comienzos más variados, bajan del 57 al 16. En oscuro, lo que se le da${ancha() ? ' empezado' : ''}; en color, lo que pone ella.`,
+          t: 'De cada 100 dibujos, 57 salían flojos. Ahora, 16.',
+          p: `La volvimos a entrenar en una noche. En otra prueba a ciegas, con los 32 comienzos de aquí, bajan del ${MJ.flojosAntes} al ${MJ.flojosAhora}. En oscuro, lo que se le da${ancha() ? ' empezado' : ''}; en color, lo que pone ella.`,
           mandos: [
             {
               quita: ['La red de ahora', 'La red de antes'],
@@ -2574,7 +2576,7 @@
             const d = st.l[Math.floor(i / st.n)]?.[2];
             return d ? `Antes, ${esc(d.a[0])}. Ahora, <b>${esc(d.n[0])}</b>.` : '';
           },
-          pie: `${ancha() ? (cu < 32 ? 'Se ven los 22 primeros comienzos de los 32 de la prueba. ' : 'Se ven los 32 comienzos de la prueba. ') : 'Se ven 8 de los 32 de la prueba. '}Tres revisores de IA, sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Flojo: su nota no llega a la mitad. ${ancha() ? `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100, según otra IA. Lo peor, las bicicletas.` : `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100.`}`,
+          pie: `${ancha() ? (cu < 32 ? 'Se ven los 22 primeros comienzos de los 32 de la prueba. ' : 'Se ven los 32 comienzos de la prueba. ') : 'Se ven 8 de los 32 de la prueba. '}Tres revisores de IA, del mismo tipo que los que la guiaron y sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Flojo: su nota no llega a la mitad. ${ancha() ? `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100, según otra IA. Lo peor, las bicicletas.` : `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100.`}`,
           tabla: tabI,
         });
       }
@@ -2685,26 +2687,26 @@
             st.f = [z.y0 + (g ? 14 : 12), z.y0 + H + (g ? 14 : 12)];
             let i = 0;
             l.forEach((d, k) => {
-              const xs = [],
-                ys = [];
-              for (const T of [d.d, d.g[m], d.n[m]])
-                for (const t of T)
-                  for (let q = 0; q < t.length; q += 2) {
-                    xs.push(t[q]);
-                    ys.push(t[q + 1]);
-                  }
-              const x0 = Math.min(...xs),
-                x1 = Math.max(...xs),
-                y0 = Math.min(...ys),
-                y1 = Math.max(...ys),
-                e = Math.min(
-                  la / Math.max(y1 - y0, 1),
-                  (W * (g ? 0.84 : 0.9)) / Math.max(x1 - x0, 1),
-                  g ? 1.1 : 0.7,
-                ),
-                cx = z.x0 + W * (k + 0.5);
+              const cx = z.x0 + W * (k + 0.5);
               for (const f of [0, 1]) {
-                const cy = z.y0 + H * f + ro + la / 2,
+                const xs = [],
+                  ys = [];
+                for (const T of [d.d, (f ? d.n : d.g)[m]])
+                  for (const t of T)
+                    for (let q = 0; q < t.length; q += 2) {
+                      xs.push(t[q]);
+                      ys.push(t[q + 1]);
+                    }
+                const x0 = Math.min(...xs),
+                  x1 = Math.max(...xs),
+                  y0 = Math.min(...ys),
+                  y1 = Math.max(...ys),
+                  e = Math.min(
+                    la / Math.max(y1 - y0, 1),
+                    (W * (g ? 0.84 : 0.9)) / Math.max(x1 - x0, 1),
+                    g ? 1.1 : 0.7,
+                  ),
+                  cy = z.y0 + H * f + ro + la / 2,
                   X = (x) => cx + (x - (x0 + x1) / 2) * e,
                   Y = (y) => cy + (y - (y0 + y1) / 2) * e;
                 for (const [x, y] of reparteG(d.d, nb)) pon(i++, X(x), Y(y), r, 'hielo');
@@ -2740,8 +2742,8 @@
             return `${esc(d.c[0].toUpperCase() + d.c.slice(1))}, ${k & 1 ? '<b>la nuestra</b>' : '<b>sketch-rnn</b>'}: el juez ${q ? 'lo reconoce' : 'no lo reconoce'}.${st.s ? ` De tres revisores de IA, ${['los tres prefieren la suya', 'uno prefiere la nuestra', 'dos prefieren la nuestra', 'los tres prefieren la nuestra'][d.v]}.` : ''}`;
           },
           pie: ancha()
-            ? `${num(GO.casos)} comienzos de personas; cuántos se reconocen lo dice otra IA. A ciegas, los revisores de IA prefieren la suya ${num(PG[1].suya)} veces de ${num(PG[1].suya + PG[1].nuestra)} con un intento, y la nuestra ${num(PG[48].nuestra)} de ${num(PG[48].nuestra + PG[48].suya)} entre 48. Su mejor marca, sin elegir, es ${ent(J.suya1)}; la nuestra, ${ent(J.nuestra48)}: un empate.`
-            : `Según otra IA, en ${num(GO.casos)} comienzos. Su mejor marca, sin elegir, es ${ent(J.suya1)}; la nuestra, ${ent(J.nuestra48)}: un empate.`,
+            ? `Sacados a suerte de ${num(GO.casos)} comienzos de personas. Cuántos se reconocen lo dice otra IA. A ciegas, revisores de IA como los que guiaron a la nuestra prefieren la suya ${num(PG[1].suya)} veces de ${num(PG[1].suya + PG[1].nuestra)} con un intento, y la nuestra ${num(PG[48].nuestra)} de ${num(PG[48].nuestra + PG[48].suya)} entre 48. Su mejor marca, sin elegir, es ${ent(J.suya1)}; la nuestra, ${ent(J.nuestra48)}: un empate.`
+            : `Sacados a suerte de ${num(GO.casos)}. Los reconoce otra IA. Su mejor marca, sin elegir, es ${ent(J.suya1)}; la nuestra, ${ent(J.nuestra48)}: un empate.`,
           tabla() {
             const s = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), 1),
               D = GO.dif,
@@ -2759,7 +2761,7 @@
               ],
               N = GO.notas,
               no = (t, k) => [t, num(N[k].media, 2), num(N[k].flojos, 1) + ' %'];
-            return `<h3>Contra sketch-rnn, de Google</h3><p>Las ${num(GO.cosas)} cosas que tienen las dos, ${num(GO.casos)} dibujos de personas que la nuestra no había visto. Se enseña la primera cuarta parte del trazo y se dice qué es. Las reglas se escribieron antes de medir. De cada cosa se usó la red de Google que menos se equivocaba, con la temperatura y la forma de elegir que mejor le iban.</p><h4>Cuántos se reconocen, de cada 100</h4>${tabla(['', 'La nuestra', 'sketch-rnn', 'Diferencia'], [fila('Un intento', 'nuestra1', 'suya1', 'nuestra1 menos suya1'), fila('Un intento, la misma temperatura (0,62)', 'nuestra1', 'suya62', 'nuestra1 menos suya62'), fila('Eligiendo entre 48', 'nuestra48', 'suya48', 'nuestra48 menos suya48'), fila('La nuestra entre 48, la suya a un intento', 'nuestra48', 'suya1', 'nuestra48 menos suya1')])}<p>Si lo que va entre los dos márgenes incluye el cero, es un empate. Terminados por la persona que los empezó, se reconocen ${num(J.persona[1], 1)}.</p><h4>A ciegas: cuál está mejor</h4>${tabla(['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra'], [v('Un intento', '1'), v('Eligiendo entre 48', '48'), v('La nuestra entre 48, la suya a un intento', '48 contra 1')])}<h4>A ciegas: nota de 0 a 3</h4>${tabla(['', 'Media', 'Flojos (0 o 1)'], [no('La nuestra, entre 48', 'nuestra48'), no('La nuestra, un intento', 'nuestra1'), no('sketch-rnn, un intento', 'suya1'), no('sketch-rnn, entre 48', 'suya48'), no('La persona', 'persona')])}<h4>Lo que hay que saber</h4><ul><li>Los revisores son IA, no personas, y la nuestra aprendió con notas de revisores parecidos: eso juega a su favor. El juez que cuenta los que se reconocen no la entrenó.</li><li>sketch-rnn elige por lo probable que ve cada dibujo, y así no mejora. La nuestra aprendió a ponerse nota, y además vuelve a mirar los ocho mejores para ver si los reconoce.</li><li>Al menos ${num(GO.vistosPorEllas)} de los ${num(GO.casos)} dibujos están en la parte de entrenar de los datos que Google publicó para ella. No se nota: con los demás acierta lo mismo.</li><li>sketch-rnn es de 2017 (Ha y Eck). Es la referencia pública de esta tarea, no lo último que hay.</li></ul>`;
+            return `<h3>Contra sketch-rnn, de Google</h3><p>Las ${num(GO.cosas)} cosas que tienen las dos, ${num(GO.casos)} dibujos de personas que la nuestra no había visto. Se enseña la primera cuarta parte del trazo y se dice qué es. Las reglas se escribieron antes de medir. De cada cosa se usó la red de Google que menos se equivocaba, con la temperatura y la forma de elegir que mejor le iban.</p><h4>Cuántos se reconocen, de cada 100</h4>${tabla(['', 'La nuestra', 'sketch-rnn', 'Diferencia'], [fila('Un intento', 'nuestra1', 'suya1', 'nuestra1 menos suya1'), fila('Un intento, la misma temperatura (0,62)', 'nuestra1', 'suya62', 'nuestra1 menos suya62'), fila('Eligiendo entre 48', 'nuestra48', 'suya48', 'nuestra48 menos suya48'), fila('La nuestra entre 48, la suya a un intento', 'nuestra48', 'suya1', 'nuestra48 menos suya1')])}<p>Si lo que va entre los dos márgenes incluye el cero, es un empate. Terminados por la persona que los empezó, se reconocen ${num(J.persona[1], 1)}.</p><h4>A ciegas: cuál está mejor</h4>${tabla(['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra'], [v('Un intento', '1'), v('Eligiendo entre 48', '48'), v('La nuestra entre 48, la suya a un intento', '48 contra 1')])}<h4>A ciegas: nota de 0 a 3</h4>${tabla(['', 'Media', 'Flojos (0 o 1)'], [no('La nuestra, entre 48', 'nuestra48'), no('La nuestra, un intento', 'nuestra1'), no('sketch-rnn, un intento', 'suya1'), no('sketch-rnn, entre 48', 'suya48'), no('La persona', 'persona')])}<h4>Lo que hay que saber</h4><ul><li>Los revisores son IA, no personas, y la nuestra aprendió con notas de revisores parecidos: eso juega a su favor. El juez que cuenta los que se reconocen no la entrenó.</li><li>sketch-rnn elige por lo probable que ve cada dibujo, y así no mejora. La nuestra aprendió a ponerse nota, y además vuelve a mirar los ocho mejores para ver si los reconoce.</li><li>Medido después, con dibujos sueltos: si la nuestra elige entre solo tres dibujos de la de Google, se reconocen 85 de cada 100, más que eligiendo entre 48 suyos. La de Google dibuja mejor a la primera; la nuestra sabe elegir.</li><li>Al menos ${num(GO.vistosPorEllas)} de los ${num(GO.casos)} dibujos están en la parte de entrenar de los datos que Google publicó para ella. No se nota: con los demás acierta lo mismo.</li><li>sketch-rnn es de 2017 (Ha y Eck). Es la referencia pública de esta tarea, no lo último que hay.</li></ul>`;
           },
         });
       }
@@ -3181,7 +3183,7 @@
               )
               .join('');
           },
-          pie: `La regla hace la jugada que menos sitio le deja a la presa. Otra posterior, que mira qué contestará la presa, gana entre 465 y 476, según se ajuste.${RP && ancha() ? ` Otras tres redes con la misma receta ganan ${RP.imaginando.slice(0, -1).join(', ')} y ${RP.imaginando.at(-1)}.` : ''} Redondeada para esta página, la nuestra gana 476.`,
+          pie: `La regla hace la jugada que menos sitio le deja a la presa. Otra posterior, que mira qué contestará la presa, gana entre 465 y 476, según se ajuste.${RP && ancha() ? ` Otras tres redes con la misma receta ganan ${RP.imaginando.slice(0, -1).join(', ')} y ${RP.imaginando.at(-1)}.` : ''} Redondeada para esta página, que es como se ve en la película, la nuestra gana 476.`,
           tabla: tabD,
         });
       }

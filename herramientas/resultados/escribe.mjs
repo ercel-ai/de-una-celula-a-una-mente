@@ -65,13 +65,10 @@ const ensayo = [
 // Las dos primeras decisiones se midieron en el ensayo, y ahí el 0,73 no es de la red de la página
 const loQueSeQuita = letras.decisiones.map((x) => ({
   ...x,
-  nota: x.nota
-    .replace(
-      'La de la memoria larga aquí',
-      'Medido en el ensayo de arriba, sin dormirse. La de la memoria larga',
-    )
-    .replace('La que se enseña, que además las vio, se queda', 'La que además las vio se queda')
-    .replace('la de la página se conserva peor', 'la que las vio se conserva peor'),
+  nota: x.nota.replace(
+    'La de la memoria larga aquí',
+    'Medido en el ensayo de arriba, sin dormirse. La de la memoria larga',
+  ),
 }));
 
 const segundo = ['letras', 'letras-sin-dormirse', 'letras-solo-crecer'].map((f) =>

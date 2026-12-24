@@ -589,6 +589,8 @@
     const cam = { x: 0, y: 0, D: 800, yaw: 0, pit: 0 },
       meta = { x: 0, y: 0, D: 800 },
       paseo = { x: 0, y: 0 };
+    let aire = 0,
+      aireA = 0; // en vertical, cuánto se aparta la vista para que quepan los 40
     let lejos = 0,
       zoom = 1,
       primer = 0; // lejos: 0 junto a tu dibujo, 1 para verlo todo
@@ -606,7 +608,8 @@
       const k = lejos;
       meta.D =
         (Math.exp(mez(Math.log(D0), Math.log(D1), k)) / zoom) *
-        (1 - (vertical ? 0.1 : 0.3) * primer * (1 - k));
+        (1 - (vertical ? 0.1 : 0.3) * primer * (1 - k)) *
+        (1 + (vertical ? 0.62 : 0) * aire * (1 - k));
       meta.y = -meta.D * FOV * mez(sube, vertical ? 0.1 : 0.03, k) + paseo.y;
       meta.x = paseo.x;
       if (!$('panel').hidden) {
@@ -1627,7 +1630,7 @@
     const empiezaTrazo = (p) => {
       if (!peli) semillaBase = azarNuevo();
       if (ia || pendiente) sueltaIA();
-      pendiente = null;
+      pendiente = pedido = null;
       forzada = -1;
       vistas.clear();
       const t = [p];
@@ -1748,7 +1751,7 @@
         parecido = '';
       } else if (forzada >= 0)
         di(
-          `${Nombre(e.c)}, porque se lo pides tú.<br>${e.nota < 0 ? 'No es de sus mejores:<br>prueba con otro trazo' : 'Empieza con tu trazo'}.`,
+          `${Nombre(e.c)}${e.nota < FLOJO ? '. Puede hacerlo mejor:<br>prueba con otro trazo' : ', porque se lo pides tú.<br>Empieza con tu trazo'}.`,
         );
       else if (conMando) {
         conMando = false;
@@ -1832,6 +1835,42 @@
         }
       ia = null;
     };
+    // lo que se le pide por su nombre y sale flojo, lo intenta otra vez antes de enseñarlo, y se
+    // queda con el mejor de los dos
+    let pedido = null;
+    const repite = (e) => {
+      const q = pedido;
+      if (!q || q.t !== tandaN || q.e !== e || q.c !== e.c) return false;
+      if (!q.antes) {
+        if (e.nota >= FLOJO || olvida) {
+          pedido = null;
+          return false;
+        }
+        q.antes = { pts: e.pts, nota: e.nota, ya: e.ya, veces: e.veces };
+        di(`${Nombre(e.c)}: le sale flojo.<br>Lo intenta otra vez.`);
+        const [j] = trabajos([e], () => 0, 2);
+        j.semilla = e.sem = (e.sem + 7717) >>> 0;
+        mente.suma([j], tandaN);
+        pendiente = e;
+        return true;
+      }
+      pedido = null;
+      const a = q.antes,
+        v = (e.veces || 0) + (a.veces || 0);
+      if (e.nota < a.nota) {
+        const u = ultima();
+        borra(e);
+        e.px = u[0];
+        e.py = u[1];
+        for (const p of a.pts) pon(e, p[0], p[1], p[2]);
+        e.fin = true;
+        e.bus = false;
+        e.nota = a.nota;
+        e.ya = a.ya;
+      }
+      e.veces = v;
+      return false;
+    };
     const elige = (e) => {
       if (e && parecido && forzada !== e.c && ES[e.c] !== COMO[llano(parecido)]) parecido = '';
       if (!e || e.c < 0) return;
@@ -1840,8 +1879,8 @@
       zoom = 1;
       paseo.x = paseo.y = 0;
       reposo = -1;
-      if (e.fin) dibujaIA(e, true);
-      else pendiente = e;
+      if (!e.fin) pendiente = e;
+      else if (!repite(e)) dibujaIA(e, true);
     };
     const llano = (s) =>
       s
@@ -1966,6 +2005,7 @@
           trabajos([e], () => 0, 2),
           tandaN,
         );
+      pedido = { e, c, t: tandaN, antes: null };
       elige(e);
       return true;
     };
@@ -2127,6 +2167,7 @@
     };
     function* pelicula() {
       const d = DEMOS[0];
+      aireA = turno = 0;
       semillaBase = azarNuevo();
       di('Un trazo.<br>Todavía puede ser cualquier\u00a0cosa.');
       if (!trazos.length) yield* traza(d[0], 1.2);
@@ -2134,9 +2175,11 @@
       reposo = -1;
       yield 0.5;
       yield leida;
+      aireA = 1;
       di(`Imagina ${cuantos(K)} dibujos a la vez.<br>Todos empiezan con ese trazo.`);
       yield 1.9;
       yield leida;
+      aireA = 0;
       reposo = 0.5;
       yield 0.2;
       yield quietaYleida;
@@ -2154,6 +2197,14 @@
       yield quietaYleida;
       yield 0.3;
       if (!solo) sec.classList.add('dibujo-lista');
+      if (solo && !quieto) {
+        turno = 1;
+        di('Ahora tú: haz un trazo.<br>Ella acaba el dibujo.');
+        pista(true);
+        yield 6;
+        pista(false);
+        turno = 0;
+      }
       semillaBase = azarNuevo();
       di('Y ahora, un trazo más.');
       yield 1.1;
@@ -2174,6 +2225,31 @@
     let peli = null,
       dormir = 0,
       dtA = 0;
+    // turno: 1, se le ha invitado a dibujar; 2, ha dibujado, y cuando la red acabe y dé tiempo a
+    // verlo la película sigue sola
+    let turno = 0,
+      tLibre = 0;
+    const sigueSola = () => {
+      if (
+        dedos.size ||
+        trazando ||
+        pendiente ||
+        pedido ||
+        !ia?.fin ||
+        lejosA ||
+        muro ||
+        !$('panel').hidden ||
+        (sec.contains(document.activeElement) && document.activeElement.matches('input')) ||
+        document.documentElement.matches('.hoja,.con-panel')
+      )
+        return (tLibre = T);
+      if (T - Math.max(tLibre, tDicho) < 7 || !leida()) return;
+      turno = 0;
+      if (alAcabar && !avisado) {
+        avisado = true;
+        alAcabar({ sigue: true });
+      }
+    };
     const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
     // Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se
     // apagan de peor a mejor
@@ -2213,6 +2289,7 @@
     const guion = (dt) => {
       dtA = dt;
       repasa();
+      if (turno === 2) sigueSola();
       cuentaExamen();
       if (criba) cribando(dt);
       if (peli) {
@@ -2247,7 +2324,7 @@
       if (pendiente && pendiente.fin) {
         const e = pendiente;
         pendiente = null;
-        dibujaIA(e, forzada >= 0);
+        if (!repite(e)) dibujaIA(e, forzada >= 0);
       }
       if (ia && !ia.fin) {
         ia.t += dt;
@@ -2274,6 +2351,7 @@
           `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos ${trazos.length > 1 ? 'y todos empiezan con tus trazos' : 'y un solo trazo'}.<br>Ninguno existía hace\u00a0un\u00a0momento.`,
         );
       primer += ((peli && ia && !lejosA ? 1 : 0) - primer) * (1 - Math.exp(-dt * 1.6));
+      aire += ((peli ? aireA : 0) - aire) * (1 - Math.exp(-dt * 3));
       cuentaSin();
       lejos += (lejosA - lejos) * (1 - Math.exp(-dt * (lejosA ? 1.5 : 2.6)));
       if (Math.abs(lejosA - lejos) < 0.001) lejos = lejosA;
@@ -2805,6 +2883,10 @@
     const dedos = new Map();
     let pinza = null;
     const tocaVisitante = () => {
+      if (turno === 1) {
+        turno = 2;
+        tLibre = T;
+      }
       if (!mano) {
         mano = true;
         if (peli) trazando = false;
@@ -2923,6 +3005,7 @@
           ev.pointerType === 'mouse' && !trazando && !dentroHoja(raton.px, raton.py)
             ? cual(raton.px, raton.py)
             : null;
+        if (q) tLibre = T;
         if (q !== encima) {
           encima = q;
           cv.classList.toggle('dibujo-elige', !!q);
@@ -3309,6 +3392,7 @@
       demo = true;
       otraN = 0;
       peli = null;
+      turno = aire = aireA = 0;
       encima = null;
       toque = null;
       trazando = false;

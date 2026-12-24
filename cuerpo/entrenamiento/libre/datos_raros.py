@@ -29,7 +29,7 @@ FILAS = [
 PRACTICO = {2: (4, 8), 3: (6, 9), 4: (8, 10)}
 MINUTOS = 29  # de más: 7,8 de a1, 11 de b1 y 10 de b3 (cadena/registros/ORDENES.md)
 CONDICIONES = (
-    "Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, la misma red después de practicar otro rato con cuerpos de dos, tres y cuatro centros; con seis, nunca. "
+    "Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, otra igual: partió de ella y practicó 29 minutos más, con cuerpos de dos, tres y cuatro centros; con seis, nunca. "
     "192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba. "
     "Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba. "
     "En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas. {practicados} de los {casos} son como los que practicó, con otras medidas; los demás, no. "

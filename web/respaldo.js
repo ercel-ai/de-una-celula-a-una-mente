@@ -528,6 +528,7 @@
       const i = typeof q === 'string' ? ESC.findIndex((s) => s.id === q) : q,
         s = ESC[i];
       if (!s) return;
+      clearTimeout(ve.r);
       if (suave && (plegada(s) || (i !== junto(e, 1) && i !== junto(e, -1) && i !== e)))
         return salta(i, s.eje ? cap : s.cap);
       cancelAnimationFrame(clava.r);
@@ -939,24 +940,71 @@
           );
         });
     // la rueda siempre baja la hoja, también cuando el puntero está sobre una pieza viva
+    // con la rueda de un ratón, el imán de la hoja devolvía cada muesca: ahí, una muesca es una
+    // pantalla. El trackpad baja solo, como siempre.
+    // se decide con el primer golpe de cada tanda: el de una rueda llega entero (o, en un Mac, con
+    // una pizca de más); el de un dedo empieza pequeño
+    const muesca = (ev) => {
+      const d = Math.abs(ev.deltaY),
+        w = Math.abs(ev.wheelDeltaY || 0),
+        r = d - w / 3;
+      return (
+        ev.deltaMode > 0 ||
+        (d >= 40 && (!w || w < d * 2 || w % 120 === 0)) ||
+        (w > 0 && r > 1e-5 && r < 0.02)
+      );
+    };
+    // lo que tiene su propia bajada, y aún le queda, se mueve ello
+    const suyo = (ev) => {
+      for (let q = ev.target; q && q !== caja; q = q.parentElement)
+        if (
+          q.scrollHeight > q.clientHeight + 1 &&
+          /auto|scroll/.test(getComputedStyle(q).overflowY) &&
+          (ev.deltaY > 0 ? q.scrollTop + q.clientHeight < q.scrollHeight - 1 : q.scrollTop > 1)
+        )
+          return true;
+    };
     addEventListener(
       'wheel',
       (ev) => {
-        if (!abierta || caja.contains(ev.target) || ev.target.closest?.('#r-tabla')) return;
+        if (!abierta || ev.target.closest?.('#r-tabla')) return;
+        const y = performance.now(),
+          den = caja.contains(ev.target);
+        if (y - golpe > 250) {
+          rueda = muesca(ev);
+          neta = 0;
+          salioDe = e;
+        }
+        golpe = y;
+        if (den && (ev.ctrlKey || Math.abs(ev.deltaX) >= Math.abs(ev.deltaY) || suyo(ev))) return;
+        // un dedo la baja solo; si aun así vuelve a donde estaba (hay ratones y paneles que no
+        // avisan de cuándo se sueltan), se termina el gesto
+        if (den && !rueda) {
+          neta += ev.deltaY;
+          clearTimeout(ve.r);
+          ve.r = setTimeout(() => {
+            if (abierta && e === salioDe && Math.abs(neta) > 90)
+              ve(junto(e, Math.sign(neta)), true);
+          }, 300);
+          return;
+        }
         ev.stopImmediatePropagation();
         ev.preventDefault();
         acum += ev.deltaY * (ev.deltaMode ? 18 : 1);
-        const y = performance.now();
-        if (Math.abs(acum) > 60 && y - acT > 700) {
+        if ((rueda ? ev.deltaY : Math.abs(acum) > 60) && y - acT > 700) {
           acT = y;
-          ve(junto(e, Math.sign(acum)), true);
+          ve(junto(e, Math.sign(rueda ? ev.deltaY : acum)), true);
           acum = 0;
         }
       },
       { capture: true, passive: false },
     );
     let acum = 0,
-      acT = 0;
+      acT = 0,
+      golpe = 0,
+      rueda = false,
+      neta = 0,
+      salioDe = 0;
     setInterval(() => (acum *= 0.5), 200);
     // la luz que hay bajo el puntero cuenta qué prueba es
     const busca = (x, y, m = 18) => {
