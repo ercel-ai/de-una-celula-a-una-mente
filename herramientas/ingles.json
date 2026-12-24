@@ -500,10 +500,6 @@
 "![Hits by how much it has seen](figuras/adivina.svg)"
 ],
 [
-"**¿Adivina qué es antes de que acabes de dibujarlo?** # dibujos que nunca ha visto, # de cada una de las # cosas. Mide adivinar qué es, no terminarlo. Son dibujos que el juego de Google ya había dado por buenos. Usa los mismos números de # bits y el mismo motor que esta página.",
-"**Does it guess what it is before you finish drawing it?** # drawings it has never seen, # of each of the # things. This measures guessing what it is, not finishing it. They are drawings that Google's game had already accepted. It uses the same #-bit numbers and the same engine as the page."
-],
-[
 "Lo que ha visto",
 "What it has seen"
 ],
@@ -520,20 +516,12 @@
 "with #% of the drawing"
 ],
 [
-"**Buscar, entre un millón de dibujos guardados, los que más se parecen a lo que lleva dibujado.** # dibujos de cada cosa, de los mismos con los que entrenó la red, como fotos de #x# puntos. «vecino» es fiarse del más parecido; «rival», lo mejor que sale votando entre los # o los # más parecidos. Es una búsqueda sencilla, no la mejor posible. La red no guarda ningún dibujo: ocupa # MB.",
-"**Searching a million stored drawings for the ones most like what has been drawn so far.** # drawings of each thing, from the same ones the network was trained on, as #x#-pixel pictures. \"vecino\" (neighbour) trusts the closest one; \"rival\" is the best that comes out of a vote among the # or the # closest. It is a simple search, not the best possible one. The network stores no drawings: it takes up # MB."
-],
-[
 "La red (%)",
 "The network (%)"
 ],
 [
 "Buscar el más parecido (%)",
 "Searching for the closest (%)"
-],
-[
-"**Los dibujos que Google descartó.** El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron. Los que no reconoció (# de cada #) se quitaron antes de entrenar. Con esos acierta mucho menos.",
-"**The drawings Google discarded.** The exam only uses drawings that Google's game recognised when they were made. The ones it did not recognise (# out of every #) were removed before training. It gets far fewer of those right."
 ],
 [
 "Entre tres (%)",
@@ -578,14 +566,6 @@
 [
 "los de las personas",
 "the ones made by people"
-],
-[
-"El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibujo saliera «natural», y eso lo empeoraba. Quitada esa regla, de # a # de cada #.",
-"The judge found a mistake of ours: when choosing, we also rewarded drawings that came out \"natural\", and that made it worse. With that rule removed, from # to # out of every #."
-],
-[
-"Con el dibujo entero falla # de cada #. Estos son # fallos en los que estaba muy segura: el más seguro de cada cosa, sin repetir ninguna, y de los # primeros, # elegidos a mano.",
-"With the whole drawing it gets # out of # wrong. These are # mistakes where it was very sure: the surest one for each thing, none repeated, and out of the first #, # picked by hand."
 ],
 [
 "Lo que peor reconoce, con el dibujo entero: oso (# de #), patata (# de #), perro (# de #). Lo confunde con cosas que se dibujan casi igual.",
@@ -772,24 +752,8 @@
 "The hunter, with and without being told the ground"
 ],
 [
-"Una vez, entera, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
-"Once, in full, with the same commands. In metres per second and, in brackets, how many out of # almost stop."
-],
-[
 "La de la página",
 "The one on the page"
-],
-[
-"La nueva",
-"The new one"
-],
-[
-"La nueva anda y también deja de andar si se le cortan los mensajes, pero va más despacio. La diferencia ya estaba al acabar la primera fase: # frente a #. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con una sola repetición no sabemos cuál de las dos es la normal. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/anda-#/`.",
-"The new one walks, and it also stops walking when its messages are cut, but it is slower. The gap was already there at the end of the first phase: # against #. With several threads the order of the sums changes, and each training run ends up somewhere else. With a single repetition we do not know which of the two is the normal one. The weights and the # bodies of each case, in `resultados/desde-cero/anda-#/`."
-],
-[
-"*Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a # GHz con el mismo motor que usa esta página, # dibujos a la vez.",
-"*Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at # GHz with the same engine the page uses, # drawings at a time."
 ],
 [
 "*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace # intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre # y # si tiene menos.",
@@ -1016,10 +980,6 @@
 "The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without searching than with it. The weight of the one without search was chosen on other worlds. The one that searches weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`)."
 ],
 [
-"Seguir entrenando la red entera la empeoró: de # partidas ganadas de # a # y #, en los dos intentos medidos. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: caza en # segundos en vez de #.",
-"Training the whole network further made it worse: from # games won out of # to # and #, in the two attempts measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: it hunts in # seconds instead of #."
-],
-[
 "En la animación, la salida se elige para que la caza dure poco, y empieza a imaginar cuando calcula que le falta poco. En el examen no: las tres salen al azar y la presa, donde más aguanta.",
 "In the animation, the start is chosen so that the hunt is short, and it begins to search when it works out that little is left. Not in the exam: there the three start at random and the prey where it lasts longest."
 ],
@@ -1060,10 +1020,6 @@
 "Repeated"
 ],
 [
-"El dato ayuda, pero no lo es todo: sin él, de media, #. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
-"The fact helps, but it is not everything: without it, on average, #. The first time we measured # and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md§the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`."
-],
-[
 "El logotipo nunca le sale perfecto: # recién crecido, y ninguna de las # veces llega a #. Curado, #. En el paso #, #. Por eso en la obra el símbolo son nueve placas, cada una con su célula: # y # de #.",
 "The logo never comes out perfect: # when just grown, and none of the # times does it reach #. Healed, #. At step #, #. That is why in the piece the symbol is nine plates, each with its own cell: # and # out of #."
 ],
@@ -1074,18 +1030,6 @@
 [
 "La red sola: cada cuerpo elige por su cuenta",
 "The network alone: each body chooses on its own"
-],
-[
-"La red mirando solo el movimiento siguiente, las tres a la vez",
-"The network looking only one move ahead, all three at once"
-],
-[
-"*Antes de cada movimiento imagina # futuros con su propia red y elige con lo que ve.* Sin imaginar, cada cuerpo elige por su cuenta. Mirando solo el movimiento siguiente, las tres a la vez, la misma red gana #.",
-"*Before each move it imagines # futures with its own network and chooses from what it sees.* Without imagining, each body chooses on its own. Looking only one move ahead, all three at once, the same network wins #."
-],
-[
-"*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Con el dato, # y #; sin él, # y #. Son cuatro entrenamientos, no un promedio. La primera vez medimos #, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad. Los segundos son los de las # partidas que ganan las dos.",
-"*Being handed, already computed, the ground the prey has left before it is cut off.* Networks trained from scratch with the same recipe. With the fact, # and #; without it, # and #. They are four training runs, not an average. The first time we measured #, because the one without the fact had been trained less: it was repeated on equal terms. The seconds are those of the # games both of them win."
 ],
 [
 "La red mirando un solo paso: el mismo trato que la regla",
@@ -1120,10 +1064,6 @@
 "With the whole drawing it gets # out of # wrong."
 ],
 [
-"*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Todas están en [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero). La primera vez medimos #, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad.",
-"*Being handed, already computed, the ground the prey has left before it is cut off.* Networks trained from scratch with the same recipe. All of them are in [Trained again from scratch](§trained-again-from-scratch). The first time we measured #, because the one without the fact had been trained less: it was repeated on equal terms."
-],
-[
 "# patas, al acabar la primera fase",
 "# legs, at the end of the first phase"
 ],
@@ -1142,5 +1082,13 @@
 [
 "Con el dato ganan entre # y #; sin él, entre # y #. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: # partidas de práctica sin el dato dan menos que # con él. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
 "With the fact they win between # and #; without it, between # and #. The repeated ones are cut by the clock, so some practise more games than others. That is not what separates the two groups: # practice games without the fact give less than # with it. The first time we measured # and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md§the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`."
+],
+[
+"*Darle calculado el terreno que le queda a la presa antes de que la corten.* Son siete redes entrenadas desde cero. Con el dato, #, #, # y #; sin él, #, # y #. Hubo otra antes, sin él, que ganó #: se había entrenado menos y no cuenta.",
+"*Being handed, already computed, the ground the prey has left before it is cut off.* These are seven networks trained from scratch. With the fact, #, #, # and #; without it, #, # and #. There was an earlier one, without it, that won #: it had been trained less and does not count."
+],
+[
+"Seguir entrenando la red entera la empeoró: de # partidas ganadas de # a # y #, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las # partidas que ganan las dos, tarda # segundos en vez de #.",
+"Training the whole network further made it worse: from # games won out of # to # and #, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the # games both of them win, it takes # seconds instead of #."
 ]
 ]

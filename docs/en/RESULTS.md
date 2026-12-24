@@ -285,7 +285,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 
 *Before every move it imagines 1,200 futures with its own network and chooses from what it sees.* With no search, each body chooses on its own. Looking a single move ahead, all three at once, the same network wins 447.
 
-*Being handed, already computed, the ground the prey has left before it is cut off.* Networks trained from scratch with the same recipe. All of them are in [Trained again from scratch](#trained-again-from-scratch). The first time we measured 266, because the one without the fact had been trained less: it was repeated on equal terms.
+*Being handed, already computed, the ground the prey has left before it is cut off.* These are seven networks trained from scratch. With the fact, 479, 473, 480 and 480; without it, 409, 415 and 398. There was an earlier one, without it, that won 266: it had been trained less and does not count.
 
 ### Where it fails
 
@@ -293,7 +293,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 - It catches the prey, but not by the shortest path: it takes 14.4 seconds on average and 8.1 would be enough.
 - It thinks it plays better than it does: before starting it estimates 8.7 seconds, and it takes 14.4. In 92% of the games it guesses too low.
 - When estimating how long is left if both played perfectly it is off by 0.8 seconds on average. Always answering 8 would be off by 1.2: it is right, but not by much.
-- Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, in the two attempts measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: it hunts in 14.2 seconds instead of 17.7.
+- Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the 470 games both of them win, it takes 14.2 seconds instead of 17.7.
 - It has not been measured against people.
 - The figures come from the measuring program. As it runs on the page, with numbers rounded to 16 bits, it wins 476 of 480.
 - The result moves by a few games depending on how the processor rounds: 479 here, 474 when compiled another way.

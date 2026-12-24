@@ -12,7 +12,23 @@ Todo sale de aquí: la red, la búsqueda, el entrenamiento, las medidas y lo que
 ## Qué se le da hecho
 La red no ve el mundo en bruto. Para cada sitio, `mira()` (en `cerebro.h`) le da ya calculado: la distancia a cada cuerpo, quién llega antes, el terreno que le queda a la presa antes de que la corten (tabla `eS`), cómo son los huecos de alrededor (`s1`), cuántos sitios hay a dos pasos (`s2`) y la distancia media al resto (`s3`). La búsqueda lleva además la regla de no repetir situación. Una regla escrita a mano que solo mire el terreno y las distancias ya gana 464 de 480 (abajo, en «Medir»).
 
-Cuánto pesa ese dato está medido, y a la segunda. Otra red, con la misma receta y los mismos pasos por fase que la publicada pero sin el terreno (`i[10] = 0` en `mira()`), gana 409 de 480, en 22,5 s de media, y 14 sin imaginar. Otra más sin el dato, entrenada aparte y sola en su máquina, gana 415, en 21,4 s, y también 14 sin imaginar. Con el terreno, 479 la publicada y 473 otra. Son dos y dos, no un promedio. Los CSV están en `medidas/sinterreno-igual` y `medidas/sinterreno-otra`; el registro, en `registros/medir/sin-terreno-igual.txt`; los pesos de la segunda y de la de 473, en `desde-cero/`.
+Cuánto pesa ese dato está medido, y a la segunda, con siete redes entrenadas desde cero. Todas juegan las mismas 480 partidas con 1.200 futuros:
+
+| Red | Terreno | Gana | Segundos | Sin imaginar | Partidas de práctica | Medidas |
+|---|---|---|---|---|---|---|
+| la publicada | sí | 479 | 14,4 | 38 | 41.422 | `medidas/examen` |
+| `caza-con-1` | sí | 473 | 12,9 | 38 | 28.552 | `medidas/repite` |
+| `caza-con-2` | sí | 480 | 12,7 | 67 | 40.643 | `medidas/repite-2` |
+| `caza-con-3` | sí | 480 | 11,9 | 106 | 51.795 | `medidas/repite-3` |
+| `sin-terreno-igual` | no | 409 | 22,5 | 14 | 37.274 | `medidas/sinterreno-igual` |
+| `caza-sin-1` | no | 415 | 21,4 | 14 | 38.951 | `medidas/sinterreno-otra` |
+| `caza-sin-2` | no | 398 | 23,0 | 15 | 50.569 | `medidas/sinterreno-otra2` |
+
+- Sin el terreno, la entrada va a cero: `i[10] = 0` en `mira()`.
+- `sin-terreno-igual` dio los mismos pasos por fase que la publicada. Las `caza-*` se hicieron con `desde-cero.sh` en otra máquina y se cortan por tiempo, así que unas practican más que otras. No es eso lo que separa a los dos grupos: la que menos gana sin el dato practicó más que tres de las que lo tienen.
+- Los segundos son la media de las partidas que gana cada una.
+- En la página sigue la de 479. Se eligió antes de tener las demás, y cambiarla por la mejor de cuatro mirando el examen haría que el examen dejara de medir nada.
+- Pesos y registros de las `caza-*`, en `desde-cero/`; los de `sin-terreno-igual`, en `registros/fotos` y `registros/medir`.
 
 La primera medida dio 266, y con ella se dijo que el terreno pesaba mucho. No valía: se dieron los mismos minutos, pero la máquina iba más cargada y en las fases b y c la red dio 270 y 130 pasos en vez de 1.090 y 480. Casi dos tercios de aquella diferencia eran entrenamiento de menos. Por eso `entrena.cpp` admite ahora `RITMO` (pasos por minuto: el reloj cuenta pasos y no segundos) y `PASOS` (cuántos dar antes de guardar y acabar). La medida vieja se conserva en `medidas/sinterreno`.
 
@@ -23,7 +39,7 @@ Son las cinco fases seguidas, unos 34 minutos: tres con la red entera, cada una 
 
 - La red de la página se hizo así, pero a mano y por tanteo: las dos primeras fases se estropearon al seguir y se volvió a unos pesos anteriores, y el código cambió entre fases. El guion corta antes de que pase. Órdenes originales, registros y lo que salió mal, en `registros/ORDENES.md`.
 - Seguir con la red entera desde unos pesos buenos no la mejoró: se intentó siete veces; tres se midieron entonces, con pocas partidas, y cuatro se pararon al ver que su registro iba a peor. Los dos últimos se midieron después en el examen entero: 344 y 426 de 480, cuando los pesos de partida ganaban 471 (`medidas/f`, `medidas/c` y `medidas/e`). Congelar el tronco y afinar solo las salidas bajó la caza de 17,7 a 14,2 segundos en las 470 partidas que ganan las dos. En partidas ganadas, de 471 a 479: casi lo mismo que se mueve el resultado por el redondeo (abajo).
-- La semilla es la hora: volver a lanzarlo da otra red. Hecho una vez en otra máquina, la nueva ganó 473 de las mismas 480 partidas (38 sin imaginar).
+- La semilla es la hora: volver a lanzarlo da otra red. Hecho tres veces en otra máquina, las nuevas ganaron 473, 480 y 480 de las mismas 480 partidas (38, 67 y 106 sin imaginar).
 
 ## Medir
 No fiarse de la pérdida: medir jugando.

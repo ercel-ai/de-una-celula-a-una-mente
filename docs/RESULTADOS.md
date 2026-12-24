@@ -285,7 +285,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 
 *Antes de cada movimiento imagina 1.200 futuros con su propia red y elige con lo que ve.* Sin imaginar, cada cuerpo elige por su cuenta. Mirando un solo paso, con las tres a la vez, la misma red gana 447.
 
-*Darle calculado el terreno que le queda a la presa antes de que la corten.* Redes entrenadas desde cero con la misma receta. Todas están en [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero). La primera vez medimos 266, porque la que iba sin el dato se había entrenado menos: se repitió en igualdad.
+*Darle calculado el terreno que le queda a la presa antes de que la corten.* Son siete redes entrenadas desde cero. Con el dato, 479, 473, 480 y 480; sin él, 409, 415 y 398. Hubo otra antes, sin él, que ganó 266: se había entrenado menos y no cuenta.
 
 ### Dónde falla
 
@@ -293,7 +293,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - Caza, pero no por el camino más corto: tarda 14,4 segundos de media y bastaban 8,1.
 - Cree que juega mejor de lo que juega: antes de empezar calcula 8,7 segundos y tarda 14,4. En el 92 % de las partidas dice de menos.
 - Al calcular cuánto quedaría si los dos jugaran perfecto falla 0,8 segundos de media. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.
-- Seguir entrenando la red entera la empeoró: de 471 partidas ganadas de 480 a 344 y 426, en los dos intentos medidos. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: caza en 14,2 segundos en vez de 17,7.
+- Seguir entrenando la red entera la empeoró: de 471 partidas ganadas de 480 a 344 y 426, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las 470 partidas que ganan las dos, tarda 14,2 segundos en vez de 17,7.
 - No se ha medido contra personas.
 - Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.
 - El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.

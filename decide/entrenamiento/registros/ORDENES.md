@@ -102,8 +102,9 @@ En `fotos/` están todas las redes con las que se midió la curva (`../medidas/c
 
 `fotos/foto-0` no es el principio de ese entrenamiento. Es otra red al azar, sacada después con `./entrena r/z.bin 0.03 - 8 1e-12`.
 
+Las cinco redes de `../desde-cero/` (`caza-con-1`, `-2` y `-3`; `caza-sin-1` y `-2`) se entrenaron en otra máquina con `desde-cero.sh`. Cada carpeta trae sus pesos, el registro de las cinco fases, sus partidas del examen y `entrenamiento.json`, con los pasos de cada fase y las partidas que jugó contra sí misma. Las `sin` llevan el mismo cambio en `cerebro.h`. La tabla con las siete está en `LEEME.md`.
+
 ## Lo que falta
-- El registro de la segunda red, la de 473 (`nueva.bin` en `medidas/repite`): se entrenó en otra máquina con `desde-cero.sh`. Se conservan sus partidas, sus pesos y cuántos pasos dio en cada fase (`desde-cero/caza-con-1`).
 - La red al azar con la que empezó a: no se guardó.
 - No se puede repetir igual: la semilla del entrenamiento es la hora (`mt(time(0))`).
 - `cerebro.h` tal como estaba en a: no hay copia entera, solo los dos cambios que se le hicieron después (`desde-cero/ordenes.txt`).
