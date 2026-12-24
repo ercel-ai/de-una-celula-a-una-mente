@@ -1,0 +1,16 @@
+# Salida de junta_notas.py con la primera tanda, repetida el 24 dic 2026 a las 05:49 UTC desde las respuestas de los revisores (primera-tanda.json). Da el mismo fichero que anoche
+revisores 10 hojas 167
+media 1.33 desv 0.87 [0.17084581 0.41916168 0.31427769 0.09571482]
+revisor 1 1.26 0.86 17
+revisor 2 1.55 0.88 17
+revisor 3 1.39 0.96 17
+revisor 4 1.27 0.84 17
+revisor 5 1.38 0.76 16
+revisor 6 1.19 0.87 17
+revisor 7 1.28 0.85 17
+revisor 8 1.32 0.86 17
+revisor 9 1.35 0.90 16
+revisor 10 1.36 0.84 16
+dibujos con varias notas 640 acuerdo entre dos 0.807
+9408 red 1.12 personas 1.70 corr con la nota de ahora (relectura) 0.482
+de 4: azar 1.13, relectura 1.43, mejor 1.77

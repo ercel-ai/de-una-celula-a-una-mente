@@ -2,8 +2,8 @@
 
 | fichero | qué es |
 |---|---|
-| `../../pesos.js` | `const RED_DIBUJO={ES,ART,formas,datos,pesos()}`. 4,56 MB, un carácter base64 por peso |
-| `wasm.js` | `const WASM_DIBUJO="…"`: cuatro versiones del motor separadas por comas (206 kB en total) |
+| `../../pesos.js` | `const RED_DIBUJO={ES,ART,formas,datos,pesos()}`. 4,56 MB, un carácter base64 por peso; sin el base64 son 3,4 MB |
+| `wasm.js` | `const WASM_DIBUJO="…"`: cuatro versiones del motor separadas por comas (229 kB en total) |
 | `trabajador.js` | código del Web Worker (y la clase `Motor`, usable también suelta) |
 | `trazo.js` | `fichasDeTrazos(trazos,{tol,max,abierto})` |
 | `motor.c`, `compila.sh` | fuente y compilación; `motor.wasm` es la versión SIMD128 sin relajar (`./compila.sh`; `./compila.sh todo` añade la versión float32 de pruebas) |
@@ -24,7 +24,7 @@ de su fila) y deja sus formas en `RED_DIBUJO.formas` (`{"bl.0.qkv.weight":[768,2
 const url=URL.createObjectURL(new Blob([document.getElementById("trabajador").textContent],{type:"text/javascript"}));
 const w=new Worker(url);
 w.postMessage({tipo:"iniciar",pesos:RED_DIBUJO.datos,wasm:WASM_DIBUJO,ramas:32});
-// <- {tipo:"listo",ramas:32,version:"relajado",memoria:17301504,ms:48}
+// <- {tipo:"listo",ramas:32,version:"relajado",memoria:24248320,ms:48}
 ```
 
 ## Mensajes a un trabajador
@@ -73,7 +73,7 @@ acabar. Juntas suman 1 (se desprecian colas de menos de una milésima). `datos:n
 {tipo:"atencion",id:7}  // <- {tipo:"atencion",v,id:7,pesos:Float32Array|null}
 ```
 `pesos[0]` es la ficha de inicio, `pesos[i]` el punto i (primero los del prefijo, luego los de la rama); el último es la propia ficha que se
-procesó. Media de las 6 cabezas en las 2 últimas capas; suma 1. `null` si la rama no está viva: para verla paso a paso, mejor `atencion:true`.
+procesó. Media de las 8 cabezas en las 2 últimas capas; suma 1. `null` si la rama no está viva: para verla paso a paso, mejor `atencion:true`.
 
 `{tipo:"error",mensaje}` si algo falla.
 
@@ -96,7 +96,7 @@ acabado se convierte en un guion mínimo).
 
 - Pesos ±31 (6 bits), con la escala por fila de menor error y un redondeo que compensa cada error con los pesos que faltan, según lo
   que de verdad entra en cada capa. `hp`, `ep`, `ex`, sesgos y normas van en float32.
-- Activaciones a 8 bits con escala por ficha; residuo, normas y softmax en float32. Caché de claves y valores en i8: 0,37 MB por rama.
+- Activaciones a 8 bits con escala por ficha; residuo, normas y softmax en float32. Caché de claves y valores en i8: 0,52 MB por rama.
 - Cuatro versiones con los mismos bits de salida, elegidas al arrancar: `relajado` (producto escalar i8: VNNI o ARM), `madd`
   (x86 sin VNNI), `dot16` (x86 sin SIMD relajado) y `mul16` (ARM sin SIMD relajado).
 - Las formas de la red (256 de ancho, 6 capas, 8 cabezas, 768, 256 clases, 160 fichas) están fijas al compilar: el ancho y las capas los pone `compila.sh` (`ANCHO=256 CAPAS=6`) y tienen que ser los de los pesos

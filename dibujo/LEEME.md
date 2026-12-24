@@ -24,9 +24,9 @@ Empiezas un dibujo y una red neuronal pequeña imagina a la vez decenas de maner
 - Transformer de 6 capas y 256 de ancho. Lee el dibujo punto a punto y decide el siguiente: o levanta el lápiz, o termina, o sigue en una de las 256 x 256 posiciones de la hoja.
 - Una sola red hace las dos cosas: mirar (a ciegas, qué puede ser) y dibujar (ya con una idea). Tu trazo se lee una vez y todos los dibujos imaginados parten de esa misma lectura. Por eso caben 1.024 a la vez.
 - Memoria: cada dibujo a medias guarda lo que ya ha leído y tu trazo solo se lee una vez, para todos. Sin eso salen los mismos dibujos, bit a bit, pero cada uno cuesta unas 42 veces más multiplicaciones. En la página se le puede quitar y devolver.
-- Se pone nota. En cada punto dice qué nota espera que tenga el dibujo cuando lo acabe. De su idea favorita empieza 48 dibujos a la vez (32 si el aparato tiene menos de seis núcleos o es un móvil), a medias abandona los que prometen menos, sigue por varios caminos los que prometen más y, a los ocho con mejor nota, los vuelve a mirar enteros sin decirse qué quería dibujar: suma a la nota lo que los reconoce y enseña el primero.
+- Se pone nota. En cada punto dice qué nota espera que tenga el dibujo cuando lo acabe. De su idea favorita empieza 48 dibujos a la vez (32 si el aparato tiene menos de seis núcleos o es un móvil), a medias abandona los que prometen menos, sigue por varios caminos los que prometen más y, a los ocho con mejor nota, los vuelve a mirar enteros sin decirse qué quería dibujar: suma a la nota lo que los reconoce y enseña el primero. Eso no hace que se la reconozca más: con la regla sencilla de la primera red, hacer 32 y quedarse con el que mejor reconoce, el juez de fotos acierta más (89,6 de cada 100 contra 82,1; medido después de cerrar la regla). Lo que mejora es lo que dicen los revisores: prefieren los dibujos de la regla nueva 309 veces de 380.
 - Si la mitad de esos intentos levanta el lápiz sin añadir nada, entiende que tu dibujo ya está acabado y lo deja como está.
-- La probabilidad de lo que más se dibuja (casa, cara, gato, sol y otras 18 cosas) se multiplica por 2,5 y la del granero, por 0,15. Es una suposición nuestra, puesta a mano: los datos tienen tantos graneros como casas. Los porcentajes que enseña la página ya llevan ese retoque. En los exámenes no se usa.
+- La probabilidad de lo que más se dibuja (casa, cara, gato, sol y otras 18 cosas) se multiplica por 2,5 y la del granero, por 0,15. Es una suposición nuestra, puesta a mano: los datos tienen tantos graneros como casas. Los porcentajes que enseña la página ya llevan ese retoque. En los exámenes de adivinar no se usa. En las pruebas a ciegas sí, porque comparan la página entera, y la primera no lo tenía.
 
 ## Los datos
 
@@ -38,8 +38,8 @@ Desde cero, 3 horas y 27 minutos en 3 etapas, con cuatro núcleos de un procesad
 
 La primera red (2,6 millones de números, 78 minutos) adivinaba bien y dibujaba flojo. La de ahora se hizo en una noche, por este orden, y está contada paso a paso en `registros/ORDENES.md`:
 
-1. Revisores de IA, no personas, pusieron nota a ciegas a dibujos terminados, en cuatro tandas repartidas por la noche: 39.552 en total.
-2. Con las dos primeras tandas (18.944) aprendió otra red, el maestro, a poner nota. El maestro puntuó los 20,2 millones de dibujos de aprender. Con las otras dos se afinó para la práctica.
+1. Revisores de IA, no personas, pusieron nota a ciegas a 39.552 dibujos terminados, en cuatro tandas repartidas por la noche.
+2. Con las dos primeras tandas (18.944) aprendió otra red, el maestro, a poner nota. El maestro puntuó los 20,2 millones de dibujos de aprender. Para la práctica se entrenó otro mayor, primero con tres tandas (28.352) y luego con las cuatro.
 3. La red que dibuja aprendió desde cero sabiendo cuáles eran buenos, para poder pedirle uno bueno.
 4. Practicó dos veces: terminó 106.205 comienzos muchas veces (1.252.361 finales), el maestro los puntuó y siguió aprendiendo con ellos mezclados con los de las personas.
 
@@ -61,30 +61,30 @@ El maestro no va en la página. Lo que queda dentro de la red es la nota que se 
 
 ## ¿Dibuja mejor que la primera?
 
-Sí, según revisores de IA. Una prueba a ciegas con 32 comienzos que no conocía quien la entrenó, y con las condiciones escritas antes de que existiera (128 dibujos de cada red):
+Sí, según revisores de IA. Son dos pruebas a ciegas. La que decidió la preparó otra sesión, con las condiciones escritas antes de que la red existiera y 32 comienzos cifrados. La otra la hizo quien la entrenó, con 256 comienzos de personas, con la red y la regla ya cerradas.
 
-| | la primera | la de ahora |
+| | 32 comienzos cifrados, de cosas muy corrientes | 256 comienzos de personas, de 161 cosas |
 |---|---|---|
-| dibujos flojos | 60 % | 7 % |
-| nota media, de 0 a 3 | 1,23 | 2,46 |
-| la eligen, lado a lado | 25 de 384 | 359 de 384 |
-| la reconoce una red que solo ve la foto | 90,6 % | 92,2 % |
+| dibujos flojos, de la primera a la de ahora | del 60 al 7 % | del 57 al 16 % |
+| nota media, de 0 a 3 | de 1,23 a 2,46 | de 1,34 a 2,15 |
+| eligen la de ahora, lado a lado | 359 de 384 | 443 de 512 |
+| los reconoce una red que solo ve la foto | de 90,6 a 92,2 % | sin medir |
 
-La última fila es un empate: dibuja mejor, no se la reconoce más. Lo que peor le sale son las bicicletas.
+La última fila es un empate: según los revisores dibuja mejor, pero no se la reconoce más. Lo que peor le sale son las bicicletas. Qué prueba cada una y qué no, en [`resultados/a-ciegas/RESULTADO.md`](../resultados/a-ciegas/RESULTADO.md).
 
 ## Repetirlo
 
+El examen se repite en un minuto, sin descargar nada: ver [`docs/REPRODUCIR.md`](../docs/REPRODUCIR.md). Entrenarla otra vez pide los garabatos y un procesador con AMX. Desde la raíz del repositorio:
+
 ```
-fuente/datos/baja.sh            # descarga los garabatos
-python3 fuente/datos/prep.py    # los convierte en puntos
-fuente/entrenador/compila.sh    # necesita un procesador con AMX y AVX-512
-# las órdenes exactas de cada etapa están en registros/ORDENES.md
-fuente/datos/cierra.sh n3-fin.bin      # exporta y monta la página
-fuente/datos/examenes.sh               # la examina
-EXAMEN=1 fuente/datos/cierra.sh n3-fin.bin   # la monta otra vez con el resultado del examen
+cd dibujo/fuente/datos && ./baja.sh && python3 prep.py   # descarga los garabatos y los convierte en puntos
+cd ../entrenador && python3 a_bin.py                     # los junta en tren.bin y examen.bin
+./compila.sh e256x6 256 6                                # necesita un procesador con AMX y AVX-512
+# las tres etapas, orden a orden: dibujo/fuente/noche/LEEME.md
+python3 ../motor/exporta.py n3-fin.bin ../../pesos.js    # redondea los pesos (hace falta PyTorch)
 ```
 
-Las órdenes exactas, en [`registros/ORDENES.md`](registros/ORDENES.md). El examen grande se repite sin descargar nada: ver [`docs/REPRODUCIR.md`](../docs/REPRODUCIR.md).
+Sin `calib.pt`, que no se incluye, `exporta.py` hace el redondeo simple y no el fino de la página. `fuente/datos/cierra.sh` y `examenes.sh` son los guiones con los que se montó y se examinó aquella noche; sus rutas (`trabajo/…`) son las de esa máquina.
 
 ## Trabajo previo
 

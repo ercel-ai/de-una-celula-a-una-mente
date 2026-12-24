@@ -1,6 +1,6 @@
 // Los 32 comienzos de la prueba a ciegas, con la red de antes y la de ahora: la primera semilla de cada uno, sin escoger. Lo escribe hazmejora.py desde los ficheros del jurado.
 (window.DATOS ??= {}).mejora = {
-  de: 'juicio/dibuja/prueba-a-ciegas',
+  de: 'resultados/a-ciegas',
   casos: 32,
   semillas: 4,
   votos: [359, 384],

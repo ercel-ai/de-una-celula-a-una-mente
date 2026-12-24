@@ -98,15 +98,17 @@ Records: `dibujo/registros/entrenamiento/ritmo/2/`. The programs: `dibujo/fuente
 
 From half a drawing, the first drawing network was right 54.5% of the time among 256 things, and we took that as good enough. But what people see on the page is what it draws. Looked at without saying whose they were, six out of ten of its endings came out weak: parts in the wrong place, wheels crossed. The exam measured guessing, which is the easy thing to measure.
 
-It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, gave 39,552 marks. Another network learned to mark like them and scored the 20.2 million drawings used for learning. The new one was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared before it existed by someone who did not train it, weak drawings drop from 60% to 7%.
+It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, marked 39,552 drawings in four batches. Another network learned to mark like them and, with the first two, scored the 20.2 million drawings used for learning. The new one was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared by another session that did not train it and before the network existed, weak drawings drop from 60% to 7%. In the comparison run by the session that trained it, with 256 beginnings by people, they drop less, from 57% to 16%, and seven drawings that used to come out well now come out weak.
 
 Three things this does not fix. Being recognised is still a tie, 90.6% and 92.2%. Bicycles still come out badly. And those who guided it and those who judge it are AI reviewers of the same kind: they may like it because it is like them.
 
 Raw data: `resultados/a-ciegas/` and `dibujo/registros/noche/`.
 
-## Pretty, but nobody could tell what they were
+## Pretty, but often hard to recognise
 
-The new network marks itself. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. It chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
+The new network gives itself a mark. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. Sometimes it chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
+
+Later, with the rule already closed, we ran the test that was missing: the same network, choosing like the first one, with no mark and keeping the one it recognises best out of 32. It reaches 89.6%. Giving itself a mark does not get it recognised more. What improves is what the AI reviewers say: they prefer the drawings of the new rule 309 times out of 380. Those are two different things, and we came close to telling them as one.
 
 Logs: `dibujo/registros/noche/juez/`.
 

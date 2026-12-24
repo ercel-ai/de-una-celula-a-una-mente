@@ -1,0 +1,25 @@
+# Salida de mide_k.py, 24 dic 2026, 04:12:56 UTC
+507 búsquedas, 27.694280078895464 finales de media
+nota sola       maestro 2.347  bajo 1:  1.0  ella la reconoce 0.835  la red de antes la reconoce 90.1 %
+reconocer solo  maestro 2.120  bajo 1:  2.6  ella la reconoce 0.939  la red de antes la reconoce 95.7 %
+K 0.1           maestro 2.345  bajo 1:  1.0  ella la reconoce 0.864  la red de antes la reconoce 92.5 % | 6 mejores: maestro 2.345  bajo 1:  1.0  ella la reconoce 0.864  la red de antes la reconoce 92.5 %
+K 0.2           maestro 2.341  bajo 1:  1.2  ella la reconoce 0.881  la red de antes la reconoce 93.3 % | 6 mejores: maestro 2.343  bajo 1:  1.0  ella la reconoce 0.873  la red de antes la reconoce 92.5 %
+K 0.3           maestro 2.339  bajo 1:  1.0  ella la reconoce 0.887  la red de antes la reconoce 93.5 % | 6 mejores: maestro 2.342  bajo 1:  0.8  ella la reconoce 0.878  la red de antes la reconoce 92.9 %
+K 0.5           maestro 2.335  bajo 1:  1.0  ella la reconoce 0.896  la red de antes la reconoce 94.5 % | 6 mejores: maestro 2.342  bajo 1:  0.8  ella la reconoce 0.884  la red de antes la reconoce 93.5 %
+K 0.8           maestro 2.324  bajo 1:  1.2  ella la reconoce 0.911  la red de antes la reconoce 95.7 % | 6 mejores: maestro 2.338  bajo 1:  1.0  ella la reconoce 0.892  la red de antes la reconoce 93.9 %
+K 1.2           maestro 2.319  bajo 1:  1.2  ella la reconoce 0.918  la red de antes la reconoce 95.5 % | 6 mejores: maestro 2.337  bajo 1:  0.8  ella la reconoce 0.895  la red de antes la reconoce 93.9 %
+K 2.0           maestro 2.307  bajo 1:  1.4  ella la reconoce 0.925  la red de antes la reconoce 95.7 % | 6 mejores: maestro 2.334  bajo 1:  0.8  ella la reconoce 0.897  la red de antes la reconoce 94.3 %
+
+# Segunda pasada, con otros topes y otro suelo del logaritmo, 04:13:31 UTC
+tope 8 K 0.5 maestro 2.341  bajo 1:  0.8  ella la reconoce 0.889  la red de antes la reconoce 93.9 %
+tope 8 K 0.8 maestro 2.336  bajo 1:  1.0  ella la reconoce 0.898  la red de antes la reconoce 94.3 %
+tope 8 K 1.2 maestro 2.335  bajo 1:  0.8  ella la reconoce 0.901  la red de antes la reconoce 94.3 %
+tope 12 K 0.5 maestro 2.338  bajo 1:  0.8  ella la reconoce 0.894  la red de antes la reconoce 94.1 %
+tope 12 K 0.8 maestro 2.333  bajo 1:  1.0  ella la reconoce 0.905  la red de antes la reconoce 94.5 %
+tope 12 K 1.2 maestro 2.327  bajo 1:  1.0  ella la reconoce 0.911  la red de antes la reconoce 94.5 %
+piso .1 tope 8 K 0.5 maestro 2.340  bajo 1:  0.8  ella la reconoce 0.887  la red de antes la reconoce 93.9 %
+piso .1 tope 8 K 0.8 maestro 2.337  bajo 1:  0.6  ella la reconoce 0.896  la red de antes la reconoce 94.3 %
+piso .1 tope 8 K 1.2 maestro 2.335  bajo 1:  1.0  ella la reconoce 0.901  la red de antes la reconoce 94.3 %
+piso .1 tope 12 K 0.5 maestro 2.341  bajo 1:  0.8  ella la reconoce 0.891  la red de antes la reconoce 93.9 %
+piso .1 tope 12 K 0.8 maestro 2.334  bajo 1:  0.6  ella la reconoce 0.903  la red de antes la reconoce 94.5 %
+piso .1 tope 12 K 1.2 maestro 2.329  bajo 1:  1.2  ella la reconoce 0.910  la red de antes la reconoce 94.5 %

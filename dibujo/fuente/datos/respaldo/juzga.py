@@ -1,4 +1,4 @@
-# ¿Sirve buscar entre varios intentos? Decide el juez distinto (la red de píxeles), que no ha intervenido ni en el entrenamiento ni en la elección
+# ¿Sirve buscar entre varios intentos? Lo dice el juez distinto (la red de píxeles). No ha entrenado la red ni fijado ningún número de la regla, pero por él se cambió la forma de elegir. Sin PyTorch: juez_np.py
 import json,numpy as np,torch; from juez import *
 m=Juez().to(memory_format=torch.channels_last); m.load_state_dict(torch.load("juez.pt")); torch.set_num_threads(4); NS=(1,4,16,32,48,64)
 L=[x for k in range(4) for x in json.load(open(f"in{k}.json"))]; c=np.array([x["c"] for x in L]); n=len(L)

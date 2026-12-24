@@ -5,7 +5,7 @@
 | Qué hace | Mira el principio de un dibujo, adivina qué puede ser y lo termina de cientos de maneras |
 | Tipo | Transformer de 6 capas y 256 de ancho que dibuja punto a punto |
 | Tamaño | 4.427.020 números, casi todos a 6 bits. En la página, un carácter por número: 4,6 MB |
-| Aprendió con | Garabatos de 256 cosas, de Quick, Draw!, de Google (CC BY 4.0): 13,7 millones, sacados al azar de entre 20,2. Los 1.000 últimos de cada cosa no se entrenan. Y 3,7 millones de sus propios finales, puntuados por otra red que aprendió de 39.552 notas. Las notas las pusieron revisores de IA, no personas |
+| Aprendió con | Garabatos de 256 cosas, de Quick, Draw!, de Google (CC BY 4.0): vio 13,7 millones, sacados al azar de entre 20,2 millones. Los 1.000 últimos de cada cosa no se entrenan. Y practicó con 1.252.361 finales suyos, vistos 3,7 millones de veces en total y puntuados por otra red, que aprendió de las notas de revisores de IA, no de personas |
 | Entrenamiento | Desde cero, 3 horas y 27 minutos en tres etapas. 4 núcleos con AMX, sin tarjeta gráfica. No cuenta la red que pone nota (37 minutos) ni puntuar y preparar la práctica (algo más de una hora) |
 | Examen | [Resultados](../docs/RESULTADOS.md#la-que-dibuja) |
 

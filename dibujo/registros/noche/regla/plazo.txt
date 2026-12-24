@@ -1,0 +1,6 @@
+# Salida de plazo.js con cinco clases de aparato simulado, 144 búsquedas cada una (720), 24 dic 2026, 04:21:16 UTC
+núcleos 8 móvil 0: última búsqueda, mediana 231 ms, la peor 507; búsquedas 144, sin terminar 0; intentos por cada uno empezado, media 1.55 mínimo 1.00
+núcleos 4 móvil 0: última búsqueda, mediana 166 ms, la peor 485; búsquedas 144, sin terminar 0; intentos por cada uno empezado, media 1.54 mínimo 1.00
+núcleos 2 móvil 0: última búsqueda, mediana 300 ms, la peor 816; búsquedas 144, sin terminar 0; intentos por cada uno empezado, media 1.53 mínimo 1.00
+núcleos 2 móvil 1: última búsqueda, mediana 217 ms, la peor 586; búsquedas 144, sin terminar 0; intentos por cada uno empezado, media 1.52 mínimo 1.00
+núcleos 6 móvil 1: última búsqueda, mediana 129 ms, la peor 309; búsquedas 144, sin terminar 0; intentos por cada uno empezado, media 1.53 mínimo 1.00

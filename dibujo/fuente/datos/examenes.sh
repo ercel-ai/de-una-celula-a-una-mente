@@ -1,4 +1,5 @@
 #!/bin/bash
+# Es el guion de aquella noche: las rutas (trabajo/…) son las de esa máquina
 # Todos los exámenes de la red cerrada, con los pesos de 6 bits y el motor de la página. uso: ULTIMA=n3-fin.bin examenes.sh
 cd trabajo/datosweb2; export PESOS=trabajo/pieza2/pesos.js; h(){ echo "== $1 $(date -u +%H:%M:%S)"; }
 h memoria; taskset -c 1 node mide_memoria.js | tee memoria5.txt

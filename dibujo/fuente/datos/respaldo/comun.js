@@ -1,4 +1,5 @@
-// Carga el motor de la página en Node con los pesos que se le digan
+// Carga el motor de la página en Node con los pesos que se le digan. MOTOR puede ser la carpeta del motor o un motor.js
+// ya montado, como el de la primera red, que es de otro tamaño y solo funciona con el suyo
 const fs = require('fs'),
   vm = require('vm'),
   MO = process.env.MOTOR || __dirname + '/../../motor/';
@@ -13,11 +14,18 @@ const ctx = {
   Int32Array,
   Math,
 };
+const antes = (t) => t.split('if(typeof postMessage')[0] + '\n';
+const motor = () => {
+  if (!MO.endsWith('.js'))
+    return (
+      antes(fs.readFileSync(MO + 'trabajador.js', 'utf8')) + fs.readFileSync(MO + 'wasm.js', 'utf8')
+    );
+  const t = fs.readFileSync(MO, 'utf8');
+  return antes(t.slice(t.indexOf('class Motor{'))) + t.match(/^const WASM_DIBUJO=.*$/m)[0];
+};
 exports.abre = (pes, ramas = 1) =>
   new Function(
-    fs.readFileSync(MO + 'trabajador.js', 'utf8').split('if(typeof postMessage')[0] +
-      '\n' +
-      fs.readFileSync(MO + 'wasm.js', 'utf8') +
+    motor() +
       '\n' +
       fs.readFileSync(pes, 'utf8') +
       `\n;return{m:new Motor(RED_DIBUJO.datos,WASM_DIBUJO,${ramas}),R:RED_DIBUJO,Motor}`,

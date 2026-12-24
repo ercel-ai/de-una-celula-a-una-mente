@@ -1,0 +1,23 @@
+TERMINAR. 1.024 dibujos de personas a los que se les deja la primera cuarta parte.
+La red de ahora, como elige la página: con su nota y su búsqueda.
+   1 intentos: 663 de 1024, 64,7 %
+   4 intentos: 815 de 1024, 79,6 %
+  16 intentos: 817 de 1024, 79,8 %
+  32 intentos: 842 de 1024, 82,2 %
+  48 intentos: 841 de 1024, 82,1 %
+  64 intentos: 862 de 1024, 84,2 %
+La red de ahora, como elegía la primera: intentos enteros y el que mejor reconoce al releerlo.
+   1 intentos: 626 de 1024, 61,1 %
+   4 intentos: 809 de 1024, 79,0 %
+  16 intentos: 893 de 1024, 87,2 %
+  32 intentos: 918 de 1024, 89,6 %
+  64 intentos: 929 de 1024, 90,7 %
+  48 con nota contra 32 releídos, caso a caso: solo la nota 38, solo releer 115
+Los mismos dibujos, terminados por las personas que los empezaron: 80,0 %
+Los 25600 del examen: 79,9 %
+
+LA PRUEBA A CIEGAS. 32 comienzos, cuatro veces cada uno.
+  red y regla de antes: 90,6 % (personas 84,4 %, los otros 96,9 %); al primer intento, 56,2 %
+  red de ahora, regla de antes: 90,6 % (personas 90,6 %, los otros 90,6 %); al primer intento, 77,3 %
+  red y regla de ahora: 92,2 % (personas 93,8 %, los otros 90,6 %); al primer intento, 80,5 %
+  emparejados: solo la de ahora 11, solo la de antes 9

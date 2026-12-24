@@ -1,0 +1,5 @@
+todos: votos nueva 443 vieja 68 empate 1 -> nueva 86.7 % | por mayoría 219 a 32, 5 iguales
+   vieja: flojos 146 de 256, 57.0 %
+   vieja: media 1.344, con 0 o 1 61.5 %, con 0 7.8 %, con 3 3.7 % (512 notas)
+   nueva: flojos 40 de 256, 15.6 %
+   nueva: media 2.152, con 0 o 1 18.6 %, con 0 0.4 %, con 3 34.2 % (512 notas)

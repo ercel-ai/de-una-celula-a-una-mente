@@ -17,5 +17,6 @@ for K in (.1,.2,.3,.5,.8,1.2,2): print("K %.1f          "%K,mide(lambda q:q["n"]
 print()
 for T in (8,12):
     for K in (.5,.8,1.2): print("tope",T,"K",K,mide(lambda q:q["n"]+K*np.log(q["r"]+.02),T))
+# el .05 que lleva la página no se probó aquella noche: medido después, en registros/noche/regla/suelo.txt
 for T in (8,12):
     for K in (.5,.8,1.2): print("piso .1 tope",T,"K",K,mide(lambda q:q["n"]+K*np.log(q["r"]+.1),T))

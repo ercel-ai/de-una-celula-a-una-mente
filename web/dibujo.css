@@ -163,6 +163,7 @@
 }
 .dibujo-mandos form div {
   display: flex;
+  width: auto;
   border-bottom: 2px solid #4385f5;
 }
 .dibujo-mandos form:focus-within div {
@@ -177,6 +178,7 @@
   padding: 0;
   font-size: 24px;
   font-weight: 600;
+  text-transform: none;
   border-radius: 0;
   outline: 0;
   -webkit-user-select: text;

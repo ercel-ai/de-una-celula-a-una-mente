@@ -43,7 +43,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | What it does | Looks at the start of a drawing, guesses what it may be and finishes it in hundreds of ways |
 | Type | Transformer with 6 layers and a width of 256 that draws point by point |
 | Size | 4,427,020 parameters, almost all at 6 bits. On the page, one character per parameter: 4.6 MB |
-| Learned from | Scribbles of 256 things, from Google's Quick, Draw! (CC BY 4.0): 13.7 million, drawn at random from 20.2. The last 1,000 of each thing are not trained on. And 3.7 million of its own endings, scored by another network that learned from 39,552 marks. The marks were given by AI reviewers, not people |
+| Learned from | Scribbles of 256 things, from Google's Quick, Draw! (CC BY 4.0): it saw 13.7 million, picked at random out of 20.2 million. The last 1,000 of each thing are not trained on. It also practised on 1,252,361 endings of its own, seen 3.7 million times in all and scored by another network, which learned from the marks of AI reviewers, not people |
 | Training | From scratch, 3 hours and 27 minutes in three stages. 4 cores with AMX, no graphics card. That does not count the network that gives the marks (37 minutes) nor scoring and preparing the practice (a little over an hour) |
 | Exam | [Results](RESULTS.md#the-drawer) |
 

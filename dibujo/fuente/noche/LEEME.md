@@ -1,6 +1,6 @@
 # La noche del 23 al 24: programas y órdenes
 
-Cómo se pasó de la primera red a la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
+Cómo se pasó de la primera red a la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). `mejora` es esta carpeta; `datosweb` y `datosweb2`, `fuente/datos/respaldo`; `motor2`, `fuente/motor`; `motor_ok`, el motor de la primera red (el de `registros/primera-red/motor.js`); `ab`, donde se guardaban los comienzos y los finales de las comparaciones. Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
 
 El entrenador toma su semilla del reloj: repetirlo da una red parecida, no la misma. Las semillas de los comienzos y de las hojas son fijas y van en cada orden.
 
@@ -17,27 +17,29 @@ python3 arranques.py ar4.json 5151 1000 1250 850 ; node termina2.js ar4.json th$
 python3 hojas.py hojas4 44 th0.json th1.json ti0.json ti1.json ar4.json ; python3 une4.py
 ```
 
-Las 39.552 valoraciones, con el dibujo de cada una: `registros/noche/valoraciones.json.gz`. Cada hoja la miran revisores de IA con las instrucciones de la escala de 0 a 3.
+Los 39.552 dibujos valorados, con sus notas: `registros/noche/valoraciones.json.gz`. Es `lab1234.json`. Sus primeros 9.408, 18.944 y 28.352 elementos son `lab1.json`, `lab12.json` y `lab123.json`, con la corrección de las tandas 3 y 4 ya sumada. Cada hoja la miran revisores de IA con las instrucciones de la escala de 0 a 3.
 
 ## 2. La red que pone nota
 
 ```
-python3 maestro.py --lab lab1.json --ep 5 --sal m1
-python3 maestro.py --lab lab12.json --ep 5 --sal m2
-python3 maestro.py --de base_m3.bin --lab lab123.json --ep 5 --sal m3          # base_m3: la red mayor en el minuto 80
-python3 maestro.py --de ../corre/n2-fin.bin --sigue m3.pt --lab lab1234.json --ep 2.2 --lr 1e-4 --sal m4
+python3 maestro.py --de primera.bin --lab lab1.json --ep 5 --sal m1       # primera.bin: registros/primera-red/pesos-completos.bin
+python3 maestro.py --de primera.bin --lab lab12.json --ep 5 --sal m2
+python3 maestro.py --de base_m3.bin --lab lab123.json --ep 5 --sal m3 ; python3 saca_maestro.py m3   # base_m3: n1.bin, copiado en el minuto 80
+python3 maestro.py --de ../corre/n2-fin.bin --sigue m3.pt --lab lab1234.json --ep 2.2 --lr 1e-4 --sal m4 ; python3 saca_maestro.py m4   # lo lanza noche2.sh
 ```
+
+`maestro.py` mide además cada versión con 384 dibujos que había valorado antes el jurado. No entrena con ellos. Están en `registros/noche/jueces/` y los busca en `jueces/`, donde se lance.
 
 ## 3. Puntuar los dibujos de aprender
 
 ```
-python3 saca_maestro.py m2 ; ../cpp2/e192x6 --de m2.bin --cabeza m2.cab --sal notas20M.f32
+python3 saca_maestro.py m2 ; ../cpp2/e192x6 --de m2.bin --cabeza m2.cab --sal notas20M.f32   # e192x6: compila.sh e192x6 192 6
 python3 haz_notas.py        # por clase: 25 % bueno, 35 % regular, el resto flojo
 ```
 
 ## 4. Entrenar y practicar
 
-`e256x6` y `e256x6b` son `fuente/entrenador/entrenador.cpp` compilado con `./compila.sh e256x6 256 6`.
+Los dos se compilan con `./compila.sh nombre 256 6`. `e256x6b` es `fuente/entrenador/` tal cual está. `e256x6` es la versión de antes de la práctica: la misma, deshaciendo `practica.diff` (`patch -R -p1 < practica.diff` en una copia de esa carpeta). Los cambios: de lo practicado solo cuenta lo que añadió la red, y seis cosas que llevan letras o números, como el reloj, ya no se ponen del revés.
 
 ```
 ../cpp2/e256x6 --min 300 --notas notas.u8 --puntos puntos.u8 --flojos .5 --sal ../corre/n1        # parado a mano; vale el minuto 80
@@ -49,18 +51,25 @@ python3 banca.py elige r2.bin r2.f32 1.319 .721
 ../cpp2/e256x6b --de ../corre/n2-fin.bin --min 65 --lr .012 --decae --notas notas.u8 --puntos puntos.u8 --flojos .5 --otros r2.bin --parte .4 --sal ../corre/n3
 ```
 
-`n3-fin.bin` es `fuente/pesos-completos.bin`.
+`n1-fin.bin` es `n1.bin` copiado en el minuto 80; `n2-fin.bin` y `n3-fin.bin`, los finales de su etapa. `n3-fin.bin` es `fuente/pesos-completos.bin`.
 
 ## 5. Fijar la regla de elegir
 
-`candidatos.js` guarda los finales de cada búsqueda sobre 256 comienzos de desarrollo y `mide_k.py` prueba cuánto debe pesar que se reconozca. La regla está en `fuente/motor/trabajador.js`, clase `Busca`.
+`candidatos.js` guarda los finales de cada búsqueda sobre 256 comienzos de desarrollo y `mide_k.py` prueba cuánto debe pesar que se reconozca. Sus datos y sus salidas, en `registros/noche/regla/`. La regla está en `fuente/motor/trabajador.js`, clase `Busca`.
 
 ## 6. Comparar a ciegas con la primera
 
 ```
-python3 arranques_ab2.py                                              # 256 comienzos nuevos, semilla 2412240400
+python3 arranques_ab.py                                               # los 256 con los que se fijó la regla, para apartarlos
+python3 arranques_ab2.py                                              # otros 256, semilla 2412240400
 node visitante.js <carpeta de la primera> arr2.json vieja2.json 1 ; node visitante.js <carpeta de la de ahora> arr2.json n3b.json 1
 python3 hojas_ab.py final vieja2.json n3b.json ; python3 cuenta.py final votos.json arr2.json
+```
+
+`votos.json` es `rfinal.json`. La cuenta sale desde la raíz del repositorio, sin rehacer nada:
+
+```
+A=dibujo/registros/noche/a-ciegas ; python3 dibujo/fuente/noche/cuenta.py $A $A/rfinal.json $A/arr2.json
 ```
 
 `plazo.js` mide en la página de verdad si las búsquedas acaban a tiempo y `pagina.js`, que todo lo demás siga funcionando, con el examen entero.

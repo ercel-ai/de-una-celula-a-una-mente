@@ -18,4 +18,6 @@ for t in ("todos","persona","figura"):
     print(f"{t}: votos nueva {g} vieja {p} empate {v.count(0)} -> nueva {100*g/max(1,g+p):.1f} % | por mayoría {s.count(1)} a {s.count(-1)}, {s.count(0)} iguales")
     for q in ("vieja","nueva"):
         n=[x for k in range(len(M)) if M[k]["q"]==q and (t=="todos" or tipo(M[k]["a"])==t) for x in N[k]]
+        m=[np.mean(N[k]) for k in range(len(M)) if M[k]["q"]==q and N[k] and (t=="todos" or tipo(M[k]["a"])==t)] # como en resultados/a-ciegas: un dibujo es flojo si su media no llega a 1,5
+        if m: print(f"   {q}: flojos {sum(x<1.5 for x in m)} de {len(m)}, {100*np.mean(np.array(m)<1.5):.1f} %")
         if n: print(f"   {q}: media {np.mean(n):.3f}, con 0 o 1 {100*np.mean(np.array(n)<2):.1f} %, con 0 {100*np.mean(np.array(n)==0):.1f} %, con 3 {100*np.mean(np.array(n)==3):.1f} % ({len(n)} notas)")

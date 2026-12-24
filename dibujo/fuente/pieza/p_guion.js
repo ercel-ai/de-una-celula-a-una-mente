@@ -40,7 +40,7 @@ const di = (h) => {
   dice = di;
 const cuantos = (n) => `<b>${miles(n)}</b>`;
 // La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más casas. Se le dice aquí, a mano: es una suposición, no una medida.
-// En los exámenes no se usa
+// En los exámenes de adivinar no se usa. En las pruebas a ciegas sí: comparan la página entera
 const FRECUENTE = new Set(
   'casa cara gato perro pez sol flor árbol coche estrella bicicleta manzana nube luna pájaro avión velero mariposa conejo caballo montaña mano'.split(
     ' ',

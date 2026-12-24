@@ -1,0 +1,10 @@
+{
+ "problema": "Aprendía de todos los garabatos por igual, y muchos finales salían flojos: piezas sueltas, ruedas cruzadas, dibujos a medias.",
+ "decision": "Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a 39.552 dibujos, en cuatro tandas. Otra red aprendió a puntuar como ellos: con las dos primeras tandas puntuó los 20,2 millones de aprender, y con las demás, 1.252.361 finales de la propia red, que practicó con los mejores.",
+ "con": 93,
+ "sin": 40,
+ "unidad": "% de dibujos que no salen flojos",
+ "que": "dibujos con al menos 1,5 de 3 en una prueba a ciegas: la red de ahora, entera, contra la primera, entera, con los mismos comienzos, mezcladas y sin decir cuál es cuál",
+ "casos": 128,
+ "nota": "Aquí no se ha quitado una sola cosa: «con» es la red de ahora y «sin», la primera. Cambian a la vez las notas y la práctica, el tamaño (4,4 millones de números, antes 2,6), el tiempo (207 minutos, antes 78), los intentos y la forma de elegir, y no sabemos cuánto pone cada cosa. Son 32 comienzos de cosas muy corrientes, 16 de personas y 16 hechos para la prueba, que eligió y cifró quien no la entrenó (uno le había tocado también, al azar, en una prueba suya). Se terminan cuatro veces cada uno. Las condiciones para darla por mejor se escribieron antes de que la red existiera. Tres revisores de IA ponen la nota: de 1,23 a 2,46 de media. Con los dos finales lado a lado, eligen el de ahora 359 veces de 384. En otra prueba a ciegas, de quien la entrenó, con 256 comienzos de personas y 161 cosas distintas, la mejora es menor: 443 de 512, y los que salen flojos bajan del 57 al 16 %. Lo que no mejora es que se reconozcan: el juez que solo ve la foto pasa de 90,6 a 92,2 de cada 100, que con 128 dibujos es un empate. Lo que peor le sale son las bicicletas. Son revisores de IA, como los que la guiaron: no hemos medido si a las personas les gusta más."
+}

@@ -135,7 +135,7 @@ main {
   transform: none !important;
   transition-delay: 0.15s;
 }
-form {
+form:where(#f) {
   pointer-events: auto;
   opacity: 0;
   transform: translateY(12px);
@@ -144,7 +144,7 @@ form {
     transform 0.8s;
   visibility: hidden;
 }
-.lista form {
+.lista form:where(#f) {
   opacity: 1;
   transform: none;
   visibility: visible;
@@ -433,6 +433,9 @@ body::before {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.3s;
+}
+.pieza:not(.ve) :is(.cuerpo-mandos, .dibujo-mandos, .decide-mandos) {
+  visibility: hidden !important;
 }
 html:not([data-acto='crece']) main > :not(#pista),
 html:not([data-acto='crece']):not([data-acto='final']) #pista {

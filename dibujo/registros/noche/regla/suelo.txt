@@ -1,0 +1,4 @@
+# El suelo del logaritmo, con los ocho mejores y peso 0,8, en las mismas 507 búsquedas. Medido DESPUÉS, 24 dic 2026, 05:47 UTC: anoche se probaron 0,02 y 0,1 y se puso 0,05, entre los dos, sin medirlo
+piso 0.02 tope 8 K 0.8 maestro 2.336  bajo 1:  1.0  ella la reconoce 0.898  la red de antes la reconoce 94.3 %
+piso 0.05 tope 8 K 0.8 maestro 2.336  bajo 1:  0.8  ella la reconoce 0.897  la red de antes la reconoce 94.3 %
+piso 0.1 tope 8 K 0.8 maestro 2.337  bajo 1:  0.6  ella la reconoce 0.896  la red de antes la reconoce 94.3 %

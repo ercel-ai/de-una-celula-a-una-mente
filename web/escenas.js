@@ -181,6 +181,55 @@
     // col: columnas de bloques, de izquierda a derecha. Cada bloque: rótulo, números, cuántos por fila
     const redes = {};
     const hecha = (ia, { t, p, filas, col, por = 1, porM = 1, quita, ola = 1.5 }) => {
+      // de cada grupo de «po» números, la media de su fuerza, con el signo del mayor
+      const grupo = (b, po) => {
+          const n = Math.ceil(b.n / po),
+            v = new Float32Array(n);
+          let i = 0,
+            m = 0;
+          return {
+            v,
+            sigue(hasta) {
+              for (const f = Math.min(n, hasta); i < f; i++) {
+                let a = 0,
+                  g = 0,
+                  k = 0;
+                for (let j = i * po; j < Math.min(b.n, (i + 1) * po); j++, k++) {
+                  const x = b.v(j);
+                  a += Math.abs(x);
+                  if (Math.abs(x) > Math.abs(g)) g = x;
+                }
+                v[i] = (a / k) * Math.sign(g || 1);
+                m += Math.abs(v[i]);
+              }
+              if (i < n) return true;
+              m /= n;
+              for (let q = 0; q < n; q++) v[q] /= m * 2.2 || 1;
+              return false;
+            },
+            bloque: () => ({
+              ...b,
+              n,
+              v,
+              c: Math.max(1, Math.round(b.c / (b.junta ? Math.sqrt(po / b.junta) : 1))),
+              lleno: !!b.v,
+            }),
+          };
+        },
+        // lo mismo, sin parar la página
+        aRatos = async (q, gr, po) => {
+          const l = [];
+          for (const c of col(q, gr)) {
+            const o = [];
+            for (const b of c) {
+              const g = grupo(b, po);
+              if (b.v) for (let h = 128; g.sigue(h); h += 128) if (CALMA.harta) await CALMA.cede();
+              o.push(g.bloque());
+            }
+            l.push(o);
+          }
+          return l;
+        };
       escena({
         ia,
         id: 'hecha-' + ia,
@@ -208,9 +257,15 @@
               st.pide = 0;
               return;
             }
-            const q = await O.pieza(ia).pesos();
+            const P = O.pieza(ia),
+              q = await (P.pesosAsi ? P.pesosAsi() : P.pesos()),
+              gr = ancha(),
+              po = gr ? por : porM,
+              li = await aRatos(q, gr, po);
             redes[ia] = q;
-            st.li = null;
+            st.li = li;
+            st.po = po;
+            st.con = true;
             if (R.abierta && R.ESC[R.e] === this) R.forma(0.9);
           } catch (e) {
             st.pide = 0;
@@ -222,35 +277,11 @@
           if (!st.li || st.po !== po || st.con !== !!q) {
             st.po = po;
             st.con = !!q;
-            // de cada grupo de «po» números, la media de su fuerza, con el signo del mayor
             st.li = col(q, z.grande).map((c) =>
               c.map((b) => {
-                const n = Math.ceil(b.n / po),
-                  v = new Float32Array(n);
-                if (b.v) {
-                  let m = 0;
-                  for (let i = 0; i < n; i++) {
-                    let a = 0,
-                      g = 0,
-                      k = 0;
-                    for (let j = i * po; j < Math.min(b.n, (i + 1) * po); j++, k++) {
-                      const x = b.v(j);
-                      a += Math.abs(x);
-                      if (Math.abs(x) > Math.abs(g)) g = x;
-                    }
-                    v[i] = (a / k) * Math.sign(g || 1);
-                    m += Math.abs(v[i]);
-                  }
-                  m /= n;
-                  for (let i = 0; i < n; i++) v[i] /= m * 2.2 || 1;
-                }
-                return {
-                  ...b,
-                  n,
-                  v,
-                  c: Math.max(1, Math.round(b.c / (b.junta ? Math.sqrt(po / b.junta) : 1))),
-                  lleno: !!b.v,
-                };
+                const g = grupo(b, po);
+                if (b.v) g.sigue(1e9);
+                return g.bloque();
               }),
             );
           }
@@ -1730,7 +1761,7 @@
           ['Decide', 'dónde va el siguiente punto, y cuándo levantar el lápiz'],
           [
             'Aprendió',
-            `de ${esc(I.cifras[1].v)} de dibujos hechos por personas y, al final, de practicar con ${num(I.coste.suyos / 1e6, 1)} millones suyos. El programa que la entrena es nuestro`,
+            `de ${esc(I.cifras[1].v)} de dibujos hechos por personas y, al final, de practicar ${num(I.coste.suyos / 1e6, 1)} millones de veces con los suyos. El programa que la entrena es nuestro`,
           ],
           [
             'Costó',
@@ -3210,7 +3241,7 @@
         a.querySelector('.ideas').addEventListener('click', () =>
           R.panel({
             tabla: () =>
-              `<h3>De quién son las ideas de base</h3><ul>${f.map((x) => `<li>${esc(x)}</li>`).join('')}<li>Autómatas celulares neuronales: Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020).</li></ul><p>El entrenamiento, los programas, los exámenes y la obra son de Ercel.</p><p>Programado con Claude Code en un día.</p>`,
+              `<h3>De quién son las ideas de base</h3><ul>${f.map((x) => `<li>${esc(x)}</li>`).join('')}<li>Autómatas celulares neuronales: Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020).</li></ul><p>El entrenamiento, los programas, los exámenes y la obra son de Ercel.</p><p>Programado con Claude Code en un día y una noche.</p>`,
           }),
         );
       },

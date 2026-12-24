@@ -1,4 +1,5 @@
 #!/bin/bash
+# Es el guion de aquella noche: las rutas (trabajo/…) son las de esa máquina
 # Del último punto de guardado a pesos.js y a la pieza montada. uso: cierra.sh n3-fin.bin
 cd trabajo/ && ULTIMA=$1 python3 - "$1" <<'P'
 import sys,json,os; sys.path[:0]=["trabajo/motor2","trabajo/","trabajo/datosweb2"]; os.chdir("trabajo/motor2")

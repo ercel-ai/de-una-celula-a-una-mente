@@ -4,7 +4,7 @@
 
 **The Quick, Draw! Dataset**, publicado por Google, Inc. con licencia [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). <https://github.com/googlecreativelab/quickdraw-dataset>
 
-Con esos dibujos se entrenó la que dibuja. En este repositorio hay unos 26.000, pasados a otro formato: los de los exámenes, en `dibujo/registros/examen/`, y unos 500 ejemplos en `dibujo/datos.js` y su copia `web/datos-dibujo.js`.
+Con esos dibujos se entrenó la que dibuja. En este repositorio hay unos 42.000, pasados a otro formato: los 25.600 del examen y 5.120 que Google descartó, en `dibujo/registros/examen/`; 10.781 a los que pusieron nota los revisores, en `dibujo/registros/noche/valoraciones.json.gz`, junto con el comienzo de otros; y unos 500 ejemplos en `dibujo/datos.js` y su copia `web/datos-dibujo.js`.
 
 ## Tipografía
 

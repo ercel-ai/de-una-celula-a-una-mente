@@ -4,7 +4,7 @@
 
 **The Quick, Draw! Dataset**, published by Google, Inc. under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence. <https://github.com/googlecreativelab/quickdraw-dataset>
 
-The drawer was trained on those drawings. This repository holds about 26,000 of them, converted to another format: the ones in the exams, in `dibujo/registros/examen/`, and about 500 examples in `dibujo/datos.js` and its copy `web/datos-dibujo.js`.
+The drawer was trained on those drawings. This repository holds about 42,000 of them, converted to another format: the 25,600 in the exam and 5,120 that Google discarded, in `dibujo/registros/examen/`; 10,781 that the reviewers marked, in `dibujo/registros/noche/valoraciones.json.gz`, along with the beginnings of others; and about 500 examples in `dibujo/datos.js` and its copy `web/datos-dibujo.js`.
 
 ## Typeface
 

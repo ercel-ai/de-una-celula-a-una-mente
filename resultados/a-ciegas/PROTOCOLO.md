@@ -47,4 +47,6 @@ Si se cumplen las tres, mejora clara. Si se cumplen una o dos, mejora parcial y 
 - Ficheros del ensayo y de la prueba: `corre.sh` (dibuja las cuatro combinaciones), `parejas.py` (hojas a ciegas), `jueces.js` (lo que se pide a los ocho revisores) y `resultado.py` (aplica las condiciones).
 - Las semillas empiezan en la 100 (`SEM0=100`). Las anteriores iban de la 0 a la 7.
 
-24 de diciembre, 04:45 UTC. Hecha. Resultado en `RESULTADO.md`. Dos diferencias con lo escrito: salen tres combinaciones y no cuatro, porque la red vieja no sabe ponerse nota; y el juez de fotos se consultó una vez al cerrar la regla nueva, así que ya no es del todo ajeno. Las condiciones no han cambiado.
+24 de diciembre, 04:32 UTC (aquí ponía 04:45, por error). Hecha. Resultado en `RESULTADO.md`. Dos diferencias con lo escrito: salen tres combinaciones y no cuatro, porque la red vieja no sabe ponerse nota; y el juez de fotos se consultó una vez al cerrar la regla nueva, así que ya no es del todo ajeno. Las condiciones no han cambiado.
+
+Lo escrito antes de abrir los comienzos es todo lo de arriba menos este último apartado. Al traerlo a este repositorio solo se han cambiado dos rutas de ficheros.

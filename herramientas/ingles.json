@@ -532,10 +532,6 @@
 "Attempts"
 ],
 [
-"Dibujos que reconoce el juez (%)",
-"Drawings the judge recognises (%)"
-],
-[
 "los de las personas",
 "the ones made by people"
 ],
@@ -1188,28 +1184,8 @@
 "Walking and getting up do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at # m/s (this one, #) and get up # times out of # (this one, #). They do need a shared clock, though, and every leg has to know the heading and which ones are missing."
 ],
 [
-"Que se ponga nota. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.",
-"Marking itself. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without knowing what it meant to draw, and lowers the mark of those that not even it recognises."
-],
-[
-"Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a # dibujos. Otra red aprendió a puntuar como ellos y puntuó los # millones de aprender y # finales de la propia red, que practicó con los mejores.",
-"Teaching it what a good drawing is. AI reviewers, not people, marked # drawings. Another network learned to mark like them and scored the # million used for learning and # endings by the network itself, which practised on the best."
-],
-[
 "% de dibujos que no salen flojos",
 "% of drawings that do not come out weak"
-],
-[
-"*Que se ponga nota. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. El juez no ha entrenado la red. Sí avisó de un fallo: cuando elegía solo por su nota, reconocía #, y por eso ahora vuelve a mirarlos. La página empieza # dibujos de su idea favorita si el aparato tiene seis núcleos o más, y # si tiene menos.",
-"*Marking itself. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without knowing what it meant to draw, and lowers the mark of those that not even it recognises.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The judge did not train the network. It did warn us of a mistake: when it chose by its own mark alone, the judge recognised #, and that is why it now looks at them again. The page starts # drawings of its favourite idea if the device has six cores or more, and # if it has fewer."
-],
-[
-"*Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a # dibujos. Otra red aprendió a puntuar como ellos y puntuó los # millones de aprender y # finales de la propia red, que practicó con los mejores.* # comienzos que nunca había visto quien entrenó la red, # de personas y # hechos para la prueba, terminados cuatro veces cada uno. Las condiciones para darla por mejor se escribieron antes de que la red existiera. Tres revisores de IA ponen la nota: de # a # de media. Con los dos finales lado a lado, eligen el de ahora # veces de #. Cuenta todo lo que cambió: la red, que es mayor, y la forma de elegir. Lo que no mejora es que se reconozcan: el juez que solo ve la foto pasa de # a # de cada #, que con # dibujos es un empate. Lo que peor le sale son las bicicletas. Son revisores de IA, como los que la guiaron: no hemos medido si a las personas les gusta más.",
-"*Teaching it what a good drawing is. AI reviewers, not people, marked # drawings. Another network learned to mark like them and scored the # million used for learning and # endings by the network itself, which practised on the best.* # beginnings that whoever trained the network had never seen, # by people and # made for the test, finished four times each. The conditions for calling it better were written before the network existed. Three AI reviewers give the marks: from # to # on average. With the two endings side by side, they choose the current one # times out of #. Everything that changed counts: the network, which is larger, and the way of choosing. What does not improve is being recognised: the judge that only sees the picture goes from # to # out of every #, which with # drawings is a tie. What it draws worst is bicycles. They are AI reviewers, like the ones that guided it: we have not measured whether people like it better."
-],
-[
-"El juez es otra red, de # números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el # % de # dibujos de personas. El juez encontró un fallo nuestro: eligiendo solo por la nota que se pone ella, algunos dibujos quedaban bonitos y no se entendían. Ahora también los vuelve a mirar: de # a # de cada #.",
-"The judge is another network, with # parameters, trained separately. It only sees a picture of the finished drawing, and it is right on #% of # drawings made by people. The judge found a mistake of ours: when choosing only by the mark the network gives itself, some drawings looked pretty and nobody could tell what they were. Now it looks at them again too: from # to # out of every #."
 ],
 [
 "Lo que peor reconoce, con el dibujo entero: oso (# de #), jersey (# de #), violín (# de #). Lo confunde con cosas que se dibujan casi igual.",
@@ -1222,5 +1198,85 @@
 [
 "La que dibuja. Con la red de ahora y desde este repositorio, el # de diciembre: el examen de # dibujos da los cuatro ficheros iguales byte a byte, y las dos redes de la prueba a ciegas dibujan otra vez los mismos # finales, punto por punto. Con memoria hace aquí # dibujos por segundo, y sin ella, #. De la primera red se repitieron el examen de #, desde los datos de Google descargados de nuevo, y el de #: también iguales.",
 "The drawer. With the current network and from this repository, on # December: the exam of # drawings gives all four files identical byte for byte, and the two networks of the blind test draw the same # endings again, point by point. With its memory it makes # drawings per second here, and without it, #. For the first network, the exam of # was repeated from Google's data downloaded again, and so was the one of #: identical too."
+],
+[
+"Que haga varios, se ponga nota y enseñe uno. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.",
+"Making several, giving itself a mark and showing one. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without telling itself what it meant to draw, and lowers the mark of those that not even it recognises."
+],
+[
+"La red de ahora, entera, contra la primera. Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a # dibujos, en cuatro tandas. Otra red aprendió a puntuar como ellos: con las dos primeras tandas puntuó los # millones de aprender, y con las demás, # finales de la propia red, que practicó con los mejores.",
+"The whole current network against the first one. Teaching it what a good drawing is. AI reviewers, not people, marked # drawings, in four batches. Another network learned to mark like them: with the first two batches it scored the # million used for learning, and with the rest, # endings by the network itself, which practised on the best."
+],
+[
+"*Que haga varios, se ponga nota y enseñe uno. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. «Sin» es enseñar el primer intento. Lo que sube es hacer varios y elegir uno; que se ponga nota no hace que se la reconozca más. Con esta misma red y la regla sencilla de la primera, hacer # y quedarse con el que mejor reconoce, el juez reconoce # de cada #. Se midió después de cerrar la regla. Lo que mejora con la nota es lo que dicen los revisores: prefieren esos dibujos # veces de #. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque más no quiere decir que dibuje mejor: elige los más típicos. El juez no ha entrenado la red, pero por él se cambió la regla: cuando elegía solo por su nota, reconocía #. Se vio en estos mismos # dibujos, así que el # no es independiente. La página empieza # dibujos de su idea favorita en un ordenador con seis núcleos o más, y # en los demás y en los móviles.",
+"*Making several, giving itself a mark and showing one. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without telling itself what it meant to draw, and lowers the mark of those that not even it recognises.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. “Without” means showing the first attempt. What raises the figure is making several and choosing one; giving itself a mark does not make it easier to recognise. With this same network and the first one's simple rule, making # and keeping the one it recognises best, the judge recognises # out of every #. That was measured after the rule was closed. What the mark does improve is what the reviewers say: they prefer those drawings # times out of #. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring higher does not mean it draws better: it picks the most typical ones. The judge did not train the network, but the rule was changed because of it: when it chose by its own mark alone, the judge recognised #. That was seen on these same # drawings, so the # is not independent. The page starts # drawings of its favourite idea on a computer with six cores or more, and # on the others and on phones."
+],
+[
+"*Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a # dibujos, en cuatro tandas. Otra red aprendió a puntuar como ellos: con las dos primeras tandas puntuó los # millones de aprender, y con las demás, # finales de la propia red, que practicó con los mejores.* Aquí no se ha quitado una sola cosa: «con» es la red de ahora y «sin», la primera. Cambian a la vez las notas y la práctica, el tamaño (# millones de números, antes #), el tiempo (# minutos, antes #), los intentos y la forma de elegir, y no sabemos cuánto pone cada cosa. Son # comienzos de cosas muy corrientes, # de personas y # hechos para la prueba, que eligió y cifró quien no la entrenó (uno le había tocado también, al azar, en una prueba suya). Se terminan cuatro veces cada uno. Las condiciones para darla por mejor se escribieron antes de que la red existiera. Tres revisores de IA ponen la nota: de # a # de media. Con los dos finales lado a lado, eligen el de ahora # veces de #. En otra prueba a ciegas, de quien la entrenó, con # comienzos de personas y # cosas distintas, la mejora es menor: # de #, y los que salen flojos bajan del # al # %. Lo que no mejora es que se reconozcan: el juez que solo ve la foto pasa de # a # de cada #, que con # dibujos es un empate. Lo que peor le sale son las bicicletas. Son revisores de IA, como los que la guiaron: no hemos medido si a las personas les gusta más.",
+"*Teaching it what a good drawing is. AI reviewers, not people, marked # drawings, in four batches. Another network learned to mark like them: with the first two batches it scored the # million used for learning, and with the rest, # endings by the network itself, which practised on the best.* Here we did not take one single thing away: “with” is the current network and “without” is the first one. The marks and the practice, the size (# million parameters, up from #), the time (# minutes, up from #), the number of attempts and the way of choosing all change at once, and we do not know how much each one contributes. They are # beginnings of very common things, # by people and # made for the test, chosen and encrypted by someone who did not train the network (one had also come up, by chance, in a test by whoever did). Each is finished four times. The conditions for calling it better were written before the network existed. Three AI reviewers give the marks: from # to # on average. With the two endings side by side, they choose the current one # times out of #. In another blind test, by whoever trained it, with # beginnings by people and # different things, the improvement is smaller: # out of #, and the weak drawings go down from # to #%. What does not improve is being recognised: the judge that only sees the picture goes from # to # out of every #, which with # drawings is a tie. What it draws worst is bicycles. They are AI reviewers, like the ones that guided it: we have not measured whether people like it better."
+],
+[
+"Eligiendo como la página: con su nota (%)",
+"Choosing as the page does: with its own mark (%)"
+],
+[
+"Quedándose con el que mejor reconoce al releer (%)",
+"Keeping the one it recognises best on rereading (%)"
+],
+[
+"El juez es otra red, de # números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el # % de # dibujos de personas. El juez encontró un fallo nuestro: eligiendo solo por la nota que se pone ella, algunos dibujos quedaban bonitos y no se entendían. Ahora también los vuelve a mirar: de # a # de cada #. Con un solo intento no hay nada que elegir: ahí las dos columnas solo se diferencian en el azar.",
+"The judge is another network, with # parameters, trained separately. It only sees a picture of the finished drawing, and it is right on #% of # drawings made by people. The judge found a mistake of ours: when choosing only by the mark the network gives itself, some drawings looked pretty but were hard to recognise. Now it looks at them again too: from # to # out of every #. With a single attempt there is nothing to choose: there the two columns differ only by chance."
+],
+[
+"¿Dibuja mejor que la primera?",
+"Does it draw better than the first one?"
+],
+[
+"Según revisores de IA, sí. Son dos pruebas a ciegas con comienzos distintos.",
+"According to AI reviewers, yes. There are two blind tests, with different beginnings."
+],
+[
+"# comienzos cifrados, de cosas muy corrientes",
+"# encrypted beginnings, of very common things"
+],
+[
+"# comienzos de personas, de # cosas",
+"# beginnings by people, of # things"
+],
+[
+"Quién la preparó",
+"Who prepared it"
+],
+[
+"otra sesión, que no la entrenó",
+"another session, which did not train it"
+],
+[
+"quien la entrenó, con la red ya cerrada",
+"whoever trained it, with the network already closed"
+],
+[
+"Eligen la de ahora, lado a lado",
+"They choose the current one, side by side"
+],
+[
+"Dibujos flojos",
+"Weak drawings"
+],
+[
+"del # al # %",
+"from # to #%"
+],
+[
+"Nota media, de # a #",
+"Average mark, from # to #"
+],
+[
+"de # a #",
+"from # to #"
+],
+[
+"Los revisores son IA, como los que la guiaron. Las condiciones, los votos y lo que esta prueba no demuestra, en [`resultados/a-ciegas/`](../resultados/a-ciegas/RESULTADO.md).",
+"The reviewers are AI, like the ones that guided it. The conditions, the votes and what this test does not prove are in [`resultados/a-ciegas/`](../resultados/a-ciegas/RESULTADO.md) (in Spanish)."
 ]
 ]

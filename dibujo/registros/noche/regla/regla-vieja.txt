@@ -1,0 +1,5 @@
+# Tres maneras de elegir entre los mismos 32 finales enteros, sin podas, con la red de ahora. Salida de regla_vieja.js y del juez de fotos, 24 dic 2026, 05:44 a 05:47 UTC, con la red y la regla ya cerradas y en la página
+la que mejor reconoce al releer (la regla de la primera red)      918 de 1024   89,6 %
+nota + 0,8·ln(reconoce + 0,05), entre los 32                      889 de 1024   86,8 %
+la nota sola                                                      779 de 1024   76,1 %
+# La página (48 empezados, con podas, y releer solo los ocho con mejor nota): 841 de 1024, 82,1 % (juez/juzga.txt)

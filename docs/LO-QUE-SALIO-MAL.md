@@ -98,7 +98,7 @@ Registros: `dibujo/registros/entrenamiento/ritmo/2/`. Los programas: `dibujo/fue
 
 La primera red de los dibujos acertaba con medio dibujo el 54,5 % entre 256 cosas, y con eso la dábamos por buena. Pero lo que se ve en la página es lo que dibuja. Mirados sin decir de quién eran, seis de cada diez finales suyos salían flojos: las piezas mal puestas, las ruedas cruzadas. El examen medía adivinar, que es lo fácil de medir.
 
-Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron 39.552 notas. Otra red aprendió a puntuar como ellos y puntuó los 20,2 millones de dibujos de aprender. La nueva se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por quien no la entrenó, los flojos bajan del 60 al 7 %.
+Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron nota a 39.552 dibujos en cuatro tandas. Otra red aprendió a puntuar como ellos y, con las dos primeras, puntuó los 20,2 millones de dibujos de aprender. La nueva se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por otra sesión que no la entrenó, los flojos bajan del 60 al 7 %. En la comparación que hizo quien la entrenó, con 256 comienzos de personas, bajan menos, del 57 al 16 %, y siete dibujos que salían bien ahora salen flojos.
 
 Tres cosas que no arregla. Que se la reconozca sigue empatado, un 90,6 y un 92,2 %. Las bicicletas siguen saliendo mal. Y los que la guiaron y los que la juzgan son revisores de IA del mismo tipo: puede que les guste por parecerse.
 
@@ -106,7 +106,9 @@ En bruto: `resultados/a-ciegas/` y `dibujo/registros/noche/`.
 
 ## Bonitos, pero no se entendían
 
-La red nueva se pone nota. Al principio la página enseñaba sin más el dibujo con mejor nota, y la red que solo ve la foto reconocía el 75,1 %, menos que con la primera, el 82,3 %. Elegía dibujos bien hechos que no parecían lo que tenían que ser. Ahora los ocho con mejor nota los vuelve a mirar sin saber qué eran, y cuenta también si los reconoce: 82,1 %.
+La red nueva se pone nota. Al principio la página enseñaba sin más el dibujo con mejor nota, y la red que solo ve la foto reconocía el 75,1 %, menos que con la primera, el 82,3 %. A veces elegía dibujos bien hechos que no parecían lo que tenían que ser. Ahora los ocho con mejor nota los vuelve a mirar sin saber qué eran, y cuenta también si los reconoce: 82,1 %.
+
+Después, con la regla ya cerrada, hicimos la prueba que faltaba: la misma red, eligiendo como la primera, sin nota y quedándose con el que mejor reconoce de 32. Llega al 89,6 %. Que se ponga nota no hace que se la reconozca más. Lo que mejora es lo que dicen los revisores de IA, que prefieren los dibujos de la regla nueva 309 veces de 380. Son dos cosas distintas, y estuvimos a punto de contarlas como una.
 
 Registros: `dibujo/registros/noche/juez/`.
 

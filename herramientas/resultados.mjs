@@ -23,7 +23,7 @@ pon('# Resultados', '<!-- Lo escribe herramientas/resultados.mjs. No editar a ma
 
 const letras = datos('entrenamiento', 'web/datos-crece.js');
 const comun = (d) => {
-  pon('### Qué se quita y qué pasa', tabla(['Decisión', 'Con', 'Sin', 'Unidad', 'Casos'], d.decisiones.map((x) => [x.decision, x.con, x.sin, x.unidad, x.casos])));
+  pon('### Qué se quita y qué pasa', tabla(['Decisión', 'Con', 'Sin', 'Unidad', 'Casos'], d.decisiones.map((x) => [`${/, entera, contra la primera, entera/.test(x.que) ? 'La red de ahora, entera, contra la primera. ' : ''}${x.decision}`, x.con, x.sin, x.unidad, x.casos])));
   // La última frase de dos de esas notas habla de una escena o de unas cifras de la página, que aquí no están
   for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${/\(la primera, de 2,6 millones/.test(x.que) ? 'Medido con la primera red, la de 2,6 millones de números. ' : ''}${x.nota.replace(/ (La cifra al minuto 4 es|Los segundos son los de las) .*$/, '').replace('La regla que los empeoraba se quitó mirando estos mismos dibujos;', 'Al elegir premiábamos también que el dibujo saliera «natural», y así reconocía menos. Esa regla se quitó mirando estos mismos dibujos, así que no son independientes de la decisión;')}`);
 };
@@ -77,8 +77,27 @@ if (rival) pon(`**${rival.que}.** ${es(rival.casos)} dibujos del examen por fila
 if (descartados) pon(`**Los dibujos que Google descartó.** ${descartados.t} ${es(descartados.casos)} dibujos por fila.`, tabla(['Lo que ha visto', 'Acierta a la primera (%)', 'Entre tres (%)'], descartados.filas.map((f) => [f.que, f.valor, f.tres])));
 comun(dibujo);
 const revisa = dibujo.decisiones.find((d) => d.juez);
-if (revisa) pon(tabla(['Intentos', 'Dibujos que reconoce el juez (%)'], [...revisa.filas.map((f) => [f.intentos, f.valor]), ['los de las personas', revisa.personas]]),
-  `El juez es otra red, de ${es(revisa.juez.numeros)} números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el ${es(revisa.juez.acierta)} % de ${es(revisa.juez.casos)} dibujos de personas. ${revisa.descubrio.t}`);
+// La misma red, eligiendo como elegía la primera: lo cuenta juez_np.py desde los dibujos guardados
+const releer = new Map([...texto('dibujo/registros/juez/juez_np.txt').split('como elegía la primera')[1].split('caso a caso')[0].matchAll(/^ +(\d+) intentos: \d+ de 1024, ([\d,]+) %$/gm)].map((m) => [+m[1], +m[2].replace(',', '.')]));
+if (revisa) pon(tabla(['Intentos', 'Eligiendo como la página: con su nota (%)', 'Quedándose con el que mejor reconoce al releer (%)'], [...revisa.filas.map((f) => [f.intentos, f.valor, releer.get(f.intentos)]), ['los de las personas', revisa.personas, '']]),
+  `El juez es otra red, de ${es(revisa.juez.numeros)} números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el ${es(revisa.juez.acierta)} % de ${es(revisa.juez.casos)} dibujos de personas. ${revisa.descubrio.t} Con un solo intento no hay nada que elegir: ahí las dos columnas solo se diferencian en el azar.`);
+const [jurado, propia] = [texto('resultados/a-ciegas/resultado/resultado.txt'), texto('dibujo/registros/noche/a-ciegas/cuenta.txt')];
+{
+  const [, a, b] = jurado.match(/todos: parejas \{'nueva': (\d+), 'vieja': (\d+)\}/).map(Number);
+  const [, n0, n1, f0, f1] = jurado.match(/== todos:.* nota ([\d.]+) -> ([\d.]+) \| flojos (\d+)% -> (\d+)%/).map(Number);
+  const [, v, w, e] = propia.match(/^todos: votos nueva (\d+) vieja (\d+) empate (\d+)/).map(Number);
+  const de = (q) => propia.match(new RegExp(`${q}: flojos \\d+ de 256, ([\\d.]+) %\\n +${q}: media ([\\d.]+)`)).slice(1).map(Number);
+  const [[p0, m0], [p1, m1]] = [de('vieja'), de('nueva')];
+  const r = (x) => es(Math.round(x));
+  pon('### ¿Dibuja mejor que la primera?', 'Según revisores de IA, sí. Son dos pruebas a ciegas con comienzos distintos.',
+    tabla(['', '32 comienzos cifrados, de cosas muy corrientes', '256 comienzos de personas, de 161 cosas'], [
+      ['Quién la preparó', 'otra sesión, que no la entrenó', 'quien la entrenó, con la red ya cerrada'],
+      ['Eligen la de ahora, lado a lado', `${es(a)} de ${es(a + b)}`, `${es(v)} de ${es(v + w + e)}`],
+      ['Dibujos flojos', `del ${r(f0)} al ${r(f1)} %`, `del ${r(p0)} al ${r(p1)} %`],
+      ['Nota media, de 0 a 3', `de ${es(n0)} a ${es(n1)}`, `de ${es(m0)} a ${es(m1)}`],
+    ]),
+    'Los revisores son IA, como los que la guiaron. Las condiciones, los votos y lo que esta prueba no demuestra, en [`resultados/a-ciegas/`](../resultados/a-ciegas/RESULTADO.md).');
+}
 fallos(dibujo);
 
 pon('## La que caza', '![Partidas ganadas según los futuros](figuras/futuros.svg)', `**${decide.examen.pregunta}** ${decide.examen.condiciones}`,

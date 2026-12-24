@@ -20,4 +20,5 @@ No son entrenamientos, pero van aquí: `puntuar-20M.log` (la nota de los 20,2 mi
 
 - De la red que dibuja, cada línea: minuto, paso, dibujos vistos, dibujos por segundo, puntos por segundo, ritmo de aprendizaje y, tras la barra, la pérdida, sus partes y cuánto adivina en ese lote. `VAL` y `FIN VAL`: con los 12 lotes que no entrena, `acierta` es la parte que adivina.
 - En las prácticas, los dibujos vistos incluyen los suyos: `parte` dice cuántos lotes lo son.
-- De la que pone nota: `propias: corr` es la correlación con valoraciones apartadas; `jueces`, lo mismo con 384 dibujos que había puntuado el jurado. Esos 384 solo miden: no se entrena con ellos.
+- De la que pone nota: `propias: corr` es la correlación con valoraciones apartadas; `jueces`, lo mismo con 384 dibujos que había puntuado el jurado (`../jueces/`). Esos 384 solo miden: no se entrena con ellos.
+- `comprobar-noche.txt`: las derivadas del entrenador contra las de PyTorch, con los pesos finales. Se explica en `ORDENES.md`.
