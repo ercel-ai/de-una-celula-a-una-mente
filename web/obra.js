@@ -364,6 +364,23 @@
       decide: [1, 0.55, 0.34],
       dibujo: [0.6, 0.4, 1],
     };
+    // los números que sobran para escribir «ercel», barajados, y el que no puede faltar: los midió
+    // poda/
+    const UNO = window.UNO?.uno ?? -1,
+      SOBRAN = (() => {
+        if (!window.UNO) return [];
+        const b = atob(window.UNO.sobran),
+          l = [];
+        for (let i = 0; i < b.length * 8; i++)
+          if ((b.charCodeAt(i >> 3) >> (7 - (i % 8))) & 1) l.push(i);
+        let s = 7;
+        for (let i = l.length - 1; i > 0; i--) {
+          s = (s * 16807) % 2147483647;
+          const j = s % (i + 1);
+          [l[i], l[j]] = [l[j], l[i]];
+        }
+        return l;
+      })();
     const fin = {
       redes: [],
       N: 0,
@@ -687,6 +704,7 @@
       recibe() {
         this.cultiva = this.rasgado = false;
         this.paso = 0;
+        this.limpia();
         this.sin = 0;
         this.vuelve = false;
         this.cola = new Set();
@@ -713,6 +731,12 @@
           tono[i] = r.bl[0].v[j] > 0 ? 0.8 : 0.15;
         }
         return { n, xyr, tono };
+      },
+      limpia() {
+        this.fase = this.hechos = 0;
+        this.uno = null;
+        this.lupa = this.pide = this.freno = this.nace = this.enLupa = false;
+        this.espera = 0;
       },
       // el nombre de cada red, a sus pies. Desde lejos, las tres pequeñas no caben y llevan uno
       // para todas
@@ -783,9 +807,12 @@
       // 3, se le ha olvidado
       diceSin() {
         const e = $('fin-voz'),
-          l = ['', 'aún escribe. Apágale más.', 'ya escribe mal.', 'se le olvida escribir.'][
-            this.olvida || 0
-          ],
+          l = [
+            '',
+            this.fase ? 'aún escribe.' : 'aún escribe. Apágale más.',
+            'ya escribe mal.',
+            'se le olvida escribir.',
+          ][this.olvida || 0],
           n = num(this.sin);
         if (!e.dataset.sin) {
           this.dice(
@@ -818,7 +845,16 @@
           s = $('sigue');
         if (s) s.textContent = this.paso === r.length + 2 ? 'Otra vez' : 'Seguir';
         if (this.elegido) return;
-        if (!this.paso && V.mini && this.sin) return this.diceSin();
+        if (!this.paso && V.mini) {
+          if (this.uno !== null) return this.dice('Sin uno solo, este,<br>no escribe nada.');
+          if (this.freno)
+            return this.dice('Sin él se queda frenada.<br>Ese freno lo inventó ella.');
+          if (this.sin) return this.diceSin();
+          if (this.pide)
+            return this.dice(
+              `${this.solo ? 'Ahora' : 'Ahora apágale'} uno solo:<br>el <b>${num(UNO + 1)}</b>.`,
+            );
+        }
         if (this.paso < r.length) {
           const q = r[this.paso];
           this.dice(
@@ -855,6 +891,7 @@
         this.fin1 = alAcabar;
         this.t = this.dt = 0;
         this.elegido = null;
+        this.limpia();
         this.texto();
         V.turno = (dt) => this.cuadro(dt);
       },
@@ -891,7 +928,7 @@
             : this.paso
               ? 2.7
               : V.mini
-                ? 8.4
+                ? 17.8
                 : 6.2
           : this.paso === n
             ? 5
@@ -997,6 +1034,7 @@
         }
         if (!this.paso && V.mini) this.escribe(dt);
         this.rotula();
+        this.ponLupa();
         if (!V.mudo) this.pinta();
       },
       pinta() {
@@ -1111,15 +1149,22 @@
         const r = this.redes[0],
           l = [...this.cola].sort((a, b) => a - b);
         this.cola.clear();
+        if (this.uno === null) this.pide = this.freno = false;
         gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
-        for (let i = 0; i < l.length; ) {
-          let j = i;
-          while (l[j + 1] === l[j] + 1) j++;
-          const p = r.d.slice(l[i] * 4, (l[j] + 1) * 4);
-          for (let k = 2; k < p.length; k += 4) p[k] = 0;
-          gl.bufferSubData(gl.ARRAY_BUFFER, (r.ini + l[i]) * 8, p);
-          i = j + 1;
-        }
+        if (l.length > 60) {
+          const p = r.d.slice();
+          for (const q of this.off) p[q * 4 + 2] = 0;
+          for (const q of l) p[q * 4 + 2] = 0;
+          gl.bufferSubData(gl.ARRAY_BUFFER, r.ini * 8, p);
+        } else
+          for (let i = 0; i < l.length; ) {
+            let j = i;
+            while (l[j + 1] === l[j] + 1) j++;
+            const p = r.d.slice(l[i] * 4, (l[j] + 1) * 4);
+            for (let k = 2; k < p.length; k += 4) p[k] = 0;
+            gl.bufferSubData(gl.ARRAY_BUFFER, (r.ini + l[i]) * 8, p);
+            i = j + 1;
+          }
         if (!this.off.size) V.sonar.herida?.();
         for (const q of l) this.off.add(q);
         V.mini.apaga(l);
@@ -1129,8 +1174,17 @@
         this.elegido = null;
         this.texto();
       },
+      apagaUno() {
+        if (this.off.size) this.enciende();
+        this.cola.add(UNO);
+        this.freno = this.pide = false;
+        this.lupa = true;
+        this.uno = 0;
+        this.hechos++;
+      },
       enciende() {
         const r = this.redes[0];
+        this.uno = null;
         if (this.off?.size && r?.d) {
           gl.bindBuffer(gl.ARRAY_BUFFER, bLuz);
           gl.bufferSubData(gl.ARRAY_BUFFER, r.ini * 8, r.d);
@@ -1140,23 +1194,62 @@
         this.sin = this.olvida = 0;
         V.mini?.devuelve();
       },
-      escribe(dt) {
-        const v = innerWidth / innerHeight < 0.8,
-          t = this.dt;
-        if (this.solo && t > 2.9 && t < 3.9 && !this.vuelve) {
-          const r = this.redes[0],
-            k = t - 2.9,
-            a = Math.max(0, k - dt),
-            p = (q) => [
-              r.x + r.ancho * (-0.3 + 0.62 * q),
-              r.y + r.fondo * (0.3 - 0.42 * q + 0.05 * Math.sin(q * 9)),
-            ];
-          this.borra(...p(a), ...p(k));
-          this.dedo = [...p(k), this.cam.z * 0.07];
+      // la película: 1, se apagan los que sobran y la palabra vuelve a empezar desde sus primeras
+      // células; 3, vuelven todos; 4, se apaga el que no puede faltar
+      guion() {
+        const t = this.dt;
+        if (!this.fase && t > 2.9) {
+          this.fase = 1;
+          this.ya = 0;
         }
+        if (this.fase === 1) {
+          const l = SOBRAN,
+            h = Math.ceil(l.length * Math.min(1, (t - 2.9) / 1.2));
+          while (this.ya < h) this.cola.add(l[this.ya++]);
+          if (h === l.length) {
+            this.fase = 2;
+            this.nace = true;
+          }
+        } else if (this.fase === 2) {
+          if (!this.olvida && !this.nace && V.mini.paso >= 56) {
+            this.olvida = 1;
+            this.texto();
+          }
+          if (t > 7.6) {
+            this.fase = 3;
+            this.enciende();
+            V.mini.siembra();
+            this.pide = this.lupa = true;
+            this.texto();
+          }
+        } else if (this.fase === 3 && t > 10.3) {
+          this.fase = 4;
+          this.apagaUno();
+        }
+      },
+      escribe(dt) {
+        if (this.solo && SOBRAN.length) this.guion();
+        else this.fase = 0;
         this.aplica();
+        if (this.nace && !this.cola.size) {
+          this.nace = false;
+          V.mini.siembra();
+        }
+        // sin el que no puede faltar: se apaga lo escrito y, sembrada otra vez, no nace nada. Luego
+        // se le devuelve
+        if (this.uno !== null && this.sin === 1) {
+          const a = this.uno;
+          this.uno += dt;
+          if (a < 1.3 && this.uno >= 1.3) V.mini.siembra();
+          if (this.uno > (this.solo ? 3.3 : 3.8)) {
+            this.enciende();
+            V.mini.siembra();
+            this.freno = true;
+            this.texto();
+          }
+        }
         const q = V.mini.queda();
-        if (this.off.size) {
+        if (this.off.size && this.uno === null && !this.fase) {
           this.quieto0 = (this.quieto0 || 0) + dt;
           const k = this.olvida || 0,
             j =
@@ -1171,14 +1264,27 @@
             this.olvida = j;
             this.texto();
           }
-          if (this.quieto0 > (this.solo ? 2.1 : j > 1 ? 3.2 : 6)) {
+          if (this.quieto0 > (j > 1 ? 3.2 : 6)) {
             this.enciende();
             if (j > 1) {
               V.mini.siembra();
               this.vuelve = true;
             }
             this.texto();
+            if (!this.hechos) this.espera = j > 1 ? 4 : 1.5;
           }
+        }
+        // a quien le ha apagado unos cuantos se le enseña cuál basta
+        if (
+          !this.solo &&
+          !this.off.size &&
+          this.espera > 0 &&
+          (this.espera -= dt) <= 0 &&
+          UNO >= 0
+        ) {
+          this.pide = this.lupa = true;
+          this.vuelve = false;
+          this.texto();
         }
         V.mini.anda(dt);
       },
@@ -1213,6 +1319,19 @@
       },
       rasga(x0, y0, x1, y1) {
         if (this.paso === 0 && V.mini) {
+          if (x0 === x1 && y0 === y1)
+            this.enLupa =
+              !!this.lupa && Math.hypot(x1 - this.sitioUno[0], y1 - this.sitioUno[1]) < 34;
+          if (this.enLupa) {
+            if (x0 === x1 && y0 === y1 && this.uno === null) this.apagaUno();
+            return true;
+          }
+          if (this.uno !== null) {
+            this.enciende();
+            V.mini.siembra();
+            this.texto();
+          }
+          this.espera = 0;
           const a = this.suelo(x0, y0),
             b = this.suelo(x1, y1);
           return this.borra(...a, ...b);
@@ -1227,6 +1346,26 @@
           V.sonar.herida?.();
         }
         return true;
+      },
+      ponLupa() {
+        let e = this.elLupa;
+        const ve = !this.paso && !!this.lupa;
+        if (!e) {
+          if (!ve) return;
+          e = this.elLupa = document.createElement('div');
+          e.id = 'fin-uno';
+          e.setAttribute('aria-hidden', 'true');
+          e.innerHTML = '<i></i><b>' + num(UNO + 1) + '</b>';
+          $('fin-voz').after(e);
+        }
+        e.classList.toggle('ve', ve);
+        e.classList.toggle('no', this.off?.has(UNO));
+        e.classList.toggle('pide', ve && this.pide && !this.solo);
+        if (ve) {
+          const s = this.pantalla(this.punto(UNO, 0));
+          this.sitioUno = s;
+          e.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`;
+        }
       },
       // tocar una luz dice qué número es
       toca(cx, cy) {
@@ -1740,6 +1879,7 @@
         P[act]?.ocupada?.() ||
         document.hidden ||
         performance.now() - calma < 45e3 ||
+        document.activeElement?.matches?.('input,textarea') ||
         raiz.classList.contains('con-panel') ||
         document.querySelector('.pieza.ve :is(section,.dibujo-panel):not([hidden])') ||
         !$('dentro').hidden ||

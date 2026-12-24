@@ -23,7 +23,7 @@ On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 1. The code in this repository is the code running on the page: all five engines (the walker and the hunter have two each) and the letters' in-browser exam, rebuilt, come out **the same byte for byte**.
 2. The weights on the page are the ones that came out of training.
 3. The hand-written gradients of three of the trainers are right, compared with finite differences. The drawer's needs a CPU with AMX: it was compared with PyTorch separately and does not pass our strictest check (see [LIMITS.md](LIMITS.md)).
-4. The networks can still do their job: four small exams, and one game in the large world, which has to last the same turns as the saved one.
+4. The networks can still do their job: four small exams, and one game in the large world, which has to last the same turns as the saved one. And the writer goes blank without number 6,204 and still writes without another 3,095.
 5. The walker's training, started again from scratch on one thread, goes in its first seconds through the same weights saved that day.
 6. The program that grows the letters on the graphics card computes what the network computes, compared cell by cell in a browser (if Playwright is there).
 7. Tables and charts say the same figures as the data.
@@ -39,6 +39,9 @@ Each group that begins with `cd` or `mkdir salida` starts at the root of the rep
 # The writer: the network on the page and the one that only practised growing, falling asleep and not,
 # 2,304 wounds each time, and the plates of the symbol (about ten minutes)
 entrenamiento/sueno/examina.sh salida-letras
+
+# And without the numbers it can lose, and without the one it cannot (two minutes)
+cd entrenamiento/poda && MAQUINA=sapphirerapids python3 examina.py otro.json && cmp otro.json examen.json   # identical, if the CPU has those instructions; if not, without MAQUINA, nearly identical
 
 # The walker: 192 bodies per case (a minute and a half). mide_todo.sh repeats every measurement
 cd cuerpo/entrenamiento && ./compila.sh

@@ -80,7 +80,7 @@
     const suenya = (largo, t) => {
       const h0 = H.slice(),
         n = m.suenya(largo, t),
-        fin = vista(Int32Array, m.sal(), 1)[0];
+        [fin, busca] = vista(Int32Array, m.sal(), 2);
       finales++;
       return {
         id: ++num,
@@ -88,6 +88,7 @@
         tipo,
         n,
         fin,
+        busca,
         h0,
         c: vista(Uint8Array, m.camino(), (n + 1) * 4).slice(),
       };
@@ -642,10 +643,12 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
     uniform float alto, ahora, T, zs, lej, vista, brillo;
     out vec4 col;
     out vec2 uv;
+    out vec2 sup;
     void main() {
       vec2 k = vec2(gl_VertexID & 1, (gl_VertexID >> 1) * 2 - 1);
       uv = k;
       col = vec4(0);
+      sup = vec2(0);
       int id = int(a.w);
       vec4 e = texelFetch(est, ivec2(id, 0), 0), l = texelFetch(est, ivec2(id, 1), 0);
       gl_Position = vec4(2, 2, 2, 1);
@@ -674,7 +677,9 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
       vec2 P = p.xy * foco / -p.z, Q = q.xy * foco / -q.z, d = (Q - P) * vec2(asp, 1.);
       float len = max(length(d), 1e-5);
       d /= len;
-      float s = mix(s0, s1, k.x), an = .055 + .03 * e.z, gr0 = an * foco.y / -mix(p.z, q.z, k.x),
+      float s = mix(s0, s1, k.x);
+      sup = vec2(s + ahora - b.w, s + ahora);
+      float an = .055 + .03 * e.z, gr0 = an * foco.y / -mix(p.z, q.z, k.x),
             gr = max(gr0, 2.4 / alto);
       vec2 n = vec2(-d.y, d.x) * k.y * gr;
       float br = e.z * min(1., gr0 / gr * 1.5) * (.10 + .90 * smoothstep(0., 4.5, s)) *
@@ -686,10 +691,14 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
   const FHEB = `
     in vec4 col;
     in vec2 uv;
+    in vec2 sup;
     out vec4 o;
     void main() {
-      float d = abs(uv.y);
-      o = vec4(col.rgb * (exp(-d * d * 5.) * .5 + exp(-d * d * 40.)) * col.a, 0.);
+      float d = abs(uv.y), m = smoothstep(-.6, .6, sup.x),
+            g = smoothstep(.30, .75, .5 + .5 * cos(sup.y * 6.2832));
+      o = vec4(col.rgb * (exp(-d * d * 5.) * .5 + exp(-d * d * 40.)) * col.a *
+                   mix(1.05, .10 + .95 * g, m),
+               0.);
     }`;
   const FFONDO = `
     uniform vec2 res;
@@ -856,7 +865,7 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
 <h3>Qué estás viendo</h3>
 <p>El tejido es el mundo. Donde brilla más de lo que brilla tu sitio, la red cree que aguantarías más.</p>
 <p>En la película, la luz la mueve la misma red. En el examen no: ahí la presa juega perfecto.</p>
-<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. El anillo es el sitio donde más de esos futuros acaban en caza, y las cuatro líneas gruesas, uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
+<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. Lo entero de cada una, más o menos el primer segundo, lo ha buscado jugada a jugada. A trazos va el resto: cómo cree la red que seguiríais los dos. El anillo es el sitio donde más de esos futuros acaban en caza, y las cuatro líneas gruesas, uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
 <p>Antes de mover, busca: elige una jugada, imagina la respuesta, la valora y vuelve a empezar, hasta 1.200 veces, gastando el tiempo en lo que promete. Es el método de AlphaZero, con tres cuerpos que mueven a la vez.</p>
 <h3>Por qué tres cuerpos</h3>
 <p>Corres el doble que ella. Hemos resuelto el duelo entero en los ${MEDIDO.mundos} mundos del examen, unos ${MEDIDO.millones} millones de situaciones de media. Tres cuerpos que jueguen perfecto te cogen siempre. Con dos, en ${MEDIDO.dos} de los ${MEDIDO.mundos} te escapas desde más del ${MEDIDO.sitios} % de las posiciones, si mueves tú primero. Quítale uno y lo verás.</p>
@@ -904,7 +913,7 @@ ${
 <p data-de="huye">La luz naranja corre el doble.<br>Una IA mueve las tres azules.</p>
 <p data-de="una">Sin imaginar, cada una por su cuenta,<br>casi siempre se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
-<p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
+<p data-de="mil">En cada paso imagina 1.200 futuros.<br>A trazos, lo que ya solo supone.</p>
 <p data-de="examen">En su examen la presa juega perfecto.<br>La caza <b>${MEDIDO.pag}</b> de ${MEDIDO.de} veces.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
@@ -918,7 +927,7 @@ ${
 <p data-de="ahora">Ahora huye tú.<br>¿Cuántos segundos aguantas?</p>
 <p data-de="llevas">Llevas <b class="decide-b decide-llevas">0</b> segundo<i style="font-style:normal">s</i>.<br><i class="decide-esp" style="font-style:normal">La IA te espera en el anillo.</i></p>
 <p data-de="otra">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
-<p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
+<p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Hebra entera, lo busca. A trazos, lo supone.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
 <p data-de="preve">El anillo: donde cree que la cogerá.<br>Lo rehace en cada jugada.</p>
 <p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde ahora cree que te cogerá.</p>
@@ -1751,12 +1760,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           hb[o + 4] = c[j + 1][0];
           hb[o + 5] = c[j + 1][1];
           hb[o + 6] = c[j + 1][2];
+          hb[o + 7] = s.k + (s.busca || 0) + 0.5;
         }
         gl.bindBuffer(gl.ARRAY_BUFFER, bufE);
         gl.bufferSubData(gl.ARRAY_BUFFER, i * SEG * 32, hb);
         const g = azar.f() * 6.283,
           r = 0.06 + 0.2 * Math.sqrt(azar.f());
-        hs[i] = { b, k: s.k, n: s.n, c: s.c, l: 1 };
+        hs[i] = { b, k: s.k, n: s.n, c: s.c, l: 1, busca: s.busca };
         est[i * 4] = T + azar.f() * 0.09;
         est[i * 4 + 1] = 0;
         est[i * 4 + 2] = b === 3 ? 0.5 : 0.36;
@@ -5077,6 +5087,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             ni,
             lista: VIVAS.size,
             hebras: hs.filter(Boolean).length,
+            buscado: hs.filter((h) => h && h.b === 3).map((h) => [h.busca, h.n]),
             sabia,
             duracion,
             P,

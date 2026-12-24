@@ -1,7 +1,7 @@
 // docs/resultados/la-que-escribe.md
 import zlib from 'node:zlib';
 import { datos, examenLetras, lee } from '../../pruebas/comun.mjs';
-import { corta, decisiones, dos, entero, es, fallos, lista, tabla } from './comun.mjs';
+import { corta, decisiones, dos, entero, es, fallos, json, lista, tabla } from './comun.mjs';
 
 export const letras = datos('entrenamiento', 'web/datos-crece.js');
 const vista = letras.examen;
@@ -116,6 +116,49 @@ const simbolo = [
   `Aquí dormirse resta: ${placas.con.bien.p2000} en vez de ${placas.despiertas.con}. Sin el borde de fuera de las parcelas, el logotipo no sale ([\`entrenamiento/placas/\`](../../entrenamiento/placas/LEEME.md)).`,
 ];
 
+// qué números sostienen «ercel»
+const poda = json('entrenamiento/poda/examen.json');
+const frenos = json('entrenamiento/poda/frenos.json');
+const sinNumeros = [
+  '## Qué números le hacen falta',
+  'En «ercel» intervienen 8.832 de sus 14.080 números. Se apagan, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los 100 pasos, 64 veces cada una, con sorteos distintos de los que sirvieron para elegirlos. Qué se diría con cada resultado se escribió antes.',
+  tabla(
+    ['', 'Parecido', 'La peor letra', 'Se reconocen', 'En blanco'],
+    [
+      ['Con todos', poda.entera_ercl],
+      ['Sin 3.095 a la vez, buscados', poda.sin_sobrantes_ercl],
+      ['Sin uno solo, el 6.204', poda.sin_uno_ercl],
+    ].map(([que, x]) => [
+      que,
+      dos(x.parecido),
+      dos(x.peor),
+      `${es(x.se_leen)} de ${es(x.de)}`,
+      `${es(x.en_blanco)} de ${es(x.de)}`,
+    ]),
+  ),
+  `Sin otros tantos de cada parte, elegidos al azar, no escribe en ninguno de ${poda.al_azar.sorteos} sorteos: el parecido se queda en ${dos(poda.al_azar.parecido)}.`,
+  'Ese número es el umbral de una neurona que escucha sobre todo la luz de su propia célula y se la quita. Es un freno, y el umbral lo tiene callado hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona:',
+  tabla(
+    [
+      'Red',
+      'Neurona',
+      'Cuánto escucha la luz',
+      'Cuánta quita',
+      'Umbral',
+      'Sin el umbral, en blanco',
+    ],
+    frenos
+      .slice(0, 3)
+      .map((x) => [
+        x.que,
+        x.neurona,
+        ...[x.luz, x.quita, x.umbral].map((v) => dos(v).replace('-', '−')),
+        `${x.blanco} de ${x.de}`,
+      ]),
+  ),
+  `Vale para «ercel», no para todo: con las 36 formas, sin ese número se quedan en blanco ${es(poda.sin_uno_36.en_blanco)} de ${es(poda.sin_uno_36.de)}, y nos habíamos puesto 99 de cada 100 para decirlo de todas. Programas y medidas, en [\`entrenamiento/poda/\`](../../entrenamiento/poda/LEEME.md).`,
+];
+
 export default {
   titulo: 'La que escribe, medida entera',
   resumen: `Se cura en parte. Una herida deja la letra en un ${entero(pagina.recienHerida)} % y a los 100 pasos está en un ${entero(pagina.parecido200)} %; si solo practicó crecer, en un ${entero(soloCrecer.parecido200)} %. Que siga igual 1.900 pasos después no lo ha aprendido ella: es una regla escrita a mano, y sin ella baja a un ${entero(despierta.parecido2000)} %.`,
@@ -125,6 +168,7 @@ export default {
     ...ensayo,
     ...decisiones(loQueSeQuita, [[], ['Sin tocarla']]),
     ...otroExamen,
+    ...sinNumeros,
     ...simbolo,
     ...fallos(letras),
   ],

@@ -77,6 +77,8 @@ No guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más p
 
 **Que dure no lo ha aprendido ella: es una regla escrita a mano.** Cada célula se duerme a los 90 pasos de nacer, o de que su luz dé un salto, y deja de cambiar. De la herida no la avisa nadie. Así a los 1.900 pasos sigue en un 80 %, y se reconocen 94 de cada 100; recién heridas eran 91. Sin la regla se va deformando y baja a un 65 %. La regla conserva lo que hay, no cura: con ella, la que solo practicó crecer acaba en un 45 %. Se intentó cuatro veces que la red aprendiera a durar tanto, y no salió.
 
+**Hay un número sin el que no escribe «ercel».** Usa 8.832 para ponerlo. Quitándole ese, no sale ninguna de 256 letras. Es el umbral de un freno: una neurona que le quita luz a cada célula y que debe callarse hasta que está casi encendida. Las dos redes que entrenamos otra vez desde cero inventaron el suyo. En cambio, sin otros 3.095 a la vez las letras salen peor, pero se reconocen todas; sin otros tantos al azar, no escribe ([`entrenamiento/poda/`](../entrenamiento/poda/LEEME.md)).
+
 **Entrenada dos veces más desde cero** hasta la vuelta 30.000, a los 100 pasos sale parecido, un 77 % las dos veces. El final, sin dormirse, cambia más de una vez a otra: un 70 y un 71 %, y la nuestra, en esa vuelta, un 63 %. Lo de después, hasta la 51.000, y las redes de comparar se han entrenado una sola vez.
 
 ## Entrenadas otra vez

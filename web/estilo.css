@@ -1325,3 +1325,82 @@ html.hoja[data-escena='juez'] #papel {
 #duo-rot p + p {
   color: #f0935f;
 }
+
+#fin-uno {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#fin-uno.ve {
+  opacity: 1;
+}
+:root:not([data-acto='final']) #fin-uno,
+.hoja #fin-uno {
+  display: none;
+}
+#fin-uno i {
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--hielo);
+  background: radial-gradient(
+    circle,
+    #fff 0 9%,
+    #81d6f3 17%,
+    #4385f5 26%,
+    #4385f544 36%,
+    #0a0626 52%
+  );
+  box-shadow:
+    0 0 0 5px #05030fcc,
+    0 0 26px #81d6f355;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+#fin-uno.no i {
+  border-color: var(--brasa);
+  background: radial-gradient(circle, #2a1a24 0 14%, #0a0626 22%);
+  box-shadow: 0 0 0 5px #05030fcc;
+}
+#fin-uno b {
+  position: absolute;
+  left: 34px;
+  top: -15px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: #05030fe6;
+  color: var(--hielo);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#fin-uno.no b {
+  color: var(--brasa);
+}
+#fin-uno.pide i {
+  animation: lupa 1.5s ease-in-out infinite;
+}
+@keyframes lupa {
+  50% {
+    box-shadow:
+      0 0 0 5px #05030fcc,
+      0 0 0 16px #81d6f333;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fin-uno.pide i {
+    animation: none;
+  }
+}

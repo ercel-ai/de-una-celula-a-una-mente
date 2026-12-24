@@ -8,6 +8,7 @@ Se cura en parte. Una herida deja la letra en un 60 % y a los 100 pasos está en
 - [El ensayo que decidió cómo entrenarla](#el-ensayo-que-decidió-cómo-entrenarla)
 - [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
 - [Otro examen, escrito aparte](#otro-examen-escrito-aparte)
+- [Qué números le hacen falta](#qué-números-le-hacen-falta)
 - [El símbolo, en nueve placas](#el-símbolo-en-nueve-placas)
 - [Dónde falla](#dónde-falla)
 
@@ -88,6 +89,28 @@ Hasta la vuelta 30.000, antes de las letras de la marca y sin dormirse, hubo tre
 | La que solo practicó crecer y no se duerme | 0,50 | 0,30 |
 
 Las salidas enteras, en `resultados/letras*.txt`.
+
+## Qué números le hacen falta
+
+En «ercel» intervienen 8.832 de sus 14.080 números. Se apagan, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los 100 pasos, 64 veces cada una, con sorteos distintos de los que sirvieron para elegirlos. Qué se diría con cada resultado se escribió antes.
+
+|  | Parecido | La peor letra | Se reconocen | En blanco |
+|---|---|---|---|---|
+| Con todos | 0,92 | 0,87 | 256 de 256 | 0 de 256 |
+| Sin 3.095 a la vez, buscados | 0,81 | 0,68 | 256 de 256 | 0 de 256 |
+| Sin uno solo, el 6.204 | 0,00 | 0,00 | 0 de 256 | 256 de 256 |
+
+Sin otros tantos de cada parte, elegidos al azar, no escribe en ninguno de 64 sorteos: el parecido se queda en 0,13.
+
+Ese número es el umbral de una neurona que escucha sobre todo la luz de su propia célula y se la quita. Es un freno, y el umbral lo tiene callado hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona:
+
+| Red | Neurona | Cuánto escucha la luz | Cuánta quita | Umbral | Sin el umbral, en blanco |
+|---|---|---|---|---|---|
+| La de la página | 60 | 1,12 | −0,88 | −0,89 | 32 de 32 |
+| Otra, desde cero | 93 | 1,04 | −0,85 | −0,94 | 31 de 32 |
+| Otra más, desde cero | 49 | 0,68 | −0,23 | −0,98 | 32 de 32 |
+
+Vale para «ercel», no para todo: con las 36 formas, sin ese número se quedan en blanco 2.240 de 2.304, y nos habíamos puesto 99 de cada 100 para decirlo de todas. Programas y medidas, en [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md).
 
 ## El símbolo, en nueve placas
 

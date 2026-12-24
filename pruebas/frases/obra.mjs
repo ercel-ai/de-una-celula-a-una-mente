@@ -28,6 +28,16 @@ export default [
     AHORA,
   ],
   ['# IA hechas desde cero. Esta es la primera.', [4], DISENO],
+  [
+    'cuerpo.js pesos.js motor.js celula.glsl.js dibujo.js decide-motor.js decide-pesos.js decide-grande.js decide.js #.js obra.js',
+    [1],
+    'son nombres de ficheros',
+  ],
+  [
+    'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-#.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js respaldo.js escenas.js',
+    [1],
+    'son nombres de ficheros',
+  ],
   ['Acércate con la rueda o con # dedos y verás las células una a una.', [2], DISENO],
   ['Los datos de las # IA', [4], DISENO],
   ['Las otras #', [3], DISENO],

@@ -875,6 +875,179 @@
         },
         tabla: tabL,
       });
+      // qué pasa al apagar cada número, y cuántos puede perder a la vez. Una columna por neurona;
+      // la palabra, tres veces
+      if (L.uno) {
+        const Q = L.uno,
+          O1 = Q.oficial,
+          by = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+          da = by(Q.dano),
+          so = by(Q.sobra),
+          puede = (i) => (so[i >> 3] >> (7 - (i % 8))) & 1,
+          LE = Q.dibujos.map((f) => f.map((g) => des(g).filter((c) => c[2] > 0.45))),
+          BO = LE[0].map((l) => [Math.min(...l.map((c) => c[0])), Math.max(...l.map((c) => c[0]))]),
+          OR5 = [0, 1, 2, 0, 3],
+          AN = OR5.reduce((a, k) => a + BO[k][1] - BO[k][0] + 4, -3),
+          FB = [
+            [48, 'lo que nota'],
+            [1, 'umbral'],
+            [16, 'cambia'],
+            [4, 'sus cuatro letras'],
+          ],
+          nu = (i) => 1 + (i < 8320 ? i : i + 32 * 128),
+          v2 = (x) =>
+            x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          fra = ['Con todos', `Sin ${num(Q.sobran)}`, `Sin el ${num(Q.uno + 1)}`],
+          palabra = (f, x, y, s, i, fantasma) => {
+            let X = x;
+            for (const k of OR5) {
+              i = celulas(LE[f][k], X - BO[k][0] * s, y - 2 * s, s, i, fantasma);
+              X += (BO[k][1] - BO[k][0] + 4) * s;
+            }
+            return i;
+          };
+        escena({
+          ia: 'crece',
+          id: 'uno',
+          lado: 1,
+          t: `Sin ${num(Q.sobran)} de sus números aún escribe. Sin uno solo, nada.`,
+          p: `Apagamos, uno a uno, los ${num(Q.cuantos)} que usa para «ercel». Casi todos dan igual; ${Q.duelen} la estropean. El ${num(Q.uno + 1)} es el que le mantiene suelto el freno de la luz, y ese freno lo inventó ella.${ancha() ? ' Otras dos redes, entrenadas desde cero, inventaron el suyo.' : ''}`,
+          mandos: [
+            {
+              quita: ['Lo que duele cada uno', 'Sin los que puede perder'],
+              pon: (v, st) => {
+                st.s = v;
+                R.forma();
+              },
+            },
+          ],
+          forma(z, st) {
+            const g = z.grande,
+              Z = g
+                ? [innerWidth * 0.47, 112, innerWidth - 96, innerHeight - 96]
+                : [z.x0, z.y0, z.x1, z.y1],
+              hu = g ? [30, 24, 20, 20] : [0, 17, 6, 6],
+              sh = hu.reduce((a, b) => a + b, 0),
+              se = g ? 40 : 12,
+              sw = (Z[2] - Z[0] - 2 * se) / 3 / AN,
+              alW = 33 * sw + (g ? 52 : 34),
+              s = Math.min((Z[2] - Z[0]) / 128, (Z[3] - Z[1] - alW - sh) / 69),
+              x0 = (Z[0] + Z[2]) / 2 - 64 * s;
+            let i = 0,
+              y = Z[1] + alW,
+              k = 0;
+            st.b = [];
+            FB.forEach(([n, t], j) => {
+              y += hu[j];
+              st.b.push([x0, y, t]);
+              for (let a = 0; a < n * 128; a++, k++) {
+                const d = da[k] / 255,
+                  u = k === Q.uno,
+                  X = x0 + ((k % 128) + 0.5) * s,
+                  Y = y + (((a / 128) | 0) + 0.5) * s;
+                if (u) st.u = [X, Y];
+                if (st.s)
+                  u
+                    ? pon(i++, X, Y, s * 0.8, 'sin')
+                    : puede(k)
+                      ? pon(i++, X, Y, s * 0.15, 'suave', 0.25, 0)
+                      : pon(i++, X, Y, s * 0.34, 'hielo', 0.9);
+                else
+                  u
+                    ? pon(i++, X, Y, s * 1.1, 'sin')
+                    : pon(
+                        i++,
+                        X,
+                        Y,
+                        s * (0.19 + 0.85 * Math.sqrt(d)),
+                        d * Q.base > Q.base - 0.74 ? 'hielo' : 'con',
+                        0.36 + 0.64 * Math.min(1, d * 4),
+                      );
+              }
+              y += n * s;
+            });
+            st.n = i;
+            st.w = [];
+            for (let f = 0; f < 3; f++) {
+              const X = Z[0] + f * (AN * sw + se);
+              st.w.push([X, Z[1] + 33 * sw, AN * sw]);
+              i =
+                f === 2
+                  ? palabra(0, X, Z[1], sw, i, [0.05, 0.07, 0.16])
+                  : palabra(f, X, Z[1], sw, i);
+            }
+            return i;
+          },
+          ejes(z, st) {
+            const g = z.grande;
+            if (!st.w) return '';
+            const V3 = [O1.entera_ercl.parecido, O1.sin_sobrantes_ercl.parecido, 0];
+            return (
+              (g ? st.b.map(([x, y, t]) => txt(x, y - 6, t, { c: 'p' })).join('') : '') +
+              `<circle cx="${st.u[0].toFixed(1)}" cy="${st.u[1].toFixed(1)}" r="${g ? 10 : 7}" fill="none" stroke="#e0703a" stroke-width="1.6"/>` +
+              txt(st.u[0] + (g ? 16 : 12), st.u[1] - (g ? 8 : 6), num(Q.uno + 1), {
+                c: g ? '' : 'p',
+              }) +
+              st.w
+                .map(
+                  ([x, y, w], f) =>
+                    txt(x + w / 2, y + (g ? 24 : 14), fra[f], { a: 'middle', c: g ? 'g' : 'p' }) +
+                    txt(
+                      x + w / 2,
+                      y + (g ? 45 : 28),
+                      f < 2 ? (g ? 'parecido ' : '') + v2(V3[f]) : 'nada',
+                      { a: 'middle', c: g ? '' : 'p' },
+                    ),
+                )
+                .join('')
+            );
+          },
+          dice(i, st) {
+            if (!(i < st.n)) return '';
+            let v;
+            try {
+              v = LAS(V.pesos())[nu(i) - 1];
+            } catch (e) {}
+            const q = Q.base * (1 - da[i] / 255);
+            return `Número ${num(nu(i))}${v != null ? `. Vale <b>${num(v, 3)}</b>` : ''}<br>${i === Q.uno ? 'Sin él no escribe <b>nada</b>' : da[i] < 4 ? 'Sin él escribe <b>igual</b>' : `Sin él, el parecido baja de ${v2(Q.base)} a <b>${v2(q)}</b>`}`;
+          },
+          pie: ancha()
+            ? `Sin los ${num(Q.sobran)}, sus cuatro letras se reconocen ${O1.sin_sobrantes_ercl.se_leen} de ${O1.sin_sobrantes_ercl.de} veces. ${num(Q.deOtras)} son de otras letras. Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`
+            : `Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`,
+          tabla: () =>
+            `<h3>Lo que puede perder y lo que no</h3><p>Apagar un número es ponerlo a cero. Cada letra nace de una célula y se mide a los 100 pasos, ${O1.entera_ercl.de / 4} veces, con sorteos distintos de los que sirvieron para elegir.</p>${tabla(
+              [
+                '«e», «r», «c» y «l»',
+                'Parecido medio',
+                'La peor letra',
+                `Se reconocen, de ${O1.entera_ercl.de}`,
+                'En blanco',
+              ],
+              [
+                ['Con todos', O1.entera_ercl],
+                [`Sin ${num(Q.sobran)}`, O1.sin_sobrantes_ercl],
+                [`Sin el ${num(Q.uno + 1)}`, O1.sin_uno_ercl],
+              ].map(([n, f]) => [n, v2(f.parecido), v2(f.peor), num(f.se_leen), num(f.en_blanco)]),
+            )}<p>De los ${num(Q.sobran)}, ${num(Q.deOtras)} son de otras letras y no los usa. Los otros ${num(Q.sobran - Q.deOtras)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}. Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que diríamos «nada» de las 36 si pasaba en 99 de cada 100. Pasó en 97, así que solo lo decimos de «ercel».</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula, y lo que hace es restarle luz. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. No estaba al empezar: en la vuelta 3.000 podía perder cualquiera de sus umbrales; en la 8.000, sin este ya salían en blanco 22 de 32.</p>${tabla(
+              [
+                'Red',
+                'Neurona',
+                'Cuánto escucha la luz',
+                'Cuánta quita',
+                'Umbral',
+                'Sin el umbral, en blanco',
+              ],
+              Q.otras.map((q) => [
+                q.que,
+                q.neurona,
+                v2(q.luz),
+                v2(q.quita),
+                v2(q.umbral),
+                `${q.blanco}\u00a0de\u00a0${q.de}`,
+              ]),
+            )}`,
+        });
+      }
       // el símbolo de una pieza contra el de nueve: tres momentos de cada uno, y las 64 veces que
       // se repitió
       if (L.placas && L.casos) {
@@ -4277,7 +4450,7 @@
     // capítulo, plegado detrás
     const OR = [
         ['inicio', 'cuaderno'],
-        ['rota', 'vivo-crece', 'hecha-crece', 'aprende-letra', 'placas'],
+        ['rota', 'vivo-crece', 'hecha-crece', 'uno', 'aprende-letra', 'placas'],
         [
           'cuerpos',
           'rearma',
@@ -4315,6 +4488,7 @@
         inicio: 'Los cuatro exámenes',
         cuaderno: 'El cuaderno',
         placas: 'Partido en nueve',
+        uno: 'Lo que puede perder',
         marcha: 'Contra una fórmula',
         carrera: 'Por qué la rehicimos',
         'falla-andar': 'Dónde falla',

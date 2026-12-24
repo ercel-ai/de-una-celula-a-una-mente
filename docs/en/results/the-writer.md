@@ -8,6 +8,7 @@ It heals in part. A wound leaves the letter at 60%, and 100 steps later it is at
 - [The trial that decided how to train it](#the-trial-that-decided-how-to-train-it)
 - [What happens when each decision is removed](#what-happens-when-each-decision-is-removed)
 - [Another exam, written separately](#another-exam-written-separately)
+- [Which numbers it needs](#which-numbers-it-needs)
 - [The symbol, in nine plates](#the-symbol-in-nine-plates)
 - [Where it fails](#where-it-fails)
 
@@ -88,6 +89,28 @@ Up to training step 30,000, before the letters of the brand and without falling 
 | The one that only practised growing and never sleeps | 0.50 | 0.30 |
 
 The full outputs, in `resultados/letras*.txt`.
+
+## Which numbers it needs
+
+8,832 of its 14,080 numbers take part in "ercel". They are switched off, which means set to zero, and we check whether the four letters still come out after 100 steps, 64 times each, with different draws from the ones used to choose them. What we would say for each result was written down beforehand.
+
+|  | Match | The worst letter | Recognised | Blank |
+|---|---|---|---|---|
+| With all of them | 0.92 | 0.87 | 256 of 256 | 0 of 256 |
+| Without 3,095 at once, searched for | 0.81 | 0.68 | 256 of 256 | 0 of 256 |
+| Without just one, number 6,204 | 0.00 | 0.00 | 0 of 256 | 256 of 256 |
+
+Without as many from each part, picked at random, it does not write in any of 64 draws: the match stays at 0.13.
+
+That number is the threshold of a neuron that listens mostly to the light of its own cell and takes it away. It is a brake, and the threshold keeps it quiet until the cell is almost fully lit. Without it the brake is always on, and whatever is born goes out. The two networks trained again from scratch ended up with a similar one, in another neuron:
+
+| Network | Neuron | How much it listens to the light | How much it takes away | Threshold | Without the threshold, blank |
+|---|---|---|---|---|---|
+| The one on the page | 60 | 1.12 | −0.88 | −0.89 | 32 of 32 |
+| Another, from scratch | 93 | 1.04 | −0.85 | −0.94 | 31 of 32 |
+| One more, from scratch | 49 | 0.68 | −0.23 | −0.98 | 32 of 32 |
+
+This holds for "ercel", not for everything: with the 36 shapes, without that number 2,240 of 2,304 come out blank, and we had asked for 99 in every 100 to say it of them all. Programs and measurements, in [`entrenamiento/poda/`](../../../entrenamiento/poda/LEEME.md).
 
 ## The symbol, in nine plates
 

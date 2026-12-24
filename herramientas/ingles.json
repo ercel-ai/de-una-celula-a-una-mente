@@ -2970,5 +2970,77 @@
 [
 "Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja y la red del mundo grande no se han vuelto a entrenar.",
 "There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again."
+],
+[
+"Qué números le hacen falta",
+"Which numbers it needs"
+],
+[
+"La peor letra",
+"The worst letter"
+],
+[
+"Se reconocen",
+"Recognised"
+],
+[
+"En blanco",
+"Blank"
+],
+[
+"Con todos",
+"With all of them"
+],
+[
+"Sin # a la vez, buscados",
+"Without # at once, searched for"
+],
+[
+"Sin uno solo, el #",
+"Without just one, number #"
+],
+[
+"Sin otros tantos de cada parte, elegidos al azar, no escribe en ninguno de # sorteos: el parecido se queda en #.",
+"Without as many from each part, picked at random, it does not write in any of # draws: the match stays at #."
+],
+[
+"Ese número es el umbral de una neurona que escucha sobre todo la luz de su propia célula y se la quita. Es un freno, y el umbral lo tiene callado hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona:",
+"That number is the threshold of a neuron that listens mostly to the light of its own cell and takes it away. It is a brake, and the threshold keeps it quiet until the cell is almost fully lit. Without it the brake is always on, and whatever is born goes out. The two networks trained again from scratch ended up with a similar one, in another neuron:"
+],
+[
+"Neurona",
+"Neuron"
+],
+[
+"Cuánto escucha la luz",
+"How much it listens to the light"
+],
+[
+"Cuánta quita",
+"How much it takes away"
+],
+[
+"Umbral",
+"Threshold"
+],
+[
+"Sin el umbral, en blanco",
+"Without the threshold, blank"
+],
+[
+"Otra, desde cero",
+"Another, from scratch"
+],
+[
+"Otra más, desde cero",
+"One more, from scratch"
+],
+[
+"Vale para «ercel», no para todo: con las # formas, sin ese número se quedan en blanco # de #, y nos habíamos puesto # de cada # para decirlo de todas. Programas y medidas, en [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md).",
+"This holds for \"ercel\", not for everything: with the # shapes, without that number # of # come out blank, and we had asked for # in every # to say it of them all. Programs and measurements, in [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md)."
+],
+[
+"En «ercel» intervienen # de sus # números. Se apagan, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los # pasos, # veces cada una, con sorteos distintos de los que sirvieron para elegirlos. Qué se diría con cada resultado se escribió antes.",
+"# of its # numbers take part in \"ercel\". They are switched off, which means set to zero, and we check whether the four letters still come out after # steps, # times each, with different draws from the ones used to choose them. What we would say for each result was written down beforehand."
 ]
 ]

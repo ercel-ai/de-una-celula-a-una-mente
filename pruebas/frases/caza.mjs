@@ -292,7 +292,9 @@ export default [
   ],
   ['La luz naranja corre el #.', [2], CASO],
   ['Una IA mueve las # azules.', [K]],
-  ['En cada paso la IA imagina # futuros y elige por dónde ir.', [FUTUROS]],
+  ['En cada paso imagina # futuros.', [FUTUROS]],
+  ['# futuros imaginados. Hebra entera, lo busca. A trazos, lo supone.', [null], AHORA],
+  ['A trazos va el resto: cómo cree la red que seguiríais los #.', [2], DISENO],
   [
     'En su examen la presa juega perfecto. La caza # de # veces.',
     [pagina['pagina:1200'].gana, red.de],

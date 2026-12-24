@@ -335,12 +335,14 @@ static Traza traza_candidata;
 //   max_turnos: lo más que puede durar; caben HORIZONTE + 1
 //   temperatura, mayor que 0: cuanto más baja, más se repite la jugada preferida; cuanto más
 //   alta, más variado
-// Devuelve los turnos que dura; salida[0]=1 si acaba en captura
+// Devuelve los turnos que dura; salida[0]=1 si acaba en captura; salida[1], los primeros turnos que
+// ha buscado el árbol: de ahí en adelante es lo que la red supone
 EXPORTA(suenya) int suenya(int max_turnos, float temperatura) {
   static Historia vistas;
   vistas = ya_vistas;
   Estado s = situacion;
   int n = 0, k = 0;  // turnos que lleva; nodo del árbol en el que está, o -1
+  int buscados = 0;
   auto apunta = [&] {
     for (int i = 0; i < 3; i++) futuro[n * 4 + i] = s.cazadora[i];
     futuro[n * 4 + 3] = s.presa;
@@ -439,9 +441,11 @@ EXPORTA(suenya) int suenya(int max_turnos, float temperatura) {
       vistas.mete(s);
       n++;
       apunta();
+      if (k >= 0) buscados = n;
     }
   }
   salida[0] = cazada(s);
+  salida[1] = buscados;
   return n;
 }
 // Flujo de futuros del árbol: por cada paso imaginado de cada cuerpo, qué parte de los futuros

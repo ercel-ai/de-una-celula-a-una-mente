@@ -13,6 +13,8 @@
 
 **Cuánto se recupera.** Con la fórmula de una [revisión de estos autómatas](https://arxiv.org/abs/2604.24990), en la que 100 % es volver a estar como antes de la herida y 0 % quedarse como recién herida: 65,0 % a los 100 pasos y 65,0 % a los 1.900. Es con la regla de dormirse: sin ella, a los 1.900 se queda en un 16,5 %. La que solo practicó crecer va a peor: −12,7 y −44,2 %. Las cifras de esa revisión se miden de otra manera y no se pueden comparar con estas ([por qué](sueno/LEEME.md#con-la-fórmula-de-otros)).
 
+**Depende de un solo número.** Sin el umbral de una de sus 128 neuronas no escribe «ercel» ninguna de 256 veces, y de las 36 formas se queda en blanco un 97 %. Sin otros 3.095 a la vez sí escribe «ercel», algo peor ([`poda/`](poda/LEEME.md)).
+
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 
 **Ficheros.** `nca.cpp` es el entrenador, `targets.py` las formas, `exporta.py` pasa los números a la página y `mira.py` los prueba con numpy. La red está escrita una vez, en `nucleo.h`, para los exámenes y para el navegador. Las letras de la marca, en `nuevared/`, y dormirse, en [`sueno/`](sueno/LEEME.md). El símbolo de la obra, en nueve placas, en [`placas/`](placas/LEEME.md). El examen, con sus 2.304 heridas, está en [`examen/`](examen/LEEME.md), y `comprueba.cpp` es otro más corto, escrito aparte. Los registros y las órdenes, en [`registros/ORDENES.md`](registros/ORDENES.md).

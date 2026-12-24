@@ -77,6 +77,8 @@ It stores no image: 8,320 shared parameters and 128 more per letter. Each cell o
 
 **It did not learn to last: that is a hand-written rule.** Each cell falls asleep 90 steps after being born, or after its light jumps, and stops changing. Nobody tells it about the wound. So after 1,900 steps the match is still 80%, and 94 out of 100 are recognised; when just wounded it was 91. Without the rule the letter slowly deforms and falls to 65%. The rule preserves what is there, it does not heal: with it, the network that only practised growing ends at 45%. We tried four times to have the network learn to last that long, and it did not work.
 
+**There is one number without which it does not write "ercel".** It uses 8,832 for it. Take that one away and none of 256 letters comes out. It is the threshold of a brake: a neuron that takes light away from each cell and has to stay quiet until the cell is almost fully lit. The two networks we trained again from scratch each came up with their own. On the other hand, without another 3,095 at once the letters come out worse, but all of them are recognised; without as many picked at random, it does not write ([`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md), in Spanish).
+
 **Trained twice more from scratch** up to step 30,000, it comes out much the same after 100 steps, 77% both times. The end, without falling asleep, varies more from run to run: 70% and 71%, and ours, at that same training step, 63%. What came later, up to step 51,000, and the comparison networks have been trained only once.
 
 ## Trained again

@@ -2483,6 +2483,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           get tela() {
             return this.t?.[0].t;
           },
+          get paso() {
+            return paso;
+          },
         }
       : null;
     const entrega = () => {

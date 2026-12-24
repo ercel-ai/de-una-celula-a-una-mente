@@ -1,0 +1,51 @@
+{
+ "entera_36": {
+  "parecido": 0.9085,
+  "peor": 0.7559,
+  "se_leen": 2303,
+  "en_blanco": 0,
+  "de": 2304
+ },
+ "sin_uno_36": {
+  "parecido": 0.0001,
+  "peor": 0.0,
+  "se_leen": 1,
+  "en_blanco": 2240,
+  "de": 2304
+ },
+ "entera_ercl": {
+  "parecido": 0.9211,
+  "peor": 0.8731,
+  "se_leen": 256,
+  "en_blanco": 0,
+  "de": 256
+ },
+ "sin_sobrantes_ercl": {
+  "parecido": 0.8071,
+  "peor": 0.6816,
+  "se_leen": 256,
+  "en_blanco": 0,
+  "de": 256
+ },
+ "sin_uno_ercl": {
+  "parecido": 0.0,
+  "peor": 0.0,
+  "se_leen": 0,
+  "en_blanco": 256,
+  "de": 256
+ },
+ "al_azar": {
+  "por_partes": [
+   2249,
+   7,
+   786,
+   53
+  ],
+  "sorteos": 64,
+  "parecido": 0.1337,
+  "mejor": 0.246,
+  "se_leen": 2,
+  "de": 4096,
+  "escriben": 0
+ }
+}

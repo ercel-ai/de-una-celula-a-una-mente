@@ -1751,7 +1751,7 @@
         parecido = '';
       } else if (forzada >= 0)
         di(
-          `${Nombre(e.c)}${e.nota < FLOJO ? '. Puede hacerlo mejor:<br>prueba con otro trazo' : ', porque se lo pides tú.<br>Empieza con tu trazo'}.`,
+          `${Nombre(e.c)}${e.nota < 0 ? '. Puede hacerlo mejor:<br>prueba con otro trazo' : ', porque se lo pides tú.<br>Empieza con tu trazo'}.`,
         );
       else if (conMando) {
         conMando = false;
