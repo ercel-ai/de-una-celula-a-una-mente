@@ -1,7 +1,8 @@
 {
  "quien": {
   "g:r/qg.bin:1200": "La red, imaginando 1.200 futuros",
-  "regla:.3:8:16": "Nuestra mejor regla a mano: mira qué contestará la presa",
+  "regla:.6:8:256": "Nuestra mejor regla a mano: compara 256 jugadas por lo que contestará la presa",
+  "regla:.3:8:16": "La misma regla, comparando 16",
   "regla:.6": "La regla de antes, que no lo mira",
   "mano:1200:1:.6": "La regla de antes, imaginando 1.200 futuros",
   "g:r/qg.bin:1": "La red, mirando un solo paso",

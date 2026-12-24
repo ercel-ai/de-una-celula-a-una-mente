@@ -51,8 +51,8 @@ It does not show that people like it more: the blind votes come from other AIs. 
 |---|---|---|---|---|
 | Catching a perfect prey, twice as fast | 480 | 479 | a hand-written rule, 464; a smarter one, 476 | the network, narrowly |
 | The same, with no search: looking a single step ahead | 480 | 447 | the first rule, which also looks one ahead, 464 | the rule |
-| Another network, in a larger world we cannot solve | 240 | 211 | our best rule, 143 | the network |
-| The same, in an even larger one | 32 | 1 | the same rule, 5 | neither: almost all escape |
+| Another network, in a larger world we cannot solve | 240 | 211 | our best rule, 173 | the network |
+| The same, in an even larger one | 32 | 1 | the same rule, 9 | neither: almost all escape |
 
 It does not show that the network is enough on its own: it needs to imagine 1,200 futures per move, and it is handed, already computed, the ground the prey has left. Without that fact it wins between 398 and 415, fewer than the rule. It has not played against people. [Everything measured](results/the-hunter.md).
 

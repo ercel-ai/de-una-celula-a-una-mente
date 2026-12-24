@@ -33,7 +33,7 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 
 Lo que corre en la página, WebAssembly con los números redondeados para que se descargue antes, gana 476 en el mismo examen.
 
-**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada a propósito para ponérselo difícil, <!--grande-regla-->143<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: en mundos todavía mayores, de 42 por 26 casillas, la red ya no caza más que la regla ([todas las medidas](resultados/la-que-caza.md#en-un-mundo-que-no-podemos-resolver)).
+**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada y afinada a propósito para ponérselo difícil, <!--grande-regla-->173<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: cuanto mayor es el mundo, menos ventaja, y en los de 42 por 26 casillas gana la regla, 9 a 1 de 32 partidas ([todas las medidas](resultados/la-que-caza.md#en-un-mundo-que-no-podemos-resolver)).
 
 ![Quién caza en un mundo que no podemos resolver](figuras/grande.svg)
 
@@ -51,7 +51,7 @@ No siempre fue así: en la primera versión los mensajes sobraban, y lo descubri
 
 **Lo que la red hace y las fórmulas no** es pasarse sin reloj común y sin que cada pata sepa el rumbo y cuáles faltan, con los mismos números en cada pieza. Al centro se le dice también cuántas patas le quedan, pero no cuáles, y al primer tramo de una pata suelta, dónde está su cuerpo.
 
-**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 29 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: 179 y 192. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
+**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 28 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: 179 y 192. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
 
 ## La que dibuja: aprende qué es un buen dibujo
 

@@ -6,6 +6,10 @@
 
 Con esos dibujos se entrenó la que dibuja. En este repositorio hay unos 42.000, pasados a otro formato: los 25.600 del examen y 5.120 que Google descartó, en `dibujo/registros/examen/`; 10.781 a los que pusieron nota los revisores, en `dibujo/registros/noche/valoraciones.json.gz`, junto con el comienzo de otros; unos 500 ejemplos en `dibujo/datos.js` y su copia `web/datos-dibujo.js`; y los 1.128 de la comparación con sketch-rnn, en `resultados/sketch-rnn/comienzos.json.gz`.
 
+## Una cifra de otros
+
+**Las posiciones de los finales de ajedrez** con las que la página compara el mundo grande. Las de siete piezas, 423.836.835.667.331, las publicó [lichess](https://lichess.org/blog/W3WeMyQAACQAdfAL/7-piece-syzygy-tablebases-are-complete) al completar las tablas Syzygy; con las de seis o menos, que da [Wikipedia](https://en.wikipedia.org/wiki/Endgame_tablebase), suman 427.650.028.316.940.
+
 ## Una red de otros
 
 **sketch-rnn**, de Google. Sus pesos y el programa con el que se comprobó que aquí dibuja igual tienen licencia [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). No están en este repositorio: [de dónde se bajan](resultados/sketch-rnn/LEEME.md). Sí están los dibujos que hizo.

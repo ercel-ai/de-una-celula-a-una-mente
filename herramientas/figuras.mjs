@@ -258,8 +258,9 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
   const quien = [
     [GRANDE.red, 'La red, imaginando 1.200 futuros', AZUL],
     [GRANDE.regla, 'Nuestra mejor regla: mira qué contestará la presa', BRASA],
-    ['regla:.6', 'La regla de antes, que no lo mira', BRASA],
-    ['mano:1200:1:.6', 'La regla de antes, imaginando 1.200 futuros', BRASA],
+    [GRANDE.sinAfinar, 'La misma regla, antes de afinarla', BRASA],
+    ['regla:.6', 'Una regla anterior, que no lo mira', BRASA],
+    ['mano:1200:1:.6', 'La anterior, imaginando 1.200 futuros', BRASA],
     ['g:r/qg.bin:1', 'La red, mirando un solo paso', AZUL],
     ['g:r/qg.bin:0', 'La red, sin imaginar', AZUL],
   ];

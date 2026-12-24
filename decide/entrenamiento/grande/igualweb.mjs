@@ -3,10 +3,10 @@
 //   node igualweb.mjs decide-grande.js examen.csv red.bin [cuantas]
 // examen.csv: hecho con TRAZA=1; al lado tiene que estar examen.csv.mundos.json. red.bin: la red,
 // tal como se escribió al examinar. cuantas: partidas que se repiten (6), de la red con 1.200
-// futuros y de la regla con regla:.3:8:16, contra la red con 400 futuros.
+// futuros y de la mejor regla, regla:.6:8:256, contra la red con 400 futuros.
 import fs from 'fs';
 const [ficheroRed, ficheroExamen, red, cuantas = '6'] = process.argv.slice(2);
-const REGLA = 'regla:.3:8:16';
+const REGLA = 'regla:.6:8:256'; // peso, cuántas cazadoras cuentan (hasta 6) y cuántas jugadas mira
 const CAZADORAS = 6;
 const VELOCIDAD = 3; // pasos de la presa por cada uno de ellas
 const FUTUROS_CAZADORAS = 1200;
@@ -44,7 +44,7 @@ function sorteaIgual(semilla, [ancho, alto, casillas]) {
 function mueve(conRegla) {
   const ellas = leeSituacion()[CAZADORAS + 1] === 1;
   if (ellas && conRegla) {
-    motor.regla(0.3, 16);
+    motor.regla(0.6, 256);
     return;
   }
   motor.empieza();

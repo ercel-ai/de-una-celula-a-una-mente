@@ -1,6 +1,6 @@
 // docs/resultados/la-que-caza.md
 import { cazaGrande, datos, GRANDE, partidas } from '../../pruebas/comun.mjs';
-import { corta, decima, decisiones, es, fallos, lista, tabla } from './comun.mjs';
+import { corta, decima, decisiones, enumera, es, fallos, lista, tabla } from './comun.mjs';
 
 export const decide = datos('decide');
 const MEDIDAS = 'decide/entrenamiento/medidas';
@@ -120,8 +120,9 @@ const enElGrande = (() => {
   const quien = {
     [GRANDE.red]: 'La red, imaginando 1.200 futuros',
     [GRANDE.regla]: 'Nuestra mejor regla a mano: mira qué contestará la presa',
-    'regla:.6': 'La regla de antes, que no lo mira',
-    'mano:1200:1:.6': 'La regla de antes, imaginando 1.200 futuros',
+    [GRANDE.sinAfinar]: 'La misma regla, antes de afinarla',
+    'regla:.6': 'Una regla anterior, que no lo mira',
+    'mano:1200:1:.6': 'La anterior, imaginando 1.200 futuros',
     'g:r/qg.bin:1': 'La red, mirando un solo paso',
     'g:r/qg.bin:0': 'La red, sin imaginar',
   };
@@ -140,7 +141,8 @@ const enElGrande = (() => {
       'Es otra red, entrenada desde cero para esto: seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 casillas. Guardar la respuesta de todas las posiciones, como en el examen de arriba, serían miles de billones.',
       'Aquí no hay presa perfecta: la mueve la misma red, imaginando 400 futuros.',
       `Son ${red.de} partidas en ${red.mundos.size} mundos nuevos, con las mismas salidas para todas y dos minutos de límite.`,
-      'El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las 480 partidas de la red y de la mejor regla duran los mismos turnos.',
+      'El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.',
+      `La regla se afinó después del examen, porque un jurado vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas por separado, en otros mundos y con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Por el examen han pasado cuatro ajustes, que cazan ${enumera([grande[GRANDE.sinAfinar], grande['regla:.1:8:16'], grande['regla:1:8:64'], regla].map((x) => x.gana))}. Se cita el que más, que es el que eligieron las dos.`,
     ]),
     tabla(
       ['Quién caza', 'En dos minutos', 'En uno', 'Segundos de media, si la caza'],
@@ -168,7 +170,7 @@ const enElGrande = (() => {
       ['Casillas del mundo', 'La red', 'La mejor regla'],
       porTamano.map((t) => [t.casillas, deLas(t.red), deLas(t.regla)]),
     ),
-    'Cuanto mayor es el mundo, más se le escapa, y en el mayor la red ya no le gana a la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).',
+    'Cuanto mayor es el mundo, más se le escapa, y en el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).',
   ];
 })();
 

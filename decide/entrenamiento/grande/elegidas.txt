@@ -1,1 +1,1 @@
-g:r/qg.bin:1200 regla:.3:8:16 g:r/qg.bin:400
+g:r/qg.bin:1200 regla:.6:8:256 g:r/qg.bin:400

@@ -2,7 +2,7 @@
 
 <!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
 
-Contra una presa perfecta, el doble de rápida, gana 479 de 480. Una buena regla escrita a mano se le acerca, con 464, y otra más lista, con 476; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: 211 de 240, y nuestra mejor regla, 143.
+Contra una presa perfecta, el doble de rápida, gana 479 de 480. Una buena regla escrita a mano se le acerca, con 464, y otra más lista, con 476; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: 211 de 240, y nuestra mejor regla, 173.
 
 - [El examen](#el-examen)
 - [Cuántos futuros imagina](#cuántos-futuros-imagina)
@@ -129,38 +129,40 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - Es otra red, entrenada desde cero para esto: seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 casillas. Guardar la respuesta de todas las posiciones, como en el examen de arriba, serían miles de billones.
 - Aquí no hay presa perfecta: la mueve la misma red, imaginando 400 futuros.
 - Son 240 partidas en 60 mundos nuevos, con las mismas salidas para todas y dos minutos de límite.
-- El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las 480 partidas de la red y de la mejor regla duran los mismos turnos.
+- El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.
+- La regla se afinó después del examen, porque un jurado vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas por separado, en otros mundos y con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Por el examen han pasado cuatro ajustes, que cazan 143, 141, 165 y 173. Se cita el que más, que es el que eligieron las dos.
 
 | Quién caza | En dos minutos | En uno | Segundos de media, si la caza |
 |---|---|---|---|
 | La red, imaginando 1.200 futuros | 211 de 240 | 174 | 44 |
-| Nuestra mejor regla a mano: mira qué contestará la presa | 143 de 240 | 89 | 55 |
-| La regla de antes, que no lo mira | 99 de 240 | 53 | 59 |
-| La regla de antes, imaginando 1.200 futuros | 41 de 240 | 20 | 61 |
+| Nuestra mejor regla a mano: mira qué contestará la presa | 173 de 240 | 112 | 51 |
+| La misma regla, antes de afinarla | 143 de 240 | 89 | 55 |
+| Una regla anterior, que no lo mira | 99 de 240 | 53 | 59 |
+| La anterior, imaginando 1.200 futuros | 41 de 240 | 20 | 61 |
 | La red, mirando un solo paso | 36 de 240 | 10 | 78 |
 | La red, sin imaginar | 1 de 240 | 1 | 42 |
 
 | Salida a salida, quién la caza | Partidas |
 |---|---|
-| Solo la red | 78 |
-| Solo la regla | 10 |
-| Las dos | 133 |
-| Ninguna | 19 |
+| Solo la red | 52 |
+| Solo la regla | 14 |
+| Las dos | 159 |
+| Ninguna | 15 |
 
 | Quién mueve a la presa | La red | La mejor regla |
 |---|---|---|
-| La misma red, imaginando 400 futuros | 211 de 240 | 143 de 240 |
-| Una red anterior | 235 de 240 | 174 de 240 |
+| La misma red, imaginando 400 futuros | 211 de 240 | 173 de 240 |
+| Una red anterior | 235 de 240 | 208 de 240 |
 | Un programa que busca sin red | 240 de 240 | 240 de 240 |
 
 | Casillas del mundo | La red | La mejor regla |
 |---|---|---|
-| 26 por 16 | 32 de 32 | 28 de 32 |
-| 30 por 18 | 211 de 240 | 143 de 240 |
-| 34 por 20 | 17 de 32 | 8 de 32 |
-| 42 por 26 | 1 de 32 | 5 de 32 |
+| 26 por 16 | 32 de 32 | 29 de 32 |
+| 30 por 18 | 211 de 240 | 173 de 240 |
+| 34 por 20 | 17 de 32 | 15 de 32 |
+| 42 por 26 | 1 de 32 | 9 de 32 |
 
-Cuanto mayor es el mundo, más se le escapa, y en el mayor la red ya no le gana a la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
+Cuanto mayor es el mundo, más se le escapa, y en el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
 
 ## Dónde falla
 
@@ -169,7 +171,7 @@ Cuanto mayor es el mundo, más se le escapa, y en el mayor la red ya no le gana 
 - Cree que juega mejor de lo que juega: antes de empezar calcula 8,7 segundos y tarda 14,4. En el 92 % de las partidas dice de menos.
 - Al calcular cuánto quedaría si los dos jugaran perfecto falla 0,8 segundos de media. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.
 - Seguir entrenando la red entera la empeoró: de 471 partidas ganadas de 480 a 344 y 426, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las 470 partidas que ganan las dos, tarda 14,2 segundos en vez de 17,7.
-- En el mundo grande de la película, la salida está elegida para que la caza quepa en la escena.
+- En el mundo grande de la película, la salida está elegida: la red la caza y la regla, en dos minutos, no. En el examen pasa en 52 salidas de 240; al revés, en 14.
 - No se ha medido contra personas.
 - Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.
 - El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.

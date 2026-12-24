@@ -1,0 +1,27 @@
+== x-424301
+30x18 sitios 397 K 6 vel 3 | 292 s, 79.6 ms por jugada
+  regla:.6:8:256               | g:r/qg.bin:400 65/80 56.9s
+== x-424302
+30x18 sitios 396 K 6 vel 3 | 328 s, 72.2 ms por jugada
+  regla:.6:8:256               | g:r/qg.bin:400 53/80 52.2s
+== x-424303
+30x18 sitios 388 K 6 vel 3 | 579 s, 157.2 ms por jugada
+  regla:.6:8:256               | g:r/qg.bin:400 55/80 44.5s
+== y-424301
+30x18 sitios 397 K 6 vel 3 | 380 s, 111.1 ms por jugada
+  regla:.6:8:256               | g:pesos/d-20.bin:400 74/80 44.5s | mano:400:.15:0 80/80 8.1s
+== y-424302
+30x18 sitios 396 K 6 vel 3 | 343 s, 88.5 ms por jugada
+  regla:.6:8:256               | g:pesos/d-20.bin:400 65/80 48.0s | mano:400:.15:0 80/80 7.2s
+== y-424303
+30x18 sitios 388 K 6 vel 3 | 307 s, 84.7 ms por jugada
+  regla:.6:8:256               | g:pesos/d-20.bin:400 69/80 44.1s | mano:400:.15:0 80/80 8.2s
+== z-34
+34x20 sitios 497 K 6 vel 3 | 227 s, 100.0 ms por jugada
+  regla:.6:8:256               | g:r/qg.bin:400 15/32 67.5s
+== z-26
+26x16 sitios 300 K 6 vel 3 | 51 s, 35.5 ms por jugada
+  regla:.6:8:256               | g:r/qg.bin:400 29/32 34.6s
+== z-42
+42x26 sitios 830 K 6 vel 3 | 574 s, 323.1 ms por jugada
+  regla:.6:8:256               | g:r/qg.bin:400 9/32 83.3s

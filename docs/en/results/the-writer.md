@@ -72,7 +72,7 @@ Up to training step 30,000, before the letters of the brand and without falling 
 
 *Damage: in at most three out of ten practice runs, a disc is erased before going on.*
 
-- Both have long memory: only the damage changes. Out of every 100 cells torn off, 78 come back, against 46.
+- Both have long memory: only the damage changes. Out of every 100 cells torn off, 78 come back, against 46. The one that only practised growing puts back 61, but then falls apart.
 - Untouched, at step 2,000 the one that saw damage holds up worse, 0.73 against 0.80. But that cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at 0.80 and 0.84.
 
 *First only growing, for 5,000 steps. Damage comes later.* The one that started with damage was stopped at step 2,800 and thrown away; it is compared with the other one at step 3,000. It is a single run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly.
@@ -107,4 +107,4 @@ Here falling asleep costs something: 41 instead of 53. Without the outer edge of
 - 119 wounds out of 2,304 left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
 - The logo in one piece never comes out perfect: 0.76 when just grown, and none of the 64 times does it reach 0.90. That is why in the piece the symbol is nine plates, each with its own cell: 0.93 and 64 out of 64.
 - The worst letters at the end: logo 0.75, ¿ 0.79, r 0.79, C 0.79, c 0.80, e 0.81.
-- A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.73; with a radius of 4 to 6, to 0.86.
+- A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.74; with a radius of 4 to 6, to 0.86.

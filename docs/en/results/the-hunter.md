@@ -2,7 +2,7 @@
 
 <!-- Written by herramientas/ingles.mjs from the Spanish version. Do not edit by hand. -->
 
-Against a perfect prey, twice as fast, it wins 479 of 480. A good hand-written rule comes close, with 464, and a smarter one, with 476; without imagining futures before it moves, the network falls below both. Another network, in a larger world we cannot solve, has a wider lead: 211 of 240, against 143 for our best rule.
+Against a perfect prey, twice as fast, it wins 479 of 480. A good hand-written rule comes close, with 464, and a smarter one, with 476; without imagining futures before it moves, the network falls below both. Another network, in a larger world we cannot solve, has a wider lead: 211 of 240, against 173 for our best rule.
 
 - [The exam](#the-exam)
 - [How many futures it imagines](#how-many-futures-it-imagines)
@@ -129,38 +129,40 @@ To know whether it plays well, the whole game was solved in every world of the e
 - This is another network, trained from scratch for this: six hunters against a prey three times as fast, in worlds of 30 by 18 squares. Storing the answer to every position, as in the exam above, would take thousands of trillions of them.
 - There is no perfect prey here: the same network moves it, imagining 400 futures.
 - There are 240 games in 60 new worlds, with the same starts for everyone and a two-minute limit.
-- The criterion was written beforehand and the exam was run once. Repeated later on another machine, the 480 games of the network and of the best rule last the same turns.
+- The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look ahead last the same turns.
+- The rule was tuned after the exam, because a jury saw that we had not given it the same treatment as the network. Two separate searches, in other worlds and with 14 settings each, chose the same one: it compares 256 moves, not 16. Four settings have been through the exam, and they catch 143, 141, 165 and 173. We quote the best one, which is the one both searches chose.
 
 | Who hunts | Within two minutes | Within one | Average seconds, when it catches it |
 |---|---|---|---|
 | The network, imagining 1,200 futures | 211 of 240 | 174 | 44 |
-| Our best hand-written rule: it looks at how the prey will answer | 143 of 240 | 89 | 55 |
-| The earlier rule, which does not | 99 of 240 | 53 | 59 |
-| The earlier rule, imagining 1,200 futures | 41 of 240 | 20 | 61 |
+| Our best hand-written rule: it looks at how the prey will answer | 173 of 240 | 112 | 51 |
+| The same rule, before tuning it | 143 of 240 | 89 | 55 |
+| An earlier rule, which does not look at that | 99 of 240 | 53 | 59 |
+| The earlier one, imagining 1,200 futures | 41 of 240 | 20 | 61 |
 | The network, looking a single step ahead | 36 of 240 | 10 | 78 |
 | The network, without imagining | 1 of 240 | 1 | 42 |
 
 | Start by start, who catches it | Games |
 |---|---|
-| Only the network | 78 |
-| Only the rule | 10 |
-| Both | 133 |
-| Neither | 19 |
+| Only the network | 52 |
+| Only the rule | 14 |
+| Both | 159 |
+| Neither | 15 |
 
 | Who moves the prey | The network | The best rule |
 |---|---|---|
-| The same network, imagining 400 futures | 211 of 240 | 143 of 240 |
-| An earlier network | 235 of 240 | 174 of 240 |
+| The same network, imagining 400 futures | 211 of 240 | 173 of 240 |
+| An earlier network | 235 of 240 | 208 of 240 |
 | A program that searches without a network | 240 of 240 | 240 of 240 |
 
 | Squares in the world | The network | The best rule |
 |---|---|---|
-| 26 by 16 | 32 of 32 | 28 of 32 |
-| 30 by 18 | 211 of 240 | 143 of 240 |
-| 34 by 20 | 17 of 32 | 8 of 32 |
-| 42 by 26 | 1 of 32 | 5 of 32 |
+| 26 by 16 | 32 of 32 | 29 of 32 |
+| 30 by 18 | 211 of 240 | 173 of 240 |
+| 34 by 20 | 17 of 32 | 15 of 32 |
+| 42 by 26 | 1 of 32 | 9 of 32 |
 
-The larger the world, the more often it escapes, and in the largest one the network no longer beats the rule. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../decide/entrenamiento/grande/LEEME.md).
+The larger the world, the more often it gets away, and in the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../decide/entrenamiento/grande/LEEME.md).
 
 ## Where it fails
 
@@ -169,7 +171,7 @@ The larger the world, the more often it escapes, and in the largest one the netw
 - It thinks it plays better than it does: before starting it estimates 8.7 seconds, and it takes 14.4. In 92% of the games it guesses too low.
 - When estimating how long is left if both played perfectly it is off by 0.8 seconds on average. Always answering 8 would be off by 1.2: it is right, but not by much.
 - Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the 470 games both of them win, it takes 14.2 seconds instead of 17.7.
-- In the large world of the film, the start is chosen so that the hunt fits in the scene.
+- In the large world of the film, the start is a chosen one: the network catches the prey and the rule, in two minutes, does not. In the exam that happens in 52 starts of 240; the other way round, in 14.
 - It has not been measured against people.
 - The figures come from the measuring program. As it runs on the page, with numbers rounded to 16 bits, it wins 476 of 480.
 - The result moves by a few games depending on how the processor rounds: 479 here, 474 when compiled another way.

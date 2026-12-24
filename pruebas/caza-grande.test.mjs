@@ -28,7 +28,9 @@ const skip = avx512 ? false : 'sin AVX-512 tarda demasiado';
 test('caza grande: lo que dicen los textos sale de las partidas y de los registros', () => {
   const examen = cazaGrande('x');
   const [red, regla] = [examen[GRANDE.red], examen[GRANDE.regla]];
-  assert.deepEqual([red.gana, regla.gana, red.de, red.mundos.size], [211, 143, 240, 60]);
+  assert.deepEqual([red.gana, regla.gana, red.de, red.mundos.size], [211, 173, 240, 60]);
+  assert.equal(regla.de, red.de);
+  assert.equal(examen[GRANDE.sinAfinar].gana, 143);
   assert.deepEqual(JSON.parse(texto(`${DIR}/medido.json`)), {
     gana: red.gana,
     regla: regla.gana,
@@ -63,15 +65,26 @@ test('caza grande: 79.378 números, y los del examen son los del entrenamiento r
   const c = desempaca(b64(pagina.b64), pagina.bloques);
   assert.equal(c.length, b.length);
   assert.ok(c.every((x, i) => Math.abs(x - b[i]) <= 1e-6 * mayor));
+  // y las salidas de la película, con la partida grabada de la regla, las de elige.mjs
+  assert.equal(JSON.stringify(pagina.peli), JSON.stringify(JSON.parse(texto(`${DIR}/peli.json`))));
 });
 
 test('caza grande: la pantalla de la página dice lo que hay en las partidas', () => {
   const { grande } = JSON.parse(JSON.stringify(datos('decide')));
   const examen = cazaGrande('x');
-  const claves = [GRANDE.red, GRANDE.regla, 'regla:.6', 'mano:1200:1:.6', 'g:r/qg.bin:1'];
+  const { red, regla, sinAfinar } = GRANDE;
+  const claves = [
+    red,
+    regla,
+    sinAfinar,
+    'regla:.6',
+    'mano:1200:1:.6',
+    'g:r/qg.bin:1',
+    'g:r/qg.bin:0',
+  ];
   assert.deepEqual(
     grande.tabla.map((f) => [f[1], +f[2], +f[3]]),
-    [...claves, 'g:r/qg.bin:0'].map((k) => {
+    claves.map((k) => {
       const { gana, de, enUno, segundos } = examen[k];
       return [`${gana} de ${de}`, enUno, Math.round(segundos)];
     }),
@@ -118,7 +131,9 @@ test('caza grande: una partida del examen, otra vez, dura los mismos turnos', { 
   fs.copyFileSync(ruta(DIR, 'final-pagina.bin'), path.join(aqui, 'r/qg.bin'));
   const orden = `sale.csv 1 1 424301 30 18 6 600 ${GRANDE.red},${GRANDE.regla} g:r/qg.bin:400`;
   lanza(p, orden.split(' '), { cwd: aqui, env: { ...process.env, VEL: '3' } });
-  const guardadas = texto(`${DIR}/medidas/x-424301.csv`).split('\n');
+  const guardadas = ['x', 'x-afinada'].flatMap((f) =>
+    texto(`${DIR}/medidas/${f}-424301.csv`).split('\n'),
+  );
   const filas = fs.readFileSync(path.join(aqui, 'sale.csv'), 'utf8').trim().split('\n').slice(1);
   assert.equal(filas.length, 2);
   for (const f of filas) assert.ok(guardadas.includes(f), f);
@@ -127,12 +142,28 @@ test('caza grande: una partida del examen, otra vez, dura los mismos turnos', { 
 test('caza grande: el examen repetido en otra máquina da las mismas partidas', () => {
   let cuantas = 0;
   for (const semilla of [424301, 424302, 424303]) {
-    const [antes, luego] = ['x', 'repetido'].map((f) =>
-      texto(`${DIR}/medidas/${f}-${semilla}.csv`).trim().split('\n'),
-    );
-    const guardadas = new Set(antes);
-    for (const fila of luego.slice(1)) assert.ok(guardadas.has(fila), fila);
-    cuantas += luego.length - 1;
+    for (const cual of ['', 'afinada-']) {
+      const [antes, luego] = ['x', 'repetido'].map((f) =>
+        texto(`${DIR}/medidas/${f}-${cual}${semilla}.csv`).trim().split('\n'),
+      );
+      const guardadas = new Set(antes);
+      for (const fila of luego.slice(1)) assert.ok(guardadas.has(fila), fila);
+      cuantas += luego.length - 1;
+    }
   }
-  assert.equal(cuantas, 480);
+  assert.equal(cuantas, 720);
+});
+
+test('caza grande: los dos sorteos con los que se afinó la regla eligen el mismo ajuste', () => {
+  for (const [tanda, de] of [
+    ['afina-801', 32],
+    ['afina-660001', 64],
+  ]) {
+    const ajustes = Object.entries(cazaGrande(tanda));
+    assert.equal(ajustes.length, 14, tanda);
+    assert.ok(ajustes.every(([, x]) => x.de === de));
+    const [[mejor, suya], [, segunda]] = ajustes.sort(([, a], [, b]) => b.gana - a.gana);
+    assert.equal(mejor, GRANDE.regla, tanda);
+    assert.ok(suya.gana > segunda.gana);
+  }
 });

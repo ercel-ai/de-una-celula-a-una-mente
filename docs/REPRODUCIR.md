@@ -26,7 +26,8 @@ En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 4. Las redes siguen sabiendo hacer lo suyo: cuatro exámenes en pequeño y una partida del mundo grande, que tiene que durar los mismos turnos que la guardada.
 5. El entrenamiento de la que anda, vuelto a lanzar desde cero con un solo hilo, pasa en los primeros segundos por los mismos pesos que se guardaron aquel día.
 6. El programa que hace crecer las letras en la tarjeta gráfica calcula lo mismo que la red, comparado célula a célula en un navegador (si está Playwright).
-7. Las tablas y las figuras dicen las mismas cifras que los datos, y las principales de los textos de la página, también.
+7. Las tablas y las figuras dicen las mismas cifras que los datos.
+8. Toda frase de la página que lleve una cifra, en número o en letra, dice lo que sale de las medidas, o tiene apuntado por qué no se puede comprobar. Las que se sabe que no cuadran no la hacen fallar, pero salen en una lista con lo que ponen y lo que sale. Si cambias un texto de `web/`, `node herramientas/frases.mjs` enseña qué frases son nuevas, cuáles sobran y cuáles no cuadran. Las cuentas se apuntan en `pruebas/frases/`.
 
 Tarda un par de minutos. Sin AVX-512 se saltan varias.
 

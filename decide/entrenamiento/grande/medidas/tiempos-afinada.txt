@@ -1,0 +1,5 @@
+Lo que tarda en mover cada una, a un solo núcleo: ocho partidas en cuatro mundos contra una presa que no imagina
+OMP_NUM_THREADS=1 VEL=3 ./medirg sale.csv 4 2 5150 30 18 6 600 QUIEN g:r/qg.bin:1
+g:r/qg.bin:1200  28.7 ms por jugada
+regla:.6:8:256   71.3 ms por jugada
+regla:.3:8:16     4.5 ms por jugada

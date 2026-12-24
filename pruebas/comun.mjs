@@ -147,8 +147,15 @@ export function cazaGrande(tanda, presa = 'g:r/qg.bin:400') {
   }
   return t;
 }
-/** Cómo se llaman en esos ficheros la red de la página, imaginando 1.200 futuros, y la mejor regla. */
-export const GRANDE = { red: 'g:r/qg.bin:1200', regla: 'regla:.3:8:16' };
+/**
+ * Cómo se llaman en esos ficheros la red de la página, imaginando 1.200 futuros, la mejor regla y la
+ * misma antes de afinarla, que es la del criterio del examen.
+ */
+export const GRANDE = {
+  red: 'g:r/qg.bin:1200',
+  regla: 'regla:.6:8:256',
+  sinAfinar: 'regla:.3:8:16',
+};
 
 /** Las redes de la que caza entrenadas otra vez desde cero: con el dato del terreno y sin él. «de»: sus partidas están en otra carpeta. */
 export const repetidas = (clase) =>

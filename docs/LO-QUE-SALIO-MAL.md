@@ -110,7 +110,7 @@ Tampoco salió todo. Si se la vuelca, la red nueva se levanta 342 veces de 384, 
 
 La red que caza 479 de 480 aprendió en mundos de unas 150 casillas. Al llevarla a otros mayores, con más cazadoras, se hundió: contra sí misma cazaba 2 partidas de 16, y la regla escrita a mano, 16 de 16. No había aprendido a cazar, sino a cazar ahí.
 
-Se entrenó otra desde cero, y la primera, de 24 minutos, aprendió a huir mejor que a cazar: 1 de 16. Aprendió de verdad al darle 32 medidas del conjunto y buscar a fondo solo en una de cada tres jugadas. Cuando ya ganaba a nuestra regla, antes de presumir buscamos una regla mejor, que mira qué contestará la presa. Contra la misma presa caza 143 de 240, y la de antes, 99. Es la que se cita. Las cinco tandas y lo que dio cada una, en [`decide/entrenamiento/grande/`](../decide/entrenamiento/grande/LEEME.md).
+Se entrenó otra desde cero, y la primera, de 24 minutos, aprendió a huir mejor que a cazar: 1 de 16. Aprendió de verdad al darle 32 medidas del conjunto y buscar a fondo solo en una de cada tres jugadas. Cuando ya ganaba a nuestra regla, antes de presumir buscamos una regla mejor, que mira qué contestará la presa. Contra la misma presa cazaba 143 de 240, y la de antes, 99. Tampoco bastó: un jurado vio que no la habíamos afinado como a lo nuestro. Comparando 256 jugadas en vez de 16, y con otro peso, caza 173. Se buscó dos veces por separado, en otros mundos, y salió el mismo ajuste. Es la que se cita. Las cinco tandas y lo que dio cada una, en [`decide/entrenamiento/grande/`](../decide/entrenamiento/grande/LEEME.md).
 
 ## La ventaja sobre PyTorch era la mitad
 

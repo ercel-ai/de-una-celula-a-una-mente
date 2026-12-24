@@ -6,6 +6,10 @@
 
 The drawer was trained on those drawings. This repository holds about 42,000 of them, converted to another format: the 25,600 in the exam and 5,120 that Google discarded, in `dibujo/registros/examen/`; 10,781 that the reviewers marked, in `dibujo/registros/noche/valoraciones.json.gz`, along with the beginnings of others; about 500 examples in `dibujo/datos.js` and its copy `web/datos-dibujo.js`; and the 1,128 of the comparison with sketch-rnn, in `resultados/sketch-rnn/comienzos.json.gz`.
 
+## A figure by others
+
+**The positions in chess endgames** that the page compares the large world with. The number with seven pieces, 423,836,835,667,331, was published by [lichess](https://lichess.org/blog/W3WeMyQAACQAdfAL/7-piece-syzygy-tablebases-are-complete) when the Syzygy tables were completed; with those of six or fewer, given by [Wikipedia](https://en.wikipedia.org/wiki/Endgame_tablebase), they add up to 427,650,028,316,940.
+
 ## A network by others
 
 **sketch-rnn**, by Google. Its weights, and the program used to check that it draws the same here, are under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) licence. They are not in this repository: [where to download them](../../resultados/sketch-rnn/LEEME.md) (in Spanish). The drawings it made are.

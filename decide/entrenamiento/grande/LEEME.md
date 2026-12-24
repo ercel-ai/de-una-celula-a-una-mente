@@ -5,10 +5,10 @@ Seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 cas
 ## Ficheros
 - `grande.h`, `mundosg.h`: el mundo, los turnos y el sorteo de mundos. `redg.h`: la red (79.378 números; 13 son de relleno y no se usan) y cómo aprende. `arbolg.h`: la búsqueda. Lo que acaba en G es la pareja de lo que se llama igual en la carpeta de arriba (`MundoG` y `Mundo`, `EstadoG` y `Estado`, `ArbolG` y `Arbol`), y ahí está explicado con más detalle. `RedG` y lo que acaba en R (`TrazaR`, `adelanteR`, `aprendeR`) son de esta red; `BaseG`, `TrazaG` y `adelanteG` llevan la red de la obra a un mundo grande.
 - `entrenag.cpp`: el entrenamiento. `gradg.cpp` comprueba las derivadas. `injerta.cpp` pasa lo aprendido a una red con más entradas.
-- `mira.h`: la mejor regla a mano que hemos encontrado. Apunta las 16 jugadas de las seis que mejor dejan las cosas, mira a dónde puede ir la presa y con qué le contestarían, y elige la que menos deja en el peor caso. Sin red ni árbol.
-- `medirg.cpp`: el examen. `criterio.txt`: qué se iba a examinar, escrito antes. `examen.sh`: la orden del examen. `cuenta.py`: cuántas caza cada una en un CSV. `medidas/`: los CSV, partida a partida, sin las trazas; en ellos `final-pagina.bin` se llama `r/qg.bin`. Los `l-*.csv` son de antes del examen: la red f y la regla nueva, con la semilla 787, en mundos de 26 por 16, 28 por 17 y 30 por 18.
+- `mira.h`: la mejor regla a mano que hemos encontrado. Apunta las jugadas de las seis que mejor dejan las cosas, 256 en la que más caza, mira a dónde puede ir la presa y con qué le contestarían, y elige la que menos deja en el peor caso. Sin red ni árbol.
+- `medirg.cpp`: el examen. `criterio.txt`: qué se iba a examinar, escrito antes. `examen.sh`: la orden del examen. `afina.sh`: cómo se eligieron después los ajustes de la mejor regla. `cuenta.py`: cuántas caza cada una en un CSV. `medidas/`: los CSV, partida a partida, sin las trazas; en ellos `final-pagina.bin` se llama `r/qg.bin`. Los que llevan `afinada` son de la regla afinada después, y los `afina-*`, de cuando se afinó. Los `l-*.csv` son de antes del examen: la red f y la regla que mira, aún sin afinar, con la semilla 787, en mundos de 26 por 16, 28 por 17 y 30 por 18.
 - `webg.cpp`, `compilag.sh`: el mismo motor para el navegador. `exportag.py`: red y motor a `decide-grande.js`. `cuantiza.py`: deja la red con los números redondeados que lleva la página, que es la que se examina. `igualweb.mjs`: repite partidas del examen con el motor de la página y las compara paso a paso.
-- `datosg.py`: del examen a los datos de la pantalla y a `medido.json`. `elige.mjs`: las salidas de la película, `peli.json` (de las de pantalla vertical, la página no lleva la primera que da, la del mundo 2, y aquí tampoco está); necesita el `decide.js` de la página, que no está en esta carpeta.
+- `datosg.py`: del examen a los datos de la pantalla y a `medido.json`. `elige.mjs`: las dos salidas de la película, `peli.json`, buscadas para que la red cace a la presa y la regla no; lleva grabada la partida de la regla.
 - `exv.cpp`: con tres o cuatro cazadoras, la solución exacta según la velocidad de la presa y el tamaño.
 - `ficha.py`: lo que la pantalla dice de cómo aprendió, qué falla y cuánto costó, sacado de los CSV. Deja `ficha.json`.
 - `desde-cero.sh`: el entrenamiento entero, con una sola orden (ver [Entrenarla desde cero](#entrenarla-desde-cero)).
@@ -32,7 +32,7 @@ Comprobar en unos segundos que sale lo guardado: son las cuatro primeras partida
     grep ^424301,0, medidas/y-424301.csv | grep mano | sed s#r/qg.bin#final-pagina.bin# > guardadas.csv
     tail -n +2 corta.csv | cmp - guardadas.csv && echo igual
 
-Pasar el examen entero, unos 50 minutos en cuatro núcleos, o solo la primera partida de cada parte, unos cinco minutos:
+Pasar el examen entero, unas dos horas en cuatro núcleos, o solo la primera partida de cada parte, unos diez minutos:
 
     bash examen.sh examen
     MUNDOS=1 PARTIDAS=1 bash examen.sh muestra
@@ -41,9 +41,14 @@ En una parte de los `y-*.csv` mueve a la presa una foto de la red d, `pesos/d-20
 
 Repetir con el motor de la página la partida 0 del mundo 0, una vez con la red y otra con la regla, y compararla paso a paso (un par de minutos). Tiene que decir «idénticas 2 distintas 0»:
 
-    TRAZA=1 VEL=3 ./medirg traza.csv 1 1 424301 30 18 6 600 g:final-pagina.bin:1200,regla:.3:8:16 g:final-pagina.bin:400
+    TRAZA=1 VEL=3 ./medirg traza.csv 1 1 424301 30 18 6 600 g:final-pagina.bin:1200,regla:.6:8:256 g:final-pagina.bin:400
     python3 exportag.py final-pagina.bin decide-grande.js medido.json peli.json
     node igualweb.mjs decide-grande.js traza.csv final-pagina.bin 2
+
+Repetir con el motor de la página las dos partidas de la película, la de la red y la de la regla (dos minutos). Tiene que salir el mismo `peli.json`:
+
+    node elige.mjs ../../../web/decide.js ../../../web/decide-grande.js otra.json 51 249
+    cmp otra.json peli.json && echo igual
 
 Los datos de la pantalla, con el examen entero ya pasado (en `medidas/` faltan las trazas, y de ellas sale la partida que se enseña):
 
@@ -83,9 +88,10 @@ Partidas cazadas de las jugadas, en dos minutos. Las de los primeros pasos son p
 6. **Red f** (90 minutos más, solo seis cazadoras, mundos de 230 a 640 casillas de rejilla).
 7. **Una regla mejor.** Antes de presumir de nada se buscó una regla que mirase la respuesta de la presa (`mira.h`). Caza bastante más que la anterior, así que es la que hay que ganar. En la red, mirar un solo paso en vez de imaginar sale peor.
 8. **Red g** (60 minutos más, solo mundos de 420 a 600 casillas de rejilla, los del tamaño del examen). Contra las presas de las dos últimas redes caza 53 de 64; f, 43 (`medidas/escoge.txt`). Es la de la obra.
-9. **El examen** (`examen.sh`), con el criterio escrito antes y semillas sin usar: `medidas/examen.txt`. La red caza 211 de 240 y la regla nueva, 143. Aparte, en otros tamaños, de 32: 26 por 16, 32 y 28; 34 por 20, 17 y 8; 42 por 26, 1 y 5.
-10. **Después del examen, la regla con otros pesos** (`medidas/ajustes-regla.txt`, semilla 793, 64 salidas): con 0,1 caza 33; con 0,3, el del examen, 37; con 0,6, 34; con 1, 32, y con 2, 31. En el mundo pequeño gana más con 1; aquí no.
+9. **El examen** (`examen.sh`), con el criterio escrito antes y semillas sin usar: `medidas/examen.txt`. La red caza 211 de 240 y la regla que mira, 143. Aparte, en otros tamaños, de 32: 26 por 16, 32 y 28; 34 por 20, 17 y 8; 42 por 26, 1 y 5.
+10. **Después del examen, la regla con otros pesos** (`medidas/ajustes-regla.txt`, semilla 793, 64 salidas): con 0,1 caza 33; con 0,3, el del examen, 37; con 0,6, 34; con 1, 32, y con 2, 31. En el mundo pequeño gana más con 1; aquí no. Solo se movió el peso, y no era lo que faltaba.
 11. **El examen, repetido en otra máquina**, solo la red y la mejor regla (`medidas/repetido-*.csv`): las 480 partidas duran los mismos turnos que en `medidas/x-*.csv`.
+12. **La regla, afinada de verdad** (`afina.sh`). Un jurado vio que, comparando más jugadas, la regla cazaba más. Se buscó dos veces por separado, con 14 ajustes cada vez y sorteos que no son del examen. En el 801, de 32 salidas, el mejor es `regla:.6:8:256`, con 26 (el siguiente, 22). En el 660001, de 64, el mismo, con 51 (el siguiente, 46). En el examen caza 173 de 240 (`medidas/x-afinada-*.csv`). Contra una red anterior caza 208 (la red, 235), y contra un programa que busca sin red, 240 las dos. En los otros tamaños, de 32: 29 a 26 por 16, 15 a 34 por 20 y 9 a 42 por 26, donde la red solo caza 1. Pensar más le cuesta: a un núcleo, 71 milésimas de segundo por jugada; la red, 29, y la regla sin afinar, 5 (`medidas/tiempos-afinada.txt`). Antes habían pasado por él otros dos ajustes, `regla:.1:8:16` y `regla:1:8:64`, que cazan 141 y 165 (`medidas/x-otras-*.csv`). Quien hizo la segunda búsqueda también pasó el elegido por el examen, en otra máquina, y salen los mismos turnos (`medidas/repetido-afinada-*.csv`).
 
 En total, unas cuatro horas de cuatro núcleos y unas 83.000 partidas.
 

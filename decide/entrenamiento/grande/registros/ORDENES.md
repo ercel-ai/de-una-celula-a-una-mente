@@ -43,5 +43,9 @@ Seis minutos desde cero para ver si aprendía algo. Su registro (`prueba-tirada.
 | `medidas/z-42.csv` y `z42.txt` (13:17, después del examen) | `VEL=3 ./medirg z-42.csv 16 2 792 42 26 6 600 g:r/qg.bin:1200,regla:.3:8:16 g:r/qg.bin:400` |
 | `medidas/repetido-*.csv` (13:44 a 14:57, en otra máquina) | por cada semilla (424301, 424302, 424303): `VEL=3 ./medirg repetido-SEMILLA.csv 20 4 SEMILLA 30 18 6 600 g:r/qg.bin:1200,regla:.3:8:16 g:r/qg.bin:400` |
 | `medidas/ajustes-regla.csv` y `.txt` (14:45, después del examen) | `VEL=3 ./medirg ajustes-regla.csv 32 2 793 30 18 6 600 regla:.1:8:16,regla:.3:8:16,regla:.6:8:16,regla:1:8:16,regla:2:8:16 g:r/qg.bin:400` |
+| `medidas/afina-801.csv` (16:28 a 17:18, después del examen) | `afina.sh`, la primera tanda |
+| `medidas/afina-660001-1.csv` y `-2.csv` (15:18 a 16:55, después del examen, otra sesión en otra máquina) | `afina.sh`, las otras dos |
+| `medidas/x-otras-*.csv` (hacia las 16:20) y `repetido-afinada-*.csv` (hacia las 17:00), de esa otra sesión | por cada semilla del examen: `VEL=3 ./medirg SALIDA.csv 20 4 SEMILLA 30 18 6 600 regla:.1:8:16,regla:1:8:64 g:r/qg.bin:400`, y lo mismo con `regla:.6:8:256` |
+| `medidas/x-afinada-*`, `y-afinada-*`, `z-*-afinada` y `afinada.txt` (desde las 17:19) | la segunda mitad de `examen.sh`, sin trazas |
 
 En los `.sh`, `medirg7` es `medirg.cpp` compilado y `entrenag5`, `entrenag.cpp`.

@@ -26,7 +26,8 @@ On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 4. The networks can still do their job: four small exams, and one game in the large world, which has to last the same turns as the saved one.
 5. The walker's training, started again from scratch on one thread, goes in its first seconds through the same weights saved that day.
 6. The program that grows the letters on the graphics card computes what the network computes, compared cell by cell in a browser (if Playwright is there).
-7. Tables and charts say the same figures as the data, and so do the main ones in the page's own texts.
+7. Tables and charts say the same figures as the data.
+8. Every sentence on the page that carries a figure, in digits or in words, agrees with the measurements, or has a note saying why it cannot be checked. The ones we know do not agree don't make it fail, but they are listed with what they say and what the data give. If you change a text in `web/`, `node herramientas/frases.mjs` shows which sentences are new, which are no longer on the page and which do not agree. How each figure is worked out is written down in `pruebas/frases/`.
 
 It takes a couple of minutes. Without AVX-512, several are skipped.
 

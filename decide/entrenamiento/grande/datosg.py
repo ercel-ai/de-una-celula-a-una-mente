@@ -4,7 +4,8 @@
 
 Los exámenes son los x-*.csv y los y-*.csv de examen.sh, hechos con TRAZA=1: de las trazas sale la
 partida que se enseña. Lee también, de la carpeta de este fichero:
-    elegidas.txt  la red, la regla y la presa del titular, decididas antes de medir
+    elegidas.txt  la red, la regla y la presa del titular. La red y la presa se decidieron antes de
+                  medir; la regla se afinó después, con otros sorteos (ver LEEME.md)
     nombres.json  cómo se llama cada una en la pantalla
     ficha.json    cómo se entrenó y qué falla (de ficha.py)
 """
@@ -22,8 +23,11 @@ VELOCIDAD = 3  # pasos de la presa por cada uno de ellas
 LIMITE = 600  # pasos de la presa: dos minutos
 UN_MINUTO = 300
 TURNO = 0.2  # segundos que dura cada uno de esos pasos
-FINALES_DE_AJEDREZ = 427650028316940  # posiciones de todos los finales de hasta siete piezas
+# Posiciones de todos los finales de ajedrez de hasta siete piezas: 423.836.835.667.331 de siete,
+# 3.787.154.440.416 de seis y 26.038.209.193 de cinco o menos (la fuente, en AVISOS.md)
+FINALES_DE_AJEDREZ = 427650028316940
 CIFRAS = "0123456789abcdefghijklmnopqrstuvwxyz"
+EN_LETRA = {2: "dos", 3: "tres", 4: "cuatro", 5: "cinco"}
 
 RED, REGLA, PRESA = open(os.path.join(AQUI, "elegidas.txt")).read().split()[:3]
 
@@ -160,17 +164,27 @@ def main():
                 f"{quien_huye}: la red, {ganadas(de_la_red)} de {len(de_la_red)};"
                 f" la regla, {ganadas(de_la_regla)}."
             )
+    # los ajustes de la mejor regla que han pasado por el examen, de menos a más cazadas
+    ajustes = sorted(
+        ganadas(jugadas)
+        for (cazadoras, presa), jugadas in por_pareja.items()
+        if presa == PRESA and cazadoras.startswith("regla:") and cazadoras.count(":") == 3
+    )
     n_mundos = len({salida[:2] for salida in por_salida})
     condiciones = (
         f"{n_partidas} partidas en {n_mundos} mundos nuevos de 30 por 18 casillas, con entre"
         f" {min(sitios_de.values())} y {max(sitios_de.values())} sitios. La misma salida para"
-        " todas y dos minutos de límite; en el otro examen es uno, pero su mayor mundo tiene 158"
+        " todas y dos minutos de límite; en el otro examen es uno, pero su mayor mundo tiene 151"
         " sitios. La presa la mueve la misma red, imaginando 400 futuros por paso. No es perfecta:"
         " aquí no hay solución exacta con la que comparar. La red imagina 1.200 futuros por"
         " jugada; la regla mira qué puede contestar la presa y con qué le responderían ellas."
         f" En {solo_red} salidas solo caza la red; en {solo_regla}, solo la regla; en {ambas}, las"
-        f" dos, y en {ninguna}, ninguna. {' '.join(otras_presas)} Está medido con un programa"
-        " aparte, con los mismos números que lleva esta página."
+        f" dos, y en {ninguna}, ninguna. {' '.join(otras_presas)} La regla se afinó después del"
+        " examen, con catorce ajustes y partidas de otros sorteos. Por este han pasado"
+        f" {EN_LETRA[len(ajustes)]} ajustes, que cazan {', '.join(map(str, ajustes[:-1]))} y {ajustes[-1]}."
+        " Los finales de ajedrez de hasta siete piezas son"
+        f" {con_puntos(FINALES_DE_AJEDREZ)} posiciones, según los recuentos de Kirill Kryukov."
+        " Está medido con un programa aparte, con los mismos números que lleva esta página."
     )
 
     # ---------- guardar ----------

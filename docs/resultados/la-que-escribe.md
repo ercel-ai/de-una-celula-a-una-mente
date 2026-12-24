@@ -72,7 +72,7 @@ Hasta la vuelta 30.000, antes de las letras de la marca y sin dormirse, hubo tre
 
 *Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.*
 
-- Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46.
+- Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. La que solo practicó crecer repone 61, pero luego se deshace.
 - Sin tocarla, en el paso 2.000 la que las vio se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.
 
 *Primero solo crecer, 5.000 vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.
@@ -107,4 +107,4 @@ Aquí dormirse resta: 41 en vez de 53. Sin el borde de fuera de las parcelas, el
 - 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
 - El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64.
 - Las peores letras al final: logotipo 0,75, ¿ 0,79, r 0,79, C 0,79, c 0,80, e 0,81.
-- Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,73; con radio de 4 a 6, a 0,86.
+- Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,74; con radio de 4 a 6, a 0,86.

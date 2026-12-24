@@ -205,7 +205,7 @@ It practised with one centre, three to six equal legs; and with two, three and f
 
 ### How it is measured
 
-- With a single centre, the network that walks is the usual one, without one more minute of practice. With several, another just like it: it started from that one and practised for 29 more minutes, with bodies of two, three and four centres; never with six.
+- With a single centre, the network that walks is the usual one, without one more minute of practice. With several, another just like it: it started from that one and practised for 28 more minutes, with bodies of two, three and four centres; never with six.
 - 192 bodies per row, with randomly drawn measurements and ground friction. The network carries some action noise, as on the page; the formula does not, because it gets in its way.
 - They are asked for one metre per second towards one side; ten seconds are measured, after six to get going. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten moments: the first centre 20 centimetres off the ground or more, scaled by the size of the body, and the back facing up.
 - In the row "All at random" the shape of each one is drawn: from one to four centres and from four to twelve legs. 43 of the 192 are like the ones it practised, with other measurements; the rest are not.
@@ -262,7 +262,7 @@ How many walk, out of 192:
 | The formula, all of them | 179 | 192 | 192 |
 
 - The earlier network could not do it: of the 159 drawn ones with several centres, with only one seeing the light 5 walked, and now 142 walk.
-- It practised for 29 more minutes imitating the earlier one, which moved them with every centre seeing the light.
+- It practised for 28 more minutes imitating the earlier one, which moved them with every centre seeing the light.
 - With bodies of up to three centres it was not enough: the one with six walked in 130 out of 192. Practising the same as this one, but without the ones with four, in 152. With three, no centre practises hearing the message from one that does not see it either and passing it on to another. With four, it does. It is one training run of each kind.
 - A formula only needs a one-line rule that repeats the heading.
 - The network for several centres is kept apart and does not replace the one on the page: when tipped over it gets up 342 times out of 384, and the usual one, 361. Before training it we had written that to swap it, it had to reach 350.
@@ -305,5 +305,5 @@ The programs and each body are in [`cuerpo/entrenamiento/libre/`](../../../cuerp
   - With another formula for the loose legs they put themselves back together 100 times out of 100, in a median of 9.6 seconds (this one, 6.7).
   - But they need a shared clock, and every leg has to know the heading and which legs are missing.
 - With all five legs on the same side it does not walk: 1 out of 192. With one upside down, 128. And with three legs, although it practised with them, only 52 go upright and at half a metre per second or more; with four, 180.
-- If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds.
+- If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds. That is with the page's help; without it, 45.
 - It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after 9 seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay.

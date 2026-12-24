@@ -205,7 +205,7 @@ Practicó con un centro, de tres a seis patas iguales; con dos, tres y cuatro ce
 
 ### Cómo se mide
 
-- Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, otra igual: partió de ella y practicó 29 minutos más, con cuerpos de dos, tres y cuatro centros; con seis, nunca.
+- Con un solo centro anda la red de siempre, sin un minuto más de práctica. Con varios, otra igual: partió de ella y practicó 28 minutos más, con cuerpos de dos, tres y cuatro centros; con seis, nunca.
 - 192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba.
 - Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba.
 - En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas. 43 de los 192 son como los que practicó, con otras medidas; los demás, no.
@@ -262,7 +262,7 @@ Cuántos andan, de 192:
 | La fórmula, todos | 179 | 192 | 192 |
 
 - La red de antes no sabía hacerlo: de los 159 sorteados con varios centros, con uno solo viendo la luz andaban 5, y ahora andan 142.
-- Practicó 29 minutos más imitando a la de antes, que los movía con todos los centros viendo la luz.
+- Practicó 28 minutos más imitando a la de antes, que los movía con todos los centros viendo la luz.
 - Con cuerpos de hasta tres centros no bastaba: el de seis andaba en 130 de 192. Practicando lo mismo que esta, pero sin los de cuatro, en 152. Con tres, ningún centro practica oír el aviso de uno que tampoco la ve y pasárselo a otro. Con cuatro, sí. Es un entrenamiento de cada tipo.
 - A una fórmula le basta una regla de una línea que repita el rumbo.
 - La red de varios centros va aparte y no sustituye a la de la página: volcada se levanta 342 veces de 384, y la de siempre, 361. Antes de entrenarla habíamos escrito que para cambiarla tenía que llegar a 350.
@@ -305,5 +305,5 @@ Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../../cuerpo/ent
   - Con otra fórmula para las patas sueltas se vuelven a montar 100 de 100 veces, en 9,6 segundos de mediana (esta, 6,7).
   - Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.
 - Con las cinco patas al mismo lado no anda: 1 de 192. Con una del revés, 128. Y con tres patas, aunque las practicó, solo 52 van de pie y a medio metro por segundo o más; con cuatro, 180.
-- Si el cuerpo se va y no espera a su pata, 6 de 100 no lo alcanzan en 40 segundos.
+- Si el cuerpo se va y no espera a su pata, 6 de 100 no lo alcanzan en 40 segundos. Es con las ayudas de la página; sin ellas, 45.
 - No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados 9 segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.

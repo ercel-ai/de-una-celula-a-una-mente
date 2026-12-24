@@ -3,7 +3,8 @@ a otros tamaños) y cuánto costó. Escribe ficha.json, junto a este fichero.
 
     python3 ficha.py [carpeta]
 
-carpeta: donde están x-*.csv, z-26.csv, z-34.csv y z-42.csv; si no se dice, medidas/.
+carpeta: donde están x-*.csv, z-26.csv, z-34.csv, z-42.csv y los de la regla afinada (z-26-afinada.csv
+y los demás); si no se dice, medidas/.
 """
 
 import csv
@@ -15,7 +16,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 # Configuraciones, como las escribe medirg.cpp en los CSV
 RED = "g:r/qg.bin:1200"
 RED_SOLA = "g:r/qg.bin:0"
-REGLA = "regla:.3:8:16"
+REGLA = "regla:.6:8:256"
 PRESA = "g:r/qg.bin:400"
 LIMITE = 600  # turnos: dos minutos
 
@@ -51,11 +52,11 @@ def main():
 
     # mundos medianos, 34 x 20; pequeños, 26 x 16; mayores, 42 x 26
     red_34, n_34 = cuenta(en("z-34.csv"), RED)
-    regla_34, _ = cuenta(en("z-34.csv"), REGLA)
+    regla_34, _ = cuenta(en("z-34-afinada.csv"), REGLA)
     red_26, n_26 = cuenta(en("z-26.csv"), RED)
-    regla_26, _ = cuenta(en("z-26.csv"), REGLA)
+    regla_26, _ = cuenta(en("z-26-afinada.csv"), REGLA)
     red_42, _ = cuenta(en("z-42.csv"), RED)
-    regla_42, _ = cuenta(en("z-42.csv"), REGLA)
+    regla_42, _ = cuenta(en("z-42-afinada.csv"), REGLA)
     sola = [cuenta(en(f"x-{semilla}.csv"), RED_SOLA) for semilla in (424301, 424302, 424303)]
     caza_sola, n_sola = (sum(numeros) for numeros in zip(*sola))
     print(
@@ -72,7 +73,7 @@ def main():
         falla=[
             f"Cuanto mayor es el mundo, más se le escapa: de {n_34} partidas caza {red_26} en"
             f" mundos de 26 por 16 casillas, {red_34} en los de 34 por 20 y {red_42} en los de 42"
-            f" por 26. La regla, {regla_26}, {regla_34} y {regla_42}.",
+            f" por 26. La regla, {regla_26}, {regla_34} y {regla_42}: en los mayores gana ella.",
             f"Sin imaginar, la red sola caza {caza_sola} de {n_sola}.",
             "La red se ha entrenado una sola vez: no sabemos cuánto cambiaría al repetirlo.",
             "No sabemos cuántas de las que se le escapan se podían cazar: haría falta la solución"

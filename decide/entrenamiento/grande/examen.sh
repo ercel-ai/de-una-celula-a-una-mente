@@ -1,6 +1,6 @@
 #!/bin/bash
 # El examen de criterio.txt: la red contra las reglas, con las mismas semillas, mundos y partidas
-# que se pasaron. Unos 50 minutos en cuatro núcleos.
+# que se pasaron. Unas dos horas en cuatro núcleos.
 #   bash examen.sh carpeta [red.bin]
 #   carpeta: donde deja los CSV, uno por examen, y los mundos. red.bin: final-pagina.bin, si no se
 #   dice. Las rutas, desde la carpeta de este guion.
@@ -44,3 +44,13 @@ done
 examina z-34.csv 16 2 790 34 20 "$titular" "g:$red:400"
 examina z-26.csv 16 2 791 26 16 "$titular" "g:$red:400"
 examina z-42.csv 16 2 792 42 26 "$titular" "g:$red:400"
+
+# La regla que se afinó después (afina.sh), en las mismas salidas
+afinada=regla:.6:8:256
+for semilla in 424301 424302 424303; do
+  TRAZA=1 examina "x-afinada-$semilla.csv" 20 4 "$semilla" 30 18 "$afinada" "g:$red:400"
+  TRAZA=1 examina "y-afinada-$semilla.csv" 20 4 "$semilla" 30 18 "$afinada" "$presas"
+done
+examina z-34-afinada.csv 16 2 790 34 20 "$afinada" "g:$red:400"
+examina z-26-afinada.csv 16 2 791 26 16 "$afinada" "g:$red:400"
+examina z-42-afinada.csv 16 2 792 42 26 "$afinada" "g:$red:400"

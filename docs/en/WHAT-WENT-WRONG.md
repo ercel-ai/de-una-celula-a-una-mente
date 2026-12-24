@@ -110,7 +110,7 @@ Not everything worked either. When tipped over, the new network gets up 342 time
 
 The network that catches 479 of 480 learned in worlds of about 150 squares. Taken to larger ones, with more hunters, it collapsed: against itself it caught the prey in 2 games of 16, and the hand-written rule, in 16 of 16. It had not learned to hunt, but to hunt there.
 
-Another one was trained from scratch, and the first, 24 minutes long, learned to escape better than to hunt: 1 of 16. It really learned when it was given 32 measurements of the whole and searched deeply on only one move out of three. Once it beat our rule, before boasting we looked for a better rule, one that looks at how the prey will answer. Against the same prey it catches 143 of 240, and the earlier one, 99. It is the one we quote. The five runs and what each one gave, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
+Another one was trained from scratch, and the first, 24 minutes long, learned to escape better than to hunt: 1 of 16. It really learned when it was given 32 measurements of the whole and searched deeply on only one move out of three. Once it beat our rule, before boasting we looked for a better rule, one that looks at how the prey will answer. Against the same prey it caught 143 of 240, and the earlier one, 99. That was not enough either: a jury saw that we had not tuned it as hard as our own. Comparing 256 moves instead of 16, and with another weight, it catches 173. We searched twice, separately and in other worlds, and the same setting came out. That is the one we quote. The five runs and what each one gave, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
 
 ## The lead over PyTorch was half of what we said
 

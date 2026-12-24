@@ -51,8 +51,8 @@ No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a tra
 |---|---|---|---|---|
 | Cazar a una presa perfecta, el doble de rápida | 480 | 479 | una regla a mano, 464; otra más lista, 476 | la red, por poco |
 | Lo mismo, sin imaginar: mirando un solo paso | 480 | 447 | la primera regla, que también mira uno, 464 | la regla |
-| Otra red, en un mundo mayor que no podemos resolver | 240 | 211 | nuestra mejor regla, 143 | la red |
-| Lo mismo, en uno todavía mayor | 32 | 1 | la misma regla, 5 | ninguna: casi todas se escapan |
+| Otra red, en un mundo mayor que no podemos resolver | 240 | 211 | nuestra mejor regla, 173 | la red |
+| Lo mismo, en uno todavía mayor | 32 | 1 | la misma regla, 9 | ninguna: casi todas se escapan |
 
 No demuestra que la red se baste: necesita imaginar 1.200 futuros por jugada, y se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre 398 y 415, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).
 

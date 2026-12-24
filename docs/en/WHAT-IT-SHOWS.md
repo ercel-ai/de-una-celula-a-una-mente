@@ -33,7 +33,7 @@ A future is one simulation of the search, as in AlphaZero: it goes a few moves a
 
 The build that runs on the page, WebAssembly with rounded weights to cut the download, wins 476 in the same exam.
 
-**And if it cannot be solved?** In a world almost three times as large, with six hunters and a prey three times as fast, it would take thousands of trillions of positions. Another network was trained from scratch for that. Here the gap is wider: it catches <!--grande-red-->211 of 240<!--/grande-red-->, and the best rule we have managed to write, sought on purpose to make it hard, <!--grande-regla-->143<!--/grande-regla-->. Two warnings. The prey is not perfect: the same network moves it, with fewer futures. And there is a limit: in even larger worlds, 42 by 26 squares, the network no longer catches more than the rule ([every measurement](results/the-hunter.md#in-a-world-we-cannot-solve)).
+**And if it cannot be solved?** In a world almost three times as large, with six hunters and a prey three times as fast, it would take thousands of trillions of positions. Another network was trained from scratch for that. Here the gap is wider: it catches <!--grande-red-->211 of 240<!--/grande-red-->, and the best rule we have managed to write, sought and tuned on purpose to make it hard, <!--grande-regla-->173<!--/grande-regla-->. Two warnings. The prey is not perfect: the same network moves it, with fewer futures. And there is a limit: the larger the world, the smaller the lead, and in those of 42 by 26 squares the rule wins, 9 to 1 out of 32 games ([every measurement](results/the-hunter.md#in-a-world-we-cannot-solve)).
 
 ![Who hunts in a world we cannot solve](figures/grande.svg)
 
@@ -51,7 +51,7 @@ It was not always so: in the first version the messages were useless, and our ow
 
 **What the network does and the formulas do not** is manage without a shared clock and without every leg knowing the heading and which legs are missing, with the same numbers in every part. The centre is also told how many legs it has left, but not which ones, and the first segment of a loose leg, where its body is.
 
-**Its body can be changed.** With a single centre and up to twelve legs it walks without any more practice. With several centres, only one sees the light, and it has to tell the others: for that it practised for 29 more minutes, with bodies of up to four. Out of 192 randomly drawn bodies it walks in 167. Before that practice, in 30; with the messages cut, in none. With six centres in a row, which it never practised, it walks in 190 out of 192. The formula can do it too, if it gets one more line that repeats the heading from centre to centre: 179 and 192. With all the legs on the same side it cannot: 1 out of 192. And with only three legs, which it did practise, 52.
+**Its body can be changed.** With a single centre and up to twelve legs it walks without any more practice. With several centres, only one sees the light, and it has to tell the others: for that it practised for 28 more minutes, with bodies of up to four. Out of 192 randomly drawn bodies it walks in 167. Before that practice, in 30; with the messages cut, in none. With six centres in a row, which it never practised, it walks in 190 out of 192. The formula can do it too, if it gets one more line that repeats the heading from centre to centre: 179 and 192. With all the legs on the same side it cannot: 1 out of 192. And with only three legs, which it did practise, 52.
 
 ## The drawer: it learns what a good drawing is
 

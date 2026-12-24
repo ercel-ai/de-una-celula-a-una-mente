@@ -344,10 +344,6 @@
 "If it loses three legs at once, # of # almost stop."
 ],
 [
-"Si el cuerpo se va y no espera a su pata, # de # no lo alcanzan en # segundos.",
-"If the body leaves without waiting for its leg, # out of # do not catch up within # seconds."
-],
-[
 "No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados # segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.",
 "It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after # seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay."
 ],
@@ -1444,14 +1440,6 @@
 "Our best hand-written rule: it looks at how the prey will answer"
 ],
 [
-"La regla de antes, que no lo mira",
-"The earlier rule, which does not"
-],
-[
-"La regla de antes, imaginando # futuros",
-"The earlier rule, imagining # futures"
-],
-[
 "La red, mirando un solo paso",
 "The network, looking a single step ahead"
 ],
@@ -1518,10 +1506,6 @@
 [
 "Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno. El # ya lo llevaba; los otros dos se probaron en el propio examen, así que # es la mejor de tres. En esos otros # mundos la red gana #.",
 "It is a rule written later, for the large world. The weight is what being close counts for against ground. It already carried the #; the other two were tried on the exam itself, so # is the best of three. In those # other worlds the network wins #."
-],
-[
-"En el mundo grande de la película, la salida está elegida para que la caza quepa en la escena.",
-"In the large world of the film, the start is chosen so that the hunt fits in the scene."
 ],
 [
 "Tres de los cinco motores de la página (el de la manada que anda, el de la que dibuja y el del mundo pequeño de la que caza), recompilados desde el código fuente, salen iguales byte a byte.",
@@ -1822,10 +1806,6 @@
 [
 "*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.*",
 "*Damage: in at most three out of ten practice runs, a disc is erased before going on.*"
-],
-[
-"Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio # de cada # células arrancadas, frente a #.",
-"Both have long memory: only the damage changes. Out of every #2 cells torn off, #1 come back, against #3."
 ],
 [
 "`entrenamiento/comprueba.cpp` tiene la red y la regla de dormirse programadas otra vez, sin instrucciones especiales, y otras heridas: un círculo de # células de radio en el paso #, en # letras por red. El parecido:",
@@ -2540,10 +2520,6 @@
 "There are # games in # new worlds, with the same starts for everyone and a two-minute limit."
 ],
 [
-"El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las # partidas de la red y de la mejor regla duran los mismos turnos.",
-"The criterion was written beforehand and the exam was run once. Repeated later on another machine, the # games of the network and of the best rule last the same turns."
-],
-[
 "Salida a salida, quién la caza",
 "Start by start, who catches it"
 ],
@@ -2584,8 +2560,8 @@
 "A program that searches without a network"
 ],
 [
-"Cuanto mayor es el mundo, más se le escapa, y en el mayor la red ya no le gana a la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).",
-"The larger the world, the more often it escapes, and in the largest one the network no longer beats the rule. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md)."
+"Cuanto mayor es el mundo, más se le escapa, y en el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).",
+"The larger the world, the more often it gets away, and in the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md)."
 ],
 [
 "Lo repetido: medido y entrenado otra vez",
@@ -2918,5 +2894,37 @@
 [
 "Se han entrenado una sola vez: no sabemos cuánto cambiarían.",
 "Trained only once: we do not know how much they would change."
+],
+[
+"El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.",
+"The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look ahead last the same turns."
+],
+[
+"La regla se afinó después del examen, porque un jurado vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas por separado, en otros mundos y con # ajustes cada una, eligieron el mismo: compara # jugadas, y no #. Por el examen han pasado cuatro ajustes, que cazan #, #, # y #. Se cita el que más, que es el que eligieron las dos.",
+"The rule was tuned after the exam, because a jury saw that we had not given it the same treatment as the network. Two separate searches, in other worlds and with # settings each, chose the same one: it compares # moves, not #. Four settings have been through the exam, and they catch #, #, # and #. We quote the best one, which is the one both searches chose."
+],
+[
+"La misma regla, antes de afinarla",
+"The same rule, before tuning it"
+],
+[
+"Una regla anterior, que no lo mira",
+"An earlier rule, which does not look at that"
+],
+[
+"La anterior, imaginando # futuros",
+"The earlier one, imagining # futures"
+],
+[
+"Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio # de cada # células arrancadas, frente a #. La que solo practicó crecer repone #, pero luego se deshace.",
+"Both have long memory: only the damage changes. Out of every #2 cells torn off, #1 come back, against #3. The one that only practised growing puts back #4, but then falls apart."
+],
+[
+"Si el cuerpo se va y no espera a su pata, # de # no lo alcanzan en # segundos. Es con las ayudas de la página; sin ellas, #.",
+"If the body leaves without waiting for its leg, # out of # do not catch up within # seconds. That is with the page's help; without it, #."
+],
+[
+"En el mundo grande de la película, la salida está elegida: la red la caza y la regla, en dos minutos, no. En el examen pasa en # salidas de #; al revés, en #.",
+"In the large world of the film, the start is a chosen one: the network catches the prey and the rule, in two minutes, does not. In the exam that happens in # starts of #; the other way round, in #."
 ]
 ]
