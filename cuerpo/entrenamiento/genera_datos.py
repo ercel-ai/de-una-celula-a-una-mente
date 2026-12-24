@@ -1,5 +1,5 @@
 # Junta lo medido (d_*.json, montaje/ y los cuadernos del entrenamiento) en datos.js, los datos del respaldo. python3 genera_datos.py [salida.js]
-import re,sys
+import os,re,sys
 from rutas import J,busca,SALIDA
 ex,su,cu,cz,po,pa,co,ct,pv=[J('d_%s.json'%n) for n in 'examen suelos curva cruzadas posturas pasos corta controles primera'.split()]
 FA=J('RED.json');MO=lambda n:J('mon/%s.json'%n,'%s.json'%n);N=192;NV=96
@@ -95,7 +95,7 @@ D=dict(frase='Aprende a andar y se vuelve a montar.',
   pasos=dict(que='En un solo cuerpo, qué patas pisan, 30 veces por segundo durante 5 segundos',antes=pa['pasos']['antes'],despues=pa['pasos']['despues'],quitada=pa['pasos']['quitada'])),
  falla=falla,
  coste=dict(minutos=round(MIN),minutosExtra=round(MC,1),nucleos=4,nota=FA['notaCoste'],maquina='cuatro núcleos de un procesador de servidor, sin tarjeta gráfica',numeros=8690,kb=17,multiplicaciones=dict(porCriatura=round(cuenta['porCriatura']),red=round(cuenta['red']),resto=round(cuenta['resto']),fisica=round(cuenta['resto']),que='por decisión de una criatura de 5 patas, 30 decisiones por segundo; contadas una a una. «fisica» incluye también los sentidos y la memoria de cada pieza')),
- fuentes=['Repetir la misma red en cada pieza del cuerpo: Pathak y otros (NeurIPS 2019) y Huang, Mordatch y Pathak (ICML 2020).','Hablar solo con los vecinos: Mordvintsev y otros (Distill, 2020).','El método de aprendizaje, PPO, que prueba, puntúa y corrige la red a pasos cortos: Schulman y otros (2017). Con muchas copias a la vez: Rudin y otros (2021).','Imitar a una red que sabe más para aprender a arreglarse con menos: Lee y otros (Science Robotics, 2020).','La física: pasos pequeños de Macklin y otros (2019) y uniones blandas de Erin Catto (2024).','Los datos: medidos con datos.mjs, montaje.mjs y cuentas/cuenta.sh, en entrenamiento/, sobre el mismo motor que corre en la página. Registros en entrenamiento/registros/.'])
+ fuentes=['Repetir la misma red en cada pieza del cuerpo: Pathak y otros (NeurIPS 2019) y Huang, Mordatch y Pathak (ICML 2020), que ya vieron que así anda en cuerpos que no practicó.','Hablar solo con los vecinos: Mordvintsev y otros (Distill, 2020).','El método de aprendizaje, PPO, que prueba, puntúa y corrige la red a pasos cortos: Schulman y otros (2017). Con muchas copias a la vez: Rudin y otros (2021).','Imitar a una red que sabe más para aprender a arreglarse con menos: Lee y otros (Science Robotics, 2020).','La física: pasos pequeños de Macklin y otros (2019) y uniones blandas de Erin Catto (2024).','Los datos: medidos con datos.mjs, montaje.mjs y cuentas/cuenta.sh, en entrenamiento/, sobre el mismo motor que corre en la página. Registros en entrenamiento/registros/.'])
 # lo que se levanta y lo que aguanta recién perdida una pata, cuerpo a cuerpo, para los interruptores de la página
 UNA=abre('controles/marcha-a-mano/red-sin-una-pata.json');TRES=lambda k:'sorteados_'+k if 'sorteados_'+k in ER else 'suelo_'+k
 D['volcada']=dict(umbral=VA,pie=PIE,que='Empieza volcada, de lado o boca abajo: 6 segundos para levantarse y arrancar, y se mide durante 10. Aprueba si va a medio metro por segundo o más y está de pie nueve de cada diez instantes. %d cuerpos sorteados; se les pide 1 metro por segundo'%N,
@@ -105,6 +105,9 @@ D['sinUnaPata']=dict(umbral=.5,que='Recién perdida una pata: andan, se les arra
   numeros=[round(float(x),3) for x in re.findall(r'(-?[\d.]+)f',open(AQUI+'controles/marcha-18/relevo.h').read().split('=')[1])],**{n:ER[TRES(k)]['valores'] for n,k in (('llano','5'),('una','quita1'),('volcada','volcada'))},
   medias={n:dict(marcha=ER[TRES(k)]['media'],marchaParados=ER[TRES(k)]['parados'],red=V(TRES(k),{**ex,**su})['media'],redParados=V(TRES(k),{**ex,**su})['parados']) for n,k in (('llano','5'),('una','quita1'),('dos','quita2'),('colinas','colinas'),('escalones','escalones'),('volcada','volcada'))}),
  volcada=V('sorteados_volcada')['valores'])
+# los cuerpos que nunca practicó: los mide libre/mide.mjs
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'libre'));import datos_raros
+D={'raros':datos_raros.datos(),**D}
 s='// Datos medidos de «La que anda». Los escribe genera_datos.py a partir de lo que miden datos.mjs y montaje.mjs, en entrenamiento/, y de los cuadernos.\n(window.DATOS??={}).cuerpo='+__import__('json').dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'
 assert not re.search('[—–·]',s)
 open(sys.argv[1] if len(sys.argv)>1 else SALIDA+'datos.js','w').write(s);print(len(s),'letras,',len(pts),'puntos')

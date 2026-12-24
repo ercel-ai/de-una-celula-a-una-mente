@@ -445,3 +445,99 @@
 .cuerpo-tabla td {
   white-space: nowrap;
 }
+.cuerpo-voz b.cuerpo-llano {
+  font-weight: inherit;
+  color: inherit;
+}
+.cuerpo-taller[hidden] {
+  display: none;
+}
+.cuerpo-montando > .cuerpo-botones,
+.cuerpo-montando > label,
+.cuerpo-montando > input {
+  display: none !important;
+}
+.cuerpo-taller {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  align-items: center;
+}
+.cuerpo-cuenta {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cuerpo-cuenta > span {
+  min-width: 5.6em;
+  text-align: center;
+  white-space: nowrap;
+}
+.cuerpo-mandos .cuerpo-cuenta button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #2f4391;
+  border-radius: 50%;
+  background: #0a0423b3;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--hielo);
+  padding: 0 0 3px;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.cuerpo-mandos .cuerpo-cuenta button:hover {
+  background: #1a2766;
+}
+.cuerpo-mandos .cuerpo-cuenta button:active {
+  background: var(--azul);
+  color: #fff;
+}
+.cuerpo-mandos .cuerpo-cuenta button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
+.cuerpo-taller .cuerpo-botones {
+  flex: 1 1 100%;
+}
+@media (max-width: 700px) {
+  .cuerpo-taller .cuerpo-botones button {
+    padding: 0 8px;
+  }
+  .cuerpo-taller {
+    justify-content: space-between;
+    gap: 4px 0;
+    font-size: 15px;
+  }
+  .cuerpo-cuenta {
+    flex: 0 1 48.5%;
+    justify-content: space-between;
+  }
+  .cuerpo-cuenta > span {
+    min-width: 0;
+    flex: 1;
+  }
+  .cuerpo-mandos .cuerpo-cuenta button {
+    width: 44px;
+    height: 44px;
+  }
+}
+.cuerpo-tabla2 td {
+  white-space: nowrap;
+}
+@media (min-width: 1240px) {
+  .cuerpo-pie {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cuerpo-mandos {
+    width: min(46vw, 590px);
+  }
+  .cuerpo-voz {
+    width: min(100%, 1050px);
+  }
+}

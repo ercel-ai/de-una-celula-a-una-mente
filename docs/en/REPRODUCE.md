@@ -31,6 +31,7 @@ g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o e
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # identical
 controles/montarse/examina.sh pata   # putting itself back together with a formula, no network
+node libre/mide.mjs todas 192 20261224 raros.json && cmp raros.json libre/raros.json   # bodies it never practised; identical
 
 # The hunter: 480 games against the perfect prey (about 8 minutes)
 cd decide/entrenamiento

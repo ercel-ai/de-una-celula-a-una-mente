@@ -1421,12 +1421,15 @@ header #b-datos:hover {
     font-size: 13px;
   }
   .abre i {
-    grid-template-rows: repeat(2, 6px);
-    gap: 4px 3px;
+    grid-template-rows: repeat(3, 5px);
+    gap: 3px;
   }
   .abre u {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
+  }
+  .abre u:only-child {
+    grid-row: 1/4;
   }
   .ir {
     padding: 0 13px;
@@ -1489,9 +1492,6 @@ header #b-datos:hover {
   }
   .abre b {
     font-size: 14px;
-  }
-  .abre i {
-    grid-template-rows: repeat(2, 5px);
   }
   .abre u {
     width: 5px;

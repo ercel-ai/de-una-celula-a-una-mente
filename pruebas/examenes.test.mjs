@@ -2,9 +2,11 @@
 // escribe, con su programa en C++ y los mismos pesos. No sustituyen a los grandes
 // (docs/RESULTADOS.md): avisan si un cambio estropea lo que las redes saben hacer.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import { test } from 'node:test';
-import { avx512, b64, compila, flotantes, lanza, lee, LETRAS, ruta, texto } from './comun.mjs';
+import { avx512, b64, carpeta, compila, flotantes, lanza, lee, LETRAS, ruta, texto } from './comun.mjs';
 
 /** Metros por segundo a los que 48 cuerpos de cinco patas van hacia donde se les pide, si se les pide 1. */
 async function anda(pesos, { nervio = 1, rodillas = 1, azar = 0.15 } = {}) {
@@ -98,6 +100,14 @@ test('la que dibuja: 512 dibujos que no ha visto, con el motor y los pesos de la
   const pct = bien.map((x) => (100 * x) / n);
   // el examen de 25.600 da 31,2, 55,7 y 82,2 %; con 512 el azar mueve unos 6 puntos
   [22, 46, 73].forEach((min, q) => assert.ok(pct[q] >= min, `con el ${cortes[q] * 100} % del dibujo acierta el ${pct[q].toFixed(1)} %`));
+});
+
+test('la que anda: los primeros 24 cuerpos que nunca practicó dan lo mismo que en el examen grande', () => {
+  const sale = path.join(carpeta(), 'r.json');
+  lanza('node', [ruta('cuerpo/entrenamiento/libre/mide.mjs'), 'azar', '24', '20261224', sale]);
+  const [r, grande] = [JSON.parse(fs.readFileSync(sale, 'utf8')), JSON.parse(texto('cuerpo/entrenamiento/libre/raros.json'))];
+  assert.deepEqual(r.azar.formas, grande.azar.formas.slice(0, 24));
+  for (const q of ['con', 'sin', 'mano']) assert.deepEqual(r.azar[q].valores, grande.azar[q].valores.slice(0, 24), q);
 });
 
 test('la que escribe: cada forma crece desde una célula y se recompone al borrarle un trozo', { skip: avx512 ? false : 'hace falta AVX-512' }, () => {

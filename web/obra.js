@@ -274,19 +274,36 @@ void main(){int i=gl_VertexID;float m=abs(w);
           await pausa();
           const p = this.planta(q);
           if (!p.n) continue;
-          const ant = redes.at(-1);
-          if (ant) y += ant.fondo * 0.5 + p.fondo * 0.5 + Math.min(ant.fondo, p.fondo) * 0.16;
           redes.push({
             ...p,
             nombre: q.nombre,
             ini,
             lado: p.fondo,
-            y: Math.round(y),
+            x: 0,
+            y: 0,
             alto: Math.min(26, p.fondo * 0.12),
             enc: 0,
             grande: p.n >= GRANDE,
           });
           ini += p.n;
+        }
+        // todas en el mismo suelo y a la misma escala: un número, una luz, siempre con la misma separación
+        {
+          const ch = redes.filter((r) => !r.grande),
+            al = Math.max(0, ...ch.map((r) => r.fondo)),
+            an = ch.reduce((a, r) => a + r.ancho, 0) + 56 * Math.max(0, ch.length - 1);
+          let x = -an / 2;
+          for (const r of ch) {
+            r.x = Math.round(x + r.ancho / 2);
+            x += r.ancho + 56;
+          }
+          y = al * 0.5 + 70;
+          for (const r of redes)
+            if (r.grande) {
+              r.y = Math.round(y + r.fondo * 0.5);
+              y += r.fondo + 70;
+            }
+          this.fila = [an, al];
         }
         const buf = new ArrayBuffer(ini * 8),
           d = new Int16Array(buf);
@@ -334,9 +351,10 @@ void main(){int i=gl_VertexID;float m=abs(w);
         this.redes = redes;
         this.N = ini;
         this.R = Math.max(...this.redes.map((r) => r.lado)) * 0.42;
-        const f = this.redes.at(-1);
-        this.largo = f.y + f.lado * 0.5 + this.redes[0].lado * 0.5;
-        this.medio = (f.y + f.lado * 0.5 - this.redes[0].lado * 0.5) / 2;
+        const f = this.redes.at(-1),
+          b0 = this.fila[1] * 0.5;
+        this.largo = f.y + f.lado * 0.5 + b0;
+        this.medio = (f.y + f.lado * 0.5 - b0) / 2;
         this.anchura = Math.max(...this.redes.map((r) => r.ancho));
         this.bola = [0, this.medio, this.R * 1.6];
       },
@@ -352,8 +370,29 @@ void main(){int i=gl_VertexID;float m=abs(w);
           q = r[k],
           v = innerWidth / innerHeight < 0.8,
           u = Math.min(1, this.dt / 6);
+        const caben = (w, h) => {
+          const a = innerWidth / innerHeight;
+          return (
+            (1.12 * Math.max(w / (a * (a < 0.8 ? 0.86 : 0.8)), h / (a < 0.8 ? 0.46 : 0.56))) / FOV
+          );
+        };
         if (this.paso === 0 && this.dt < 1.5)
-          return { z: this.lejos(q.lado), x: 0, y: q.y - q.lado * 0.06, cz: 0, yaw: 0, pit: 0 };
+          return { z: this.lejos(q.lado), x: q.x, y: q.y - q.lado * 0.06, cz: 0, yaw: 0, pit: 0 };
+        // las demás pequeñas, al lado de la primera y sin cambiar de escala
+        if (this.paso && this.paso < n && !q.grande) {
+          const x0 = r[0].x - r[0].ancho / 2,
+            x1 = q.x + q.ancho / 2,
+            al = Math.max(...r.slice(0, k + 1).map((e) => e.lado)),
+            w = Math.min(1, this.dt / 3.4);
+          return {
+            z: caben(x1 - x0, al),
+            x: (x0 + x1) / 2,
+            y: q.y - al * (v ? 0.16 : 0.12),
+            cz: 0,
+            yaw: 0.1 - 0.16 * w,
+            pit: 0.5 - 0.08 * w,
+          };
+        }
         if (this.paso < n && q.grande) {
           const w = Math.min(1, this.dt / 6),
             e = 0.35 * w + 0.65 * w * w * (3 - 2 * w);
@@ -369,21 +408,23 @@ void main(){int i=gl_VertexID;float m=abs(w);
         if (this.paso < n)
           return {
             z: q.lado * (v ? 1.05 : 0.74),
-            x: 0,
+            x: q.x,
             y: q.y - q.lado * (0.12 - 0.2 * u),
             cz: q.lado * (v ? -0.1 : -0.03),
             yaw: 0.42 - 0.5 * u,
             pit: 1.12 - 0.1 * u,
           };
-        if (this.paso === n)
+        if (this.paso === n) {
+          const w = u * u * (3 - 2 * u);
           return {
-            z: Math.max(this.largo * (v ? 0.92 : 0.66), this.anchura * (v ? 1.5 : 0.74)),
-            x: 0,
-            y: this.medio - this.largo * (0.12 - 0.08 * u),
+            z: Math.max(this.largo * (v ? 1.7 : 1.6), this.anchura * (v ? 2.2 : 1.0)),
+            x: v ? 0 : -this.anchura * 0.2,
+            y: this.medio - this.largo * (v ? 0.21 : 0.13),
             cz: 0,
-            yaw: -0.62 + 0.5 * u,
-            pit: 1.2 - 0.1 * u,
+            yaw: -0.34 + 0.4 * w,
+            pit: 0.92 - 0.16 * w,
           };
+        }
         const b = this.bola;
         if (this.paso === n + 1)
           return {
@@ -445,7 +486,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const r = this.redes[k],
           L = r.lado,
           c = L >> 1;
-        return [(j % L) - c, r.y + c - Math.floor(j / L), 0];
+        return [r.x + (j % L) - c, r.y + c - Math.floor(j / L), 0];
       },
       recibe() {
         this.cultiva = this.rasgado = false;
@@ -468,6 +509,54 @@ void main(){int i=gl_VertexID;float m=abs(w);
           tono[i] = r.bl[0].v[j] > 0 ? 0.8 : 0.15;
         }
         return { n, xyr, tono };
+      },
+      // el nombre de cada red, a sus pies. Desde lejos, las tres pequeñas no caben y llevan uno para todas
+      rotula() {
+        let c = this.rot;
+        if (!c) {
+          c = this.rot = document.createElement('div');
+          c.id = 'fin-rot';
+          c.setAttribute('aria-hidden', 'true');
+          $('fin-voz').after(c);
+        }
+        const n = this.redes.length,
+          p = this.paso,
+          l = [];
+        if (p > 0 && p < n && !this.redes[p].grande)
+          for (let i = 0; i <= p; i++) {
+            const r = this.redes[i];
+            l.push([NOMBRE[r.nombre], num(r.n), [r.x, r.y - r.fondo * 0.5, 0], r.enc, 14]);
+          }
+        if (p === n && n > 1) {
+          const ch = this.redes.filter((r) => !r.grande),
+            g = this.redes.find((r) => r.grande),
+            e = sale((this.dt - 1.2) / 1.4);
+          if (ch.length)
+            l.push([
+              ch.length > 1 ? 'Las otras tres' : NOMBRE[ch[0].nombre],
+              num(ch.reduce((a, r) => a + r.n, 0)),
+              [0, -this.fila[1] * 0.5, 0],
+              e,
+              10,
+            ]);
+          if (g) l.push([NOMBRE[g.nombre], num(g.n), [0, g.y + g.fondo * 0.5, 0], e, -1]);
+        }
+        while (c.children.length < 4) c.append(document.createElement('p'));
+        [...c.children].forEach((e, i) => {
+          const q = l[i];
+          if (!q) {
+            e.style.opacity = 0;
+            return;
+          }
+          const t = q[0] + '<b>' + q[1] + '</b>';
+          if (e.dataset.h !== t) {
+            e.dataset.h = t;
+            e.innerHTML = t;
+          }
+          const s = this.pantalla(q[2]);
+          e.style.opacity = Math.max(0, Math.min(1, q[3] * 2 - 0.6));
+          e.style.transform = `translate(${s[0].toFixed(1)}px,${Math.max(q[4] < 0 ? (innerWidth < 700 ? 104 : 92) : 0, s[1] + q[4]).toFixed(1)}px) translate(-50%,${q[4] < 0 ? '-130%' : '0'})`;
+        });
       },
       dice(h) {
         const e = $('fin-voz');
@@ -498,7 +587,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         } else if (this.paso === r.length)
           this.dice(
             r.length > 1
-              ? `Todo lo que han aprendido está<br>en estos <b>${num(this.N)}</b> números.`
+              ? `Las cuatro, a la misma escala.<br>En total, <b>${num(this.N)}</b> números.`
               : 'Todo lo que ha aprendido está<br>en estos números.',
           );
         else if (this.paso === r.length + 1)
@@ -551,12 +640,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const n = this.redes.length;
         return this.paso < n
           ? this.redes[this.paso].grande
-            ? 6.5
+            ? 5.6
             : this.paso
-              ? 4.6
+              ? 3.4
               : 6.2
           : this.paso === n
-            ? 5.5
+            ? 6.2
             : this.paso === n + 1
               ? 5.5
               : this.paso === n + 2
@@ -657,6 +746,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           } else if (!this.logo) this.cultiva = false;
           if (this.cultiva) V.simbolo.anda(dt);
         }
+        this.rotula();
         if (!V.mudo) this.pinta();
       },
       pinta() {
@@ -665,7 +755,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           n = this.redes.length,
           k = this.paso === n + 3 ? sale(this.dt / 2.6) : 0,
           ve = this.redes.map((r, i) =>
-            r.enc > 0 && (this.paso >= n || Math.abs(i - this.paso) < 2)
+            r.enc > 0 && (this.paso >= n || !r.grande || Math.abs(i - this.paso) < 2)
               ? Math.floor(r.grande ? Math.min(r.n, this.tope) : r.n)
               : 0,
           ),
@@ -700,7 +790,9 @@ void main(){int i=gl_VertexID;float m=abs(w);
           tp = Math.max(1.6, ((0.34 * c.foco[1]) / this.cam.z) * V.RH);
         gl.uniform1f(
           u.brillo,
-          1.15 * Math.min(2.6, Math.max(1, 2.6 / (((0.4 * c.foco[1]) / this.cam.z) * V.RH))),
+          1.15 *
+            (1 + 1.1 * (this.onda || 0)) *
+            Math.min(2.6, Math.max(1, 2.6 / (((0.4 * c.foco[1]) / this.cam.z) * V.RH))),
         );
         gl.uniform1f(
           u.brilloE,
@@ -717,7 +809,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         this.redes.forEach((r, i) => {
           if (!ve[i]) return;
           const e = this.elegido;
-          gl.uniform2f(u.sitio, 0, r.y);
+          gl.uniform2f(u.sitio, r.x, r.y);
           gl.uniform2f(u.lado, r.ancho, r.fondo);
           gl.uniform1f(u.alzado, r.alto);
           gl.uniform1f(u.masa, r.grande ? this.masa : 0);
@@ -769,7 +861,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         if (s > 0)
           for (let k = 0; k < Math.min(this.paso + 1, this.redes.length); k++) {
             const q = this.redes[k],
-              X = Math.round(c.ojo[0] + r[0] * s),
+              X = Math.round(c.ojo[0] + r[0] * s - q.x),
               Y = Math.round(c.ojo[1] + r[1] * s - q.y);
             let o = 0;
             for (const b of q.bl) {
@@ -1036,6 +1128,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
               const t = (await pesosDe(n)).map((q) => q.valores);
               if (t.length) l.push({ nombre: n, trozos: t });
             }
+          const cu = (q) => q.trozos.reduce((a, v) => a + v.length, 0);
+          l.sort((a, b) => (cu(a) >= GRANDE) - (cu(b) >= GRANDE));
           await fin.datos(l);
         } finally {
           juntando = null;
@@ -1165,7 +1259,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
             V.turno = () => {};
             if (oye) ponOido(n);
           }
-          pieza(n).arranca({ solo, alAcabar: pasa });
+          pieza(n).arranca({ solo, otro: n === 'cuerpo', alAcabar: pasa });
           yendo = false;
           adelanta(n);
           if (pequeno)
@@ -1515,7 +1609,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         secs[n].classList.add('ve');
         V.turno = () => {};
         if (oye) ponOido(n);
-        P[n].arranca({ solo, alAcabar: pasa });
+        P[n].arranca({ solo, otro: n === 'cuerpo', alAcabar: pasa });
         adelanta(n);
       };
     };

@@ -1297,7 +1297,7 @@
               sep(pa(C.sinUnaPata.volcada || [])),
             ],
           ].filter((b) => b[2].length && (ancha() || b[0] !== 'Sin una pata')),
-          `Los 36 números salen de doce minutos de búsqueda en la misma física. Lo de la red no es correr más: es que ninguna pieza manda ni hay reloj común, y que desmontada se vuelve a montar en la mitad de tiempo que otra fórmula. Cada luz es un cuerpo, ${n} por grupo.`,
+          `Los 36 números salen de doce minutos de búsqueda en la misma física. Lo de la red no es correr más: es que ninguna pieza manda ni hay reloj común, y que desmontada se vuelve a montar antes que otra fórmula: 6,7 segundos de mediana contra 9,6. Cada luz es un cuerpo, ${n} por grupo.`,
         );
       if (dc?.valoresSin && PV?.valoresSin) {
         const B3 = [
@@ -1558,6 +1558,279 @@
         pie: 'Cada luz es un cuerpo. Sin rellenar: casi parado. Todo se mide con algo de azar en los gestos, como en la página. Sin él, tras practicar casi se paran 79 de 192.',
         tabla: tabC,
       });
+      // cuerpos que nunca practicó: cada uno, dibujado con luces desde arriba. Los del examen y, si se pide, otros sorteados en el aparato de quien mira
+      const RA = C.raros;
+      if (RA?.azar?.formas) {
+        const lee = (RA.memo ??= (f) => {
+            const c = +f[0],
+              n = (f.length - 1) / 4,
+              x = [],
+              y = [],
+              de = [];
+            for (let i = 0; i < n; i++) {
+              x.push((parseInt(f.substr(1 + i * 4, 2), 36) - 648) / 100);
+              y.push((parseInt(f.substr(3 + i * 4, 2), 36) - 648) / 100);
+            }
+            // cada pata gira alrededor del centro que tiene más cerca
+            for (let i = c; i < n; i += 3) {
+              let m = 0,
+                d = 1e9;
+              for (let q = 0; q < c; q++) {
+                const e = Math.hypot(x[i] - x[q], y[i] - y[q]);
+                if (e < d - 1e-6) {
+                  d = e;
+                  m = q;
+                }
+              }
+              de.push(m);
+            }
+            return {
+              c,
+              n,
+              x,
+              y,
+              de,
+              p: (n - c) / 3,
+              w: Math.max(...x) - Math.min(...x) + 0.2,
+              h: Math.max(...y) - Math.min(...y) + 0.2,
+            };
+          }),
+          Z = RA.azar,
+          bienZ = Z.con.filter((v, k) => v >= RA.umbral && Z.conPie[k] >= RA.pie).length,
+          manoZ = Z.mano.filter((v, k) => v >= RA.umbral && Z.manoPie[k] >= RA.pie).length,
+          nuestros = {
+            t: Z.con.length,
+            f: Z.formas.map(lee),
+            con: [Z.con, Z.conPie],
+            sin: [Z.sin, Z.sinPie],
+            fi: Z.ficha,
+          },
+          peor = RA.clases.find((q) => q.id === 'lado'),
+          anda = (q, k) => q[0][k] >= RA.umbral && q[1][k] >= RA.pie,
+          AN = ancha(),
+          SO = AN ? 'Sortear otros ahora' : 'Sortear otros',
+          T1 = `Nunca practicó con estos cuerpos. Andan ${bienZ} de ${Z.con.length}.`,
+          fijo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        const rotulo = (st) => {
+          const D = st.D,
+            k = D.f.length,
+            v = st.s ? D.sin : D.con,
+            b = D.f.filter((_, i) => anda(v, i)).length;
+          tit(
+            'cuerpos',
+            D === nuestros
+              ? st.s
+                ? `Con el cable cortado, ${b ? `andan ${b}` : 'ninguno'} de ${k}.`
+                : T1
+              : k
+                ? `Recién sorteados en tu aparato. ${st.s ? 'Con el cable cortado, ' : ''}${st.s ? (b ? `andan ${b}` : 'ninguno') : `Andan ${b}`} de ${k}.`
+                : 'Sorteando cuerpos en tu aparato.',
+          );
+        };
+        escena({
+          ia: 'cuerpo',
+          id: 'cuerpos',
+          lado: 1,
+          t: T1,
+          p: AN
+            ? 'Practicó con un solo centro y de tres a seis patas iguales. Estos los sorteó el azar: hasta cuatro centros y doce patas, a veces desiguales, del revés o colgadas de otra. Es la misma red, sin un minuto más de práctica.'
+            : 'Practicó con un centro y de tres a seis patas iguales. Estos los sorteó el azar, y es la misma red, sin más práctica.',
+          ley: AN
+            ? [
+                ['', 'anda'],
+                ['s', 'no anda'],
+              ]
+            : undefined,
+          mandos: [
+            {
+              quita: [AN ? 'Sus piezas se hablan' : 'Se hablan', 'Cable cortado'],
+              pon: (v, st) => {
+                st.s = v;
+                R.forma();
+                rotulo(st);
+              },
+            },
+            {
+              boton: SO,
+              pon: async (st, b) => {
+                if (st.va) {
+                  st.va.corta?.();
+                  st.va = null;
+                  st.D = nuestros;
+                  b.textContent = SO;
+                  R.forma(0.8);
+                  return rotulo(st);
+                }
+                const yo = (st.yo = (st.yo || 0) + 1),
+                  mio = () => yo === st.yo && st.va,
+                  acaba = (t) => {
+                    st.va = null;
+                    b.textContent = t;
+                  };
+                st.va = {};
+                b.textContent = 'Parar';
+                st.D = { t: 96, f: [], con: [[], []], sin: [[], []] };
+                rotulo(st);
+                try {
+                  if (O.secs.cuerpo && !(await O.espera(O.monta('cuerpo'), 12000))) throw 0;
+                  if (!mio()) return;
+                  const pinta = (r) => {
+                    if (!mio() || !r?.con) return;
+                    st.D = {
+                      t: r.con.total,
+                      f: r.formas.map(lee),
+                      con: [r.con.valores, r.con.pie],
+                      sin: [r.sin.valores, r.sin.pie],
+                    };
+                    R.forma();
+                    rotulo(st);
+                  };
+                  R.forma(0.8);
+                  const x = O.pieza('cuerpo').examenCuerpos(pinta);
+                  st.va = x;
+                  const r = await x.fin;
+                  if (!mio()) return;
+                  pinta(r);
+                  if (!r?.con?.hechos) throw 0;
+                  acaba(SO);
+                } catch (e) {
+                  if (yo !== st.yo) return;
+                  acaba(SO);
+                  st.D = nuestros;
+                  R.forma(0.8);
+                  rotulo(st);
+                }
+              },
+            },
+          ],
+          sal(st) {
+            if (st.va) {
+              st.va.corta?.();
+              st.va = null;
+              this.mandos[1].b.textContent = SO;
+            }
+            st.yo = (st.yo || 0) + 1;
+            st.D = nuestros;
+            st.s = false;
+            const b = this.mandos[0].b;
+            b.setAttribute('aria-checked', false);
+            b.lastChild.textContent = this.mandos[0].quita[0];
+            tit('cuerpos', T1);
+          },
+          forma(z, st) {
+            const D = (st.D ??= nuestros),
+              L = z.grande
+                ? [innerWidth * 0.47, 100, innerWidth - 88, innerHeight - 100]
+                : [z.x0, z.y0, z.x1, z.y1],
+              W = L[2] - L[0],
+              H = L[3] - L[1],
+              n = D.t;
+            let co = 1,
+              la = 0;
+            for (let c = 1; c <= n; c++) {
+              const l = Math.min(W / c, H / Math.ceil(n / c));
+              if (l > la) {
+                la = l;
+                co = c;
+              }
+            }
+            const fi = Math.ceil(n / co),
+              ax = Math.min(W / co, la * 1.5),
+              ay = Math.min(H / fi, la * 1.35),
+              ox = (L[0] + L[2] - ax * (co - 1)) / 2,
+              oy = (L[1] + L[3] - ay * (fi - 1)) / 2;
+            st.q = [];
+            st.e = D.f.map((f) => Math.min(la / 2, (ax * 0.97) / f.w, (ay * 0.97) / f.h));
+            st.o = D.f.map((_, k) => [ox + ax * (k % co), oy + ay * Math.floor(k / co)]);
+            let i = 0;
+            const v = st.s ? D.sin : D.con;
+            D.f.forEach((f, k) => {
+              const e = st.e[k],
+                si = anda(v, k),
+                col = si ? 'con' : 'sin';
+              for (let j = 0; j < f.n; j++) {
+                st.q.push(k);
+                const s = j < f.c ? -1 : (j - f.c) % 3;
+                pon(
+                  i++,
+                  st.o[k][0] + f.x[j] * e,
+                  st.o[k][1] + f.y[j] * e,
+                  e * (s < 0 ? 0.21 : 0.115 - 0.02 * s),
+                  col,
+                  s < 0 ? 1 : si ? 0.95 - 0.12 * s : 0.62,
+                  1,
+                );
+              }
+            });
+            st.n = i;
+            return i;
+          },
+          // cada cuerpo mueve las patas a la velocidad que midió; el que no anduvo, casi nada
+          vive(t, z, st) {
+            if (!st.o || fijo) return;
+            const D = st.D,
+              v = (st.s ? D.sin : D.con)[0],
+              M = R.M;
+            let i = 0;
+            for (let k = 0; k < D.f.length && k < st.o.length; k++) {
+              const f = D.f[k],
+                a = Math.min(1, Math.max(0, v[k])) * 0.34,
+                [ox, oy] = st.o[k],
+                e = st.e[k];
+              i += f.c;
+              for (let p = 0; p < f.p; p++) {
+                const g =
+                    a *
+                    Math.sin(t * 9 + p * Math.PI + k * 1.7) *
+                    (f.y[f.c + p * 3] > f.y[f.de[p]] ? -1 : 1),
+                  c = Math.cos(g),
+                  s = Math.sin(g),
+                  px = f.x[f.de[p]],
+                  py = f.y[f.de[p]];
+                for (let j = 0; j < 3; j++, i++) {
+                  const x = f.x[f.c + p * 3 + j] - px,
+                    y = f.y[f.c + p * 3 + j] - py;
+                  M.x[i] = ox + (px + x * c - y * s) * e;
+                  M.y[i] = oy + (py + x * s + y * c) * e;
+                }
+              }
+            }
+          },
+          dice(i, st) {
+            const k = st.q?.[i],
+              D = st.D,
+              f = D?.f[k];
+            if (!f) return '';
+            const v = st.s ? D.sin : D.con,
+              a = D.fi?.[k],
+              x = a
+                ? [
+                    a[2] && 'cada pata de un tamaño',
+                    a[3] && 'una del revés',
+                    a[4] && 'una colgada de otra',
+                  ].filter(Boolean)
+                : [];
+            return `${f.c > 1 ? `${f.c} centros` : 'Un centro'}, ${f.p} patas${x.length ? `<br>${x.join(', ')}` : ''}<br><b>${num(Math.max(0, v[0][k]), 2)} m/s</b>, de pie el ${num(v[1][k] * 100)} % del rato`;
+          },
+          pie: AN
+            ? `Vistos desde arriba. No es mérito solo de la red: una fórmula escrita a mano, con más pistas, anda en ${manoZ}. Y hay un límite: con todas las patas al mismo lado, la red anda en ${peor.con.bien} de ${peor.casos}.`
+            : `Una fórmula a mano, con más pistas, anda en ${manoZ}. Con las patas a un solo lado, la red anda en ${peor.con.bien} de ${peor.casos}.`,
+          tabla: () =>
+            ficha(
+              { ...C },
+              `<h4>${esc(RA.pregunta)}</h4><p>${esc(RA.condiciones)}</p>${tabla(
+                ['Andan, de 192', 'La red', 'Cable cortado', 'La fórmula'],
+                RA.clases.map((q) => [
+                  esc(q.que),
+                  ...[q.con, q.sin, q.mano].map(
+                    (x) =>
+                      `${x.bien || 'ninguno'}${x.bien ? `<br><small>${num(x.media, 2)} m/s</small>` : ''}`,
+                  ),
+                ]),
+              )}${RA.montaje ? `<h4>${esc(RA.montaje.que)}</h4><p>Se rehace ${RA.montaje.bien} de ${RA.montaje.total} veces, en ${num(RA.montaje.mediana, 1)} segundos de mediana. ${esc(RA.montaje.nota)}</p>` : ''}`,
+            ),
+        });
+      }
       // desmontarla y mirar cuánto tarda en volver a estar entera
       const mj = C.examen.montaje;
       if (mj?.[2]?.valores) {
@@ -1665,7 +1938,7 @@
               v = l[i - b];
             return `${R3[k]}<br>${v == null ? '<b>No llegó</b> en 30 segundos' : `Entera en <b>${num(v, 1)} s</b>`}`;
           },
-          pie: 'Una fórmula también la monta, 98 de 100 veces, pero tarda el doble: 12,8 segundos de mediana contra 6,7. Se le da hecho hacia dónde está el cuerpo y un imán que engancha a medio metro. En la obra, además, el programa empuja a la que se atasca.',
+          pie: 'Una fórmula también la monta las 100 veces, pero tarda más: 9,6 segundos de mediana contra 6,7. Se le da hecho hacia dónde está el cuerpo y un imán que engancha a medio metro. En la obra, además, el programa empuja a la que se atasca.',
           tabla: () =>
             ficha(
               { ...C },
@@ -1679,7 +1952,7 @@
                     f.mediana == null ? '' : num(f.mediana, 1) + ' s',
                   ])
                   .concat([
-                    ['Una fórmula de 50 números, sin red y sin ayudas', '98 de 100', 6, '12,8 s'],
+                    ['Una fórmula de 50 números, sin red y sin ayudas', '100 de 100', 42, '9,6 s'],
                   ]),
               ) +
                 `<p>${esc(C.condicionesMontaje || '')} La distancia se mide desde el punto más cercano de la pata, sea la cadera o el pie.</p>`,
@@ -3298,6 +3571,7 @@
         ['inicio', 'cuaderno'],
         ['rota', 'vivo-crece', 'hecha-crece', 'aprende-letra', 'placas'],
         [
+          'cuerpos',
           'rearma',
           'vivo-cuerpo',
           'hecha-cuerpo',
@@ -3326,6 +3600,8 @@
         marcha: 'Contra una fórmula',
         carrera: 'Por qué la rehicimos',
         'falla-andar': 'Dónde falla',
+        cuerpos: 'Cuerpos que no practicó',
+        rearma: 'Se vuelve a montar',
         antes: 'Antes y ahora',
         entrenador: 'El programa que la entrena',
         pared: 'Su examen',

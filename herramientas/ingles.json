@@ -1326,5 +1326,113 @@
 [
 "Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con # números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
 "Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with # numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the # bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
+],
+[
+"Cuerpos que nunca practicó",
+"Bodies it never practised"
+],
+[
+"Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. # cuerpos por fila, con medidas y roce del suelo sorteados y algo de azar en los gestos, como en la página. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a # metros por segundo o más y están de pie nueve de cada diez instantes. En la fila «Todo al azar» los # tienen formas distintas: de uno a cuatro centros y de cuatro a doce patas, y ninguno es de los que practicó. Cada centro nota hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de # números, sin volver a ajustarla. Juega con ventaja: reloj común, el rumbo en cada pata y cuáles faltan.",
+"It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. # bodies per row, with random sizes and ground friction and a little randomness in the movements, as on the page. They are asked for one metre per second towards one side; ten seconds are measured after six to get going. They walk if they go at # metres per second or more and are upright nine out of every ten instants. In the row \"All random\" the # have different shapes: one to four centres and four to twelve legs, and none is one it practised. Each centre senses where the light is. The formula is the same as always, two gaits of # numbers, not tuned again. It plays with an advantage: a shared clock, the heading in every leg and which ones are missing."
+],
+[
+"Cuerpo",
+"Body"
+],
+[
+"La red anda",
+"The network walks"
+],
+[
+"A (m/s)",
+"At (m/s)"
+],
+[
+"La fórmula anda",
+"The formula walks"
+],
+[
+"Cinco patas, como practicó",
+"Five legs, as it practised"
+],
+[
+"Ocho patas",
+"Eight legs"
+],
+[
+"Diez patas",
+"Ten legs"
+],
+[
+"Doce patas",
+"Twelve legs"
+],
+[
+"Cada pata de un tamaño",
+"Each leg a different size"
+],
+[
+"Dos cuerpos juntos, ocho patas",
+"Two bodies joined, eight legs"
+],
+[
+"Tres cuerpos, nueve patas",
+"Three bodies, nine legs"
+],
+[
+"Cuatro cuerpos en fila, ocho patas",
+"Four bodies in a row, eight legs"
+],
+[
+"Seis cuerpos en fila, doce patas",
+"Six bodies in a row, twelve legs"
+],
+[
+"Todo al azar",
+"All random"
+],
+[
+"Seis patas, dos del revés",
+"Six legs, two on backwards"
+],
+[
+"Una pata colgada de otra",
+"One leg hanging from another"
+],
+[
+"Cinco patas, una del revés",
+"Five legs, one on backwards"
+],
+[
+"Las cinco patas al mismo lado",
+"All five legs on the same side"
+],
+[
+"Los sorteados, según lo raros que son:",
+"The random ones, by how unusual they are:"
+],
+[
+"Sorteados al azar",
+"Drawn at random"
+],
+[
+"Solo cambia cuántas patas y centros tiene",
+"Only the number of legs and centres changes"
+],
+[
+"Además, cada pata de un tamaño",
+"Each leg is a different size as well"
+],
+[
+"Con una pata del revés, colgada de otra o las dos cosas",
+"With a leg on backwards, hanging from another, or both"
+],
+[
+"Con otro sorteo, la red anda en # de #, y la fórmula, en #. La fórmula va más deprisa en todas las clases. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.",
+"With another draw, the network walks in # out of #, and the formula, in #. The formula is faster in every class. Where the network fails most is with legs put on backwards or hanging from another. And with all of them on the same side of the body almost none walks."
+],
+[
+"**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar # de # veces, en # segundos de mediana (la peor, #). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las # veces. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).",
+"**A centipede with six centres and twelve legs, taken apart.** It puts itself back together # times out of #, in a median of # seconds (the worst, #). With no help from the program and in under half a minute, the twelve legs attach again, though not always in the same place. With the messages cut, none of the # times. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md)."
 ]
 ]

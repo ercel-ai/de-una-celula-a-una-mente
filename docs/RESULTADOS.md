@@ -188,6 +188,39 @@ Y sin red, con las dos marchas que se turnan y una fórmula de 14 números para 
 
 Así que para volver a montarse tampoco hace falta una red. La nuestra tarda menos, y no usa el reloj común que la fórmula necesita. La idea de probarlo es de un juez de IA. El programa y las medidas, en [`cuerpo/entrenamiento/controles/montarse/`](../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
+### Cuerpos que nunca practicó
+
+Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. 192 cuerpos por fila, con medidas y roce del suelo sorteados y algo de azar en los gestos, como en la página. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes. En la fila «Todo al azar» los 192 tienen formas distintas: de uno a cuatro centros y de cuatro a doce patas, y ninguno es de los que practicó. Cada centro nota hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de 18 números, sin volver a ajustarla. Juega con ventaja: reloj común, el rumbo en cada pata y cuáles faltan.
+
+| Cuerpo | La red anda | A (m/s) | Sin mensajes | La fórmula anda | A (m/s) |
+|---|---|---|---|---|---|
+| Cinco patas, como practicó | 192 de 192 | 0,89 | 0 de 192 | 192 de 192 | 1,05 |
+| Ocho patas | 192 de 192 | 0,86 | 0 de 192 | 192 de 192 | 1,04 |
+| Diez patas | 192 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,03 |
+| Doce patas | 192 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,03 |
+| Cada pata de un tamaño | 190 de 192 | 0,83 | 0 de 192 | 190 de 192 | 0,96 |
+| Dos cuerpos juntos, ocho patas | 192 de 192 | 0,95 | 0 de 192 | 192 de 192 | 1,11 |
+| Tres cuerpos, nueve patas | 192 de 192 | 0,93 | 0 de 192 | 192 de 192 | 1,09 |
+| Cuatro cuerpos en fila, ocho patas | 185 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,02 |
+| Seis cuerpos en fila, doce patas | 189 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,08 |
+| Todo al azar | 169 de 192 | 0,76 | 0 de 192 | 179 de 192 | 0,95 |
+| Seis patas, dos del revés | 156 de 192 | 0,64 | 0 de 192 | 189 de 192 | 0,87 |
+| Una pata colgada de otra | 141 de 192 | 0,71 | 0 de 192 | 169 de 192 | 0,83 |
+| Cinco patas, una del revés | 128 de 192 | 0,56 | 0 de 192 | 161 de 192 | 0,76 |
+| Las cinco patas al mismo lado | 1 de 192 | 0,18 | 0 de 192 | 30 de 192 | 0,23 |
+
+Los sorteados, según lo raros que son:
+
+| Sorteados al azar | Cuerpos | La red anda | La fórmula anda |
+|---|---|---|---|
+| Solo cambia cuántas patas y centros tiene | 73 | 73 | 73 |
+| Además, cada pata de un tamaño | 59 | 55 | 57 |
+| Con una pata del revés, colgada de otra o las dos cosas | 60 | 41 | 49 |
+
+Con otro sorteo, la red anda en 164 de 192, y la fórmula, en 178. La fórmula va más deprisa en todas las clases. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.
+
+**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar 100 de 100 veces, en 6,4 segundos de mediana (la peor, 12,8). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las 100 veces. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
+
 ### Dónde falla
 
 - Con dos patas menos, 61 de 192 casi se paran.

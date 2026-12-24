@@ -72,6 +72,28 @@ pon('### Volver a montarse', tabla(['Prueba', 'Lo consigue', 'Mediana (s)', 'Peo
   'Y sin red, con las dos marchas que se turnan y una fórmula de 14 números para cada pata suelta. El mismo examen y sin ayudas:',
   tabla(['Con la fórmula', 'Lo consigue', 'Mediana (s)', 'Peor (s)'], [['Desmontada entera, se vuelve a montar', 'desmontada'], ['Le arrancan una pata y la pata vuelve', 'arrancada']].map(([q, n]) => { const m = formula(n); return [q, `${m.bien} de ${m.total}`, m.mediana, m.max]; })),
   'Así que para volver a montarse tampoco hace falta una red. La nuestra tarda menos, y no usa el reloj común que la fórmula necesita. La idea de probarlo es de un juez de IA. El programa y las medidas, en [`cuerpo/entrenamiento/controles/montarse/`](../cuerpo/entrenamiento/controles/montarse/LEEME.md).');
+{
+  const { raros } = cuerpo;
+  const otro = JSON.parse(texto('cuerpo/entrenamiento/libre/otro-sorteo.json')).azar;
+  const { ficha, con, conPie, mano, manoPie } = raros.azar;
+  const anda = (v, pie) => (i) => v[i] >= raros.umbral && pie[i] >= raros.pie;
+  // ficha de cada cuerpo sorteado: centros, patas, si son de tamaños distintos, cuántas del revés, cuántas colgadas de otra y si va en fila
+  const grupos = [
+    ['Solo cambia cuántas patas y centros tiene', (f) => !f[2] && !f[3] && !f[4]],
+    ['Además, cada pata de un tamaño', (f) => f[2] && !f[3] && !f[4]],
+    ['Con una pata del revés, colgada de otra o las dos cosas', (f) => f[3] || f[4]],
+  ].map(([q, es]) => {
+    const l = ficha.map((f, i) => (es(f) ? i : -1)).filter((i) => i >= 0);
+    return [q, l.length, l.filter(anda(con, conPie)).length, l.filter(anda(mano, manoPie)).length];
+  });
+  const m = raros.montaje;
+  pon('### Cuerpos que nunca practicó', `Practicó con ${raros.practico}. Aquí se le ponen otros sin entrenarla más. ${raros.condiciones.replace(/^La red de la página, sin un minuto más de práctica\. /, '')}`,
+    tabla(['Cuerpo', 'La red anda', 'A (m/s)', 'Sin mensajes', 'La fórmula anda', 'A (m/s)'], raros.clases.map((c) => [c.que, `${c.con.bien} de ${c.casos}`, c.con.media, `${c.sin.bien} de ${c.casos}`, `${c.mano.bien} de ${c.casos}`, c.mano.media])),
+    'Los sorteados, según lo raros que son:',
+    tabla(['Sorteados al azar', 'Cuerpos', 'La red anda', 'La fórmula anda'], grupos),
+    `Con otro sorteo, la red anda en ${otro.con.bien} de 192, y la fórmula, en ${otro.mano.bien}. La fórmula va más deprisa en todas las clases. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.`,
+    `**${m.que}.** Se vuelve a montar ${m.bien} de ${m.total} veces, en ${es(m.mediana)} segundos de mediana (la peor, ${es(m.max)}). ${m.nota} Los programas y cada cuerpo, en [\`cuerpo/entrenamiento/libre/\`](../cuerpo/entrenamiento/libre/LEEME.md).`);
+}
 fallos(cuerpo);
 
 pon('## La que dibuja', '![Aciertos según lo visto](figuras/adivina.svg)', `**${dibujo.examen.pregunta}** ${dibujo.examen.condiciones}`,

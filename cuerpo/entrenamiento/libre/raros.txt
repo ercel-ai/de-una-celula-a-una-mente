@@ -1,0 +1,15 @@
+cinco      | con  0.89 parados   0 bien 192 | sin -0.00 parados 192 bien   0 | mano  1.05 parados   0 bien 192
+seis       | con  0.89 parados   0 bien 192 | sin -0.01 parados 192 bien   0 | mano  1.05 parados   0 bien 192
+ocho       | con  0.86 parados   0 bien 192 | sin -0.00 parados 192 bien   0 | mano  1.04 parados   0 bien 192
+diez       | con  0.79 parados   0 bien 192 | sin -0.00 parados 192 bien   0 | mano  1.03 parados   0 bien 192
+doce       | con  0.78 parados   0 bien 192 | sin -0.00 parados 192 bien   0 | mano  1.03 parados   0 bien 192
+distintas  | con  0.83 parados   0 bien 190 | sin -0.01 parados 192 bien   0 | mano  0.96 parados   1 bien 190
+reves      | con  0.56 parados   0 bien 128 | sin -0.00 parados 192 bien   0 | mano  0.76 parados   9 bien 161
+dosreves   | con  0.64 parados   8 bien 156 | sin -0.00 parados 192 bien   0 | mano  0.87 parados   0 bien 189
+colgada    | con  0.71 parados   0 bien 141 | sin -0.00 parados 192 bien   0 | mano  0.83 parados   6 bien 169
+lado       | con  0.18 parados 117 bien   1 | sin -0.00 parados 192 bien   0 | mano  0.23 parados 138 bien  30
+dos        | con  0.95 parados   0 bien 192 | sin -0.00 parados 192 bien   0 | mano  1.11 parados   0 bien 192
+tres       | con  0.93 parados   0 bien 192 | sin -0.01 parados 192 bien   0 | mano  1.09 parados   0 bien 192
+ciempies   | con  0.78 parados   0 bien 185 | sin  0.01 parados 192 bien   0 | mano  1.02 parados   0 bien 192
+largo      | con  0.79 parados   0 bien 189 | sin  0.01 parados 192 bien   0 | mano  1.08 parados   0 bien 192
+azar       | con  0.76 parados   4 bien 169 | sin -0.00 parados 192 bien   0 | mano  0.95 parados   6 bien 179

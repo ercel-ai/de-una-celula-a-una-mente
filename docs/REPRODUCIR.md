@@ -31,6 +31,7 @@ g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o e
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # iguales
 controles/montarse/examina.sh pata   # volver a montarse con una fórmula, sin red
+node libre/mide.mjs todas 192 20261224 raros.json && cmp raros.json libre/raros.json   # cuerpos que nunca practicó; iguales
 
 # La que caza: 480 partidas contra la presa perfecta (unos 8 minutos)
 cd decide/entrenamiento

@@ -23,6 +23,12 @@ test('la que anda: cuerpo.wasm sale idéntico', { skip: sinClang }, () => {
   assert.deepEqual(recompila('cuerpo/entrenamiento', 'cuerpo.wasm'), publicado);
 });
 
+test('la que anda, con cuerpos de cualquier forma: libre.wasm sale idéntico y es el de la obra', { skip: sinClang }, () => {
+  const publicado = b64(texto('web/cuerpo.js').match(/MOTOR_LIBRE\s*=\s*["'`]([^"'`]+)/)[1]);
+  assert.deepEqual(lee('cuerpo/entrenamiento/libre/libre.wasm'), publicado);
+  assert.deepEqual(recompila('cuerpo/entrenamiento/libre', 'libre.wasm'), publicado);
+});
+
 test('la que caza: motor.wasm sale idéntico', { skip: sinClang }, () => {
   const publicado = b64(constante('decide/decide-motor.js', 'DECIDE_MOTOR'));
   assert.deepEqual(recompila('decide/entrenamiento', 'web/motor.wasm'), publicado);

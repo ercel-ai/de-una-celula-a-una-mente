@@ -1,0 +1,1 @@
+clang++ --target=wasm32 -O3 -msimd128 -mbulk-memory -ffast-math -std=c++20 -nostdlib -fno-exceptions -fno-rtti -Iweb_inc -DW=4 -DSUELTAS=0.f -DRUMBO0=0.f -DPATAS_=12 -DCENTROS_=6 -Wno-deprecated-enum-float-conversion -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,-z,stack-size=1048576 -fvisibility=hidden libre.cpp -o libre.wasm

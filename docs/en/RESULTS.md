@@ -188,6 +188,39 @@ And with no network, with the two gaits that take turns and a 14-number formula 
 
 So putting itself back together does not need a network either. Ours takes less time, and does not use the shared clock the formula needs. The idea of trying it came from an AI judge. The program and the measurements, in [`cuerpo/entrenamiento/controles/montarse/`](../../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
+### Bodies it never practised
+
+It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. 192 bodies per row, with random sizes and ground friction and a little randomness in the movements, as on the page. They are asked for one metre per second towards one side; ten seconds are measured after six to get going. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten instants. In the row "All random" the 192 have different shapes: one to four centres and four to twelve legs, and none is one it practised. Each centre senses where the light is. The formula is the same as always, two gaits of 18 numbers, not tuned again. It plays with an advantage: a shared clock, the heading in every leg and which ones are missing.
+
+| Body | The network walks | At (m/s) | Without messages | The formula walks | At (m/s) |
+|---|---|---|---|---|---|
+| Five legs, as it practised | 192 of 192 | 0.89 | 0 of 192 | 192 of 192 | 1.05 |
+| Eight legs | 192 of 192 | 0.86 | 0 of 192 | 192 of 192 | 1.04 |
+| Ten legs | 192 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.03 |
+| Twelve legs | 192 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.03 |
+| Each leg a different size | 190 of 192 | 0.83 | 0 of 192 | 190 of 192 | 0.96 |
+| Two bodies joined, eight legs | 192 of 192 | 0.95 | 0 of 192 | 192 of 192 | 1.11 |
+| Three bodies, nine legs | 192 of 192 | 0.93 | 0 of 192 | 192 of 192 | 1.09 |
+| Four bodies in a row, eight legs | 185 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.02 |
+| Six bodies in a row, twelve legs | 189 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.08 |
+| All random | 169 of 192 | 0.76 | 0 of 192 | 179 of 192 | 0.95 |
+| Six legs, two on backwards | 156 of 192 | 0.64 | 0 of 192 | 189 of 192 | 0.87 |
+| One leg hanging from another | 141 of 192 | 0.71 | 0 of 192 | 169 of 192 | 0.83 |
+| Five legs, one on backwards | 128 of 192 | 0.56 | 0 of 192 | 161 of 192 | 0.76 |
+| All five legs on the same side | 1 of 192 | 0.18 | 0 of 192 | 30 of 192 | 0.23 |
+
+The random ones, by how unusual they are:
+
+| Drawn at random | Bodies | The network walks | The formula walks |
+|---|---|---|---|
+| Only the number of legs and centres changes | 73 | 73 | 73 |
+| Each leg is a different size as well | 59 | 55 | 57 |
+| With a leg on backwards, hanging from another, or both | 60 | 41 | 49 |
+
+With another draw, the network walks in 164 out of 192, and the formula, in 178. The formula is faster in every class. Where the network fails most is with legs put on backwards or hanging from another. And with all of them on the same side of the body almost none walks.
+
+**A centipede with six centres and twelve legs, taken apart.** It puts itself back together 100 times out of 100, in a median of 6.4 seconds (the worst, 12.8). With no help from the program and in under half a minute, the twelve legs attach again, though not always in the same place. With the messages cut, none of the 100 times. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
+
 ### Where it fails
 
 - With two legs missing, 61 of 192 almost stop.
