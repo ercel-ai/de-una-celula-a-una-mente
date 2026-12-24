@@ -102,3 +102,35 @@ test('la que dibuja: la memoria, el juez de fotos y las notas salen de sus regis
   for (const n of [notas.length, finales[0] + finales[1]])
     assert.ok(bueno.decision.includes(es(n)), `la decisión no dice ${es(n)}`);
 });
+
+test(
+  'la que dibuja: la red que pone nota acierta lo mismo que dejó escrito al entrenarse',
+  { skip: !hay('python3', '-c', 'import numpy') && 'hace falta numpy' },
+  () => {
+    const fin = texto(`${DE}/entrenamiento/7-maestro-4.log`).match(/^FIN .*$/m)[0];
+    const [, elige, azar, mejor, corr] = fin
+      .match(/elige ([\d.]+) \(azar ([\d.]+), mejor ([\d.]+)\) corr ([\d.]+)/)
+      .map(Number);
+    const sale = lanza('python3', [ruta('dibujo/fuente/noche/puntua.py')]);
+    const [cuantos, suya, alElegir, alAzar, elMejor] = sale.match(/\d+(\.\d+)?/g).map(Number);
+    assert.deepEqual([cuantos, alElegir, alAzar, elMejor], [384, elige, azar, mejor]);
+    // al entrenar, la cuenta iba con números de 16 bits
+    assert.ok(Math.abs(suya - corr) < 0.0025, `${suya} y ${corr}`);
+  },
+);
+
+test('la que dibuja: los cuatro encargos a los revisores suman las 39.552 notas', () => {
+  const de = `${DE}/encargo`;
+  const notas = JSON.parse(zlib.gunzipSync(lee(`${DE}/valoraciones.json.gz`)));
+  const filas = [...texto(`${de}/LEEME.md`).matchAll(/^\| \d \|.*\| (\d+)[^|]*\| ([\d.]+) \|$/gm)];
+  const dibujos = filas.map((f) => +f[2].replace('.', ''));
+  assert.equal(filas.length, 4);
+  assert.equal(
+    dibujos.reduce((a, b) => a + b),
+    notas.length,
+  );
+  for (const [i, fila] of filas.entries()) {
+    assert.equal(+fila[1] * 64, dibujos[i], `tanda ${i + 1}`);
+    assert.match(texto(`${de}/tanda-${i + 1}.js`), new RegExp(`N=${fila[1]}\\b`));
+  }
+});

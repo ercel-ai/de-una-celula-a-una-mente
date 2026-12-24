@@ -17,7 +17,7 @@ python3 arranques.py ar4.json 5151 1000 1250 850 ; node termina2.js ar4.json th$
 python3 hojas.py hojas4 44 th0.json th1.json ti0.json ti1.json ar4.json ; python3 une4.py
 ```
 
-Los 39.552 dibujos valorados, con sus notas: `registros/noche/valoraciones.json.gz`. Es `lab1234.json`. Sus primeros 9.408, 18.944 y 28.352 elementos son `lab1.json`, `lab12.json` y `lab123.json`, con la corrección de las tandas 3 y 4 ya sumada. Cada hoja la miran revisores de IA con las instrucciones de la escala de 0 a 3.
+Los 39.552 dibujos valorados, con sus notas: `registros/noche/valoraciones.json.gz`. Es `lab1234.json`. Sus primeros 9.408, 18.944 y 28.352 elementos son `lab1.json`, `lab12.json` y `lab123.json`, con la corrección de las tandas 3 y 4 ya sumada. Cada hoja la miran revisores de IA: quiénes eran, a qué hora y las instrucciones que recibieron, palabra por palabra, en [`registros/noche/encargo/`](../../registros/noche/encargo/LEEME.md).
 
 ## 2. La red que pone nota
 
@@ -29,6 +29,15 @@ python3 maestro.py --de ../corre/n2-fin.bin --sigue m3.pt --lab lab1234.json --e
 ```
 
 `maestro.py` mide además cada versión con 384 dibujos que había valorado antes el jurado. No entrena con ellos. Están en `registros/noche/jueces/` y los busca en `jueces/`, donde se lance.
+
+La última, la que puntuó la segunda práctica, está aquí entera: `m4.bin`, la red, y `m4.cab`, la cabeza. Para ponerle nota a algo no hacen falta PyTorch ni un procesador con AMX:
+
+```
+python3 puntua.py              # los 384 del jurado: correlación 0,729; al elegir, 2,31 de 3, contra 0,78 al azar
+python3 puntua.py apartados    # los 4.029 que no se usaron para aprender: correlación 0,739, como en su registro
+```
+
+De las tres anteriores no se guardaron los pesos. La segunda puntuó los dibujos de aprender y la tercera, la primera práctica: para tenerlas hay que volver a entrenarlas con las órdenes de arriba.
 
 ## 3. Puntuar los dibujos de aprender
 

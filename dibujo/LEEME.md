@@ -38,14 +38,14 @@ Desde cero, 3 horas y 27 minutos en 3 etapas, con cuatro núcleos de un procesad
 
 La primera red (2,6 millones de números, 78 minutos) adivinaba bien y dibujaba flojo. La de ahora se hizo en una noche, por este orden, y está contada paso a paso en `registros/ORDENES.md`:
 
-1. Revisores de IA, no personas, pusieron nota a ciegas a 39.552 dibujos terminados, en cuatro tandas repartidas por la noche.
+1. Revisores de IA, no personas, pusieron nota a ciegas a 39.552 dibujos terminados, en cuatro tandas repartidas por la noche. Eran agentes de Claude, y [el encargo está entero](registros/noche/encargo/LEEME.md).
 2. Con las dos primeras tandas (18.944) aprendió otra red, el maestro, a poner nota. El maestro puntuó los 20,2 millones de dibujos de aprender. Para la práctica se entrenó otro mayor, primero con tres tandas (28.352) y luego con las cuatro.
 3. La red que dibuja aprendió desde cero sabiendo cuáles eran buenos, para poder pedirle uno bueno.
 4. Practicó dos veces: terminó 106.205 comienzos muchas veces (1.252.361 finales), el maestro los puntuó y siguió aprendiendo con ellos mezclados con los de las personas.
 
 Al entrenar son 4.428.044 números. Los 1.024 de más son las marcas de bueno, regular y flojo; en la página solo queda la de bueno, sumada a la de cada cosa.
 
-El maestro no va en la página. Lo que queda dentro de la red es la nota que se pone ella.
+El maestro no va en la página; sus pesos, en `fuente/noche/`. Lo que queda dentro de la red es la nota que se pone ella.
 
 ## El examen
 

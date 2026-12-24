@@ -10,8 +10,8 @@
 |  | What it does | Size and training | In the exam | Compared with |
 | --- | --- | --- | --- | --- |
 | [Writes](docs/en/MODEL-CARDS.md#the-writer) | Grows a letter from a single cell, and partly heals it when broken | 8,320 parameters plus 128 per shape (36 shapes), 51,000 steps | a wound leaves 60% of its letter; 100 steps later, 80%, and after 1,900, 80% | if it only practised growing: 55% after 100 steps |
-| [Walks](docs/en/MODEL-CARDS.md#the-walker) | A body that learns to walk and puts itself back together | 8,690 parameters, 44 minutes | 0.9 m/s when asked for 1 (192 bodies) | a hand-written rule with a shared clock: 0.95 m/s. The rule wins |
-| [Draws](docs/en/MODEL-CARDS.md#the-drawer) | Finishes what you start drawing, hundreds of ways at once | 4,427,020 parameters, 207 minutes | it makes 48 and shows one: 80.3% are recognised (752 beginnings by people) | Google's sketch-rnn. Both choosing out of 48, 74.5%: ours wins. One try each, 77.3% against 55.3%: theirs wins. Our 48 against their single try: a tie |
+| [Walks](docs/en/MODEL-CARDS.md#the-walker) | A body that learns to walk and puts itself back together | 8,690 parameters, 44 minutes | 0.9 m/s when asked for 1 (192 bodies). It is the best of four runs: the others, 0.68 to 0.75 | a hand-written rule with a shared clock: 0.95 m/s. The rule wins |
+| [Draws](docs/en/MODEL-CARDS.md#the-drawer) | Finishes what you start drawing, hundreds of ways at once | 4,427,020 parameters, 207 minutes | it makes 48 and shows one: 80.3% are recognised (752 beginnings by people) | Google's sketch-rnn, also with 48: 74.5%. With a single try theirs wins, 77.3% against 55.3% |
 | [Hunts](docs/en/MODEL-CARDS.md#the-hunter) | Three bodies at half the speed of their prey surround it | 48,800 parameters, 34 minutes | 479 of 480 against a perfect prey. Another network, in a world we cannot solve, 211 of 240 | a good hand-written rule, 464; a smarter one, up to 476. In the other world, the best one we have: 143 |
 <!--/tabla-->
 

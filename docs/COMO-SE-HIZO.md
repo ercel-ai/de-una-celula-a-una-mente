@@ -8,6 +8,14 @@ En un día y una noche, del 23 al 24 de diciembre de 2026, con [Claude Code](htt
 - **Claude Code** programó, entrenó, midió y escribió, repartido en varias sesiones a la vez: una por cada IA, otra para la obra que las une y otra para este repositorio.
 - **Otras sesiones, que no habían construido nada**, revisaron a la contra. Su encargo era encontrar en qué mentíamos.
 
+Tres veces en que quien dirige cambió el rumbo que llevaba el agente:
+
+- **Tiró las primeras propuestas.** El agente traía listas de ideas y una pieza ya empezada. No convencían, y pidió dejar de elegir entre papeles y ver algo nuevo funcionando. De ahí salieron las cuatro redes.
+- **No le bastó con la película.** Con la obra terminada, preguntó dónde estaban el código y los experimentos: aquello parecía una animación. De ahí salieron «Los datos», detrás de la obra, y este repositorio.
+- **Pidió que se juzgara cada pieza por separado, y siguió puliendo.** De ahí salieron cuatro rondas de jueces, las comparaciones con la red de Google y con reglas escritas a mano, y varias cifras peores que las que teníamos escritas.
+
+Los jueces, los revisores y quienes repasaron estas cuentas son también agentes, no personas.
+
 Ninguna de las redes lleva dentro un modelo de Anthropic ni de nadie. Se entrenaron desde números al azar con el código que hay aquí.
 
 ## Lo que hubo que vigilar

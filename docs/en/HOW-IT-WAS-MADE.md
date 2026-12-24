@@ -8,6 +8,14 @@ In one day and one night, 23 to 24 December 2026, with [Claude Code](https://cla
 - **Claude Code** programmed, trained, measured and wrote, split into several sessions at once: one for each AI, another for the piece that joins them and another for this repository.
 - **Other sessions, which had built nothing**, reviewed it as adversaries. Their job was to find where we were lying.
 
+Three times the person in charge changed the course the agent was on:
+
+- **Threw out the first proposals.** The agent brought lists of ideas and a piece already under way. They were not convincing, and the request was to stop choosing on paper and see something new running. The four networks came out of that.
+- **Was not satisfied with the film.** With the piece finished, the question was where the code and the experiments were: it looked like an animation. «Los datos», behind the piece, and this repository came out of that.
+- **Asked for each piece to be judged separately, and kept polishing.** Four rounds of judges came out of that, along with the comparisons with Google's network and with hand-written rules, and several figures worse than the ones we had written down.
+
+The judges, the reviewers and those who went over these numbers are agents too, not people.
+
 None of the networks has a model from Anthropic or anyone else inside. They were trained from random numbers with the code that is here.
 
 ## What had to be watched

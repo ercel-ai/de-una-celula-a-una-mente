@@ -50,6 +50,13 @@ const andaRepetida = fs
   .sort()
   .map((d) => json(`resultados/desde-cero/${d}/examen.json`).sorteados_5.media);
 
+// cuántas veces se ha entrenado, con la de la página
+const tiradas = {
+  es: ['', '', 'dos', 'tres', 'cuatro', 'cinco'][andaRepetida.length + 1],
+  en: ['', '', 'two', 'three', 'four', 'five'][andaRepetida.length + 1],
+};
+const lasOtras = [Math.min(...andaRepetida), Math.max(...andaRepetida)];
+
 // ---------- La que dibuja ----------
 const contraGoogle = json('resultados/sketch-rnn/juez.json');
 const google = contraGoogle.reconoce; // de cada una, [cuántos, de cada 100]
@@ -100,15 +107,15 @@ const portada = {
         '[Anda](cuerpo/FICHA.md)',
         'Un cuerpo que aprende a andar y se vuelve a montar',
         `8.690 números, ${cuerpo.coste.minutos} minutos`,
-        `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos)`,
+        `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos). Es la mejor de ${tiradas.es}: las otras, de ${num(lasOtras[0], 'es')} a ${num(lasOtras[1], 'es')}`,
         `una regla escrita a mano, con reloj común: ${num(marchaConAzar, 'es')} m/s. Gana la regla`,
       ],
       [
         '[Dibuja](dibujo/FICHA.md)',
         'Termina de cientos de maneras lo que empiezas',
         `4.427.020 números, ${dibujo.coste.minutos} minutos`,
-        `de 48 que hace enseña uno: se reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
-        `sketch-rnn, de Google. Eligiendo las dos entre 48, ${num(google.suya48[1], 'es')} %: gana la nuestra. Con un intento cada una, ${num(google.suya1[1], 'es')} % contra ${num(google.nuestra1[1], 'es')} %: gana la suya. Nuestros 48 contra su único intento: empate`,
+        `hace 48 y enseña uno: se reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
+        `sketch-rnn, de Google, también con 48: ${num(google.suya48[1], 'es')} %. Con un solo intento gana la suya, ${num(google.suya1[1], 'es')} % contra ${num(google.nuestra1[1], 'es')} %`,
       ],
       [
         '[Caza](decide/FICHA.md)',
@@ -133,7 +140,7 @@ const portada = {
         '[Walks](docs/en/MODEL-CARDS.md#the-walker)',
         'A body that learns to walk and puts itself back together',
         `8,690 parameters, ${cuerpo.coste.minutos} minutes`,
-        `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`,
+        `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies). It is the best of ${tiradas.en} runs: the others, ${num(lasOtras[0], 'en')} to ${num(lasOtras[1], 'en')}`,
         `a hand-written rule with a shared clock: ${num(marchaConAzar, 'en')} m/s. The rule wins`,
       ],
       [
@@ -141,7 +148,7 @@ const portada = {
         'Finishes what you start drawing, hundreds of ways at once',
         `4,427,020 parameters, ${dibujo.coste.minutos} minutes`,
         `it makes 48 and shows one: ${num(google.nuestra48[1], 'en')}% are recognised (${contraGoogle.casos} beginnings by people)`,
-        `Google's sketch-rnn. Both choosing out of 48, ${num(google.suya48[1], 'en')}%: ours wins. One try each, ${num(google.suya1[1], 'en')}% against ${num(google.nuestra1[1], 'en')}%: theirs wins. Our 48 against their single try: a tie`,
+        `Google's sketch-rnn, also with 48: ${num(google.suya48[1], 'en')}%. With a single try theirs wins, ${num(google.suya1[1], 'en')}% against ${num(google.nuestra1[1], 'en')}%`,
       ],
       [
         '[Hunts](docs/en/MODEL-CARDS.md#the-hunter)',
@@ -214,10 +221,6 @@ const terreno = {
 const veces = {
   es: ['', 'una vez', 'dos veces', 'tres veces', 'cuatro veces'][andaRepetida.length],
   en: ['', 'once more', 'twice more', 'three more times', 'four more times'][andaRepetida.length],
-};
-const tiradas = {
-  es: ['', '', 'dos', 'tres', 'cuatro', 'cinco'][andaRepetida.length + 1],
-  en: ['', '', 'two', 'three', 'four', 'five'][andaRepetida.length + 1],
 };
 const van = (idioma, y) =>
   enumera(
