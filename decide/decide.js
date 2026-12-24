@@ -4992,8 +4992,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
 
   // ---------- el examen, en el aparato de quien mira ----------
   // Cada Worker inventa un mundo, lo resuelve entero (examen_web.cpp y resuelve.h) y juega la misma
-  // partida dos veces
-  // contra la presa perfecta: imaginando 1.200 futuros por decisión y sin imaginar ninguno.
+  // partida dos veces contra la presa perfecta: imaginando 1.200 futuros por decisión y sin
+  // imaginar ninguno.
   const EXAMINA = `let m;onmessage=async e=>{try{await hace(e)}catch{postMessage({t:'falta'})}};const hace=async({data:d})=>{if(d.wasm){m=(await WebAssembly.instantiate(d.wasm,{})).instance.exports;new Float32Array(m.memory.buffer,m.pesos(),m.npesos()).set(d.pesos);postMessage({t:'dame'});return}
 const q=d.q;m.mundo(d.semilla,q);const W=m.ancho(),H=m.alto(),pos=()=>[...new Int32Array(m.memory.buffer,m.sal(),4)];postMessage({t:'mundo',q,W,H,libre:new Uint8Array(m.memory.buffer,m.libre(),W*H).slice()});
 if(!m.empieza())throw 0;while(m.paso());

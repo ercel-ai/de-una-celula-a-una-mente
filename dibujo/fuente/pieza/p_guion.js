@@ -661,8 +661,8 @@ const verTodo = () => {
   cuentaTodo = 1;
 };
 // Quita o devuelve la memoria del motor. Sin ella, para poner cada punto relee el trazo y todo lo
-// dibujado: las mismas multiplicaciones
-// por segundo y unas cuarenta veces menos dibujos. Los que están a medias siguen donde iban
+// dibujado: las mismas multiplicaciones por segundo y unas cuarenta veces menos dibujos. Los que
+// están a medias siguen donde iban
 let muro = null,
   olvida = false,
   conMando = false,

@@ -4,8 +4,8 @@
 (() => {
   // ===== manada.js =====
   // La manada: cientos de criaturas dibujadas de una vez. Las posturas llegan de los obreros en una
-  // textura
-  // y la tarjeta gráfica dobla cada pata. Comparte cámara, bruma y suelo con la protagonista.
+  // textura y la tarjeta gráfica dobla cada pata. Comparte cámara, bruma y suelo con la
+  // protagonista.
   function creaManada({ gl, prog, guarda, COMUN, pega, movil, NC }) {
     const NB = 19,
       ANCHO = NB * 2,
@@ -560,12 +560,10 @@
 
   // ===== escena.js =====
   // «Cuerpo», visto al microscopio de campo oscuro: una gran célula con patas de células de
-  // cristal,
-  // envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide
-  // nada.
+  // cristal, envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no
+  // decide nada.
   // Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado
-  // propio,
-  // preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
+  // propio, preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
   function creaEscena(canvas, opciones) {
     const { movil = false, quieto = false } = opciones || {};
     const gl = canvas.getContext('webgl2', {

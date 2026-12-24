@@ -157,9 +157,9 @@ const resume = (v, mas = {}) => {
 };
 const vel = (a, b, s) => b.map((p, i) => (p.x - a[i].x) / s);
 // los cuerpos: 'iguales', el de la página en 48 posiciones; 'sorteados', cada uno con su tamaño
-// (0,85 a 1,15), largo de cada tramo (0,82 a 1,2),
-// centro, sitio de cada pata, fuerza (0,85 a 1,2) y roce con el suelo (0,5 a 1,2). El peso sale de
-// las medidas. Son los márgenes con los que practicó, con otras semillas.
+// (0,85 a 1,15), largo de cada tramo (0,82 a 1,2), centro, sitio de cada pata, fuerza (0,85 a 1,2)
+// y roce con el suelo (0,5 a 1,2). El peso sale de las medidas. Son los márgenes con los que
+// practicó, con otras semillas.
 // protocolo de medidas.mjs: 6 s para arrancar, 10 s midiendo
 async function sigue(red, o = {}) {
   const c = await abre(red, o);

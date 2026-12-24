@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Escribe docs/en/RESULTS.md y docs/en/figures/ a partir de los documentos en español ya hechos.
 // Traduce frase a frase con ingles.json; las cifras no están ahí: se toman del español y solo se
-// les
-// cambia la forma (2.304 pasa a 2,304 y 0,79 a 0.79). Si aparece una frase nueva sin traducir,
+// les cambia la forma (2.304 pasa a 2,304 y 0,79 a 0.79). Si aparece una frase nueva sin traducir,
 // falla y dice cuál.
 //   node herramientas/ingles.mjs [--mira | --faltan]
 import fs from 'node:fs';
@@ -30,8 +29,8 @@ function traduce(t) {
   }
   let i = 0;
   // «#» es la cifra siguiente; «#2», la segunda, para cuando el inglés cambia el orden; «§», una
-  // almohadilla de verdad
-  // si la traducción pide más cifras de las que hay, o NaN llega hasta aquí, no se da por traducida
+  // almohadilla de verdad si la traducción pide más cifras de las que hay, o NaN llega hasta aquí,
+  // no se da por traducida
   const sale = en.replace(/#(\d*)/g, (_, k) => cifras[k ? k - 1 : i++]).replaceAll('§', '#');
   if (/undefined|NaN/.test(sale)) faltan.add(clave);
   return sale;

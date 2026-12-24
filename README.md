@@ -23,7 +23,7 @@ Las redes, sus derivadas, los entrenadores, la física y los motores están escr
 make prueba
 ```
 
-Tarda un minuto, en Linux. Recompila los motores y mira que salgan iguales, byte a byte, a los de la página. Comprueba los pesos, las derivadas y que cada tabla diga lo que hay en los datos. [Qué hace falta y qué comprueba](docs/REPRODUCIR.md). Para ver la obra, `make web`.
+Tarda un par de minutos, en Linux. Recompila los motores y mira que salgan iguales, byte a byte, a los de la página. Comprueba los pesos, las derivadas y que cada tabla diga lo que hay en los datos. [Qué hace falta y qué comprueba](docs/REPRODUCIR.md). Para ver la obra, `make web`.
 
 ## Por dónde seguir
 

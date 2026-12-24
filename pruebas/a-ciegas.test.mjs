@@ -1,6 +1,5 @@
 // La prueba a ciegas de la que dibuja: los comienzos son los que se cerraron antes, las cuentas
-// salen y las redes
-// dibujan lo que vieron los revisores.
+// salen y las redes dibujan lo que vieron los revisores.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import path from 'node:path';

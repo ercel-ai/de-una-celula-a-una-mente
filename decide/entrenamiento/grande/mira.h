@@ -1,8 +1,8 @@
 // La regla a mano mirando la respuesta. De las jugadas de todas las cazadoras se queda con las
 // 'cuantas_mira' que mejor dejan las cosas (los turnos de AManoG: terreno de la presa y lo lejos
 // que están); de cada una prueba a dónde puede ir la presa con sus pasos y la mejor contestación
-// de ellas, y elige la que menos deja en el peor caso. Sin red y sin árbol: menos de una milésima
-// de segundo por jugada.
+// de ellas, y elige la que menos deja en el peor caso. Sin red y sin árbol: con 16, unas diez
+// milésimas de segundo por jugada.
 #pragma once
 #include "arbolg.h"
 struct Jugada {

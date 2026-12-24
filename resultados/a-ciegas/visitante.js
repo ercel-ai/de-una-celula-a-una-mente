@@ -1,10 +1,8 @@
 // Lo que vería un visitante: carga motor.js y pesos.js de una carpeta de la pieza y repite la regla
-// de la página
-// (dibujo.js: trabajos, intenta, releido, elige y «gana») con varias semillas.
+// de la página (dibujo.js: trabajos, intenta, releido, elige y «gana») con varias semillas.
 // uso: node visitante.js <carpeta de la pieza> <arranques.json> <salida.json> [semillas=8]
-// [parte/de] [regla.js]
-// regla.js (opcional): module.exports=({b,p,c,probs,motor,largo,um})=>nota. b: lo empezado; p: lo
-// añadido; c: la idea; probs: la relectura a ciegas;
+// [parte/de] [regla.js] regla.js (opcional): module.exports=({b,p,c,probs,motor,largo,um})=>nota.
+// b: lo empezado; p: lo añadido; c: la idea; probs: la relectura a ciegas;
 // motor: el juez, con el dibujo entero ya leído. Si no se da, la nota es la de la quinta versión.
 const fs = require('fs'),
   vm = require('vm'),

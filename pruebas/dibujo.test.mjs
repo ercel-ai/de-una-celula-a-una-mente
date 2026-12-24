@@ -1,7 +1,6 @@
 // Las cifras de dibujo/datos.js, que son las que enseñan la página y los documentos, contadas otra
-// vez desde los
-// registros en bruto. Los programas que lo escriben necesitan ficheros que no caben aquí, así que
-// se cuentan aparte.
+// vez desde los registros en bruto. Los programas que lo escriben necesitan ficheros que no caben
+// aquí, así que se cuentan aparte.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import zlib from 'node:zlib';

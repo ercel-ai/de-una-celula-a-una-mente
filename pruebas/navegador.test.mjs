@@ -1,8 +1,7 @@
 // La que escribe corre en la página dentro de la tarjeta gráfica, en GLSL. Aquí se saca ese mismo
-// programa
-// de web/vida.js, se ejecuta en un navegador y se compara, célula a célula, con la red calculada
-// con números
-// corrientes. Hace falta Playwright con Chromium: si no está, la prueba se salta.
+// programa de web/vida.js, se ejecuta en un navegador y se compara, célula a célula, con la red
+// calculada con números corrientes. Hace falta Playwright con Chromium: si no está, la prueba se
+// salta.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
@@ -102,12 +101,7 @@ function programas() {
   return new Function(
     'H',
     'HV',
-    `
-      const SALIDA =
-          [ 0, 1, 2, 3 ].map((i) = > 'layout(location=' + i + ') out vec4 o' + i + ';').join('');
-      const ENTRA = 'uniform sampler2D x0,x1,x2,x3;';
-      const CELULA = ${cual('CELULA')};
-      return [ ${cual('PASO_GLSL')}, ${cual('VIDA_GLSL')} ]`,
+    `const SALIDA=[0,1,2,3].map((i)=>'layout(location='+i+') out vec4 o'+i+';').join('');const ENTRA='uniform sampler2D x0,x1,x2,x3;';const CELULA=${cual('CELULA')};return [${cual('PASO_GLSL')},${cual('VIDA_GLSL')}]`,
   )(H, HV);
 }
 

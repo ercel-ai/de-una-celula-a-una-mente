@@ -1,8 +1,6 @@
 // El programa que entrenó a la que anda, vuelto a lanzar desde cero con la misma semilla, pasa por
-// los
-// mismos pesos que se guardaron aquel día. Solo el principio: con varios hilos, como se hizo,
-// cambia el
-// orden de las sumas y la diferencia crece poco a poco.
+// los mismos pesos que se guardaron aquel día. Solo el principio: con varios hilos, como se hizo,
+// cambia el orden de las sumas y la diferencia crece poco a poco.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

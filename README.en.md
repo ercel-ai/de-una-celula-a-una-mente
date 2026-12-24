@@ -23,7 +23,7 @@ The networks, their gradients, the trainers, the physics and the engines are all
 make prueba
 ```
 
-It takes a minute, on Linux. It rebuilds the engines and checks that they match the ones on the page byte for byte. It checks the weights, the gradients, and that every table says what is in the data. [What it needs and what it checks](docs/en/REPRODUCE.md). To see the piece, `make web`.
+It takes a couple of minutes, on Linux. It rebuilds the engines and checks that they match the ones on the page byte for byte. It checks the weights, the gradients, and that every table says what is in the data. [What it needs and what it checks](docs/en/REPRODUCE.md). To see the piece, `make web`.
 
 ## Where to go next
 

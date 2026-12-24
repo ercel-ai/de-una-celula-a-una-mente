@@ -4,8 +4,8 @@
 (() => {
   // ===== manada.js =====
   // La manada: cientos de criaturas dibujadas de una vez. Las posturas llegan de los obreros en una
-  // textura
-  // y la tarjeta gráfica dobla cada pata. Comparte cámara, bruma y suelo con la protagonista.
+  // textura y la tarjeta gráfica dobla cada pata. Comparte cámara, bruma y suelo con la
+  // protagonista.
   function creaManada({ gl, prog, guarda, COMUN, pega, movil, NC }) {
     const NB = 19,
       ANCHO = NB * 2,
@@ -559,12 +559,10 @@
   }
   // ===== escena.js =====
   // «Cuerpo», visto al microscopio de campo oscuro: una gran célula con patas de células de
-  // cristal,
-  // envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide
-  // nada.
+  // cristal, envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no
+  // decide nada.
   // Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado
-  // propio,
-  // preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
+  // propio, preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
   // Se crea a ratos (calma.js), porque suele hacerse mientras se ve otra pieza.
   async function creaEscena(canvas, opciones) {
     const pausa = () => CALMA.harta && CALMA.cede();
@@ -4804,9 +4802,8 @@
   // El obrero: lleva la física y las redes en segundo plano, treinta decisiones por segundo. Se
   // crea desde un Blob.
   // Cada obrero tiene lotes de cuatro criaturas de la manada. El primero lleva además a la
-  // protagonista, en su propio motor
-  // (motor libre): el mismo código, pero admite cuerpos de cualquier forma. Cómo se montan está en
-  // cuerpos.js.
+  // protagonista, en su propio motor (motor libre): el mismo código, pero admite cuerpos de
+  // cualquier forma. Cómo se montan está en cuerpos.js.
   function OBRERO() {
     const NB = 19,
       SEG = 3,

@@ -177,10 +177,10 @@
       }
     },
     // calienta: llama a pinta, pero solo deja salir un dibujo por vez, el primero que la tarjeta no
-    // haya hecho nunca (programa, mezcla, lienzo y forma de los datos),
-    // y en 4 × 4 píxeles. Así lo prepara todo en un rato tranquilo, y no en mitad de la película.
-    // Con prisa salen todos de una vez, y no se espera por ellos más de un segundo. Un lienzo dice
-    // de qué clase es en su campo «clase»
+    // haya hecho nunca (programa, mezcla, lienzo y forma de los datos), y en 4 × 4 píxeles. Así lo
+    // prepara todo en un rato tranquilo, y no en mitad de la película. Con prisa salen todos de una
+    // vez, y no se espera por ellos más de un segundo. Un lienzo dice de qué clase es en su campo
+    // «clase»
     async calienta(gl, pinta, vale = () => true, cada = 4) {
       if (prueba) return;
       const { vistos, ids } = (gl.caliente ??= { vistos: new Set(), ids: new WeakMap() });

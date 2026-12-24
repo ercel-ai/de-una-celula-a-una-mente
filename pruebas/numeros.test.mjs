@@ -64,8 +64,7 @@ test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 b
   }
   assert.equal(o, b.length);
   // Al entrenar, cada dibujo lleva una marca: ninguna, bueno, regular o flojo. La página siempre
-  // pide uno
-  // bueno, así que la marca va ya sumada a la de cada cosa.
+  // pide uno bueno, así que la marca va ya sumada a la de cada cosa.
   const marcas = entrenados['eq.weight'];
   assert.equal(marcas.length, 4 * 256);
   delete entrenados['eq.weight'];

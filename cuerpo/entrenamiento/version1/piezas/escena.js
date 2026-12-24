@@ -2,8 +2,7 @@
 // envueltas en una membrana, que camina sobre una lámina de tejido vivo. Solo dibuja: no decide
 // nada.
 // Orden del fichero: utilidades, formas precalculadas, sombreadores, memoria de vídeo, estado
-// propio,
-// preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
+// propio, preparación de cada cuadro (curvas de las patas, células, orden), dibujo, cámara.
 function creaEscena(canvas, opciones) {
   const { movil = false, quieto = false } = opciones || {};
   const gl = canvas.getContext('webgl2', {

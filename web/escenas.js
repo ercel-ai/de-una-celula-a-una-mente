@@ -180,9 +180,8 @@
     };
 
     // ================= cómo está hecha: la red entera, una luz por número, puesta en el orden en
-    // que se calcula =================
-    // col: columnas de bloques, de izquierda a derecha. Cada bloque: rótulo, números, cuántos por
-    // fila
+    // que se calcula ================= col: columnas de bloques, de izquierda a derecha. Cada
+    // bloque: rótulo, números, cuántos por fila
     const redes = {};
     const hecha = (ia, { t, p, filas, col, por = 1, porM = 1, quita, ola = 1.5 }) => {
       // de cada grupo de «po» números, la media de su fuerza, con el signo del mayor
