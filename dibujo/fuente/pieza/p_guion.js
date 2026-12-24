@@ -22,7 +22,8 @@ let T = 0,
 const vp = [...$('voz').children];
 let vi = 0,
   dicho = '';
-let dichoIA = '';
+let dichoIA = '',
+  tDicho = 0;
 const di = (h) => {
     if (h === dicho) return;
     const a = vp[vi];
@@ -31,6 +32,7 @@ const di = (h) => {
       return;
     }
     dicho = h;
+    tDicho = T;
     vi ^= 1;
     const b = vp[vi];
     b.innerHTML = h;
@@ -711,7 +713,7 @@ const cuentaSin = () => {
     (olvida
       ? 'Sin memoria, relee todo para poner cada punto.<br>'
       : 'Con memoria, lee tu trazo una sola vez.<br>') +
-      `${cuantos(n)} dibujos en ${s.toFixed(1).replace('.', ',')} segundos.`,
+      `${cuantos(n)} ${n === 1 ? 'dibujo' : 'dibujos'} en ${s.toFixed(1).replace('.', ',')} segundos.`,
   );
   if (!olvida && hechos >= NF) midiendo = false;
 };
@@ -762,6 +764,10 @@ function* traza(p, seg) {
   acabaTrazo();
 }
 const quietud = () => ia && ia.fin && !pendiente;
+// una frase no se cambia hasta que ha dado tiempo a leerla, por deprisa que vaya la red
+const leida = () => T - tDicho >= dicho.replace(/<[^>]+>/g, '').length / 15 + 0.35,
+  quietaYleida = () => quietud() && leida(),
+  llenoYleido = () => hechos >= NF * 0.97 && leida();
 // De todos los dibujos lejanos, el que mejor nota tiene, de otra cosa y cuanto más distinta mejor
 const sorpresa = () => {
   const o = orden()
@@ -779,34 +785,42 @@ const sorpresa = () => {
 function* pelicula() {
   const d = DEMOS[0];
   semillaBase = azarNuevo();
-  di('Un trazo.<br>Todavía puede ser cualquier cosa.');
+  di('Un trazo.<br>Todavía puede ser cualquier\u00a0cosa.');
   if (!trazos.length) yield* traza(d[0], 1.2);
   else percibe(true);
   reposo = -1;
-  yield 0.7;
+  yield 0.5;
+  yield leida;
   di(`Imagina ${cuantos(K)} dibujos a la vez.<br>Todos empiezan con ese trazo.`);
   yield 1.9;
+  yield leida;
   reposo = 0.5;
-  yield quietud;
-  yield 1.5;
+  yield 0.2;
+  yield quietaYleida;
+  yield 0.2;
   verTodo();
-  yield () => hechos >= NF * 0.97;
-  yield 1.1;
-  quitaMemoria(true);
-  yield 2.9;
-  quitaMemoria(false);
-  yield () => hechos >= NF * 0.97;
-  yield 1.5;
+  yield 0.2;
+  yield llenoYleido;
+  yield 0.2;
+  cribalos();
+  yield 0.2;
+  yield () => !criba || (criba.fin && leida());
+  yield 0.3;
   elige(sorpresa());
-  yield quietud;
-  yield 1.4;
+  yield 0.1;
+  yield quietaYleida;
+  yield 0.3;
   if (!solo) sec.classList.add('dibujo-lista');
   semillaBase = azarNuevo();
+  di('Y ahora, un trazo más.');
+  yield 1.1;
   yield* traza(d[1], 0.7);
   reposo = 0.2;
   yield 0.2;
   yield quietud;
-  yield 2.2;
+  yield 1.4;
+  yield leida;
+  yield 0.3;
   if (solo) {
     if (alAcabar && !avisado) {
       avisado = true;
@@ -818,10 +832,45 @@ let peli = null,
   dormir = 0,
   dtA = 0;
 const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
+// Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se apagan de peor a mejor
+let criba = null;
+const cribalos = () => {
+  cuentaTodo = 0;
+  const l = ents
+    .slice(0, nE)
+    .filter((e) => e.c >= 0 && e.fin)
+    .sort((a, b) => a.nota - b.nota);
+  criba = { t: 0, l, i: 0, j: 0, n: l.filter((e) => e.nota < FLOJO).length };
+};
+const cribando = (dt) => {
+  const q = criba;
+  if (!peli || !lejosA) {
+    if (!peli) {
+      criba = null;
+      if (red.length) brilla();
+    }
+    return;
+  }
+  q.t += dt;
+  const m = Math.ceil(q.n * suave((q.t - 0.5) / 2.6));
+  for (; q.i < m; q.i++) {
+    const e = q.l[q.i];
+    e.tl = 0.55;
+    e.th = 0.1;
+    e.tc = T;
+  }
+  for (; q.j < q.i && T - q.l[q.j].tc > 0.28; q.j++) q.l[q.j].tl = 0.03;
+  if (q.j >= q.n && !q.fin) {
+    q.fin = true;
+    for (const e of q.l.slice(q.n)) e.tl = Math.max(e.tl, 0.85);
+  }
+  di(`Se pone nota en cada uno.<br>Apaga los flojos: quedan ${cuantos(q.l.length - q.i)}.`);
+};
 const guion = (dt) => {
   dtA = dt;
   repasa();
   cuentaExamen();
+  if (criba) cribando(dt);
   if (peli) {
     if (typeof dormir === 'number') {
       dormir -= dt;
@@ -878,7 +927,7 @@ const guion = (dt) => {
   }
   if (lejosA && cuentaTodo)
     di(
-      `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos ${trazos.length > 1 ? 'y todos empiezan con tus trazos' : 'y un solo trazo'}.<br>Ninguno existía hace un momento.`,
+      `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos ${trazos.length > 1 ? 'y todos empiezan con tus trazos' : 'y un solo trazo'}.<br>Ninguno existía hace\u00a0un\u00a0momento.`,
     );
   cuentaSin();
   lejos += (lejosA - lejos) * (1 - Math.exp(-dt * (lejosA ? 1.5 : 2.6)));

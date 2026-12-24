@@ -1946,7 +1946,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       dormir = 0,
       dtA = 0;
     const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
-    // Se pone nota a sí misma: los que no llegan a su propio aprobado se apagan, de peor a mejor
+    // Se pone nota a sí misma. Los que no llegan a FLOJO, un límite que hemos puesto nosotros, se apagan de peor a mejor
     let criba = null;
     const cribalos = () => {
       cuentaTodo = 0;
@@ -1959,7 +1959,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const cribando = (dt) => {
       const q = criba;
       if (!peli || !lejosA) {
-        criba = null;
+        if (!peli) {
+          criba = null;
+          if (red.length) brilla();
+        }
         return;
       }
       q.t += dt;
@@ -2816,6 +2819,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     $('borra').addEventListener('click', () => {
       tocaVisitante();
       limpia();
+      sec.querySelector('form input').value = '';
       pista(true);
       di('Dibuja lo que quieras.<br>Con medio trazo ya empieza a imaginar.');
     });

@@ -1623,7 +1623,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       luzH.fill(0);
       if (apagada) sombra.f = 0;
       for (const s of sat) s.length = 0;
-      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 4 : pelicula ? 2.4 : 1.5) : primero ? 2.1 : 1.5;
+      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 4 : pelicula ? 3.9 : 1.5) : primero ? 2.1 : 1.5;
       Tm = 0;
       teje(visP[0], visP[1], primero === 2 ? 0 : primera ? 9 : 26);
       if (!primero || p0 >= 0) onda(visP[0], visP[1], p0 >= 0 ? 1.1 : 0.6, 13);
@@ -1863,7 +1863,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         // en la presentación persigue sin imaginar, se ve que no llega, y empieza a imaginar cuando la caza que queda es corta
         if (
           acto === 2 &&
-          ((ahora >= 20 && vSola > 14 && vSola < 28) || ahora >= 28 || (ahora >= 11 && vSola < 10))
+          ((ahora >= (pelicula ? 22 : 20) && vSola > 14 && vSola < 28) ||
+            ahora >= 28 ||
+            (ahora >= (pelicula ? 16 : 11) && vSola < 10))
         )
           return congela();
         ahora += dp;
@@ -3278,7 +3280,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
               ? 'mil'
               : acto === 5
                 ? 'preve'
-                : suerte || ahora < (pelicula ? 9 : 7)
+                : suerte || ahora < (pelicula ? 2 : 7)
                   ? pelicula
                     ? 'huye'
                     : 'tu'
