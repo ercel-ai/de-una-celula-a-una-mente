@@ -93,16 +93,16 @@ pon('## Segunda medida', otra.que, `Hecha el ${otra.fecha}, en ${otra.maquina}. 
   ]));
 // Las mismas recetas, otra vez desde cero
 const [con, sin] = ['con', 'sin'].map(repetidas);
-const media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 const seg = (c) => (c.gana ? c.segundos.toLocaleString('es', { maximumFractionDigits: 1 }) : '');
 const otraVez = (n) => ['Una vez', 'Dos veces', 'Tres veces', 'Cuatro veces', 'Cinco veces'][n - 1];
 const deLaPagina = { con: decide.examen.filas[0], sola: decide.examen.filas[2], partidas: decide.curva[0].x.at(-1) };
+const [conDato, sinDato] = [[deLaPagina.con.gana, ...con.map((c) => c.con.gana)], sin.map((c) => c.con.gana)];
 const filaCaza = (q, t) => (x) => [q, t, x.partidas, x.con.gana, seg(x.con), x.sola.gana];
 pon('## Entrenadas otra vez desde cero', 'Con las recetas de este repositorio. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.',
   '### La que caza, con el dato del terreno y sin él', 'La receta de la página, entera, dándole o no calculado el terreno que le queda a la presa. A las que no, se les sigue dando quién llega antes a cada sitio. Imaginan 1.200 futuros, en las mismas 480 partidas.',
   tabla(['Red', '¿Recibe el terreno?', 'Partidas de práctica', 'Gana', 'Segundos', 'Gana sin imaginar'],
     [filaCaza('La de la página', 'sí')(deLaPagina), ...con.map(filaCaza('Repetida', 'sí')), ...sin.map(filaCaza('Repetida', 'no'))]),
-  `El dato ayuda, pero no lo es todo: sin él, de media, ${es(Math.round(media(sin.map((c) => c.con.gana))))}. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en \`resultados/desde-cero/\` y \`decide/entrenamiento/medidas/sinterreno-igual/\`.`);
+  `Con el dato ganan entre ${Math.min(...conDato)} y ${Math.max(...conDato)}; sin él, entre ${Math.min(...sinDato)} y ${Math.max(...sinDato)}. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: ${es(sin.reduce((a, b) => (b.partidas > a.partidas ? b : a)).partidas)} partidas de práctica sin el dato dan menos que ${es(con.reduce((a, b) => (b.partidas < a.partidas ? b : a)).partidas)} con él. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en \`resultados/desde-cero/\` y \`decide/entrenamiento/medidas/sinterreno-igual/\`.`);
 const repeticiones = (clase) =>
   fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith(`${clase}-`)).sort().map((d) => `resultados/desde-cero/${d}`);
 const enumera = (l) => l.map((x) => es(x)).join(', ').replace(/, ([^,]*)$/, ' y $1');

@@ -24,7 +24,10 @@ function traduce(t) {
   }
   let i = 0;
   // «#» es la cifra siguiente; «#2», la segunda, para cuando el inglés cambia el orden; «§», una almohadilla de verdad
-  return en.replace(/#(\d*)/g, (_, k) => cifras[k ? k - 1 : i++]).replaceAll('§', '#');
+  // si la traducción pide más cifras de las que hay, o NaN llega hasta aquí, no se da por traducida
+  const sale = en.replace(/#(\d*)/g, (_, k) => cifras[k ? k - 1 : i++]).replaceAll('§', '#');
+  if (/undefined|NaN/.test(sale)) faltan.add(clave);
+  return sale;
 }
 
 const linea = (l) => {

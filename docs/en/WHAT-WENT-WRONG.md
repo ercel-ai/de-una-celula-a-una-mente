@@ -32,7 +32,7 @@ Raw data: `decide/entrenamiento/medidas/`.
 
 ## The clock fooled a comparison
 
-The hunter is handed, already computed, the ground the prey has left. To find out how much that fact weighs, another network was trained without it, for the same minutes. It won 266 games out of 480, and we published that the fact decided a lot. But the machine was busy: in two of the five phases that network took 270 and 130 steps, and the one on the page, 1,090 and 480. Repeated with the same steps it wins 409. Once more, alone on the machine, 415. About two thirds of that gap was simply less training.
+The hunter is handed, already computed, the ground the prey has left. To find out how much that fact weighs, another network was trained without it, for the same minutes. It won 266 games out of 480, and we published that the fact decided a lot. But the machine was busy: in two of the five phases that network took 270 and 130 steps, and the one on the page, 1,090 and 480. Repeated with the same steps it wins 409. Two more, alone on the machine, win 415 and 398, and the last one practised more games than the one on the page. The four that do get the fact, counting the one on the page, win 473 or more. About two thirds of that gap was simply less training.
 
 The lesson: when comparing, match the steps, not the minutes. And a single training run of each kind is not enough to say how much something weighs.
 

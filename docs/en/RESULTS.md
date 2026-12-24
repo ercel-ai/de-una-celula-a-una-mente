@@ -328,10 +328,12 @@ The recipe of the page, in full, being handed or not the ground the prey has lef
 | The one on the page | yes | 41,422 | 479 | 14.4 | 38 |
 | Repeated | yes | 28,552 | 473 | 12.9 | 38 |
 | Repeated | yes | 40,643 | 480 | 12.7 | 67 |
+| Repeated | yes | 51,795 | 480 | 11.9 | 106 |
 | Repeated | no | 37,274 | 409 | 22.5 | 14 |
 | Repeated | no | 38,951 | 415 | 21.4 | 14 |
+| Repeated | no | 50,569 | 398 | 23 | 15 |
 
-The fact helps, but it is not everything: without it, on average, 412. The first time we measured 266 and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md#the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`.
+With the fact they win between 473 and 480; without it, between 398 and 415. The repeated ones are cut by the clock, so some practise more games than others. That is not what separates the two groups: 50,569 practice games without the fact give less than 28,552 with it. The first time we measured 266 and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md#the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`.
 
 ### The walker
 

@@ -1138,5 +1138,9 @@
 [
 "Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jugadas, llega a una posición nueva y la red dice qué espera de ella. No se juega hasta el final. Un turno son # segundos.",
 "A future is one simulation of the search, as in AlphaZero: it goes a few moves ahead, reaches a new position, and the network says what it expects from it. No rollouts to the end of the game. A turn is # seconds."
+],
+[
+"Con el dato ganan entre # y #; sin él, entre # y #. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: # partidas de práctica sin el dato dan menos que # con él. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
+"With the fact they win between # and #; without it, between # and #. The repeated ones are cut by the clock, so some practise more games than others. That is not what separates the two groups: # practice games without the fact give less than # with it. The first time we measured # and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md§the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`."
 ]
 ]

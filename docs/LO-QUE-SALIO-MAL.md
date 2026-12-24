@@ -32,7 +32,7 @@ En bruto: `decide/entrenamiento/medidas/`.
 
 ## El reloj engañó a una comparación
 
-A la que caza se le da calculado el terreno que le queda a la presa. Para saber cuánto pesa ese dato se entrenó otra igual sin él, con los mismos minutos. Ganó 266 partidas de 480 y se publicó que el dato decidía mucho. Pero la máquina iba cargada: en dos de las cinco fases esa red dio 270 y 130 pasos, y la de la página, 1.090 y 480. Repetida con los mismos pasos gana 409. Otra vez, sola en la máquina, 415. Unos dos tercios de aquella diferencia eran entrenamiento de menos.
+A la que caza se le da calculado el terreno que le queda a la presa. Para saber cuánto pesa ese dato se entrenó otra igual sin él, con los mismos minutos. Ganó 266 partidas de 480 y se publicó que el dato decidía mucho. Pero la máquina iba cargada: en dos de las cinco fases esa red dio 270 y 130 pasos, y la de la página, 1.090 y 480. Repetida con los mismos pasos gana 409. Otras dos, solas en la máquina, ganan 415 y 398, y la última practicó más partidas que la de la página. Las cuatro que sí reciben el dato, contando la de la página, ganan 473 o más. Unos dos tercios de aquella diferencia eran entrenamiento de menos.
 
 La lección: al comparar se igualan los pasos, no los minutos. Y un solo entrenamiento de cada clase no basta para decir cuánto pesa algo.
 

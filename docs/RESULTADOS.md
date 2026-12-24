@@ -328,10 +328,12 @@ La receta de la página, entera, dándole o no calculado el terreno que le queda
 | La de la página | sí | 41.422 | 479 | 14,4 | 38 |
 | Repetida | sí | 28.552 | 473 | 12,9 | 38 |
 | Repetida | sí | 40.643 | 480 | 12,7 | 67 |
+| Repetida | sí | 51.795 | 480 | 11,9 | 106 |
 | Repetida | no | 37.274 | 409 | 22,5 | 14 |
 | Repetida | no | 38.951 | 415 | 21,4 | 14 |
+| Repetida | no | 50.569 | 398 | 23 | 15 |
 
-El dato ayuda, pero no lo es todo: sin él, de media, 412. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.
+Con el dato ganan entre 473 y 480; sin él, entre 398 y 415. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: 50.569 partidas de práctica sin el dato dan menos que 28.552 con él. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.
 
 ### La que anda
 

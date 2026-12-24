@@ -158,6 +158,34 @@
         "resultados/desde-cero/caza-con-2/registro/s.log",
         "resultados/desde-cero/caza-con-2/registro/t.log"
       ]
+    },
+    {
+      "ia": "decide",
+      "id": "otra-sin-3",
+      "ini": "2026-12-23T23:20:01Z",
+      "papel": "control",
+      "frase": "Sin el terreno, por tercera vez: 398 de 480. Practicó más que las otras dos y ganó menos.",
+      "registros": [
+        "resultados/desde-cero/caza-sin-2/registro/a.log",
+        "resultados/desde-cero/caza-sin-2/registro/b.log",
+        "resultados/desde-cero/caza-sin-2/registro/c.log",
+        "resultados/desde-cero/caza-sin-2/registro/s.log",
+        "resultados/desde-cero/caza-sin-2/registro/t.log"
+      ]
+    },
+    {
+      "ia": "decide",
+      "id": "otra-con-3",
+      "ini": "2026-12-23T23:59:05Z",
+      "papel": "control",
+      "frase": "Con el terreno, por cuarta vez: otra vez las 480, y más deprisa que la de la obra.",
+      "registros": [
+        "resultados/desde-cero/caza-con-3/registro/a.log",
+        "resultados/desde-cero/caza-con-3/registro/b.log",
+        "resultados/desde-cero/caza-con-3/registro/c.log",
+        "resultados/desde-cero/caza-con-3/registro/s.log",
+        "resultados/desde-cero/caza-con-3/registro/t.log"
+      ]
     }
   ]
 }

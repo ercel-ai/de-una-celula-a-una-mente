@@ -1,7 +1,7 @@
 // Lo escribe herramientas/cuaderno.mjs, del repositorio, a partir de los registros. No tocar a mano.
 (window.DATOS ??= {}).cuaderno = {
   texto:
-    '98 entrenamientos en un día y una noche. 21 llegaron a la obra, 20 se hicieron para comparar y 57 se tiraron.',
+    '100 entrenamientos en un día y una noche. 21 llegaron a la obra, 22 se hicieron para comparar y 57 se tiraron.',
   horaCero: '2026-12-23T15:00:00Z',
   entrenamientos: [
     {
@@ -2430,19 +2430,78 @@
         '10.8m paso 1660 part 40454 evals 223.7M | caza 1.000 dur 40.8 | v 0.0899 p 1.3497 (e 1.1116) | 4805 jug/s jugar 77%',
       ],
     },
+    {
+      ia: 'decide',
+      id: 'otra-sin-3',
+      ini: 500.02,
+      fin: 533.12,
+      dura: 33.1,
+      sirvio: true,
+      papel: 'control',
+      frase:
+        'Sin el terreno, por tercera vez: 398 de 480. Practicó más que las otras dos y ganó menos.',
+      mide: 'de cada 100 partidas contra sí misma, cuántas acaban en caza',
+      mejor: 'alto',
+      x: [
+        0.4, 1.1, 2.1, 2.8, 3.9, 4.6, 5.3, 6.3, 7, 7.7, 8.7, 9.4, 10.4, 11.1, 11.8, 12.9, 13.6,
+        14.6, 15.3, 16, 17, 17.7, 18.4, 19.5, 20.2, 21.2, 21.9, 22.6, 23.7, 24.4, 25.4, 26.1, 26.9,
+        28, 28.7, 29.5, 30.5, 31.3, 32.4, 33.1,
+      ],
+      y: [
+        88.1, 30.8, 34, 36, 39.4, 46, 50.7, 60.6, 77.2, 92.6, 97.1, 96.3, 98.7, 99.2, 100, 100, 100,
+        100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+        100, 100, 100, 100, 100,
+      ],
+      registro: '5 registros',
+      extracto: [
+        '0.4m paso 60 part 647 evals 3.3M | caza 0.881 dur 53.3 | v 0.7265 p 2.6598 (e 2.1813) | 2798 jug/s jugar 81%',
+        '0.7m paso 220 part 15885 evals 83.1M | caza 0.992 dur 46.1 | v 0.1921 p 1.6221 (e 1.2473) | 38037 jug/s jugar 69%',
+        '9.4m paso 1960 part 32594 evals 161.7M | caza 1.000 dur 39.6 | v 0.1496 p 1.2790 (e 1.1047) | 4574 jug/s jugar 75%',
+        '10.8m paso 2370 part 50241 evals 263.0M | caza 1.000 dur 40.5 | v 0.1099 p 1.2200 (e 1.0801) | 5605 jug/s jugar 77%',
+      ],
+    },
+    {
+      ia: 'decide',
+      id: 'otra-con-3',
+      ini: 539.08,
+      fin: 572.68,
+      dura: 33.6,
+      sirvio: true,
+      papel: 'control',
+      frase: 'Con el terreno, por cuarta vez: otra vez las 480, y más deprisa que la de la obra.',
+      mide: 'de cada 100 partidas contra sí misma, cuántas acaban en caza',
+      mejor: 'alto',
+      x: [
+        0.4, 1, 2.1, 2.8, 3.8, 4.6, 5.6, 6.3, 7.4, 8.1, 9.1, 9.8, 10.8, 11.5, 12.2, 13.3, 14, 15,
+        15.8, 16.8, 17.5, 18.5, 19.2, 20.2, 20.9, 21.9, 22.6, 23.3, 24.4, 25.1, 26.1, 26.8, 27.8,
+        28.5, 29.5, 30.2, 31.2, 31.9, 32.9, 33.6,
+      ],
+      y: [
+        80.9, 34.9, 48, 54.9, 56.2, 64.4, 75.4, 81.5, 96.3, 98.1, 99.4, 99.5, 100, 100, 99.8, 100,
+        100, 100, 100, 100, 100, 100, 100, 100, 99.7, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+        100, 100, 100, 100, 100, 100,
+      ],
+      registro: '5 registros',
+      extracto: [
+        '0.4m paso 70 part 629 evals 3.5M | caza 0.809 dur 61.0 | v 0.7064 p 2.6486 (e 2.1705) | 3108 jug/s jugar 80%',
+        '1.0m paso 320 part 17570 evals 87.0M | caza 1.000 dur 43.1 | v 0.1211 p 1.6230 (e 1.2123) | 26612 jug/s jugar 69%',
+        '10.0m paso 2340 part 35397 evals 177.5M | caza 1.000 dur 41.6 | v 0.0964 p 1.3635 (e 1.1180) | 4665 jug/s jugar 75%',
+        '11.0m paso 2450 part 51736 evals 279.5M | caza 1.000 dur 43.4 | v 0.0807 p 1.3083 (e 1.0950) | 5819 jug/s jugar 78%',
+      ],
+    },
   ],
   totales: {
-    total: 98,
-    minutos: 953.3,
+    total: 100,
+    minutos: 1020,
     porIA: {
       crece: { total: 19, minutos: 303.9, obra: 3, control: 3, tirado: 13 },
       cuerpo: { total: 49, minutos: 277.4, obra: 11, control: 8, tirado: 30 },
       dibujo: { total: 6, minutos: 120.1, obra: 2, control: 3, tirado: 1 },
-      decide: { total: 24, minutos: 251.9, obra: 5, control: 6, tirado: 13 },
+      decide: { total: 26, minutos: 318.6, obra: 5, control: 8, tirado: 13 },
     },
     porPapel: {
       obra: { total: 21, minutos: 247.7 },
-      control: { total: 20, minutos: 405.2 },
+      control: { total: 22, minutos: 471.9 },
       tirado: { total: 57, minutos: 300.4 },
     },
     enMarcha: 0,
