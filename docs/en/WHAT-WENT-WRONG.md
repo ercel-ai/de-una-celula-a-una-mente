@@ -64,7 +64,7 @@ The first version, complete: `cuerpo/entrenamiento/version1/`. The measurements:
 
 A critic suggested comparing the walker with a hand-written gait. The first one, with 13 numbers, walked on flat ground as well as the network, but half of its bodies stopped when they lost a leg, and it looked as if the network won there. It was not fair: that gait had never practised with a leg missing, and the network had. Allowed to practise the same things, it copes just as well or better. With 18 numbers and asked to stay upright, it goes at 1.04 metres per second against 0.90 on flat ground, and at 1.00 against 0.76 just after losing a leg.
 
-The gait is given a shared clock, the heading in every leg and which ones are missing. The network walks with none of that, gets up if it starts upside down and puts itself back together. That is what we say about it, and not that it is needed for walking.
+The gait is given a shared clock, the heading in every leg and which ones are missing. The network walks with none of that, gets up if it starts upside down and puts itself back together. When we measured the getting up, we nearly got it wrong again: counting only speed, the gait that practised upside down ties with the network, 186 against 187 out of 192, because it moves along on its back. Requiring it to be upright as well, it is 8 against 184. That is what we say about it, and not that it is needed for walking.
 
 The programs and the measurements: `cuerpo/entrenamiento/controles/`.
 

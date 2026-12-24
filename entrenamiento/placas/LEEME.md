@@ -25,6 +25,9 @@ Cada una de las nueve placas es una forma más (46 a 54): su célula de partida,
 | una pieza | 0,83 | 0,70 | 0,76 | 0,70 | 0 de 64 | |
 | nueve placas | 0,94 | 0,81 | 0,93 | 0,94 | 55 de 64 | 82 de cada 100 |
 | nueve, solo practican crecer | 0,97 | 0,84 | 0,72 | 0,49 | 0 de 64 | 20 de cada 100 |
+| nueve, sin el borde de fuera | 0,81 | 0,71 | 0,72 | 0,67 | 0 de 64 | 83 de cada 100 |
+
+La última fila enseña lo que se les da hecho. Las nueve parcelas juntas forman la silueta del logotipo, unas tres células más ancha, y ninguna placa puede salir de la suya. Quitando ese borde de fuera y dejando la separación entre placas, la misma red ya no saca el logotipo ninguna de las 64 veces, ni recién crecido ni al final. Eso sí, nunca practicó sin él. Las parcelas sin borde están en `own-sin-borde.bin`, que es `haz.py` sin su `dmin<3.2`; para repetirlo, cópialo sobre `own.bin` (`sin-borde.json`).
 
 La herida no es idéntica a la del examen de una pieza: mismo radio (4 a 12) y mismo criterio (centro sobre la forma), otro sorteo.
 

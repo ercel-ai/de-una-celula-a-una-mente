@@ -23,7 +23,7 @@ D=dict(
  frase="Termina lo que empiezas a dibujar.",
  cifras=[dict(v="2.570.827",que="números que ha aprendido, todos desde cero"),dict(v="6,2 millones",que="dibujos vistos en 78 minutos, con cuatro núcleos y sin tarjeta gráfica"),dict(v="1.024",que="maneras de acabar tu trazo a la vez, en tu navegador")],
  nombres=ES,
- aprendio=dict(texto="Garabatos que dibujó gente de todo el mundo jugando a Quick, Draw!, de Google. Entrenó con 20,2 millones de dibujos de 256 cosas, elegidos al azar en cada paso. Aquí hay uno de cada cosa, al azar, tal como llegaron: algunos no se parecen a nada. No tiene ninguno guardado.",
+ aprendio=dict(texto="Garabatos que dibujó gente de todo el mundo jugando a Quick, Draw!, de Google. Practicó con 6,2 millones de dibujos, sacados al azar de una colección de 20,2 millones con 256 cosas. Aquí hay uno de cada cosa, al azar, tal como llegaron: algunos no se parecen a nada. No tiene ninguno guardado.",
   licencia="Quick, Draw! Dataset, Google, CC BY 4.0",formato="[clase, [trazo, trazo…]], cada trazo es x,y,x,y… en 0..255; clase es el índice en «nombres»",
   muestra=[[c,tr(*M[c][0])] for c in range(256)]),
  curva=[dict(titulo="Cuánto adivina según lo entrenada que está",x=xs,y=ys,ejex="minutos de entrenamiento",ejey="aciertos de cada 100",marcas=[dict(x=65,t="se apagó la máquina y siguió desde aquí")],nota="Aciertos al adivinar qué se está dibujando, contando todas las veces que adivina: una tras cada punto del dibujo, desde el primero. Siempre con los mismos 12 lotes de dibujos que no entrena. Al azar acertaría 0,4."),

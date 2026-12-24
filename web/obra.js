@@ -7,7 +7,7 @@
       $ = (id) => document.getElementById(id),
       raiz = document.documentElement;
     const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches,
-      num = (n) => n.toLocaleString('es-ES'),
+      num = (n) => n.toLocaleString('es-ES', { useGrouping: 'always' }),
       sale = (x) => {
         x = Math.min(1, Math.max(0, x));
         return x * x * x * (x * (x * 6 - 15) + 10);
@@ -496,8 +496,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
         } else if (this.paso === r.length)
           this.dice(
             r.length > 1
-              ? `Todo lo que saben hacer está<br>en estos <b>${num(this.N)}</b> números.`
-              : 'Todo lo que sabe hacer está<br>en estos números.',
+              ? `Todo lo que han aprendido está<br>en estos <b>${num(this.N)}</b> números.`
+              : 'Todo lo que ha aprendido está<br>en estos números.',
           );
         else if (this.paso === r.length + 1)
           this.dice(
@@ -506,7 +506,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
               : 'Ocupa menos<br>que una foto.',
           );
         else if (this.paso === r.length + 2 && V.simbolo && this.dt < 4.6 && !quieto)
-          this.dice('La que escribe las pone en su sitio.<br>Célula a célula, ahora mismo.');
+          this.dice('La que escribe los va encendiendo.<br>Célula a célula, ahora mismo.');
         else if (this.paso === r.length + 2)
           this.dice(
             '<svg class="firma" viewBox="1145 562 531 276" role="img" aria-label="ercel"><use href="#rotulo"/></svg><br>Cuatro inteligencias artificiales.<br>Entrenadas desde cero.<br>Examínalas tú en «Los datos».',
@@ -559,8 +559,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
               ? 5.5
               : this.paso === n + 2
                 ? V.simbolo
-                  ? 11.5
-                  : 6.5
+                  ? 18
+                  : 8
                 : 2.6;
       },
       cuadro(dt) {
@@ -863,7 +863,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
       arranca({ solo, alAcabar } = {}) {
         this.solo = solo;
         this.fin1 = alAcabar;
-        this.t = 0;
+        this.t = this.rato = 0;
         this.hecho = 0;
         V.turno = null;
       },
@@ -874,6 +874,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const ya = performance.now();
         if (!V.mudo) dt = Math.min(0.16, (ya - (this.ya || ya)) / 1000);
         this.ya = ya;
+        if (V.listo()) this.rato += dt;
         if (!this.solo || !this.fin1 || !V.listo()) return;
         this.t += dt;
         const a = 4.5,
@@ -1345,9 +1346,11 @@ void main(){int i=gl_VertexID;float m=abs(w);
     const grande = (v) =>
       v >= 1e9
         ? (v / 1e9).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' mil millones de'
-        : v >= 1e6
+        : v >= 1.5e6
           ? num(Math.round(v / 1e6)) + ' millones de'
-          : num(Math.round(v / 1e3)) + ' mil';
+          : v >= 1e6
+            ? '1 millón de'
+            : num(Math.round(v / 1e3)) + ' mil';
     const quitada = (n) => {
       const p = pieza(n);
       try {
@@ -1434,11 +1437,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
     marca();
     crece.arranca({ solo, alAcabar: pasa });
     fin.fin1 = null;
+    // la segunda se prepara desde la portada, también cuando quien mira ya la ha tocado y la película no corre
     V.cadaCuadro = (dt) => {
       if (act === 'crece' && !yendo && !hoja()) {
         crece.vigila(dt);
         const s = sigue();
-        if (secs[s] && !montadas.has(s) && V.listo() && crece.t > 1.2) {
+        if (secs[s] && !montadas.has(s) && V.listo() && (crece.t > 1.2 || crece.rato > 4)) {
           montadas.set(
             s,
             preparaObra().then(() => {
@@ -1463,7 +1467,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
     const vuelveDe = async (n, X) => {
       if (yendo) return;
       yendo = true;
-      await espera(monta(n), 20000);
+      await espera(Promise.all([monta(n), preparaObra()]), 20000);
       act = n;
       marca();
       solo = crece.solo = fin.solo = !quieto && !fijo;

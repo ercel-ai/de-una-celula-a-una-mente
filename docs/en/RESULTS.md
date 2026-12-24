@@ -139,7 +139,22 @@ One wave per leg and 18 numbers searched for in the same physics, with no networ
 | Time spent on the ground, with 5 legs | 0% | 0.1% | 75.3% | 27.4% |
 | Time spent on the ground, if it starts upside down | 2.5% | 85.9% | 97.8% | 87.6% |
 
-Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does is get up: the one that practised upside down moves almost as fast as the network, but on its back. They do not put themselves back together either. The programs and the 192 bodies of each case, in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does well is get up, and that is measured right below. They do not put themselves back together either. The programs and the 192 bodies of each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+
+### Who gets up if it starts upside down
+
+The same 192 bodies, on their side or upside down. They have 6 seconds to get up and start, and the next 10 are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre 25 centimetres or more off the ground and the back facing up, nine moments out of ten.
+
+| Who is in charge | Upright and walking, out of 192 | Looking at speed alone |
+|---|---|---|
+| The network | 184 | 187 |
+| The network, without messages | 0 | 0 |
+| Upright gait | 27 | 27 |
+| Gait that practised upside down | 8 | 186 |
+| Gait that only practised on flat ground | 6 | 39 |
+| Gait not asked to stay upright | 1 | 102 |
+
+The last column is misleading: the gait that practised upside down reaches that speed almost as often as the network, but it moves along on its back. The program and the 192 bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../../cuerpo/entrenamiento/controles/volcada/LEEME.md).
 
 ### Putting itself back together
 

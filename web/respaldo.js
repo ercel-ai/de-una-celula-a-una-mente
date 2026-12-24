@@ -479,10 +479,14 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       if (!s) return;
       if (suave && (plegada(s) || (i !== junto(e, 1) && i !== junto(e, -1) && i !== e)))
         return salta(i, s.eje ? cap : s.cap);
+      cancelAnimationFrame(clava.r);
       pliega(s.eje ? cap : s.cap);
       caja.scrollTo({ top: s.el.offsetTop, behavior: suave && !quieto ? 'smooth' : 'instant' });
       // al abrir un capítulo, la pedida puede caer justo donde estaba la otra: no hay desplazamiento que avise
-      if (e >= 0 && !(suave && !quieto) && i !== e) entra(i);
+      if (e >= 0 && !(suave && !quieto)) {
+        if (i !== e) entra(i);
+        clava(i);
+      }
     };
 
     // ---------- los capítulos: se bajan las pantallas principales; lo demás de cada IA está plegado detrás de la suya ----------
@@ -529,11 +533,29 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
           pliega(k);
           caja.scrollTo({ top: ESC[i].el.offsetTop, behavior: 'instant' });
           entra(i, i === e);
+          clava(i);
         },
         quieto ? 0 : 230,
       );
     };
+    // si había una bajada en marcha, su último paso llega después del salto y dejaría la hoja a medias: se mira unos cuadros más
+    const clava = (i, n = 5) => {
+      cancelAnimationFrame(clava.r);
+      clava.r = requestAnimationFrame(() => {
+        if (!abierta || e !== i) return;
+        const y = ESC[i].el.offsetTop;
+        if (Math.abs(caja.scrollTop - y) > 0.5) caja.scrollTo({ top: y, behavior: 'instant' });
+        if (n) clava(i, n - 1);
+      });
+    };
     const lleva = (i, b) => (b || ESC[i].el.querySelector('h2')).focus({ preventScroll: true });
+    // con las flechas, el foco baja con la hoja: el tabulador sigue en la pantalla que se ve
+    const paso = (d) => {
+      const i = junto(e, d);
+      if (i < 0) return;
+      ve(i, true);
+      lleva(i);
+    };
     const cierraCap = () => {
       const i = principal(cap);
       salta(i, -1);
@@ -547,11 +569,11 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       if (!n) return;
       const d = document.createElement('div');
       d.className = 'cap' + (s.eje ? '' : ' den');
-      // el botón de dentro cae donde estaba el de abrir: un doble toque no puede cerrar ni saltar
+      // el botón de dentro cae donde estaba el de abrir: un doble toque no puede cerrar ni saltar. Cuenta la hora del toque, no la de atenderlo
       d.addEventListener(
         'click',
         (ev) => {
-          if (performance.now() - tCap < 700) ev.stopPropagation();
+          if (Math.min(performance.now(), ev.timeStamp) - tCap < 700) ev.stopPropagation();
         },
         true,
       );
@@ -560,9 +582,13 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         d.innerHTML = `<button type="button" class="abre" aria-expanded="false" aria-controls="${l.map((q) => 'r-' + q.id).join(' ')}"><i aria-hidden="true">${'<u></u>'.repeat(n)}</i><span><b>${s.abre[0]}</b> <small>${s.abre[1]}</small></span></button>`;
         s.bc = d.firstChild;
         s.bc.addEventListener('click', () => {
-          if (cap === k) return pliega(-1);
+          const y = ESC.indexOf(s);
+          if (cap === k) {
+            pliega(-1);
+            return ve(y);
+          }
           pliega(k);
-          const i = junto(ESC.indexOf(s), 1);
+          const i = junto(y, 1);
           ve(i, true);
           lleva(i);
         });
@@ -702,18 +728,30 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         a = tip.offsetHeight;
       tip.style.transform = `translate(${lim(x - w / 2, 10, innerWidth - w - 10)}px,${y - a - 8 < 70 ? y2 + 8 : y - a - 8}px)`;
     };
-    const panel = (s) => {
-      const p = $('r-tabla'),
-        q = s.pie && s.el?.querySelector('.pie span'),
-        h = s.tabla();
-      p.innerHTML = `<button type="button" class="cierra">Cerrar</button>${q && !q.offsetHeight ? h.replace('</h3>', `</h3><p>${s.pie}</p>`) : h}`;
-      p.hidden = false;
-      p.scrollTop = 0;
-      p.querySelector('.cierra').addEventListener('click', () => (p.hidden = true));
-      p.querySelector('.cierra').focus();
-    };
+    // al cerrar el panel, el foco vuelve al botón que lo abrió
+    const guarda = () => {
+        $('r-tabla').hidden = true;
+        panel.de?.focus({ preventScroll: true });
+      },
+      panel = (s) => {
+        panel.de = document.activeElement;
+        const p = $('r-tabla'),
+          q = s.pie && s.el?.querySelector('.pie span'),
+          h = s.tabla();
+        p.innerHTML = `<button type="button" class="cierra">Cerrar</button>${q && !q.offsetHeight ? h.replace('</h3>', `</h3><p>${s.pie}</p>`) : h}`;
+        p.hidden = false;
+        p.scrollTop = 0;
+        p.querySelector('.cierra').addEventListener('click', guarda);
+        p.querySelector('.cierra').focus();
+      };
+    // pedidos en mitad de un paso entre piezas, se abren en cuanto llega
     const abre = (ia) => {
-      if (abierta || O.yendo) return;
+      clearInterval(abre.t);
+      if (abierta) return;
+      if (O.yendo) {
+        abre.t = setInterval(() => O.yendo || abre(ia), 60);
+        return;
+      }
       abierta = true;
       monta();
       if (!monta.con) {
@@ -784,14 +822,26 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         }
       O.vuelveDe(n, X);
     };
-    $('b-datos').addEventListener('click', () => (abierta ? cierra() : abre()));
+    // si se pulsa en mitad de un paso, el botón late y la hoja se abre al llegar. Un segundo toque nada más cerrarla no la vuelve a abrir
+    let cola = 0,
+      cerro = -1e4;
+    const alLlegar = () => {
+      clearTimeout(cola);
+      const v = O.yendo && !abierta;
+      raiz.classList.toggle('trae', v);
+      if (v) cola = setTimeout(alLlegar, 120);
+      else abre();
+    };
+    $('b-datos').addEventListener('click', () => {
+      if (abierta) {
+        cerro = performance.now();
+        cierra();
+      } else if (!O.yendo || performance.now() - cerro > 900) alLlegar();
+    });
     addEventListener('keydown', (ev) => {
       if (!abierta) return;
       if (ev.key === 'Escape') {
-        if (!$('r-tabla').hidden) {
-          $('r-tabla').hidden = true;
-          return;
-        }
+        if (!$('r-tabla').hidden) return guarda();
         ESC[e]?.eje === false ? cierraCap() : cierra();
       } else if (!$('r-tabla').hidden) return;
       else if (
@@ -799,10 +849,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         !ev.target.closest?.(ev.key === ' ' ? 'button,input,summary' : 'input')
       ) {
         ev.preventDefault();
-        ve(junto(e, 1), true);
+        paso(1);
       } else if (['ArrowUp', 'PageUp'].includes(ev.key) && !ev.target.closest?.('input')) {
         ev.preventDefault();
-        ve(junto(e, -1), true);
+        paso(-1);
       }
     });
     // con la pieza corrida, lo que se toca también se corre

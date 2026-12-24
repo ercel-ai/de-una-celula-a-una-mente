@@ -776,10 +776,6 @@
 "Time spent on the ground, if it starts upside down"
 ],
 [
-"Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace es levantarse: la que practicó volcada avanza casi tan deprisa como la red, pero de espaldas. Tampoco vuelven a montarse. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
-"Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does is get up: the one that practised upside down moves almost as fast as the network, but on its back. They do not put themselves back together either. The programs and the # bodies of each case, in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
-],
-[
 "Cuánto adivina según lo que lleva visto del dibujo",
 "How much it guesses by how much of the drawing it has seen"
 ],
@@ -1090,5 +1086,41 @@
 [
 "Seguir entrenando la red entera la empeoró: de # partidas ganadas de # a # y #, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las # partidas que ganan las dos, tarda # segundos en vez de #.",
 "Training the whole network further made it worse: from # games won out of # to # and #, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the # games both of them win, it takes # seconds instead of #."
+],
+[
+"Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace bien es levantarse, y se mide aquí debajo. Tampoco vuelven a montarse. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
+"Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does well is get up, and that is measured right below. They do not put themselves back together either. The programs and the # bodies of each case are in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
+],
+[
+"Quién se levanta si empieza volcada",
+"Who gets up if it starts upside down"
+],
+[
+"Los mismos # cuerpos, de lado o boca abajo. Hay # segundos para levantarse y arrancar, y se miden los # siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a # centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes.",
+"The same # bodies, on their side or upside down. They have # seconds to get up and start, and the next # are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre # centimetres or more off the ground and the back facing up, nine moments out of ten."
+],
+[
+"Quién manda",
+"Who is in charge"
+],
+[
+"De pie y andando, de #",
+"Upright and walking, out of #"
+],
+[
+"Solo mirando la velocidad",
+"Looking at speed alone"
+],
+[
+"La red, sin mensajes",
+"The network, without messages"
+],
+[
+"Marcha que solo practicó en llano",
+"Gait that only practised on flat ground"
+],
+[
+"La última columna engaña: la marcha que practicó volcada llega a esa velocidad casi tantas veces como la red, pero va de espaldas. El programa y los # cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).",
+"The last column is misleading: the gait that practised upside down reaches that speed almost as often as the network, but it moves along on its back. The program and the # bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md)."
 ]
 ]

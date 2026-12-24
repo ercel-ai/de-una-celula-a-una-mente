@@ -12,7 +12,7 @@
     pesosAsi = async () => enLista(await RED_DIBUJO.pesosAsi());
 
   // se monta a ratos (calma.js), porque suele hacerse mientras se ve otra pieza. pausa() cede el hilo cuando toca y corta si ya no hace falta; en tirar queda cómo deshacer lo hecho hasta ahí
-  async function monta(sec, pausa, tirar) {
+  async function monta(sec, rehaz, pausa, tirar) {
     const Q = new URLSearchParams(location.search),
       PRUEBA = Q.has('prueba');
     const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2957,6 +2957,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     };
     addEventListener('resize', alCambiarTam, { signal: corta.signal });
     cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    cv.addEventListener('webglcontextrestored', () => rehaz(vivo ? { solo, alAcabar } : null), {
+      signal: corta.signal,
+    });
 
     let tInt = 0;
     const cambiaIntentos = (v) => {
@@ -3531,9 +3534,15 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       ojo.w.postMessage({ tipo: 'prefijo', v: 1, puntos: f });
     });
   };
-  window.PIEZAS.dibujo = {
-    monta(s) {
-      return (montando ??= (async () => {
+  const quita = () => {
+      mia++;
+      montando = null;
+      for (const f of deshaz.splice(0)) f();
+      P?.quita();
+      P = null;
+    },
+    pon = (s) =>
+      (montando ??= (async () => {
         const yo = ++mia,
           tirar = (deshaz = [
             () => {
@@ -3546,28 +3555,31 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
             if (yo !== mia) throw 'fuera';
           };
         try {
-          P = await monta(s, pausa, tirar);
+          P = await monta(
+            s,
+            async (o) => {
+              quita();
+              if ((await pon(s)) !== false && o) P.arranca(o);
+            },
+            pausa,
+            tirar,
+          );
           tirar.length = 0;
         } catch (e) {
           for (const f of tirar.splice(0)) f();
           if (e !== 'fuera') throw e;
           return false;
         }
-      })());
-    },
+      })()); // si el aparato pierde la imagen y la recupera, se monta de nuevo
+  window.PIEZAS.dibujo = {
+    monta: pon,
     arranca(o) {
       P?.arranca(o);
     },
     para() {
       P?.para();
     },
-    quita() {
-      mia++;
-      montando = null;
-      for (const f of deshaz.splice(0)) f();
-      P?.quita();
-      P = null;
-    },
+    quita,
     recibe() {
       return P ? P.recibe() : { n: 0, xyr: new Float32Array(0), tono: new Float32Array(0) };
     },

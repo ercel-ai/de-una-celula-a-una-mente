@@ -383,8 +383,11 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     mano: 440,
     pag: 476,
     pagsola: 41,
-    otra: 473,
-    sinterreno: 409,
+    otras: [473, 480, 480],
+    otrassola: [38, 67, 106],
+    sinterreno: [409, 415, 398],
+    uno: 447,
+    unoseg: '22,3',
     corta: 266,
     ciegas: 0,
     otros: 477,
@@ -399,25 +402,30 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
     sitios: 91,
     millones: 140,
   };
-  const DEM = (x) => x + ' de ' + MEDIDO.de;
+  const DEM = (x) => x + ' de ' + MEDIDO.de,
+    LISTA = (a) => a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
   const EXAMEN = {
     filas: [
       ['Imaginando 1.200 futuros antes de cada movimiento', DEM(MEDIDO.con)],
-      ['Otra red, entrenada desde cero con la misma receta', DEM(MEDIDO.otra)],
-      ...(MEDIDO.sinterreno != null
-        ? [
-            [
-              'Otra más, con los mismos pasos pero sin darle calculado el terreno que le queda a la presa',
-              DEM(MEDIDO.sinterreno),
-            ],
-          ]
-        : []),
+      ['Tres repeticiones: redes entrenadas desde cero con la misma receta', LISTA(MEDIDO.otras)],
+      [
+        'Tres más, sin darles calculado el terreno que le queda a la presa',
+        LISTA(MEDIDO.sinterreno),
+      ],
       [
         'Una buena regla escrita a mano, sin red ni imaginación: cerrarle el terreno',
         DEM(MEDIDO.regla),
       ],
       ['Una regla parecida, imaginando 1.200 futuros', DEM(MEDIDO.mano)],
-      ['La red sola, sin imaginar', DEM(MEDIDO.sola)],
+      [
+        'La red mirando un solo paso, con las tres a la vez: el mismo trato que la regla',
+        DEM(MEDIDO.uno),
+      ],
+      [
+        'La red sola, sin imaginar: cada cuerpo elige por su cuenta. En las tres repeticiones, ' +
+          LISTA(MEDIDO.otrassola),
+        DEM(MEDIDO.sola),
+      ],
       [
         'Fuerza bruta: imaginar 1.200 futuros a ciegas, sin red ni regla para valorar',
         DEM(MEDIDO.ciegas ?? MEDIDO.azar),
@@ -426,6 +434,8 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
       [
         'Lo que tarda de media. Con la regla a mano, ' +
           MEDIDO.reglaseg +
+          '; la red mirando un paso, ' +
+          MEDIDO.unoseg +
           '. El mínimo posible es ' +
           MEDIDO.minimo,
         MEDIDO.segundos + ' s',
@@ -447,7 +457,7 @@ void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);uv=k;col=vec4(0);int
       MEDIDO.pag +
       ', y ' +
       MEDIDO.pagsola +
-      ' sin imaginar. No se ha medido contra personas.',
+      ' sin imaginar. Alguna repetición ganó más; no hemos cambiado de red, porque escogerla mirando el examen sería hacer trampa. No se ha medido contra personas.',
   };
   const cuenta = (F, es) => {
     const X = EXAMEN,
@@ -466,12 +476,8 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p><button type="button" class="decide-examina">Repetir el examen en tu aparato</button></p>
 <div class="decide-tuyo" aria-live="polite" hidden><p></p></div>
 <h3>Qué se le da hecho</h3>
-<p>Las reglas, las distancias, quién llega antes a cada sitio, el terreno que le queda a la presa antes de que la corten, la forma del mundo alrededor de cada sitio y que volver a una posición ya vista es perder el tiempo. Qué jugada hacer con todo eso, no.</p>${
-      MEDIDO.sinterreno != null
-        ? `
-<p>El terreno ayuda. Otra red, con los mismos pasos de entrenamiento pero sin ese dato, gana ${DEM(MEDIDO.sinterreno)}. La primera vez salieron ${MEDIDO.corta}, pero esa se había entrenado menos y la comparación no valía. Se repitió.</p>`
-        : ''
-    }
+<p>Las reglas, las distancias, quién llega antes a cada sitio, el terreno que le queda a la presa antes de que la corten, la forma del mundo alrededor de cada sitio y que volver a una posición ya vista es perder el tiempo. Qué jugada hacer con todo eso, no.</p>
+<p>El terreno ayuda. Lo probamos con siete redes entrenadas desde cero. Con ese dato, cuatro ganan ${LISTA([MEDIDO.con, ...MEDIDO.otras])}; sin él, tres ganan ${LISTA(MEDIDO.sinterreno)}. Hubo otra antes, sin él, que ganó ${MEDIDO.corta}: se había entrenado menos y no cuenta.</p>
 <p>Sus números no se entrenaron con la solución exacta. Sirvió para examinarla y, antes de empezar, para probar qué información darle.</p>
 <p class="decide-cred">Enseñar el pensamiento de una máquina mientras juega es idea de Martin Wattenberg y Marek Walczak, en <a href="https://www.bewitched.com/chess.html" target="_blank" rel="noopener">Thinking Machine</a> (2004). La búsqueda con red propia viene de AlphaZero (Silver y otros, 2018). El juego de policías y ladrones es de Nowakowski, Winkler y Quilliot; Aigner y Fromme demostraron en 1984 que, a igual velocidad, tres bastan en un grafo plano. Una presa más rápida que sus cazadores: Fomin, Golovach, Kratochvíl, Nisse y Suchan, 2010.</p>`;
   };
@@ -504,7 +510,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="una">Sin imaginar el futuro,<br>se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
-<p data-de="examen">Imaginando, gana <b>${MEDIDO.con}</b> partidas de ${MEDIDO.de}.<br>Sin imaginar, <b>${MEDIDO.sola}</b> de ${MEDIDO.de}.</p>
+<p data-de="examen">En su examen gana <b>${MEDIDO.con}</b> de ${MEDIDO.de}.<br>Sin imaginar y cada una por su lado, <b>${MEDIDO.sola}</b>.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
@@ -2345,6 +2351,27 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
 
     // ---------- rótulos pegados a lo que nombran ----------
     const etis = [...$$('.decide-eti')];
+    let teT = -9,
+      teC = [0, 0];
+    const topeCab = (x) => {
+      if (T - teT > 0.5 || T < teT) {
+        teT = T;
+        const r = cv.getBoundingClientRect(),
+          v = (e) => {
+            const b = e && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect();
+            return b && b.width ? b : null;
+          },
+          h = v(document.querySelector('body>header')),
+          q = v(document.getElementById('quita')),
+          d = v(document.getElementById('directo'));
+        teC = [
+          Math.max(h ? h.bottom - r.top : 0, d ? d.bottom - r.top : 0, 14) + 4,
+          q ? q.right - r.left + 12 : 0,
+          q ? q.bottom - r.top - 6 : 0,
+        ];
+      }
+      return Math.max(teC[0], x < teC[1] ? teC[2] : 0);
+    };
     const rotulo = (i, txt, x, y, z, ve, izq) => {
       const e = etis[i],
         q = ve && pro(x, y, z);
@@ -2386,7 +2413,11 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             [q[0], q[1] - q[2] * 1.05 - 14],
             [q[0], q[1]],
           ];
-        e.style.transform = `translate(${lim(q[0] - w / 2, 8, CW - w - 8).toFixed(1)}px,${(q[1] + (izq ? -q[2] * 1.05 - 24 : q[2] * 1.05 + 4)).toFixed(1)}px)`;
+        const X = lim(q[0] - w / 2, 8, CW - w - 8),
+          te = topeCab(X),
+          ar = q[1] - q[2] * 1.05 - 24,
+          ab = q[1] + q[2] * 1.05 + 4;
+        e.style.transform = `translate(${X.toFixed(1)}px,${(izq && ar >= te ? ar : Math.max(te, ab)).toFixed(1)}px)`;
         return;
       }
       const tope = CW - w - (CW > 700 ? 76 : 12);

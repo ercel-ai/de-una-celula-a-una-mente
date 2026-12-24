@@ -64,7 +64,7 @@ La primera versión, entera: `cuerpo/entrenamiento/version1/`. Las medidas: `cue
 
 Un crítico propuso comparar a la que anda con una marcha escrita a mano. La primera, de 13 números, andaba en llano tan bien como la red, pero la mitad de los cuerpos se paraban al perder una pata, y parecía que ahí ganaba la red. No era justo: esa marcha nunca había practicado sin una pata, y la red sí. Dejándola practicar lo mismo, aguanta igual o mejor. Con 18 números y pidiéndole que vaya erguida, anda a 1,04 metros por segundo contra 0,90 en llano, y a 1,00 contra 0,76 recién perdida una pata.
 
-A la marcha se le da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda sin nada de eso, se levanta si empieza volcada y se vuelve a montar. Eso es lo que decimos de ella, y no que haga falta para andar.
+A la marcha se le da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda sin nada de eso, se levanta si empieza volcada y se vuelve a montar. Al medir lo de levantarse casi nos volvemos a equivocar: contando solo la velocidad, la marcha que practicó volcada empata con la red, 186 contra 187 de 192, porque avanza de espaldas. Exigiendo además estar de pie, son 8 contra 184. Eso es lo que decimos de ella, y no que haga falta para andar.
 
 Los programas y las medidas: `cuerpo/entrenamiento/controles/`.
 

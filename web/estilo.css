@@ -780,8 +780,14 @@ header::before {
   opacity: 0;
   transition: opacity 0.8s;
 }
-html:not([data-acto='crece']) header::before {
+html:not([data-acto='crece']) header::before,
+html[data-acto='crece']:is([data-fase='verso'], [data-fase='sube']) header::before {
   opacity: 0.92;
+}
+@media (min-width: 701px) {
+  html[data-acto='crece']:is([data-fase='verso'], [data-fase='sube']) header::before {
+    height: 150px;
+  }
 }
 
 /* letra grande y recorrido en vertical: el texto también es parte de la imagen */
@@ -1037,8 +1043,8 @@ h1 .rot {
   }
 }
 @media (max-width: 700px) {
-  [data-acto='crece'][data-fase='verso'] #quita,
-  [data-acto='crece'][data-fase='verso']:not(.hoja) #directo {
+  [data-acto='crece']:is([data-fase='verso'], [data-fase='sube']) #quita,
+  [data-acto='crece']:is([data-fase='verso'], [data-fase='sube']):not(.hoja) #directo {
     opacity: 0;
     pointer-events: none;
   }

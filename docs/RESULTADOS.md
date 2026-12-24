@@ -139,7 +139,22 @@ Una onda por pata y 18 números buscados en la misma física, sin red ni memoria
 | Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 75,3 % | 27,4 % |
 | Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 97,8 % | 87,6 % |
 
-Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace es levantarse: la que practicó volcada avanza casi tan deprisa como la red, pero de espaldas. Tampoco vuelven a montarse. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace bien es levantarse, y se mide aquí debajo. Tampoco vuelven a montarse. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+
+### Quién se levanta si empieza volcada
+
+Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y arrancar, y se miden los 10 siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a 25 centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes.
+
+| Quién manda | De pie y andando, de 192 | Solo mirando la velocidad |
+|---|---|---|
+| La red | 184 | 187 |
+| La red, sin mensajes | 0 | 0 |
+| Marcha erguida | 27 | 27 |
+| Marcha que practicó volcada | 8 | 186 |
+| Marcha que solo practicó en llano | 6 | 39 |
+| Marcha a la que no se le pide ir erguida | 1 | 102 |
+
+La última columna engaña: la marcha que practicó volcada llega a esa velocidad casi tantas veces como la red, pero va de espaldas. El programa y los 192 cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).
 
 ### Volver a montarse
 

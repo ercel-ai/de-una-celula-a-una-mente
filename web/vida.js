@@ -54,7 +54,7 @@
       genes = [...RED.letras];
     document
       .querySelectorAll('.n-pesos')
-      .forEach((e) => (e.textContent = NP.toLocaleString('es-ES')));
+      .forEach((e) => (e.textContent = NP.toLocaleString('es-ES', { useGrouping: 'always' })));
 
     // ---------- utilidades GL ----------
     // los programas se piden todos a la vez y se rematan cuando la tarjeta los tiene (calma.js): nadie espera parado
@@ -1062,7 +1062,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           escrito = true;
           if (t === VERSO) {
             sonar.acorde([110, 164.8, 220, 277.2], 0.05, 9);
-            fase('');
+            fase('sube');
             if (!quieto) {
               modo = 'vuelo';
               tModo = 0;
@@ -1293,14 +1293,16 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       if (cron > 0.12) {
         cron = 0;
         contar();
-        for (const e of nv) e.textContent = vivas.toLocaleString('es-ES');
+        for (const e of nv)
+          e.textContent = vivas.toLocaleString('es-ES', { useGrouping: 'always' });
         if (!$('dentro').hidden) {
-          $('d-vivas').textContent = vivas.toLocaleString('es-ES');
-          $('d-pasos').textContent = pasos.toLocaleString('es-ES');
+          $('d-vivas').textContent = vivas.toLocaleString('es-ES', { useGrouping: 'always' });
+          $('d-pasos').textContent = pasos.toLocaleString('es-ES', { useGrouping: 'always' });
           $('d-ops').textContent =
             ops > 1e9
               ? (ops / 1e9).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' mil millones'
-              : Math.round(ops / 1e6).toLocaleString('es-ES') + ' millones';
+              : Math.round(ops / 1e6).toLocaleString('es-ES', { useGrouping: 'always' }) +
+                ' millones';
         }
         sonar.vida(vivas);
       }

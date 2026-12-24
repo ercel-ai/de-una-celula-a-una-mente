@@ -11,6 +11,7 @@
 
 ## What they are handed
 
+- **The writer**: which shape to make (its 128 numbers) and where the first cell starts. The nine plates of the symbol also get a plot they cannot leave. Without the outer edge, the logo comes out none of 64 times; with it, all 64 ([`placas/`](../../entrenamiento/placas/LEEME.md)).
 - **The walker**: at the centre, the direction of the light; and a push from the program if it gets stuck. The loose leg is also told where its body is, and gets a magnet that attaches from close by, and from further away after 9 seconds.
 - **The hunter**: the rules, the distances between places, who gets to each one first, how much ground the prey has left, the shape of the world around each place, and that going back to a situation already seen is a waste of time. With those facts, a hand-written rule already wins 464 of 480.
 - **The drawer**: drawings that Google's game had already accepted. Scribbles nobody would recognise are neither in the practice nor in the exam; on the ones Google discarded, from half a drawing, its top-1 accuracy is 19.1% instead of 54.5% (see [RESULTS.md](RESULTS.md#the-drawer)). The most complicated ones are missing too: those with more than 100 points or 24 strokes were removed when preparing the data.

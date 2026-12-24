@@ -24,6 +24,7 @@ bash compila.sh
 # la red se calcula igual, pero nadie le hace caso
 cp "$AQUI/../../centro/run2/fin_fin.bin" red.bin
 echo '{"final":"red.bin","cruz":"red.bin","calla":"red.bin","base":[[0,0]],"curva":[],"curvaCruz":[],"posturas":[]}' > RED.json
+if [ -n "$SOLO" ]; then cat "$MAS" >> datos.mjs; node datos.mjs "$DEJA" "$SOLO"; exit; fi  # lo usa ../volcada/mide.sh
 node datos.mjs a.json examen > /dev/null; node datos.mjs b.json suelos > /dev/null
 python3 - "$AQUI/$N.json" <<'P'
 import json, sys

@@ -11,6 +11,7 @@
 
 ## Lo que se les da hecho
 
+- **La que escribe**: qué forma toca (sus 128 números) y dónde empieza la primera célula. A las nueve placas del símbolo, además, una parcela de la que no pueden salir. Sin el borde de fuera, el logotipo no sale ninguna de 64 veces; con él, las 64 ([`placas/`](../entrenamiento/placas/LEEME.md)).
 - **La que anda**: al centro, la dirección de la luz; y un empujón del programa si se atasca. A la pata suelta, además, dónde está su cuerpo y un imán que engancha de cerca, y desde más lejos pasados 9 segundos.
 - **La que caza**: las reglas, las distancias entre sitios, quién llega antes a cada uno, el terreno que le queda a la presa, la forma del mundo alrededor de cada sitio y que volver a una situación ya vista es perder el tiempo. Con esos datos, una regla escrita a mano ya gana 464 de 480.
 - **La que dibuja**: dibujos que el juego de Google ya había dado por buenos. Los garabatos que nadie reconocería no están ni en la práctica ni en el examen; con los que Google descartó, a medio dibujo, acierta el 19,1 % en vez del 54,5 % (ver [RESULTADOS.md](RESULTADOS.md#la-que-dibuja)). Tampoco están los más complicados: los de más de 100 puntos o 24 trazos se quitaron al preparar los datos.
