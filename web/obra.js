@@ -1337,11 +1337,18 @@
         this.solo = solo;
         this.fin1 = alAcabar;
         this.t = this.rato = 0;
-        this.hecho = 0;
+        this.hecho = this.turno = 0;
         V.turno = null;
       },
       entrega: V.entrega,
       pesos: V.pesos,
+      // turno: 1, se le invita a romperla; 2, la ha roto quien mira, y la película sigue sola
+      // cuando se cura
+      suya(e) {
+        if (!this.turno || this.hecho > 1 || e.type !== 'pointerdown' || !V.toca(e)) return false;
+        this.turno = 2;
+        return true;
+      },
       // si nadie toca, una mano invisible corta la primera letra; luego nacen dos redes, una sobre
       // otra, y el mismo corte cae sobre las dos; y el verso
       vigila(dt) {
@@ -1358,13 +1365,22 @@
             if (k >= 0 && k < 1) V.mano(...V.corteEn(k, n), true);
             else if (k >= 1 && (antes - t0) / d < 1) V.mano(0, 0, false);
           },
-          A = 2,
+          A = 7.6,
           B = A + 7.2,
           C = B + 3.8,
           F = C + 7.4;
         if (this.hecho === 0) {
-          corta(A, 0.7);
-          if (this.t > A + 0.8) this.hecho = 1;
+          if (!this.turno && this.t > 3.7) {
+            this.turno = 1;
+            V.invita();
+          }
+          if (this.turno === 2 && this.t < A && V.curando()) {
+            this.hecho = 1;
+            this.t = A + 0.8;
+          } else {
+            corta(A, 0.7);
+            if (this.t > A + 0.8) this.hecho = 1;
+          }
         } else if (this.hecho === 1) {
           if (V.curando()) this.t = Math.min(this.t, A + 4.4);
           if (this.t > B && !V.aprendiendo()) {
@@ -1693,6 +1709,7 @@
         /^(Arrow|Tab|Shift|Meta|Control|Alt)/.test(e.key || '')
       )
         return;
+      if (act === 'crece' && solo && crece.suya(e)) return;
       solo = crece.solo = fin.solo = false;
     };
     addEventListener('keydown', (e) => {

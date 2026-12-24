@@ -7,8 +7,9 @@
 //   ./comprueba nuevared/junta/con.bin 8 1 3000 nuevared duerme      # la de la página
 //
 // El quinto argumento es la carpeta de las formas (T.bin y S.bin); sin él, ésta. Con «duerme», cada
-// célula se para cuando se le acaban los pasos de vigilia: tiene 120 al nacer o al tocar una herida,
-// pierde uno por paso y, si una vecina está más despierta, se queda con los de ella menos uno.
+// célula se para cuando se le acaban los pasos de vigilia: tiene 90 al nacer y cada vez que su luz
+// cambia más de 0,3 de un paso al siguiente, pierde uno por paso y, si una vecina está más despierta,
+// se queda con los de ella menos uno. De la herida no le avisa nadie.
 //
 // Cada forma crece desde una sola célula. A los 200 pasos se le borra un círculo de 8 células de radio,
 // centrado en una célula suya al azar, y se la deja seguir. Se mira:
@@ -30,7 +31,8 @@ static vector<float> forma;  // N x S x S x 3: cuánta letra hay, relieve y tono
 static vector<int> semilla;
 static vector<float> peso;
 static int N;
-constexpr int VIGILIA = 120;
+constexpr int VIGILIA = 90;
+constexpr float SALTO = .3f;
 static bool duerme = false;
 
 template <class T>
@@ -49,6 +51,7 @@ struct Hoja {
   float x[R * R][C], y[R * R][C];
   bool antes[R * R];
   int vigilia[R * R];  // cuántos pasos le quedan despierta a cada célula
+  float luz[R * R];    // la que tenía hace un paso
   bool viva(int k) const {
     float m = 0;
     for (int i = -1; i < 2; i++)
@@ -57,9 +60,15 @@ struct Hoja {
   }
   void nace(int l) {
     const int k = (semilla[2 * l] + 1) * R + semilla[2 * l + 1] + 1;
-    memset(x, 0, sizeof x), memset(vigilia, 0, sizeof vigilia);
+    memset(x, 0, sizeof x), memset(vigilia, 0, sizeof vigilia), memset(luz, 0, sizeof luz);
     for (float& v : x[k]) v = 1;
     vigilia[k] = VIGILIA;
+  }
+  void nota_el_salto() {
+    for (int k = 0; k < R * R; k++) {
+      if (fabs(x[k][0] - luz[k]) > SALTO) vigilia[k] = VIGILIA;
+      luz[k] = x[k][0];
+    }
   }
   void gasta_vigilia() {
     int queda[R * R] = {};
@@ -74,6 +83,7 @@ struct Hoja {
     memcpy(vigilia, queda, sizeof queda);
   }
   void paso(int l, mt19937& az) {
+    if (duerme) nota_el_salto();
     memcpy(y, x, sizeof x);
     for (int i = 1; i <= S; i++)
       for (int j = 1; j <= S; j++) {
@@ -152,10 +162,7 @@ int main(int n, char** a) {
         const int w = suyas[az() % suyas.size()];
         for (int i = 0; i < S; i++)
           for (int j = 0; j < S; j++)
-            if (hypot(i - w / S, j - w % S) < 8) {
-              memset(h.x[(i + 1) * R + j + 1], 0, sizeof h.x[0]);
-              h.vigilia[(i + 1) * R + j + 1] = VIGILIA;
-            }
+            if (hypot(i - w / S, j - w % S) < 8) memset(h.x[(i + 1) * R + j + 1], 0, sizeof h.x[0]);
       }
       if (t != mira[m]) continue;
       par[m][c] = h.parecido(l);

@@ -706,7 +706,6 @@ export default [
   [
     'Lo de la red no es correr más: es que # pieza manda ni hay reloj común, y que desmontada se vuelve a montar antes que otra fórmula: # segundos de mediana contra #.',
     [0, entera.mediana, formulaMontada.mediana],
-    DISENO,
   ],
   ['Cada luz es un cuerpo, # por grupo.', [CASOS]],
   ['Cada luz es un cuerpo del examen, # por grupo, y acaba donde acabó.', [CASOS]],

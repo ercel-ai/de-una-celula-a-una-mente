@@ -62,7 +62,7 @@ The exam only uses drawings that Google's game recognised when they were made. T
 
 | Decision | What is measured | With | Without | Unit | Cases |
 |---|---|---|---|---|---|
-| Memory (a KV cache) | drawings finished per second on a single thread | 144 | 3.9 | drawings per second | median of five alternating batches |
+| Memory (a KV cache) | drawings finished per second on a single thread | 144.0 | 3.9 | drawings per second | median of five alternating batches |
 | Making several, giving itself a mark and showing one | drawings recognised by a different judge: another network, trained separately, that only sees a picture of the finished drawing | 82.1 | 64.7 | % of drawings another AI recognises | 1,024 |
 | The whole current network against the first one | drawings with at least 1.5 out of 3 in a blind test: the whole current network against the whole first one, with the same beginnings, mixed together and without saying which is which | 93 | 40 | % of drawings that do not come out weak | 128 |
 | Its own training program in C++, with gradients written by hand for this network and this processor | the same network (the first one, with 2.6 million parameters), with the same batches of drawings and on the same machine, against the fastest version we managed in PyTorch | 2,046 | 813 | drawings read per second |  |
@@ -84,7 +84,7 @@ The exam only uses drawings that Google's game recognised when they were made. T
 *The whole current network against the first one.* Teaching it what a good drawing is. AI reviewers, not people, marked 39,552 drawings, in four batches. Another network learned to mark like them: with the first two batches it scored the 20.2 million used for learning, and with the rest, 1,252,361 endings by the network itself, which practised on the best.
 
 - Here we did not take one single thing away: “with” is the current network and “without” is the first one. The marks and the practice, the size (4.4 million parameters, up from 2.6), the time (207 minutes, up from 78), the number of attempts and the way of choosing all change at once, and we do not know how much each one contributes.
-- They are 32 beginnings of very common things, 16 by people and 16 made for the test, chosen and encrypted by someone who did not train the network (one had also come up, by chance, in a test by whoever did). Each is finished four times.
+- They are 32 beginnings of very common things, 16 by people and 16 made for the test, chosen and encrypted by someone who did not train the network (one of them had also come up, at random, in a test by whoever did train it). Each is finished four times.
 - The conditions for calling it better were written before the network existed.
 - Three AI reviewers give the marks: from 1.23 to 2.46 on average. With the two endings side by side, they choose the current one 359 times out of 384.
 - In another blind test, by whoever trained it, with 256 beginnings by people and 161 different things, the improvement is smaller: 443 out of 512, and the weak drawings go down from 57 to 16%.
@@ -96,7 +96,7 @@ The exam only uses drawings that Google's game recognised when they were made. T
 
 - Median of three alternating rounds, one at a time, on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915.
 - We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506).
-- The first trainer we wrote in PyTorch, the one we abandoned, gave 482. At first we got 5.5 times: PyTorch had not been tuned enough.
+- The first trainer we wrote in PyTorch, the one we abandoned, gave 482. At first ours came out 5.5 times faster: PyTorch had not been tuned enough.
 - The gradients of the two programs are not identical: they differ by a median of 2%.
 
 ## How many it makes and which one it keeps
@@ -178,7 +178,7 @@ Measured afterwards, at the request of whoever reviewed the test. The 48 endings
 
 - Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing. The mark alone would not be enough: 69, against 74.5 for Google's. What puts it ahead is looking at the drawings again to see whether it recognises them.
 - Here ours finishes its 48 drawings; on the page it drops the least promising ones halfway, and that is why it is 81 and not 80.3. And sketch-rnn draws its 48 with more randomness than its single attempt: that is why one picked at random gives 73.9 and not 77.3.
-- With Google's drawings chosen by ours, 9.8 more out of every 100 are recognised than on the page, which is 80.3, from 5.1 to 14.8.
+- With Google's drawings chosen by ours, 9.8 more out of every 100 are recognised (from 5.1 to 14.8) than on the page, where it is 80.3.
 - The probability score is, for each network, the one that suits it best of the three tried.
 - Only the picture judge says so. The reviewers have not seen these drawings.
 

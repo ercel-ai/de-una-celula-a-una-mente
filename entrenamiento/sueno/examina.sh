@@ -49,7 +49,7 @@ mide() {
     "$programas/mide_placas" "$red.bin" "$veces" 1 "$salida/$nombre.json" "$@")
 }
 
-duerme=(--vigilia 120 --desgaste 1)
+duerme=(--vigilia 90 --salto .3 --desgaste 1)
 # Las placas sin dormirse se midieron con un reloj que no se acaba, como en el examen de la página,
 # y las letras, sin reloj. No da lo mismo: con reloj, en el primer paso solo calcula la semilla.
 sin_fin=(--vigilia 16000 --desgaste 0)

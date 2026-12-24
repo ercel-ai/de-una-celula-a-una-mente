@@ -10,8 +10,11 @@
 //
 // Opciones:
 //   --vigilia N         las células se duermen, y al nacer les quedan N pasos despiertas. La regla
-//                       publicada usa 120. Sin esta opción no se duerme ninguna
-//   --vigilia-herida N  pasos despiertas al recibir una herida; si falta, los mismos que al nacer
+//                       publicada usa 90. Sin esta opción no se duerme ninguna
+//   --salto X           la célula cuya luz cambia más de X en un paso vuelve a tener N. La regla
+//                       publicada usa 0.3. Si falta, no lo notan
+//   --vigilia-herida N  pasos despiertas que se le dan a la herida; si falta, los mismos que al
+//                       nacer, y con --salto, ninguno: lo notan solas
 //   --desgaste N        vigilia que se pierde al pasar de una célula a su vecina; si falta, 1
 //   --datos CARPETA     dónde están own.bin, sitio.bin y forma.bin; si falta, la actual
 //
@@ -99,7 +102,8 @@ class Simbolo {
           if (!disco.tapa(i + plano_.sitios[placa].fila, j + plano_.sitios[placa].columna))
             continue;
           borra(placa, i, j);
-          relojes_[placa].vigilia[posicion(i, j)] = sueno_.regla.vigilia_tras_herida;
+          if (sueno_.regla.vigilia_tras_herida > 0)
+            relojes_[placa].vigilia[posicion(i, j)] = sueno_.regla.vigilia_tras_herida;
         }
   }
 
@@ -314,7 +318,8 @@ static void escribe_json(const string& ruta, const vector<Vez>& veces) {
 }
 
 int main(int argc, char** argv) {
-  const Orden orden(argc, argv, {"--vigilia", "--vigilia-herida", "--desgaste", "--datos"}, {});
+  const Orden orden(argc, argv,
+                    {"--vigilia", "--vigilia-herida", "--salto", "--desgaste", "--datos"}, {});
   const vector<string>& sueltos = orden.sueltos;
   if (sueltos.size() < 2)
     falla("uso: mide_placas red.bin veces [semilla] [salida.json] [opciones]");

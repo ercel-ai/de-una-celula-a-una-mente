@@ -161,7 +161,8 @@ def main():
     elige = np.mean([max(f)[1] for f in finales.values()])
     azar = np.mean([np.mean([b for _, b in f]) for f in finales.values()])
     mejor = np.mean([max(b for _, b in f) for f in finales.values()])
-    print(f"al elegir entre varios finales: {elige:.2f} (azar {azar:.2f}, el mejor {mejor:.2f})")
+    print(f"al elegir uno en cada uno de los {len(finales)} comienzos: {elige:.2f}")
+    print(f"  al azar, {azar:.2f}; cogiendo siempre el mejor, {mejor:.2f}")
 
 
 if __name__ == "__main__":

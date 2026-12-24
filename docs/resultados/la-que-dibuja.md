@@ -62,7 +62,7 @@ El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron.
 
 | Decisión | Qué se mide | Con | Sin | Unidad | Casos |
 |---|---|---|---|---|---|
-| Memoria | dibujos terminados por segundo en un solo hilo | 144 | 3,9 | dibujos por segundo | mediana de cinco tandas alternadas |
+| Memoria | dibujos terminados por segundo en un solo hilo | 144,0 | 3,9 | dibujos por segundo | mediana de cinco tandas alternadas |
 | Que haga varios, se ponga nota y enseñe uno | dibujos que reconoce un juez distinto: otra red, entrenada aparte, que solo ve la foto del dibujo acabado | 82,1 | 64,7 | % de dibujos que reconoce otra IA | 1.024 |
 | La red de ahora, entera, contra la primera | dibujos con al menos 1,5 de 3 en una prueba a ciegas: la red de ahora, entera, contra la primera, entera, con los mismos comienzos, mezcladas y sin decir cuál es cuál | 93 | 40 | % de dibujos que no salen flojos | 128 |
 | Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador | la misma red (la primera, de 2,6 millones de números), con los mismos lotes de dibujos y en la misma máquina, contra la versión más rápida que conseguimos en PyTorch | 2.046 | 813 | dibujos leídos por segundo |  |
@@ -84,7 +84,7 @@ El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron.
 *La red de ahora, entera, contra la primera.* Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a 39.552 dibujos, en cuatro tandas. Otra red aprendió a puntuar como ellos: con las dos primeras tandas puntuó los 20,2 millones de aprender, y con las demás, 1.252.361 finales de la propia red, que practicó con los mejores.
 
 - Aquí no se ha quitado una sola cosa: «con» es la red de ahora y «sin», la primera. Cambian a la vez las notas y la práctica, el tamaño (4,4 millones de números, antes 2,6), el tiempo (207 minutos, antes 78), los intentos y la forma de elegir, y no sabemos cuánto pone cada cosa.
-- Son 32 comienzos de cosas muy corrientes, 16 de personas y 16 hechos para la prueba, que eligió y cifró quien no la entrenó (uno le había tocado también, al azar, en una prueba suya). Se terminan cuatro veces cada uno.
+- Son 32 comienzos de cosas muy corrientes, 16 de personas y 16 hechos para la prueba, que eligió y cifró quien no la entrenó (uno de ellos había salido también, al azar, en una prueba de quien sí la entrenó). Se terminan cuatro veces cada uno.
 - Las condiciones para darla por mejor se escribieron antes de que la red existiera.
 - Tres revisores de IA ponen la nota: de 1,23 a 2,46 de media. Con los dos finales lado a lado, eligen el de ahora 359 veces de 384.
 - En otra prueba a ciegas, de quien la entrenó, con 256 comienzos de personas y 161 cosas distintas, la mejora es menor: 443 de 512, y los que salen flojos bajan del 57 al 16 %.
@@ -96,7 +96,7 @@ El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron.
 
 - Mediana de tres vueltas alternas, de uno en uno, en una máquina virtual compartida y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915.
 - A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506).
-- El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio nos salía 5,5 veces: a PyTorch le faltaba ajuste.
+- El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio el nuestro salía 5,5 veces más rápido: a PyTorch le faltaba ajuste.
 - Las derivadas de los dos programas no son idénticas: se separan un 2 % de mediana.
 
 ## Cuántos hace y con cuál se queda
@@ -178,7 +178,7 @@ Medido después, porque lo pidió quien revisó la prueba. Los 48 finales de cad
 
 - Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir. Solo con la nota no le bastaría: 69, y la de Google, 74,5. Lo que la pone por delante es volver a mirar los dibujos y ver si los reconoce.
 - Aquí la nuestra acaba sus 48 dibujos; en la página abandona a medias los que prometen menos, y por eso son 81 y no 80,3. Y sketch-rnn dibuja los 48 con más azar que su intento suelto: por eso uno cualquiera da 73,9 y no 77,3.
-- Con los dibujos de Google elegidos por la nuestra se reconocen 9,8 más de cada 100 que en la página, que es 80,3, de 5,1 a 14,8.
+- Con los dibujos de Google elegidos por la nuestra se reconocen 9,8 más de cada 100 (de 5,1 a 14,8) que en la página, donde son 80,3.
 - La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.
 - Lo dice solo el juez de fotos. Estos dibujos no los han visto los revisores.
 

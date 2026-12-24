@@ -529,7 +529,7 @@
 ],
 [
 "La que caza, con el dato del terreno y sin él",
-"The hunter, with and without being told the ground"
+"The hunter, with and without being told how much ground the prey has left"
 ],
 [
 "La de la página",
@@ -741,7 +741,7 @@
 ],
 [
 "¿Recibe el terreno?",
-"Is it given the ground?"
+"Is it told the ground left?"
 ],
 [
 "Partidas de práctica",
@@ -797,7 +797,7 @@
 ],
 [
 "Seguir entrenando la red entera la empeoró: de # partidas ganadas de # a # y #, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las # partidas que ganan las dos, tarda # segundos en vez de #.",
-"Training the whole network further made it worse: from # games won out of # to # and #, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the # games both of them win, it takes # seconds instead of #."
+"Training the whole network further made it worse: from # games won out of # to # and #, the two attempts that were measured on the full exam. What worked was freezing the part that already knew how to see and tuning only how it chooses and how it works out the time: over the # games both of them win, it takes # seconds instead of #."
 ],
 [
 "Quién se levanta si empieza volcada",
@@ -1176,18 +1176,6 @@
 "Grows and heals, never sleeps: step #, never touched"
 ],
 [
-"Solo practicó crecer, y se duerme: # pasos después de la herida",
-"Only practised growing, and falls asleep: # steps after the wound"
-],
-[
-"Solo practicó crecer, y se duerme: # pasos después",
-"Only practised growing, and falls asleep: # steps later"
-],
-[
-"Solo practicó crecer, y se duerme: paso # sin haberla tocado",
-"Only practised growing, and falls asleep: step #, never touched"
-],
-[
 "Solo practicó crecer, sin dormirse: # pasos después de la herida",
 "Only practised growing, never sleeps: # steps after the wound"
 ],
@@ -1258,14 +1246,6 @@
 [
 "Solo practicó crecer",
 "Only practised growing"
-],
-[
-"No se cura del todo. Tras la herida el parecido medio vuelve a #, no al # de recién crecida, y solo # de # llegan a #. Lo que no repone en los # pasos que pasa despierta se queda así.",
-"It does not heal completely. After the wound the average match comes back to #, not to the # of a letter just grown, and only # of # reach #. Whatever it does not put back in the # steps it stays awake remains as it is."
-],
-[
-"Que dure no lo ha aprendido ella: es la regla de dormirse, escrita a mano. Sin la regla, a los # pasos de la herida baja a #; sin tocarla, a #. Se intentó cuatro veces que aprendiera a durar tanto, y no salió.",
-"Lasting is not something it learned: it is the sleep rule, written by hand. Without the rule, # steps after the wound it falls to #; untouched, to #. We tried four times to have it learn to last that long, and it did not work."
 ],
 [
 "El logotipo de una pieza nunca le sale perfecto: # recién crecido, y ninguna de las # veces llega a #. Por eso en la obra el símbolo son nueve placas, cada una con su célula: # y # de #.",
@@ -1540,20 +1520,12 @@
 "the rule, written by hand"
 ],
 [
-"Letras que acaban en un # % o más",
-"Letters that end at #% or more"
-],
-[
 "antes de la herida, #",
 "before the wound, #"
 ],
 [
 "nadie: se cura en parte",
 "neither: it only heals in part"
-],
-[
-"No demuestra que la red aprendiera a durar: lo hace una regla que duerme las células. Tampoco se ha medido contra redes de otros. [Todo lo medido](resultados/la-que-escribe.md).",
-"It does not show that the network learned to last: a rule that puts the cells to sleep does that. Nor has it been measured against other people's networks. [Everything measured](results/the-writer.md)."
 ],
 [
 "Velocidad, si se le pide # m/s",
@@ -1640,16 +1612,8 @@
 "Catching a perfect prey, twice as fast"
 ],
 [
-"la primera regla, que también mira uno, #",
-"the first rule, which also looks one ahead, #"
-],
-[
 "la regla",
 "the rule"
-],
-[
-"Otra red, en un mundo mayor que no podemos resolver",
-"Another network, in a larger world we cannot solve"
 ],
 [
 "nuestra mejor regla, #",
@@ -1706,10 +1670,6 @@
 [
 "Todas reciben las mismas heridas y el mismo azar.",
 "All of them get the same wounds and the same randomness."
-],
-[
-"Dormirse es una regla escrita a mano, igual para todas las células: al nacer o al tocar una herida le quedan # pasos despierta, y cada paso gasta uno. Sus dos números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.",
-"Falling asleep is a hand-written rule, the same for every cell: when it is born or touches a wound it has # waking steps left, and each step uses one up. Its two numbers were chosen with other wounds, and what was asked of it was written down before running this exam."
 ],
 [
 "«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras #. Es una medida más blanda, añadida después de ver la primera red.",
@@ -2077,7 +2037,7 @@
 ],
 [
 "Es sin azar en los gestos, que les estorba; con el mismo que esta, # m/s y #.",
-"That is with no action noise, which hinders them; with the same noise as this one, # m/s and #."
+"That is with no action noise, because noise hinders them; with the same noise as this one, # m/s and #."
 ],
 [
 "Con otra fórmula para las patas sueltas se vuelven a montar # de # veces, en # segundos de mediana (esta, #).",
@@ -2184,10 +2144,6 @@
 "Here we did not take one single thing away: “with” is the current network and “without” is the first one. The marks and the practice, the size (# million parameters, up from #), the time (# minutes, up from #), the number of attempts and the way of choosing all change at once, and we do not know how much each one contributes."
 ],
 [
-"Son # comienzos de cosas muy corrientes, # de personas y # hechos para la prueba, que eligió y cifró quien no la entrenó (uno le había tocado también, al azar, en una prueba suya). Se terminan cuatro veces cada uno.",
-"They are # beginnings of very common things, # by people and # made for the test, chosen and encrypted by someone who did not train the network (one had also come up, by chance, in a test by whoever did). Each is finished four times."
-],
-[
 "Las condiciones para darla por mejor se escribieron antes de que la red existiera.",
 "The conditions for calling it better were written before the network existed."
 ],
@@ -2222,10 +2178,6 @@
 [
 "A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf# y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (#).",
 "We gave PyTorch everything we could find: four processes, torch.compile, bf# and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (#)."
-],
-[
-"El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #. Al principio nos salía # veces: a PyTorch le faltaba ajuste.",
-"The first trainer we wrote in PyTorch, the one we abandoned, gave #. At first we got # times: PyTorch had not been tuned enough."
 ],
 [
 "Las derivadas de los dos programas no son idénticas: se separan un # % de mediana.",
@@ -2513,7 +2465,7 @@
 ],
 [
 "No es eso lo que separa a los dos grupos: # partidas de práctica sin el dato dan menos que # con él.",
-"That is not what separates the two groups: # practice games without the fact give less than # with it."
+"That is not what separates the two groups: # practice games without that input give less than # with it."
 ],
 [
 "La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](../LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)).",
@@ -2564,16 +2516,8 @@
 "After # steps the repeats heal about as well on average, but noticeably fewer reach #. At the end it is the other way round: they hold up better than ours. The weights and the wounds, one by one, are in `resultados/desde-cero/`."
 ],
 [
-"Cuatro redes pequeñas, cada una medida contra lo mejor que supimos hacer sin ella, o sin alguna de sus partes. Todas las tablas, las condiciones y los fallos, en los anexos.",
-"Four small networks, each measured against the best we could do without it, or without one of its parts. All the tables, the conditions and the failures are in the appendices."
-],
-[
 "Qué hace",
 "What it does"
-],
-[
-"Hace crecer una letra y la recompone si se rompe",
-"Grows a letter and rebuilds it when broken"
 ],
 [
 "Solo se compara con ella misma, sin alguna de sus partes",
@@ -2588,20 +2532,8 @@
 "No: two hand-written gaits walk faster"
 ],
 [
-"Termina lo que empiezas a dibujar",
-"Finishes what you start drawing"
-],
-[
 "Rodea con tres cuerpos a una presa más rápida",
 "Surrounds a faster prey with three bodies"
-],
-[
-"**Segunda medida.** En otra máquina y con los motores recompilados, la que caza gana # de # en mundos nuevos, y los exámenes de la que anda y la que dibuja salen iguales, byte a byte. La que escribe no entró. [Todo lo repetido](resultados/repetido.md).",
-"**Second measurement.** On another machine and with the engines rebuilt, the hunter wins # of # in new worlds, and the exams of the walker and the drawer come out identical, byte for byte. The writer was not included. [Everything repeated](results/repeated.md)."
-],
-[
-"Las cifras salen de los `datos.js` de cada carpeta, los mismos que enseña la página, y de las medidas guardadas junto a cada programa.",
-"The figures come from the `datos.js` files, the same ones the page shows, and from the measurements kept next to each program."
 ],
 [
 "Las cuatro, en corto, en [Resultados](../RESULTADOS.md).",
@@ -2672,20 +2604,8 @@
 "games won against the perfect prey"
 ],
 [
-"Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja no se ha repetido.",
-"There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer has not been trained again."
-],
-[
 "Hecha aparte de las demás medidas, en otra máquina y con los motores recompilados desde el código. No las sustituye: dice si se sostienen.",
 "Done separately from the other measurements, on another machine and with the engines rebuilt from source. It does not replace them: it says whether they hold."
-],
-[
-"Nuestros # contra los # de Google, eligiendo siempre la nuestra",
-"Our # against Google's #, with ours always choosing"
-],
-[
-"No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa; la nuestra gana por saber elegir. [Todo lo medido](resultados/la-que-dibuja.md).",
-"It does not show that people like it more: the blind votes come from other AIs. Stroke by stroke Google's networks, one for each thing, draw better; ours wins by knowing how to choose. [Everything measured](results/the-drawer.md)."
 ],
 [
 "Quién dibuja y quién elige",
@@ -2760,10 +2680,6 @@
 "Trained only once: we do not know how much they would change."
 ],
 [
-"El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.",
-"The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look ahead last the same turns."
-],
-[
 "La misma regla, antes de afinarla",
 "The same rule, before tuning it"
 ],
@@ -2788,38 +2704,6 @@
 "In the large world of the film, the start is a chosen one: the network catches the prey and the rule, in two minutes, does not. In the exam that happens in # starts of #; the other way round, in #."
 ],
 [
-"En llano, sí. En cuestas casi se para uno de cada tres",
-"On the flat, yes. On hills one in three almost stands still"
-],
-[
-"A la red de Google, si las dos eligen entre #. A su mejor modo, empata. Con un solo intento, pierde",
-"Google's network, if both choose among #. Against its best mode, a tie. With a single attempt, it loses"
-],
-[
-"A una buena regla escrita a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana de largo, y en uno mayor todavía pierde",
-"A good hand-written rule, yes. With a smarter one it ties in the exam and wins in other worlds. Another network, in a larger world, wins by a wide margin, and in a larger one still it loses"
-],
-[
-"«Empate» es que la diferencia puede ser azar: con la prueba de los signos, o con el margen del # % en la que dibuja, sale así más de una vez de cada veinte.",
-"\"Tie\" means that the difference may be chance: by the sign test, or by the # % margin for the drawer, one like it comes up more than once in twenty."
-],
-[
-"Subir y bajar colinas",
-"Going up and down hills"
-],
-[
-"# m/s, y # casi se paran",
-"# m/s, and # almost stand still"
-],
-[
-"las dos marchas, # m/s y #",
-"the two gaits, # m/s and #"
-],
-[
-"una búsqueda sencilla del más parecido entre un millón, # %",
-"a simple search for the most similar one among a million, # %"
-],
-[
 "una buena regla a mano, #",
 "a good hand-written rule, #"
 ],
@@ -2840,14 +2724,6 @@
 "the smarter one, #"
 ],
 [
-"La red mirando un solo paso, sin imaginar futuros",
-"The network looking a single step ahead, imagining no futures"
-],
-[
-"**Entrenadas otra vez desde cero.** La que caza sale casi igual: gana #, # y # de #. La que anda sale siempre peor, a #, # y # m/s: la de la página es la mejor de cuatro. La que escribe, repetida solo en parte, se cura parecido de media, pero a los # pasos deja bien menos letras: # y #, y la nuestra, #. La que dibuja y la red del mundo mayor no se han repetido.",
-"**Trained again from scratch.** The hunter comes out almost the same: it wins #, # and # out of #. The walker always comes out worse, at #, # and # m/s: the one on the page is the best of four. The writer, repeated only in part, heals about as well on average, but # steps later it leaves fewer letters in good shape: # and #, and ours, #. The drawer and the network for the larger world have not been repeated."
-],
-[
 "`entrenamiento/comprueba.cpp` tiene la red y la regla de dormirse programadas otra vez, en C++ corriente, sin instrucciones vectoriales, y otras heridas: un círculo de # células de radio en el paso #, en # letras por red. El parecido:",
 "`entrenamiento/comprueba.cpp` has the network and the sleep rule written again, in plain C++ with no vector instructions, and other wounds: a circle with a radius of # cells at step #, on # letters per network. The match:"
 ],
@@ -2856,28 +2732,16 @@
 "# wounds out of # left no cell in sight and none was in good shape again: at most, a piece grew back. All of them on the accent, the dot and the tilde, which are smaller than the wound."
 ],
 [
-"Lo que peor acaba es lo que cabe casi entero en una herida: punto #, acento # y tilde #.",
-"What ends worst is what fits almost whole inside a wound: dot #, accent # and tilde #."
-],
-[
-"Después, logotipo #, ¿ #, r #, C #, c #, e #.",
-"After those, logo #, ¿ #, r #, C #, c #, e #."
-],
-[
-"Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan las mismas veces, tres más o menos, como se ve aquí debajo. En cuestas, con el mismo azar, empatan.",
-"Walking does not need a network, and neither does getting up: the two gaits that take turns go faster than it does on the flat and one leg short, and they get up as many times, three more or less, as shown right below. On hills, with the same randomness, they tie."
-],
-[
 "Con ese mismo azar, van peor que la red en hielo (a #), con las rodillas cruzadas (a -#, y casi se paran #) y en la Luna (a #, y casi se paran #). Sin él, alguna de las marchas la gana en las rodillas y en la Luna.",
-"With that same randomness, they do worse than the network on ice (at #), with the knees crossed (at -#, and # almost stand still) and on the Moon (at #, and # almost stand still). Without it, one or other of the gaits beats it with the knees crossed and on the Moon."
+"With that same action noise, they do worse than the network on ice (at #), with reversed knees (at -#, and # almost stand still) and on the Moon (at #, and # almost stand still). Without it, one or other of the gaits beats it with reversed knees and on the Moon."
 ],
 [
 "# cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque con él va más despacio.",
-"# bodies per row, with sizes and ground friction drawn at random. The network has some randomness in its movements, as on the page; the formula does not, because with it it goes more slowly."
+"# bodies per row, with sizes and ground friction drawn at random. The network carries some action noise, as on the page; the formula does not, because noise slows it down."
 ],
 [
 "La fórmula va de media más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red va más despacio y anda en # de los sorteados, casi igual, pero solo en # con una pata del revés y en # con todas al mismo lado.",
-"The formula goes faster on average in every class. That is with no randomness in its movements: with the same as the network it goes more slowly and walks in # of the random ones, almost the same, but in only # with one leg reversed and in # with all of them on the same side."
+"The formula goes faster on average in every class. That is without action noise: with the same noise as the network it goes more slowly and walks in # of the drawn ones, almost the same, but in only # with one leg upside down and in # with all of them on the same side."
 ],
 [
 "La red, en cambio, lo necesita: sin nada de azar anda en #, y con doce patas en un solo centro, en ninguno.",
@@ -2894,10 +2758,6 @@
 [
 "Aquí la nuestra acaba sus # dibujos; en la página abandona a medias los que prometen menos, y por eso son # y no #. Y sketch-rnn dibuja los # con más azar que su intento suelto: por eso uno cualquiera da # y no #.",
 "Here ours finishes its # drawings; on the page it drops the least promising ones halfway, and that is why it is # and not #. And sketch-rnn draws its # with more randomness than its single attempt: that is why one picked at random gives # and not #."
-],
-[
-"Con los dibujos de Google elegidos por la nuestra se reconocen # más de cada # que en la página, que es #, de # a #.",
-"With Google's drawings chosen by ours, # more out of every # are recognised than on the page, which is #, from # to #."
 ],
 [
 "# con una regla parecida",
@@ -2924,14 +2784,6 @@
 "# of # votes"
 ],
 [
-"Quien los reconoce es otra red nuestra, que solo ve la foto del dibujo acabado y acierta el # % de los de personas. De las # redes de Google, # son de las pequeñas: contra las grandes, eligiendo las dos entre #, es un empate. Y los dibujos por adivinar son de los que el juego de Google reconoció: con los que descartó, a medias acierta el # %.",
-"They are recognised by another network of ours, which only sees the picture of the finished drawing and gets #% of people's drawings right. Of Google's # networks, # are of the small kind: against the large ones, with both choosing out of #, it is a tie. And the drawings to be guessed are ones that Google's game recognised: on the ones it rejected, halfway through it gets #% right."
-],
-[
-"No demuestra que la red se baste: necesita imaginar # futuros por jugada (redondeada para la página gana #), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana #. Además, se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre # y #, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).",
-"This does not show that the network is enough on its own: it needs to imagine # futures per move (rounded for the page it wins #), and if each body chooses on its own, without looking even one step ahead, it wins #. It is also handed, already computed, the ground the prey has left. Without that input it wins between # and #, fewer than the rule. It has not played against people. [Every measurement](results/the-hunter.md)."
-],
-[
 "A medio dibujo adivina qué es el # % de las veces; buscando el más parecido entre un millón, el # %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen # y eligen uno: se reconocen # de cada #, y de la otra, #. Con un solo intento gana la de Google, que dibuja mejor; la nuestra gana por saber elegir. Quien dice que dibuja mejor que nuestra primera red son otras IA, no personas.",
 "Halfway through a drawing it guesses what it is #% of the time; searching for the closest match among a million, #%. When finishing drawings it beats sketch-rnn, Google's network, if both make # and choose one: # out of every # are recognised, and # of the other's. With a single try Google's wins, as it draws better; ours wins by knowing how to choose. Those who say it draws better than our first network are other AIs, not people."
 ],
@@ -2952,16 +2804,8 @@
 "This rule was written later, for the large world. The weight is how much being close counts against the ground left, and the moves, how many it compares. In those other # worlds the network wins #."
 ],
 [
-"El primer ajuste ya lo llevaba. Los dos siguientes se probaron en el propio examen.",
-"It already had the first setting. The next two were tried in the exam itself."
-],
-[
 "Después se afinó en otros mundos, con # ajustes y # partidas. Los dos mejores empatan: el de peso # y # jugadas y el de peso # y #, con #. La red, ahí, gana #.",
 "It was tuned afterwards in other worlds, with # settings and # games. The two best ones tie: weight # with # moves, and weight # with #, both with #. The network, there, wins #."
-],
-[
-"Así que # es la mejor de los cuatro ajustes que han pasado por el examen. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no.",
-"So # is the best of the four settings that have been through the exam. Comparing more moves, which makes it much better in the large world, does not help here."
 ],
 [
 "La regla se afinó después del examen, porque un jurado de IA vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas en otros mundos, con # ajustes cada una, eligieron el mismo: compara # jugadas, y no #. Al empezar la segunda ya se sabía, por el propio examen, que comparar más ayudaba. Por el examen han pasado cuatro ajustes, que cazan #, #, # y #. Se cita el que más, que es el que eligieron las dos. Comparar todavía más jugadas no ayuda: en los mundos de esas búsquedas, con # caza # de #, con #, #, y con #, #.",
@@ -2969,7 +2813,7 @@
 ],
 [
 "Cuanto mayor es el mundo, más se le escapa. En los de # por # y de # por # la diferencia puede ser azar: es un empate. En el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).",
-"The larger the world, the more often the prey escapes it. In the # by # and # by # worlds the difference could be chance: it is a tie. In the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../decide/entrenamiento/grande/LEEME.md)."
+"The larger the world, the more often the prey escapes it. In the # by # and # by # worlds the difference could be chance: it is a tie. In the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md)."
 ],
 [
 "Cada punto es una red entrenada desde cero; en cada fila, todas con la misma receta. Cada escala empieza en cero.",
@@ -2994,5 +2838,137 @@
 [
 "#, # y #, tres sin ese dato",
 "#, # and # without it"
+],
+[
+"Cuatro redes pequeñas, cada una contra lo mejor que supimos hacer sin ella, o sin alguna de sus partes. Las cifras salen de las medidas guardadas; lo demás, en los anexos.",
+"Four small networks, each against the best we could do without it, or without one of its parts. The figures come from the saved measurements; everything else is in the annexes."
+],
+[
+"Hace crecer una letra y la recompone",
+"Grows a letter and heals it"
+],
+[
+"En llano, sí. En cuestas casi se para uno de cada tres, y las marchas, más",
+"On flat ground, yes. On hills one in three almost stops, and more of the gaits do"
+],
+[
+"Termina lo que empiezas",
+"Finishes what you start"
+],
+[
+"A la red de Google, si las dos eligen entre #. A su mejor modo, empata",
+"Google's network, if both choose out of #. Against its best mode it ties"
+],
+[
+"«Empate» es que la diferencia puede ser azar: por la prueba de los signos o, en la que dibuja, por el margen del # %.",
+"\"Tie\" means the difference could be chance: by the sign test or, for the drawer, by the #% margin."
+],
+[
+"Letras que acaban al # % o más",
+"Letters that end at #% or more"
+],
+[
+"Que la letra dure lo hace una regla que duerme las células, no la red. No se ha medido contra redes de otros. [Todo lo medido](resultados/la-que-escribe.md).",
+"What makes the letter last is a rule that puts the cells to sleep, not the network. It has not been measured against other people's networks. [Every measurement](results/the-writer.md)."
+],
+[
+"buscar el más parecido entre un millón, # %",
+"searching for the closest match among a million, #%"
+],
+[
+"Los reconoce otra red nuestra, que solo ve la foto y acierta el # % de los de personas. Contra las # redes de Google que son grandes, como la nuestra, eligiendo las dos entre #, es un empate. Trazo a trazo dibujan mejor las suyas: si la nuestra elige entre los # de Google, se reconoce el # %. A medio dibujo, de los que el juego de Google descartó solo acierta el # %. Y a ciegas votan otras IA, no personas. [Todo lo medido](resultados/la-que-dibuja.md).",
+"They are recognised by another network of ours, which only sees the picture and gets #% of people's drawings right. Against the # Google networks that are large, like ours, with both choosing out of #, it is a tie. Stroke by stroke theirs draw better: if ours chooses among Google's #, #% are recognised. Halfway through a drawing, it only guesses #% of the ones Google's game had rejected. And the blind votes come from other AIs, not people. [Every measurement](results/the-drawer.md)."
+],
+[
+"la primera regla, que mira lo mismo, #",
+"the first rule, which looks just as far, #"
+],
+[
+"Otra red, en un mundo que no podemos resolver",
+"Another network, in a world we cannot solve"
+],
+[
+"**Examinadas en otra máquina.** La que caza gana # en mundos nuevos; la que anda y la que dibuja salen iguales, byte a byte. [Todo lo repetido](resultados/repetido.md).",
+"**Examined on another machine.** The hunter wins # in new worlds; the walker and the drawer come out the same, byte for byte. [Everything that was repeated](results/repeated.md)."
+],
+[
+"A una buena regla a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana; si crece un poco más, empata, y en el más grande pierde",
+"A good hand-written rule, yes. With a smarter one it ties in the exam and wins in other worlds. Another network, in a larger world, wins; if the world grows a little more it ties, and in the largest it loses"
+],
+[
+"La red no se basta: necesita imaginar # futuros por jugada (en la página, con sus números redondeados para que pese menos, gana #), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana #. Además se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre # y #, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).",
+"The network is not enough on its own: it needs to imagine # futures per move (on the page, with its numbers rounded to weigh less, it wins #), and if each body chooses on its own, without looking a step ahead, it wins #. It is also handed, already computed, the ground the prey has left. Without that input it wins between # and #, fewer than the rule. It has not played against people. [Every measurement](results/the-hunter.md)."
+],
+[
+"**Entrenadas otra vez desde cero.** La que caza gana #, # y # de #. La que anda sale siempre peor, a #, # y # m/s: la de la página es la mejor de cuatro. La que escribe, repetida hasta la vuelta #, se cura parecido de media, pero a los # pasos llegan al # % menos letras: # y #, y con la nuestra, en esa vuelta, #. La que dibuja y la red del mundo mayor no se han repetido.",
+"**Trained again from scratch.** The hunter wins #, # and # out of #. The walker always comes out worse, at #, # and # m/s: the one on the page is the best of four. The writer, repeated up to step #, heals about as well on average, but # steps after the wound fewer letters reach #%: # and #, against # for ours at that step. The drawer and the larger world's network have not been repeated."
+],
+[
+"Dormirse es una regla escrita a mano, igual para todas las células: al nacer, o cuando su luz da un salto, le quedan # pasos despierta, y cada paso gasta uno. De la herida no le avisa nadie. Sus números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.",
+"Falling asleep is a hand-written rule, the same for every cell: when it is born, or when its light jumps, it has # waking steps left, and each step uses one up. Nobody tells it about a wound. Its numbers were chosen with other wounds, and what was asked of it was written down before running this exam."
+],
+[
+"Solo practicó crecer, con la regla de dormirse: # pasos después de la herida",
+"Only practised growing, with the sleep rule: # steps after the wound"
+],
+[
+"Solo practicó crecer, con la regla de dormirse: # pasos después",
+"Only practised growing, with the sleep rule: # steps later"
+],
+[
+"Solo practicó crecer, con la regla de dormirse: paso # sin haberla tocado",
+"Only practised growing, with the sleep rule: step #, never touched"
+],
+[
+"No se cura del todo. Tras la herida el parecido medio vuelve a #, no al # de recién crecida, y solo # de # llegan a #. Lo que no repone antes de dormirse se queda así.",
+"It does not heal completely. After the wound the average match comes back to #, not to the # of a letter just grown, and only # of # reach #. Whatever it has not put back before falling asleep remains as it is."
+],
+[
+"Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los # pasos de la herida baja a #; sin tocarla, a #. Y la regla sola no basta: con ella, la que solo practicó crecer no para de moverse y acaba en #. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.",
+"Lasting is not something it learned: it takes the sleep rule, written by hand. Without the rule, # steps after the wound it falls to #; untouched, to #. And the rule alone is not enough: with it, the network that only practised growing never stops moving and ends at #. We tried four times to have it learn to last without the rule, and it did not work."
+],
+[
+"Lo que peor acaba es lo que cabe casi entero en una herida: acento #, punto # y tilde #.",
+"What ends worst is what fits almost whole inside a wound: accent #, dot # and tilde #."
+],
+[
+"Después, logotipo #, c #, r #, ¿ #, C #, e #.",
+"After those, logo #, c #, r #, ¿ #, C #, e #."
+],
+[
+"«Rodillas cruzadas»: todas doblan al revés de lo que se les pide.",
+"\"Reversed knees\": every knee bends the opposite way to what it is told."
+],
+[
+"Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan casi las mismas veces: # de #, o # con el mismo azar que ella, y la red, #. En cuestas, con ese azar, empatan.",
+"Walking does not need a network, and neither does getting up: the two gaits that take turns go faster than it does on the flat and one leg short, and they get up about as often: # times out of #, or # with the same action noise as the network, against # for the network. On hills, with that noise, they tie."
+],
+[
+"Son # comienzos de cosas muy corrientes, # de personas y # hechos para la prueba, que eligió y cifró quien no la entrenó (uno de ellos había salido también, al azar, en una prueba de quien sí la entrenó). Se terminan cuatro veces cada uno.",
+"They are # beginnings of very common things, # by people and # made for the test, chosen and encrypted by someone who did not train the network (one of them had also come up, at random, in a test by whoever did train it). Each is finished four times."
+],
+[
+"El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #. Al principio el nuestro salía # veces más rápido: a PyTorch le faltaba ajuste.",
+"The first trainer we wrote in PyTorch, the one we abandoned, gave #. At first ours came out # times faster: PyTorch had not been tuned enough."
+],
+[
+"Con los dibujos de Google elegidos por la nuestra se reconocen # más de cada # (de # a #) que en la página, donde son #.",
+"With Google's drawings chosen by ours, # more out of every # are recognised (from # to #) than on the page, where it is #."
+],
+[
+"El de peso # es el que ya llevaba en el mundo grande. Los dos siguientes se probaron en el propio examen.",
+"The one with weight # is the setting the rule already had in the large world. The next two were tried in the exam itself."
+],
+[
+"Así que el de # es el mejor de los cuatro ajustes que han pasado por el examen. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no.",
+"So the one with # is the best of the four settings that have been through the exam. Comparing more moves, which improves it a lot in the large world, does not help here."
+],
+[
+"El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran qué contestará la presa duran los mismos turnos.",
+"The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look at how the prey will answer last the same turns."
+],
+[
+"Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja y la red del mundo grande no se han vuelto a entrenar.",
+"There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again."
 ]
 ]

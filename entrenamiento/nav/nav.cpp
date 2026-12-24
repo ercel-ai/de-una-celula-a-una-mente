@@ -14,7 +14,8 @@
 
 #define EXPORTA extern "C" __attribute__((visibility("default")))
 
-constexpr int VIGILIA = 120;
+constexpr int VIGILIA = 90;
+constexpr float SALTO = .3f;
 // Una vigilia que no se acaba en los 2.000 pasos de un caso: así se quita el sueño.
 constexpr int VIGILIA_SIN_FIN = 1 << 14;
 
@@ -26,7 +27,7 @@ static Cambios cambios;
 static Azar azar, azar_herida;
 static Disco herida;
 static Reloj reloj;
-static ReglaDeSueno regla{VIGILIA, VIGILIA, 1, 0};
+static ReglaDeSueno regla{VIGILIA, 0, 1, SALTO};
 
 // Aquí no hay biblioteca de C, y el compilador llama a estas dos por su cuenta. Van con volatile
 // para que no reconozca el bucle y lo cambie por una llamada a la propia función.
@@ -71,8 +72,10 @@ EXPORTA void empieza(int fila, int columna, uint32_t semilla, int cual_forma, in
 
 // Con 0 no se duerme nadie. Hay que llamarla antes de empieza().
 EXPORTA void duerme(int si) {
-  regla.vigilia_al_nacer = regla.vigilia_tras_herida = si ? VIGILIA : VIGILIA_SIN_FIN;
+  regla.vigilia_al_nacer = si ? VIGILIA : VIGILIA_SIN_FIN;
+  regla.vigilia_tras_herida = si ? 0 : VIGILIA_SIN_FIN;
   regla.desgaste = si ? 1 : 0;
+  regla.salto = si ? SALTO : 0;
 }
 
 // Da unos cuantos pasos y devuelve cuántas células han calculado en total.

@@ -106,9 +106,9 @@ The games, one by one, in [`resultados/rivales/`](../../../resultados/rivales/LE
 
 This rule was written later, for the large world. The weight is how much being close counts against the ground left, and the moves, how many it compares. In those other 30 worlds the network wins 477.
 
-- It already had the first setting. The next two were tried in the exam itself.
+- The one with weight 0.3 is the setting the rule already had in the large world. The next two were tried in the exam itself.
 - It was tuned afterwards in other worlds, with 21 settings and 320 games. The two best ones tie: weight 1 with 16 moves, and weight 0.1 with 256, both with 317. The network, there, wins 319.
-- So 476 is the best of the four settings that have been through the exam. Comparing more moves, which makes it much better in the large world, does not help here.
+- So the one with 476 is the best of the four settings that have been through the exam. Comparing more moves, which improves it a lot in the large world, does not help here.
 
 ## The game, solved in full
 
@@ -134,7 +134,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 - This is another network, trained from scratch for this: six hunters against a prey three times as fast, in worlds of 30 by 18 squares. Storing the answer to every position, as in the exam above, would take thousands of trillions of them.
 - There is no perfect prey here: the same network moves it, imagining 400 futures.
 - There are 240 games in 60 new worlds, with the same starts for everyone and a two-minute limit.
-- The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look ahead last the same turns.
+- The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look at how the prey will answer last the same turns.
 - The rule was tuned after the exam, because an AI jury saw that we had not treated it the same way as the network. Two searches in other worlds, with 14 settings each, chose the same one: it compares 256 moves, not 16. By the time the second one started we already knew, from the exam itself, that comparing more helped. Four settings have been through the exam, and they catch 143, 141, 165 and 173. We quote the highest, which is the one both searches chose. Comparing even more moves does not help: in the worlds of those searches, with 512 it catches 66 of 96, with 1,024, 67, and with 256, 77.
 
 | Who hunts | Within two minutes | Within one | Average seconds, when it catches it |
@@ -167,7 +167,7 @@ To know whether it plays well, the whole game was solved in every world of the e
 | 34 by 20 | 17 of 32 | 15 of 32 |
 | 42 by 26 | 1 of 32 | 9 of 32 |
 
-The larger the world, the more often the prey escapes it. In the 26 by 16 and 34 by 20 worlds the difference could be chance: it is a tie. In the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../../decide/entrenamiento/grande/LEEME.md).
+The larger the world, the more often the prey escapes it. In the 26 by 16 and 34 by 20 worlds the difference could be chance: it is a tie. In the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../decide/entrenamiento/grande/LEEME.md).
 
 ## Where it fails
 
@@ -175,7 +175,7 @@ The larger the world, the more often the prey escapes it. In the 26 by 16 and 34
 - It catches the prey, but not by the shortest path: it takes 14.4 seconds on average and 8.1 would be enough.
 - It thinks it plays better than it does: before starting it estimates 8.7 seconds, and it takes 14.4. In 92% of the games it guesses too low.
 - When estimating how long is left if both played perfectly it is off by 0.8 seconds on average. Always answering 8 would be off by 1.2: it is right, but not by much.
-- Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the 470 games both of them win, it takes 14.2 seconds instead of 17.7.
+- Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, the two attempts that were measured on the full exam. What worked was freezing the part that already knew how to see and tuning only how it chooses and how it works out the time: over the 470 games both of them win, it takes 14.2 seconds instead of 17.7.
 - In the large world of the film, the start is a chosen one: the network catches the prey and the rule, in two minutes, does not. In the exam that happens in 52 starts of 240; the other way round, in 14.
 - It has not been measured against people.
 - The figures come from the measuring program. As it runs on the page, with numbers rounded to 16 bits, it wins 476 of 480.

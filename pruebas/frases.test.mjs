@@ -58,8 +58,8 @@ test('si dos frases iguales se cambian la cifra entre ellas, se nota', () => {
   const frase = (x) => ({ frase: `Duró ${x} minutos.`, ...cifras(`Duró ${x} minutos.`) });
   const salen = [28, 44].map((x) => ({ patron: 'Duró # minutos.', salen: [x], fichero: 'x' }));
   const mal = (...orden) => compara(orden.map(frase), salen).mal.map((f) => f.frase);
-  assert.deepEqual(mal(28, 44, 28), []);
-  assert.deepEqual(mal(44, 28), ['Duró 44 minutos.']);
+  assert.deepEqual(mal(28, 44), []);
+  assert.deepEqual(mal(44, 28), ['Duró 44 minutos.', 'Duró 28 minutos.']);
 });
 
 test('una cifra cambiada en la página, un dato cambiado y una frase de más o de menos se notan', () => {

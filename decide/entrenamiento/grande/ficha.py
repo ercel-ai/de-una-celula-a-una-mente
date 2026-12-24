@@ -73,7 +73,8 @@ def main():
         falla=[
             f"Cuanto mayor es el mundo, más se le escapa: de {n_34} partidas caza {red_26} en"
             f" mundos de 26 por 16 casillas, {red_34} en los de 34 por 20 y {red_42} en los de 42"
-            f" por 26. La regla, {regla_26}, {regla_34} y {regla_42}: en los mayores gana ella.",
+            f" por 26. La regla, {regla_26}, {regla_34} y {regla_42}: en los más"
+            " grandes gana ella, y en los otros dos la diferencia puede ser azar.",
             f"Sin imaginar, la red sola caza {caza_sola} de {n_sola}.",
             "La red se ha entrenado una sola vez: no sabemos cuánto cambiaría al repetirlo.",
             "No sabemos cuántas de las que se le escapan se podían cazar: haría falta la solución"

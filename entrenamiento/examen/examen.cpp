@@ -27,8 +27,11 @@
 //
 // Opciones:
 //   --vigilia N         las células se duermen, y al nacer les quedan N pasos despiertas. La regla
-//                       publicada usa 120. Sin esta opción no se duerme ninguna
-//   --vigilia-herida N  pasos despiertas al recibir una herida; si falta, los mismos que al nacer
+//                       publicada usa 90. Sin esta opción no se duerme ninguna
+//   --salto X           la célula cuya luz cambia más de X en un paso vuelve a tener N. La regla
+//                       publicada usa 0.3. Si falta, no lo notan
+//   --vigilia-herida N  pasos despiertas que se le dan a la herida; si falta, los mismos que al
+//                       nacer, y con --salto, ninguno: lo notan solas
 //   --desgaste N        vigilia que se pierde al pasar de una célula a su vecina; si falta, 1
 //   --recien-herida     para justo después de la herida y apunta solo si la forma aún se reconoce.
 //                       Solo con los brazos que tienen herida
@@ -354,9 +357,9 @@ static void examina_todo(Examen& examen, const vector<string>& sueltos, long vue
 }
 
 int main(int argc, char** argv) {
-  const Orden orden(argc, argv,
-                    {"--vigilia", "--vigilia-herida", "--desgaste", "--datos", "--usadas"},
-                    {"--recien-herida", "--sin-redondear"});
+  const Orden orden(
+      argc, argv, {"--vigilia", "--vigilia-herida", "--salto", "--desgaste", "--datos", "--usadas"},
+      {"--recien-herida", "--sin-redondear"});
   const vector<string>& sueltos = orden.sueltos;
   if (sueltos.size() < 3)
     falla("uso: examen red.bin repeticiones salida.csv [brazos] [semilla] [opciones]");

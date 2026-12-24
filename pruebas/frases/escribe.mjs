@@ -45,9 +45,14 @@ const vueltaDe = (f) =>
     .toString()
     .match(/vuelta (\d+)/)[1];
 const oficial = (f) => examen(`${DIR}/sueno/oficial/${f}.csv.gz`);
-const [laDeLaPagina, despierta, soloCrecer] = ['con_duerme', 'con_despierta', 'sin_despierta'].map(
-  oficial,
-);
+const [laDeLaPagina, despierta, soloCrecerDuerme, soloCrecer] = [
+  'con_duerme',
+  'con_despierta',
+  'sin_duerme',
+  'sin_despierta',
+].map(oficial);
+// con la regla de antes, en la que a las células de la herida se las avisaba
+const avisadas = examen(`${DIR}/sueno/avisadas/con_duerme.csv.gz`);
 const curada = laDeLaPagina(200);
 export const final = laDeLaPagina(2000);
 const { casos } = final;
@@ -150,6 +155,7 @@ export const [VUELTAS, HASTA, DESDE_AVERIAS] = [
   'registros/c',
   'registros/p',
 ].map(ultimaVuelta);
+const SALTO = entre(texto('web/vida.js'), /SALTO = ([\d.]+)/);
 const intentosDeDurar = fs
   .readdirSync(ruta(`${DIR}/registros/intento-larga-vida`))
   .filter((f) => f.endsWith('.log')).length;
@@ -183,7 +189,8 @@ const enPlacas = (o) => [
 ];
 // un ejemplo de cada red del ensayo: lo saca entrenamiento/datos_hitos.py con sus pesos
 const vidas = datos('entrenamiento', 'web/datos-crece-formas.js').vidas;
-const EJEMPLO = 'es un ejemplo que saca entrenamiento/datos_hitos.py con los pesos guardados';
+const EJEMPLO =
+  'se lee de la propia página, web/datos-crece-formas.js: es un ejemplo que saca entrenamiento/datos_hitos.py con los pesos guardados, y aquí no se vuelve a contar';
 const PASOS_DE_VIDA = vidas[0].pasos.map((q) => q.p).filter(Number);
 const vida = (red) =>
   vidas.find((v) => v.red === red).pasos.flatMap((q) => (q.iou === undefined ? [] : [100 * q.iou]));
@@ -227,7 +234,7 @@ export default [
   ['la # de las veces descansa: nadie marca el compás', [0.5], DISENO],
   ['la red: lo que ve pasa por # neuronas y sale lo que decide cambiar', [GENES]],
   [
-    '---- y su reloj, aparte: esta regla la escribimos nosotros, no la ha aprendido la red recién nacida, o con una herida al lado: # pasos despierta',
+    '---- y su reloj, aparte: esta regla la escribimos nosotros, no la ha aprendido la red recién nacida, o su luz acaba de dar un salto: # pasos despierta. nadie le avisa de una herida: la nota ella',
     [VIGILIA],
   ],
   ['y en cada paso le queda uno menos. A #, duerme', [0], DISENO],
@@ -288,12 +295,15 @@ export default [
     [curada.parecido, laDeLaPagina(HERIDA).parecido, final.bien, casos, UMBRAL],
   ],
   ['En el paso # se le hace una herida.', [HERIDA]],
-  ['Lo que no repone en los # pasos que pasa despierta se queda así.', [VIGILIA]],
   [
     'Sin la regla, a los # pasos de la herida baja a #; sin tocarla, a #.',
     [TRAS, despierta(FIN).parecido, despierta(FIN, 'B').parecido],
   ],
-  ['Se intentó # veces que aprendiera a durar tanto, y no salió.', [intentosDeDurar]],
+  [
+    'Y la regla sola no basta: con ella, la que solo practicó crecer no para de moverse y acaba en #.',
+    [soloCrecerDuerme(FIN).parecido],
+  ],
+  ['Se intentó # veces que aprendiera a durar sin la regla, y no salió.', [intentosDeDurar]],
   [
     '# heridas de # no dejaron # célula a la vista y # volvió a estar bien: como mucho, rebrotó un trozo.',
     [arrasadas.length, casos, 0, vuelven.length],
@@ -307,7 +317,7 @@ export default [
     [PLACAS, media(placas.p100), llegan(placas.p100), placas.p100.length],
   ],
   [
-    'Lo que peor acaba es lo que cabe casi entero en una herida: punto #, acento # y tilde #. Después, logotipo #, ¿ #, r #, C #, c #, e #.',
+    'Lo que peor acaba es lo que cabe casi entero en una herida: acento #, punto # y tilde #. Después, logotipo #, c #, r #, ¿ #, C #, e #.',
     peores,
   ],
   [
@@ -372,16 +382,10 @@ export default [
   [
     'El # se fijó antes de medir # red: correr la forma entera una célula ya la deja en #.',
     [UMBRAL, 0, corrida],
-    'está contado en entrenamiento/examen/UMBRAL.md',
   ],
   [
-    'Dormirse es una regla escrita a mano, igual para todas las células: al nacer o al tocar una herida le quedan # pasos despierta, y cada paso gasta #.',
+    'Dormirse es una regla escrita a mano, igual para todas las células: al nacer, o cuando su luz da un salto, le quedan # pasos despierta, y cada paso gasta #.',
     [VIGILIA, 1],
-  ],
-  [
-    'Sus # números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.',
-    [2],
-    DISENO,
   ],
   ['Caso | Parecido medio | Llegan a # | Se reconocen', [UMBRAL]],
   ['Recién crecida, paso #', [HERIDA]],
@@ -391,9 +395,9 @@ export default [
   ['Crece y se cura, sin dormirse: # pasos después de la herida', [200 - HERIDA]],
   ['Crece y se cura, sin dormirse: # pasos después', [TRAS]],
   ['Crece y se cura, sin dormirse: paso # sin haberla tocado', [FIN]],
-  ['Solo practicó crecer, y se duerme: # pasos después de la herida', [200 - HERIDA]],
-  ['Solo practicó crecer, y se duerme: # pasos después', [TRAS]],
-  ['Solo practicó crecer, y se duerme: paso # sin haberla tocado', [FIN]],
+  ['Solo practicó crecer, con la regla de dormirse: # pasos después de la herida', [200 - HERIDA]],
+  ['Solo practicó crecer, con la regla de dormirse: # pasos después', [TRAS]],
+  ['Solo practicó crecer, con la regla de dormirse: paso # sin haberla tocado', [FIN]],
   ['Solo practicó crecer, sin dormirse: # pasos después de la herida', [200 - HERIDA]],
   ['Solo practicó crecer, sin dormirse: # pasos después', [TRAS]],
   ['Solo practicó crecer, sin dormirse: paso # sin haberla tocado', [FIN]],
@@ -402,11 +406,9 @@ export default [
     [200 - HERIDA, TRAS],
   ],
   [
-    'Dormirse no lo ha aprendido la red: es una regla de # líneas, la misma para todas las células, y está escrita en su código.',
-    [4],
-    DISENO,
+    'Los # pasos, el salto de # y el uno por célula se eligieron con otras heridas. Antes las avisábamos, y aguantaban #.',
+    [VIGILIA, SALTO, avisadas(FIN).seLee],
   ],
-  ['Los # pasos y el uno por célula se eligieron con otras heridas.', [VIGILIA]],
   ['El ensayo que decidió cómo entrenarla: # redes, las mismas # heridas.', [3, casos]],
   [
     'Red | Parecido # pasos después | Parecido # después | Aún se reconoce | Repone de lo arrancado | Parecido sin tocarla',

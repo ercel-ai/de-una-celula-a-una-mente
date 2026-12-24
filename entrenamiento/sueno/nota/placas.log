@@ -1,0 +1,24 @@
+paso 30: media 0.699, peor 0.664, 0 de 64 a 0,90 o mas
+paso 45: media 0.851, peor 0.800, 0 de 64 a 0,90 o mas
+paso 60: media 0.898, peor 0.851, 28 de 64 a 0,90 o mas
+paso 80: media 0.918, peor 0.892, 60 de 64 a 0,90 o mas
+paso 100: media 0.930, peor 0.911, 64 de 64 a 0,90 o mas
+recien herida 100: media 0.800, peor 0.664, 0 de 64 a 0,90 o mas
+paso 200: media 0.897, peor 0.740, 39 de 64 a 0,90 o mas
+paso 300: media 0.904, peor 0.740, 42 de 64 a 0,90 o mas
+paso 500: media 0.905, peor 0.746, 42 de 64 a 0,90 o mas
+paso 1000: media 0.905, peor 0.746, 42 de 64 a 0,90 o mas
+paso 2000: media 0.905, peor 0.746, 42 de 64 a 0,90 o mas
+celulas arrancadas que vuelven en 100 pasos: 72.5 de cada 100
+paso 30: media 0.825, peor 0.785, 0 de 64 a 0,90 o mas
+paso 45: media 0.953, peor 0.933, 64 de 64 a 0,90 o mas
+paso 60: media 0.979, peor 0.965, 64 de 64 a 0,90 o mas
+paso 80: media 0.978, peor 0.964, 64 de 64 a 0,90 o mas
+paso 100: media 0.961, peor 0.947, 64 de 64 a 0,90 o mas
+recien herida 100: media 0.827, peor 0.685, 5 de 64 a 0,90 o mas
+paso 200: media 0.792, peor 0.551, 2 de 64 a 0,90 o mas
+paso 300: media 0.792, peor 0.551, 2 de 64 a 0,90 o mas
+paso 500: media 0.792, peor 0.551, 2 de 64 a 0,90 o mas
+paso 1000: media 0.792, peor 0.551, 2 de 64 a 0,90 o mas
+paso 2000: media 0.792, peor 0.551, 2 de 64 a 0,90 o mas
+celulas arrancadas que vuelven en 100 pasos: 20.0 de cada 100

@@ -33,12 +33,19 @@ def cuantas_bien(medida, momento):
     return sum(parecido >= UMBRAL for parecido in medida[momento])
 
 
+def en_centesimas(parecido):
+    """Redondeado, sin que quien no llega al umbral parezca que llega."""
+    centesimas, umbral = round(100 * parecido), round(100 * UMBRAL)
+    return min(centesimas, umbral - 1) if parecido < UMBRAL else centesimas
+
+
 def resume_placas(medida):
     """Lo que enseña la página de una red: cada una de las veces en centésimas, y sus cuentas."""
     veces = len(medida["repuesto"])
     return dict(
         **{
-            momento: [round(100 * parecido) for parecido in medida[momento]] for momento in MOMENTOS
+            momento: [en_centesimas(parecido) for parecido in medida[momento]]
+            for momento in MOMENTOS
         },
         repuesto=round(100 * sum(medida["repuesto"]) / veces),
         bien={momento: cuantas_bien(medida, momento) for momento in ("p100", "p2000")},

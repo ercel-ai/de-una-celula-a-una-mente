@@ -13,9 +13,9 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Training | 51,000 steps from scratch, 78 minutes, no graphics card. Almost all the time it shared the machine with another network |
 | Runs on | The visitor's graphics card, with WebGL2 (`web/vida.js`) |
 
-**Where it fails.** What is erased only comes back in part. And it does not know when to stop: 120 steps after being born, or after a wound, each cell falls asleep by a hand-written rule. Without it, over thousands of steps the letters get deformed. The figures are in [Results](results/the-writer.md).
+**Where it fails.** What is erased only comes back in part. And it does not know when to stop: 90 steps after being born, or after its light jumps, each cell falls asleep by a hand-written rule. Without it, over thousands of steps the letters get deformed. The figures are in [Results](results/the-writer.md).
 
-**How much it recovers.** With the formula from a [review of these automata](https://arxiv.org/abs/2604.24990), where 100% means back to how it was before the wound and 0% means no better than just after it: 65.5% after 100 steps and 65.7% after 1,900. That is with the rule that puts the cells to sleep: without it, after 1,900 it is left at 16.5%. The one that only practised growing gets worse: −13.1% and −16.9%. The figures in that review are measured in another way and cannot be compared with these ([why](../../entrenamiento/sueno/LEEME.md#con-la-fórmula-de-otros), in Spanish).
+**How much it recovers.** With the formula from a [review of these automata](https://arxiv.org/abs/2604.24990), where 100% means back to how it was before the wound and 0% means no better than just after it: 65.0% after 100 steps and 65.0% after 1,900. That is with the rule that puts the cells to sleep: without it, after 1,900 it is left at 16.5%. The one that only practised growing gets worse: −12.7% and −44.2%. The figures in that review are measured in another way and cannot be compared with these ([why](../../entrenamiento/sueno/LEEME.md#con-la-fórmula-de-otros), in Spanish).
 
 **It cannot read.** It does not know what a letter or a word is: each cell only sees its eight neighbours. Words are written by placing one sheet next to another.
 

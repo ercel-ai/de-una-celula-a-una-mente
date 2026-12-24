@@ -94,7 +94,9 @@
       'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 
     // ---------- shaders de la red ----------
-    const VIGILIA = 120; // pasos que pasa despierta una célula recién nacida o recién herida
+    const VIGILIA = 90,
+      // pasos que pasa despierta una célula recién nacida, o que nota un salto así en su luz
+      SALTO = 0.3;
     const HV = H / 4,
       SALIDA = [0, 1, 2, 3].map((i) => `layout(location=${i}) out vec4 o${i};`).join(''),
       ENTRA = 'uniform sampler2D x0,x1,x2,x3;';
@@ -130,8 +132,9 @@
     // el reloj de cada célula, también tal como se compila. Es una regla escrita a mano: no la ha
     // aprendido la red
     const RELOJ = `
-      // recién nacida, o con una herida al lado: ${VIGILIA} pasos despierta
-      if (nace || herida) {
+      // recién nacida, o su luz acaba de dar un salto: ${VIGILIA} pasos despierta.
+      // nadie le avisa de una herida: la nota ella
+      if (nace || abs(luz - antes) > ${SALTO}) {
         o = uvec4(vigilia);
         return;
       }
@@ -140,8 +143,8 @@
       uint v = max(mio, vecina > 0u ? vecina - 1u : 0u);
       // y en cada paso le queda uno menos. A cero, duerme
       o = uvec4(v > 0u ? v - 1u : 0u);`;
-    const RELOJ_GLSL = `uniform highp usampler2D gen,reloj;uniform int paso;uniform uint vigilia;out uvec4 o;
-void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(reloj,0);uvec4 ge=texelFetch(gen,c,0);bool nace=int(ge.g)>0&&int(ge.g)==paso,herida=false;uint vecina=0u;
+    const RELOJ_GLSL = `uniform sampler2D x0,a0;uniform highp usampler2D gen,reloj;uniform int paso;uniform uint vigilia;out uvec4 o;
+void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(reloj,0);uvec4 ge=texelFetch(gen,c,0);bool nace=int(ge.g)>0&&int(ge.g)==paso;float luz=texelFetch(x0,c,0).r,antes=texelFetch(a0,c,0).r;uint vecina=0u;
  for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 q=c+ivec2(i,j);if(q.x<0||q.y<0||q.x>=t.x||q.y>=t.y||texelFetch(gen,q,0).b!=ge.b)continue;vecina=max(vecina,texelFetch(reloj,q,0).r);}
 ${RELOJ}
 }`;
@@ -185,18 +188,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           o3 = texelFetch(x3, c, 0) * k;
         }`,
     );
-    const pReloj = prog(PLENO, RELOJ_GLSL),
-      pHeridaR = prog(
-        PLENO,
-        `
-          uniform highp usampler2D reloj;
-          uniform uint vigilia;
-          out uvec4 o;
-          ${CORTE}void main() {
-            ivec2 c = ivec2(gl_FragCoord.xy);
-            o = dentro(vec2(c) + .5) + az(vec2(c)) * 1.4 < 0. ? uvec4(vigilia) : texelFetch(reloj, c, 0);
-          }`,
-      );
+    const pReloj = prog(PLENO, RELOJ_GLSL);
     const pResto = prog(
       PLENO,
       `
@@ -552,9 +544,11 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       tGen,
       vertical;
     let duerme = true,
-      // queda: pasos hasta que duerma la última. El más despierto baja uno por paso, así que se
-      // sabe sin preguntar a la tarjeta
-      queda = 0;
+      desde = -1,
+      brote = 0,
+      // desde: el paso en el que se contó que no quedaba ninguna despierta; -1, quedan o no se sabe
+      // aún
+      tanda = 0;
     const ponReloj = (v) => {
       for (const x of rel) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, x.f);
@@ -749,7 +743,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
     };
     const nacen = () => {
       ponReloj(0);
-      queda = Math.max(0, ...semillas.map((s) => s[2])) + 8 + VIGILIA;
+      desde = -1;
+      tanda++;
+      brote = Math.max(0, ...semillas.map((s) => s[2])) + 8;
     };
     const ponRotulo = (d, X, Y, par, desde, ritmo) => {
       for (let y = 0; y < ROT.h; y++)
@@ -932,8 +928,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
     };
     const unPaso = () => {
       paso++;
-      if (queda > -3) queda--;
-      if (duerme && queda < -2 && corte < -1) return;
+      if (duerme && desde >= 0 && paso > desde + 2 && corte < -1) return;
       pasos++;
       ops += vecindad * 0.5 * (nW1 + nW2);
       const [u, v] = libres();
@@ -971,7 +966,13 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       ia = ib;
       ib = v;
+      nota(ib, ia);
+    };
+    // el reloj de cada célula: compara la luz que tiene con la que tenía
+    const nota = (ahora, antes) => {
       gl.useProgram(pReloj.p);
+      liga(pReloj, 'x0', 0, est[ahora].t[0]);
+      liga(pReloj, 'a0', 1, est[antes].t[0]);
       liga(pReloj, 'gen', 5, tGen);
       liga(pReloj, 'reloj', 6, rel[0].t);
       gl.uniform1i(pReloj.u.paso, paso);
@@ -983,7 +984,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
     // todas despiertas otra vez: al cambiar un número de la red
     const despierta = () => {
       ponReloj(VIGILIA);
-      queda = VIGILIA;
+      desde = -1;
+      tanda++;
     };
     const hiere = (x0, y0, x1, y1, r, dt) => {
       gl.disable(gl.BLEND);
@@ -998,6 +1000,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       resto.reverse();
       if (r > 0) {
+        const sana = ib;
         gl.useProgram(pHerida.p);
         gl.uniform4f(pHerida.u.br, x0, y0, x1, y1);
         gl.uniform1f(pHerida.u.rad, r);
@@ -1010,15 +1013,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           if (k === 'a') ia = u;
           else ib = u;
         }
-        gl.useProgram(pHeridaR.p);
-        liga(pHeridaR, 'reloj', 6, rel[0].t);
-        gl.uniform4f(pHeridaR.u.br, x0, y0, x1, y1);
-        gl.uniform1f(pHeridaR.u.rad, r);
-        gl.uniform1ui(pHeridaR.u.vigilia, VIGILIA);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, rel[1].f);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        rel.reverse();
-        queda = Math.max(queda, VIGILIA);
+        nota(ib, sana);
+        desde = -1;
+        tanda++;
       }
     };
     // cuenta las células vivas sin frenar la tarjeta
@@ -1055,12 +1052,14 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           if (mapa[i] > 2) q++;
         }
         vivas = v;
-        let nv = 0; // echan cuentas las que tienen a alguien vivo al lado, ellas incluidas
+        let nv = 0,
+          nd = 0; // echan cuentas las que tienen a alguien vivo al lado, ellas incluidas
         const fila = W * 4;
         for (let y = 0; y < A; y++)
           for (let x = 0; x < W; x++) {
             let h = 0;
             if (mapa[y * fila + x * 4 + 3] < 128) continue;
+            nd++;
             for (let j = -1; j < 2 && !h; j++) {
               const b = y + j;
               if (b < 0 || b >= A) continue;
@@ -1075,6 +1074,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
             nv += h;
           }
         vecindad = nv;
+        if (c.k === tanda && c.p > brote) desde = nd ? -1 : desde < 0 ? c.p : desde;
         return;
       }
       gl.disable(gl.BLEND);
@@ -1085,6 +1085,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       gl.uniform1ui(pCuenta.u.vigilia, duerme ? VIGILIA : 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, c.f);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      c.p = paso;
+      c.k = tanda;
       c.b ??= gl.createBuffer();
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, c.b);
       gl.bufferData(gl.PIXEL_PACK_BUFFER, W * A * 4, gl.STREAM_READ);
@@ -1562,7 +1564,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
         }
       }
       if (sinEs && !cola && paso > 8 && raiz.dataset.fase !== 'sin') fase('sin');
-      if (palabra === VERSO && modo === 'vivo' && raiz.dataset.fase === 'verso' && VIDA.duermen())
+      if ((palabra === VERSO) !== raiz.classList.contains('en-verso'))
+        raiz.classList.toggle('en-verso');
+      if (palabra === VERSO && modo === 'vivo' && raiz.dataset.fase === 'verso' && VIDA.reposan())
         fase('dormidas');
       if (cierra && paso > ultima + 48) {
         cierra = 0;
@@ -1724,7 +1728,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
         restos = 1.3;
         if (vivas && toca(a) && !sinEs) {
           if (!herido) {
-            if (!VIDA.callada && palabra !== DUO && !raton.peli) fase('hueco');
+            if (!VIDA.callada && palabra !== DUO && (!raton.peli || raiz.dataset.fase === 'rompe'))
+              fase('hueco');
             sonar.herida();
             foto = mapa && mapa.slice();
             zona = [W, A, 0, 0];
@@ -2584,7 +2589,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       enVerso: () => palabra === VERSO || cola === VERSO,
       sigueVerso: () => modo === 'vuelo',
       creciendo: () => !!cola || paso < ultima + 50,
-      duermen: () => duerme && queda < -2 && corte < -1 && !cola && modo !== 'una',
+      duermen: () =>
+        duerme && desde >= 0 && paso > desde + 2 && corte < -1 && !cola && modo !== 'una',
+      reposan: () => duerme && corte < -1 && !cola && paso > brote + 80 && vecindad < vivas * 0.08,
       curando: () => herido > 0 && !sinEs,
       simbolo,
       mini,
@@ -2678,6 +2685,11 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
         const l = letras1[palabra === MARCA && PL ? 5 : 4] || letras1[0] || [W / 2, A / 2];
         return p(l, -7, 2, 11, -9);
       },
+      invita() {
+        fase('rompe');
+        muestraPista();
+      },
+      toca: (e) => e.target === cv,
       duo,
       enDuo: () => palabra === DUO && !cola,
       lineas: () =>
@@ -2783,7 +2795,6 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           pPaso,
           pVida,
           pReloj,
-          pHeridaR,
           pFondo,
           pCel,
           pBaja,

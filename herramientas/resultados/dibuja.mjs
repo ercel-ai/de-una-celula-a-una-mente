@@ -252,7 +252,7 @@ const contraGoogle = (() => {
     lista([
       `Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir. Solo con la nota no le bastaría: ${es(cruce('el de mejor nota')[0])}, y la de Google, ${es(cruzado['el más probable: media por punto'].suya[1])}. Lo que la pone por delante es volver a mirar los dibujos y ver si los reconoce.`,
       `Aquí la nuestra acaba sus 48 dibujos; en la página abandona a medias los que prometen menos, y por eso son ${es(cruce('la nota y si lo reconoce, como la página')[0])} y no ${es(elegida.n)}. Y sketch-rnn dibuja los 48 con más azar que su intento suelto: por eso uno cualquiera da ${es(cruce('nadie: uno cualquiera')[1])} y no ${es(contra('nuestra1', 'suya1').s)}.`,
-      `Con los dibujos de Google elegidos por la nuestra se reconocen ${es(masQuePagina[0])} más de cada 100 que en la página, que es ${es(elegida.n)}, de ${es(masQuePagina[1])} a ${es(masQuePagina[2])}.`,
+      `Con los dibujos de Google elegidos por la nuestra se reconocen ${es(masQuePagina[0])} más de cada 100 (de ${es(masQuePagina[1])} a ${es(masQuePagina[2])}) que en la página, donde son ${es(elegida.n)}.`,
       'La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.',
       'Lo dice solo el juez de fotos. Estos dibujos no los han visto los revisores.',
     ]),

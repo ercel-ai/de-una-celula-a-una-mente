@@ -166,7 +166,7 @@ Registros: `entrenamiento/registros/intento-fallido/` y `entrenamiento/examen/or
 
 La letra crecía hasta un parecido medio de 0,91. Herida, en cien pasos volvía hasta 0,79, no del todo, y luego se iba deformando: a los 2.000 pasos estaba en 0,64. Sin herirla también bajaba, hasta 0,72. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos. Tres se dejaron porque el error al practicar no bajaba, y solo el que llegó más lejos pasó el examen. Crece peor, 0,84 en vez de 0,91. Herida, a los 1.000 pasos se lee algo más, 265 veces de 288 contra 253, pero a los 2.000 ya no, y se parece menos, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
 
-Lo que funcionó no lo aprende la red: es una regla escrita a mano. A los 120 pasos de nacer, o de que le toque una herida, la célula se duerme y deja de cambiar. En el examen, con otras heridas, a los 1.900 pasos la letra sigue en 0,80. Se dice siempre que es una regla. Y también tuvo su intento fallido: que la red practicara durmiéndose, con las letras de antes, no daba más que ponerle la regla sin practicar.
+Lo que funcionó no lo aprende la red: es una regla escrita a mano. A los 90 pasos de nacer, o de que su luz dé un salto, la célula se duerme y deja de cambiar. En el examen, con otras heridas, a los 1.900 pasos la letra sigue en 0,80. Se dice siempre que es una regla. Y también tuvo su intento fallido: que la red practicara durmiéndose, con las letras de antes, no daba más que ponerle la regla sin practicar.
 
 Registros, programa y examen: `entrenamiento/registros/intento-larga-vida/` y, de la regla, `entrenamiento/sueno/`.
 

@@ -45,7 +45,7 @@ CABECERA_PLACAS = (
 EXAMENES = {
     "con_duerme": "Crece, se cura y se duerme (la de la página)",
     "con_despierta": "Crece y se cura, sin dormirse",
-    "sin_duerme": "Solo practicó crecer, y se duerme",
+    "sin_duerme": "Solo practicó crecer, con la regla de dormirse",
     "sin_despierta": "Solo practicó crecer, sin dormirse",
 }
 # Los cuatro dibujos de la «e»: el nombre en la página, la red y si se duerme.
@@ -99,11 +99,11 @@ def condiciones(repeticiones):
         "fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células "
         "con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: "
         "células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se "
-        "fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. "
+        "fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,79. "
         "Todas reciben las mismas heridas y el mismo azar. Dormirse es una regla escrita a mano, "
-        f"igual para todas las células: al nacer o al tocar una herida le quedan {VIGILIA} pasos "
-        "despierta, y cada paso gasta uno. Sus dos números se eligieron con otras heridas, y lo "
-        "que se le pedía se escribió antes de pasar este examen."
+        f"igual para todas las células: al nacer, o cuando su luz da un salto, le quedan {VIGILIA} "
+        "pasos despierta, y cada paso gasta uno. De la herida no le avisa nadie. Sus números se "
+        "eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen."
     )
 
 
@@ -156,20 +156,22 @@ def curarse_y_dormirse(examenes):
 
 def donde_falla(examenes, placas, repeticiones):
     con, despierta = examenes["con_duerme"], examenes["con_despierta"]
+    sin_duerme = examenes["sin_duerme"]
     logotipo = next(forma for forma in con.resumen["formas"] if forma["letra"] == "⊕")
     frases = [
         (
             "No se cura del todo. Tras la herida el parecido medio vuelve a "
             f"{media(con, HERIDA, 200)}, no al {media(con, HERIDA, 100)} de recién crecida, y "
             f"solo {con_puntos(cifras_en(con.resumen, HERIDA, 2000)['bien'])} de "
-            f"{con_puntos(CASOS)} llegan a 0,90. Lo que no repone en los {VIGILIA} pasos que pasa "
-            "despierta se queda así."
+            f"{con_puntos(CASOS)} llegan a 0,90. Lo que no repone antes de dormirse se queda así."
         ),
         (
-            "Que dure no lo ha aprendido ella: es la regla de dormirse, escrita a mano. Sin la "
-            f"regla, a los 1.900 pasos de la herida baja a {media(despierta, HERIDA, 2000)}; sin "
-            f"tocarla, a {media(despierta, SIN_HERIDA, 2000)}. Se intentó cuatro veces que "
-            "aprendiera a durar tanto, y no salió."
+            "Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin "
+            f"la regla, a los 1.900 pasos de la herida baja a {media(despierta, HERIDA, 2000)}; sin "
+            f"tocarla, a {media(despierta, SIN_HERIDA, 2000)}. Y la regla sola no basta: con ella, "
+            "la que solo practicó crecer no para de moverse y acaba en "
+            f"{media(sin_duerme, HERIDA, 2000)}. Se intentó cuatro veces que aprendiera a durar sin "
+            "la regla, y no salió."
         ),
         frase_arrasadas(con.resumen),
         (

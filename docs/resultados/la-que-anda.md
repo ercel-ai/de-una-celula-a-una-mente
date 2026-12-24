@@ -40,6 +40,7 @@ Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
 - Con el mismo azar en los gestos con el que acabó de practicar (0,15), que es el que lleva la página.
 - Se les deja arrancar 6 segundos y se mide durante 10; con patas recién perdidas, de los 2 a los 10 segundos después.
 - «Casi parados»: menos de 0,2 m/s hacia donde se les pide.
+- «Rodillas cruzadas»: todas doblan al revés de lo que se les pide.
 
 | Caso | Media (m/s) | Mediana | Percentil 10 | Percentil 90 | Casi parados |
 |---|---|---|---|---|---|
@@ -67,8 +68,8 @@ Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
 
 | Decisión | Qué se mide | Con | Sin | Unidad | Casos |
 |---|---|---|---|---|---|
-| Cada pieza lee la memoria de las que toca, 24 números, 30 veces por segundo | velocidad media hacia donde se le pide, si se le pide 1 m/s | 0,9 | -0,01 | m/s | 192 |
-| Durante un rato la red imita a la que era antes, cuando a cada pieza se le decía hacia dónde ir | velocidad media tras 8 millones de decisiones sin decirles el rumbo a las patas | 0,95 | 0 | m/s | 192 |
+| Cada pieza lee la memoria de las que toca, 24 números, 30 veces por segundo | velocidad media hacia donde se le pide, si se le pide 1 m/s | 0,90 | -0,01 | m/s | 192 |
+| Durante un rato la red imita a la que era antes, cuando a cada pieza se le decía hacia dónde ir | velocidad media tras 8 millones de decisiones sin decirles el rumbo a las patas | 0,95 | 0,00 | m/s | 192 |
 | No se programa nada nuevo: se la pone a practicar otra vez, 16 minutos, con las rodillas ya cruzadas | velocidad media con las rodillas cruzadas, después y antes de volver a practicar | 0,77 | 0,53 | m/s | 192 |
 
 *Cada pieza lee la memoria de las que toca, 24 números, 30 veces por segundo.* El rumbo llega a los pies de tramo en tramo. Es la misma red, ya entrenada, con el cable cortado. Sin mensajes, 192 de 192 no avanzan. Y no basta con que llegue algo: con los mensajes de otro cuerpo va a 0,02 m/s.
@@ -137,7 +138,7 @@ Pasan el mismo examen, con los mismos cuerpos, pero sin azar en los gestos, que 
 
 Con el mismo azar en los gestos que la red, las dos que se turnan van a 0,95 metros por segundo con 5 patas, a 0,87 recién perdida una, a 0,30 en colinas y a 0,29 en escalones.
 
-- Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan las mismas veces, tres más o menos, como se ve aquí debajo. En cuestas, con el mismo azar, empatan.
+- Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan casi las mismas veces: 189 de 192, o 187 con el mismo azar que ella, y la red, 184. En cuestas, con ese azar, empatan.
 - Con ese mismo azar, van peor que la red en hielo (a 0,81), con las rodillas cruzadas (a -0,08, y casi se paran 122) y en la Luna (a 0,66, y casi se paran 36). Sin él, alguna de las marchas la gana en las rodillas y en la Luna.
 - Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas.
 - Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y con él, cuántas patas le quedan.

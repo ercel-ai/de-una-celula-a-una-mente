@@ -17,7 +17,11 @@ const partido = (condiciones) => {
   );
   // «practicar: tamaño (de 0,85 a 1,15 veces), largo de cada tramo...», uno debajo de otro
   const [que, cuales] = sorteo.replace(/\.$/, '').split(/(?<=:) /);
-  return lista([[que, ...cuales.split(/, | y (?=roce)/)], ...mas]);
+  return lista([
+    [que, ...cuales.split(/, | y (?=roce)/)],
+    ...mas,
+    '«Rodillas cruzadas»: todas doblan al revés de lo que se les pide.',
+  ]);
 };
 const examen = [
   '## El examen',
@@ -81,6 +85,21 @@ export const casos = [
 ];
 const rivales = [red, erguida, relevo, levantada, completa, volcada];
 const suelo = (caso) => rivales.map((x) => `${es(100 * x[caso].caida)} %`);
+const levanta = json(`${CONTROLES}/volcada/medidas.json`);
+// mide.mjs los gira 1,2 radianes y 0,6 más cada vez, en series de siete: los primeros de cada
+// serie, 69 grados, ya cuentan como de pie
+const soloInclinado = (i) => i % 7 === 0;
+const siNo = (n, vale) =>
+  levanta[n].velocidad.map((v, i) =>
+    vale(v >= 0.5, levanta[n].de_pie[i] >= 0.9, !soloInclinado(i)),
+  );
+const cuenta = (n, vale) => siNo(n, vale).filter(Boolean).length;
+const andaDePie = (anda, dePie) => anda && dePie;
+/** Cuántos de los 192 que empiezan volcados acaban de pie y andando. */
+export const seLevantan = (n) => cuenta(n, andaDePie);
+/** Y cuáles, uno a uno. */
+export const cualesSeLevantan = (n) => siNo(n, andaDePie);
+
 const contraLaMarcha = [
   '## Contra una marcha escrita a mano',
   'Una onda por pata y 18 números buscados en la misma física, sin red ni memoria.',
@@ -108,7 +127,7 @@ const contraLaMarcha = [
   ),
   `Con el mismo azar en los gestos que la red, las dos que se turnan van a ${dos(relevoConAzar.sorteados_5.media)} metros por segundo con 5 patas, a ${dos(relevoConAzar.sorteados_quita1.media)} recién perdida una, a ${dos(relevoConAzar.suelo_colinas.media)} en colinas y a ${dos(relevoConAzar.suelo_escalones.media)} en escalones.`,
   lista([
-    'Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan las mismas veces, tres más o menos, como se ve aquí debajo. En cuestas, con el mismo azar, empatan.',
+    `Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano y sin una pata, y se levantan casi las mismas veces: ${seLevantan('marcha_relevo')} de ${levanta.red.velocidad.length}, o ${seLevantan('marcha_relevo_con_azar')} con el mismo azar que ella, y la red, ${seLevantan('red')}. En cuestas, con ese azar, empatan.`,
     `Con ese mismo azar, van peor que la red en hielo (a ${dos(relevoConAzar.sorteados_hielo.media)}), con las rodillas cruzadas (a ${dos(relevoConAzar.sorteados_cruz.media)}, y casi se paran ${relevoConAzar.sorteados_cruz.parados}) y en la Luna (a ${dos(relevoConAzar.sorteados_luna.media)}, y casi se paran ${relevoConAzar.sorteados_luna.parados}). Sin él, alguna de las marchas la gana en las rodillas y en la Luna.`,
     'Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas.',
     'Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y con él, cuántas patas le quedan.',
@@ -116,20 +135,6 @@ const contraLaMarcha = [
   'Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).',
 ];
 
-const levanta = json(`${CONTROLES}/volcada/medidas.json`);
-// mide.mjs los gira 1,2 radianes y 0,6 más cada vez, en series de siete: los primeros de cada
-// serie, 69 grados, ya cuentan como de pie
-const soloInclinado = (i) => i % 7 === 0;
-const siNo = (n, vale) =>
-  levanta[n].velocidad.map((v, i) =>
-    vale(v >= 0.5, levanta[n].de_pie[i] >= 0.9, !soloInclinado(i)),
-  );
-const cuenta = (n, vale) => siNo(n, vale).filter(Boolean).length;
-const andaDePie = (anda, dePie) => anda && dePie;
-/** Cuántos de los 192 que empiezan volcados acaban de pie y andando. */
-export const seLevantan = (n) => cuenta(n, andaDePie);
-/** Y cuáles, uno a uno. */
-export const cualesSeLevantan = (n) => siNo(n, andaDePie);
 const deLado = levanta.red.velocidad.filter((_, i) => !soloInclinado(i)).length;
 const quienSeLevanta = [
   '## Quién se levanta si empieza volcada',

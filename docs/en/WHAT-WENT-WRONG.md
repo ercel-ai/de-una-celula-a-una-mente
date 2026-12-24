@@ -136,7 +136,7 @@ Raw data: `resultados/a-ciegas/` and `dibujo/registros/noche/`.
 
 The new network gives itself a mark. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. Sometimes it chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
 
-Later, with the rule already closed, we ran the test that was missing: the same network, choosing like the first one, with no mark and keeping the one it recognises best out of 32. It reaches 89.6%. With the mark it is recognised less than with that rule. What improves is what the AI reviewers say: in the blind test, which has other drawings, they prefer those of the new rule 309 times out of 380. Those are two different things, and an earlier version of this repository told them as one.
+Later, with the rule already frozen, we ran the test that was missing: the same network, choosing like the first one, with no mark and keeping the one it recognises best out of 32. It reaches 89.6%. With the mark it is recognised less than with that rule. What improves is what the AI reviewers say: in the blind test, which has other drawings, they prefer those of the new rule 309 times out of 380. Those are two different things, and an earlier version of this repository told them as one.
 
 Logs: `dibujo/registros/noche/juez/`.
 
@@ -166,7 +166,7 @@ Records: `entrenamiento/registros/intento-fallido/` and `entrenamiento/examen/or
 
 A letter grew to a mean similarity of 0.91. Wounded, in a hundred steps it got back to 0.79, not all the way, and then slowly lost its shape: by step 2,000 it was at 0.64. Without a wound it dropped too, to 0.72. In training it hardly ever reaches that age, so we tried making it practise with much older letters, up to 2,600 steps. Four attempts. Three were dropped because the training error did not come down, and only the one that got furthest took the exam. It grows worse, 0.84 instead of 0.91. Wounded, by step 1,000 it is read slightly more often, 265 times out of 288 against 253, but by step 2,000 no longer, and it looks less like the letter, 0.61. All four were thrown away. The network may be too small for both things; we have not checked with a larger one.
 
-What worked is not something the network learns: it is a hand-written rule. 120 steps after being born, or after a wound touches it, a cell falls asleep and stops changing. In the exam, with other wounds, after 1,900 steps the letter is still at 0.80. We always say it is a rule. And that had its own failed attempt too: having the network practise while falling asleep, with the earlier letters, gave nothing beyond adding the rule without any practice.
+What worked is not something the network learns: it is a hand-written rule. 90 steps after being born, or after its light jumps, a cell falls asleep and stops changing. In the exam, with other wounds, after 1,900 steps the letter is still at 0.80. We always say it is a rule. And that had its own failed attempt too: having the network practise while falling asleep, with the earlier letters, gave nothing beyond adding the rule without any practice.
 
 Records, program and exam: `entrenamiento/registros/intento-larga-vida/` and, for the rule, `entrenamiento/sueno/`.
 

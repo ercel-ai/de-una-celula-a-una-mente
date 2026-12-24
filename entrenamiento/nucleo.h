@@ -185,31 +185,44 @@ inline void arranca(float* hoja, const Disco& disco) {
 
 // ---- dormirse
 //
-// Cada célula lleva la cuenta de los pasos que le quedan despierta, su vigilia. La semilla nace con
-// unos cuantos y la célula que recibe una herida vuelve a tenerlos. En cada paso, cada una se queda
-// con lo suyo o con lo de su vecina más despierta menos el desgaste, y gasta uno. A cero, deja de
-// calcular. Es una regla escrita a mano, no algo que la red haya aprendido.
+// Cada célula lleva la cuenta de los pasos que le quedan despierta, su vigilia. En cada paso, cada
+// una se queda con lo suyo o con lo de su vecina más despierta menos el desgaste, y gasta uno. A
+// cero, deja de calcular. La semilla nace con unos cuantos. Después, nadie le dice a ninguna cuándo
+// despertarse: si su luz da un salto de un paso al siguiente, vuelve a tenerlos todos. Así nota sola
+// que está creciendo o que le han arrancado un trozo. Es una regla escrita a mano, no algo que la
+// red haya aprendido.
 //
 // Un reloj que no se acabe nunca no es lo mismo que no tener reloj: al nacer solo está despierta la
 // semilla, y sus vecinas, que sin reloj ya calculan en el primer paso, esperan a que les llegue.
 
-// Lo publicado es 120, 120, 1 y 0. La modorra vale 0 en todas partes. Sigue aquí porque el nav.wasm
-// de la página la lleva compilada, y sin ella salen otros bytes.
+// Lo publicado es 90, 0, 1 y 0,3. La regla de antes, 120, 120, 1 y 0: avisaba a las células heridas.
 struct ReglaDeSueno {
-  int vigilia_al_nacer;
-  int vigilia_tras_herida;
-  int desgaste;  // vigilia que se pierde al pasar de una célula a su vecina
-  int modorra;   // con menos vigilia que esto, calcula cada vez menos veces; 0: se duerme de golpe
+  int vigilia_al_nacer;     // y la que recupera la que nota un salto
+  int vigilia_tras_herida;  // la que se le da desde fuera a la herida; 0: no se le avisa
+  int desgaste;             // vigilia que se pierde al pasar de una célula a su vecina
+  float salto;              // cuánto tiene que cambiar su luz para despertarla; 0: no lo nota
 };
 
-// La vigilia de cada célula de la hoja, marco incluido.
+// La vigilia de cada célula de la hoja, marco incluido, y la luz que tenía hace un paso.
 struct Reloj {
   short vigilia[ANCHO * ANCHO], siguiente[ANCHO * ANCHO];
+  float luz[ANCHO * ANCHO];
 };
 
 inline void reloj_nace(Reloj& reloj, int fila, int columna, const ReglaDeSueno& regla) {
-  for (int k = 0; k < ANCHO * ANCHO; k++) reloj.vigilia[k] = 0;
+  for (int k = 0; k < ANCHO * ANCHO; k++) reloj.vigilia[k] = 0, reloj.luz[k] = 0;
   reloj.vigilia[posicion(fila, columna)] = regla.vigilia_al_nacer;
+}
+
+// Despierta a las que notan un salto en su luz desde la última vez que se miraron.
+inline void reloj_nota(Reloj& reloj, const float* hoja, const ReglaDeSueno& regla) {
+  for (int i = 1; i <= LADO; i++)
+    for (int j = 1; j <= LADO; j++) {
+      const int k = i * ANCHO + j;
+      const float luz = hoja[k * CANALES], cambia = luz - reloj.luz[k];
+      if (cambia > regla.salto || cambia < -regla.salto) reloj.vigilia[k] = regla.vigilia_al_nacer;
+      reloj.luz[k] = luz;
+    }
 }
 
 inline void reloj_anda(Reloj& reloj, int desgaste) {
@@ -234,7 +247,8 @@ inline void reloj_anda(Reloj& reloj, int desgaste) {
 inline void reloj_hiere(Reloj& reloj, const Disco& disco, const ReglaDeSueno& regla) {
   for (int i = 0; i < LADO; i++)
     for (int j = 0; j < LADO; j++)
-      if (disco.tapa(i, j)) reloj.vigilia[posicion(i, j)] = regla.vigilia_tras_herida;
+      if (regla.vigilia_tras_herida > 0 && disco.tapa(i, j))
+        reloj.vigilia[posicion(i, j)] = regla.vigilia_tras_herida;
 }
 
 // ---- un paso
@@ -292,6 +306,8 @@ template <bool DUERMEN>
 inline int paso(const Red& red, const float* genes, float* hoja, Azar& azar, Cambios& cambios,
                 Reloj& reloj, const ReglaDeSueno& regla) {
   uint8_t viva_antes[CELULAS], viva_despues[CELULAS];
+  if constexpr (DUERMEN)
+    if (regla.salto > 0) reloj_nota(reloj, hoja, regla);
   busca_vivas(hoja, viva_antes);
   int calculan = 0;
   for (int i = 0; i < CELULAS; i++) {
@@ -300,9 +316,6 @@ inline int paso(const Red& red, const float* genes, float* hoja, Azar& azar, Cam
     const int k = posicion(i / LADO, i % LADO);
     const int vigilia = DUERMEN ? reloj.vigilia[k] : 1;
     if (!viva_antes[i] || !(sorteo & 1) || vigilia <= 0) continue;
-    if (regla.modorra != 0 && vigilia < regla.modorra &&
-        int((sorteo >> 1) % regla.modorra) >= vigilia)
-      continue;
     cambios.donde[calculan] = k;
     cambios.cuanto[calculan] = calcula_cambio(red, genes, hoja + k * CANALES);
     calculan++;

@@ -41,16 +41,16 @@ Para repetir las medidas, desde esta carpeta. La última orden devuelve las parc
 
 ## Con la red de ahora
 
-Todo lo de arriba es de la red de la vuelta 30.000. La de ahora siguió hasta la 51.000 y se duerme (`../sueno/`). Sus placas practicaron otras 3.000 vueltas partiendo de estas, y están en `../nuevared/placas/`. La misma medida, con las mismas heridas:
+Todo lo de arriba es de la red de la vuelta 30.000. La de ahora siguió hasta la 51.000 y se duerme (`../sueno/`). Sus placas practicaron otras 3.000 vueltas partiendo de estas, y están en `../nuevared/placas/`. La misma medida, con las mismas heridas y la regla de dormirse de ahora, sin avisar a las células:
 
 | | paso 100 | recién herido | 100 después | 1.900 después | llegan a 0,90 al final | células que vuelven en 100 pasos |
 |---|---|---|---|---|---|---|
-| nueve placas, durmiéndose (la de la página) | 0,93 | 0,80 | 0,90 | 0,90 | 41 de 64 | 74 de cada 100 |
+| nueve placas, durmiéndose (la de la página) | 0,93 | 0,80 | 0,90 | 0,90 | 42 de 64 | 73 de cada 100 |
 | nueve placas, sin dormirse | 0,93 | 0,80 | 0,91 | 0,94 | 53 de 64 | 73 de cada 100 |
-| sin el borde de fuera, durmiéndose | 0,79 | 0,69 | 0,73 | 0,73 | 0 de 64 | 75 de cada 100 |
+| sin el borde de fuera, durmiéndose | 0,79 | 0,69 | 0,72 | 0,72 | 0 de 64 | 76 de cada 100 |
 | sin el borde de fuera, sin dormirse | 0,79 | 0,69 | 0,71 | 0,69 | 0 de 64 | 76 de cada 100 |
 
-Aquí dormirse resta: hay heridas que aún se estaban cerrando cuando se les acaba el tiempo. Y el borde sigue haciendo falta. Las cuatro medidas, en `con.json`, `con_despiertas.json`, `sin-borde.json` y `sin-borde_despiertas.json`. Las dos primeras se repiten con `../sueno/examina.sh`; las otras, igual, con `own-sin-borde.bin` en el sitio de `own.bin`.
+Aquí dormirse resta: hay heridas que aún se estaban cerrando cuando se les acaba el tiempo. Y el borde sigue haciendo falta. Las cuatro medidas, en `con.json`, `con_despiertas.json`, `sin-borde.json` y `sin-borde_despiertas.json`; las de la regla de antes, que avisaba, en `avisadas/`. Las dos primeras se repiten con `../sueno/examina.sh`; las otras, igual, con `own-sin-borde.bin` en el sitio de `own.bin`.
 
 La herida no es idéntica a la del examen de una pieza: mismo radio (4 a 12) y mismo criterio (centro sobre la forma), otro sorteo.
 

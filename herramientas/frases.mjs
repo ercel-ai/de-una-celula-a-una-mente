@@ -553,8 +553,8 @@ const REGISTRO = path.join(RAIZ, 'pruebas/frases');
  *   ['Frase con # en cada cifra.', [lo que sale de las medidas, …], 'motivo']
  * Lo que sale puede ser un número, un texto (una hora) o null si no hay con qué comprobarlo: ahí el
  * motivo es obligatorio, y también si la frase lleva un hueco que se rellena en marcha. Si dos
- * frases solo se diferencian en las cifras, van dos veces. Una cifra que sabemos que no cuadra se
- * apunta como noCuadra(lo que pone, lo que sale) y con su motivo: cuando se corrija en la página, la
+ * frases solo se diferencian en las cifras, van dos veces, en el orden en que salen en la página. Una
+ * cifra que sabemos que no cuadra se apunta como noCuadra(lo que pone, lo que sale) y con su motivo: cuando se corrija en la página, la
  * prueba pide que se quite, y si cambia a otra que tampoco cuadra, lo dice.
  */
 export async function registro() {
@@ -594,35 +594,21 @@ export function cuadra({ pone, valor, paso, vaga, modo = '' }, sale, copiada = f
   return Math.abs(valor - sale) <= margen + EPSILON * Math.max(1, Math.abs(sale));
 }
 
-/**
- * Las frases iguales menos en la cifra van en su fichero del registro en el orden en que salen en
- * la página: si dos se cambian las cifras, cada una sigue cuadrando, pero con la cuenta de la otra.
- */
-function cruzadas(porPatron, primera, frases) {
-  const sitio = new Map(frases.map((f, i) => [f, i]));
-  return [...porPatron.values()].flatMap((iguales) =>
-    [...Map.groupBy(iguales, (r) => r.fichero).values()].flatMap((r) => {
-      const van = r.filter((x) => primera.has(x));
-      return van.flatMap((registro, i) => {
-        const [antes, f] = [primera.get(van[i - 1]), primera.get(registro)];
-        if (!i || sitio.get(antes) < sitio.get(f)) return [];
-        const pega = `sale antes que «${antes.frase}», y en ${registro.fichero} va después: ¿se han cambiado las cifras?`;
-        return [{ ...f, pegas: [pega], registro }];
-      });
-    }),
-  );
-}
-
 const conHueco = (x) => /\$\{/.test(x.replace(NOMBRES, ''));
 /** Compara las frases con el registro: { nuevas, sobran, mal, pendientes }. «mal» lleva por qué. */
 export function compara(frases, registro) {
   const porPatron = Map.groupBy(registro, (r) => r.patron);
   const usadas = new Set();
-  const primera = new Map();
+  const iguales = Map.groupBy(frases, (f) => f.patron);
   const nuevas = [];
   const mal = [];
   for (const f of frases) {
-    const suyas = porPatron.get(f.patron);
+    let suyas = porPatron.get(f.patron);
+    // Si solo se diferencian en la cifra y hay una entrada por frase, van en el orden de la página,
+    // y a cada una le toca la suya: así se ve si se han cambiado las cifras entre ellas
+    const hermanas = iguales.get(f.patron);
+    if (suyas?.length === hermanas.length && suyas.every((r) => r.fichero === suyas[0].fichero))
+      suyas = [suyas[hermanas.indexOf(f)]];
     if (!suyas) {
       nuevas.push(f);
       continue;
@@ -648,17 +634,13 @@ export function compara(frases, registro) {
       });
     });
     const buenas = suyas.filter((_, i) => !pegas[i].length);
-    for (const r of buenas) {
-      usadas.add(r);
-      if (!primera.has(r)) primera.set(r, f);
-    }
+    for (const r of buenas) usadas.add(r);
     if (!buenas.length) {
       const mejor = pegas.reduce((a, b) => (b.length < a.length ? b : a));
       mal.push({ ...f, pegas: mejor, registro: suyas[pegas.indexOf(mejor)] });
       for (const r of suyas) usadas.add(r);
     }
   }
-  mal.push(...cruzadas(porPatron, primera, frases));
   const pendientes = frases.flatMap((f) => {
     const registro = porPatron
       .get(f.patron)

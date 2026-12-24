@@ -25,7 +25,7 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 
 **La red sin búsqueda se queda corta.** Gana 38 si cada cuerpo elige por su cuenta, y 447 si se le deja comparar todas las jugadas de las tres a la vez, mirando un solo paso.
 
-**El rival serio es una buena regla escrita a mano.** La primera mira un solo paso, quitarle terreno a la presa y acercarse, y gana 464. Otra, escrita después para un mundo más grande, mira además qué contestará la presa: gana entre 465 y 476, según cómo se ajuste. El 476 es el mejor de los cuatro ajustes que han pasado por este examen, y uno de los dos mejores al buscarlo en otros mundos, entre 21. A 3 partidas de la red, es un empate. En otros 30 mundos esa versión gana 464 y la red, 477, y ahí ya no lo es. Lo que la red y la búsqueda ponen encima es ese final. También cazan antes: en 14,4 segundos, contra 17,9 y 15,4 de las reglas.
+**El rival serio es una buena regla escrita a mano.** La primera mira un solo paso, quitarle terreno a la presa y acercarse, y gana 464. Otra, escrita después para un mundo más grande, mira además qué contestará la presa: gana entre 465 y 476, según cómo se ajuste. El 476 es el mejor de los cuatro ajustes que han pasado por este examen, y uno de los dos mejores de los 21 que se probaron en otros mundos. A 3 partidas de la red, es un empate. En otros 30 mundos esa versión gana 464 y la red, 477, y ahí ya no lo es. Lo que la red y la búsqueda ponen encima es ese final. También cazan antes: en 14,4 segundos, contra 17,9 y 15,4 de las reglas.
 
 **La red no conoce esa regla, pero se le da el dato en que se apoya:** el terreno que le queda a la presa. Para saber cuánto pesa se entrenaron otras desde cero con la misma receta, con el dato y sin él. <!--terreno-->Las que reciben el dato ganan 479, 473, 480 y 480 partidas de 480; las que no, 409, 415 y 398.<!--/terreno--> O sea que ayuda. Sin él la red sigue cazando, pero gana menos que la regla escrita a mano, que sí lo usa.
 
@@ -51,7 +51,7 @@ No siempre fue así: en la primera versión los mensajes sobraban, y lo descubri
 
 **Lo que la red hace y las fórmulas no** es pasarse sin reloj común y sin que cada pata sepa el rumbo y cuáles faltan, con los mismos números en cada pieza. Al centro se le dice también cuántas patas le quedan, pero no cuáles, y al primer tramo de una pata suelta, dónde está su cuerpo.
 
-**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 28 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30, y de los 159 con varios centros, solo en 5; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: 179 y 192. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
+**Se le puede cambiar el cuerpo.** Con un solo centro y hasta doce patas anda sin practicar más. Con varios centros, la luz solo la ve uno, y se lo tiene que contar a los demás: para eso practicó 28 minutos más, con cuerpos de hasta cuatro. De 192 cuerpos sorteados anda en 167. Antes de esa práctica, en 30, y de los 159 con varios centros, solo en 5; con los mensajes cortados, en ninguno. Con seis centros en fila, que nunca practicó, anda en 190 de 192. La fórmula también puede, si se le añade una línea que repita el rumbo de centro en centro: sin azar en los gestos, 179 de los sorteados y los 192 de seis centros. Con todas las patas al mismo lado no sabe: 1 de 192. Y con solo tres patas, que sí practicó, 52.
 
 ## La que dibuja: aprende qué es un buen dibujo
 
@@ -75,7 +75,7 @@ No guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más p
 
 ![Lo que pasa al arrancarle un trozo a la letra](figuras/repara.svg)
 
-**Que dure no lo ha aprendido ella: es una regla escrita a mano.** A los 120 pasos de nacer, o de que le toque una herida, cada célula se duerme y deja de cambiar. Así a los 1.900 pasos sigue en un 80 %, y se reconocen 94 de cada 100; recién heridas eran 91. Sin la regla se va deformando y baja a un 65 %. La regla conserva lo que hay, no cura: con ella, la que solo practicó crecer se queda en un 54 %. Se intentó cuatro veces que la red aprendiera a durar tanto, y no salió.
+**Que dure no lo ha aprendido ella: es una regla escrita a mano.** Cada célula se duerme a los 90 pasos de nacer, o de que su luz dé un salto, y deja de cambiar. De la herida no la avisa nadie. Así a los 1.900 pasos sigue en un 80 %, y se reconocen 94 de cada 100; recién heridas eran 91. Sin la regla se va deformando y baja a un 65 %. La regla conserva lo que hay, no cura: con ella, la que solo practicó crecer acaba en un 45 %. Se intentó cuatro veces que la red aprendiera a durar tanto, y no salió.
 
 **Entrenada dos veces más desde cero** hasta la vuelta 30.000, a los 100 pasos sale parecido, un 77 % las dos veces. El final, sin dormirse, cambia más de una vez a otra: un 70 y un 71 %, y la nuestra, en esa vuelta, un 63 %. Lo de después, hasta la 51.000, y las redes de comparar se han entrenado una sola vez.
 

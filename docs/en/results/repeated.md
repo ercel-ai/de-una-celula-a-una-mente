@@ -2,11 +2,11 @@
 
 <!-- Written by herramientas/ingles.mjs from the Spanish version. Do not edit by hand. -->
 
-There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer has not been trained again.
+There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again.
 
 - [Second measurement](#second-measurement)
 - [Trained again from scratch](#trained-again-from-scratch)
-  - [The hunter, with and without being told the ground](#the-hunter-with-and-without-being-told-the-ground)
+  - [The hunter, with and without being told how much ground the prey has left](#the-hunter-with-and-without-being-told-how-much-ground-the-prey-has-left)
   - [The walker](#the-walker)
   - [The writer](#the-writer)
 
@@ -44,23 +44,23 @@ The hunter, how many futures it imagines before moving. 10 new worlds (seed 2026
 
 With the recipes in this repository. Other networks come out, with other numbers, and they are examined on the same cases as the ones on the page.
 
-### The hunter, with and without being told the ground
+### The hunter, with and without being told how much ground the prey has left
 
 The recipe of the page, in full, being handed or not the ground the prey has left, already computed. The ones that are not are still told who gets to each place first. They imagine 1,200 futures, in the same 480 games.
 
-| Network | Is it given the ground? | Practice games | Wins | Seconds | Wins with no search |
+| Network | Is it told the ground left? | Practice games | Wins | Seconds | Wins with no search |
 |---|---|---|---|---|---|
 | The one on the page | yes | 41,422 | 479 | 14.4 | 38 |
-| Repeated | yes | 28,552 | 473 | 12.9 | 38 |
-| Repeated | yes | 40,643 | 480 | 12.7 | 67 |
-| Repeated | yes | 51,795 | 480 | 11.9 | 106 |
-| Repeated | no | 37,274 | 409 | 22.5 | 14 |
-| Repeated | no | 38,951 | 415 | 21.4 | 14 |
-| Repeated | no | 50,569 | 398 | 23 | 15 |
+| Repeated | yes | 28,552 | 473 | 12.95 | 38 |
+| Repeated | yes | 40,643 | 480 | 12.66 | 67 |
+| Repeated | yes | 51,795 | 480 | 11.86 | 106 |
+| Repeated | no | 37,274 | 409 | 22.48 | 14 |
+| Repeated | no | 38,951 | 415 | 21.42 | 14 |
+| Repeated | no | 50,569 | 398 | 23.02 | 15 |
 
 - With that input they win between 473 and 480; without it, between 398 and 415.
 - The one with 37,274 games took almost the same number of steps per phase as the one on the page. The other five repeats are cut by the clock, so some practise more games than others.
-- That is not what separates the two groups: 50,569 practice games without the fact give less than 28,552 with it.
+- That is not what separates the two groups: 50,569 practice games without that input give less than 28,552 with it.
 - The first time we measured 266 and it did not count, because that network had trained less (see [What went wrong](../WHAT-WENT-WRONG.md#the-clock-fooled-a-comparison)).
 
 The games and the weights are in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`.

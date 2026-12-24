@@ -104,7 +104,7 @@ export const decisiones = (todas, cortes = []) => [
   '## Qué se quita y qué pasa',
   tabla(
     ['Decisión', 'Qué se mide', 'Con', 'Sin', 'Unidad', 'Casos'],
-    todas.map((x) => [nombre(x).replace(/\.$/, ''), x.que, x.con, x.sin, x.unidad, x.casos]),
+    todas.map((x) => [nombre(x).replace(/\.$/, ''), x.que, ...conYSin(x), x.unidad, x.casos]),
     { mezcla: true },
   ),
   ...todas.flatMap((x, i) => {
@@ -115,6 +115,12 @@ export const decisiones = (todas, cortes = []) => [
     return nota.length > 1 ? [cabeza, lista(nota)] : [`${cabeza} ${nota}`];
   }),
 ];
+/** Las dos cifras de una decisión, con los mismos decimales: dos como mucho. */
+const conYSin = ({ con, sin }) => {
+  if ([con, sin].some((x) => typeof x !== 'number')) return [con, sin];
+  const decimales = [con, sin].map((x) => `${x}`.split('.')[1]?.length ?? 0);
+  return [con, sin].map((x) => es(x, Math.min(2, Math.max(...decimales))));
+};
 // Una decisión contada en varias frases se llama como la primera
 const nombre = (x) => x.nombre ?? (x.decision.length > 110 ? frases(x.decision)[0] : x.decision);
 

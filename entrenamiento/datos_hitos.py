@@ -16,7 +16,8 @@ import numpy as np
 
 from exporta import dibujo_de_estado
 from mira import AQUI, LOGOTIPO, MARCA
-from mira import carga_formas, carga_pesos, corre, disco, lee_vueltas, parecido, siembra
+from mira import carga_formas, carga_pesos, corre, disco, lee_vueltas, nota_el_salto, parecido
+from mira import siembra
 from registro import lee_registro
 
 CABECERA = (
@@ -39,7 +40,7 @@ def vida(pesos, forma, formas, herida, vigilia_al_nacer=None):
 
     Devuelve sus dibujos en PASOS y recién herida, con el parecido a su objetivo. El azar es siempre
     el mismo, para que solo cambie la red. Con vigilia_al_nacer las células se duermen: es lo que
-    pasan despiertas al nacer y al tocarlas la herida.
+    pasan despiertas al nacer, y cada vez que notan un salto en su luz.
     """
     azar = np.random.default_rng(5)
     estado = siembra([forma], formas.semillas)
@@ -56,9 +57,10 @@ def vida(pesos, forma, formas, herida, vigilia_al_nacer=None):
         pasos.append(dict(p=paso, g=dibujo_de_estado(estado[0]), iou=round(logrado, 3)))
         if paso == PASO_DE_LA_HERIDA:
             tocadas = disco(*herida)
+            antes = estado[..., 0].copy()
             estado[0][tocadas] = 0
             if vigilia is not None:
-                vigilia[0][tocadas] = vigilia_al_nacer
+                vigilia = nota_el_salto(vigilia, antes, estado[..., 0])
             pasos.append(dict(p="herida", g=dibujo_de_estado(estado[0])))
     return pasos
 

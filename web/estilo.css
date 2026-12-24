@@ -120,6 +120,7 @@ main {
 [data-fase='una'] #voz [data-de='una'],
 [data-fase='copia'] #voz [data-de='copia'],
 [data-fase='nombre'] #voz [data-de='nombre'],
+[data-fase='rompe'] #voz [data-de='rompe'],
 [data-fase='hueco'] #voz [data-de='hueco'],
 [data-fase='curada'] #voz [data-de='curada'],
 [data-fase='casi'] #voz [data-de='casi'],
@@ -589,6 +590,7 @@ html:not([data-acto='crece']) header {
 [data-fase='una'] #voz [data-de='una'] .pal > *,
 [data-fase='copia'] #voz [data-de='copia'] .pal > *,
 [data-fase='nombre'] #voz [data-de='nombre'] .pal > *,
+[data-fase='rompe'] #voz [data-de='rompe'] .pal > *,
 [data-fase='hueco'] #voz [data-de='hueco'] .pal > *,
 [data-fase='curada'] #voz [data-de='curada'] .pal > *,
 [data-fase='casi'] #voz [data-de='casi'] .pal > *,
@@ -639,6 +641,7 @@ html:not([data-acto='crece']) header {
   transition: opacity 0.2s;
 }
 [data-acto='crece'][data-fase='nombre'] #mano.ve,
+[data-acto='crece'][data-fase='rompe'] #mano.ve,
 [data-acto='crece'][data-fase='hueco'] #mano.ve,
 [data-acto='crece'][data-fase='curada'] #mano.ve,
 [data-acto='crece'][data-fase='sin'] #mano.ve,
@@ -798,12 +801,22 @@ header::before {
   transition: opacity 0.8s;
 }
 html:not([data-acto='crece']) header::before,
-html[data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube'])
+html[data-acto='crece']:is(
+    .en-verso,
+    [data-fase='verso'],
+    [data-fase='dormidas'],
+    [data-fase='sube']
+  )
   header::before {
   opacity: 0.92;
 }
 @media (min-width: 701px) {
-  html[data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube'])
+  html[data-acto='crece']:is(
+      .en-verso,
+      [data-fase='verso'],
+      [data-fase='dormidas'],
+      [data-fase='sube']
+    )
     header::before {
     height: 150px;
   }
@@ -1040,7 +1053,8 @@ h1 .rot {
     left: 21px;
   }
 }
-.con-panel #quita {
+.con-panel #quita,
+.juega-regla[data-acto='decide'] #quita {
   visibility: hidden;
 }
 
@@ -1070,8 +1084,14 @@ h1 .rot {
   }
 }
 @media (max-width: 700px) {
-  [data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube']) #quita,
-  [data-acto='crece']:is([data-fase='verso'], [data-fase='dormidas'], [data-fase='sube']):not(.hoja)
+  [data-acto='crece']:is(.en-verso, [data-fase='verso'], [data-fase='dormidas'], [data-fase='sube'])
+    #quita,
+  [data-acto='crece']:is(
+      .en-verso,
+      [data-fase='verso'],
+      [data-fase='dormidas'],
+      [data-fase='sube']
+    ):not(.hoja)
     #directo {
     opacity: 0;
     pointer-events: none;

@@ -908,8 +908,8 @@ ${
 <p data-de="examen">En su examen la presa juega perfecto.<br>La caza <b>${MEDIDO.pag}</b> de ${MEDIDO.de} veces.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
-<p data-de="regla1">Este mundo no sabemos resolverlo.${matchMedia('(max-width:700px)').matches ? ' ' : '<br>'}Primero caza una regla escrita a mano.</p>
-<p data-de="regla2">Dos minutos después, no la ha cogido.<br>Hemos elegido una salida en la que falla.</p>
+<p data-de="regla1">Este mundo no sabemos resolverlo.${matchMedia('(max-width:700px)').matches ? ' ' : '<br>'}Primero juega una regla escrita a mano.</p>
+<p data-de="regla2">En dos minutos no la coge.<br>Elegimos una salida en la que falla.</p>
 <p data-de="red1">Misma salida, ahora otra red.<br>Mueve a las seis y a la presa.</p>
 <p data-de="red2">${GRANDE ? `La red caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>La regla, <b>${GRANDE.regla}</b>.` : ''}</p>
 <p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>
@@ -3697,6 +3697,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       textoFijo = seg;
       if (f === fraseActual) return;
       fraseActual = f;
+      document.documentElement.classList.toggle('juega-regla', /^regla/.test(f));
       $$('.decide-voz p').forEach((p) => {
         const si = p.dataset.de === f;
         p.classList.toggle('decide-si', si);

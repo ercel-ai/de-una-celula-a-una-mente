@@ -35,7 +35,8 @@ HUECOS = 64  # formas que caben en el fichero de pesos
 
 VIVA = 0.1  # opacidad que tiene que haber en la célula o al lado para que no se apague
 SE_VE = 0.5  # opacidad a partir de la que una célula cuenta como dibujada
-VIGILIA = 120  # pasos que pasa despierta una célula al nacer o al tocar una herida
+VIGILIA = 90  # pasos que pasa despierta una célula al nacer o al notar un salto en su luz
+SALTO = 0.3  # lo que tiene que cambiar su luz de un paso al siguiente para que lo note
 
 # entrada, sesgo y salida son los números comunes a todas las células; genes, los de cada forma.
 Pesos = namedtuple("Pesos", "entrada sesgo salida genes")
@@ -100,6 +101,11 @@ def gasta_vigilia(vigilia):
     return np.maximum(contagiada - 1, 0)
 
 
+def nota_el_salto(vigilia, antes, luz):
+    """La célula cuya luz cambia de golpe vuelve a tener toda la vigilia. Nadie le avisa."""
+    return np.where(np.abs(luz - antes) > SALTO, VIGILIA, vigilia)
+
+
 def corre(pesos, formas, pasos, estado, azar, vigilia=None):
     """Deja vivir las rejillas unos pasos y devuelve cómo quedan ellas y su vigilia.
 
@@ -113,10 +119,13 @@ def corre(pesos, formas, pasos, estado, azar, vigilia=None):
         if vigilia is not None:
             actua &= vigilia > 0
             vigilia = gasta_vigilia(vigilia)
+        antes = estado[..., 0]
         ocultas = np.maximum(percibe(estado) @ pesos.entrada + pesos.sesgo + genes, 0)
         estado = estado + (ocultas @ pesos.salida) * actua[..., None]
         sigue_viva = viva & (maximo_vecino(estado[..., 0]) > VIVA)
         estado = estado * sigue_viva[..., None]
+        if vigilia is not None:
+            vigilia = nota_el_salto(vigilia, antes, estado[..., 0])
     return estado, vigilia
 
 

@@ -1,7 +1,7 @@
 {
  "aprendio": "Desde cero, jugando contra sí misma: unas 83.000 partidas. La misma red mueve a las seis y a la presa. Empezó en mundos pequeños y acabó en los de este tamaño. Le damos ya calculado qué sitios alcanza antes la presa, por dónde se le puede escapar y lo lejos que está cada una.",
  "falla": [
-  "Cuanto mayor es el mundo, más se le escapa: de 32 partidas caza 32 en mundos de 26 por 16 casillas, 17 en los de 34 por 20 y 1 en los de 42 por 26. La regla, 29, 15 y 9: en los mayores gana ella.",
+  "Cuanto mayor es el mundo, más se le escapa: de 32 partidas caza 32 en mundos de 26 por 16 casillas, 17 en los de 34 por 20 y 1 en los de 42 por 26. La regla, 29, 15 y 9: en los más grandes gana ella, y en los otros dos la diferencia puede ser azar.",
   "Sin imaginar, la red sola caza 1 de 240.",
   "La red se ha entrenado una sola vez: no sabemos cuánto cambiaría al repetirlo.",
   "No sabemos cuántas de las que se le escapan se podían cazar: haría falta la solución exacta."

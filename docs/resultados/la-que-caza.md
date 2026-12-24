@@ -106,9 +106,9 @@ Las partidas, una a una, en [`resultados/rivales/`](../../resultados/rivales/LEE
 
 Es una regla que se escribió después, para el mundo grande. El peso es lo que cuenta estar cerca frente al terreno, y las jugadas, cuántas compara. En esos otros 30 mundos la red gana 477.
 
-- El primer ajuste ya lo llevaba. Los dos siguientes se probaron en el propio examen.
+- El de peso 0,3 es el que ya llevaba en el mundo grande. Los dos siguientes se probaron en el propio examen.
 - Después se afinó en otros mundos, con 21 ajustes y 320 partidas. Los dos mejores empatan: el de peso 1 y 16 jugadas y el de peso 0,1 y 256, con 317. La red, ahí, gana 319.
-- Así que 476 es la mejor de los cuatro ajustes que han pasado por el examen. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no.
+- Así que el de 476 es el mejor de los cuatro ajustes que han pasado por el examen. Comparar más jugadas, que en el mundo grande la mejora mucho, aquí no.
 
 ## El juego, resuelto entero
 
@@ -134,7 +134,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 - Es otra red, entrenada desde cero para esto: seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 casillas. Guardar la respuesta de todas las posiciones, como en el examen de arriba, serían miles de billones.
 - Aquí no hay presa perfecta: la mueve la misma red, imaginando 400 futuros.
 - Son 240 partidas en 60 mundos nuevos, con las mismas salidas para todas y dos minutos de límite.
-- El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran duran los mismos turnos.
+- El criterio se escribió antes y el examen se pasó una vez. Repetido después en otra máquina, las partidas de la red y de las dos reglas que miran qué contestará la presa duran los mismos turnos.
 - La regla se afinó después del examen, porque un jurado de IA vio que no le habíamos dado el mismo trato que a la red. Dos búsquedas en otros mundos, con 14 ajustes cada una, eligieron el mismo: compara 256 jugadas, y no 16. Al empezar la segunda ya se sabía, por el propio examen, que comparar más ayudaba. Por el examen han pasado cuatro ajustes, que cazan 143, 141, 165 y 173. Se cita el que más, que es el que eligieron las dos. Comparar todavía más jugadas no ayuda: en los mundos de esas búsquedas, con 512 caza 66 de 96, con 1.024, 67, y con 256, 77.
 
 | Quién caza | En dos minutos | En uno | Segundos de media, si la caza |

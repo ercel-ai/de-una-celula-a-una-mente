@@ -2,7 +2,7 @@
 
 <!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
 
-Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja no se ha repetido.
+Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja y la red del mundo grande no se han vuelto a entrenar.
 
 - [Segunda medida](#segunda-medida)
 - [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero)
@@ -51,12 +51,12 @@ La receta de la página, entera, dándole o no calculado el terreno que le queda
 | Red | ¿Recibe el terreno? | Partidas de práctica | Gana | Segundos | Gana sin imaginar |
 |---|---|---|---|---|---|
 | La de la página | sí | 41.422 | 479 | 14,4 | 38 |
-| Repetida | sí | 28.552 | 473 | 12,9 | 38 |
-| Repetida | sí | 40.643 | 480 | 12,7 | 67 |
-| Repetida | sí | 51.795 | 480 | 11,9 | 106 |
-| Repetida | no | 37.274 | 409 | 22,5 | 14 |
-| Repetida | no | 38.951 | 415 | 21,4 | 14 |
-| Repetida | no | 50.569 | 398 | 23 | 15 |
+| Repetida | sí | 28.552 | 473 | 12,95 | 38 |
+| Repetida | sí | 40.643 | 480 | 12,66 | 67 |
+| Repetida | sí | 51.795 | 480 | 11,86 | 106 |
+| Repetida | no | 37.274 | 409 | 22,48 | 14 |
+| Repetida | no | 38.951 | 415 | 21,42 | 14 |
+| Repetida | no | 50.569 | 398 | 23,02 | 15 |
 
 - Con el dato ganan entre 473 y 480; sin él, entre 398 y 415.
 - La de 37.274 partidas dio casi los mismos pasos por fase que la de la página. Las otras cinco repetidas se cortan por tiempo, y por eso unas practican más partidas que otras.

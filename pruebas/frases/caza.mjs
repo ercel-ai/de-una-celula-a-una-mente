@@ -180,12 +180,10 @@ export default [
   [
     'En el mundo pequeño, # sola red neuronal mueve los # cuerpos azules y también imagina lo que harás tú. Son # números.',
     [1, K, numeros],
-    DISENO,
   ],
   [
     'Empezaron al azar y nadie le ha enseñado # sola jugada: ha disputado # partidas contra sí misma, en mundos distintos: # minutos en # núcleos y sin tarjeta gráfica.',
     [1, practico, entreno, NUCLEOS],
-    DISENO,
   ],
   [
     'El anillo es el sitio donde más de esos futuros acaban en caza, y las # líneas gruesas, # de los que acaban ahí.',
@@ -609,7 +607,7 @@ export default [
   ['Se ve a # veces su velocidad.', [4], DISENO],
   ['Es otra red, con # cuerpos y # minutos por partida.', [KG, 2]],
   ['En el examen eso pasa # veces; al revés, #.', [juntas.red, juntas.regla]],
-  ['# minutos después, no la ha cogido.', [2], CASO],
+  ['En # minutos no la coge.', [2], CASO],
   ['Mueve a las # y a la presa.', [KG]],
   ['La red caza # de #. La regla, #.', [redG.gana, redG.de, reglaG.gana]],
   ['${(s / 60) | 0} min${…}', [], AHORA],
@@ -622,9 +620,9 @@ export default [
   ],
   ['En el examen pasa en # salidas de #; al revés, en #.', [juntas.red, redG.de, juntas.regla]],
   ['La presa corre el # y la mueve la misma red: no hay solución con la que comparar.', [VG]],
-  ['Esta es # de las # partidas que solo gana la red.', [1, juntas.red], DISENO],
+  ['Esta es # de las # partidas que solo gana la red.', [1, juntas.red]],
   ['Otra red: mueve a las # y a la presa.', [KG]],
-  ['# de las # partidas que gana la red y no la regla.', [1, juntas.red], DISENO],
+  ['# de las # partidas que gana la red y no la regla.', [1, juntas.red]],
   ['Con la regla a mano, sigue suelta a los # minutos.', [2], CASO],
   ['Con ${q}, cazada en ${dura(j)} s.', [], AHORA],
   ['A ${q} se le escapa.', [], AHORA],
@@ -694,7 +692,10 @@ export default [
       26,
     ],
   ],
-  ['La regla, #, # y #: en los mayores gana ella.', tamanos.map((t) => t[GRANDE.regla].gana)],
+  [
+    'La regla, #, # y #: en los más grandes gana ella, y en los otros # la diferencia puede ser azar.',
+    [...tamanos.map((t) => t[GRANDE.regla].gana), 2],
+  ],
   ['Sin imaginar, la red sola caza # de #.', [solaG.gana, solaG.de]],
   [
     'La red se ha entrenado # sola vez: no sabemos cuánto cambiaría al repetirlo.',

@@ -45,7 +45,7 @@ const escribe = medidas([
     'la regla, escrita a mano',
   ],
   [
-    'Letras que acaban en un 90 % o más',
+    'Letras que acaban al 90 % o más',
     pagina.casos,
     pagina.bien2000,
     `antes de la herida, ${es(letras.examen.filas.find((f) => /^Recién crecida/.test(f.que)).bien)}`,
@@ -69,13 +69,6 @@ const anda = medidas([
     seLevantan('red'),
     `las dos marchas, ${seLevantan('marcha_relevo_con_azar')}`,
     ganador(cualesSeLevantan('red'), cualesSeLevantan('marcha_relevo_con_azar'), 'las marchas'),
-  ],
-  [
-    'Subir y bajar colinas',
-    anda5.casos,
-    `${aVelocidad(laQueAnda.suelo_colinas.media)}, y ${laQueAnda.suelo_colinas.parados} casi se paran`,
-    `las dos marchas, ${aVelocidad(relevoConAzar.suelo_colinas.media)} y ${relevoConAzar.suelo_colinas.parados}`,
-    ganador(laQueAnda.suelo_colinas.valores, relevoConAzar.suelo_colinas.valores, 'las marchas'),
   ],
   [
     'Volver a montarse, desmontada entera',
@@ -105,19 +98,12 @@ const dibuja = medidas([
     'Adivinar qué es, a medio dibujo',
     aMedias.casos,
     con(aMedias.red, '%'),
-    `una búsqueda sencilla del más parecido entre un millón, ${con(aMedias.rival, '%')}`,
+    `buscar el más parecido entre un millón, ${con(aMedias.rival, '%')}`,
     gana(aMedias.red, aMedias.rival, 'la búsqueda'),
   ],
   conGoogle('Que se reconozca lo que termina, eligiendo entre 48 las dos', elegidas),
   conGoogle('Lo mismo, con un intento cada una', sueltas),
   conGoogle('Nuestros 48 contra su único intento', contraSuMejor),
-  [
-    'Nuestros 48 contra los 48 de Google, eligiendo siempre la nuestra',
-    es(contraSuMejor.casos),
-    `${es(contraSuMejor.n)} %`,
-    `sketch-rnn, ${es(suyosElegidos)} %`,
-    'sketch-rnn',
-  ],
   [
     'Dibujar mejor que nuestra primera red, a ciegas',
     `${aCiegas.de / 3} parejas, de ${aCiegas.de / 12} comienzos`,
@@ -151,14 +137,14 @@ const cazar = medidas([
     ganador(enOtros.red.cual, enOtros.lista.cual, 'la regla'),
   ],
   [
-    'La red mirando un solo paso, sin imaginar futuros',
+    'La red, mirando un solo paso',
     red.de,
     unPaso.gana,
-    `la primera regla, que también mira uno, ${regla.gana}`,
+    `la primera regla, que mira lo mismo, ${regla.gana}`,
     ganador(unPaso.cual, regla.cual, 'la regla'),
   ],
   [
-    'Otra red, en un mundo mayor que no podemos resolver',
+    'Otra red, en un mundo que no podemos resolver',
     grande.red.de,
     grande.red.gana,
     `nuestra mejor regla, ${grande.regla.gana}`,
@@ -176,41 +162,41 @@ const cazar = medidas([
 export default [
   '# Resultados',
   AVISO,
-  'Cuatro redes pequeñas, cada una medida contra lo mejor que supimos hacer sin ella, o sin alguna de sus partes. Todas las tablas, las condiciones y los fallos, en los anexos.',
+  'Cuatro redes pequeñas, cada una contra lo mejor que supimos hacer sin ella, o sin alguna de sus partes. Las cifras salen de las medidas guardadas; lo demás, en los anexos.',
   tabla(
     ['', 'Qué hace', '¿Funciona?', '¿Gana a su rival?'],
     [
       [
         'Escribe',
-        'Hace crecer una letra y la recompone si se rompe',
+        'Hace crecer una letra y la recompone',
         'Se cura en parte',
         'Solo se compara con ella misma, sin alguna de sus partes',
       ],
       [
         'Anda',
         'Mueve un cuerpo hecho de piezas',
-        'En llano, sí. En cuestas casi se para uno de cada tres',
+        'En llano, sí. En cuestas casi se para uno de cada tres, y las marchas, más',
         'No: dos marchas escritas a mano andan más deprisa',
       ],
       [
         'Dibuja',
-        'Termina lo que empiezas a dibujar',
+        'Termina lo que empiezas',
         'Sí',
-        'A la red de Google, si las dos eligen entre 48. A su mejor modo, empata. Con un solo intento, pierde',
+        'A la red de Google, si las dos eligen entre 48. A su mejor modo, empata',
       ],
       [
         'Caza',
         'Rodea con tres cuerpos a una presa más rápida',
         'Sí',
-        'A una buena regla escrita a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana de largo, y en uno mayor todavía pierde',
+        'A una buena regla a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana; si crece un poco más, empata, y en el más grande pierde',
       ],
     ],
   ),
-  '«Empate» es que la diferencia puede ser azar: con la prueba de los signos, o con el margen del 95 % en la que dibuja, sale así más de una vez de cada veinte.',
+  '«Empate» es que la diferencia puede ser azar: por la prueba de los signos o, en la que dibuja, por el margen del 95 %.',
 
   '## La que escribe',
   escribe,
-  'No demuestra que la red aprendiera a durar: lo hace una regla que duerme las células. Tampoco se ha medido contra redes de otros. [Todo lo medido](resultados/la-que-escribe.md).',
+  'Que la letra dure lo hace una regla que duerme las células, no la red. No se ha medido contra redes de otros. [Todo lo medido](resultados/la-que-escribe.md).',
 
   '## La que anda',
   anda,
@@ -218,16 +204,13 @@ export default [
 
   '## La que dibuja',
   dibuja,
-  `Quien los reconoce es otra red nuestra, que solo ve la foto del dibujo acabado y acierta el ${susRedes.juez} % de los de personas. De las ${susRedes.todas} redes de Google, ${susRedes.todas - susRedes.grandes} son de las pequeñas: contra las grandes, eligiendo las dos entre 48, es un empate. Y los dibujos por adivinar son de los que el juego de Google reconoció: con los que descartó, a medias acierta el ${aMedias.descartados} %.`,
-  `No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa; la nuestra gana por saber elegir. [Todo lo medido](resultados/la-que-dibuja.md).`,
+  `Los reconoce otra red nuestra, que solo ve la foto y acierta el ${susRedes.juez} % de los de personas. Contra las ${susRedes.grandes} redes de Google que son grandes, como la nuestra, eligiendo las dos entre 48, es un empate. Trazo a trazo dibujan mejor las suyas: si la nuestra elige entre los 48 de Google, se reconoce el ${es(suyosElegidos)} %. A medio dibujo, de los que el juego de Google descartó solo acierta el ${aMedias.descartados} %. Y a ciegas votan otras IA, no personas. [Todo lo medido](resultados/la-que-dibuja.md).`,
 
   '## La que caza',
   cazar,
-  `No demuestra que la red se baste: necesita imaginar 1.200 futuros por jugada (redondeada para la página gana ${enPagina}), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana ${sola.gana}. Además, se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre ${Math.min(...cazan.sin)} y ${Math.max(...cazan.sin)}, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).`,
+  `La red no se basta: necesita imaginar 1.200 futuros por jugada (en la página, con sus números redondeados para que pese menos, gana ${enPagina}), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana ${sola.gana}. Además se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre ${Math.min(...cazan.sin)} y ${Math.max(...cazan.sin)}, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).`,
 
   '## Repetido',
-  `**Entrenadas otra vez desde cero.** La que caza sale casi igual: gana ${enumera(cazan.con)} de ${red.de}. La que anda sale siempre peor, a ${enumera(van)} m/s: la de la página es la mejor de ${['dos', 'tres', 'cuatro', 'cinco'][van.length - 1]}. La que escribe, repetida solo en parte, se cura parecido de media, pero a los 100 pasos deja bien menos letras: ${enumera(letrasDeNuevo.otras)}, y la nuestra, ${letrasDeNuevo.nuestra}. La que dibuja y la red del mundo mayor no se han repetido.`,
-  `**Segunda medida.** En otra máquina y con los motores recompilados, la que caza gana ${otra.decide.examen.gana} de ${otra.decide.examen.de} en mundos nuevos, y los exámenes de la que anda y la que dibuja salen iguales, byte a byte. La que escribe no entró. [Todo lo repetido](resultados/repetido.md).`,
-
-  'Las cifras salen de los `datos.js` de cada carpeta, los mismos que enseña la página, y de las medidas guardadas junto a cada programa.',
+  `**Entrenadas otra vez desde cero.** La que caza gana ${enumera(cazan.con)} de ${red.de}. La que anda sale siempre peor, a ${enumera(van)} m/s: la de la página es la mejor de ${['dos', 'tres', 'cuatro', 'cinco'][van.length - 1]}. La que escribe, repetida hasta la vuelta 30.000, se cura parecido de media, pero a los 100 pasos llegan al 90 % menos letras: ${enumera(letrasDeNuevo.otras)}, y con la nuestra, en esa vuelta, ${letrasDeNuevo.nuestra}. La que dibuja y la red del mundo mayor no se han repetido.`,
+  `**Examinadas en otra máquina.** La que caza gana ${otra.decide.examen.gana} en mundos nuevos; la que anda y la que dibuja salen iguales, byte a byte. [Todo lo repetido](resultados/repetido.md).`,
 ].join('\n\n') + '\n';

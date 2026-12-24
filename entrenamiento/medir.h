@@ -65,21 +65,24 @@ struct Sueno {
   ReglaDeSueno regla;
 };
 
-// Las tres opciones de la regla. Sin --vigilia no hay reloj y no se duerme nadie.
+// Las cuatro opciones de la regla. Sin --vigilia no hay reloj y no se duerme nadie. Con --salto las
+// células notan solas la herida, y no se les avisa si no se pide con --vigilia-herida.
 inline Sueno lee_sueno(const Orden& orden) {
   if (!orden.tiene("--vigilia")) {
-    if (orden.tiene("--vigilia-herida") || orden.tiene("--desgaste"))
-      falla("--vigilia-herida y --desgaste solo valen con --vigilia");
+    if (orden.tiene("--vigilia-herida") || orden.tiene("--desgaste") || orden.tiene("--salto"))
+      falla("--vigilia-herida, --desgaste y --salto solo valen con --vigilia");
     return {false, {}};
   }
   const long vigilia = orden.entero("--vigilia", 0);
-  const long tras_herida = orden.entero("--vigilia-herida", vigilia);
+  const double salto = atof(orden.texto("--salto", "0").c_str());
+  const long tras_herida = orden.entero("--vigilia-herida", salto > 0 ? 0 : vigilia);
   const long desgaste = orden.entero("--desgaste", 1);
   constexpr long MAXIMO = 32767;  // el reloj guarda cada cuenta en 16 bits
   if (vigilia < 1 || vigilia > MAXIMO) falla("--vigilia va de 1 a 32767 pasos");
   if (tras_herida < 0 || tras_herida > MAXIMO) falla("--vigilia-herida va de 0 a 32767 pasos");
   if (desgaste < 0 || desgaste > MAXIMO) falla("--desgaste va de 0 a 32767");
-  return {true, {int(vigilia), int(tras_herida), int(desgaste), 0}};
+  if (salto < 0) falla("--salto no puede ser negativo");
+  return {true, {int(vigilia), int(tras_herida), int(desgaste), float(salto)}};
 }
 
 // Un paso con la regla que se haya pedido.

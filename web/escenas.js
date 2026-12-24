@@ -513,7 +513,7 @@
       pie:
         DEP[0]?.ia === 'crece' && DT.crece.cuatro
           ? (() =>
-              `La que escribe: cada prueba le arranca un trozo a una forma. Aguanta si, 1.900 pasos después, se parece más a la suya que a las otras 35.${ancha() ? ' Recién heridas ya se reconocían 2.090. Lo que vuelve es la forma: el parecido sube de 0,60 a 0,80.' : ' Recién heridas, ya se reconocían 2.090: lo que sube es el parecido, de 0,60 a 0,80.'}`)(
+              `La que escribe: cada prueba le arranca un trozo a una forma. Aguanta si, 1.900 pasos después, se parece más a la suya que a las otras 35.${ancha() ? ' Recién heridas ya se reconocían 2.091. Lo que vuelve es la forma: el parecido sube de 0,60 a 0,80.' : ' Recién heridas, ya se reconocían 2.091: lo que sube es el parecido, de 0,60 a 0,80.'}`)(
               DT.crece.cuatro,
             )
           : '',
@@ -744,7 +744,7 @@
                   esc(f.que),
                   num(f.valor, 2),
                   `${num(f.bien)}\u00a0de\u00a0${num(f.casos)}`,
-                  f.seLee ? num(f.seLee) : /^Recién herida/.test(f.que) ? '2.090' : '',
+                  f.seLee ? num(f.seLee) : /^Recién herida/.test(f.que) ? '2.091' : '',
                 ]),
               )}${ficha({ ...L, frase: '' }).replace('<h3></h3>', '')}`
             : ''
@@ -769,7 +769,7 @@
                   num(f.seLee),
                   num(f.sinTocar, 2),
                 ]),
-              )}<p>Dormirse no lo ha aprendido la red: es una regla de cuatro líneas, la misma para todas las células, y está escrita en su código. Los 120 pasos y el uno por célula se eligieron con otras heridas.</p>`
+              )}<p>Dormirse no lo ha aprendido la red: es una regla de pocas líneas, la misma para todas las células, y está escrita en su código. Nadie les avisa de la herida: la célula cuya luz da un salto se despierta sola. Los 90 pasos, el salto de 0,3 y el uno por célula se eligieron con otras heridas. Antes las avisábamos, y aguantaban 2.161.</p>`
             : ''
         }${
           T3
@@ -1059,7 +1059,7 @@
         ia: 'crece',
         id: 'rota',
         t: 'Romperla le enseñó a curarse. Dormirse la hace durar.',
-        p: `La rompimos mientras aprendía: de cada 100 células arrancadas repone ${num(qu('todo').repuesto * 100)}. Pero con el tiempo se ensuciaba. Ahora, al acabar, cada célula se duerme, y solo la despierta una herida.`,
+        p: `La rompimos mientras aprendía: de cada 100 células arrancadas repone ${num(qu('todo').repuesto * 100)}. Pero con el tiempo se ensuciaba. Ahora, al acabar, cada célula se duerme. De la herida no le avisa nadie: la nota y se despierta.`,
         forma(z, st) {
           const f = V3.length,
             co = V3[0].pasos.length,

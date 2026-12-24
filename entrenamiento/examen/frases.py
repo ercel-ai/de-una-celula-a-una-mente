@@ -335,7 +335,7 @@ def tabla_del_examen(medidas):
             "célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la "
             "forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde "
             "deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó "
-            "antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. "
+            "antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,79. "
             "Todas las redes reciben las mismas heridas y el mismo azar. «min» y «max» dejan "
             "fuera al 10 % peor y al 10 % mejor. Es una red de cada tipo, de un solo "
             "entrenamiento: son heridas distintas, no redes distintas."

@@ -112,7 +112,7 @@ test(
       .match(/elige ([\d.]+) \(azar ([\d.]+), mejor ([\d.]+)\) corr ([\d.]+)/)
       .map(Number);
     const sale = lanza('python3', [ruta('dibujo/fuente/noche/puntua.py')]);
-    const [cuantos, suya, alElegir, alAzar, elMejor] = sale.match(/\d+(\.\d+)?/g).map(Number);
+    const [cuantos, suya, , alElegir, alAzar, elMejor] = sale.match(/\d+(\.\d+)?/g).map(Number);
     assert.deepEqual([cuantos, alElegir, alAzar, elMejor], [384, elige, azar, mejor]);
     // al entrenar, la cuenta iba con números de 16 bits
     assert.ok(Math.abs(suya - corr) < 0.0025, `${suya} y ${corr}`);

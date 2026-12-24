@@ -40,6 +40,7 @@ All four, in short, in [Results](../RESULTS.md).
 - Actions are sampled with the same noise as at the end of training (0.15), which is also what the page uses.
 - They get 6 seconds to start and are measured for 10; with legs just lost, from second 2 to second 10 after the loss.
 - "Almost stopped": less than 0.2 m/s towards where they are asked to go.
+- "Reversed knees": every knee bends the opposite way to what it is told.
 
 | Case | Mean (m/s) | Median | Percentile 10 | Percentile 90 | Almost stopped |
 |---|---|---|---|---|---|
@@ -67,8 +68,8 @@ All four, in short, in [Results](../RESULTS.md).
 
 | Decision | What is measured | With | Without | Unit | Cases |
 |---|---|---|---|---|---|
-| Each part reads the memory of the ones it touches, 24 numbers, 30 times per second | mean speed towards where it is asked to go, when asked for 1 m/s | 0.9 | -0.01 | m/s | 192 |
-| For a while the network imitates what it was before, when every part was told where to go | mean speed after 8 million decisions without telling the legs the heading | 0.95 | 0 | m/s | 192 |
+| Each part reads the memory of the ones it touches, 24 numbers, 30 times per second | mean speed towards where it is asked to go, when asked for 1 m/s | 0.90 | -0.01 | m/s | 192 |
+| For a while the network imitates what it was before, when every part was told where to go | mean speed after 8 million decisions without telling the legs the heading | 0.95 | 0.00 | m/s | 192 |
 | Nothing new is programmed: it is made to practise again, for 16 minutes, with its knees already reversed | mean speed with reversed knees, after and before practising again | 0.77 | 0.53 | m/s | 192 |
 
 *Each part reads the memory of the ones it touches, 24 numbers, 30 times per second.* The heading reaches the feet segment by segment. It is the same network, already trained, with the wire cut. Without messages, 192 of 192 do not move forward. And it is not enough for something to arrive: with another body's messages it goes at 0.02 m/s.
@@ -137,8 +138,8 @@ They take the same exam, with the same bodies, but with no action noise, which h
 
 With the same action noise as the network, the two that take turns go at 0.95 metres per second with 5 legs, at 0.87 just after losing one, at 0.30 on hills and at 0.29 on steps.
 
-- Walking does not need a network, and neither does getting up: the two gaits that take turns go faster than it does on the flat and one leg short, and they get up as many times, three more or less, as shown right below. On hills, with the same randomness, they tie.
-- With that same randomness, they do worse than the network on ice (at 0.81), with the knees crossed (at -0.08, and 122 almost stand still) and on the Moon (at 0.66, and 36 almost stand still). Without it, one or other of the gaits beats it with the knees crossed and on the Moon.
+- Walking does not need a network, and neither does getting up: the two gaits that take turns go faster than it does on the flat and one leg short, and they get up about as often: 189 times out of 192, or 187 with the same action noise as the network, against 184 for the network. On hills, with that noise, they tie.
+- With that same action noise, they do worse than the network on ice (at 0.81), with reversed knees (at -0.08, and 122 almost stand still) and on the Moon (at 0.66, and 36 almost stand still). Without it, one or other of the gaits beats it with reversed knees and on the Moon.
 - A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes.
 - Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre, and with it, how many legs it has left.
 
@@ -206,7 +207,7 @@ It practised with one centre, three to six equal legs; and with two, three and f
 ### How it is measured
 
 - With a single centre, the network that walks is the usual one, without one more minute of practice. With several, another just like it: it started from that one and practised for 28 more minutes, with bodies of two, three and four centres; never with six.
-- 192 bodies per row, with sizes and ground friction drawn at random. The network has some randomness in its movements, as on the page; the formula does not, because with it it goes more slowly.
+- 192 bodies per row, with sizes and ground friction drawn at random. The network carries some action noise, as on the page; the formula does not, because noise slows it down.
 - They are asked for one metre per second towards one side; ten seconds are measured, after six to get going. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten moments: the first centre 20 centimetres off the ground or more, scaled by the size of the body, and the back facing up.
 - In the row "All random" the shape of each one is drawn: from one to four centres and from four to twelve legs. 43 of the 192 are like the ones it practised, with other measurements; the rest are not.
 - With several centres, only one, drawn at random, is told where the light is. The others are told that they do not see it and how many centres they touch. The centres hear one another at full volume; their legs, as always, at a third.
@@ -242,7 +243,7 @@ Of the 43 drawn ones that resemble the ones it practised, 42 walk; of the other 
 | With a leg upside down, hanging from another, or both | 60 | 42 | 49 |
 
 - With another draw, the network walks in 167 out of 192, and the formula, in 178.
-- The formula goes faster on average in every class. That is with no randomness in its movements: with the same as the network it goes more slowly and walks in 183 of the random ones, almost the same, but in only 110 with one leg reversed and in 2 with all of them on the same side.
+- The formula goes faster on average in every class. That is without action noise: with the same noise as the network it goes more slowly and walks in 183 of the drawn ones, almost the same, but in only 110 with one leg upside down and in 2 with all of them on the same side.
 - The network, on the other hand, needs it: with no randomness at all it walks in 119, and with twelve legs on a single centre, in none.
 - Where the network fails most is with upside-down legs or legs hanging from another. And with all of them on the same side of the body almost none walks.
 
@@ -301,7 +302,7 @@ The programs and each body are in [`cuerpo/entrenamiento/libre/`](../../../cuerp
   - What comes out every time: without messages they stop, and if they start tipped over 177, 160 and 159 of 192 get up (this one, 184).
 - Walking, getting up and putting itself back together do not call for a network.
   - Two hand-written gaits that take turns, one while upright and the other while tipped over, go at 1.04 m/s (this one, 0.90) and get up 189 times out of 192 (this one, 184).
-  - That is with no action noise, which hinders them; with the same noise as this one, 0.95 m/s and 187.
+  - That is with no action noise, because noise hinders them; with the same noise as this one, 0.95 m/s and 187.
   - With another formula for the loose legs they put themselves back together 100 times out of 100, in a median of 9.6 seconds (this one, 6.7).
   - But they need a shared clock, and every leg has to know the heading and which legs are missing.
 - With all five legs on the same side it does not walk: 1 out of 192. With one upside down, 128. And with three legs, although it practised with them, only 52 go upright and at half a metre per second or more; with four, 180.

@@ -1,7 +1,7 @@
 // docs/resultados/la-que-escribe.md
 import zlib from 'node:zlib';
 import { datos, examenLetras, lee } from '../../pruebas/comun.mjs';
-import { corta, decisiones, entero, es, fallos, lista, tabla } from './comun.mjs';
+import { corta, decisiones, dos, entero, es, fallos, lista, tabla } from './comun.mjs';
 
 export const letras = datos('entrenamiento', 'web/datos-crece.js');
 const vista = letras.examen;
@@ -39,7 +39,7 @@ const examen = [
   'Programas y casos, en [`entrenamiento/sueno/`](../../entrenamiento/sueno/LEEME.md).',
 ];
 
-const parte = (x) => es(Math.round(x * 100) / 100);
+const parte = dos;
 const ensayo = [
   '## El ensayo que decidió cómo entrenarla',
   'Hasta la vuelta 30.000, antes de las letras de la marca y sin dormirse, hubo tres redes. Con las mismas 2.304 heridas:',
@@ -55,7 +55,7 @@ const ensayo = [
       f.que.replace(/^Practicó /, ''),
       parte(f.parecido100),
       parte(f.parecido2000),
-      `${es(f.seReconoce)} %`,
+      `${es(f.seReconoce, 1)} %`,
       parte(f.sinTocar2000),
     ]),
   ),

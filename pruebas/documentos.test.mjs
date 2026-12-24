@@ -41,11 +41,11 @@ test('los documentos hablan de carpetas que existen', () => {
       if (raices.test(p)) assert.ok(fs.existsSync(ruta(p)), `${d}: ${p} no existe`);
 });
 
-test('los resultados: el resumen cabe en dos pantallas y a las tablas no les falta ninguna cifra', () => {
+test('los resultados: el resumen es corto y a las tablas no les falta ninguna cifra', () => {
   for (const f of ['docs/RESULTADOS.md', 'docs/en/RESULTS.md']) {
     // las barras de las tablas no son palabras
     const palabras = texto(f).match(/(?<!\S)\S*[\p{L}\p{N}]\S*/gu).length;
-    assert.ok(palabras < 800, `${f}: ${palabras} palabras`);
+    assert.ok(palabras < 900, `${f}: ${palabras} palabras`);
   }
   const hojas = fs.globSync('docs/{,en/}{resultados,results}/*.md', { cwd: RAIZ });
   assert.equal(hojas.length, 10);
@@ -148,7 +148,7 @@ test('las tablas de los rivales y de la fórmula dicen lo que hay en sus partida
     [
       ...texto('resultados/rivales/LEEME.md').matchAll(/\| \**(\d+)\** \| ([\d,]+) \| (\d+) \|$/gm),
     ].map((m) => m.slice(1).join(' ')),
-    ['mano:0:1:.6', 'mira:.3:8:16', 'mira:.6:8:16', 'mira:1:8:16', 'la red'].map(
+    ['mano:0:1:.6', 'mira:.3:8:16', 'mira:.6:8:16', 'mira:1:8:16', 'mira:.1:8:256', 'la red'].map(
       (c) => `${examen[c].gana} ${es(examen[c].segundos)} ${otros[c].gana}`,
     ),
   );

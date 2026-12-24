@@ -331,7 +331,7 @@ export default [
     [numeros, numerosPrimera / 1e6, minutos, minutosPrimera],
   ],
   [
-    'Son # comienzos de cosas muy corrientes, # de personas y # hechos para la prueba, que eligió y cifró quien no la entrenó (uno le había tocado también, al azar, en una prueba suya).',
+    'Son # comienzos de cosas muy corrientes, # de personas y # hechos para la prueba, que eligió y cifró quien no la entrenó (uno de ellos había salido también, al azar, en una prueba de quien sí la entrenó).',
     [reservados.length, deTipo('persona'), deTipo('mio')],
   ],
   ['Se terminan # veces cada uno.', [(eligen + noEligen) / 3 / reservados.length]],
@@ -366,7 +366,10 @@ export default [
     [mediana(deSerie)],
   ],
   ['El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #.', [abandonado]],
-  ['Al principio nos salía # veces: a PyTorch le faltaba ajuste.', [ritmoAntes[0] / ritmoAntes[1]]],
+  [
+    'Al principio el nuestro salía # veces más rápido: a PyTorch le faltaba ajuste.',
+    [ritmoAntes[0] / ritmoAntes[1]],
+  ],
   [
     'Las derivadas de los # programas no son idénticas: se separan un # % de mediana.',
     [2, 100 * media(separan.map((x) => x[1]))],
@@ -407,6 +410,7 @@ export default [
   ],
   ['# dibujos por segundo', [memoria[1]]],
   ['# dibujos por segundo', [memoria[0]]],
+  ['# dibujos por segundo', [memoria[1]]],
   [
     'A los # con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.',
     [8],
