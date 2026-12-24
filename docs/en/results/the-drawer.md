@@ -11,6 +11,7 @@ From half a drawing it guesses what it is 54.9% of the time; searching a million
 - [How many it makes and which one it keeps](#how-many-it-makes-and-which-one-it-keeps)
 - [Does it draw better than the first one?](#does-it-draw-better-than-the-first-one)
 - [Against sketch-rnn, Google's network](#against-sketch-rnn-googles-network)
+  - [Who draws and who chooses](#who-draws-and-who-chooses)
 - [Where it fails](#where-it-fails)
 
 All four, in short, in [Results](../RESULTS.md).
@@ -161,8 +162,23 @@ Of the marks given to the drawings ours shows, 32% are poor, a 0 or a 1.
 
 - Of their 94 networks, 40 are large, with 4.3 million parameters, and 54 small, with 1.1.
 - Where theirs is one of the large ones, with both choosing out of 48, 82.8 of ours and 79.7 of theirs are recognised: 3.1 more, from -3.8 to 9.7, which is already a tie.
-- Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing, because it learned to give itself marks.
 - The rules were written before measuring, and sketch-rnn's settings were searched in its favour, with the same judge that decides.
+
+### Who draws and who chooses
+
+Measured afterwards, at the request of whoever reviewed the test. The 48 endings of each network, chosen in several ways; how many are recognised, out of every 100:
+
+| Who chooses, out of 48 | Ours draws | sketch-rnn draws |
+|---|---|---|
+| Nobody: any one of them | 55.3 | 73.9 |
+| The probability it gave to each point, like sketch-rnn | 55.2 | 74.5 |
+| The mark ours gives | 69 | 86.4 |
+| The mark ours gives and whether it recognises it, like the page | 81 | 90.2 |
+| Ours, only by whether it recognises it | 87.8 | 91.2 |
+
+- Stroke by stroke theirs draw better: each one learned a single thing. Ours wins at choosing, because it learned to give itself marks.
+- With Google's drawings chosen by ours, 9.8 more out of every 100 are recognised than on the page, 5.1 to 14.8.
+- The probability score is, for each network, the one that suits it best of the three tried.
 
 Everything that may tip the balance one way or the other, and the drawings, in [`resultados/sketch-rnn/`](../../../resultados/sketch-rnn/LEEME.md) (in Spanish).
 

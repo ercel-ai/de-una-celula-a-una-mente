@@ -2,7 +2,7 @@
 import { anda5, montarse, relevoConAzar, seLevantan, sorteados } from './anda.mjs';
 import { caza } from './caza.mjs';
 import { AVISO, entero, enumera, es, tabla } from './comun.mjs';
-import { aCiegas, aMedias, contra } from './dibuja.mjs';
+import { aCiegas, aMedias, contra, suyosElegidos } from './dibuja.mjs';
 import { letras } from './escribe.mjs';
 import { cazan, otra, van } from './repetido.mjs';
 
@@ -92,6 +92,13 @@ const dibuja = medidas([
   conGoogle('Lo mismo, con un intento cada una', sueltas),
   conGoogle('Nuestros 48 contra su único intento', contraSuMejor),
   [
+    'Nuestros 48 contra los 48 de Google, eligiendo siempre la nuestra',
+    es(contraSuMejor.casos),
+    `${es(contraSuMejor.n)} %`,
+    `sketch-rnn, ${es(suyosElegidos)} %`,
+    'sketch-rnn',
+  ],
+  [
     'Dibujar mejor que nuestra primera red, a ciegas',
     aCiegas.de,
     con(aCiegas.nueva, 'votos'),
@@ -176,7 +183,7 @@ export default [
 
   '## La que dibuja',
   dibuja,
-  'No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa. [Todo lo medido](resultados/la-que-dibuja.md).',
+  'No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa; la nuestra gana por saber elegir. [Todo lo medido](resultados/la-que-dibuja.md).',
 
   '## La que caza',
   cazar,

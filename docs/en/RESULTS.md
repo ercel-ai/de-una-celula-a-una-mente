@@ -40,9 +40,10 @@ It does not show that this needs a network. Here the gaits carry the same action
 | Finished drawings that are recognised, both choosing out of 48 | 752 | 80.3% | sketch-rnn, 74.5% | ours |
 | The same, with one try each | 752 | 55.3% | sketch-rnn, 77.3% | sketch-rnn |
 | Our 48 against their single try | 752 | 80.3% | sketch-rnn, 77.3% | tie |
+| Our 48 against Google's 48, with ours always choosing | 752 | 80.3% | sketch-rnn, 90.2% | sketch-rnn |
 | Drawing better than our first network, in a blind test | 384 | 359 votes | the first one, 25 | the current one, according to other AIs |
 
-It does not show that people like it better: the blind votes come from other AIs. Stroke by stroke Google's networks, one for each thing, draw better. [Everything measured](results/the-drawer.md).
+It does not show that people like it more: the blind votes come from other AIs. Stroke by stroke Google's networks, one for each thing, draw better; ours wins by knowing how to choose. [Everything measured](results/the-drawer.md).
 
 ## The hunter
 

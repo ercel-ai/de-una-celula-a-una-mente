@@ -2,7 +2,7 @@
 
 Las reglas y sus cambios están en [`../PROTOCOLO.md`](../PROTOCOLO.md), y lo que salió, en [`../LEEME.md`](../LEEME.md). Se hizo el 24 de diciembre de 2026 en cuatro núcleos, sin tarjeta gráfica.
 
-Todos los programas leen lo que necesitan de la carpeta donde se lanzan y, si ahí no está, de los datos guardados (`resultados/sketch-rnn/`). Escriben siempre en la carpeta donde se lanzan. Lo mejor es una carpeta vacía: así no se pisa nada ni se cuenta con lo que dejó otra orden. Lo que no está guardado son las redes, los dibujos de aprender y los ficheros intermedios: `grandes.json`, los `.pkl`, `nu*.json` y `nt*.json`.
+Todos los programas leen lo que necesitan de la carpeta donde se lanzan y, si ahí no está, de los datos guardados (`resultados/sketch-rnn/`). Escriben siempre en la carpeta donde se lanzan. Lo mejor es una carpeta vacía: así no se pisa nada ni se cuenta con lo que dejó otra orden. Lo que no está guardado son las redes, los dibujos de aprender y los ficheros intermedios: `grandes.json`, los `.pkl`, `nu*.json`, `nt*.json`, `suyos.json` y `qe*.json`.
 
 ```
 P=/ruta/al/repositorio/resultados/sketch-rnn/programas
@@ -106,6 +106,15 @@ python3 $P/vistos.py                     # vistos.json
 T=0.1,0.2,0.3,0.4,0.5,0.62,0.8
 for k in 0 1 2 3; do node $P/nuestra.js $k 4 nt$k.json $T & done; wait
 python3 $P/cuenta.py temperaturas nt0.json nt1.json nt2.json nt3.json --juez pytorch
+```
+
+**10. Quién dibuja y quién elige**, después de la prueba. Lo pidió quien la revisó. Usa `pr_48.pkl`, del paso 5. Una media hora.
+
+```
+node $P/quien_elige.js comprueba         # leer un final ya hecho da la misma nota que al dibujarlo: 0
+python3 $P/quien_elige.py prepara        # suyos.json
+for k in 0 1 2 3; do node $P/quien_elige.js $k 4 qe$k.json & done; wait
+python3 $P/quien_elige.py cuenta pytorch # quien_elige_casos.json.gz y quien_elige.json
 ```
 
 `rival.py ajuste` y `rival.py prueba` aceptan al final una lista de cosas, como `ant,tent`, para probar sin bajarlo todo. `tamanos.py` también, detrás de la carpeta de los dibujos. El azar de cada cosa no depende de las demás. Con otra versión de PyTorch o en otro procesador puede cambiar algún dibujo de sketch-rnn, porque cambian los últimos decimales. Los de la nuestra salen iguales en todos.

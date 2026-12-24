@@ -40,9 +40,10 @@ No demuestra que para esto haga falta una red. Las marchas llevan aquí el mismo
 | Que se reconozca lo que termina, eligiendo entre 48 las dos | 752 | 80,3 % | sketch-rnn, 74,5 % | la nuestra |
 | Lo mismo, con un intento cada una | 752 | 55,3 % | sketch-rnn, 77,3 % | sketch-rnn |
 | Nuestros 48 contra su único intento | 752 | 80,3 % | sketch-rnn, 77,3 % | empate |
+| Nuestros 48 contra los 48 de Google, eligiendo siempre la nuestra | 752 | 80,3 % | sketch-rnn, 90,2 % | sketch-rnn |
 | Dibujar mejor que nuestra primera red, a ciegas | 384 | 359 votos | la primera, 25 | la de ahora, según otras IA |
 
-No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa. [Todo lo medido](resultados/la-que-dibuja.md).
+No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa; la nuestra gana por saber elegir. [Todo lo medido](resultados/la-que-dibuja.md).
 
 ## La que caza
 

@@ -31,6 +31,26 @@ Y con nota de 0 a 3, también a ciegas y mezclados, con 94 comienzos y dos notas
 | sketch-rnn, eligiendo entre 48 | 1,52 | 48,4 % |
 | La persona que lo empezó | 1,53 | 51,1 % |
 
+## ¿Dibuja mejor o elige mejor?
+
+Elige mejor. Lo preguntó quien revisó la prueba, y se midió después de ella con los mismos 752 comienzos: los 48 finales de cada red, elegidos de cinco maneras. Cuántos se reconocen, de cada 100:
+
+| Quién elige, entre 48 | Dibuja la nuestra | Dibuja sketch-rnn |
+|---|---|---|
+| Nadie: uno cualquiera | 55,3 | 73,9 |
+| El más probable: media por punto, la regla que mejor le va a sketch-rnn | 30,7 | 74,5 |
+| El más probable: suma | 55,2 | |
+| El más probable: suma entre raíz | 42,2 | |
+| El de mejor nota, la que pone la nuestra | 69,0 | 86,4 |
+| La nota y si lo reconoce, como la página | 81,0 | **90,2** |
+| El que mejor reconoce la nuestra | 87,8 | 91,2 |
+
+- **Con los dibujos de Google y nuestra forma de elegir se llega más lejos que con cualquiera de las dos por separado**: 90,2, que son 9,8 más que la página (de 5,1 a 14,8) y 12,9 más que el mejor modo de la suya (de 8,8 a 17,0).
+- La misma forma de elegir sube a las dos: 26 puntos a la nuestra y 16 a la suya. La regla de la suya, a ninguna.
+- O sea, la victoria «eligiendo entre 48» es de la nota y de releer, no del trazo.
+- El juez mide si se reconoce, así que esta tabla premia a quien elige por eso. No se ha pasado a ciegas por los revisores.
+- En la página la nuestra abandona a medias los que prometen menos. Aquí acaba los 48, y sale lo mismo: 81,0 y 80,3.
+
 ## Por qué sale así
 
 - Trazo a trazo, sus redes dibujan mejor: cada una aprendió una sola cosa. La nuestra reparte entre 256 los mismos números que una de las grandes suyas.
@@ -60,6 +80,7 @@ Y con nota de 0 a 3, también a ciegas y mezclados, con 94 comienzos y dos notas
 | `revisores.json`, `votos.json`, `respuestas.json`, `claves/` | los votos y las notas a ciegas, y qué había a cada lado |
 | `terminados.json.gz`, `comienzos.json.gz` | todos los dibujos, para volver a contarlos |
 | `elegidas.json`, `ajustes.json`, `aj_*.json` | qué red y qué tamaño se usó en cada cosa, y la temperatura |
+| `quien_elige.json`, `quien_elige_casos.json.gz` | el control de quién dibuja y quién elige, y caso a caso |
 | `vistos.json` | cuáles de los dibujos están en los datos con los que aprendió |
 | `otra-vez/` | el segundo programa y lo que dio |
 | `programas/` | con qué se hizo; las órdenes, en [`programas/ORDENES.md`](programas/ORDENES.md) |

@@ -48,10 +48,29 @@ test(
   () => {
     const d = carpeta();
     lanza('python3', ['-B', ruta(DE, 'programas/cuenta.py')], { cwd: d });
-    for (const f of ['juez', 'aciertos', 'revisores', 'votos'])
+    lanza('python3', ['-B', ruta(DE, 'programas/quien_elige.py')], { cwd: d });
+    for (const f of ['juez', 'aciertos', 'revisores', 'votos', 'quien_elige'])
       assert.ok(fs.readFileSync(path.join(d, `${f}.json`)).equals(lee(`${DE}/${f}.json`)), f);
   },
 );
+
+test('sketch-rnn: la tabla de quién dibuja y quién elige dice lo que hay caso a caso', () => {
+  const { reconoce } = de('quien_elige');
+  const casos = JSON.parse(zlib.gunzipSync(lee(`${DE}/quien_elige_casos.json.gz`)));
+  const es = (x) => x.toFixed(1).replace('.', ',');
+  const filas = texto(`${DE}/LEEME.md`)
+    .split('## ¿Dibuja mejor o elige mejor?')[1]
+    .match(/^\| (?!-).* \|$/gm)
+    .map((f) => f.replaceAll('**', '').split('|'))
+    .map((f) => f.map((c) => c.trim().toLowerCase()));
+  for (const [manera, redes] of Object.entries(reconoce))
+    for (const [red, [n, cien]] of Object.entries(redes)) {
+      assert.equal(suma(casos[manera][red].aciertos), n, manera);
+      assert.equal(decimal((100 * n) / casos[manera][red].aciertos.length), cien, manera);
+      const fila = filas.find((f) => f[1].startsWith(manera));
+      assert.equal(fila?.[red === 'nuestra' ? 2 : 3], es(cien), `${manera}, ${red}`);
+    }
+});
 
 test('sketch-rnn: las redes de Google suman los números que se dicen', () => {
   const redes = Object.values(de('elegidas'));

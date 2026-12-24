@@ -11,6 +11,7 @@ A medio dibujo adivina qué es el 54,9 % de las veces; buscando el más parecido
 - [Cuántos hace y con cuál se queda](#cuántos-hace-y-con-cuál-se-queda)
 - [¿Dibuja mejor que la primera?](#dibuja-mejor-que-la-primera)
 - [Contra sketch-rnn, la red de Google](#contra-sketch-rnn-la-red-de-google)
+  - [Quién dibuja y quién elige](#quién-dibuja-y-quién-elige)
 - [Dónde falla](#dónde-falla)
 
 Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
@@ -161,8 +162,23 @@ Un 32 % de las notas de los que enseña la nuestra son flojas, un 0 o un 1.
 
 - De las 94 redes suyas, 40 son grandes, de 4,3 millones de números, y 54 pequeñas, de 1,1.
 - Donde es de las grandes, eligiendo las dos entre 48 se reconocen 82,8 de la nuestra y 79,7 de la suya: 3,1 más, de -3,8 a 9,7, que ya es un empate.
-- Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota.
 - Las reglas se escribieron antes de medir, y los ajustes de sketch-rnn se buscaron a su favor, con el mismo juez que decide.
+
+### Quién dibuja y quién elige
+
+Medido después, porque lo pidió quien revisó la prueba. Los 48 finales de cada red, elegidos de varias maneras; cuántos se reconocen, de cada 100:
+
+| Quién elige, entre 48 | Dibuja la nuestra | Dibuja sketch-rnn |
+|---|---|---|
+| Nadie: uno cualquiera | 55,3 | 73,9 |
+| La probabilidad que daba a cada punto, como sketch-rnn | 55,2 | 74,5 |
+| La nota que pone la nuestra | 69 | 86,4 |
+| La nota de la nuestra y si lo reconoce, como la página | 81 | 90,2 |
+| La nuestra, solo por si lo reconoce | 87,8 | 91,2 |
+
+- Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota.
+- Con los dibujos de Google elegidos por la nuestra se reconocen 9,8 más de cada 100 que en la página, de 5,1 a 14,8.
+- La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.
 
 Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md).
 

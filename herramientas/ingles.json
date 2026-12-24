@@ -1688,10 +1688,6 @@
 "the current one, according to other AIs"
 ],
 [
-"No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa. [Todo lo medido](resultados/la-que-dibuja.md).",
-"It does not show that people like it better: the blind votes come from other AIs. Stroke by stroke Google's networks, one for each thing, draw better. [Everything measured](results/the-drawer.md)."
-],
-[
 "Cazar a una presa perfecta, el doble de rápida",
 "Catching a perfect prey, twice as fast"
 ],
@@ -2814,5 +2810,61 @@
 [
 "Hecha aparte de las demás medidas, en otra máquina y con los motores recompilados desde el código. No las sustituye: dice si se sostienen.",
 "Done separately from the other measurements, on another machine and with the engines rebuilt from source. It does not replace them: it says whether they hold."
+],
+[
+"Nuestros # contra los # de Google, eligiendo siempre la nuestra",
+"Our # against Google's #, with ours always choosing"
+],
+[
+"No demuestra que guste más a las personas: a ciegas votan otras IA. Trazo a trazo dibujan mejor las redes de Google, una para cada cosa; la nuestra gana por saber elegir. [Todo lo medido](resultados/la-que-dibuja.md).",
+"It does not show that people like it more: the blind votes come from other AIs. Stroke by stroke Google's networks, one for each thing, draw better; ours wins by knowing how to choose. [Everything measured](results/the-drawer.md)."
+],
+[
+"Quién dibuja y quién elige",
+"Who draws and who chooses"
+],
+[
+"Medido después, porque lo pidió quien revisó la prueba. Los # finales de cada red, elegidos de varias maneras; cuántos se reconocen, de cada #:",
+"Measured afterwards, at the request of whoever reviewed the test. The # endings of each network, chosen in several ways; how many are recognised, out of every #:"
+],
+[
+"Quién elige, entre #",
+"Who chooses, out of #"
+],
+[
+"Dibuja la nuestra",
+"Ours draws"
+],
+[
+"Dibuja sketch-rnn",
+"sketch-rnn draws"
+],
+[
+"Nadie: uno cualquiera",
+"Nobody: any one of them"
+],
+[
+"La probabilidad que daba a cada punto, como sketch-rnn",
+"The probability it gave to each point, like sketch-rnn"
+],
+[
+"La nota que pone la nuestra",
+"The mark ours gives"
+],
+[
+"La nota de la nuestra y si lo reconoce, como la página",
+"The mark ours gives and whether it recognises it, like the page"
+],
+[
+"La nuestra, solo por si lo reconoce",
+"Ours, only by whether it recognises it"
+],
+[
+"Con los dibujos de Google elegidos por la nuestra se reconocen # más de cada # que en la página, de # a #.",
+"With Google's drawings chosen by ours, # more out of every # are recognised than on the page, # to #."
+],
+[
+"La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.",
+"The probability score is, for each network, the one that suits it best of the three tried."
 ]
 ]

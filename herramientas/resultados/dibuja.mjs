@@ -160,6 +160,13 @@ export const contra = (nuestra, suya) => {
   const [n, s] = [nuestra, suya].map((q) => juez.reconoce[q][1]);
   return { n, s, dif, gana: quien(dif), casos: juez.casos };
 };
+// el control de quién dibuja y quién elige
+const quienElige = json('resultados/sketch-rnn/quien_elige.json');
+const cruzado = quienElige.reconoce;
+/** Los 48 de Google, elegidos por la nuestra como en la página: cuántos se reconocen de cada 100. */
+export const suyosElegidos = cruzado['la nota y si lo reconoce, como la página'].suya[1];
+const cruce = (manera) => [cruzado[manera].nuestra[1], cruzado[manera].suya[1]];
+const masQuePagina = quienElige.diferencias['sus 48 elegidos por la nuestra menos la de la página'];
 const contraGoogle = (() => {
   const suma = redes.reduce((n, r) => n + r.numeros, 0);
   const grandes = redes.filter((r) => r.numeros > 2e6).length;
@@ -213,8 +220,31 @@ const contraGoogle = (() => {
     lista([
       `De las ${redes.length} redes suyas, ${grandes} son grandes, de 4,3 millones de números, y ${redes.length - grandes} pequeñas, de 1,1.`,
       `Donde es de las grandes, eligiendo las dos entre 48 se reconocen ${es(ahi.nuestra48)} de la nuestra y ${es(ahi.suya48)} de la suya: ${es(difAhi[0])} más, de ${es(difAhi[1])} a ${es(difAhi[2])}, que ya es un empate.`,
-      'Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota.',
       'Las reglas se escribieron antes de medir, y los ajustes de sketch-rnn se buscaron a su favor, con el mismo juez que decide.',
+    ]),
+    '### Quién dibuja y quién elige',
+    `Medido después, porque lo pidió quien revisó la prueba. Los 48 finales de cada red, elegidos de varias maneras; cuántos se reconocen, de cada 100:`,
+    tabla(
+      ['Quién elige, entre 48', 'Dibuja la nuestra', 'Dibuja sketch-rnn'],
+      [
+        ['Nadie: uno cualquiera', ...cruce('nadie: uno cualquiera')],
+        [
+          'La probabilidad que daba a cada punto, como sketch-rnn',
+          cruzado['el más probable: suma'].nuestra[1],
+          cruzado['el más probable: media por punto'].suya[1],
+        ],
+        ['La nota que pone la nuestra', ...cruce('el de mejor nota')],
+        [
+          'La nota de la nuestra y si lo reconoce, como la página',
+          ...cruce('la nota y si lo reconoce, como la página'),
+        ],
+        ['La nuestra, solo por si lo reconoce', ...cruce('el que mejor reconoce')],
+      ],
+    ),
+    lista([
+      `Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir, porque aprendió a ponerse nota.`,
+      `Con los dibujos de Google elegidos por la nuestra se reconocen ${es(masQuePagina[0])} más de cada 100 que en la página, de ${es(masQuePagina[1])} a ${es(masQuePagina[2])}.`,
+      'La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.',
     ]),
     'Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md).',
   ];
