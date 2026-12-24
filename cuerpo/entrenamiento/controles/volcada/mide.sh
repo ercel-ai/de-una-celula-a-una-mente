@@ -1,11 +1,13 @@
 #!/bin/bash
-# Quién se levanta si empieza volcada: la red, la red sin mensajes y las cuatro marchas de ../marcha-18. ./mide.sh → medidas.json (un minuto)
+# Quién se levanta si empieza volcada: la red, la red sin mensajes, las entrenadas otra vez desde cero y las cuatro marchas de ../marcha-18. ./mide.sh → medidas.json (un minuto)
 set -e
 cd "$(dirname "$0")"; AQUI=$PWD; export T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir "$T/red"; cp ../../datos.mjs ../../cuerpo.wasm "$T/red"; cp ../../centro/run2/fin_fin.bin "$T/red/red.bin"
 RED='{"final":"red.bin","cruz":"red.bin","calla":"red.bin","base":[[0,0]],"curva":[],"curvaCruz":[],"posturas":[]}'
 echo "$RED" > "$T/red/RED.json"; cat mide.mjs >> "$T/red/datos.mjs"
-(cd "$T/red"; node datos.mjs "$T/red.json" levanta red,red_sin)
+QUIEN=red,red_sin; n=0
+for d in ../../../../resultados/desde-cero/anda-*; do n=$((n + 1)); cp "$d/anda.bin" "$T/red/repetida_$n.bin"; QUIEN+=,repetida_$n:repetida_$n.bin; done
+(cd "$T/red"; node datos.mjs "$T/red.json" levanta "$QUIEN")
 # examina.sh monta el motor de cada marcha en una carpeta suya; aquí se le pide esa carpeta y otro examen
 for N in sana erguida completa volcada; do SOLO=levanta DEJA="$T/$N.json" MAS="$AQUI/mide.mjs" bash ../marcha-18/examina.sh $N; done
 python3 - <<'P'

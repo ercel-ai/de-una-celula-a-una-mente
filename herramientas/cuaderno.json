@@ -93,6 +93,36 @@
       ]
     },
     {
+      "ia": "cuerpo",
+      "id": "otra-2",
+      "ini": "2026-12-24T00:36:27Z",
+      "papel": "control",
+      "frase": "Otra vez entera, con otra semilla: 0,75. La primera fase, a la vez que la siguiente.",
+      "registros": [
+        "resultados/desde-cero/anda-2/registro/a1.log",
+        "resultados/desde-cero/anda-2/registro/a2.log",
+        "resultados/desde-cero/anda-2/registro/a3.log",
+        "resultados/desde-cero/anda-2/registro/b1.log",
+        "resultados/desde-cero/anda-2/registro/b2.log",
+        "resultados/desde-cero/anda-2/registro/b3.log"
+      ]
+    },
+    {
+      "ia": "cuerpo",
+      "id": "otra-3",
+      "ini": "2026-12-24T00:36:27Z",
+      "papel": "control",
+      "frase": "Otra vez entera, con otra semilla: 0,69. La de la obra es la mejor de las cuatro.",
+      "registros": [
+        "resultados/desde-cero/anda-3/registro/a1.log",
+        "resultados/desde-cero/anda-3/registro/a2.log",
+        "resultados/desde-cero/anda-3/registro/a3.log",
+        "resultados/desde-cero/anda-3/registro/b1.log",
+        "resultados/desde-cero/anda-3/registro/b2.log",
+        "resultados/desde-cero/anda-3/registro/b3.log"
+      ]
+    },
+    {
       "ia": "decide",
       "id": "otra-con-1",
       "ini": "2026-12-23T18:42:48Z",

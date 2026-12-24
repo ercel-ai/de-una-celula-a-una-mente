@@ -769,18 +769,18 @@ onmessage=async e=>{if(e.data.q==='crea')try{await orden.crea(e.data)}catch(x){p
 // El examen en el aparato de quien mira: cuerpos sorteados en ese momento, el mismo motor y la misma red que se ven en la pieza.
 // Es la prueba de «empieza volcada» de entrenamiento/datos.mjs, con menos cuerpos: 6 segundos para levantarse y arrancar, y se mide durante 10.
 function EXAMINADOR(){
-const TAU=Math.PI*2,NB=19,L=5,MIDE=10,META=.5; // aprueba quien sigue a medio metro por segundo o más (se le pide 1)
+const TAU=Math.PI*2,NB=19,L=5,MIDE=10,META=.5,PIE=.9; // aprueba quien va a medio metro por segundo o más (se le pide 1) y está de pie nueve de cada diez instantes
 onmessage=async e=>{try{const {wasm,red,azar,semilla,total,limite}=e.data,t0=performance.now();
  const X=(await WebAssembly.instantiate(wasm,{env:{sinf:Math.sin,cosf:Math.cos,expf:Math.exp,logf:Math.log,atan2f:Math.atan2}})).instance.exports,B=X.memory.buffer;
- new Float32Array(B,X.pesos(0),X.npesos()).set(red);const sal=new Float32Array(B,X.salida(),NB*32),lee=()=>[0,1,2,3].map(k=>sal[k*NB*8]);
+ new Float32Array(B,X.pesos(0),X.npesos()).set(red);const sal=new Float32Array(B,X.salida(),NB*32),lee=()=>[0,1,2,3].map(k=>sal[k*NB*8]),derecho=k=>{const o=k*NB*8;return sal[o+2]>=.25&&1-2*(sal[o+3]**2+sal[o+4]**2)>=.3}; // el centro a 25 centímetros o más y la espalda hacia arriba
  const r={con:{bien:0,hechos:0,total,media:0,valores:[]},sin:{bien:0,hechos:0,total,media:0,valores:[]}};
  for(let g=0;g*4<total&&(g<3||performance.now()-t0<limite);g++)for(const [n,nervio] of [['con',1],['sin',0]]){
   let s=semilla+g*7919|0;const u=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; // los mismos cuerpos para las dos pruebas
   X.crea(0,L,0,semilla+g,0);X.ponRuido(0,azar);X.ponNervio(0,nervio);
   for(let k=0;k<4;k++){X.mundo(0,k,.5+.7*u(),9.81);const e=.85+.3*u(),a=u()*TAU;X.forma(0,k,e,.24*(.88+.24*u()),.3*(.82+.38*u()),.3*(.82+.38*u()),.28*(.82+.38*u()),.85+.35*u());for(let i=0;i<L;i++)X.angulo(0,k,i,a+(i+(u()-.5)*.5)*TAU/L);X.coloca(0,k,0,0,.6,g,1.2+((g*4+k)%7)*.6);X.olvida(0,k)}
-  const anda=t=>{for(let i=0;i<t;i++){for(let k=0;k<4;k++)for(let m=0;m<7;m++)X.meta(0,k,m,1,0,1);X.tic(0,1)}};
-  anda(180);const a=lee();anda(MIDE*30);const b=lee(),q=r[n];
-  for(let k=0;k<4;k++){const v=(b[k]-a[k])/MIDE;q.hechos++;if(v>=META)q.bien++;q.valores.push(Math.round(v*100)/100)}
+  const pie=[0,0,0,0],anda=(t,mira)=>{for(let i=0;i<t;i++){for(let k=0;k<4;k++)for(let m=0;m<7;m++)X.meta(0,k,m,1,0,1);X.tic(0,1);if(mira)for(let k=0;k<4;k++)pie[k]+=derecho(k)}};
+  anda(180);const a=lee();anda(MIDE*30,true);const b=lee(),q=r[n];
+  for(let k=0;k<4;k++){const v=(b[k]-a[k])/MIDE;q.hechos++;if(v>=META&&pie[k]>=PIE*MIDE*30)q.bien++;q.valores.push(Math.round(v*100)/100)}
   q.media=Math.round(q.valores.reduce((x,y)=>x+y)/q.hechos*100)/100;postMessage({q:'va',r})}
  r.con.total=r.con.hechos;r.sin.total=r.sin.hechos;r.segundos=Math.round((performance.now()-t0)/100)/10;postMessage({q:'fin',r})}catch(x){postMessage({q:'fallo',m:String(x)})}}}
 
@@ -1031,7 +1031,7 @@ const api={
  codigo(){const fichero='cuerpo/entrenamiento/red.h';return[{titulo:'Lo que oye cada trozo',fichero,texto:CODIGO_CUERPO.oye,mando:{busca:'1.00',min:0,max:1,paso:.05,valor:nervio,pon(v){if(!esc)return;elige();ponNervio(v)}}},{titulo:'Lo que decide cada trozo',fichero,texto:CODIGO_CUERPO.piensa}]},
  dentro(si){if(esc&&panel!==!!si)accion.dentro()},
  // repite el examen aquí mismo, en otro obrero, con 96 cuerpos sorteados en este momento. Si el aparato va lento, para a los 15 segundos con los que lleve
- examen(avisa,{total=96,semilla=crypto.getRandomValues(new Uint32Array(1))[0]>>>1}={}){let w=null,r={con:{bien:0,hechos:0,total,media:0,valores:[]},sin:{bien:0,hechos:0,total,media:0,valores:[]}},acaba;const texto=()=>({...r,semilla,pregunta:'Empiezan volcadas. ¿Se levantan y andan?',unidad:'cuerpos',condiciones:'Cuerpos de cinco patas sorteados ahora mismo. Empiezan volcados, de lado o boca abajo. Tienen 6 segundos para levantarse y arrancar, y se mide durante 10. Aprueban si van a medio metro por segundo o más; se les pide 1, en llano. Sin mensajes es la misma red con los mensajes cortados.'});
+ examen(avisa,{total=96,semilla=crypto.getRandomValues(new Uint32Array(1))[0]>>>1}={}){let w=null,r={con:{bien:0,hechos:0,total,media:0,valores:[]},sin:{bien:0,hechos:0,total,media:0,valores:[]}},acaba;const texto=()=>({...r,semilla,pregunta:'Empiezan volcadas. ¿Se levantan y andan?',unidad:'cuerpos',condiciones:'Cuerpos de cinco patas sorteados ahora mismo. Empiezan volcados, de lado o boca abajo. Tienen 6 segundos para levantarse y arrancar, y se mide durante 10. Aprueban si van a medio metro por segundo o más y pasan de pie nueve de cada diez instantes; se les pide 1 metro, en llano. Sin mensajes es la misma red con los mensajes cortados.'});
   const fin=new Promise(si=>{acaba=mas=>{if(w)w.terminate();w=null;si({...texto(),...mas})};try{if(!edades.length)edades=desempaca();const u=URL.createObjectURL(new Blob(['('+EXAMINADOR+')()'],{type:'text/javascript'}));w=new Worker(u);w.onerror=()=>acaba({fallo:true});w.onmessage=e=>{const m=e.data;if(m.q==='fallo')return acaba({fallo:true});r=m.r;if(m.q==='fin')return acaba();try{avisa&&avisa(texto())}catch{}};w.postMessage({wasm:bin(MOTOR_CUERPO),red:edades[BASE],azar:TODAS[BASE].r,semilla,total,limite:15000});setTimeout(()=>URL.revokeObjectURL(u),4000)}catch{acaba({fallo:true})}});
   return{fin,corta(){acaba({cortado:true})}}},
  recibe(){if(!cuadros[0]||!esc)return{n:0,xyr:new Float32Array(0),tono:new Float32Array(0)};if(!limpia)reinicia();mezcla(0);aviva();pinta(.001);return pinCel()},entrega(){return esc&&cuadros[0]?pinCel():{n:0,xyr:new Float32Array(0),tono:new Float32Array(0)}},pesos(){if(!edades.length)edades=desempaca();return[{nombre:'cuerpo',valores:edades[BASE]}]}};

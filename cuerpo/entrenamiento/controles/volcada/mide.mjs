@@ -9,4 +9,12 @@ async function levanta(red, o) {
   c.anda(300, () => c.lee().forEach((p, i) => (pie[i] += p.z >= 0.25 && p.up >= 0.3)));
   return { velocidad: vel(antes, c.lee(), 10).map(red2), de_pie: pie.map((n) => red2(n / 300)) };
 }
-if (parte === 'levanta') fs.writeFileSync(salida, JSON.stringify(Object.fromEntries(await Promise.all((process.argv[4] || 'red').split(',').map(async (n) => [n, await levanta(F, n === 'red_sin' ? { nervio: 0 } : {})])))));
+// quién: red, red_sin (la misma, sin mensajes) o nombre:pesos.bin
+if (parte === 'levanta') {
+  const todo = {};
+  for (const q of (process.argv[4] || 'red').split(',')) {
+    const [nombre, pesos] = q.split(':');
+    todo[nombre] = await levanta(pesos ? lee(pesos).w : F, nombre === 'red_sin' ? { nervio: 0 } : {});
+  }
+  fs.writeFileSync(salida, JSON.stringify(todo));
+}

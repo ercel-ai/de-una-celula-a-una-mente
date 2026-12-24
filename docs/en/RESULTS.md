@@ -149,6 +149,9 @@ The same 192 bodies, on their side or upside down. They have 6 seconds to get up
 |---|---|---|
 | The network | 184 | 187 |
 | The network, without messages | 0 | 0 |
+| The network, repeat 1 | 177 | 182 |
+| The network, repeat 2 | 160 | 168 |
+| The network, repeat 3 | 159 | 162 |
 | Upright gait | 27 | 27 |
 | Gait that practised upside down | 8 | 186 |
 | Gait that only practised on flat ground | 6 | 39 |
@@ -352,21 +355,21 @@ With the fact they win between 473 and 480; without it, between 398 and 415. The
 
 ### The walker
 
-Once more, from scratch, with the same commands. In metres per second and, in brackets, how many out of 192 almost stop.
+Three more times, from scratch, with the same commands and, from the second one on, another seed. In metres per second and, in brackets, how many out of 192 almost stop.
 
-| Case | The one on the page | Repeated |
-|---|---|---|
-| 5 legs | 0.9 (0) | 0.68 (0) |
-| One leg just lost | 0.76 (0) | 0.61 (6) |
-| Two just lost | 0.43 (61) | 0.45 (60) |
-| Born with 4 legs | 0.78 (0) | 0.62 (0) |
-| Born with 3 legs | 0.62 (2) | 0.49 (30) |
-| Hills | 0.29 (64) | 0.19 (98) |
-| Steps | 0.28 (77) | 0.18 (125) |
-| Ice | 1.1 (0) | 0.72 (0) |
-| Moon gravity | 0.85 (0) | 0.87 (0) |
-| Starts upside down | 0.88 (3) | 0.67 (1) |
-| No messages between parts | -0.01 (192) | 0 (192) |
-| 5 legs, at the end of the first phase | 0.97 (0) | 0.74 (0) |
+| Case | The one on the page | Repeat 1 | Repeat 2 | Repeat 3 |
+|---|---|---|---|---|
+| 5 legs | 0.9 (0) | 0.68 (0) | 0.75 (0) | 0.69 (0) |
+| One leg just lost | 0.76 (0) | 0.61 (6) | 0.39 (31) | 0.46 (21) |
+| Two just lost | 0.43 (61) | 0.45 (60) | 0.25 (82) | 0.22 (99) |
+| Born with 4 legs | 0.78 (0) | 0.62 (0) | 0.51 (4) | 0.57 (3) |
+| Born with 3 legs | 0.62 (2) | 0.49 (30) | 0.37 (21) | 0.26 (80) |
+| Hills | 0.29 (64) | 0.19 (98) | 0.21 (96) | 0.23 (95) |
+| Steps | 0.28 (77) | 0.18 (125) | 0.23 (92) | 0.22 (106) |
+| Ice | 1.1 (0) | 0.72 (0) | 0.87 (0) | 0.87 (0) |
+| Moon gravity | 0.85 (0) | 0.87 (0) | 1.03 (1) | 0.85 (0) |
+| Starts upside down | 0.88 (3) | 0.67 (1) | 0.67 (18) | 0.62 (16) |
+| No messages between parts | -0.01 (192) | 0 (192) | 0 (192) | 0 (192) |
+| 5 legs, at the end of the first phase | 0.97 (0) | 0.74 (0) | 0.84 (0) | 0.72 (0) |
 
-They all walk, and they all stop if their messages are cut. But they do not all go at the same speed: the one on the page, at 0.9, and the repeated ones, at 0.68. The gap was already there at the end of the first phase. With several threads the order of the sums changes, and each training run ends up somewhere else. With reversed knees and 16 more minutes of practice, the one on the page goes at 0.77 and the repeated one that also practised, at 0.72. The weights and the 192 bodies of each case, in `resultados/desde-cero/`.
+They all walk and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at 0.9, and the repeats, at 0.68, 0.75 and 0.69. The gap was already there at the end of the first phase. What does come out every time is getting up: see [Who gets up if it starts upside down](#who-gets-up-if-it-starts-upside-down). With reversed knees and 16 more minutes of practice, the one on the page goes at 0.77 and the repeat that also practised, at 0.72. The weights and the 192 bodies of each case, in `resultados/desde-cero/`.

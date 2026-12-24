@@ -1064,14 +1064,6 @@
 "# legs, at the end of the first phase"
 ],
 [
-"Una vez más, desde cero, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
-"Once more, from scratch, with the same commands. In metres per second and, in brackets, how many out of # almost stop."
-],
-[
-"Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a #, y las repetidas, a #. La diferencia ya estaba al acabar la primera fase. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con las rodillas cruzadas y # minutos más de práctica, la de la página va a # y la repetida que también practicó, a #. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/`.",
-"They all walk, and they all stop if their messages are cut. But they do not all go at the same speed: the one on the page, at #, and the repeated ones, at #. The gap was already there at the end of the first phase. With several threads the order of the sums changes, and each training run ends up somewhere else. With reversed knees and # more minutes of practice, the one on the page goes at # and the repeated one that also practised, at #. The weights and the # bodies of each case, in `resultados/desde-cero/`."
-],
-[
 "Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jugadas, llega a una posición nueva y la red dice qué espera de ella. No se juega hasta el final. Un turno son # segundos.",
 "A future is one simulation of the search, as in AlphaZero: it goes a few moves ahead, reaches a new position, and the network says what it expects from it. No rollouts to the end of the game. A turn is # seconds."
 ],
@@ -1122,5 +1114,21 @@
 [
 "La última columna engaña: la marcha que practicó volcada llega a esa velocidad casi tantas veces como la red, pero va de espaldas. El programa y los # cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).",
 "The last column is misleading: the gait that practised upside down reaches that speed almost as often as the network, but it moves along on its back. The program and the # bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md)."
+],
+[
+"La red, repetida #",
+"The network, repeat #"
+],
+[
+"Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
+"Three more times, from scratch, with the same commands and, from the second one on, another seed. In metres per second and, in brackets, how many out of # almost stop."
+],
+[
+"Repetida #",
+"Repeat #"
+],
+[
+"Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a #, y las repetidas, a #, # y #. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y # minutos más de práctica, la de la página va a # y la repetida que también practicó, a #. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/`.",
+"They all walk and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at #, and the repeats, at #, # and #. The gap was already there at the end of the first phase. What does come out every time is getting up: see [Who gets up if it starts upside down](§who-gets-up-if-it-starts-upside-down). With reversed knees and # more minutes of practice, the one on the page goes at # and the repeat that also practised, at #. The weights and the # bodies of each case, in `resultados/desde-cero/`."
 ]
 ]

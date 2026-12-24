@@ -68,11 +68,13 @@ The gait is given a shared clock, the heading in every leg and which ones are mi
 
 The programs and the measurements: `cuerpo/entrenamiento/controles/`.
 
-## Repeated in full, it came out worse
+## Repeated three times, it came out worse
 
-The walker was trained again from scratch with the same commands, on another machine. It walks, and it stops just the same if its messages are cut, but it goes at 0.68 metres per second instead of 0.90. The gap was already there at the end of the first phase. With several threads, the order of the sums changes from one time to the next and training ends up somewhere else. The network on the page is a good run, not the one that always comes out.
+The walker was trained again from scratch three times on another machine, with the same commands; the last two also with another seed. They go at 0.68, 0.75 and 0.69 metres per second. The one on the page, at 0.90. They also cope worse just after losing a leg: 6, 31 and 21 bodies out of 192 almost stop, and none in the one on the page. At 40 million decisions the four were level; by the end of the first phase, at 64.9, the gap was already there, and we do not know why. The network on the page is the best of four runs, not the one that always comes out.
 
-Records: `resultados/desde-cero/anda-1/`.
+Some things do come out every time. All four stop if their messages are cut. And all four get up if they start upside down: 184 bodies out of 192 in the one on the page and 177, 160 and 159 in the others, while the best hand-written gait gets 27 upright.
+
+Weights, logs and exams: `resultados/desde-cero/anda-1/`, `anda-2/` and `anda-3/`.
 
 ## Taking the heading away from the legs did not work first time
 

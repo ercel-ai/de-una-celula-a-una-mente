@@ -399,8 +399,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       await new Promise((r) => setTimeout(r, quieto ? 20 : 1500));
       if (yo !== pend || !abierta) return;
       vivo = n;
-      if (n === 'crece') V.turno = null;
-      else {
+      if (n === 'crece') {
+        V.turno = null;
+        V.soloLetras();
+      } else {
         O.secs[n].classList.add('ve');
         O.P[n].arranca({
           solo: true,
@@ -806,7 +808,10 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       $('b-datos').setAttribute('aria-pressed', 'false');
       if (vivo === n) {
         O.pon(n);
-        if (n === 'crece') V.turno = null;
+        if (n === 'crece') {
+          V.turno = null;
+          V.conMarca();
+        }
         vivo = '';
         O.reanuda(n, true);
         return;

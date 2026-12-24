@@ -59,7 +59,7 @@ pon('### Contra una marcha escrita a mano', 'Una onda por pata y 18 números bus
 const levanta = JSON.parse(texto('cuerpo/entrenamiento/controles/volcada/medidas.json'));
 const cuenta = (n, vale) => levanta[n].velocidad.filter((v, i) => vale(v >= 0.5, levanta[n].de_pie[i] >= 0.9)).length;
 pon('### Quién se levanta si empieza volcada', 'Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y arrancar, y se miden los 10 siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a 25 centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes.',
-  tabla(['Quién manda', 'De pie y andando, de 192', 'Solo mirando la velocidad'], [['La red', 'red'], ['La red, sin mensajes', 'red_sin'], ['Marcha erguida', 'marcha_erguida'], ['Marcha que practicó volcada', 'marcha_volcada'], ['Marcha que solo practicó en llano', 'marcha_sana'], ['Marcha a la que no se le pide ir erguida', 'marcha_completa']].map(([q, n]) => [q, cuenta(n, (v, p) => v && p), cuenta(n, (v) => v)])),
+  tabla(['Quién manda', 'De pie y andando, de 192', 'Solo mirando la velocidad'], [['La red', 'red'], ['La red, sin mensajes', 'red_sin'], ...Object.keys(levanta).filter((n) => /^repetida/.test(n)).map((n) => [`La red, repetida ${n.at(-1)}`, n]), ['Marcha erguida', 'marcha_erguida'], ['Marcha que practicó volcada', 'marcha_volcada'], ['Marcha que solo practicó en llano', 'marcha_sana'], ['Marcha a la que no se le pide ir erguida', 'marcha_completa']].map(([q, n]) => [q, cuenta(n, (v, p) => v && p), cuenta(n, (v) => v)])),
   'La última columna engaña: la marcha que practicó volcada llega a esa velocidad casi tantas veces como la red, pero va de espaldas. El programa y los 192 cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).');
 pon('### Volver a montarse', tabla(['Prueba', 'Lo consigue', 'Mediana (s)', 'Peor (s)', 'Nota'], cuerpo.examen.montaje.map((m) => [m.que, `${m.bien} de ${m.total}`, m.mediana ?? '', m.max ?? '', m.nota])));
 fallos(cuerpo);
@@ -110,18 +110,18 @@ pon('## Entrenadas otra vez desde cero', 'Con las recetas de este repositorio. S
   `Con el dato ganan entre ${Math.min(...conDato)} y ${Math.max(...conDato)}; sin él, entre ${Math.min(...sinDato)} y ${Math.max(...sinDato)}. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: ${es(sin.reduce((a, b) => (b.partidas > a.partidas ? b : a)).partidas)} partidas de práctica sin el dato dan menos que ${es(con.reduce((a, b) => (b.partidas < a.partidas ? b : a)).partidas)} con él. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en \`resultados/desde-cero/\` y \`decide/entrenamiento/medidas/sinterreno-igual/\`.`);
 const repeticiones = (clase) =>
   fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith(`${clase}-`)).sort().map((d) => `resultados/desde-cero/${d}`);
-const enumera = (l) => l.map((x) => es(x)).join(', ').replace(/, ([^,]*)$/, ' y $1');
+const enumera = (l) => l.map((x) => es(x)).join(', ').replace(/, ([^ ]*)$/, ' y $1');
 const columnas = (l) => l.map((_, i) => (l.length > 1 ? `Repetida ${i + 1}` : 'Repetida'));
 
 const andan = repeticiones('anda').map((d) => ({ ...JSON.parse(texto(`${d}/examen.json`)), fase1: JSON.parse(texto(`${d}/primera-fase.json`)) }));
 const filasAnda = [...casos.filter(([k]) => k !== 'cruz'), ['sin', 'Sin mensajes entre piezas']];
 const original = andan[0].fase1.original;
 const practicaron = andan.filter((x) => x.sorteados_cruz2);
-pon('### La que anda', `${otraVez(andan.length)} más, desde cero, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.`,
+pon('### La que anda', `${otraVez(andan.length)} más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.`,
   tabla(['Caso', 'La de la página', ...columnas(andan)], [
     ...filasAnda.map(([k, q]) => [q, ...[red, ...andan].map((x) => va(x[k] ?? x[`sorteados_${k}`]))]),
     ['5 patas, al acabar la primera fase', va(original), ...andan.map((x) => va(x.fase1.nueva))]]),
-  `Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a ${es(red.sorteados_5.media)}, y las repetidas, a ${enumera(andan.map((x) => x.sorteados_5.media))}. La diferencia ya estaba al acabar la primera fase. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio.${practicaron.length ? ` Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a ${es(red.sorteados_cruz2.media)} y la repetida que también practicó, a ${enumera(practicaron.map((x) => x.sorteados_cruz2.media))}.` : ''} Los pesos y los 192 cuerpos de cada caso, en \`resultados/desde-cero/\`.`);
+  `Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a ${es(red.sorteados_5.media)}, y las repetidas, a ${enumera(andan.map((x) => x.sorteados_5.media))}. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada).${practicaron.length ? ` Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a ${es(red.sorteados_cruz2.media)} y la repetida que también practicó, a ${enumera(practicaron.map((x) => x.sorteados_cruz2.media))}.` : ''} Los pesos y los 192 cuerpos de cada caso, en \`resultados/desde-cero/\`.`);
 
 const escriben = repeticiones('escribe').map((d) => JSON.parse(texto(`${d}/examen.json`)));
 if (escriben.length) {

@@ -68,11 +68,13 @@ A la marcha se le da un reloj común, el rumbo en todas las patas y cuáles falt
 
 Los programas y las medidas: `cuerpo/entrenamiento/controles/`.
 
-## Repetida entera, salió peor
+## Repetida tres veces, salió peor
 
-La que anda se volvió a entrenar desde cero con las mismas órdenes, en otra máquina. Anda y se para igual si se le cortan los mensajes, pero va a 0,68 metros por segundo en vez de 0,90. La diferencia ya estaba al acabar la primera fase. Con varios hilos, el orden de las sumas cambia de una vez a otra y el entrenamiento acaba en otro sitio. La red de la página es una buena tirada, no la que sale siempre.
+La que anda se volvió a entrenar desde cero tres veces en otra máquina, con las mismas órdenes; las dos últimas, además, con otra semilla. Van a 0,68, 0,75 y 0,69 metros por segundo. La de la página, a 0,90. También aguantan peor recién perdida una pata: casi se paran 6, 31 y 21 cuerpos de 192, y en la de la página ninguno. A los 40 millones de decisiones las cuatro iban a la par; al acabar la primera fase, a los 64,9, la diferencia ya estaba, y no sabemos por qué. La red de la página es la mejor de cuatro tiradas, no la que sale siempre.
 
-Registros: `resultados/desde-cero/anda-1/`.
+Hay cosas que sí salen siempre. Las cuatro se paran si se les cortan los mensajes. Y las cuatro se levantan si empiezan volcadas: 184 cuerpos de 192 en la de la página y 177, 160 y 159 en las otras, cuando la mejor marcha a mano deja de pie a 27.
+
+Pesos, registros y exámenes: `resultados/desde-cero/anda-1/`, `anda-2/` y `anda-3/`.
 
 ## Quitarles el rumbo a las patas, a la primera, no funcionó
 

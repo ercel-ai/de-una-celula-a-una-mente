@@ -1,7 +1,7 @@
 // Lo escribe herramientas/cuaderno.mjs, del repositorio, a partir de los registros. No tocar a mano.
 (window.DATOS ??= {}).cuaderno = {
   texto:
-    '100 entrenamientos en un día y una noche. 21 llegaron a la obra, 22 se hicieron para comparar y 57 se tiraron.',
+    '102 entrenamientos en un día y una noche. 21 llegaron a la obra, 24 se hicieron para comparar y 57 se tiraron.',
   horaCero: '2026-12-23T15:00:00Z',
   entrenamientos: [
     {
@@ -1708,6 +1708,62 @@
       ],
     },
     {
+      ia: 'cuerpo',
+      id: 'otra-2',
+      ini: 576.45,
+      fin: 645.45,
+      dura: 69,
+      sirvio: true,
+      papel: 'control',
+      frase: 'Otra vez entera, con otra semilla: 0,75. La primera fase, a la vez que la siguiente.',
+      mide: '% de la velocidad pedida, con 5 patas',
+      mejor: 'alto',
+      x: [
+        0.5, 2.3, 4.8, 7.2, 9.1, 10.9, 12.9, 14.7, 17.7, 20, 21.8, 23.7, 25.5, 27.7, 29.3, 30.7,
+        32.2, 33.8, 35.8, 37.4, 39, 40.8, 43.2, 45.2, 47.3, 49.3, 51.3, 53.7, 55.4, 56.7, 57.7,
+        58.8, 60.5, 61.7, 62.8, 63.9, 64.9, 66.6, 67.9, 69,
+      ],
+      y: [
+        15, 22, 30, 44, 53, 60, 57, 67, 69, 65, 62, 64, 66, 59, 73, 62, 67, 70, 67, 58, 64, 59, 67,
+        64, 64, 74, 63, 26, 55, 60, 65, 62, 61, 61, 61, 64, 61, 64, 62, 59,
+      ],
+      registro: '6 registros',
+      extracto: [
+        '    20    0.74M   25k/s kl 0.0043 lr 0.00500 v 0.0760 sat 0.000 s 0.31 0.38 | patas 1:-0.00 2:-0.01 3:0.04 4:0.08 5:0.15 6:0.15 suelta 0.000 alt 0.084 dif 0.00 min 0.5',
+        '   440   32.26M   23k/s kl 0.0063 lr 0.00500 v 0.1552 sat 0.161 s 0.30 0.30 | patas 1:0.26 2:0.33 3:0.40 4:0.49 5:0.59 6:0.61 suelta 0.681 alt 0.118 dif 0.45 min 14.2',
+        '   700   62.82M   22k/s kl 0.0085 lr 0.00400 v 0.1670 sat 0.076 s 0.15 0.15 | patas 1:0.23 2:0.23 3:0.38 4:0.52 5:0.63 6:0.64 suelta 0.614 alt 0.134 dif 0.96 min 20.6',
+        '   260   95.59M   31k/s kl 0.0032 lr 0.00070 v 0.1731 sat 0.043 s 0.15 0.15 | patas 1:0.23 2:0.19 3:0.35 4:0.51 5:0.59 6:0.68 suelta 0.583 alt 0.144 dif 1.00 min 5.1',
+      ],
+    },
+    {
+      ia: 'cuerpo',
+      id: 'otra-3',
+      ini: 576.45,
+      fin: 646.45,
+      dura: 70,
+      sirvio: true,
+      papel: 'control',
+      frase: 'Otra vez entera, con otra semilla: 0,69. La de la obra es la mejor de las cuatro.',
+      mide: '% de la velocidad pedida, con 5 patas',
+      mejor: 'alto',
+      x: [
+        0.5, 2.4, 4.9, 7.3, 9.2, 11, 13, 14.8, 17.9, 20.1, 21.9, 23.7, 25.6, 27.7, 29.3, 30.8, 32.4,
+        33.9, 35.9, 37.5, 39.1, 40.9, 43.3, 45.3, 47.4, 49.4, 51.5, 54.1, 55.4, 56.7, 57.9, 59.2,
+        60.8, 62.1, 63.3, 64.6, 65.8, 67.6, 68.8, 70,
+      ],
+      y: [
+        12, 24, 27, 32, 31, 31, 42, 42, 30, 43, 51, 58, 60, 60, 59, 63, 62, 63, 59, 60, 66, 69, 57,
+        68, 78, 68, 64, 13, 46, 54, 62, 56, 58, 58, 58, 61, 59, 62, 59, 58,
+      ],
+      registro: '6 registros',
+      extracto: [
+        '    20    0.74M   25k/s kl 0.0040 lr 0.00500 v 0.0672 sat 0.000 s 0.30 0.37 | patas 1:0.00 2:-0.06 3:0.04 4:0.08 5:0.12 6:0.15 suelta 0.003 alt 0.082 dif 0.00 min 0.5',
+        '   440   32.26M   23k/s kl 0.0083 lr 0.00500 v 0.1598 sat 0.132 s 0.30 0.30 | patas 1:0.31 2:0.39 3:0.44 4:0.53 5:0.60 6:0.60 suelta 0.636 alt 0.122 dif 0.45 min 14.1',
+        '   700   62.82M   22k/s kl 0.0086 lr 0.00400 v 0.1687 sat 0.078 s 0.15 0.15 | patas 1:0.35 2:0.30 3:0.35 4:0.53 5:0.64 6:0.70 suelta 0.609 alt 0.147 dif 0.96 min 20.7',
+        '   260   95.59M   30k/s kl 0.0037 lr 0.00070 v 0.1834 sat 0.097 s 0.15 0.15 | patas 1:0.27 2:0.28 3:0.31 4:0.45 5:0.58 6:0.62 suelta 0.603 alt 0.148 dif 1.00 min 5.4',
+      ],
+    },
+    {
       ia: 'dibujo',
       id: '0',
       ini: 51,
@@ -2491,17 +2547,17 @@
     },
   ],
   totales: {
-    total: 100,
-    minutos: 1020,
+    total: 102,
+    minutos: 1159,
     porIA: {
       crece: { total: 19, minutos: 303.9, obra: 3, control: 3, tirado: 13 },
-      cuerpo: { total: 49, minutos: 277.4, obra: 11, control: 8, tirado: 30 },
+      cuerpo: { total: 51, minutos: 416.4, obra: 11, control: 10, tirado: 30 },
       dibujo: { total: 6, minutos: 120.1, obra: 2, control: 3, tirado: 1 },
       decide: { total: 26, minutos: 318.6, obra: 5, control: 8, tirado: 13 },
     },
     porPapel: {
       obra: { total: 21, minutos: 247.7 },
-      control: { total: 22, minutos: 471.9 },
+      control: { total: 24, minutos: 610.9 },
       tirado: { total: 57, minutos: 300.4 },
     },
     enMarcha: 0,

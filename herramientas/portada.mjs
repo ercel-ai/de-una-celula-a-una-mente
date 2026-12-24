@@ -61,10 +61,11 @@ const terreno = {
 // La que anda, entera otra vez desde cero
 const otras = fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith('anda-')).sort()
   .map((d) => JSON.parse(fs.readFileSync(ruta('resultados/desde-cero', d, 'examen.json'), 'utf8')).sorteados_5.media);
-const veces = { es: ['una vez', 'dos veces', 'tres veces', 'cuatro veces'], en: ['once', 'twice', 'three times', 'four times'] };
+const veces = { es: ['una vez', 'dos veces', 'tres veces', 'cuatro veces'], en: ['once more', 'twice more', 'three more times', 'four more times'] };
+const cuantas = { es: ['dos', 'tres', 'cuatro', 'cinco'], en: ['two', 'three', 'four', 'five'] };
 const andan = {
-  es: `Y la de la página es una buena tirada: entrenada ${veces.es[otras.length - 1]} más desde cero, va a ${junta(otras.map((x) => num(x, 'es')), 'y')}.`,
-  en: `And the one on the page is a good run: trained ${otras.length > 1 ? `${veces.en[otras.length - 1]} more` : 'once more'} from scratch, it goes at ${junta(otras.map((x) => num(x, 'en')), 'and')}.`,
+  es: `Y la de la página es una buena tirada, la mejor de ${cuantas.es[otras.length - 1]}: entrenada ${veces.es[otras.length - 1]} más desde cero, va a ${junta(otras.map((x) => num(x, 'es')), 'y')}.`,
+  en: `And the one on the page is a good run, the best of ${cuantas.en[otras.length - 1]}: trained ${veces.en[otras.length - 1]} from scratch, it goes at ${junta(otras.map((x) => num(x, 'en')), 'and')}.`,
 };
 const ponTerreno = (s, i) => s.replace(/<!--anda-->[\s\S]*?<!--\/anda-->/g, `<!--anda-->${andan[i]}<!--/anda-->`).replace(/<!--terreno-->[\s\S]*?<!--\/terreno-->/g, `<!--terreno-->${terreno[i]}<!--/terreno-->`);
 // Lo que coincide la letra 100 pasos después de arrancarle un trozo, y cuántas se reconocen a los 1.900: la red de la página, sin averías y sin averías ni memoria larga

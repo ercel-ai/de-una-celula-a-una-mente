@@ -149,6 +149,9 @@ Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y a
 |---|---|---|
 | La red | 184 | 187 |
 | La red, sin mensajes | 0 | 0 |
+| La red, repetida 1 | 177 | 182 |
+| La red, repetida 2 | 160 | 168 |
+| La red, repetida 3 | 159 | 162 |
 | Marcha erguida | 27 | 27 |
 | Marcha que practicó volcada | 8 | 186 |
 | Marcha que solo practicó en llano | 6 | 39 |
@@ -352,21 +355,21 @@ Con el dato ganan entre 473 y 480; sin él, entre 398 y 415. Las repetidas se co
 
 ### La que anda
 
-Una vez más, desde cero, con las mismas órdenes. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
 
-| Caso | La de la página | Repetida |
-|---|---|---|
-| 5 patas | 0,9 (0) | 0,68 (0) |
-| Recién perdida una | 0,76 (0) | 0,61 (6) |
-| Recién perdidas dos | 0,43 (61) | 0,45 (60) |
-| 4 patas de nacimiento | 0,78 (0) | 0,62 (0) |
-| 3 patas de nacimiento | 0,62 (2) | 0,49 (30) |
-| Colinas | 0,29 (64) | 0,19 (98) |
-| Escalones | 0,28 (77) | 0,18 (125) |
-| Hielo | 1,1 (0) | 0,72 (0) |
-| Gravedad de la Luna | 0,85 (0) | 0,87 (0) |
-| Empieza volcada | 0,88 (3) | 0,67 (1) |
-| Sin mensajes entre piezas | -0,01 (192) | 0 (192) |
-| 5 patas, al acabar la primera fase | 0,97 (0) | 0,74 (0) |
+| Caso | La de la página | Repetida 1 | Repetida 2 | Repetida 3 |
+|---|---|---|---|---|
+| 5 patas | 0,9 (0) | 0,68 (0) | 0,75 (0) | 0,69 (0) |
+| Recién perdida una | 0,76 (0) | 0,61 (6) | 0,39 (31) | 0,46 (21) |
+| Recién perdidas dos | 0,43 (61) | 0,45 (60) | 0,25 (82) | 0,22 (99) |
+| 4 patas de nacimiento | 0,78 (0) | 0,62 (0) | 0,51 (4) | 0,57 (3) |
+| 3 patas de nacimiento | 0,62 (2) | 0,49 (30) | 0,37 (21) | 0,26 (80) |
+| Colinas | 0,29 (64) | 0,19 (98) | 0,21 (96) | 0,23 (95) |
+| Escalones | 0,28 (77) | 0,18 (125) | 0,23 (92) | 0,22 (106) |
+| Hielo | 1,1 (0) | 0,72 (0) | 0,87 (0) | 0,87 (0) |
+| Gravedad de la Luna | 0,85 (0) | 0,87 (0) | 1,03 (1) | 0,85 (0) |
+| Empieza volcada | 0,88 (3) | 0,67 (1) | 0,67 (18) | 0,62 (16) |
+| Sin mensajes entre piezas | -0,01 (192) | 0 (192) | 0 (192) | 0 (192) |
+| 5 patas, al acabar la primera fase | 0,97 (0) | 0,74 (0) | 0,84 (0) | 0,72 (0) |
 
-Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a 0,9, y las repetidas, a 0,68. La diferencia ya estaba al acabar la primera fase. Con varios hilos cambia el orden de las sumas, y cada entrenamiento acaba en un sitio. Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a 0,77 y la repetida que también practicó, a 0,72. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/`.
+Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a 0,9, y las repetidas, a 0,68, 0,75 y 0,69. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a 0,77 y la repetida que también practicó, a 0,72. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/`.

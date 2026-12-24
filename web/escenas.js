@@ -369,14 +369,14 @@
         v = d.umbral;
       return {
         n: 'Anda',
-        a: d.con.map((x) => x >= v),
-        b: d.sin.map((x) => x >= v),
+        a: d.con.map((x, k) => x >= v && d.conPie[k] >= d.pie),
+        b: d.sin.map((x, k) => x >= v && d.sinPie[k] >= d.pie),
         falta: 'con el cable cortado',
         fm: 'sin cable',
-        u: 'empiezan volcadas y se levantan',
+        u: 'empiezan volcadas, se ponen de pie y andan',
         um: 'se levantan',
         caso: (k) =>
-          `Cuerpo ${k + 1}, empieza volcado<br><b>${num(Math.max(0, d.con[k]), 2)} m/s</b><br><b>${num(Math.max(0, d.sin[k]), 2)} m/s</b> con el cable cortado`,
+          `Cuerpo ${k + 1}, empieza volcado<br><b>${num(Math.max(0, d.con[k]), 2)} m/s</b>, de pie el ${num(d.conPie[k] * 100)} % del rato<br>Con el cable cortado, <b>${num(Math.max(0, d.sin[k]), 2)} m/s</b> y el ${num(d.sinPie[k] * 100)} %`,
       };
     });
     dato('dibujo', (D) => {
@@ -516,7 +516,7 @@
         },
         hora = (m) => {
           const t = 16 * 60 + Math.round(m);
-          return `${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`;
+          return `${((t / 60) | 0) % 24}:${String(t % 60).padStart(2, '0')}`;
         };
       const abreE = (e) =>
         R.panel({
@@ -832,6 +832,35 @@
             ['v', 'no'],
           ],
           forma(z, st) {
+            if (!z.grande) {
+              const W = (z.x1 - z.x0) / 2,
+                d = (W - 16) / 16,
+                s = Math.min((W - 20) / 40, (z.y1 - z.y0 - 26 - d * 4) / 40);
+              let i = 0;
+              st.f = [];
+              st.c = [];
+              st.n = [];
+              FI.forEach(([, g, v], j) => {
+                const x0 = z.x0 + W * j + 8,
+                  y = z.y0 + 16,
+                  yd = y + s * 40 + 8;
+                st.f.push([y, s, x0]);
+                i = celulas(g[2], x0 + (W - 16) / 2 - s * 20, y, s, i);
+                st.n.push([i, x0, yd]);
+                v.forEach((q, k) =>
+                  pon(
+                    i++,
+                    x0 + ((k % 16) + 0.5) * d,
+                    yd + (Math.floor(k / 16) + 0.5) * d,
+                    d * 0.38,
+                    q >= 90 ? 'con' : 'sin',
+                    1,
+                    q >= 90 ? 1 : 0,
+                  ),
+                );
+              });
+              return i;
+            }
             const iz = z.grande ? 170 : 0,
               pu = z.grande ? 150 : 0,
               W = (z.x1 - z.x0 - iz - pu - (z.grande ? 30 : 0)) / 3,
@@ -869,6 +898,15 @@
             return i;
           },
           ejes(z, st) {
+            if (!z.grande)
+              return (
+                FI.map(([n, , v], j) =>
+                  txt(st.f[j][2], st.f[j][0] - 4, `${n}: ${bien(v)} de 64`),
+                ).join('') +
+                txt((z.x0 + z.x1) / 2, z.y1 + 18, '1.900 pasos después de la herida', {
+                  a: 'middle',
+                })
+              );
             const T = z.grande
               ? ['paso 100', 'la herida', '1.900 pasos después']
               : ['paso 100', 'herida', 'paso 2.000'];

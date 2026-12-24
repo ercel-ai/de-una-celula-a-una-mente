@@ -728,11 +728,26 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     const cam = { x: 0, y: 0, z: 200, yaw: 0, pit: 0, des: 0 },
       FOV = 0.62; // tangente de medio ángulo vertical = FOV/2
     // zona de pantalla que deja libre el panel abierto
+    const claro = () => {
+      const t = performance.now();
+      if (t - (claro.t ?? -1e9) < 250) return claro.z;
+      claro.t = t;
+      claro.z = { w: 1, h: 1, dx: 0, dy: 0 };
+      const q = document.getElementById('r-vivo-crece'),
+        a = q?.querySelector('.txt')?.getBoundingClientRect().bottom,
+        b = q?.querySelector('.cod')?.getBoundingClientRect().top;
+      if (a > 0 && b - a > 70 && b < innerHeight)
+        claro.z = {
+          w: 1,
+          h: Math.min(1, ((b - a) * 1.2) / innerHeight),
+          dx: 0,
+          dy: 1 - (a + b) / innerHeight || 0.001,
+        };
+      return claro.z;
+    }; // en el móvil, el hueco entre el texto y el código
     const libre = () => {
       if (raiz.classList.contains('r-vivo'))
-        return innerWidth > 700
-          ? { w: 0.52, h: 1, dx: -0.4, dy: -0.16 }
-          : { w: 1, h: 1, dx: 0, dy: 0 };
+        return innerWidth > 700 ? { w: 0.52, h: 1, dx: -0.4, dy: -0.16 } : claro();
       if ($('dentro').hidden) return { w: 1, h: 1, dx: 0, dy: 0 };
       const p = $('dentro').getBoundingClientRect();
       return p.width < innerWidth * 0.9
@@ -1245,7 +1260,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       }
       let r = 0,
         q = [0, 0, 0, 0];
-      if (raton.act) {
+      if (raton.act || raton.toque) {
+        raton.toque = false;
         const m = aMundo(raton.cx, raton.cy),
           a = [m[0] + W / 2, A / 2 - m[1]];
         q = [raton.ax ?? a[0], raton.ay ?? a[1], ...a];
@@ -1503,7 +1519,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       $('b-sanar').hidden = true;
       sube();
       dibujaADN();
-      const t = palabra === VERSO || palabra === NOMBRE ? MARCA : palabra;
+      const t =
+        palabra === VERSO ||
+        (palabra === NOMBRE && !(vertical && raiz.classList.contains('r-vivo')))
+          ? MARCA
+          : palabra;
       escribe(t);
       vuelve = !si;
       fase('');
@@ -1678,7 +1698,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     cv.addEventListener('pointerdown', (e) => {
       dedos.set(e.pointerId, [e.clientX, e.clientY]);
       if (dedos.size === 2) {
-        raton.act = false;
+        raton.act = raton.toque = false;
         pinza = mide()[0];
       }
     });
@@ -1707,7 +1727,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       if (VIDA.turno) return;
       mueve(e);
       if (dedos.size > 1) return;
-      raton.act = true;
+      raton.act = raton.toque = true;
       raton.ax = raton.ay = undefined;
       try {
         cv.setPointerCapture(e.pointerId);
@@ -1923,6 +1943,12 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
     document.querySelectorAll('#voz p').forEach(palabras);
     window.VIDA = {
+      soloLetras() {
+        if (vertical && (palabra === MARCA || palabra === VERSO) && !leccion) escribe(NOMBRE);
+      },
+      conMarca() {
+        if (palabra === NOMBRE && !leccion) escribe(MARCA);
+      },
       vueltasIguales: () =>
         (sinEs || vuelve) && !cola && modo === 'vivo' && palabra !== VERSO ? paso : 0,
       codigo: () => [
