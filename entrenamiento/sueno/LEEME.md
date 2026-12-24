@@ -17,7 +17,7 @@ Qué cambia en «La que escribe» desde la versión 21 de la obra. La regla del 
 
 Con la red de la página se pedía 0,79 con herida, 0,90 sin ella y reconocer 2.140. `porletra.py` dice cómo le va a cada forma.
 
-La regla sola no basta. La que solo practicó crecer no llega a dormirse: su luz no deja de dar saltos y sigue estropeándose.
+La regla sola no basta. La que solo practicó crecer tarda en dormirse, porque su luz sigue dando saltos, y mientras se estropea. Al final, 313 de 2.304 veces aún se movía.
 
 ### La regla de antes, que avisaba
 

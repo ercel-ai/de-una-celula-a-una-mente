@@ -169,7 +169,7 @@ def donde_falla(examenes, placas, repeticiones):
             "Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin "
             f"la regla, a los 1.900 pasos de la herida baja a {media(despierta, HERIDA, 2000)}; sin "
             f"tocarla, a {media(despierta, SIN_HERIDA, 2000)}. Y la regla sola no basta: con ella, "
-            "la que solo practicó crecer no para de moverse y acaba en "
+            "la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en "
             f"{media(sin_duerme, HERIDA, 2000)}. Se intentó cuatro veces que aprendiera a durar sin "
             "la regla, y no salió."
         ),

@@ -4,7 +4,7 @@
 
 uno.js son los números que se pueden apagar a la vez, un bit por número, y el que basta para que no
 escriba nada: con eso se apagan de verdad en la obra. datos-uno.js es la pantalla de «Los datos»:
-cuánto duele cada número, el examen, los frenos de las otras redes y lo que queda escrito.
+cuánto baja el parecido sin cada número, el examen, los frenos de las otras redes y lo que queda escrito.
 """
 
 import csv
@@ -24,8 +24,8 @@ from mira import CANALES, LADO, PLACAS, PRIMERA_PLACA, formas_en_uso
 
 CABECERA_UNO = (
     "// Lo escribe poda/para_la_pagina.py. Los números de «La que escribe» que se pueden apagar a "
-    "la vez sin que deje de escribir «ercel», un bit por número, y el que basta para que no escriba "
-    "nada.\nwindow.UNO="
+    "la vez\n// sin que deje de escribir «ercel», un bit por número, y el que basta para que no "
+    "escriba nada.\nwindow.UNO="
 )
 CABECERA_DATOS = (
     "// Lo escribe poda/para_la_pagina.py a partir de lo medido.\n"

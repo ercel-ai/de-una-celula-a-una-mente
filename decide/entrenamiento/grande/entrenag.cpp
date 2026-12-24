@@ -10,6 +10,8 @@
 //   CERO      con entrada: sigue desde su media móvil, con los momentos y los pasos a cero. Así la
 //             entrada puede ser también una foto
 //   DESDE     minutos que ya lleva hechos la entrada, si se cortó: el reloj empieza ahí (0)
+//   PASOS_POR_MINUTO  el reloj no va con la hora, va con los pasos: cada tantos es un minuto. Así
+//             se dan los mismos aunque la máquina sea más lenta o esté haciendo otras cosas
 //   SIMF      futuros cuando busca a fondo (192); para la presa, la cuarta parte
 //   PLENA     en qué parte de las jugadas busca a fondo (un tercio). Solo de esas aprende a qué
 //             jugar
@@ -202,8 +204,14 @@ int main(int argc, char** argv) {
   // ---------- el reloj ----------
   auto empieza = chrono::steady_clock::now();
   const double ya_hechos = del_entorno("DESDE", 0) * 60;
+  const double pasos_por_minuto = del_entorno("PASOS_POR_MINUTO", 0);
+  const long paso_de_salida = paso;
+  auto cronometro = [&] {
+    return chrono::duration<double>(chrono::steady_clock::now() - empieza).count();
+  };
   auto segundos = [&] {
-    return ya_hechos + chrono::duration<double>(chrono::steady_clock::now() - empieza).count();
+    return ya_hechos +
+           (pasos_por_minuto > 0 ? 60 * (paso - paso_de_salida) / pasos_por_minuto : cronometro());
   };
 
   // ---------- de qué tamaño son los mundos ----------
@@ -255,7 +263,7 @@ int main(int argc, char** argv) {
   double siguiente_foto = del_entorno("CADA", 10);  // en minutos
 
   while (segundos() < minutos * 60 || n_ejemplos < 15000) {
-    double empieza_a_jugar = segundos();
+    double empieza_a_jugar = cronometro();
     // ---------- jugar ----------
     // mapas nuevos, en lugar de los que no se usan
     for (int i = 0; i < N_MAPAS; i++) en_uso[i] = 0;
@@ -473,8 +481,8 @@ int main(int argc, char** argv) {
     partidas += n_partidas;
     jugadas += n_jugadas;
     evaluaciones += n_evaluaciones;
-    segundos_jugando += segundos() - empieza_a_jugar;
-    double empieza_a_aprender = segundos();
+    segundos_jugando += cronometro() - empieza_a_jugar;
+    double empieza_a_aprender = cronometro();
     if (n_ejemplos < 15000) continue;
 
     // ---------- aprender ----------
@@ -556,7 +564,7 @@ int main(int argc, char** argv) {
         pesos_media[i] = memoria * pesos_media[i] + (1 - memoria) * pesos[i];
       }
     }
-    segundos_aprendiendo += segundos() - empieza_a_aprender;
+    segundos_aprendiendo += cronometro() - empieza_a_aprender;
 
     // ---------- guardar y contar cómo va ----------
     // todo: también lo que hace falta para seguir entrenando, y no solo la media, la que juega

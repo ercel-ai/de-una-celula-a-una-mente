@@ -40,7 +40,13 @@ const antes = enLaVuelta(ANTES);
 if (antes.blanco || antes.sin_el < 0.85 * antes.entera)
   throw new Error('en la vuelta 3.000 ya le hace falta alguno');
 
+const { entera: sinLaNeurona } = json(`${DIR}/neurona.json`)[0].sin;
+
 export default [
+  [
+    'Quitando la neurona entera, con su freno, vuelve a escribir, aunque peor: se reconocen # de #.',
+    [sinLaNeurona.se_leen, sinLaNeurona.de],
+  ],
   ['Sin # solo, este, no escribe nada.', [1], CASO],
   ['${…} # solo: el ${num(UNO + 1)}.', [1], DATOS],
   ['Sin # de sus números aún escribe. Sin # solo, nada.', [sobran, 1]],
@@ -55,9 +61,10 @@ export default [
   ['. Vale ${num(v, 3)}', [], DATOS],
   ['Sin él, el parecido baja de ${v2(Q.base)} a ${v2(q)}', [], DATOS],
   [
-    'Sin los #, sus # letras se reconocen # de # veces. # son de otras letras.',
-    [sobran, LETRAS, sinSobrantes.se_leen, sinSobrantes.de, deOtras],
+    'Sin los #, sus # letras se reconocen # de # veces.',
+    [sobran, LETRAS, sinSobrantes.se_leen, sinSobrantes.de],
   ],
+  ['# son de otras letras y del símbolo.', [deOtras]],
   ['Apagando otros tantos al azar, no escribe en # de # pruebas.', [azar.escriben, azar.sorteos]],
   ['Apagar un número es ponerlo a #.', [0], CASO],
   [
@@ -83,7 +90,7 @@ export default [
     'Sin el # | # | # | # | #',
     [peor.numero, sinUno.parecido, sinUno.peor, sinUno.se_leen, sinUno.en_blanco],
   ],
-  ['De los #, # son de otras letras y no los usa.', [sobran, deOtras]],
+  ['De los #, # son de otras letras y del símbolo, y no los usa.', [sobran, deOtras]],
   [
     'Los otros # los buscamos quitándolos por tandas y quedándonos con la tanda si las # letras seguían saliendo.',
     [buscados, LETRAS],

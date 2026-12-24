@@ -74,6 +74,7 @@ Unas cuatro horas en cuatro núcleos:
 Son las cinco tandas de la red de la obra, seguidas: b, c, d, f y g, con los mismos programas (el de c, rehecho de una copia de aquel día, como cuenta `registros/ORDENES.md`), los mismos ajustes y los mismos minutos. Entre b y c, `injerta.cpp` añade las 32 medidas del conjunto. Al final `cuantiza.py` redondea la red, y el guion dice con qué orden se examina.
 
 - **Otro azar:** `SEMILLA=2 ./desde-cero.sh otra`.
+- **Los mismos pasos, y no los mismos minutos:** `POR_PASOS=1 ./desde-cero.sh nueva`. En una máquina más lenta, o que esté haciendo otras cosas, en los mismos minutos se aprende menos. Así el reloj del entrenador va con los pasos, y tarda lo que tarde.
 - **Otros minutos:** `MINUTOS=12,19,12,45,30 ./desde-cero.sh media` los da por tandas. Con un solo número valen para todas: `MINUTOS=0.2 ./desde-cero.sh prueba` solo sirve para ver que todo funciona. Cada tanda dura al menos lo que tarda en jugar 15.000 situaciones, porque antes no aprende nada. Con dos hilos, en una máquina ocupada con otras cosas, la prueba tardó ocho minutos.
 - **Si se corta,** se lanza otra vez igual. Se salta las tandas acabadas. En f y g, las largas, sigue desde lo último guardado, que es cada dos minutos. En b, c y d empieza otra vez la que estuviera a medias.
 

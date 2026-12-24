@@ -11,6 +11,7 @@ Against a perfect prey, twice as fast, it wins 479 of 480. A good hand-written r
 - [Against a rule that looks at what the prey will answer](#against-a-rule-that-looks-at-what-the-prey-will-answer)
 - [The game, solved in full](#the-game-solved-in-full)
 - [What happens when each decision is removed](#what-happens-when-each-decision-is-removed)
+- [How often the ring is right](#how-often-the-ring-is-right)
 - [In a world we cannot solve](#in-a-world-we-cannot-solve)
 - [Where it fails](#where-it-fails)
 
@@ -128,6 +129,25 @@ To know whether it plays well, the whole game was solved in every world of the e
 
 - These are seven networks trained from scratch. With the fact, 479, 473, 480 and 480; without it, 409, 415 and 398.
 - There was an earlier one, without it, that won 266: it had been trained less and does not count.
+
+## How often the ring is right
+
+In the film, a ring marks the spot where most of the futures it imagines end in a catch. It was noted down right before each move of the prey, with the engine on the page at the speed of the film, from the 480 starts of the exam. It is right if the catch happens on that square or on one next to it. The criterion was written down before measuring.
+
+| Seconds | With that much time really left, it is right | The exact square | Saying "where it is now" | When the ring says that much is left, it is right |
+|---|---|---|---|---|
+| 1 | 81% | 24% | 52% | 79% |
+| 2 | 69% | 22% | 14% | 58% |
+| 3 | 56% | 18% | 6% | 41% |
+| 4 | 43% | 14% | 6% | 27% |
+| 5 | 36% | 12% | 5% | 23% |
+| 6 | 27% | 10% | 2% | 18% |
+| 7 | 22% | 7% | 1% | 16% |
+| 8 | 19% | 6% | 2% | 16% |
+
+This is against the perfect prey, which at that speed got away in 3 games. "With that much time really left" looks backwards, from the catch. "When the ring says that much is left" is what someone watching sees: they only know what the ring says, and sometimes there is more time left. That column was added after measuring.
+
+From afar it is wrong more often than right, and that is why it is redone at every move. Against the prey of the film, moved by the same network, two seconds before it is right 71% of the time, and when it says two are left, 65%. Programs and games, in [`decide/entrenamiento/anillo/`](../../../decide/entrenamiento/anillo/LEEME.md).
 
 ## In a world we cannot solve
 

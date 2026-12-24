@@ -947,7 +947,7 @@
         t: 'No se cura del todo. Tras la herida el parecido medio vuelve a 0,80, no al 0,91 de recién crecida, y solo 725 de 2.304 llegan a 0,90. Lo que no repone antes de dormirse se queda así.',
       },
       {
-        t: 'Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer no para de moverse y acaba en 0,45. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.',
+        t: 'Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en 0,45. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.',
       },
       {
         t: '119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió a estar bien: como mucho, rebrotó un trozo. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.',

@@ -9,7 +9,7 @@
 | Entrenamiento | Desde cero, 34 minutos en la línea que acaba en esta red. Con lo descartado, más de una hora. 4 núcleos |
 | Examen | [Resultados](../docs/resultados/la-que-caza.md) |
 
-**Dónde falla.** No caza por el camino más corto. Una regla escrita a mano, sin red ni búsqueda, gana 464 de las 480 partidas, y otra que mira además qué contestará la presa, hasta 476; la ventaja de la red está en las que faltan y en el tiempo. En la página, con los números redondeados a 16 bits, gana 476 y no 479. Solo conoce este juego y mundos de este tamaño. No se ha medido contra personas.
+**Dónde falla.** No caza por el camino más corto. Una regla escrita a mano, sin red ni búsqueda, gana 464 de las 480 partidas, y otra que mira además qué contestará la presa, hasta 476; la ventaja de la red está en las que faltan y en el tiempo. En la página, con los números redondeados a 16 bits, gana 476 y no 479. El anillo que marca dónde la va a cazar acierta cuando ya la tiene cerca: dos segundos antes, 69 de cada 100 veces, y ocho segundos antes, 19. Cuando es él quien dice que faltan dos segundos, 58 ([`entrenamiento/anillo/`](entrenamiento/anillo/LEEME.md)). Solo conoce este juego y mundos de este tamaño. No se ha medido contra personas.
 
 **Lo que se le da hecho.** Las reglas, las distancias entre sitios, quién llega antes a cada uno, el terreno que le queda a la presa, la forma del mundo alrededor de cada sitio y que volver a una situación ya vista es perder el tiempo. El terreno ayuda. <!--terreno-->Las que reciben el dato ganan 479, 473, 480 y 480 partidas de 480; las que no, 409, 415 y 398.<!--/terreno-->
 

@@ -7,7 +7,7 @@ Four small networks, each against the best we could do without it, or without on
 |  | What it does | Does it work? | Does it beat its rival? |
 |---|---|---|---|
 | Writer | Grows a letter and heals it | It heals in part | It is only compared with itself, minus one of its parts |
-| Walker | Moves a body made of parts | On flat ground, yes. On hills one in three almost stops, and more of the gaits do | No: two hand-written gaits walk faster |
+| Walker | Moves a body made of parts | On flat ground, yes. On hills one in three almost stops; on steps, two in five | No: two hand-written gaits walk faster |
 | Drawer | Finishes what you start | Yes | Google's network, if both choose out of 48. Against its best mode it ties |
 | Hunter | Surrounds a faster prey with three bodies | Yes | A good hand-written rule, yes. With a smarter one it ties in the exam and wins in other worlds. Another network, in a larger world, wins; if the world grows a little more it ties, and in the largest it loses |
 

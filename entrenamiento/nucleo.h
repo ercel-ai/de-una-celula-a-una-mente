@@ -1,8 +1,8 @@
 // La red de «la que escribe», solo hacia delante, y la regla de dormirse.
 //
-// Lo incluyen los tres programas que la hacen correr: el examen (examen/examen.cpp), la medida del
-// símbolo en nueve placas (placas/mide_placas.cpp) y el motor del navegador (nav/nav.cpp). Cada uno
-// dice arriba cómo se compila y cómo se usa.
+// Lo incluyen los cuatro programas que la hacen correr: el examen (examen/examen.cpp), la medida del
+// símbolo en nueve placas (placas/mide_placas.cpp), el que apaga números (poda/apaga.cpp) y el motor
+// del navegador (nav/nav.cpp). Cada uno dice arriba cómo se compila y cómo se usa.
 //
 // Es la misma red y el mismo paso que en el entrenador (nca.cpp) y en el shader de la página
 // (pPaso, en vida.js). Cambian el azar, el redondeo de cada máquina y el tope de los números de una

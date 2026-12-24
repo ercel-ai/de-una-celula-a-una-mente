@@ -201,7 +201,7 @@ const escribeDeNuevo = (() => {
 
 export default {
   titulo: 'Lo repetido: medido y entrenado otra vez',
-  resumen: `Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las ${otraVez(andan.length).toLowerCase()}. La que dibuja y la red del mundo grande no se han vuelto a entrenar.`,
+  resumen: `Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe se repitió aparte, con una de cada cuatro heridas y la red de la vuelta 30.000. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las ${otraVez(andan.length).toLowerCase()}. La que dibuja y la red del mundo grande no se han vuelto a entrenar.`,
   cuerpo: [
     ...segundaMedida,
     '## Entrenadas otra vez desde cero',

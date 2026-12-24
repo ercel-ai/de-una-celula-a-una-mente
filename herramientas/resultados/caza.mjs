@@ -1,6 +1,17 @@
 // docs/resultados/la-que-caza.md
 import { cazaGrande, datos, GRANDE, partidas } from '../../pruebas/comun.mjs';
-import { corta, decima, decisiones, enumera, es, fallos, lista, tabla } from './comun.mjs';
+import {
+  corta,
+  decima,
+  decisiones,
+  entero,
+  enumera,
+  es,
+  fallos,
+  json,
+  lista,
+  tabla,
+} from './comun.mjs';
 
 export const decide = datos('decide');
 const MEDIDAS = 'decide/entrenamiento/medidas';
@@ -185,6 +196,44 @@ const enElGrande = (() => {
   ];
 })();
 
+// cuánto acierta el anillo de la película: el sitio donde más futuros acaban en caza
+const elAnillo = (() => {
+  const DIR = 'decide/entrenamiento/anillo';
+  const { perfecta, pelicula } = json(`${DIR}/resultado.json`);
+  const dice = json(`${DIR}/segun-dice.json`);
+  const cien = (a, de) => `${entero(a / de)} %`;
+  const enteros = perfecta.tabla.filter((x) => x.seg >= 1 && x.seg <= 8);
+  const alFaltar = (presa, seg) => presa.tabla.find((x) => x.seg === seg);
+  const alDecir = (presa, seg) => dice[presa].find((x) => x.dice === seg);
+  const dos = alFaltar(pelicula, 2);
+  const dicho = alDecir('pelicula', 2);
+  return [
+    '## Cuánto acierta el anillo',
+    'En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las 480 salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir.',
+    tabla(
+      [
+        'Segundos',
+        'Cuando de verdad faltaban, acierta',
+        'La casilla exacta',
+        'Diciendo «donde está ahora»',
+        'Cuando el anillo dice que faltan, acierta',
+      ],
+      enteros.map((x) => {
+        const d = alDecir('perfecta', x.seg);
+        return [
+          x.seg,
+          cien(x.pegado, x.de),
+          cien(x.exacto, x.de),
+          cien(x.ingenuo, x.de),
+          cien(d.acierta, d.turnos),
+        ];
+      }),
+    ),
+    `Es contra la presa perfecta, que a esa velocidad se le escapó en ${perfecta.partidas - perfecta.cazadas} partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo, y a veces falta más. Esa columna se añadió después de medir.`,
+    `De lejos falla más de lo que acierta, y por eso lo rehace en cada jugada. Contra la presa de la película, que mueve la misma red, dos segundos antes acierta el ${cien(dos.pegado, dos.de)}, y cuando dice que faltan dos, el ${cien(dicho.acierta, dicho.turnos)}. Programas y partidas, en [\`${DIR}/\`](../../${DIR}/LEEME.md).`,
+  ];
+})();
+
 /** Cuántas gana de cuántas y, partida a partida, si la caza. */
 const deUnaEnUna = ({ gana, de, cazada: c, turnos }) => ({
   gana,
@@ -223,6 +272,7 @@ export default {
     ...partes,
     ...laQueMira,
     ...decisiones(decide.decisiones, [[], ['Hubo otra antes']]),
+    ...elAnillo,
     ...enElGrande,
     ...fallos(decide),
   ],

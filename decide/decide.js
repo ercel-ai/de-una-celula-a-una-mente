@@ -865,7 +865,7 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
 <h3>Qué estás viendo</h3>
 <p>El tejido es el mundo. Donde brilla más de lo que brilla tu sitio, la red cree que aguantarías más.</p>
 <p>En la película, la luz la mueve la misma red. En el examen no: ahí la presa juega perfecto.</p>
-<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. Lo entero de cada una, más o menos el primer segundo, lo ha buscado jugada a jugada. A trazos va el resto: cómo cree la red que seguiríais los dos. El anillo es el sitio donde más de esos futuros acaban en caza, y las cuatro líneas gruesas, uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
+<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. Lo entero de cada una, más o menos el primer segundo, lo ha buscado jugada a jugada. A trazos va el resto: cómo cree la red que seguiríais los dos. El anillo es el sitio donde más de esos futuros acaban en caza. Lo rehace en cada jugada, y está más cerrado cuanto más suele acertar a esa distancia. Las cuatro líneas gruesas son uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
 <p>Antes de mover, busca: elige una jugada, imagina la respuesta, la valora y vuelve a empezar, hasta 1.200 veces, gastando el tiempo en lo que promete. Es el método de AlphaZero, con tres cuerpos que mueven a la vez.</p>
 <h3>Por qué tres cuerpos</h3>
 <p>Corres el doble que ella. Hemos resuelto el duelo entero en los ${MEDIDO.mundos} mundos del examen, unos ${MEDIDO.millones} millones de situaciones de media. Tres cuerpos que jueguen perfecto te cogen siempre. Con dos, en ${MEDIDO.dos} de los ${MEDIDO.mundos} te escapas desde más del ${MEDIDO.sitios} % de las posiciones, si mueves tú primero. Quítale uno y lo verás.</p>
@@ -929,7 +929,7 @@ ${
 <p data-de="otra">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Hebra entera, lo busca. A trazos, lo supone.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
-<p data-de="preve">El anillo: donde cree que la cogerá.<br>Lo rehace en cada jugada.</p>
+<p data-de="preve">El anillo: donde cree que la cogerá.<br>Cuanto más cerrado, más suele acertar.</p>
 <p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde ahora cree que te cogerá.</p>
 <p data-de="anillo"><b class="decide-tot">0</b> futuros imaginados.<br>Llévale la contraria.</p>
 <p data-de="fallo">Ahí has perdido <b class="decide-b decide-menos">0</b> segundos.<span class="decide-queda"></span></p>
@@ -1390,7 +1390,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       if (ondas.length > 7) ondas.shift();
     };
     const pm = { x: 0, y: 0, f: 0 },
-      anillo = { x: 0, y: 0, vx: 0, vy: 0, f: 0, ox: 0, oy: 0, of: 0, t: 0, z: 0 };
+      anillo = { x: 0, y: 0, vx: 0, vy: 0, f: 0, c: 1, ox: 0, oy: 0, of: 0, t: 0, z: 0 };
 
     // ---------- partida ----------
     const PASO = 0.2,
@@ -2962,6 +2962,14 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       sat = [[], [], [], []],
       cola = [[], [], [], []];
     let tCola = 0;
+    // de cada cien veces que el anillo dice que faltan 1, 2… 8 segundos, cuántas acierta: medido
+    // contra la presa perfecta. Esa parte de él se dibuja cerrada; cuando ya la tiene, entero
+    const ACIERTA = [1, 0.81, 0.69, 0.56, 0.43, 0.36, 0.27, 0.22, 0.19],
+      firme = (s) => {
+        const q = lim(s, 0, 7.999),
+          i = q | 0;
+        return mez(ACIERTA[i], ACIERTA[i + 1], q - i);
+      };
     const fisica = (dt) => {
       // el tejido cede bajo los cuerpos, se aparta del puntero y transmite los golpes
       const h = Math.min(dt, 1 / 30),
@@ -2985,6 +2993,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         anillo.y += anillo.vy * h;
         if (g) anillo.t = g.k + g.n;
       }
+      anillo.c +=
+        ((modo === 'juego' && g ? firme((g.k + g.n - ahora) * PASO) : 1) - anillo.c) *
+        (1 - Math.exp(-dt * 5));
       anillo.f +=
         ((((g || modo === 'fin') &&
           ((modo === 'fin' && deFrente()) || modo === 'juego') &&
@@ -3173,7 +3184,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         }
       const ap = fin ? 1 - 0.4 * qf : contempla() ? 0.62 : 1,
         ra = 0.66 + 0.07 * Math.sin(T * 5),
-        at = anillo.f;
+        at = anillo.f * (0.4 + 0.6 * anillo.c);
       let vivo = false;
       for (const i of ACT) {
         const r = fr[i];
@@ -3357,8 +3368,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           [0.2, 0.17, 0.32],
         ])
           for (let j = 0; j < 36; j++) {
-            const a = (j / 36) * 6.2832,
-              b = ((j + 1) / 36) * 6.2832;
+            const v = ((j / 3) | 0) * 3,
+              a = ((v + (j - v) * anillo.c) / 36) * 6.2832 + T * 0.12,
+              b = ((v + (j - v + 1) * anillo.c) / 36) * 6.2832 + T * 0.12;
             hilo(
               anillo.x + Math.cos(a) * r,
               anillo.y + Math.sin(a) * r,
@@ -3763,9 +3775,11 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         if (ve)
           escribe(
             eNum,
-            acto === 5
-              ? (ahora - tCon < 9 ? 'la coge en ' : 'en ') + es(numV) + ' s'
-              : es(numV) + ' s',
+            numV < 1
+              ? 'ya'
+              : acto === 5
+                ? (ahora - tCon < 9 ? 'la coge en ' : 'en ') + es(numV) + ' s'
+                : es(numV) + ' s',
           );
       }
       {

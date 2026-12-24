@@ -1,0 +1,83 @@
+[
+ {
+  "que": "La de la página",
+  "neurona": 60,
+  "sin": {
+   "umbral": {
+    "parecido": 0.0,
+    "peor": 0.0,
+    "se_leen": 0,
+    "en_blanco": 256,
+    "de": 256
+   },
+   "umbral_y_luz": {
+    "parecido": 0.6462,
+    "peor": 0.5246,
+    "se_leen": 222,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "entera": {
+    "parecido": 0.6341,
+    "peor": 0.5132,
+    "se_leen": 206,
+    "en_blanco": 0,
+    "de": 256
+   }
+  }
+ },
+ {
+  "que": "Otra, desde cero",
+  "neurona": 93,
+  "sin": {
+   "umbral": {
+    "parecido": 0.0001,
+    "peor": 0.0,
+    "se_leen": 2,
+    "en_blanco": 245,
+    "de": 256
+   },
+   "umbral_y_luz": {
+    "parecido": 0.8334,
+    "peor": 0.7872,
+    "se_leen": 251,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "entera": {
+    "parecido": 0.7966,
+    "peor": 0.7324,
+    "se_leen": 253,
+    "en_blanco": 0,
+    "de": 256
+   }
+  }
+ },
+ {
+  "que": "Otra más, desde cero",
+  "neurona": 49,
+  "sin": {
+   "umbral": {
+    "parecido": 0.0,
+    "peor": 0.0,
+    "se_leen": 0,
+    "en_blanco": 256,
+    "de": 256
+   },
+   "umbral_y_luz": {
+    "parecido": 0.2814,
+    "peor": 0.1816,
+    "se_leen": 28,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "entera": {
+    "parecido": 0.771,
+    "peor": 0.6978,
+    "se_leen": 248,
+    "en_blanco": 0,
+    "de": 256
+   }
+  }
+ }
+]

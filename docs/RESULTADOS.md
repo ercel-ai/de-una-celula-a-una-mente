@@ -7,7 +7,7 @@ Cuatro redes pequeñas, cada una contra lo mejor que supimos hacer sin ella, o s
 |  | Qué hace | ¿Funciona? | ¿Gana a su rival? |
 |---|---|---|---|
 | Escribe | Hace crecer una letra y la recompone | Se cura en parte | Solo se compara con ella misma, sin alguna de sus partes |
-| Anda | Mueve un cuerpo hecho de piezas | En llano, sí. En cuestas casi se para uno de cada tres, y las marchas, más | No: dos marchas escritas a mano andan más deprisa |
+| Anda | Mueve un cuerpo hecho de piezas | En llano, sí. En colinas casi se para uno de cada tres; en escalones, dos de cada cinco | No: dos marchas escritas a mano andan más deprisa |
 | Dibuja | Termina lo que empiezas | Sí | A la red de Google, si las dos eligen entre 48. A su mejor modo, empata |
 | Caza | Rodea con tres cuerpos a una presa más rápida | Sí | A una buena regla a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana; si crece un poco más, empata, y en el más grande pierde |
 

@@ -2,7 +2,7 @@
 
 <!-- Written by herramientas/ingles.mjs from the Spanish version. Do not edit by hand. -->
 
-There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again.
+There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was repeated separately, with one in every four wounds and the network from step 30,000. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again.
 
 - [Second measurement](#second-measurement)
 - [Trained again from scratch](#trained-again-from-scratch)

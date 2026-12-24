@@ -8,7 +8,7 @@ Se cura en parte. Una herida deja la letra en un 60 % y a los 100 pasos está en
 - [El ensayo que decidió cómo entrenarla](#el-ensayo-que-decidió-cómo-entrenarla)
 - [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
 - [Otro examen, escrito aparte](#otro-examen-escrito-aparte)
-- [Qué números le hacen falta](#qué-números-le-hacen-falta)
+- [Lo que pasa al quitarle números](#lo-que-pasa-al-quitarle-números)
 - [El símbolo, en nueve placas](#el-símbolo-en-nueve-placas)
 - [Dónde falla](#dónde-falla)
 
@@ -90,27 +90,31 @@ Hasta la vuelta 30.000, antes de las letras de la marca y sin dormirse, hubo tre
 
 Las salidas enteras, en `resultados/letras*.txt`.
 
-## Qué números le hacen falta
+## Lo que pasa al quitarle números
 
-En «ercel» intervienen 8.832 de sus 14.080 números. Se apagan, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los 100 pasos, 64 veces cada una, con sorteos distintos de los que sirvieron para elegirlos. Qué se diría con cada resultado se escribió antes.
+De sus 14.080 números, en «ercel» intervienen 8.832. Buscamos cuáles puede perder: se apagan unos cuantos, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los 100 pasos, 64 veces cada una, con un azar distinto del que se usó para buscarlos.
 
 |  | Parecido | La peor letra | Se reconocen | En blanco |
 |---|---|---|---|---|
 | Con todos | 0,92 | 0,87 | 256 de 256 | 0 de 256 |
-| Sin 3.095 a la vez, buscados | 0,81 | 0,68 | 256 de 256 | 0 de 256 |
-| Sin uno solo, el 6.204 | 0,00 | 0,00 | 0 de 256 | 256 de 256 |
+| Con 3.095 apagados a la vez, los que encontró la búsqueda | 0,81 | 0,68 | 256 de 256 | 0 de 256 |
+| Con uno solo apagado, el 6.204 | 0,00 | 0,00 | 0 de 256 | 256 de 256 |
 
-Sin otros tantos de cada parte, elegidos al azar, no escribe en ninguno de 64 sorteos: el parecido se queda en 0,13.
+Es a los 100 pasos. Después baja un poco más antes de dormirse: a los 2.000, con los 3.095 apagados el parecido es 0,77 y la peor letra, 0,55; se siguen reconociendo todas. La red entera se queda en 0,92.
 
-Ese número es el umbral de una neurona que escucha sobre todo la luz de su propia célula y se la quita. Es un freno, y el umbral lo tiene callado hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona:
+Si los 3.095 se eligen al azar, tantos en cada parte de la red como en la lista (lo que escucha, los sesgos, lo que cambia y los números propios de las cuatro letras), no escribe con ninguna de 64 listas: el parecido medio es 0,13. Y si se quitan los más pequeños, que es lo que se suele hacer, es 0,26 y se reconocen 38 de 256.
 
-| Red | Neurona | Cuánto escucha la luz | Cuánta quita | Umbral | Sin el umbral, en blanco |
-|---|---|---|---|---|---|
-| La de la página | 60 | 1,12 | −0,88 | −0,89 | 32 de 32 |
-| Otra, desde cero | 93 | 1,04 | −0,85 | −0,94 | 31 de 32 |
-| Otra más, desde cero | 49 | 0,68 | −0,23 | −0,98 | 32 de 32 |
+El número 6.204 es el sesgo de la neurona 60, que hace de umbral. Esa neurona escucha sobre todo la luz de su propia célula y se la quita: es un freno. El sesgo se suma a lo que le llega, y la calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz: casi ninguna llega a verse, y las que se ven se apagan.
 
-Vale para «ercel», no para todo: con las 36 formas, sin ese número se quedan en blanco 2.240 de 2.304, y nos habíamos puesto 99 de cada 100 para decirlo de todas. Programas y medidas, en [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md).
+No es que ahí esté lo que la red sabe. Quitando la neurona entera ninguna letra queda en blanco, aunque salen peores: el parecido es 0,63, por debajo del 0,74 que nos pusimos para decir que aún escribe. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona, y sin la suya sí llegan. Todo esto se midió después del examen, para entenderlo:
+
+| Red | Neurona | Cuánto escucha la luz | Cuánto le cambia la luz | Sesgo | Sin el sesgo, en blanco | Sin la neurona, en blanco | Sin la neurona, se reconocen |
+|---|---|---|---|---|---|---|---|
+| La de la página | 60 | 1,12 | −0,88 | −0,89 | 256 de 256 | 0 de 256 | 206 de 256 |
+| Otra, desde cero | 93 | 1,04 | −0,85 | −0,94 | 245 de 256 | 0 de 256 | 253 de 256 |
+| Otra más, desde cero | 49 | 0,68 | −0,23 | −0,98 | 256 de 256 | 0 de 256 | 248 de 256 |
+
+Antes de medir escribimos que diríamos «sin este número no escribe nada» si, con las 36 formas, se quedaba en blanco 99 de cada 100 veces. No se cumplió: fueron 2.240 de 2.304, un 97 %. Por eso solo lo decimos de «ercel», y eso lo decidimos después de ver el resultado. Programas y medidas, en [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md).
 
 ## El símbolo, en nueve placas
 
@@ -126,7 +130,7 @@ Aquí dormirse resta: 42 en vez de 53. Sin el borde de fuera de las parcelas, el
 ## Dónde falla
 
 - No se cura del todo. Tras la herida el parecido medio vuelve a 0,80, no al 0,91 de recién crecida, y solo 725 de 2.304 llegan a 0,90. Lo que no repone antes de dormirse se queda así.
-- Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer no para de moverse y acaba en 0,45. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.
+- Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en 0,45. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.
 - 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió a estar bien: como mucho, rebrotó un trozo. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
 - El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64.
 - Lo que peor acaba es lo que cabe casi entero en una herida: acento 0,07, punto 0,08 y tilde 0,34.

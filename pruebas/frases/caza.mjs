@@ -42,6 +42,22 @@ const unaAUna = (d, config) =>
       .map((f) => [`${f.semilla} ${f.mundo} ${f.partida}`, f]),
   );
 
+// ---------- el anillo ----------
+const TURNO = 0.2; // segundos
+/** Las partidas contra la presa perfecta, cada una con todos sus turnos. */
+const conAnillo = [
+  ...Map.groupBy(
+    filas(`${DIR}/anillo/partidas.csv.gz`).filter((f) => f.presa === 'perfecta'),
+    (f) => `${f.semilla} ${f.mundo} ${f.partida}`,
+  ).values(),
+];
+/** Lo que se veía dos segundos antes de cada caza. */
+const dosAntes = conAnillo.flatMap((turnos) =>
+  turnos.filter((t) => t.caza && t.k === t.caza - 2 / TURNO),
+);
+const acierta = media(dosAntes.map((t) => +(t.anillo >= 0 && t.dista <= 1)));
+const sinAdelantarse = media(dosAntes.map((t) => +(t.lejos <= 1)));
+
 // ---------- el mundo pequeño ----------
 const examen = de('examen');
 const FUTUROS = 1200; // los que imagina: con ellos están guardadas las partidas del examen
@@ -185,10 +201,29 @@ export default [
     'Empezaron al azar y nadie le ha enseñado # sola jugada: ha disputado # partidas contra sí misma, en mundos distintos: # minutos en # núcleos y sin tarjeta gráfica.',
     [1, practico, entreno, NUCLEOS],
   ],
+  ['Las # líneas gruesas son # de los que acaban ahí.', [K + 1, 1], DISENO],
+  ['# segundos antes ya sabe dónde, # de cada # veces.', [2, acierta * 10, 10]],
+  ['# segundos antes, «donde está ahora» acierta # de cada 100.', [2, sinAdelantarse * 100]],
+  ['Corre el #: cuando llegas, ya no está.', [2], DISENO],
+  ...[8, 7, 6, 5, 4, 3, 2, 1].map((s) => ['# s antes', [s], CASO]),
+  ['A ${t.seg} segundo${…} de cazarla acierta en ${st.s ? t.aqui : t.ok} de ${t.de}', [], DATOS],
   [
-    'El anillo es el sitio donde más de esos futuros acaban en caza, y las # líneas gruesas, # de los que acaban ahí.',
-    [K + 1, 1],
-    DISENO,
+    'En # segundos la presa puede alejarse # casillas.',
+    [2, 2 / TURNO], // una por turno
+  ],
+  ['En # segundos la presa puede alejarse #.', [2, 2 / TURNO]],
+  [
+    'Segundos antes | Partidas | En el anillo o pegada | La casilla exacta | A # casillas o menos | Decir «donde está ahora» | Error en el tiempo',
+    [2],
+    CASO,
+  ],
+  [
+    'Son las mismas # salidas del examen, con el programa de esta página a la velocidad de la película.',
+    [conAnillo.length],
+  ],
+  [
+    'La perfecta se le escapó en #, que no cuentan.',
+    [conAnillo.filter(([turno]) => !turno.caza).length],
   ],
   [
     'Antes de mover, busca: elige una jugada, imagina la respuesta, la valora y vuelve a empezar, hasta # veces, gastando el tiempo en lo que promete.',

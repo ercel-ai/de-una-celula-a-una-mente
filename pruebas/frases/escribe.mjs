@@ -300,7 +300,7 @@ export default [
     [TRAS, despierta(FIN).parecido, despierta(FIN, 'B').parecido],
   ],
   [
-    'Y la regla sola no basta: con ella, la que solo practicó crecer no para de moverse y acaba en #.',
+    'Y la regla sola no basta: con ella, la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en #.',
     [soloCrecerDuerme(FIN).parecido],
   ],
   ['Se intentó # veces que aprendiera a durar sin la regla, y no salió.', [intentosDeDurar]],

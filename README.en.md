@@ -15,7 +15,7 @@
 | [Hunts](docs/en/MODEL-CARDS.md#the-hunter) | Three bodies at half the speed of their prey surround it | 48,800 parameters, 34 minutes | 479 of 480 against a perfect prey. Another network, in a world we cannot solve, 211 of 240 | a good hand-written rule, 464; a smarter one, up to 476. In the other world, the best one we have: 173 |
 <!--/tabla-->
 
-The networks, their gradients, the trainers, the physics and the engines are all written here. The drawer also learned from marks given by AI reviewers. Not everything calls for a network: a hand-written rule walks better, and we say so. **[What it shows and what it does not](docs/en/WHAT-IT-SHOWS.md)** takes each decision away, one at a time, and tells what happens.
+The networks, their gradients, the trainers, the physics and the engines are all written here. The drawer also learned from marks given by AI reviewers. Not everything calls for a network: a hand-written rule walks better, and we say so. **[What it shows and what it does not](docs/en/WHAT-IT-SHOWS.md)** takes the main decisions away, one at a time, and tells what happens. In the drawer only three have been removed, and with the network already trained.
 
 ## Check it
 

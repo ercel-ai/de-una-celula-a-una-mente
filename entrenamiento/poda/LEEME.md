@@ -1,6 +1,6 @@
 # Qué números sostienen a «La que escribe»
 
-La red son 14.080 números. En «ercel» intervienen 8.832: los 8.320 comunes y los 128 de cada una de sus cuatro letras distintas. Aquí se apagan, que es ponerlos a cero, y se mira si las letras siguen saliendo a los 100 pasos. Es el final de la obra y la última pantalla de «La que escribe» en «Los datos».
+La red son 14.080 números. En «ercel» intervienen 8.832: los 8.320 comunes y los 128 de cada una de sus cuatro letras distintas. Aquí se apagan, que es ponerlos a cero, y se mira si las letras siguen saliendo a los 100 pasos. Se ve al final de la obra y en «Los datos», en la pantalla «Lo que puede perder» de «La que escribe».
 
 Qué se diría y con qué resultado se escribió antes del examen: [`ANTES_DE_MEDIR.md`](ANTES_DE_MEDIR.md).
 
@@ -14,17 +14,34 @@ La e, la r, la c y la l, 64 veces cada una, con sorteos distintos de los que sir
 | Sin los 3.095 de `sobran.txt` | 0,81 | 0,68 | 256 | 0 |
 | Sin el 6.204 | 0,00 | 0,00 | 0 | 256 |
 
-- **Sobran muchos, pero no cualquiera.** Apagando otros tantos de cada parte, elegidos al azar, 64 sorteos, el parecido se queda en 0,13 y ninguno escribe. La página dice que se le quitan 8.343 porque cuenta también los 5.248 de otras letras y de las nueve placas del símbolo, que en «ercel» no hacen nada.
-- **Uno solo la deja en blanco.** De los 8.832, apagados de uno en uno, 32 bajan el parecido de 0,74 (`uno-a-uno.csv.gz`). El que más, el 6.204, contando desde uno.
-- **De «ercel», no de todas.** Con las 36 formas, sin ese número se quedan en blanco 2.240 de 2.304, un 97 %. Habíamos escrito que hacía falta un 99 % para decir que sin él no escribe nada, y no se cumple: en las otras 64, repartidas entre diez mayúsculas, queda alguna célula suelta.
+- **Sobran muchos, pero no cualquiera.** Eligiéndolos al azar, tantos en cada parte de la red como en la lista, 64 veces, el parecido se queda en 0,13 y no escribe con ninguna. La página dice que se le quitan 8.343 porque cuenta también los 5.248 de otras letras y de las nueve placas del símbolo, que en «ercel» no hacen nada.
+- **Uno solo la deja en blanco.** De los 8.832, apagados de uno en uno, 32 bajan el parecido de 0,74 (`uno-a-uno.csv.gz`). El que más, el 6.204, contando desde uno. Dos de los 32, el 2.024 y el 6.248, están también entre los que sobran: son una entrada y el sesgo de la neurona 104. Quitar solo su sesgo la deja suelta y se reconocen 72 letras de 256; la lista apaga la neurona entera, y entonces da casi igual.
+- **De «ercel», no de todas.** Con las 36 formas, sin ese número se quedan en blanco 2.240 de 2.304, un 97 %. Habíamos escrito que hacía falta un 99 % para decir que sin él no escribe nada, y no se cumple: en las otras 64, repartidas entre diez mayúsculas, queda alguna célula suelta. Que lo diríamos solo de «ercel» se decidió después de ver el resultado.
+
+En `sobran.txt` y en los `.csv` se cuenta desde cero y en el orden del fichero de la red, que tiene sitio para 64 formas: el 6.204 es ahí el 6203, y la fila −1 es la red entera. Los números propios de la e, la r, la c y la l van del 13.696 al 14.207. En los dos `uno-a-uno-escribe`, que escriben E, R, C y L, están en los sitios de esas mayúsculas: desde el 8.832, el 10.624, el 8.576 y el 9.728, 128 cada una.
+
+## Lo que se midió después (`despues.json`)
+
+No estaba en la nota de antes de medir: se hizo para entenderlo.
+
+- **Si se la deja seguir, sin los 3.095 baja un poco más.** A los 200 pasos el parecido es 0,77 y la peor letra, la c, 0,55. Ahí se duerme y se queda: a los 2.000 es lo mismo. Se reconocen siempre las 256. La red entera sigue en 0,92.
+- **Quitar los más pequeños no vale.** Es lo que se suele hacer. Los 3.095 más pequeños, tantos en cada parte como en la lista, dejan el parecido en 0,26 y se reconocen 38 de 256.
 
 ## Qué es ese número
 
-El umbral de la neurona 60. Lo que más escucha esa neurona es la luz de su propia célula (+1,12), y lo que hace es quitársela (−0,88): es un freno. El umbral (−0,89) la tiene callada hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga.
+El sesgo de la neurona 60 (−0,89), que hace de umbral: en la página lo llamamos así. Se suma a lo que le llega, junto con otro −0,2 que pone cada letra, y la neurona solo actúa si el total pasa de cero. Lo que más escucha es la luz de su propia célula, el primero de sus 16 números (+1,12), y cuando actúa se la quita (−0,88) y le cambia los otros quince: es un freno. Con el sesgo, calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz (0,2 de 1): casi ninguna llega a verse, y las que se ven se apagan.
 
-`frenos.py` apaga uno a uno los 128 umbrales de cada red y se queda con el que más duele, con ocho veces cada letra (`frenos.json`):
+O sea que no es que ahí esté lo que la red sabe. Quitando la neurona entera, con su sesgo y todo, ninguna letra queda en blanco. Salen peores, y en la red de la página no llegan a lo que nos pusimos para decir que aún escribe, 0,74 y 95 de cada 100; en las otras dos, sí (`neurona.py`, 64 veces cada letra, medido después del examen):
 
-| Red | Neurona | Escucha la luz | Quita | Umbral | Sin él, en blanco | Parecido entera | Sin él | Sin el segundo que más duele |
+| Red | Neurona | Sin el sesgo | Sin el sesgo ni lo que escucha de la luz | Sin la neurona entera |
+|---|---|---|---|---|
+| La de la página | 60 | 0,00, se reconocen 0 de 256 | 0,65, se reconocen 222 de 256 | 0,63, se reconocen 206 de 256 |
+| Otra, desde cero | 93 | 0,00, se reconocen 2 de 256 | 0,83, se reconocen 251 de 256 | 0,80, se reconocen 253 de 256 |
+| Otra más, desde cero | 49 | 0,00, se reconocen 0 de 256 | 0,28, se reconocen 28 de 256 | 0,77, se reconocen 248 de 256 |
+
+`frenos.py` apaga uno a uno los 128 sesgos de cada red y se queda con el que más baja el parecido, con ocho veces cada letra (`frenos.json`):
+
+| Red | Neurona | Escucha la luz | Le cambia la luz | Sesgo | Sin él, en blanco | Parecido entera | Sin él | Sin el segundo que más lo baja |
 |---|---|---|---|---|---|---|---|---|
 | La de la página | 60 | 1,12 | −0,88 | −0,89 | 32 de 32 | 0,92 | 0,00 | 0,30 |
 | Otra, desde cero | 93 | 1,04 | −0,85 | −0,94 | 31 de 32 | 0,89 | 0,00 | 0,42 |
@@ -40,34 +57,40 @@ El umbral de la neurona 60. Lo que más escucha esa neurona es la luz de su prop
 | La de la página, en la vuelta 17000 | 60 | 1,00 | −0,85 | −0,84 | 30 de 32 | 0,87 | 0,00 | 0,49 |
 | La de la página, en la vuelta 30000 | 60 | 1,09 | −0,92 | −0,88 | 31 de 32 | 0,87 | 0,00 | 0,39 |
 
-Las dos entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona. En esas dos también se han apagado uno a uno los 8.832, con una vez cada letra (`uno-a-uno-escribe-1.csv.gz` y `uno-a-uno-escribe-2.csv.gz`), y ese umbral es el único que las deja en blanco.
+Las dos entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona. El de la segunda es menos limpio: quita menos luz, escucha también lo que cambia alrededor y salta antes. En esas dos también se han apagado uno a uno los 8.832, con una vez cada letra (`uno-a-uno-escribe-1.csv.gz` y `uno-a-uno-escribe-2.csv.gz`), y ese sesgo es el único que las deja en blanco.
 
-Mientras aprendía, en la vuelta 5.000 aún no estaba: podía perder cualquiera de sus umbrales sin quedarse en blanco. En la 8.000, sin este ya no sale casi ninguna. En esos momentos solo se han mirado los umbrales, no los demás números. Las que solo practicaron crecer, o vivieron sin averías, comparten con la de la página las 5.000 primeras vueltas, y seguramente por eso acaban usando la misma neurona.
+Mientras aprendía, en la vuelta 5.000 podía perder cualquiera de sus sesgos sin quedarse en blanco. En la 8.000, sin este ya no sale casi ninguna. En esos momentos solo se han mirado los sesgos, no los demás números. Las que solo practicaron crecer, o vivieron sin averías, comparten con la de la página las 5.000 primeras vueltas, y seguramente por eso acaban usando la misma neurona.
 
 ## Cómo se buscaron los que sobran
 
 `poda.py` calcula cuánto cambiaría lo que hace la red al quitar cada número, apaga de golpe los que menos, escribe las cuatro letras y se queda con la tanda si siguen saliendo. Es una búsqueda sencilla: que encuentre 3.095 no quiere decir que no se puedan quitar más.
 
-Repetido con el programa de ahora, que siempre mira las mismas células, encuentra 3.047, y 2.760 de ellos están en la lista publicada. En el examen, sin esos, parecido 0,81, la peor letra 0,70 y 256 de 256 reconocidas. La lista de `sobran.txt` es la de aquel día, que es la que apaga la obra.
+Repetido con el programa de ahora, que siempre mira las mismas células, encuentra 3.047, y 2.760 de ellos están en la lista publicada. En el examen, sin esos, parecido 0,81, la peor letra 0,70 y 256 de 256 reconocidas. La lista de `sobran.txt` es la de aquel día, que es la que apaga la obra; en la nota de antes de medir se llama `sobran.npy`.
 
 ## Repetido
 
-Para este repositorio se juntaron los cuatro programas de aquel día en uno, `apaga.cpp`, y se pasó todo otra vez: el examen, los 8.832 de uno en uno y los frenos salen con las mismas cifras, y `web/uno.js` y `web/datos-uno.js`, iguales byte a byte menos en una cifra. Decía que sin ese número se reconocían 65 de las 2.304 formas: 64 eran las de la «A», en blanco: una hoja vacía no se parece a ninguna y el empate se lo llevaba la primera de la lista. Ahora, en blanco no se reconoce nada, y queda 1.
+Para este repositorio se juntaron los cuatro programas de aquel día en uno, `apaga.cpp`, y se pasó todo otra vez: el examen, los 8.832 de uno en uno y los frenos salen con las mismas cifras, y `web/uno.js` y `web/datos-uno.js`, pasados por prettier, iguales byte a byte menos en una cifra. Decía que sin ese número se reconocían 65 de las 2.304 formas: 64 eran las de la «A», en blanco: una hoja vacía no se parece a ninguna y el empate se lo llevaba la primera de la lista. Ahora, en blanco no se reconoce nada, y queda 1.
 
 Lo publicado se compiló para un Sapphire Rapids. En otro procesador cambia algún caso: con el de esta copia y `-march=native`, 2.241 en blanco en vez de 2.240.
 
 ```bash
 export MAQUINA=sapphirerapids   # si tu procesador lo entiende; si no, quítalo
-python3 examina.py              # examen.json. Dos minutos con cuatro núcleos
-python3 frenos.py               # frenos.json. Unos ocho minutos
+python3 examina.py otro.json && cmp otro.json examen.json   # dos minutos con cuatro núcleos
+python3 frenos.py otro.json && cmp otro.json frenos.json    # unos ocho minutos
+python3 neurona.py otro.json && cmp otro.json neurona.json  # medio minuto
+python3 despues.py otro.json && cmp otro.json despues.json  # un minuto
 python3 poda.py otros.txt       # otra búsqueda de los que sobran. Dos minutos
-red=../nuevared/junta/con.bin
-./apaga $red --veces 4 --semilla 7 --uno-a-uno uno-a-uno.csv && gzip uno-a-uno.csv
+
+apaga=./apaga-${MAQUINA:-native}   # lo compila el primer programa que lo necesita
+$apaga ../nuevared/junta/con.bin --veces 4 --semilla 7 --uno-a-uno otro.csv   # unos ocho minutos
+zcat uno-a-uno.csv.gz | cmp - otro.csv
 for i in 1 2; do
-  ./apaga ../../resultados/desde-cero/escribe-$i/pesos.bin --formas ERCL --veces 1 --semilla 7 --uno-a-uno uno-a-uno-escribe-$i.csv
-  gzip uno-a-uno-escribe-$i.csv
+  $apaga ../../resultados/desde-cero/escribe-$i/pesos.bin --formas ERCL --veces 1 --semilla 7 --uno-a-uno otro.csv   # dos cada una
+  zcat uno-a-uno-escribe-$i.csv.gz | cmp - otro.csv
 done
+
 python3 para_la_pagina.py ../../web
+cd ../.. && npx prettier --write web/uno.js && npx prettier --ignore-path /dev/null --write web/datos-uno.js
 ```
 
-`apaga` lo compila solo el primero que lo necesita. Cada letra se duerme con [la regla de la página](../sueno/LEEME.md) y no se la hiere.
+Cada letra se duerme con [la regla de la página](../sueno/LEEME.md) y no se la hiere.

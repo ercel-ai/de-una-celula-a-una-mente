@@ -88,7 +88,7 @@ Pesos, registros y exámenes: `resultados/desde-cero/anda-1/`, `anda-2/` y `anda
 
 Al ordenar el código de la que anda apareció un fallo que llevaba ahí desde el principio. La física comprueba si alguna criatura ha acabado con un número imposible (NaN) y, si es así, la aparta. Pero para ir más deprisa se compilaba con una opción, `-ffast-math`, que deja al compilador suponer que esos números no existen, y quitaba la comprobación. Metiendo uno a propósito, 10.803 de los 10.805 números que se entrenan quedaban rotos sin un solo aviso. Con `-fno-finite-math-only`, ninguno, y tarda lo mismo.
 
-No afectó a la red de la página: sus pesos no tienen ninguno, y uno solo los habría roto casi todos. La que escribe ya se compilaba con esa opción.
+No afectó a la red de la página: sus pesos no tienen ninguno, y uno solo los habría roto casi todos. La que escribe ya se compilaba con esa opción. Los dos entrenadores de la que caza tenían el mismo fallo, y tardamos más en verlo: lo encontró otra sesión repasando este documento. Ya está corregido, y sus pesos tampoco tienen ninguno.
 
 En el código: `cuerpo/entrenamiento/mundo.h` (`acaba`) y `entrena_todo.sh`.
 
@@ -172,7 +172,7 @@ Registros, programa y examen: `entrenamiento/registros/intento-larga-vida/` y, d
 
 ## Las letras nuevas se curaban peor
 
-Para escribir «ercel» con las letras del logotipo se enseñaron cuatro formas más a la red ya entrenada, moviendo solo los 128 números de cada una. Así no se toca lo que ya sabía. Las escribía bien, pero al romperlas la e, la r y la c volvían a 0,72 o 0,73, y la A, a 0,82. Hubo que practicar otra vez las 36 formas juntas, 12.000 vueltas más. Ahora vuelven entre 0,79 y 0,81.
+Para escribir «ercel» con las letras del logotipo se enseñaron cuatro formas más a la red ya entrenada, moviendo solo los 128 números de cada una. Así no se toca lo que ya sabía. Las escribía bien, pero al romperlas la e, la r y la c volvían a 0,72 o 0,73, y la A, a 0,82. Hubo que practicar otra vez las 36 formas juntas, 12.000 vueltas más. Ahora vuelven entre 0,78 y 0,81.
 
 Los casos: `entrenamiento/sueno/cuatro/` y, los de ahora, `entrenamiento/sueno/oficial/`.
 

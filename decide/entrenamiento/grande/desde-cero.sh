@@ -7,6 +7,9 @@
 #                                                 de uno a dos minutos (diez en total con un hilo)
 #   MINUTOS=12,19,12,45,30 ./desde-cero.sh media  los minutos de cada una, por orden
 #   OMP_NUM_THREADS=2 ./desde-cero.sh             con dos hilos
+#   POR_PASOS=1 ./desde-cero.sh                   los mismos pasos que aquel día, tarde lo que
+#                                                 tarde. El reloj del entrenador va con los pasos:
+#                                                 los que se dieron entonces en un minuto
 # Si se corta, se lanza otra vez igual, con la misma carpeta. Se salta las tandas acabadas; f y g,
 # las largas, siguen desde lo último que guardaron, que es cada dos minutos. Las demás empiezan de
 # nuevo, porque sus mundos crecen según lo que caza la red y eso no se guarda.
@@ -19,6 +22,7 @@
 # - La semilla de b fue la hora. Aquí es fija. Las demás son las de entonces.
 # - Mientras entrenaba, la máquina hacía otras cosas. En los mismos minutos se dan más o menos
 #   pasos según lo rápida y lo ocupada que esté: tras cada tanda se dice cuántos y cuántos fueron.
+#   Con POR_PASOS se igualan.
 # - Con varios hilos cambia el orden de las sumas. Sale otra red, no la misma.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -36,11 +40,28 @@ otra=$((1000 * (${SEMILLA:-1} - 1))) # lo que se suma a las semillas de aquel d�
 mkdir -p "$carpeta"
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT # si se para el guion, también lo que haya lanzado
 
-compila() { g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 "$1" -o "$carpeta/$2"; }
+compila() { g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -std=c++20 "$1" -o "$carpeta/$2"; }
+# los programas de b y c no tienen PASOS_POR_MINUTO: se les pone al compilarlos
+compila_anterior() { # tanda
+  local fuente=registros/versiones/$1/entrenag.cpp
+  if [ -n "${POR_PASOS:-}" ]; then
+    local hora='chrono::duration<double>(chrono::steady_clock::now() - t0).count()'
+    grep -qF "return $hora;" "$fuente"
+    fuente=$carpeta/entrena-$1.cpp
+    sed "s/return ${hora//./\\.};/return 60 * it \/ env(\"PASOS_POR_MINUTO\", 1);/" \
+      "registros/versiones/$1/entrenag.cpp" >"$fuente"
+  fi
+  g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -std=c++20 -I "registros/versiones/$1" "$fuente" \
+    -o "$carpeta/entrena-$1"
+}
+# los que se dieron aquel día en un minuto
+por_minuto() { # pasos, minutos
+  [ -z "${POR_PASOS:-}" ] || echo "PASOS_POR_MINUTO=$(awk "BEGIN {print $1 / $2}")"
+}
 # b y c se entrenaron con programas anteriores; en el de b, la red no tenía las 32 medidas del
 # conjunto
-compila registros/versiones/b/entrenag.cpp entrena-b
-compila registros/versiones/c/entrenag.cpp entrena-c
+compila_anterior b
+compila_anterior c
 compila entrenag.cpp entrenag
 compila injerta.cpp injerta
 
@@ -67,8 +88,8 @@ cortada() { # tanda, minuto del corte, el de aquel día, minutos previstos, paso
   previstos=$(awk "BEGIN {m = $4 * $2 / $3; print (m > $2 + 10 ? m : $2 + 10)}")
   echo "== $tanda, $corte minutos de $previstos"
   rm -f "$carpeta/$tanda"-[0-9]*.bin
-  env $6 FOTOS="$carpeta/$tanda" CADA="$corte" "$carpeta/$7" "$carpeta/$tanda.bin" "$previstos" \
-    "${@:8}" >"$carpeta/$tanda.log" 2>&1 &
+  env $6 $(por_minuto "$5" "$3") FOTOS="$carpeta/$tanda" CADA="$corte" \
+    "$carpeta/$7" "$carpeta/$tanda.bin" "$previstos" "${@:8}" >"$carpeta/$tanda.log" 2>&1 &
   while true; do
     foto=$(compgen -G "$carpeta/$tanda-[0-9]*.bin" | head -1) && break
     kill -0 $! 2>/dev/null || no_ha_salido "$tanda"
@@ -80,21 +101,24 @@ cortada() { # tanda, minuto del corte, el de aquel día, minutos previstos, paso
 }
 
 # f y g, enteras. Si se cortaron, el minuto por el que iban sale del registro
-entera() { # tanda, minutos, pasos, entorno, entrada, ritmo
-  local tanda=$1 minutos=$2 entorno=$4 entrada=$5 hechos=0 pasos
+entera() { # tanda, minutos, los de aquel día, pasos al acabar, al empezar, entorno, entrada, ritmo
+  local tanda=$1 minutos=$2 entorno=$6 entrada=$7 hechos=0 pasos salida por_minuto
   [ -e "$carpeta/$tanda-lista.bin" ] && return
+  por_minuto=$(por_minuto "($4 - $5)" "$3")
   if [ -e "$carpeta/$tanda.bin" ]; then
+    [[ $entorno == *CERO=1* ]] && salida=0 || salida=$(pasos "$entrada")
     entrada=$carpeta/$tanda.bin
     entorno=${entorno/CERO=1/} # sigue con sus pasos y sus momentos
     pasos=$(pasos "$entrada")
     hechos=$(awk "\$2 == \"paso\" && \$3 <= $pasos {m = \$1 + 0} END {print m + 0}" \
       "$carpeta/$tanda.log")
+    [ -z "$por_minuto" ] || hechos=$(awk "BEGIN {print ($pasos - $salida) / ${por_minuto#*=}}")
   fi
   echo "== $tanda, del minuto $hechos al $minutos"
-  env $entorno DESDE="$hechos" "$carpeta/entrenag" "$carpeta/$tanda.bin" "$minutos" "$entrada" \
-    48 "$6" >>"$carpeta/$tanda.log" 2>&1 &
+  env $entorno $por_minuto DESDE="$hechos" \
+    "$carpeta/entrenag" "$carpeta/$tanda.bin" "$minutos" "$entrada" 48 "$8" >>"$carpeta/$tanda.log" 2>&1 &
   wait $! || no_ha_salido "$tanda"
-  acaba "$tanda" "$carpeta/$tanda.bin" "$3"
+  acaba "$tanda" "$carpeta/$tanda.bin" "$4"
 }
 
 cortada b "${minutos[0]}" 24.2 100 12300 "SEMILLA=$((1 + otra))" entrena-b - 128 2e-3
@@ -103,9 +127,10 @@ cortada c "${minutos[1]}" 38.6 90 16600 "CERO=1 TAM=150,250,320 SEMILLA=$((31 + 
   entrena-c "$carpeta/c0.bin" 48 1.5e-3
 cortada d "${minutos[2]}" 24.2 110 13520 "CERO=1 TAM=430,570,730 SEMILLA=$((41 + otra))" \
   entrenag "$carpeta/c-lista.bin" 48 1.5e-3
-entera f "${minutos[3]}" 40600 "CERO=1 SOLOK=6 SEMILLA=$((51 + otra))" \
+entera f "${minutos[3]}" 90 40600 0 "CERO=1 SOLOK=6 SEMILLA=$((51 + otra))" \
   "$carpeta/d-lista.bin" 1.2e-3
-entera g "${minutos[4]}" 71440 "SOLOK=6 AMIN=420 AMAX=600 SEMILLA=$((77 + otra))" \
+# g sigue contando los pasos de f
+entera g "${minutos[4]}" 60 71440 40600 "SOLOK=6 AMIN=420 AMAX=600 SEMILLA=$((77 + otra))" \
   "$carpeta/f-lista.bin" 1.0e-3
 
 # De lo que guarda g (la media, la red, los dos momentos y las cuentas), la media y las cuentas

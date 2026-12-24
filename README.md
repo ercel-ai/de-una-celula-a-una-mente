@@ -15,7 +15,7 @@
 | [Caza](decide/FICHA.md) | Tres cuerpos a la mitad de velocidad que su presa la rodean | 48.800 números, 34 minutos | 479 de 480 contra una presa perfecta. Otra red, en un mundo que no podemos resolver, 211 de 240 | una buena regla escrita a mano, 464; otra más lista, hasta 476. En el otro mundo, la mejor que tenemos: 173 |
 <!--/tabla-->
 
-Las redes, sus derivadas, los entrenadores, la física y los motores están escritos aquí. La que dibuja aprendió también de las notas que le pusieron unos revisores de IA. No todo pide una red: andar lo hace mejor una regla escrita a mano, y se dice. **[Qué demuestra y qué no](docs/QUE-DEMUESTRA.md)** quita cada decisión, una a una, y cuenta qué pasa.
+Las redes, sus derivadas, los entrenadores, la física y los motores están escritos aquí. La que dibuja aprendió también de las notas que le pusieron unos revisores de IA. No todo pide una red: andar lo hace mejor una regla escrita a mano, y se dice. **[Qué demuestra y qué no](docs/QUE-DEMUESTRA.md)** quita las decisiones principales, una a una, y cuenta qué pasa. En la que dibuja solo se han quitado tres, y con la red ya entrenada.
 
 ## Compruébalo
 

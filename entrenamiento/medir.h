@@ -1,6 +1,6 @@
-// Lo que comparten los dos programas que miden la red, examen/examen.cpp y placas/mide_placas.cpp:
-// entender la orden, leer los ficheros y redondear los pesos como van en la página. No está en
-// nucleo.h porque ese se compila también para el navegador, donde no hay biblioteca.
+// Lo que comparten los tres programas que miden la red, examen/examen.cpp, placas/mide_placas.cpp y
+// poda/apaga.cpp: entender la orden, leer los ficheros y redondear los pesos como van en la página.
+// No está en nucleo.h porque ese se compila también para el navegador, donde no hay biblioteca.
 #pragma once
 #include <algorithm>
 #include <cmath>

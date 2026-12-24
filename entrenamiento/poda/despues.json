@@ -1,0 +1,79 @@
+{
+ "seguir": [
+  {
+   "pasos": 100,
+   "entera": {
+    "parecido": 0.9211,
+    "peor": 0.8731,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "sin_sobrantes": {
+    "parecido": 0.8071,
+    "peor": 0.6816,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   }
+  },
+  {
+   "pasos": 200,
+   "entera": {
+    "parecido": 0.923,
+    "peor": 0.8761,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "sin_sobrantes": {
+    "parecido": 0.7686,
+    "peor": 0.5501,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   }
+  },
+  {
+   "pasos": 500,
+   "entera": {
+    "parecido": 0.9231,
+    "peor": 0.8763,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "sin_sobrantes": {
+    "parecido": 0.7665,
+    "peor": 0.5501,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   }
+  },
+  {
+   "pasos": 2000,
+   "entera": {
+    "parecido": 0.9231,
+    "peor": 0.8763,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "sin_sobrantes": {
+    "parecido": 0.7665,
+    "peor": 0.5501,
+    "se_leen": 256,
+    "en_blanco": 0,
+    "de": 256
+   }
+  }
+ ],
+ "los_mas_pequenos": {
+  "parecido": 0.2627,
+  "peor": 0.1359,
+  "se_leen": 38,
+  "en_blanco": 0,
+  "de": 256
+ }
+}

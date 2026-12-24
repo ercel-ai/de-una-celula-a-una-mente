@@ -8,7 +8,7 @@ It heals in part. A wound leaves the letter at 60%, and 100 steps later it is at
 - [The trial that decided how to train it](#the-trial-that-decided-how-to-train-it)
 - [What happens when each decision is removed](#what-happens-when-each-decision-is-removed)
 - [Another exam, written separately](#another-exam-written-separately)
-- [Which numbers it needs](#which-numbers-it-needs)
+- [What happens when numbers are taken away](#what-happens-when-numbers-are-taken-away)
 - [The symbol, in nine plates](#the-symbol-in-nine-plates)
 - [Where it fails](#where-it-fails)
 
@@ -90,27 +90,31 @@ Up to training step 30,000, before the letters of the brand and without falling 
 
 The full outputs, in `resultados/letras*.txt`.
 
-## Which numbers it needs
+## What happens when numbers are taken away
 
-8,832 of its 14,080 numbers take part in "ercel". They are switched off, which means set to zero, and we check whether the four letters still come out after 100 steps, 64 times each, with different draws from the ones used to choose them. What we would say for each result was written down beforehand.
+Of its 14,080 numbers, 8,832 take part in "ercel". We looked for the ones it can lose: a few are switched off, which means set to zero, and we check whether the four letters still come out after 100 steps, 64 times each, with different randomness from the one used to find them.
 
 |  | Match | The worst letter | Recognised | Blank |
 |---|---|---|---|---|
 | With all of them | 0.92 | 0.87 | 256 of 256 | 0 of 256 |
-| Without 3,095 at once, searched for | 0.81 | 0.68 | 256 of 256 | 0 of 256 |
-| Without just one, number 6,204 | 0.00 | 0.00 | 0 of 256 | 256 of 256 |
+| 3,095 switched off at once, the ones the search found | 0.81 | 0.68 | 256 of 256 | 0 of 256 |
+| Only one switched off, number 6,204 | 0.00 | 0.00 | 0 of 256 | 256 of 256 |
 
-Without as many from each part, picked at random, it does not write in any of 64 draws: the match stays at 0.13.
+That is after 100 steps. It then drops a little more before falling asleep: at step 2,000, with the 3,095 switched off, the match is 0.77 and the worst letter, 0.55; all of them are still recognised. The full network stays at 0.92.
 
-That number is the threshold of a neuron that listens mostly to the light of its own cell and takes it away. It is a brake, and the threshold keeps it quiet until the cell is almost fully lit. Without it the brake is always on, and whatever is born goes out. The two networks trained again from scratch ended up with a similar one, in another neuron:
+If the 3,095 are picked at random, as many in each part of the network as in our list (input weights, biases, output weights and the four letters' own numbers), it writes with none of 64 lists: the average match is 0.13. And if the smallest ones are removed, which is the usual way, it is 0.26 and 38 of 256 are recognised.
 
-| Network | Neuron | How much it listens to the light | How much it takes away | Threshold | Without the threshold, blank |
-|---|---|---|---|---|---|
-| The one on the page | 60 | 1.12 | −0.88 | −0.89 | 32 of 32 |
-| Another, from scratch | 93 | 1.04 | −0.85 | −0.94 | 31 of 32 |
-| One more, from scratch | 49 | 0.68 | −0.23 | −0.98 | 32 of 32 |
+Number 6,204 is the bias of neuron 60, which works as a threshold. That neuron listens mostly to the light of its own cell and takes it away: it is a brake. The bias is added to what comes in, and keeps it quiet until the cell is almost fully lit. Without it the brake comes on as soon as the cell has a little light: almost none ever becomes visible, and those that do go out.
 
-This holds for "ercel", not for everything: with the 36 shapes, without that number 2,240 of 2,304 come out blank, and we had asked for 99 in every 100 to say it of them all. Programs and measurements, in [`entrenamiento/poda/`](../../../entrenamiento/poda/LEEME.md).
+That is not where the network keeps what it knows. With the whole neuron removed no letter comes out blank, although they come out worse: the match is 0.63, below the 0.74 we had set for saying that it still writes. The two networks trained again from scratch ended up with a similar one, in another neuron, and without theirs they do reach it. All this was measured after the exam, to understand it:
+
+| Network | Neuron | How much it listens to the light | How much it changes the light | Bias | Without the bias, blank | Without the neuron, blank | Without the neuron, recognised |
+|---|---|---|---|---|---|---|---|
+| The one on the page | 60 | 1.12 | −0.88 | −0.89 | 256 of 256 | 0 of 256 | 206 of 256 |
+| Another, from scratch | 93 | 1.04 | −0.85 | −0.94 | 245 of 256 | 0 of 256 | 253 of 256 |
+| One more, from scratch | 49 | 0.68 | −0.23 | −0.98 | 256 of 256 | 0 of 256 | 248 of 256 |
+
+Before measuring we wrote that we would say "without this number it writes nothing" if, across the 36 shapes, 99 in every 100 runs came out blank. They did not: it was 2,240 of 2,304, 97%. So we say it only of "ercel", and we decided that after seeing the result. Programs and measurements, in [`entrenamiento/poda/`](../../../entrenamiento/poda/LEEME.md).
 
 ## The symbol, in nine plates
 
@@ -126,7 +130,7 @@ Here falling asleep costs something: 42 instead of 53. Without the outer edge of
 ## Where it fails
 
 - It does not heal completely. After the wound the average match comes back to 0.80, not to the 0.91 of a letter just grown, and only 725 of 2,304 reach 0.90. Whatever it has not put back before falling asleep remains as it is.
-- Lasting is not something it learned: it takes the sleep rule, written by hand. Without the rule, 1,900 steps after the wound it falls to 0.65; untouched, to 0.73. And the rule alone is not enough: with it, the network that only practised growing never stops moving and ends at 0.45. We tried four times to have it learn to last without the rule, and it did not work.
+- Lasting is not something it learned: it takes the sleep rule, written by hand. Without the rule, 1,900 steps after the wound it falls to 0.65; untouched, to 0.73. And the rule alone is not enough: with it, the network that only practised growing almost always falls asleep, but already spoiled, and ends at 0.45. We tried four times to have it learn to last without the rule, and it did not work.
 - 119 wounds out of 2,304 left no cell in sight and none was in good shape again: at most, a piece grew back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
 - The logo in one piece never comes out perfect: 0.76 when just grown, and none of the 64 times does it reach 0.90. That is why in the piece the symbol is nine plates, each with its own cell: 0.93 and 64 out of 64.
 - What ends worst is what fits almost whole inside a wound: accent 0.07, dot 0.08 and tilde 0.34.

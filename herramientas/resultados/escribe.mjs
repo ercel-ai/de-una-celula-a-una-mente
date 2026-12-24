@@ -119,15 +119,18 @@ const simbolo = [
 // qué números sostienen «ercel»
 const poda = json('entrenamiento/poda/examen.json');
 const frenos = json('entrenamiento/poda/frenos.json');
+const neuronas = json('entrenamiento/poda/neurona.json');
+const despues = json('entrenamiento/poda/despues.json');
+const alFinal = despues.seguir.at(-1);
 const sinNumeros = [
-  '## Qué números le hacen falta',
-  'En «ercel» intervienen 8.832 de sus 14.080 números. Se apagan, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los 100 pasos, 64 veces cada una, con sorteos distintos de los que sirvieron para elegirlos. Qué se diría con cada resultado se escribió antes.',
+  '## Lo que pasa al quitarle números',
+  'De sus 14.080 números, en «ercel» intervienen 8.832. Buscamos cuáles puede perder: se apagan unos cuantos, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los 100 pasos, 64 veces cada una, con un azar distinto del que se usó para buscarlos.',
   tabla(
     ['', 'Parecido', 'La peor letra', 'Se reconocen', 'En blanco'],
     [
       ['Con todos', poda.entera_ercl],
-      ['Sin 3.095 a la vez, buscados', poda.sin_sobrantes_ercl],
-      ['Sin uno solo, el 6.204', poda.sin_uno_ercl],
+      ['Con 3.095 apagados a la vez, los que encontró la búsqueda', poda.sin_sobrantes_ercl],
+      ['Con uno solo apagado, el 6.204', poda.sin_uno_ercl],
     ].map(([que, x]) => [
       que,
       dos(x.parecido),
@@ -136,27 +139,34 @@ const sinNumeros = [
       `${es(x.en_blanco)} de ${es(x.de)}`,
     ]),
   ),
-  `Sin otros tantos de cada parte, elegidos al azar, no escribe en ninguno de ${poda.al_azar.sorteos} sorteos: el parecido se queda en ${dos(poda.al_azar.parecido)}.`,
-  'Ese número es el umbral de una neurona que escucha sobre todo la luz de su propia célula y se la quita. Es un freno, y el umbral lo tiene callado hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona:',
+  `Es a los 100 pasos. Después baja un poco más antes de dormirse: a los ${es(alFinal.pasos)}, con los 3.095 apagados el parecido es ${dos(alFinal.sin_sobrantes.parecido)} y la peor letra, ${dos(alFinal.sin_sobrantes.peor)}; se siguen reconociendo todas. La red entera se queda en ${dos(alFinal.entera.parecido)}.`,
+  `Si los 3.095 se eligen al azar, tantos en cada parte de la red como en la lista (lo que escucha, los sesgos, lo que cambia y los números propios de las cuatro letras), no escribe con ninguna de ${poda.al_azar.sorteos} listas: el parecido medio es ${dos(poda.al_azar.parecido)}. Y si se quitan los más pequeños, que es lo que se suele hacer, es ${dos(despues.los_mas_pequenos.parecido)} y se reconocen ${despues.los_mas_pequenos.se_leen} de ${despues.los_mas_pequenos.de}.`,
+  `El número 6.204 es el sesgo de la neurona 60, que hace de umbral. Esa neurona escucha sobre todo la luz de su propia célula y se la quita: es un freno. El sesgo se suma a lo que le llega, y la calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz: casi ninguna llega a verse, y las que se ven se apagan.`,
+  `No es que ahí esté lo que la red sabe. Quitando la neurona entera ninguna letra queda en blanco, aunque salen peores: el parecido es ${dos(neuronas[0].sin.entera.parecido)}, por debajo del 0,74 que nos pusimos para decir que aún escribe. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona, y sin la suya sí llegan. Todo esto se midió después del examen, para entenderlo:`,
   tabla(
     [
       'Red',
       'Neurona',
       'Cuánto escucha la luz',
-      'Cuánta quita',
-      'Umbral',
-      'Sin el umbral, en blanco',
+      'Cuánto le cambia la luz',
+      'Sesgo',
+      'Sin el sesgo, en blanco',
+      'Sin la neurona, en blanco',
+      'Sin la neurona, se reconocen',
     ],
-    frenos
-      .slice(0, 3)
-      .map((x) => [
-        x.que,
+    neuronas.map(({ que, sin }) => {
+      const x = frenos.find((f) => f.que === que);
+      return [
+        que,
         x.neurona,
         ...[x.luz, x.quita, x.umbral].map((v) => dos(v).replace('-', '−')),
-        `${x.blanco} de ${x.de}`,
-      ]),
+        `${sin.umbral.en_blanco} de ${sin.umbral.de}`,
+        `${sin.entera.en_blanco} de ${sin.entera.de}`,
+        `${sin.entera.se_leen} de ${sin.entera.de}`,
+      ];
+    }),
   ),
-  `Vale para «ercel», no para todo: con las 36 formas, sin ese número se quedan en blanco ${es(poda.sin_uno_36.en_blanco)} de ${es(poda.sin_uno_36.de)}, y nos habíamos puesto 99 de cada 100 para decirlo de todas. Programas y medidas, en [\`entrenamiento/poda/\`](../../entrenamiento/poda/LEEME.md).`,
+  `Antes de medir escribimos que diríamos «sin este número no escribe nada» si, con las 36 formas, se quedaba en blanco 99 de cada 100 veces. No se cumplió: fueron ${es(poda.sin_uno_36.en_blanco)} de ${es(poda.sin_uno_36.de)}, un ${entero(poda.sin_uno_36.en_blanco / poda.sin_uno_36.de)} %. Por eso solo lo decimos de «ercel», y eso lo decidimos después de ver el resultado. Programas y medidas, en [\`entrenamiento/poda/\`](../../entrenamiento/poda/LEEME.md).`,
 ];
 
 export default {

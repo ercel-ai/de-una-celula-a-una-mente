@@ -11,6 +11,7 @@ Contra una presa perfecta, el doble de rápida, gana 479 de 480. Una buena regla
 - [Contra una regla que mira qué contestará la presa](#contra-una-regla-que-mira-qué-contestará-la-presa)
 - [El juego, resuelto entero](#el-juego-resuelto-entero)
 - [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
+- [Cuánto acierta el anillo](#cuánto-acierta-el-anillo)
 - [En un mundo que no podemos resolver](#en-un-mundo-que-no-podemos-resolver)
 - [Dónde falla](#dónde-falla)
 
@@ -128,6 +129,25 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 
 - Son siete redes entrenadas desde cero. Con el dato, 479, 473, 480 y 480; sin él, 409, 415 y 398.
 - Hubo otra antes, sin él, que ganó 266: se había entrenado menos y no cuenta.
+
+## Cuánto acierta el anillo
+
+En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las 480 salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir.
+
+| Segundos | Cuando de verdad faltaban, acierta | La casilla exacta | Diciendo «donde está ahora» | Cuando el anillo dice que faltan, acierta |
+|---|---|---|---|---|
+| 1 | 81 % | 24 % | 52 % | 79 % |
+| 2 | 69 % | 22 % | 14 % | 58 % |
+| 3 | 56 % | 18 % | 6 % | 41 % |
+| 4 | 43 % | 14 % | 6 % | 27 % |
+| 5 | 36 % | 12 % | 5 % | 23 % |
+| 6 | 27 % | 10 % | 2 % | 18 % |
+| 7 | 22 % | 7 % | 1 % | 16 % |
+| 8 | 19 % | 6 % | 2 % | 16 % |
+
+Es contra la presa perfecta, que a esa velocidad se le escapó en 3 partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo, y a veces falta más. Esa columna se añadió después de medir.
+
+De lejos falla más de lo que acierta, y por eso lo rehace en cada jugada. Contra la presa de la película, que mueve la misma red, dos segundos antes acierta el 71 %, y cuando dice que faltan dos, el 65 %. Programas y partidas, en [`decide/entrenamiento/anillo/`](../../decide/entrenamiento/anillo/LEEME.md).
 
 ## En un mundo que no podemos resolver
 

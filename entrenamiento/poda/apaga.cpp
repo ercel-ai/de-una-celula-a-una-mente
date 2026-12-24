@@ -1,7 +1,7 @@
 // Apaga números de la red, que es ponerlos a cero, y mira si las letras siguen saliendo.
 //
-//   g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp apaga.cpp -o apaga
-//   ./apaga red.bin [opciones] < listas
+//   g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp apaga.cpp -o apaga-native
+//   ./apaga-native red.bin [opciones] < listas
 //
 // Cada línea de la entrada es una lista de números que apagar: cuántos son y cuáles, contando desde
 // cero en el orden de la red (nucleo.h): 6.144 que escuchan, 128 umbrales, 2.048 que cambian la
@@ -30,7 +30,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 #include <omp.h>
@@ -168,7 +170,8 @@ static void contesta(const Red& red, const Examen& examen, FILE* salida_estados,
     if (salida_hojas && vez == 0) hojas[caso].assign(hoja, hoja + NUMEROS_HOJA);
   }
   for (const auto& de_un_caso : estados)
-    fwrite(de_un_caso.data(), sizeof(Estado), de_un_caso.size(), salida_estados);
+    if (!de_un_caso.empty())
+      fwrite(de_un_caso.data(), sizeof(Estado), de_un_caso.size(), salida_estados);
   for (const auto& hoja : hojas)
     for (int i = 0; i < CELULAS && !hoja.empty(); i++)
       fwrite(&hoja[posicion(i / LADO, i % LADO) * CANALES], sizeof(float), CANALES, salida_hojas);
@@ -196,14 +199,16 @@ static void atiende_listas(const Examen& examen, const Orden& orden) {
     if (!salidas[i]) falla("no puedo escribir en " + orden.opciones.at(nombres[i]));
   }
   const auto red = make_unique<Red>();
-  int cuantos;
-  while (scanf("%d", &cuantos) == 1) {
+  for (string linea; getline(cin, linea);) {
+    istringstream lista(linea);
+    int cuantos, leidos = 0;
+    if (!(lista >> cuantos) || cuantos < 0) falla("la lista está mal");
     *red = examen.red;
-    for (int i = 0; i < cuantos; i++) {
-      int cual;
-      if (scanf("%d", &cual) != 1 || cual < 0 || cual >= NUMEROS) falla("la lista está mal");
+    for (int cual; lista >> cual; leidos++) {
+      if (cual < 0 || cual >= NUMEROS) falla("la lista está mal");
       en_fila(*red)[cual] = 0;
     }
+    if (leidos != cuantos || !lista.eof()) falla("la lista está mal");
     contesta(*red, examen, salidas[0], salidas[1]);
   }
   for (FILE* salida : salidas)
@@ -221,7 +226,9 @@ static vector<int> los_que_intervienen(const Examen& examen) {
   return numeros;
 }
 
-static void uno_a_uno(Examen& examen, const string& letras, const string& ruta) {
+static void uno_a_uno(Examen& examen, const string& ruta) {
+  FILE* salida = fopen(ruta.c_str(), "w");
+  if (!salida) falla("no puedo escribir en " + ruta);
   const vector<int> numeros = los_que_intervienen(examen);
   const int filas = numeros.size() + 1, formas = examen.formas.size();  // la primera, la red entera
   vector<float> parecidos(filas * formas);
@@ -245,10 +252,10 @@ static void uno_a_uno(Examen& examen, const string& letras, const string& ruta) 
       numero = vale;
     }
   }
-  FILE* salida = fopen(ruta.c_str(), "w");
-  if (!salida) falla("no puedo escribir en " + ruta);
   fprintf(salida, "i,peso");
-  for (const char letra : letras) fprintf(salida, ",%c", letra);
+  for (const int forma : examen.formas)
+    for (const Nombre& nombre : EN_USO)
+      if (nombre.forma == forma) fprintf(salida, ",%s", nombre.letra);
   fprintf(salida, ",media\n");
   for (int fila = 0; fila < filas; fila++) {
     if (fila)
@@ -281,14 +288,13 @@ int main(int argc, char** argv) {
     falla("S.bin y T.bin no son del mismo número de formas");
   examen->mapas.resize(dibujos.size() / 3);
   for (size_t i = 0; i < examen->mapas.size(); i++) examen->mapas[i] = dibujos[i * 3] > SE_VE;
-  const string letras = orden.texto("--formas", "ercl");
-  examen->formas = elige_formas(letras);
+  examen->formas = elige_formas(orden.texto("--formas", "ercl"));
   examen->veces = orden.entero("--veces", 64);
   examen->semilla = orden.entero("--semilla", 1);
   examen->pasos = orden.entero("--pasos", 100);
   if (examen->veces < 1 || examen->pasos < 1) falla("--veces y --pasos van de 1 en adelante");
   if (orden.tiene("--uno-a-uno"))
-    uno_a_uno(*examen, letras, orden.opciones.at("--uno-a-uno"));
+    uno_a_uno(*examen, orden.opciones.at("--uno-a-uno"));
   else
     atiende_listas(*examen, orden);
 }

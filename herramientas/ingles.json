@@ -2848,10 +2848,6 @@
 "Grows a letter and heals it"
 ],
 [
-"En llano, sí. En cuestas casi se para uno de cada tres, y las marchas, más",
-"On flat ground, yes. On hills one in three almost stops, and more of the gaits do"
-],
-[
 "Termina lo que empiezas",
 "Finishes what you start"
 ],
@@ -2924,10 +2920,6 @@
 "It does not heal completely. After the wound the average match comes back to #, not to the # of a letter just grown, and only # of # reach #. Whatever it has not put back before falling asleep remains as it is."
 ],
 [
-"Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los # pasos de la herida baja a #; sin tocarla, a #. Y la regla sola no basta: con ella, la que solo practicó crecer no para de moverse y acaba en #. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.",
-"Lasting is not something it learned: it takes the sleep rule, written by hand. Without the rule, # steps after the wound it falls to #; untouched, to #. And the rule alone is not enough: with it, the network that only practised growing never stops moving and ends at #. We tried four times to have it learn to last without the rule, and it did not work."
-],
-[
 "Lo que peor acaba es lo que cabe casi entero en una herida: acento #, punto # y tilde #.",
 "What ends worst is what fits almost whole inside a wound: accent #, dot # and tilde #."
 ],
@@ -2968,14 +2960,6 @@
 "The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look at how the prey will answer last the same turns."
 ],
 [
-"Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe no entró. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja y la red del mundo grande no se han vuelto a entrenar.",
-"There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was not included. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well, and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again."
-],
-[
-"Qué números le hacen falta",
-"Which numbers it needs"
-],
-[
 "La peor letra",
 "The worst letter"
 ],
@@ -2992,40 +2976,12 @@
 "With all of them"
 ],
 [
-"Sin # a la vez, buscados",
-"Without # at once, searched for"
-],
-[
-"Sin uno solo, el #",
-"Without just one, number #"
-],
-[
-"Sin otros tantos de cada parte, elegidos al azar, no escribe en ninguno de # sorteos: el parecido se queda en #.",
-"Without as many from each part, picked at random, it does not write in any of # draws: the match stays at #."
-],
-[
-"Ese número es el umbral de una neurona que escucha sobre todo la luz de su propia célula y se la quita. Es un freno, y el umbral lo tiene callado hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona:",
-"That number is the threshold of a neuron that listens mostly to the light of its own cell and takes it away. It is a brake, and the threshold keeps it quiet until the cell is almost fully lit. Without it the brake is always on, and whatever is born goes out. The two networks trained again from scratch ended up with a similar one, in another neuron:"
-],
-[
 "Neurona",
 "Neuron"
 ],
 [
 "Cuánto escucha la luz",
 "How much it listens to the light"
-],
-[
-"Cuánta quita",
-"How much it takes away"
-],
-[
-"Umbral",
-"Threshold"
-],
-[
-"Sin el umbral, en blanco",
-"Without the threshold, blank"
 ],
 [
 "Otra, desde cero",
@@ -3036,11 +2992,103 @@
 "One more, from scratch"
 ],
 [
-"Vale para «ercel», no para todo: con las # formas, sin ese número se quedan en blanco # de #, y nos habíamos puesto # de cada # para decirlo de todas. Programas y medidas, en [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md).",
-"This holds for \"ercel\", not for everything: with the # shapes, without that number # of # come out blank, and we had asked for # in every # to say it of them all. Programs and measurements, in [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md)."
+"Lo que pasa al quitarle números",
+"What happens when numbers are taken away"
 ],
 [
-"En «ercel» intervienen # de sus # números. Se apagan, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los # pasos, # veces cada una, con sorteos distintos de los que sirvieron para elegirlos. Qué se diría con cada resultado se escribió antes.",
-"# of its # numbers take part in \"ercel\". They are switched off, which means set to zero, and we check whether the four letters still come out after # steps, # times each, with different draws from the ones used to choose them. What we would say for each result was written down beforehand."
+"Sin la neurona, en blanco",
+"Without the neuron, blank"
+],
+[
+"Sin la neurona, se reconocen",
+"Without the neuron, recognised"
+],
+[
+"De sus # números, en «ercel» intervienen #. Buscamos cuáles puede perder: se apagan unos cuantos, que es ponerlos a cero, y se mira si las cuatro letras siguen saliendo a los # pasos, # veces cada una, con un azar distinto del que se usó para buscarlos.",
+"Of its # numbers, # take part in \"ercel\". We looked for the ones it can lose: a few are switched off, which means set to zero, and we check whether the four letters still come out after # steps, # times each, with different randomness from the one used to find them."
+],
+[
+"Con # apagados a la vez, los que encontró la búsqueda",
+"# switched off at once, the ones the search found"
+],
+[
+"Con uno solo apagado, el #",
+"Only one switched off, number #"
+],
+[
+"Es a los # pasos. Después baja un poco más antes de dormirse: a los #, con los # apagados el parecido es # y la peor letra, #; se siguen reconociendo todas. La red entera se queda en #.",
+"That is after # steps. It then drops a little more before falling asleep: at step #, with the # switched off, the match is # and the worst letter, #; all of them are still recognised. The full network stays at #."
+],
+[
+"Si los # se eligen al azar, tantos en cada parte de la red como en la lista (lo que escucha, los sesgos, lo que cambia y los números propios de las cuatro letras), no escribe con ninguna de # listas: el parecido medio es #. Y si se quitan los más pequeños, que es lo que se suele hacer, es # y se reconocen # de #.",
+"If the # are picked at random, as many in each part of the network as in our list (input weights, biases, output weights and the four letters' own numbers), it writes with none of # lists: the average match is #. And if the smallest ones are removed, which is the usual way, it is # and # of # are recognised."
+],
+[
+"El número # es el sesgo de la neurona #, que hace de umbral. Esa neurona escucha sobre todo la luz de su propia célula y se la quita: es un freno. El sesgo se suma a lo que le llega, y la calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz: casi ninguna llega a verse, y las que se ven se apagan.",
+"Number # is the bias of neuron #, which works as a threshold. That neuron listens mostly to the light of its own cell and takes it away: it is a brake. The bias is added to what comes in, and keeps it quiet until the cell is almost fully lit. Without it the brake comes on as soon as the cell has a little light: almost none ever becomes visible, and those that do go out."
+],
+[
+"No es que ahí esté lo que la red sabe. Quitando la neurona entera ninguna letra queda en blanco, aunque salen peores: el parecido es #, por debajo del # que nos pusimos para decir que aún escribe. Las dos redes entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona, y sin la suya sí llegan. Todo esto se midió después del examen, para entenderlo:",
+"That is not where the network keeps what it knows. With the whole neuron removed no letter comes out blank, although they come out worse: the match is #, below the # we had set for saying that it still writes. The two networks trained again from scratch ended up with a similar one, in another neuron, and without theirs they do reach it. All this was measured after the exam, to understand it:"
+],
+[
+"Cuánto le cambia la luz",
+"How much it changes the light"
+],
+[
+"Sesgo",
+"Bias"
+],
+[
+"Sin el sesgo, en blanco",
+"Without the bias, blank"
+],
+[
+"Antes de medir escribimos que diríamos «sin este número no escribe nada» si, con las # formas, se quedaba en blanco # de cada # veces. No se cumplió: fueron # de #, un # %. Por eso solo lo decimos de «ercel», y eso lo decidimos después de ver el resultado. Programas y medidas, en [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md).",
+"Before measuring we wrote that we would say \"without this number it writes nothing\" if, across the # shapes, # in every # runs came out blank. They did not: it was # of #, #%. So we say it only of \"ercel\", and we decided that after seeing the result. Programs and measurements, in [`entrenamiento/poda/`](../../entrenamiento/poda/LEEME.md)."
+],
+[
+"Cuánto acierta el anillo",
+"How often the ring is right"
+],
+[
+"En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las # salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir.",
+"In the film, a ring marks the spot where most of the futures it imagines end in a catch. It was noted down right before each move of the prey, with the engine on the page at the speed of the film, from the # starts of the exam. It is right if the catch happens on that square or on one next to it. The criterion was written down before measuring."
+],
+[
+"Cuando de verdad faltaban, acierta",
+"With that much time really left, it is right"
+],
+[
+"La casilla exacta",
+"The exact square"
+],
+[
+"Diciendo «donde está ahora»",
+"Saying \"where it is now\""
+],
+[
+"Cuando el anillo dice que faltan, acierta",
+"When the ring says that much is left, it is right"
+],
+[
+"Es contra la presa perfecta, que a esa velocidad se le escapó en # partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo, y a veces falta más. Esa columna se añadió después de medir.",
+"This is against the perfect prey, which at that speed got away in # games. \"With that much time really left\" looks backwards, from the catch. \"When the ring says that much is left\" is what someone watching sees: they only know what the ring says, and sometimes there is more time left. That column was added after measuring."
+],
+[
+"De lejos falla más de lo que acierta, y por eso lo rehace en cada jugada. Contra la presa de la película, que mueve la misma red, dos segundos antes acierta el # %, y cuando dice que faltan dos, el # %. Programas y partidas, en [`decide/entrenamiento/anillo/`](../../decide/entrenamiento/anillo/LEEME.md).",
+"From afar it is wrong more often than right, and that is why it is redone at every move. Against the prey of the film, moved by the same network, two seconds before it is right #% of the time, and when it says two are left, #%. Programs and games, in [`decide/entrenamiento/anillo/`](../../decide/entrenamiento/anillo/LEEME.md)."
+],
+[
+"En llano, sí. En colinas casi se para uno de cada tres; en escalones, dos de cada cinco",
+"On flat ground, yes. On hills one in three almost stops; on steps, two in five"
+],
+[
+"Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los # pasos de la herida baja a #; sin tocarla, a #. Y la regla sola no basta: con ella, la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en #. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.",
+"Lasting is not something it learned: it takes the sleep rule, written by hand. Without the rule, # steps after the wound it falls to #; untouched, to #. And the rule alone is not enough: with it, the network that only practised growing almost always falls asleep, but already spoiled, and ends at #. We tried four times to have it learn to last without the rule, and it did not work."
+],
+[
+"Hay dos clases de repetición. La segunda medida vuelve a examinar en otra máquina a la que anda, la que dibuja y la que caza, y las cifras se sostienen; la que escribe se repitió aparte, con una de cada cuatro heridas y la red de la vuelta #. Lo otro es entrenarlas otra vez desde cero: la que caza sale casi igual, la que escribe se cura parecido y la que anda sale peor las tres veces. La que dibuja y la red del mundo grande no se han vuelto a entrenar.",
+"There are two kinds of repetition. The second measurement examines the walker, the drawer and the hunter again on another machine, and the figures hold; the writer was repeated separately, with one in every four wounds and the network from step #. The other kind is training them again from scratch: the hunter comes out almost the same, the writer heals about as well and the walker comes out worse all three times. The drawer and the network for the large world have not been trained again."
 ]
 ]

@@ -25,6 +25,8 @@ cuerpo/entrenamiento/run/
 cuerpo/entrenamiento/salida.json
 decide/entrenamiento/medir
 decide/entrenamiento/web/
+decide/entrenamiento/anillo/anillo.wasm
+decide/entrenamiento/anillo/otra.csv.gz
 dibujo/fuente/entrenador/entrenador
 dibujo/fuente/entrenador/*.bin
 entrenamiento/placas/P/
@@ -74,4 +76,7 @@ decide/entrenamiento/datos.js
 decide/entrenamiento/medidas/medido.json
 resultados/a-ciegas/hojas/
 resultados/sketch-rnn/programas/*.json
-entrenamiento/poda/apaga
+entrenamiento/poda/apaga-*
+entrenamiento/poda/otro*.json
+entrenamiento/poda/otros.txt
+entrenamiento/poda/*.csv

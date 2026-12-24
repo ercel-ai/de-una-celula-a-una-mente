@@ -34,7 +34,7 @@ export default [
     'son nombres de ficheros',
   ],
   [
-    'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-#.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js respaldo.js escenas.js',
+    'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-#.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js datos-anillo.js respaldo.js escenas.js',
     [1],
     'son nombres de ficheros',
   ],

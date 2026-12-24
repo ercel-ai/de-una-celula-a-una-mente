@@ -175,7 +175,7 @@ export default [
       [
         'Anda',
         'Mueve un cuerpo hecho de piezas',
-        'En llano, sí. En cuestas casi se para uno de cada tres, y las marchas, más',
+        'En llano, sí. En colinas casi se para uno de cada tres; en escalones, dos de cada cinco',
         'No: dos marchas escritas a mano andan más deprisa',
       ],
       [

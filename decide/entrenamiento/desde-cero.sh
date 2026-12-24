@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 carpeta=${1:-nueva}
 mkdir -p "$carpeta"
-g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 entrena.cpp -o "$carpeta/entrena"
+g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -std=c++20 entrena.cpp -o "$carpeta/entrena"
 
 fase() { # nombre, segundos, argumentos de entrena...
   local nombre=$1 segundos=$2

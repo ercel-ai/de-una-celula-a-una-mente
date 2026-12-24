@@ -13,7 +13,7 @@
 
 **Cuánto se recupera.** Con la fórmula de una [revisión de estos autómatas](https://arxiv.org/abs/2604.24990), en la que 100 % es volver a estar como antes de la herida y 0 % quedarse como recién herida: 65,0 % a los 100 pasos y 65,0 % a los 1.900. Es con la regla de dormirse: sin ella, a los 1.900 se queda en un 16,5 %. La que solo practicó crecer va a peor: −12,7 y −44,2 %. Las cifras de esa revisión se miden de otra manera y no se pueden comparar con estas ([por qué](sueno/LEEME.md#con-la-fórmula-de-otros)).
 
-**Depende de un solo número.** Sin el umbral de una de sus 128 neuronas no escribe «ercel» ninguna de 256 veces, y de las 36 formas se queda en blanco un 97 %. Sin otros 3.095 a la vez sí escribe «ercel», algo peor ([`poda/`](poda/LEEME.md)).
+**Un solo número la puede dejar en blanco.** Sin el 6.204, el sesgo de una de sus 128 neuronas, no aparece ninguna de 256 letras (la e, la r, la c y la l, 64 veces cada una); con las 36 formas se queda en blanco un 97 % de las veces. Ese número no guarda cómo se escribe: sujeta un freno. Quitando la neurona entera ninguna queda en blanco, aunque salen peores y se reconocen 206. Otros 31, quitados de uno en uno, también estropean las letras. Y con 3.095 apagados a la vez, que se buscaron, sigue escribiendo «ercel», peor: el parecido baja de 0,92 a 0,81 ([`poda/`](poda/LEEME.md)).
 
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 

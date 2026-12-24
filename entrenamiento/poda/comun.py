@@ -45,13 +45,14 @@ class Apaga:
     """apaga.cpp, compilado y esperando listas de números que apagar."""
 
     def __init__(self, red=RED, datos=DATOS, formas="ercl", veces=64, semilla=1, **opciones):
-        programa = AQUI / "apaga"
+        maquina = os.environ.get("MAQUINA", "native")
+        programa = AQUI / f"apaga-{maquina}"
         fuentes = [AQUI / "apaga.cpp", ENTRENAMIENTO / "medir.h", ENTRENAMIENTO / "nucleo.h"]
         if not programa.exists() or programa.stat().st_mtime < max(
             fuente.stat().st_mtime for fuente in fuentes
         ):
-            optimiza = ["-O3", "-march=" + os.environ.get("MAQUINA", "native"), "-ffast-math"]
-            optimiza += ["-fno-finite-math-only", "-fopenmp"]
+            optimiza = ["-O3", "-march=" + maquina, "-ffast-math", "-fno-finite-math-only"]
+            optimiza += ["-fopenmp"]
             subprocess.run(["g++", *optimiza, fuentes[0], "-o", programa], check=True)
         orden = [programa, red, "--datos", datos, "--formas", formas]
         orden += ["--veces", veces, "--semilla", semilla]
@@ -65,8 +66,13 @@ class Apaga:
     def sin(self, numeros):
         """Escribe sin esos números. Por cada forma: el parecido medio, las veces que se reconoce
         y las veces que no queda nada."""
-        print(len(numeros), *numeros, file=self.proceso.stdin, flush=True)
+        try:
+            print(len(numeros), *numeros, file=self.proceso.stdin, flush=True)
+        except BrokenPipeError:
+            pass  # se ha parado: abajo se dice con qué
         formas = self.proceso.stdout.readline().split()
+        if not formas:
+            raise RuntimeError(f"apaga ha terminado con {self.proceso.wait()}")
         return np.array([[float(x) for x in forma.split(":")] for forma in formas])
 
     def resumen(self, numeros):

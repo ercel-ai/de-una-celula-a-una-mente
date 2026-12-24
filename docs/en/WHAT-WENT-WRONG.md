@@ -88,7 +88,7 @@ Weights, logs and exams: `resultados/desde-cero/anda-1/`, `anda-2/` and `anda-3/
 
 Tidying up the walker's code uncovered a bug that had been there from the start. The physics checks whether any creature has ended up with an impossible number (NaN) and, if so, sets it aside. But to run faster it was compiled with an option, `-ffast-math`, that lets the compiler assume such numbers do not exist, and it removed the check. Putting one in on purpose, 10,803 of the 10,805 numbers being trained ended up broken without a single warning. With `-fno-finite-math-only`, none, and it takes just as long.
 
-It did not affect the network on the page: its weights contain none, and a single one would have broken almost all of them. The writer was already compiled with that option.
+It did not affect the network on the page: its weights contain none, and a single one would have broken almost all of them. The writer was already compiled with that option. The two trainers of the hunter had the same bug, and we took longer to see it: another session found it while checking this document. It is fixed now, and their weights contain none either.
 
 In the code: `cuerpo/entrenamiento/mundo.h` (`acaba`) and `entrena_todo.sh`.
 
@@ -172,7 +172,7 @@ Records, program and exam: `entrenamiento/registros/intento-larga-vida/` and, fo
 
 ## The new letters healed worse
 
-To write "ercel" with the letters of the logo, four more shapes were taught to the trained network by moving only the 128 numbers of each one. That way nothing it already knew is touched. It wrote them well, but when broken the e, the r and the c came back to 0.72 or 0.73, and the A to 0.82. All 36 shapes had to practise together again, 12,000 more steps. Now they come back to between 0.79 and 0.81.
+To write "ercel" with the letters of the logo, four more shapes were taught to the trained network by moving only the 128 numbers of each one. That way nothing it already knew is touched. It wrote them well, but when broken the e, the r and the c came back to 0.72 or 0.73, and the A to 0.82. All 36 shapes had to practise together again, 12,000 more steps. Now they come back to between 0.78 and 0.81.
 
 The cases: `entrenamiento/sueno/cuatro/` and, for the current ones, `entrenamiento/sueno/oficial/`.
 

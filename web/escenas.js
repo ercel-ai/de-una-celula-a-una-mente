@@ -1012,7 +1012,7 @@
             return `Número ${num(nu(i))}${v != null ? `. Vale <b>${num(v, 3)}</b>` : ''}<br>${i === Q.uno ? 'Sin él no escribe <b>nada</b>' : da[i] < 4 ? 'Sin él escribe <b>igual</b>' : `Sin él, el parecido baja de ${v2(Q.base)} a <b>${v2(q)}</b>`}`;
           },
           pie: ancha()
-            ? `Sin los ${num(Q.sobran)}, sus cuatro letras se reconocen ${O1.sin_sobrantes_ercl.se_leen} de ${O1.sin_sobrantes_ercl.de} veces. ${num(Q.deOtras)} son de otras letras. Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`
+            ? `Sin los ${num(Q.sobran)}, sus cuatro letras se reconocen ${O1.sin_sobrantes_ercl.se_leen} de ${O1.sin_sobrantes_ercl.de} veces. ${num(Q.deOtras)} son de otras letras y del símbolo. Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`
             : `Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`,
           tabla: () =>
             `<h3>Lo que puede perder y lo que no</h3><p>Apagar un número es ponerlo a cero. Cada letra nace de una célula y se mide a los 100 pasos, ${O1.entera_ercl.de / 4} veces, con sorteos distintos de los que sirvieron para elegir.</p>${tabla(
@@ -1028,7 +1028,7 @@
                 [`Sin ${num(Q.sobran)}`, O1.sin_sobrantes_ercl],
                 [`Sin el ${num(Q.uno + 1)}`, O1.sin_uno_ercl],
               ].map(([n, f]) => [n, v2(f.parecido), v2(f.peor), num(f.se_leen), num(f.en_blanco)]),
-            )}<p>De los ${num(Q.sobran)}, ${num(Q.deOtras)} son de otras letras y no los usa. Los otros ${num(Q.sobran - Q.deOtras)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}. Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que diríamos «nada» de las 36 si pasaba en 99 de cada 100. Pasó en 97, así que solo lo decimos de «ercel».</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula, y lo que hace es restarle luz. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. No estaba al empezar: en la vuelta 3.000 podía perder cualquiera de sus umbrales; en la 8.000, sin este ya salían en blanco 22 de 32.</p>${tabla(
+            )}<p>De los ${num(Q.sobran)}, ${num(Q.deOtras)} son de otras letras y del símbolo, y no los usa. Los otros ${num(Q.sobran - Q.deOtras)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}. Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que diríamos «nada» de las 36 si pasaba en 99 de cada 100. Pasó en 97, así que solo lo decimos de «ercel».</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula, y lo que hace es restarle luz. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. No estaba al empezar: en la vuelta 3.000 podía perder cualquiera de sus umbrales; en la 8.000, sin este ya salían en blanco 22 de 32.</p><p>Quitando la neurona entera, con su freno, vuelve a escribir, aunque peor: se reconocen 206 de 256. O sea que sin ese número no se le olvida nada: se queda con el freno echado.</p>${tabla(
               [
                 'Red',
                 'Neurona',
@@ -3360,6 +3360,150 @@
           tabla: tabD,
         });
       }
+      // el anillo: a cuántos segundos de cazarla ya estaba puesto donde la cazó
+      const AI = Q.anillo;
+      if (AI) {
+        const TB = AI.perfecta.tabla,
+          PE = AI.perfecta.cazadas,
+          en = (s) => TB.find((t) => t.seg === s),
+          de10 = (t) => Math.round((t.ok / t.de) * 10),
+          cien = (a, t) => Math.round((a / t.de) * 100),
+          PA = `Cada luz es una partida contra la presa que no se equivoca. Rellena si la cazó donde decía el anillo. ${ancha() ? 'De lejos falla, y por eso lo rehace en cada jugada.' : 'De lejos falla: lo rehace en cada jugada.'}`,
+          T3 = `Dos segundos antes ya sabe dónde, ${de10(en(2))} de cada 10 veces.`,
+          cua = (z) => [...TB].reverse().filter((t) => z.grande || t.seg <= 6);
+        escena({
+          ia: 'decide',
+          id: 'anillo',
+          t: T3,
+          p: PA,
+          mandos: [
+            {
+              quita: ['Donde dice el anillo', 'Donde está la presa ahora'],
+              pon: (v, st) => {
+                st.s = v;
+                tit(
+                  'anillo',
+                  v
+                    ? `Dos segundos antes, «donde está ahora» acierta ${cien(en(2).aqui, en(2))} de cada 100.`
+                    : T3,
+                );
+                const x = R.ESC.find((q) => q.id === 'anillo').el?.querySelector('.txt>p');
+                if (x)
+                  x.textContent = v
+                    ? 'Es lo que acertaría quien fuera a por ella sin adelantarse. Corre el doble: cuando llegas, ya no está.'
+                    : PA;
+                R.forma();
+              },
+            },
+          ],
+          forma(z, st) {
+            const l = cua(z),
+              n = l.length,
+              W = (z.x1 - z.x0) / n,
+              c = z.grande ? 16 : 8,
+              f = Math.ceil(PE / c),
+              s = Math.min((W * 0.82) / c, (z.y1 - z.y0 - (z.grande ? 74 : 56)) / f);
+            let i = 0;
+            st.x = [];
+            st.y = z.y1 - (z.grande ? 48 : 32);
+            st.l = l;
+            st.o = [];
+            l.forEach((t, j) => {
+              const x0 = z.x0 + W * j + (W - s * c) / 2;
+              st.x.push([x0 + (s * c) / 2, st.y - Math.ceil(t.de / c) * s]);
+              st.o.push(i);
+              for (let q = 0; q < t.de; q++) {
+                const g = q < (st.s ? t.aqui : t.ok);
+                pon(
+                  i++,
+                  x0 + ((q % c) + 0.5) * s,
+                  st.y - (Math.floor(q / c) + 0.5) * s,
+                  s * (g ? 0.42 : 0.33),
+                  g ? (st.s ? 'sin' : 'con') : 'suave',
+                  g ? 1 : 0.38,
+                  g ? 1 : 0,
+                );
+              }
+            });
+            return i;
+          },
+          ejes(z, st) {
+            return (
+              st.l
+                .map(
+                  (t, j) =>
+                    txt(
+                      st.x[j][0],
+                      st.y + (z.grande ? 24 : 16),
+                      z.grande ? `${t.seg} s antes` : `${t.seg} s`,
+                      { a: 'middle', c: z.grande ? '' : 'p' },
+                    ) +
+                    txt(
+                      st.x[j][0],
+                      st.x[j][1] - (z.grande ? 12 : 8),
+                      `${cien(st.s ? t.aqui : t.ok, t)} %`,
+                      { a: 'middle', c: 'g' },
+                    ),
+                )
+                .join('') +
+              (z.grande
+                ? ''
+                : txt(z.x0, st.y + 34, 'segundos que faltaban para cazarla', { c: 'p' }))
+            );
+          },
+          dice(i, st) {
+            let j = st.o.length - 1;
+            while (j > 0 && i < st.o[j]) j--;
+            const t = st.l[j];
+            return `A ${t.seg} segundo${t.seg > 1 ? 's' : ''} de cazarla<br>acierta en <b>${st.s ? t.aqui : t.ok} de ${t.de}</b>`;
+          },
+          pie: ancha()
+            ? 'Vale la casilla del anillo o una pegada. En dos segundos la presa puede alejarse diez casillas. Se ve cuántas acierta, no cuáles.'
+            : 'Vale la casilla del anillo o una pegada. En dos segundos la presa puede alejarse diez.',
+          tabla: () => {
+            const co = ancha() ? [0, 1, 2, 3, 4, 5, 6] : [0, 2, 3, 5, 6],
+              de = (l) => co.map((i) => l[i]),
+              t2 = (k) =>
+                tabla(
+                  de(
+                    ancha()
+                      ? [
+                          'Segundos antes',
+                          'Partidas',
+                          'En el anillo o pegada',
+                          'La casilla exacta',
+                          'A dos casillas o menos',
+                          'Decir «donde está ahora»',
+                          'Error en el tiempo',
+                        ]
+                      : [
+                          'Faltan',
+                          '',
+                          'Anillo',
+                          'Casilla exacta',
+                          '',
+                          'Donde está ahora',
+                          'Error en el tiempo',
+                        ],
+                  ),
+                  [...AI[k].tabla]
+                    .reverse()
+                    .map((t) =>
+                      de([
+                        ancha() ? t.seg : t.seg + ' s',
+                        num(t.de),
+                        `${cien(t.ok, t)} %`,
+                        `${cien(t.exacto, t)} %`,
+                        `${cien(t.dos, t)} %`,
+                        `${cien(t.aqui, t)} %`,
+                        `${num(t.error, 1)} s`,
+                      ]),
+                    ),
+                );
+            return `<h3>Cuánto acierta el anillo</h3><p>El anillo es el sitio donde más de los futuros que imagina acaban en caza. Lo rehace varias veces por jugada. Lo apuntamos justo antes de cada movimiento de la presa y lo comparamos con el sitio donde la cazó.</p><h4>Contra la presa perfecta</h4>${t2('perfecta')}<h4>Contra la presa de la película, que mueve la misma red</h4>${t2('pelicula')}<p>Son las mismas ${num(AI.perfecta.partidas)} salidas del examen, con el programa de esta página a la velocidad de la película. La perfecta se le escapó en ${AI.perfecta.partidas - AI.perfecta.cazadas}, que no cuentan. Con más segundos hay menos partidas, porque algunas duraron menos. El error en el tiempo es la mediana de lo que se equivoca al decir cuánto falta.</p>`;
+          },
+        });
+      }
       // un solo dato de entrada, quitado
       const ST = Q.examen.sin_terreno;
       if (ST && RP) {
@@ -4477,6 +4621,7 @@
           'regla',
           'vivo-decide',
           'hecha-decide',
+          'anillo',
           'dato',
           'aprende-caza',
           'perdida',
@@ -4501,6 +4646,7 @@
         entrenador: 'El programa que la entrena',
         pared: 'Su examen',
         juez: 'Otra IA la examina',
+        anillo: 'Cuánto acierta',
         dato: 'Un dato menos',
         perdida: 'La que perdió',
         exacta: 'Resuelto entero',

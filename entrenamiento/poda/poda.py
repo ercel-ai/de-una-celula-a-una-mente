@@ -2,7 +2,7 @@
 
     python3 poda.py salida.txt
 
-Apaga por tandas. Primero calcula, con lo que notan unas miles de células mientras crecen, cuánto
+Apaga por tandas. Primero calcula, con lo que notan unas mil células mientras crecen, cuánto
 cambiaría lo que hace la red al quitar cada número. Apaga de golpe los que menos, escribe las cuatro
 letras ocho veces sin ellos y se queda con la tanda si siguen saliendo. Si no, prueba con una más
 pequeña. Cuando ya van de pocos en pocos, los que fallan no se vuelven a probar.
@@ -24,9 +24,9 @@ from mira import CANALES, HUECOS, LETRAS, carga_pesos
 ENSAYO = dict(veces=8, semilla=7)
 PARECIDO = 0.81  # el que tiene que quedar en el ensayo, para que en el examen no baje de 0,74
 SE_LEEN = 0.985  # y qué parte se tiene que reconocer
-CELULAS = 3000  # las que se miran para calcular qué cambia
+CELULAS = 3000  # las que se miran, como mucho; con cuatro veces cada letra salen 1.154
 PRIMERA_TANDA = 1 / 40  # de los que intervienen
-TANDA_PEQUENA, TANDA_MINIMA = 12, 6
+TANDA_PEQUENA = 12
 FALLOS = 250  # tandas pequeñas que pueden fallar antes de dejarlo
 
 ESTADO = np.dtype([("forma", "<i4"), ("nota", "<f4", ENTRADAS)])
@@ -39,7 +39,7 @@ def redondea(bloque):
 
 
 def lo_que_notan():
-    """La forma y las 48 entradas de unas cuantas células, de las 36 formas a medio crecer."""
+    """La forma y las 48 entradas de unas mil células de la e, la r, la c y la l, a medio crecer."""
     with tempfile.TemporaryDirectory() as carpeta:
         fichero = Path(carpeta) / "estados.bin"
         apaga = Apaga(formas="todas", veces=4, semilla=7, estados=fichero)
@@ -81,18 +81,24 @@ def lo_que_cambia(pesos, estados, apagado):
     return cuanto
 
 
-def busca():
+def pesos_de_la_pagina():
+    """Los números de la red, seguidos y redondeados como van en la página."""
     red = carga_pesos(RED)
     # los genes se redondean juntos, los de las 46 formas de letras; los demás huecos no se usan
     bloques = [red.entrada, red.sesgo, red.salida, red.genes[: len(LETRAS)]]
     pesos = np.concatenate([redondea(bloque.ravel()) for bloque in bloques])
     pesos.resize(CAMBIA.stop + HUECOS * OCULTAS)
+    return pesos
+
+
+def busca():
+    pesos = pesos_de_la_pagina()
     estados = lo_que_notan()
     ensayo = Apaga(**ENSAYO)
     intervienen = np.array(INTERVIENEN)
     apagado, descartado = np.zeros((2, len(pesos)), bool)
     tanda, fallos = int(len(intervienen) * PRIMERA_TANDA), 0
-    while tanda >= TANDA_MINIMA and fallos < FALLOS:
+    while fallos < FALLOS:
         quedan = intervienen[~apagado[intervienen] & ~descartado[intervienen]]
         if not len(quedan):
             break
