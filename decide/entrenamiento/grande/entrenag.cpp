@@ -7,7 +7,9 @@
 //   ritmo: el de aprendizaje (2e-3)
 // Variables de entorno, todas opcionales; entre paréntesis, lo que vale si no se dice:
 //   SEMILLA   la del azar con el que se empieza (la hora)
-//   CERO      con entrada: sigue desde su media móvil, con los momentos y los pasos a cero
+//   CERO      con entrada: sigue desde su media móvil, con los momentos y los pasos a cero. Así la
+//             entrada puede ser también una foto
+//   DESDE     minutos que ya lleva hechos la entrada, si se cortó: el reloj empieza ahí (0)
 //   SIMF      futuros cuando busca a fondo (192); para la presa, la cuarta parte
 //   PLENA     en qué parte de las jugadas busca a fondo (un tercio). Solo de esas aprende a qué
 //             jugar
@@ -24,11 +26,11 @@
 //             cazadoras (150,200,260)
 //   NM        mundos distintos a la vez (900)
 //   FOTOS     principio del nombre con el que guarda la red cada CADA minutos (10). Las fotos son
-//             solo la media móvil: sirven para jugar, no para seguir entrenando
+//             solo la media móvil: sirven para jugar, y para seguir solo con CERO
 //
 // Cada vuelta: 256 partidas avanzan 16 movimientos, con la media móvil de la red; cada situación
 // jugada se guarda como ejemplo, y la red aprende de ejemplos recientes al azar. Hasta tener 15.000
-// solo juega: si los minutos se acaban antes, no guarda nada.
+// solo juega; si los minutos se acaban antes, sigue hasta tenerlos y aprende una vuelta.
 #define ENTRENA
 #include "arbolg.h"
 #include "mundosg.h"
@@ -135,18 +137,26 @@ int main(int argc, char** argv) {
   media = red;
   FILE* f;
   if ((f = fopen(fichero_entrada, "rb"))) {
-    if (fread(&media, sizeof red, 1, f) && fread(&red, sizeof red, 1, f) &&
-        fread(&momento_1, sizeof red, 1, f) && fread(&momento_2, sizeof red, 1, f) &&
-        fread(&paso, 8, 1, f) && fread(&partidas, 8, 1, f) && fread(&jugadas, 8, 1, f) &&
-        fread(&evaluaciones, 8, 1, f))
-      printf("sigo: %ld pasos, %.0f partidas\n", paso, partidas);
-    else
-      return fprintf(stderr, "%s no guarda un entrenamiento entero\n", fichero_entrada), 1;
+    // la media, la red, los dos momentos y las cuentas; en una foto, la media y las cuentas
+    const bool de_cero = getenv("CERO");
+    const long cuentas = 32;  // bytes
+    fseek(f, 0, SEEK_END);
+    const long redes = ftell(f) - cuentas;
+    bool vale = redes == 4 * (long)sizeof red || (de_cero && redes == (long)sizeof red);
+    rewind(f);
+    vale = vale && fread(&media, sizeof red, 1, f);
+    if (!de_cero)
+      vale = vale && fread(&red, sizeof red, 1, f) && fread(&momento_1, sizeof red, 1, f) &&
+             fread(&momento_2, sizeof red, 1, f);
+    vale = vale && !fseek(f, redes, SEEK_SET) && fread(&paso, 8, 1, f) &&
+           fread(&partidas, 8, 1, f) && fread(&jugadas, 8, 1, f) && fread(&evaluaciones, 8, 1, f);
+    if (!vale)
+      return fprintf(stderr, "%s no guarda un entrenamiento entero de esta red\n", fichero_entrada),
+             1;
+    printf("sigo: %ld pasos, %.0f partidas\n", paso, partidas);
     fclose(f);
-    if (getenv("CERO")) {
+    if (de_cero) {
       paso = 0;
-      memset(&momento_1, 0, sizeof red);
-      memset(&momento_2, 0, sizeof red);
       red = media;
     }
   } else if (strcmp(fichero_entrada, "-"))
@@ -191,8 +201,9 @@ int main(int argc, char** argv) {
 
   // ---------- el reloj ----------
   auto empieza = chrono::steady_clock::now();
+  const double ya_hechos = del_entorno("DESDE", 0) * 60;
   auto segundos = [&] {
-    return chrono::duration<double>(chrono::steady_clock::now() - empieza).count();
+    return ya_hechos + chrono::duration<double>(chrono::steady_clock::now() - empieza).count();
   };
 
   // ---------- de qué tamaño son los mundos ----------
@@ -243,7 +254,7 @@ int main(int argc, char** argv) {
   const char* fotos = getenv("FOTOS");
   double siguiente_foto = del_entorno("CADA", 10);  // en minutos
 
-  while (segundos() < minutos * 60) {
+  while (segundos() < minutos * 60 || n_ejemplos < 15000) {
     double empieza_a_jugar = segundos();
     // ---------- jugar ----------
     // mapas nuevos, en lugar de los que no se usan

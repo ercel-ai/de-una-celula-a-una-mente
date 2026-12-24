@@ -86,11 +86,12 @@ python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 También desde la raíz, cada línea.
 
 ```
-cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutos; la del mundo grande, cuatro horas, en grande/registros/ORDENES.md
+cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutos
+cd decide/entrenamiento/grande && ./desde-cero.sh nueva   # la del mundo grande: unas cuatro horas
 cd cuerpo/entrenamiento && ./entrena_todo.sh         # 44 minutos, y 16 más con las rodillas cruzadas
 ```
 
-Los tiempos son en máquinas virtuales de cuatro núcleos: Intel Xeon a 2,1 GHz, con AMX, para la que anda y la que dibuja, y a 2,8 GHz para la que caza. Cada guion sigue las fases del entrenamiento original y acaba con unos pesos que se pueden examinar con las órdenes de arriba.
+Los tiempos son en máquinas virtuales de cuatro núcleos: Intel Xeon a 2,1 GHz, con AMX, para la que anda y la que dibuja, y a 2,8 GHz para la que caza. Cada guion sigue las fases del entrenamiento original y acaba con unos pesos que se pueden examinar con las órdenes de arriba. El del mundo grande, si se corta, sigue por donde iba al lanzarlo otra vez. Entero no se ha lanzado todavía, solo con tandas muy cortas. [En qué se parece al entrenamiento original y en qué no](../decide/entrenamiento/grande/LEEME.md#entrenarla-desde-cero).
 
 **La que escribe.** 51.000 vueltas en dos partes, siempre con dos redes a la vez: la de la página y otra igual que solo practica crecer, sin averías ni memoria larga. La primera parte, 30.000 vueltas y unos 57 minutos las dos:
 

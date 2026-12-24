@@ -64,6 +64,9 @@ decide/entrenamiento/grande/webg.wasm
 decide/entrenamiento/grande/decide-grande.js
 decide/entrenamiento/grande/examen/
 decide/entrenamiento/grande/muestra/
+decide/entrenamiento/grande/otra/
+decide/entrenamiento/grande/prueba/
+decide/entrenamiento/grande/media/
 decide/entrenamiento/grande/*.csv
 decide/entrenamiento/grande/*.csv.mundos.json
 decide/entrenamiento/mira/

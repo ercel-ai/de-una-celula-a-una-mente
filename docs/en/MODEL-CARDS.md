@@ -15,6 +15,8 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 
 **Where it fails.** What is erased only comes back in part. And it does not know when to stop: 120 steps after being born, or after a wound, each cell falls asleep by a hand-written rule. Without it, over thousands of steps the letters get deformed. The figures are in [Results](results/the-writer.md).
 
+**How much it recovers.** With the formula from a [review of these automata](https://arxiv.org/abs/2604.24990), where 100% means back to how it was before the wound and 0% means no better than just after it: 65.5% after 100 steps and 65.7% after 1,900. The one that only practised growing gets worse: −13.1% and −16.9%. The figures in that review are measured in another way and cannot be compared with these ([why](../../entrenamiento/sueno/LEEME.md#con-la-fórmula-de-otros), in Spanish).
+
 **It cannot read.** It does not know what a letter or a word is: each cell only sees its eight neighbours. Words are written by placing one sheet next to another.
 
 **Files.** In [`entrenamiento/`](../../entrenamiento/FICHA.md): `nca.cpp` is the trainer, `targets.py` the shapes, `exporta.py` moves the parameters to the page and `mira.py` tests them with numpy. The network is written once, in `nucleo.h`, for the exams and for the browser. The letters of the brand are in `nuevared/`, and falling asleep, in [`sueno/`](../../entrenamiento/sueno/LEEME.md). The symbol in the piece, in nine plates, is in [`placas/`](../../entrenamiento/placas/LEEME.md). The exam, with its 2,304 wounds, is in [`examen/`](../../entrenamiento/examen/LEEME.md), and `comprueba.cpp` is a shorter one, written separately. Logs and commands, in [`registros/ORDENES.md`](../../entrenamiento/registros/ORDENES.md).

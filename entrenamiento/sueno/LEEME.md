@@ -23,6 +23,19 @@ Las nueve placas del símbolo, 64 veces: 64 casi perfectas recién crecidas; tra
 
 Las cifras salieron en un procesador Sapphire Rapids. En otro las letras se separan un poco pasados unos cientos de pasos y las medias no cambian. Con `MAQUINA=sapphirerapids ./examina.sh carpeta` salen exactas, si el procesador entiende esas instrucciones.
 
+## Con la fórmula de otros
+
+M. Spitznagel y J. Keuper, en su [revisión de los autómatas neuronales](https://arxiv.org/abs/2604.24990) (ecuación 3), miden cuánto se recupera uno de un daño así: 100 % es volver a estar como antes, 0 % es quedarse como recién dañado y, por debajo de cero, ir a peor. Con las mismas 2.304 heridas y nuestro parecido sale esto (`python3 sueno/recupera.py sueno/oficial/{con,sin}_{duerme,despierta}.csv.gz`, desde `entrenamiento/`):
+
+| Red | 100 pasos después | 1.900 pasos después |
+|---|---|---|
+| Crece, se cura y se duerme (la de la página) | 65,5 % | 65,7 % |
+| Crece y se cura, sin dormirse | 65,3 % | 16,5 % |
+| Solo practicó crecer, y se duerme | −13,1 % | −16,9 % |
+| Solo practicó crecer, sin dormirse | −13,4 % | −93,1 % |
+
+La fórmula es la suya, pero estas cifras no se pueden poner al lado de las de su tabla 5. Ellos miden con LPIPS, que compara imágenes con otra red, y no con el parecido de aquí. Sus dibujos son emojis, y la tabla no dice el tamaño de la herida ni en qué paso acaban de medir. Tampoco es lo mismo que «repone», en la tabla de arriba: allí se cuenta solo lo arrancado que ha vuelto, y aquí también lo que se estropea alrededor.
+
 ## Cómo se rehace
 
 Todo en `../nuevared/`: `tren/corre.sh` (solo las cuatro letras, 128 números cada una, 30.000 a 39.000), `junta/corre.sh` (las 36 formas juntas, 39.000 a 51.000), `todo.sh` (placas y los cuatro exámenes). Para repetir solo los exámenes, con las redes que hay: `./examina.sh carpeta`. `../nuevared/monta.py` y `duerme.py` escriben las redes y los datos en la obra, sin ninguna cifra a mano.

@@ -24,8 +24,9 @@ int main(int, char** argv) {
   long bytes = ftell(f);
   rewind(f);
   printf("vieja %zu bytes, fichero %ld\n", sizeof vieja, bytes);
-  if ((bytes - 32) % sizeof vieja) return puts("no encaja"), 1;  // 32: las cuatro cuentas del final
-  fread(&vieja, sizeof vieja, 1, f);
+  if ((bytes - 32) % sizeof vieja)
+    return fputs("no encaja\n", stderr), 1;  // 32: las cuatro cuentas del final
+  if (!fread(&vieja, sizeof vieja, 1, f)) return fputs("no se puede leer\n", stderr), 1;
   fclose(f);
   std::mt19937 generador(7);
   std::normal_distribution<float> normal;

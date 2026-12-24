@@ -2866,5 +2866,57 @@
 [
 "La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.",
 "The probability score is, for each network, the one that suits it best of the three tried."
+],
+[
+"Lo que cambia de un entrenamiento a otro",
+"What changes from one training run to another"
+],
+[
+"Cada punto es una red entrenada desde cero con la misma receta. Cada escala empieza en cero.",
+"Each dot is a network trained from scratch with the same recipe. Every scale starts at zero."
+],
+[
+"la de la página",
+"the one on the page"
+],
+[
+"repetida, entrenada otra vez",
+"a repeat, trained again"
+],
+[
+"% que coincide # pasos después de la herida",
+"% match # steps after the wound"
+],
+[
+"todas, en la vuelta #",
+"all at training step #"
+],
+[
+"# la de la página",
+"# the one on the page"
+],
+[
+"# y # las repetidas",
+"# and # in the repeats"
+],
+[
+"#, # y # las repetidas",
+"#, # and # in the repeats"
+],
+[
+"si se le da el terreno de la presa",
+"if given the prey's ground"
+],
+[
+"si no se le da",
+"if not"
+],
+[
+"Dibuja, y Caza en el mundo grande",
+"Drawer, and Hunter in the large world"
+],
+[
+"Se han entrenado una sola vez: no sabemos cuánto cambiarían.",
+"Trained only once: we do not know how much they would change."
 ]
 ]

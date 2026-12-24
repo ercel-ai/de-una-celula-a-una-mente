@@ -11,6 +11,7 @@ Seis cazadoras contra una presa el triple de rápida, en mundos de 30 por 18 cas
 - `datosg.py`: del examen a los datos de la pantalla y a `medido.json`. `elige.mjs`: las salidas de la película, `peli.json` (de las de pantalla vertical, la página no lleva la primera que da, la del mundo 2, y aquí tampoco está); necesita el `decide.js` de la página, que no está en esta carpeta.
 - `exv.cpp`: con tres o cuatro cazadoras, la solución exacta según la velocidad de la presa y el tamaño.
 - `ficha.py`: lo que la pantalla dice de cómo aprendió, qué falla y cuánto costó, sacado de los CSV. Deja `ficha.json`.
+- `desde-cero.sh`: el entrenamiento entero, con una sola orden (ver [Entrenarla desde cero](#entrenarla-desde-cero)).
 - `registros/`: los entrenamientos; qué se lanzó, a qué hora y con qué programa, en `registros/ORDENES.md`. `pesos/`: las redes de cada paso. `final.bin`: la red de la obra; `final-pagina.bin`, la misma con los números redondeados, que es la examinada.
 
 Cada fichero empieza diciendo cómo se lanza, con sus opciones y sus variables de entorno.
@@ -57,6 +58,19 @@ Redondear una red, y contar lo que caza cada una en un examen:
 Elegir entre dos redes, con una semilla que no es de las del examen (unos minutos; luego se cuenta con `cuenta.py`). Así se eligió la red g antes que la f, `pesos/qf.bin` (`medidas/escoge.txt`); aquí, la redondeada contra la que no lo está:
 
     VEL=3 ./medirg elegir.csv 16 2 788 30 18 6 600 g:final-pagina.bin:1200,g:final.bin:1200 g:final-pagina.bin:400
+
+## Entrenarla desde cero
+Unas cuatro horas en cuatro núcleos:
+
+    ./desde-cero.sh nueva
+
+Son las cinco tandas de la red de la obra, seguidas: b, c, d, f y g, con los mismos programas, los mismos ajustes y los mismos minutos. Entre b y c, `injerta.cpp` añade las 32 medidas del conjunto. Al final `cuantiza.py` redondea la red, y el guion dice con qué orden se examina.
+
+- **Otro azar:** `SEMILLA=2 ./desde-cero.sh otra`.
+- **Otros minutos:** `MINUTOS=12,19,12,45,30 ./desde-cero.sh media` los da por tandas. Con un solo número valen para todas: `MINUTOS=0.2 ./desde-cero.sh prueba` solo sirve para ver que todo funciona. Cada tanda dura al menos lo que tarda en jugar 15.000 situaciones, porque antes no aprende nada. Con dos hilos, en una máquina ocupada con otras cosas, la prueba tardó ocho minutos.
+- **Si se corta,** se lanza otra vez igual. Se salta las tandas acabadas. En f y g, las largas, sigue desde lo último guardado, que es cada dos minutos. En b, c y d empieza otra vez la que estuviera a medias.
+
+No sale la misma red. Aquel día b, c y d se pararon a mano, sin decidir antes cuándo. Aquí se cortan solas en el minuto de lo último que habían guardado, que es de donde siguió la tanda siguiente: el 24,2, el 38,6 y el 24,2. Esos minutos salen de comparar los pasos que llevan los ficheros de `pesos/` con los registros. La semilla de b fue la hora, y aquí es fija. Y en los mismos minutos se dan más o menos pasos según la máquina: tras cada tanda el guion dice cuántos ha dado y cuántos fueron aquel día. Entera no se ha lanzado todavía: solo se ha probado con tandas muy cortas.
 
 ## Lo que se probó, por orden
 Partidas cazadas de las jugadas, en dos minutos. Las de los primeros pasos son pocas: sirven para decidir qué hacer, no para citarlas. De los pasos 1, 3 y 5 no se guardaron las partidas.

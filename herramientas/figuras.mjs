@@ -4,7 +4,7 @@
 //   node herramientas/figuras.mjs --mira     falla si alguna no está al día
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { cazaGrande, datos, GRANDE, ruta, sinSello, texto } from '../pruebas/comun.mjs';
+import { cazaGrande, datos, GRANDE, repetidas, ruta, sinSello, texto } from '../pruebas/comun.mjs';
 
 const FONDO = '#0a0423';
 const TINTA = '#eaf4ff';
@@ -395,6 +395,102 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
     146 + f.length * h,
     'A qué velocidad anda en cada situación',
     `Cada punto es un cuerpo (${f[0].casos} por fila). La raya es la media.`,
+    o,
+  );
+}
+
+// ---- repetir: cuánto cambia de un entrenamiento a otro ----
+{
+  const json = (f) => JSON.parse(texto(f));
+  const otraVez = (clase) =>
+    fs
+      .readdirSync(ruta('resultados/desde-cero'))
+      .filter((d) => d.startsWith(`${clase}-`))
+      .sort()
+      .map((d) => json(`resultados/desde-cero/${d}/examen.json`));
+  const ganan = (clase) => repetidas(clase).map((r) => r.con.gana);
+  const porCien = (x) => n1(100 * x);
+  const { de } = repetidas('con')[0].con;
+  // las repetidas de la que escribe llegan a la vuelta 30.000: la de la página, en esa misma
+  const escribe = json('entrenamiento/examen/examen.json').con.herida_en_100;
+  // [pieza, qué se mide, escala, [de quién, la de la página, las repetidas]...]
+  const paneles = [
+    [
+      'Escribe',
+      '% que coincide 100 pasos después de la herida',
+      100,
+      [
+        'todas, en la vuelta 30.000',
+        porCien(escribe.paso_200.media),
+        otraVez('escribe').map((r) => porCien(r.paso_200.media)),
+      ],
+    ],
+    [
+      'Anda',
+      'metros por segundo, si se le pide 1',
+      1,
+      ['', cuerpo.examen.filas[0].valor, otraVez('anda').map((r) => r.sorteados_5.media)],
+    ],
+    [
+      'Caza',
+      `partidas ganadas de ${de}`,
+      de,
+      ['si se le da el terreno de la presa', decide.examen.filas[0].gana, ganan('con')],
+      ['si no se le da', null, ganan('sin')],
+    ],
+  ];
+  const x0 = 360;
+  const w = 300;
+  const lado = 14; // entre dos puntos que se tocarían
+  const y_lista = (l) =>
+    l
+      .map(es)
+      .join(', ')
+      .replace(/, ([^ ]*)$/, ' y $1');
+  const aro = (x, y) =>
+    `<circle cx="${n1(x)}" cy="${n1(y)}" r="5" fill="${FONDO}" stroke="${SUAVE}" stroke-width="2"/>`;
+  let o =
+    punto(33, 88, AZUL, 7) +
+    t(46, 92, 'la de la página', { c: TINTA }) +
+    aro(193, 88) +
+    t(206, 92, 'repetida, entrenada otra vez', { c: TINTA });
+  let y = 124;
+  for (const [pieza, que, max, ...filas] of paneles) {
+    const alto = 60 * filas.length;
+    for (const m of [0, max / 2, max]) {
+      const x = x0 + (w * m) / max;
+      o += linea(x, y, x, y + alto) + t(x, y + alto + 16, es(m), { a: 'middle', z: 12 });
+    }
+    o += t(28, y + 14, pieza, { c: TINTA, w: 600, z: 15 }) + t(28, y + 33, que, { z: 12 });
+    filas.forEach(([quien, pagina, otras], i) => {
+      const medio = y + 30 + 60 * i;
+      o += t(28, i ? medio + 4 : y + 50, quien, { z: 12, c: TINTA });
+      // si dos caen casi en el mismo sitio, uno se pone encima o debajo
+      const puestos = [];
+      for (const v of pagina === null ? otras : [pagina, ...otras]) {
+        const x = x0 + (w * v) / max;
+        const sitio = [0, -1, 1, -2, 2].find((s) =>
+          puestos.every(([a, b]) => Math.hypot(x - a, (s - b) * lado) >= lado - 1),
+        );
+        puestos.push([x, sitio]);
+      }
+      const dibuja = puestos.map(([x, s], k) =>
+        k || pagina === null ? aro(x, medio + s * lado) : punto(x, medio, AZUL, 7),
+      );
+      o += dibuja.reverse().join('');
+      if (pagina !== null)
+        o += t(x0 + w + 30, medio - 4, `${es(pagina)} la de la página`, { c: TINTA, w: 600 });
+      o += t(x0 + w + 30, medio + (pagina === null ? 4 : 15), `${y_lista(otras)} las repetidas`);
+    });
+    y += alto + 44;
+  }
+  o += t(28, y + 6, 'Dibuja, y Caza en el mundo grande', { c: TINTA, w: 600, z: 15 });
+  o += t(x0, y + 6, 'Se han entrenado una sola vez: no sabemos cuánto cambiarían.');
+  F.repetir = hoja(
+    920,
+    y + 32,
+    'Lo que cambia de un entrenamiento a otro',
+    'Cada punto es una red entrenada desde cero con la misma receta. Cada escala empieza en cero.',
     o,
   );
 }

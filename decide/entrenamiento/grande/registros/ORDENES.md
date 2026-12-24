@@ -23,9 +23,9 @@ Seis minutos desde cero para ver si aprendía algo. Su registro (`prueba-tirada.
 - b: `versiones/b/`. Sin las medidas del conjunto y buscando a fondo en todas las jugadas.
 - c: `versiones/c/`. Rehecha quitando de una copia de las 09:15 lo que se añadió después para probar jugadas conjuntas, que no se usó nunca (JUNTAS). `grande.h` también es el de después; el cambio era de esa misma prueba.
 - d, f y g: el programa de esta carpeta. En d aún no existía SOLOK, que sin ponerlo no hace nada. Desde d, un turno se descuenta menos (el reloj `LARGO` pasa de 0,985 a 0,994) y uno de cada ocho mundos es de cualquier tamaño.
-- Los `.h` comunes (`mano.h`, `mapa.h`, `mundos.h`, `resuelve.h`…) son los de la carpeta de arriba.
+- Los `.h` comunes (`mano.h`, `mapa.h`, `mundos.h`, `resuelve.h`…) son los de la carpeta de arriba. A `cerebro.h` se le cambiaron después los nombres, y con el de ahora b y c no compilan: el de entonces está en `versiones/cerebro.h`, y con él sí.
 
-No sale idéntica al repetirla: b y la tirada tienen por semilla la hora, y con cuatro hilos el orden cambia. Sí deberían salir parecidas; no se ha comprobado.
+`../desde-cero.sh` lanza las cinco seguidas, de la b a la g, con las semillas fijas. Aun así no sale la misma red: la semilla de b fue la hora, y con varios hilos el orden cambia. Sí debería salir parecida; no se ha comprobado.
 
 ## Pesos
 - `final.bin`: la foto final de g (`r/g-60.bin`). `final-pagina.bin`: la misma redondeada (`r/qg.bin`), la del examen.

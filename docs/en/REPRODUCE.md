@@ -86,11 +86,12 @@ python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 Each line, also from the root.
 
 ```
-cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutes; the one for the large world, four hours, in grande/registros/ORDENES.md
+cd decide/entrenamiento && ./desde-cero.sh nueva     # 34 minutes
+cd decide/entrenamiento/grande && ./desde-cero.sh nueva   # the one for the large world: about four hours
 cd cuerpo/entrenamiento && ./entrena_todo.sh         # 44 minutes, and 16 more with reversed knees
 ```
 
-Times are for four-core virtual machines: Intel Xeon at 2.1 GHz, with AMX, for the walker and the drawer, and at 2.8 GHz for the hunter. Each script follows the phases of the original training and ends with weights that can be examined with the commands above.
+Times are for four-core virtual machines: Intel Xeon at 2.1 GHz, with AMX, for the walker and the drawer, and at 2.8 GHz for the hunter. Each script follows the phases of the original training and ends with weights that can be examined with the commands above. The one for the large world, if interrupted, picks up where it left off when launched again. It has not been run in full yet, only with very short phases. [What it shares with the original training and what it does not](../../decide/entrenamiento/grande/LEEME.md#entrenarla-desde-cero) (in Spanish).
 
 **The writer.** 51,000 steps in two parts, always with two networks at a time: the one on the page and an identical one that only practises growing, with neither damage nor long memory. The first part, 30,000 steps and about 57 minutes for both:
 

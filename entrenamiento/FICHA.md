@@ -11,6 +11,8 @@
 
 **Dónde falla.** Lo que se le borra vuelve solo en parte. Y no sabe cuándo parar: a los 120 pasos de nacer, o de una herida, cada célula se duerme por una regla escrita a mano. Sin ella, con miles de pasos las letras se van deformando. Las cifras, en [Resultados](../docs/resultados/la-que-escribe.md).
 
+**Cuánto se recupera.** Con la fórmula de una [revisión de estos autómatas](https://arxiv.org/abs/2604.24990), en la que 100 % es volver a estar como antes de la herida y 0 % quedarse como recién herida: 65,5 % a los 100 pasos y 65,7 % a los 1.900. La que solo practicó crecer va a peor: −13,1 y −16,9 %. Las cifras de esa revisión se miden de otra manera y no se pueden comparar con estas ([por qué](sueno/LEEME.md#con-la-fórmula-de-otros)).
+
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 
 **Ficheros.** `nca.cpp` es el entrenador, `targets.py` las formas, `exporta.py` pasa los números a la página y `mira.py` los prueba con numpy. La red está escrita una vez, en `nucleo.h`, para los exámenes y para el navegador. Las letras de la marca, en `nuevared/`, y dormirse, en [`sueno/`](sueno/LEEME.md). El símbolo de la obra, en nueve placas, en [`placas/`](placas/LEEME.md). El examen, con sus 2.304 heridas, está en [`examen/`](examen/LEEME.md), y `comprueba.cpp` es otro más corto, escrito aparte. Los registros y las órdenes, en [`registros/ORDENES.md`](registros/ORDENES.md).

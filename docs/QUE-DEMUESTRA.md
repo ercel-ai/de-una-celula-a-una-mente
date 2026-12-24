@@ -79,6 +79,12 @@ No guarda ninguna imagen: 8.320 números comunes a todas las letras y 128 más p
 
 **Entrenada dos veces más desde cero** hasta la vuelta 30.000, a los 100 pasos sale parecido, un 77 % las dos veces. El final, sin dormirse, cambia más de una vez a otra: un 70 y un 71 %, y la nuestra, en esa vuelta, un 63 %. Lo de después, hasta la 51.000, y las redes de comparar se han entrenado una sola vez.
 
+## Entrenadas otra vez
+
+La que escribe, a los 100 pasos de la herida, y la que caza salen parecidas cada vez. La que anda no: la de la página es la más rápida de las cuatro. La que dibuja y la red del mundo grande se han entrenado una sola vez.
+
+![Lo que cambia de un entrenamiento a otro](figuras/repetir.svg)
+
 ## Cómo aprenden
 
 ![Lo que aprenden](figuras/aprender.svg)

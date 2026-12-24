@@ -79,6 +79,12 @@ It stores no image: 8,320 shared parameters and 128 more per letter. Each cell o
 
 **Trained twice more from scratch** up to step 30,000, it comes out much the same after 100 steps, 77% both times. The end, without falling asleep, varies more from run to run: 70% and 71%, and ours, at that same training step, 63%. What came later, up to step 51,000, and the comparison networks have been trained only once.
 
+## Trained again
+
+The writer, 100 steps after the wound, and the hunter come out much the same every time. The walker does not: the one on the page is the fastest of the four. The drawer and the network for the large world have been trained only once.
+
+![What changes from one training run to another](figures/repetir.svg)
+
 ## How they learn
 
 ![What they learn](figures/aprender.svg)

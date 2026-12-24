@@ -89,6 +89,14 @@ test('caza grande: la pantalla de la página dice lo que hay en las partidas', (
   assert.equal(grande.veces, Math.round(posiciones / 427650028316940));
 });
 
+test('caza grande: los programas con los que se entrenaron b y c se pueden compilar', () => {
+  // desde-cero.sh los necesita, y llevan su propio cerebro.h
+  for (const tanda of ['b', 'c'])
+    lanza('g++', [...PROGRAMA, '-fsyntax-only', `registros/versiones/${tanda}/entrenag.cpp`], {
+      cwd: ruta(DIR),
+    });
+});
+
 test('caza grande: las derivadas escritas a mano son las que se miden', () => {
   const p = compila(DIR, 'gradg.cpp', ['-std=c++20']);
   // En la dirección en que más cambia el error se mide con un paso más corto: si no, cruza alguno

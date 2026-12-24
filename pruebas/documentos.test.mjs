@@ -311,6 +311,25 @@ test('la que escribe: sus cifras salen otra vez, iguales, de los 2.304 casos gua
     assert.deepEqual({ ...dice, ...cuantos }, dice, que);
     assert.deepEqual(Object.keys(dice).sort(), Object.keys({ ...medias, ...cuantos }).sort());
   });
+  // cuánto se recupera, con la fórmula de sueno/recupera.py: la ficha y la tabla de sueno/LEEME.md
+  const recupera = redes.map(({ en }) => {
+    const [antes, herida] = ['parecido', 'base_parecido'].map((k) =>
+      media(en('A', 100).map((f) => +f[k])),
+    );
+    return [200, 2000].map((paso) => {
+      const x = (100 * (media(parecido(en('A', paso))) - herida)) / (antes - herida);
+      return x.toFixed(1).replace('.', ',').replace('-', '−');
+    });
+  });
+  const tablaSueno = texto('entrenamiento/sueno/LEEME.md');
+  for (const [a100, a1900] of recupera)
+    assert.ok(tablaSueno.includes(` | ${a100} % | ${a1900} % |`), `${a100} y ${a1900}`);
+  const [con, , sin] = recupera;
+  for (const frase of [
+    `${con[0]} % a los 100 pasos y ${con[1]} % a los 1.900`,
+    `va a peor: ${sin[0]} y ${sin[1]} %`,
+  ])
+    assert.ok(texto('entrenamiento/FICHA.md').includes(frase), frase);
   // caso a caso, forma por forma: la de la página y la que solo practicó crecer, despierta
   for (const [quien, { en }] of [
     ['con', redes[0]],
