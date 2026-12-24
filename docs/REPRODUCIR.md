@@ -77,7 +77,7 @@ for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done;
 for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # no dice nada: son iguales
 
 # El juez de fotos, otra red que solo ve el dibujo acabado: cuántos reconoce, elija como elija (medio minuto, con numpy y un compilador de C).
-# RESULTADOS.md se midió con PyTorch en 16 bits; aquí, con 32, cambian una o dos fotos por fila: 82,2 en vez de 82 con 32 intentos, 80,0 en vez de 80,1 en los de las personas.
+# docs/resultados/la-que-dibuja.md se midió con PyTorch en 16 bits; aquí, con 32, cambian una o dos fotos por fila: 82,2 en vez de 82 con 32 intentos, 80,0 en vez de 80,1 en los de las personas.
 python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 ```
 

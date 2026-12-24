@@ -6,22 +6,13 @@ import path from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
-import { carpeta, datos, hay, lanza, lee, partidas, RAIZ, ruta, texto } from './comun.mjs';
+import { ancla, carpeta, datos, hay, lanza, lee, partidas, RAIZ, ruta, texto } from './comun.mjs';
 
 for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   test(`docs/ está al día con los datos (${f})`, () => {
     const r = spawnSync('node', [ruta('herramientas', f), '--mira'], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
   });
-
-// Cómo llama GitHub al sitio de un título, para enlazarlo
-const ancla = (titulo) =>
-  titulo
-    .replace(/[`*]/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s/g, '-');
 
 test('los enlaces de los documentos llevan a algún sitio', () => {
   const docs = fs.globSync('**/*.md', { cwd: RAIZ, exclude: ['node_modules/**'] });
@@ -36,6 +27,18 @@ test('los enlaces de los documentos llevan a algún sitio', () => {
       const titulos = [...texto(que).matchAll(/^#+ (.*)$/gm)].map(([, t]) => ancla(t));
       assert.ok(titulos.includes(sitio), `${d}: en ${a} no hay ningún título «${sitio}»`);
     }
+});
+
+test('los resultados: el resumen cabe en dos pantallas y a las tablas no les falta ninguna cifra', () => {
+  for (const f of ['docs/RESULTADOS.md', 'docs/en/RESULTS.md']) {
+    // las barras de las tablas no son palabras
+    const palabras = texto(f).match(/(?<!\S)\S*[\p{L}\p{N}]\S*/gu).length;
+    assert.ok(palabras < 800, `${f}: ${palabras} palabras`);
+  }
+  const hojas = fs.globSync('docs/{,en/}{resultados,results}/*.md', { cwd: RAIZ });
+  assert.equal(hojas.length, 10);
+  // «| de 2.304 |»: cuántos de cuántos, sin el cuántos
+  for (const f of hojas) assert.doesNotMatch(texto(f), /\|\s*(de|of) [\d.,]+ \||undefined|NaN/, f);
 });
 
 test('los ficheros y los nombres que cita INGENIERIA están en el código', () => {

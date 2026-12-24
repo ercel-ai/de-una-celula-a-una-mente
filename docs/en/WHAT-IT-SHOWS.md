@@ -33,7 +33,7 @@ A future is one simulation of the search, as in AlphaZero: it goes a few moves a
 
 The build that runs on the page, WebAssembly with rounded weights to cut the download, wins 476 in the same exam.
 
-**And if it cannot be solved?** In a world almost three times as large, with six hunters and a prey three times as fast, it would take thousands of trillions of positions. Another network was trained from scratch for that. Here the gap is wider: it catches <!--grande-red-->211 of 240<!--/grande-red-->, and the best rule we have managed to write, sought on purpose to make it hard, <!--grande-regla-->143<!--/grande-regla-->. Two warnings. The prey is not perfect: the same network moves it, with fewer futures. And there is a limit: in even larger worlds, 42 by 26 squares, the network no longer catches more than the rule ([every measurement](RESULTS.md#in-a-world-we-cannot-solve)).
+**And if it cannot be solved?** In a world almost three times as large, with six hunters and a prey three times as fast, it would take thousands of trillions of positions. Another network was trained from scratch for that. Here the gap is wider: it catches <!--grande-red-->211 of 240<!--/grande-red-->, and the best rule we have managed to write, sought on purpose to make it hard, <!--grande-regla-->143<!--/grande-regla-->. Two warnings. The prey is not perfect: the same network moves it, with fewer futures. And there is a limit: in even larger worlds, 42 by 26 squares, the network no longer catches more than the rule ([every measurement](results/the-hunter.md#in-a-world-we-cannot-solve)).
 
 ![Who hunts in a world we cannot solve](figures/grande.svg)
 

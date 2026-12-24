@@ -7,7 +7,7 @@
 | Tamaño | 8.690 números (17 kB) |
 | Aprendió con | Práctica en una física simulada propia: cuerpos, suelos y empujones al azar. No ha visto a nadie andar |
 | Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 96 millones de decisiones, 44 minutos. Los 35 primeros usó dos de los cuatro núcleos. Con las rodillas cruzadas (todas doblan al revés de lo que se les pide), 41 millones más, en 16 minutos. Para los cuerpos de varios centros, de los que solo uno ve la luz, 29 minutos más: es otra red |
-| Examen | [Resultados](../docs/RESULTADOS.md#la-que-anda) |
+| Examen | [Resultados](../docs/resultados/la-que-anda.md) |
 
 **Dónde falla.** Con tres patas de nacimiento, aunque las practicó, solo 52 cuerpos de 192 van de pie y a medio metro por segundo o más; con cuatro, 180; con cinco y con seis, todos. Con dos no sabe andar, ni con todas al mismo lado del cuerpo: 1 de 192. En cuerpos sorteados, de uno a cuatro centros y con uno solo viendo la luz, anda en 167 de 192; le cuestan las patas del revés y las que cuelgan de otra. Si pierde dos de golpe, un tercio de los cuerpos casi se paran; si pierde tres, la mayoría. En colinas y escalones, un tercio o más. Sin nada de azar en los gestos va más despacio. Y al aprender a andar con las rodillas cruzadas olvida buena parte de lo anterior: son dos redes. Es la mejor de cuatro entrenamientos: los otros tres van a 0,68, 0,75 y 0,69 metros por segundo. También se levantan si empiezan volcados, aunque dos de ellos bastante menos: 177, 160 y 159 cuerpos de 192, y con este, 184 ([Lo que salió mal](../docs/LO-QUE-SALIO-MAL.md#repetida-tres-veces-salió-peor)).
 

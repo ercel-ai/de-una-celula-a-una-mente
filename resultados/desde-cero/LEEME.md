@@ -1,6 +1,6 @@
 # Entrenadas otra vez desde cero
 
-Las recetas de este repositorio, lanzadas otra vez en otra máquina. De cada red están los pesos, el registro y el examen, caso a caso. Las tablas, en [Resultados](../../docs/RESULTADOS.md#entrenadas-otra-vez-desde-cero).
+Las recetas de este repositorio, lanzadas otra vez en otra máquina. De cada red están los pesos, el registro y el examen, caso a caso. Las tablas, en [Resultados](../../docs/resultados/repetido.md#entrenadas-otra-vez-desde-cero).
 
 | Carpeta | Qué es | Con qué azar | Cómo se lanza |
 |---|---|---|---|

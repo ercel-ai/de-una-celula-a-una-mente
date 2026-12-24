@@ -21,7 +21,7 @@ Y con las que sí practicó, un centro y patas iguales, pasando el mismo examen:
 | Tres patas | 52 | 170 |
 | Dos patas (estas no) | 0 | 0 |
 
-Andar es ir a 0,5 metros por segundo o más hacia donde se le pide, y de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y con la espalda hacia arriba. En el examen de levantarse son 25; con esos, de los sorteados andan 168 y 174. Con tres patas llegan a esa velocidad 148, pero solo 86 van de pie. Con los mensajes entre piezas cortados no anda ninguno, tampoco los de cinco patas de siempre. Todas las clases, en [`docs/RESULTADOS.md`](../../../docs/RESULTADOS.md#en-otros-cuerpos).
+Andar es ir a 0,5 metros por segundo o más hacia donde se le pide, y de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y con la espalda hacia arriba. En el examen de levantarse son 25; con esos, de los sorteados andan 168 y 174. Con tres patas llegan a esa velocidad 148, pero solo 86 van de pie. Con los mensajes entre piezas cortados no anda ninguno, tampoco los de cinco patas de siempre. Todas las clases, en [Resultados](../../../docs/resultados/la-que-anda.md#en-otros-cuerpos).
 
 **La fórmula gana también aquí.** Son las dos marchas de [`../controles/marcha-18/`](../controles/marcha-18/LEEME.md), sin volver a ajustarlas, y de media van más deprisa que la red en todas las clases; cuerpo a cuerpo, en 156 de los 192 sorteados. Se les da un reloj común, el rumbo en cada pata y cuántas hay y en qué ángulo. La red solo sabe, en cada centro, cuántas lleva, y en cada cadera, su ángulo.
 
@@ -43,7 +43,7 @@ Tampoco esto pide una red. Con las dos marchas y la fórmula de [`../controles/m
 
 Todas, 100 de 100.
 
-**El cuerpo de siempre, en este motor.** En la página, la criatura que se toca corre aquí; la manada, en el otro. Por eso las dos últimas filas no son iguales que las de `docs/RESULTADOS.md`, que son del otro: ahí la red tarda 6,7 y 5,2 segundos, y la fórmula, 9,6 y 5,9 (8,3 y 5,8 sin azar en los gestos). Con las ayudas de la página, la red tarda aquí casi lo mismo: 6,7 y 5,6. Y estos son los controles, cuántos lo consiguen de 100 en este motor y, entre paréntesis, en el otro:
+**El cuerpo de siempre, en este motor.** En la página, la criatura que se toca corre aquí; la manada, en el otro. Por eso las dos últimas filas no son iguales que las de `docs/resultados/la-que-anda.md`, que son del otro: ahí la red tarda 6,7 y 5,2 segundos, y la fórmula, 9,6 y 5,9 (8,3 y 5,8 sin azar en los gestos). Con las ayudas de la página, la red tarda aquí casi lo mismo: 6,7 y 5,6. Y estos son los controles, cuántos lo consiguen de 100 en este motor y, entre paréntesis, en el otro:
 
 | | Sin ayudas | Con las ayudas |
 |---|---|---|

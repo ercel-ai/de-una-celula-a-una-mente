@@ -1,4 +1,4 @@
-# resume-letras.py casos.csv[.gz] examen.json: lo que sale en docs/RESULTADOS.md, de los casos del examen de la que escribe
+# resume-letras.py casos.csv[.gz] examen.json: lo que sale en docs/resultados/repetido.md, de los casos del examen de la que escribe
 import csv, gzip, json, sys
 
 abre = (lambda f: gzip.open(f, "rt")) if sys.argv[1].endswith(".gz") else open

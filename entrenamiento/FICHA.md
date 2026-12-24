@@ -9,7 +9,7 @@
 | Entrenamiento | 51.000 vueltas desde cero, 78 minutos, sin tarjeta gráfica. Casi todo el rato compartió la máquina con otra red |
 | Corre en | La tarjeta gráfica del visitante, con WebGL2 (`web/vida.js`) |
 
-**Dónde falla.** Lo que se le borra vuelve solo en parte. Y no sabe cuándo parar: a los 120 pasos de nacer, o de una herida, cada célula se duerme por una regla escrita a mano. Sin ella, con miles de pasos las letras se van deformando. Las cifras, en [Resultados](../docs/RESULTADOS.md#la-que-escribe).
+**Dónde falla.** Lo que se le borra vuelve solo en parte. Y no sabe cuándo parar: a los 120 pasos de nacer, o de una herida, cada célula se duerme por una regla escrita a mano. Sin ella, con miles de pasos las letras se van deformando. Las cifras, en [Resultados](../docs/resultados/la-que-escribe.md).
 
 **No sabe leer.** No sabe qué es una letra ni una palabra: cada célula solo ve a sus ocho vecinas. Las palabras se escriben poniendo una hoja al lado de otra.
 

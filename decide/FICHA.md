@@ -7,7 +7,7 @@
 | Tamaño | 48.800 números (98 kB; 130 en la página, que los lleva como texto) |
 | Aprendió con | 41.422 partidas contra sí misma, en mundos generados al azar. No ha visto jugar a nadie |
 | Entrenamiento | Desde cero, 34 minutos en la línea que acaba en esta red. Con lo descartado, más de una hora. 4 núcleos |
-| Examen | [Resultados](../docs/RESULTADOS.md#la-que-caza) |
+| Examen | [Resultados](../docs/resultados/la-que-caza.md) |
 
 **Dónde falla.** No caza por el camino más corto. Una regla escrita a mano, sin red ni búsqueda, gana 464 de las 480 partidas, y otra que mira además qué contestará la presa, hasta 476; la ventaja de la red está en las que faltan y en el tiempo. En la página, con los números redondeados a 16 bits, gana 476 y no 479. Solo conoce este juego y mundos de este tamaño. No se ha medido contra personas.
 

@@ -33,7 +33,7 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 
 Lo que corre en la página, WebAssembly con los números redondeados para que se descargue antes, gana 476 en el mismo examen.
 
-**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada a propósito para ponérselo difícil, <!--grande-regla-->143<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: en mundos todavía mayores, de 42 por 26 casillas, la red ya no caza más que la regla ([todas las medidas](RESULTADOS.md#en-un-mundo-que-no-podemos-resolver)).
+**¿Y si no se puede resolver?** En un mundo casi el triple de grande, con seis cazadoras y una presa el triple de rápida, serían miles de billones de situaciones. Para eso se entrenó otra red desde cero. Aquí la distancia es mayor: caza <!--grande-red-->211 de 240<!--/grande-red-->, y la mejor regla que hemos sabido escribir, buscada a propósito para ponérselo difícil, <!--grande-regla-->143<!--/grande-regla-->. Con dos avisos. La presa no es perfecta: la mueve la misma red, con menos futuros. Y tiene un límite: en mundos todavía mayores, de 42 por 26 casillas, la red ya no caza más que la regla ([todas las medidas](resultados/la-que-caza.md#en-un-mundo-que-no-podemos-resolver)).
 
 ![Quién caza en un mundo que no podemos resolver](figuras/grande.svg)
 

@@ -30,7 +30,7 @@ Tarda un par de minutos, en Linux. Recompila los motores y mira que salgan igual
 | Documento | Código |
 |---|---|
 | [Cómo está hecho](docs/INGENIERIA.md) | [`entrenamiento/`](entrenamiento/FICHA.md), la que escribe |
-| [Todos los resultados](docs/RESULTADOS.md) | [`cuerpo/`](cuerpo/FICHA.md), la que anda |
+| [Resultados, en corto](docs/RESULTADOS.md) | [`cuerpo/`](cuerpo/FICHA.md), la que anda |
 | [Lo que salió mal](docs/LO-QUE-SALIO-MAL.md) | [`dibujo/`](dibujo/FICHA.md), la que dibuja |
 | [Límites](docs/LIMITES.md) | [`decide/`](decide/FICHA.md), la que caza |
 | [Cómo se hizo, con Claude Code](docs/COMO-SE-HIZO.md) | `web/`, la obra tal como se ve |

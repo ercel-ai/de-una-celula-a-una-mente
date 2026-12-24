@@ -7,7 +7,7 @@
 | Tamaño | 4.427.020 números, casi todos a 6 bits. En la página, un carácter por número: 4,6 MB |
 | Aprendió con | Garabatos de 256 cosas, de Quick, Draw!, de Google (CC BY 4.0): vio 13,7 millones, sacados al azar de entre 20,2 millones. Los 1.000 últimos de cada cosa no se entrenan. Y practicó con 1.252.361 finales suyos, vistos 3,7 millones de veces en total y puntuados por otra red, que aprendió de las notas de revisores de IA, no de personas |
 | Entrenamiento | Desde cero, 3 horas y 27 minutos en tres etapas. 4 núcleos con AMX, sin tarjeta gráfica. No cuenta la red que pone nota (37 minutos) ni puntuar y preparar la práctica (algo más de una hora) |
-| Examen | [Resultados](../docs/RESULTADOS.md#la-que-dibuja) |
+| Examen | [Resultados](../docs/resultados/la-que-dibuja.md) |
 
 **Dónde falla.** Adivinando, con cosas que se dibujan casi igual: osos, jerséis y violines. Dibujando, con las bicicletas: el cuadro le sale como una caja y el manillar, suelto. No conoce nada fuera de esas 256 cosas. Tampoco ha visto dibujos muy complicados: los de más de 100 puntos o 24 trazos se quitaron al preparar los datos. Dibuja como los garabatos de los que aprendió, hechos en 20 segundos.
 

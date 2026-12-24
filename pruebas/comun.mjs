@@ -18,6 +18,15 @@ export const texto = (p) => fs.readFileSync(ruta(p), 'utf8');
 export const sinSello = (t) =>
   t.replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace(/ xmlns:c2pa="[^"]*"/, '');
 
+/** Cómo llama GitHub al sitio de un título, para enlazarlo. */
+export const ancla = (titulo) =>
+  titulo
+    .replace(/[`*]/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-');
+
 /** Ejecuta un fichero de la página (`const RED=…`) y devuelve la constante que declara. */
 export const constante = (fichero, nombre) =>
   vm.runInNewContext(`${texto(fichero)};${nombre}`, { atob, window: {} });

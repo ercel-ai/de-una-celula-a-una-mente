@@ -77,7 +77,7 @@ for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done;
 for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # says nothing: they are identical
 
 # The picture judge, another network that only sees the finished drawing: how many it recognises, whichever way one is chosen (half a minute, needs numpy and a C compiler).
-# RESULTS.md was measured with PyTorch in 16 bits; here, in 32, one or two pictures per row change: 82.2 instead of 82 with 32 attempts, 80.0 instead of 80.1 for the ones by people.
+# docs/en/results/the-drawer.md was measured with PyTorch in 16 bits; here, in 32, one or two pictures per row change: 82.2 instead of 82 with 32 attempts, 80.0 instead of 80.1 for the ones by people.
 python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 ```
 

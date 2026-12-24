@@ -1,6 +1,6 @@
 // Exámenes en pequeño. La que anda y la que dibuja, con el motor de la página; la que caza y la que
 // escribe, con su programa en C++ y los mismos pesos. No sustituyen a los grandes
-// (docs/RESULTADOS.md): avisan si un cambio estropea lo que las redes saben hacer.
+// (docs/resultados/): avisan si un cambio estropea lo que las redes saben hacer.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

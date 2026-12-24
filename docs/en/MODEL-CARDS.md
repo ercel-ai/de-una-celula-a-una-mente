@@ -13,7 +13,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Training | 51,000 steps from scratch, 78 minutes, no graphics card. Almost all the time it shared the machine with another network |
 | Runs on | The visitor's graphics card, with WebGL2 (`web/vida.js`) |
 
-**Where it fails.** What is erased only comes back in part. And it does not know when to stop: 120 steps after being born, or after a wound, each cell falls asleep by a hand-written rule. Without it, over thousands of steps the letters get deformed. The figures are in [Results](RESULTS.md#the-writer).
+**Where it fails.** What is erased only comes back in part. And it does not know when to stop: 120 steps after being born, or after a wound, each cell falls asleep by a hand-written rule. Without it, over thousands of steps the letters get deformed. The figures are in [Results](results/the-writer.md).
 
 **It cannot read.** It does not know what a letter or a word is: each cell only sees its eight neighbours. Words are written by placing one sheet next to another.
 
@@ -28,7 +28,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Size | 8,690 parameters (17 kB) |
 | Learned from | Practice in our own simulated physics: random bodies, grounds and pushes. It has never seen anyone walk |
 | Training | PPO from scratch. 1,536 bodies at once, 96 million decisions, 44 minutes. For the first 35 it used two of the four cores. With reversed knees (every knee bends the opposite way from what it is told), 41 million more, in 16 minutes. For bodies with several centres, of which only one sees the light, 29 more minutes: it is another network |
-| Exam | [Results](RESULTS.md#the-walker) |
+| Exam | [Results](results/the-walker.md) |
 
 **Where it fails.** Born with three legs, although it practised with them, only 52 bodies of 192 go upright and at half a metre per second or more; with four, 180; with five and with six, all of them. With two it cannot walk, nor with all of them on the same side of the body: 1 out of 192. In randomly drawn bodies, with one to four centres and only one seeing the light, it walks in 167 out of 192; upside-down legs and legs hanging from another leg are hard for it. If it loses two at once, a third of the bodies almost stop; if it loses three, most of them. On hills and steps, a third or more. With no action noise it is slower. And learning to walk with reversed knees makes it forget a good part of what it knew: they are two networks. It is the best of four training runs: the other three go at 0.68, 0.75 and 0.69 metres per second. They also get up if they start tipped over, although two of them clearly less often: 177, 160 and 159 bodies of 192, against 184 for this one ([What went wrong](WHAT-WENT-WRONG.md#repeated-three-times-it-came-out-worse)).
 
@@ -45,7 +45,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Size | 4,427,020 parameters, almost all at 6 bits. On the page, one character per parameter: 4.6 MB |
 | Learned from | Scribbles of 256 things, from Google's Quick, Draw! (CC BY 4.0): it saw 13.7 million, picked at random out of 20.2 million. The last 1,000 of each thing are not trained on. It also practised on 1,252,361 endings of its own, seen 3.7 million times in all and scored by another network, which learned from the marks of AI reviewers, not people |
 | Training | From scratch, 3 hours and 27 minutes in three stages. 4 cores with AMX, no graphics card. That does not count the network that gives the marks (37 minutes) nor scoring and preparing the practice (a little over an hour) |
-| Exam | [Results](RESULTS.md#the-drawer) |
+| Exam | [Results](results/the-drawer.md) |
 
 **Where it fails.** Guessing, with things that are drawn almost the same way: bears, jumpers and violins. Drawing, with bicycles: the frame comes out like a box and the handlebars float loose. It knows nothing outside those 256 things. It has not seen very complicated drawings either: those with more than 100 points or 24 strokes were removed when preparing the data. It draws like the scribbles it learned from, made in 20 seconds.
 
@@ -62,7 +62,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Size | 48,800 parameters (98 kB; 130 on the page, which carries them as text) |
 | Learned from | 41,422 games against itself, in randomly generated worlds. It has not seen anyone play |
 | Training | From scratch, 34 minutes along the line that ends in this network. With what was discarded, more than an hour. 4 cores |
-| Exam | [Results](RESULTS.md#the-hunter) |
+| Exam | [Results](results/the-hunter.md) |
 
 **Where it fails.** It does not hunt by the shortest path. A hand-written rule, with no network and no search, wins 464 of the 480 games, and another one that also looks at how the prey will answer, up to 476; the network's advantage is in the ones left and in the time. On the page, with the parameters rounded to 16 bits, it wins 476 and not 479. It only knows this game and worlds of this size. It has not been measured against people.
 

@@ -30,7 +30,7 @@ It takes a couple of minutes, on Linux. It rebuilds the engines and checks that 
 | Document | Code |
 |---|---|
 | [How it is built](docs/en/ENGINEERING.md) | [`entrenamiento/`](docs/en/MODEL-CARDS.md#the-writer), the writer |
-| [All the results](docs/en/RESULTS.md) | [`cuerpo/`](docs/en/MODEL-CARDS.md#the-walker), the walker |
+| [Results, in short](docs/en/RESULTS.md) | [`cuerpo/`](docs/en/MODEL-CARDS.md#the-walker), the walker |
 | [What went wrong](docs/en/WHAT-WENT-WRONG.md) | [`dibujo/`](docs/en/MODEL-CARDS.md#the-drawer), the drawer |
 | [Limits](docs/en/LIMITS.md) | [`decide/`](docs/en/MODEL-CARDS.md#the-hunter), the hunter |
 | [How it was made, with Claude Code](docs/en/HOW-IT-WAS-MADE.md) | `web/`, the piece as it is seen |

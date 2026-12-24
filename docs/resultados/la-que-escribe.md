@@ -1,0 +1,110 @@
+# La que escribe, medida entera
+
+<!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
+
+Se cura en parte. Una herida deja la letra en un 60 % y a los 100 pasos está en un 80 %; si solo practicó crecer, en un 55 %. Que siga igual 1.900 pasos después no lo ha aprendido ella: es una regla escrita a mano, y sin ella baja a un 65 %.
+
+- [El examen](#el-examen)
+- [El ensayo que decidió cómo entrenarla](#el-ensayo-que-decidió-cómo-entrenarla)
+- [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
+- [Otro examen, escrito aparte](#otro-examen-escrito-aparte)
+- [El símbolo, en nueve placas](#el-símbolo-en-nueve-placas)
+- [Dónde falla](#dónde-falla)
+
+Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
+
+![Lo que pasa al arrancarle un trozo](../figuras/repara.svg)
+
+## El examen
+
+**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?**
+
+- 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila.
+- Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000.
+- Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80.
+- Todas reciben las mismas heridas y el mismo azar.
+- Dormirse es una regla escrita a mano, igual para todas las células: al nacer o al tocar una herida le quedan 120 pasos despierta, y cada paso gasta uno. Sus dos números se eligieron con otras heridas, y lo que se le pedía se escribió antes de pasar este examen.
+
+| Caso | Parecido | En una de cada diez, menos de | 0,90 o más | Aún se reconoce |
+|---|---|---|---|---|
+| Recién crecida, paso 100 | 0,91 | 0,86 | 1.503 de 2.304 |  |
+| Recién herida: lo que quedaría si la red no hiciera nada | 0,6 | 0,3 | 3 de 2.304 | 2.090 de 2.304 |
+| Crece, se cura y se duerme (la de la página): 100 pasos después de la herida | 0,8 | 0,65 | 761 de 2.304 | 2.161 de 2.304 |
+| Crece, se cura y se duerme (la de la página): 1.900 pasos después | 0,8 | 0,65 | 746 de 2.304 | 2.161 de 2.304 |
+| Crece, se cura y se duerme (la de la página): paso 2.000 sin haberla tocado | 0,91 | 0,86 | 1.519 de 2.304 |  |
+| Crece y se cura, sin dormirse: 100 pasos después de la herida | 0,8 | 0,65 | 733 de 2.304 | 2.163 de 2.304 |
+| Crece y se cura, sin dormirse: 1.900 pasos después | 0,65 | 0,38 | 56 de 2.304 | 2.032 de 2.304 |
+| Crece y se cura, sin dormirse: paso 2.000 sin haberla tocado | 0,73 | 0,55 | 105 de 2.304 |  |
+| Solo practicó crecer, y se duerme: 100 pasos después de la herida | 0,55 | 0 | 45 de 2.304 | 1.721 de 2.304 |
+| Solo practicó crecer, y se duerme: 1.900 pasos después | 0,54 | 0 | 32 de 2.304 | 1.674 de 2.304 |
+| Solo practicó crecer, y se duerme: paso 2.000 sin haberla tocado | 0,89 | 0,84 | 1.069 de 2.304 |  |
+| Solo practicó crecer, sin dormirse: 100 pasos después de la herida | 0,55 | 0 | 46 de 2.304 | 1.722 de 2.304 |
+| Solo practicó crecer, sin dormirse: 1.900 pasos después | 0,3 | 0 | 0 de 2.304 | 908 de 2.304 |
+| Solo practicó crecer, sin dormirse: paso 2.000 sin haberla tocado | 0,45 | 0 | 1 de 2.304 |  |
+
+- «Aún se reconoce»: se parece más a su forma que a cualquiera de las otras 35. Es una medida más blanda, añadida después de ver la primera red.
+- Las dos redes tienen 51.000 vueltas y comparten las 5.000 primeras. La que «solo practicó crecer» empieza siempre de una célula y nadie la rompe.
+- Lo que se pedía para dar por buena la regla de dormirse se escribió antes de medirla.
+
+Programas y casos, en [`entrenamiento/sueno/`](../../entrenamiento/sueno/LEEME.md).
+
+## El ensayo que decidió cómo entrenarla
+
+Hasta la vuelta 30.000, antes de las letras de la marca y sin dormirse, hubo tres redes. Con las mismas 2.304 heridas:
+
+| Practicó | 100 pasos después de la herida | 1.900 pasos después | Aún se reconoce | Paso 2.000, sin tocarla |
+|---|---|---|---|---|
+| solo crecer | 0,53 | 0,25 | 29 % | 0,34 |
+| crecer y durar | 0,69 | 0,57 | 76,2 % | 0,8 |
+| crecer, durar y rehacerse | 0,79 | 0,63 | 81,2 % | 0,73 |
+
+«Durar» es seguir viviendo de una vuelta a la siguiente, sin empezar siempre de una célula. De la que hace las tres cosas sale la de ahora. Casos, en [`entrenamiento/examen/`](../../entrenamiento/examen/LEEME.md).
+
+## Qué se quita y qué pasa
+
+| Decisión | Qué se mide | Con | Sin | Unidad | Casos |
+|---|---|---|---|---|---|
+| Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó | parecido en el paso 2.000, sin tocarla | 0,8 | 0,34 | parecido (1 es idéntica) | 2.304 |
+| Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir | parecido 100 pasos después de la herida. La herida lo deja en 0,60 | 0,79 | 0,69 | parecido (1 es idéntica) | 2.304 |
+| Primero solo crecer, 5.000 vueltas. Después, las averías | parecido en el paso 60, sin herida | 0,82 | 0,12 | parecido (1 es idéntica) | 288 |
+
+*Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.* Medido en el ensayo de arriba, sin dormirse. La de la memoria larga no ha visto averías: solo cambia una cosa. La que además las vio se queda en 0,73.
+
+*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.*
+
+- Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46.
+- Sin tocarla, en el paso 2.000 la que las vio se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.
+
+*Primero solo crecer, 5.000 vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.
+
+## Otro examen, escrito aparte
+
+`entrenamiento/comprueba.cpp` tiene la red y la regla de dormirse programadas otra vez, sin instrucciones especiales, y otras heridas: un círculo de 8 células de radio en el paso 200, en 288 letras por red. El parecido:
+
+| Red | Doscientos pasos después | En el paso 3.000 |
+|---|---|---|
+| La de la página | 0,81 | 0,81 |
+| La de la página, si no se duerme | 0,8 | 0,6 |
+| La que solo practicó crecer y no se duerme | 0,5 | 0,3 |
+
+Las salidas enteras, en `resultados/letras*.txt`.
+
+## El símbolo, en nueve placas
+
+Cada placa nace de su célula y tiene sus 128 números y su parcela, que se le da hecha. 64 veces, con las reglas del examen: 100 pasos, una herida de 4 a 12 células de radio y 1.900 pasos más.
+
+| Red | Recién crecido | Recién herido | 100 pasos después | 1.900 después | Acaban en 0,90 o más | Sin dormirse |
+|---|---|---|---|---|---|---|
+| La de la página | 0,93 | 0,8 | 0,9 | 0,9 | 41 de 64 | 53 de 64 |
+| Solo practicó crecer | 0,96 | 0,83 | 0,78 | 0,77 | 0 de 64 | 0 de 64 |
+
+Aquí dormirse resta: 41 en vez de 53. Sin el borde de fuera de las parcelas, el logotipo no sale ([`entrenamiento/placas/`](../../entrenamiento/placas/LEEME.md)).
+
+## Dónde falla
+
+- No se cura del todo. Tras la herida el parecido medio vuelve a 0,80, no al 0,91 de recién crecida, y solo 746 de 2.304 llegan a 0,90. Lo que no repone en los 120 pasos que pasa despierta se queda así.
+- Que dure no lo ha aprendido ella: es la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Se intentó cuatro veces que aprendiera a durar tanto, y no salió.
+- 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
+- El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64.
+- Las peores letras al final: logotipo 0,75, ¿ 0,79, r 0,79, C 0,79, c 0,80, e 0,81.
+- Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,73; con radio de 4 a 6, a 0,86.

@@ -1,19 +1,23 @@
 #!/usr/bin/env node
-// Escribe docs/en/RESULTS.md y docs/en/figures/ a partir de los documentos en español ya hechos.
+// Escribe docs/en/RESULTS.md, sus anexos, docs/en/results/, y docs/en/figures/ a partir de los
+// documentos en español ya hechos.
 // Traduce frase a frase con ingles.json; las cifras no están ahí: se toman del español y solo se
 // les cambia la forma (2.304 pasa a 2,304 y 0,79 a 0.79). Si aparece una frase nueva sin traducir,
 // falla y dice cuál.
-//   node herramientas/ingles.mjs [--mira | --faltan]
+//   node herramientas/ingles.mjs [--mira | --faltan | --sobran]
+// Las dos últimas escriben los pares que faltan en ingles.json y los que ya no se usan.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ruta, sinSello, texto } from '../pruebas/comun.mjs';
+import { ancla, ruta, sinSello, texto } from '../pruebas/comun.mjs';
 
 const frases = new Map(JSON.parse(texto('herramientas/ingles.json')));
 const NUMERO = /\d+(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
 export const inglesa = (n) => n.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.'));
 const faltan = new Set();
+const usadas = new Set();
 
-function traduce(t) {
+function traduce(texto) {
+  const t = texto.replaceAll('\u00a0', ' ');
   // Sin letras no hay nada que traducir: «49,5 %» pasa a «49.5%» y «1200» a «1,200»
   if (!/\p{L}/u.test(t))
     return t
@@ -22,6 +26,7 @@ function traduce(t) {
       .replace(/^\d{4,}$/, (n) => (+n).toLocaleString('en-US'));
   const cifras = [];
   const clave = t.replace(NUMERO, (n) => (cifras.push(inglesa(n)), '#'));
+  usadas.add(clave);
   const en = frases.get(clave);
   if (en === undefined) {
     faltan.add(clave);
@@ -43,15 +48,31 @@ const linea = (l) => {
       .split('|')
       .map((c) => (c.trim() ? ` ${traduce(c.trim())} ` : c))
       .join('|');
-  const [, marca, resto] = l.match(/^(#+ |- |)(.*)$/);
+  const [, marca, resto] = l.match(/^(#+ | *- |)(.*)$/);
+  // un apartado, en el índice: se traduce el título, y el enlace sale de él
+  const [, titulo, sitio] = resto.match(/^\[(.*)\]\(#(.*)\)$/) ?? [];
+  if (titulo && sitio === ancla(titulo))
+    return `${marca}[${traduce(titulo)}](#${ancla(traduce(titulo))})`;
   return marca + traduce(resto);
 };
-const enlaces = (s) =>
-  s.replaceAll('](figuras/', '](figures/').replace(/\]\(\.\.\/(?!en\/)/g, '](../../');
+/** El inglés está una carpeta más abajo: lo que sale de docs/ sube una más. */
+const enlaces = (s, subir) =>
+  s.replaceAll('figuras/', 'figures/').replaceAll(`](${subir}`, `](${subir}../`);
 
-const salidas = {
-  'docs/en/RESULTS.md': enlaces(texto('docs/RESULTADOS.md').split('\n').map(linea).join('\n')),
+const HOJAS = {
+  'docs/RESULTADOS.md': 'docs/en/RESULTS.md',
+  'docs/resultados/la-que-escribe.md': 'docs/en/results/the-writer.md',
+  'docs/resultados/la-que-anda.md': 'docs/en/results/the-walker.md',
+  'docs/resultados/la-que-dibuja.md': 'docs/en/results/the-drawer.md',
+  'docs/resultados/la-que-caza.md': 'docs/en/results/the-hunter.md',
+  'docs/resultados/repetido.md': 'docs/en/results/repeated.md',
 };
+const salidas = {};
+for (const [es, en] of Object.entries(HOJAS))
+  salidas[en] = enlaces(
+    texto(es).split('\n').map(linea).join('\n'),
+    '../'.repeat(es.split('/').length - 1),
+  );
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const sinEsc = (t) =>
   t
@@ -68,6 +89,14 @@ if (process.argv.includes('--faltan'))
   console.log(
     JSON.stringify(
       [...faltan].map((k) => [k, '']),
+      null,
+      1,
+    ),
+  );
+else if (process.argv.includes('--sobran'))
+  console.log(
+    JSON.stringify(
+      [...frases.keys()].filter((k) => !usadas.has(k)),
       null,
       1,
     ),

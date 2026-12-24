@@ -56,7 +56,8 @@ test(
 test('sketch-rnn: las redes de Google suman los números que se dicen', () => {
   const redes = Object.values(de('elegidas'));
   const total = suma(redes.map((r) => r.numeros)).toLocaleString('es');
-  for (const f of [`${DE}/LEEME.md`, 'docs/RESULTADOS.md']) assert.ok(texto(f).includes(total), f);
+  for (const f of [`${DE}/LEEME.md`, 'docs/resultados/la-que-dibuja.md'])
+    assert.ok(texto(f).includes(total), f);
 });
 
 const sinJuez = !hay('python3', '-c', 'import numpy')
