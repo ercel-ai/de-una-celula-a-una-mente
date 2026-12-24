@@ -21,7 +21,7 @@ class Denso extends Motor {
       if (n === 'ec.weight') this.f(9, w.length).set(w);
       else if (s && n.endsWith('weight')) {
         this.en(e.buf(4), w.length).set(w);
-        this.en(e.buf(4) + 576 * 192 * 4, f).fill(1);
+        this.en(e.buf(4) + 3 * (process.env.ANCHO || 256) ** 2 * 4, f).fill(1);
         e.carga(s[0], s[1], f);
       } else this.vector(n, w);
     }

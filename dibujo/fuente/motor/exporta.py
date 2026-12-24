@@ -6,7 +6,7 @@ AQ=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(os
 import numpy as np, torch
 from clases import EN,ES,ART
 ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-NH,CTX=6,160
+CTX=160
 def es_matriz(n,v): return v.ndim==2 and v.shape[0]>4 and n!="ex.weight"   # hp, ep y ex son diminutas y sensibles: van en float32
 def cuantiza(W,bits=6,pasos=36):
     """Enteros simétricos ±(2^(bits-1)-1) y una escala por fila, la que minimiza el error cuadrático."""
@@ -21,9 +21,9 @@ def cuantiza(W,bits=6,pasos=36):
     return q.to(torch.int8).numpy(),esc.float().numpy()
 def entradas(e,ruta=os.path.join(AQ,"calib.pt")):
     """Matriz de covarianza de lo que entra en cada capa, medida con unos lotes de calibración (pruebas/calib.py)."""
-    from red import Red
+    from red2 import Red
     if not os.path.exists(ruta): print("sin",ruta,"-> redondeo simple"); return {}
-    R=Red(); R.load_state_dict(e); H={}
+    R=Red(e['nf.g'].shape[0],sum(k.endswith('qkv.weight') for k in e)); R.load_state_dict(e,strict=False); H={}
     def gancho(n):
         def f(m,x): x=x[0].reshape(-1,x[0].shape[-1]).float(); H[n]=H.get(n,0)+(x.T@x).double()
         return f
@@ -42,13 +42,15 @@ def lee(ruta):
     """Punto de control: .pt de entrena.py o .bin (DIBP) del entrenador en C++."""
     b=open(ruta,"rb").read(4)
     if b!=b"DIBP": return torch.load(ruta,map_location="cpu",weights_only=False)
-    import struct; from red import Red
-    b=open(ruta,"rb").read(); *c,n=struct.unpack_from("<4di",b,4); o=40; r={}; F=Red().state_dict()
+    import struct; from red2 import Red
+    b=open(ruta,"rb").read(); *c,n=struct.unpack_from("<4di",b,4); o=40; r={}
     for _ in range(n):
-        l,f,k=struct.unpack_from("<3i",b,o); o+=12; s=b[o:o+l].decode(); o+=l; r[s]=torch.from_numpy(np.frombuffer(b,np.float32,f*k,o).copy()).reshape(F[s].shape); o+=4*f*k
-    assert set(r)==set(F); return dict(ema={k:r[k] for k in F},vistos=int(c[0]),fichas=int(c[1]))
+        l,f,k=struct.unpack_from("<3i",b,o); o+=12; s=b[o:o+l].decode(); o+=l; r[s]=torch.from_numpy(np.frombuffer(b,np.float32,f*k,o).copy()).reshape(f,k); o+=4*f*k
+    F=Red(r['nf.g'].shape[1],sum(x.endswith('qkv.weight') for x in r)).state_dict(); F={k:v for k,v in F.items() if k in r or k[:3] not in ('eq.','hq.')}; assert set(r)==set(F); r={k:r[k].reshape(F[k].shape) for k in r}
+    return dict(ema={k:r[k] for k in F},vistos=int(c[0]),fichas=int(c[1]))
 def carga(ruta):
     d=lee(ruta)["ema"]; r={k:v.float() for k,v in d.items()}
+    if 'eq.weight' in r: r['ec.weight']=r['ec.weight']+r.pop('eq.weight')[1:2]   # en la página siempre se pide un dibujo bueno
     for k in ("ec.weight","hc.weight","hc.bias"): # puntos de control de prueba con menos clases
         if r[k].shape[0]<len(EN): z=torch.zeros(len(EN),*r[k].shape[1:]); z[:len(r[k])]=r[k]; r[k]=z
     return r
@@ -75,7 +77,7 @@ def escribe(ruta,e,info=None):
             q,s=enteros(k,v,6,H); Q.append(q.reshape(-1)); qm.append([k,*q.shape]); F.append(s); fm.append([k+".esc",len(s)])
         else: a=v.numpy().astype("<f4").reshape(-1); F.append(a); fm.append([k,*(v.shape or (1,))])
     t=np.frombuffer(ABC.encode(),np.uint8); q="".join(t[(x.astype(int)+31)].tobytes().decode() for x in Q)
-    d=e["nf.g"].shape[0]; cfg=dict(d=d,nl=sum(k.endswith("qkv.weight") for k in e),nh=NH,mlp=e["bl.0.a.weight"].shape[0],nc=len(EN),ctx=CTX)
+    d=e["nf.g"].shape[0]; cfg=dict(d=d,nl=sum(k.endswith("qkv.weight") for k in e),nh=d//32,mlp=e["bl.0.a.weight"].shape[0],nc=len(EN),ctx=CTX)
     D=dict(cfg=cfg,qm=qm,fm=fm,f=base64.b64encode(np.concatenate(F).astype("<f4").tobytes()).decode(),q=q)
     j=lambda x: json.dumps(x,ensure_ascii=False,separators=(",",":"))
     with open(ruta,"w",encoding="utf-8") as h:

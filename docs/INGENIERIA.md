@@ -37,13 +37,15 @@ Cuatro redes pequeñas y, alrededor de cada una, las decisiones que hacen que ba
 
 ## La que dibuja
 
-`dibujo/fuente/`. Un transformer de 6 capas y 192 de ancho que lee un dibujo punto a punto y decide el siguiente.
+`dibujo/fuente/`. Un transformer de 6 capas y 256 de ancho que lee un dibujo punto a punto y decide el siguiente.
 
 - **Una sola red para mirar y para dibujar.** Unas veces entrena sabiendo qué es el dibujo y otras no. A ciegas, adivina. Con una idea dada, la dibuja. Tu trazo se lee una vez y los cientos de finales parten de esa misma lectura.
-- **Entrenador propio** (`entrenador/`). C++ para una red y un procesador concretos: matrices con AMX en 16 bits, el resto en AVX-512, los dibujos seguidos y sin relleno. Las derivadas se compararon con las de PyTorch en 32 bits (ver [LIMITES.md](LIMITES.md)).
-- **Seis bits por número** (`motor/exporta.py`). Al redondear cada número se corrigen los que faltan de la fila, según lo que de verdad entra en cada capa. La red baja de 10 MB a 2,7, contando que la página la lleva como texto.
+- **Entrenador propio** (`entrenador/`). C++ para una red y un procesador concretos: matrices con AMX en 16 bits, el resto en AVX-512, los dibujos seguidos y sin relleno. Las derivadas de la primera red se compararon con las de PyTorch en 32 bits (ver [LIMITES.md](LIMITES.md)).
+- **Aprender qué es un buen dibujo** (`noche/`). Los garabatos de internet son buenos y malos, y la primera red los imitaba a todos. Revisores de IA, no personas, pusieron nota a 39.552 dibujos a ciegas. Una red aparte aprendió a puntuar como ellos (una correlación de 0,74 con notas que no había visto) y puntuó los 20,2 millones de aprender. La que dibuja se entrena viendo esa marca en tres de cada cuatro dibujos, y así después se le puede pedir uno bueno.
+- **Practicar con lo suyo** (`noche/ronda.sh`). Termina miles de comienzos muchas veces, la otra red los puntúa y sigue aprendiendo con los mejores, mezclados con los de personas. De esos solo cuenta lo que añadió ella. Son dos vueltas y 1.252.361 finales.
+- **Seis bits por número** (`motor/exporta.py`). Al redondear cada número se corrigen los que faltan de la fila, según lo que de verdad entra en cada capa. La red baja de 17,7 MB a 4,6, contando que la página la lleva como texto.
 - **Motor en C** (`motor/motor.c`). Aritmética de 8 bits en WebAssembly, con cuatro versiones según lo que tenga el procesador. Las cuatro dan los mismos bits de salida, así que un dibujo con la misma semilla sale igual en todas partes.
-- **Se juzga antes de enseñar.** De sus ideas favoritas hace varios dibujos, los vuelve a leer sin saber qué eran y enseña el que mejor reconoce, contando también que esté acabado.
+- **Se juzga antes de enseñar** (`motor/trabajador.js`, `Busca`). En cada punto dice qué nota espera que tenga el dibujo cuando lo acabe. Con eso empieza 48 de su idea favorita, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. Los ocho con mejor nota los vuelve a leer enteros sin saber qué eran, y suma a la nota lo que los reconoce. Solo con la nota salían dibujos bonitos que no se entendían.
 
 ## La que caza
 

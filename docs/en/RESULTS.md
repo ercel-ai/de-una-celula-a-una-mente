@@ -198,61 +198,65 @@ The last column is misleading: the gait with 13 numbers reaches that speed almos
 
 | What it has seen | Top-1 (%) | Top-3 (%) |
 |---|---|---|
-| with 15% of the drawing | 19.4 | 37.1 |
-| with 25% of the drawing | 30.6 | 51.8 |
-| with 50% of the drawing | 54.5 | 76.5 |
-| with 75% of the drawing | 74.2 | 90.5 |
-| with 100% of the drawing | 80.8 | 94 |
+| with 15% of the drawing | 20 | 37.8 |
+| with 25% of the drawing | 31.2 | 53 |
+| with 50% of the drawing | 55.7 | 77.5 |
+| with 75% of the drawing | 75.8 | 91.3 |
+| with 100% of the drawing | 82.2 | 94.7 |
 
-**Searching a million stored drawings for the ones most like what has been drawn so far.** 5,120 exam drawings per row. 4,000 drawings of each thing, from the same ones the network was trained on, as 28x28-pixel pictures. The search keeps the best result of a vote among the 20 or the 50 closest; trusting only the closest one does worse. It is a simple search, not the best possible one. The network stores no drawings: it takes up 1.9 MB.
+**Searching a million stored drawings for the ones most like what has been drawn so far.** 5,120 exam drawings per row. 4,000 drawings of each thing, from the same ones the network was trained on, as 28x28-pixel pictures. The search keeps the best result of a vote among the 20 or the 50 closest; trusting only the closest one does worse. It is a simple search, not the best possible one. The network stores no drawings: it takes up 3.3 MB.
 
 | What it has seen | The network (%) | Searching for the closest (%) |
 |---|---|---|
-| with 15% of the drawing | 19.1 | 6.9 |
-| with 25% of the drawing | 30.9 | 13.2 |
-| with 50% of the drawing | 53.8 | 29.2 |
-| with 75% of the drawing | 74.5 | 42.5 |
-| with 100% of the drawing | 80.9 | 48.8 |
+| with 15% of the drawing | 19.9 | 6.9 |
+| with 25% of the drawing | 31.7 | 13.2 |
+| with 50% of the drawing | 54.9 | 29.2 |
+| with 75% of the drawing | 75.8 | 42.5 |
+| with 100% of the drawing | 81.9 | 48.8 |
 
 **The drawings Google discarded.** The exam only uses drawings that Google's game recognised when they were made. The ones it did not recognise (7 out of every 100) were removed before training. It gets far fewer of those right. 5,120 drawings per row.
 
 | What it has seen | Top-1 (%) | Top-3 (%) |
 |---|---|---|
-| with 15% of the drawing | 7.1 | 15.1 |
-| with 25% of the drawing | 10.5 | 21.7 |
-| with 50% of the drawing | 19.1 | 35.2 |
-| with 75% of the drawing | 25.2 | 42.4 |
-| with 100% of the drawing | 26.6 | 43.4 |
+| with 15% of the drawing | 7.5 | 15.3 |
+| with 25% of the drawing | 11.2 | 22.5 |
+| with 50% of the drawing | 20 | 36.3 |
+| with 75% of the drawing | 26.4 | 43.5 |
+| with 100% of the drawing | 27.8 | 44.2 |
 
 ### What happens when each decision is removed
 
 | Decision | With | Without | Unit | Cases |
 |---|---|---|---|---|
-| Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point. | 325 | 7.7 | drawings per second | median of five alternating batches |
-| Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best. | 82.3 | 43.7 | % of drawings another AI recognises | 1,024 |
+| Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point. | 144 | 3.9 | drawings per second | median of five alternating batches |
+| Marking itself. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without knowing what it meant to draw, and lowers the mark of those that not even it recognises. | 82.1 | 64.7 | % of drawings another AI recognises | 1,024 |
+| Teaching it what a good drawing is. AI reviewers, not people, marked 39,552 drawings. Another network learned to mark like them and scored the 20.2 million used for learning and 1,252,361 endings by the network itself, which practised on the best. | 93 | 40 | % of drawings that do not come out weak | 128 |
 | Its own training program in C++, with gradients written by hand for this network and this processor. | 2,046 | 813 | drawings read per second |  |
 
 *Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at 2.1 GHz with the same engine the page uses, 24 drawings at a time.
 
-*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. When choosing, we also used to reward drawings that came out "natural", and the judge recognised fewer. That rule was removed after looking at these same drawings, so they are not independent of the decision; in each half taken separately the gain is the same: from 75 to 82 and from 76 to 83. The page makes 32 attempts at its favourite idea if the device has six cores or more, and between 16 and 24 if it has fewer.
+*Marking itself. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without knowing what it meant to draw, and lowers the mark of those that not even it recognises.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The judge did not train the network. It did warn us of a mistake: when it chose by its own mark alone, the judge recognised 75.1, and that is why it now looks at them again. The page starts 48 drawings of its favourite idea if the device has six cores or more, and 32 if it has fewer.
 
-*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482. At first we measured 5.5 times: PyTorch had not been tuned. The gradients of the two programs are not identical: the median difference is 2%.
+*Teaching it what a good drawing is. AI reviewers, not people, marked 39,552 drawings. Another network learned to mark like them and scored the 20.2 million used for learning and 1,252,361 endings by the network itself, which practised on the best.* 32 beginnings that whoever trained the network had never seen, 16 by people and 16 made for the test, finished four times each. The conditions for calling it better were written before the network existed. Three AI reviewers give the marks: from 1.23 to 2.46 on average. With the two endings side by side, they choose the current one 359 times out of 384. Everything that changed counts: the network, which is larger, and the way of choosing. What does not improve is being recognised: the judge that only sees the picture goes from 90.6 to 92.2 out of every 100, which with 128 drawings is a tie. What it draws worst is bicycles. They are AI reviewers, like the ones that guided it: we have not measured whether people like it better.
+
+*Its own training program in C++, with gradients written by hand for this network and this processor.* Measured with the first network, the one with 2.6 million parameters. Median of three alternating rounds, one at a time, on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482. At first we got 5.5 times: PyTorch had not been tuned enough. The gradients of the two programs are not identical: they differ by a median of 2%.
 
 | Attempts | Drawings the judge recognises (%) |
 |---|---|
-| 1 | 43.7 |
-| 4 | 66.7 |
-| 16 | 80.5 |
-| 32 | 82.3 |
-| 64 | 86.4 |
+| 1 | 64.7 |
+| 4 | 79.5 |
+| 16 | 79.7 |
+| 32 | 82 |
+| 48 | 82.1 |
+| 64 | 84.1 |
 | the ones made by people | 80.1 |
 
-The judge is another network, with 1,618,016 parameters, trained separately. It only sees a picture of the finished drawing, and its top-1 accuracy on drawings made by people is 79.8% (25,600 drawings). The judge found a mistake of ours: when choosing, we also rewarded drawings that came out "natural", and that made it worse. With that rule removed, from 75 to 82 out of every 100.
+The judge is another network, with 1,618,016 parameters, trained separately. It only sees a picture of the finished drawing, and it is right on 79.8% of 25,600 drawings made by people. The judge found a mistake of ours: when choosing only by the mark the network gives itself, some drawings looked pretty and nobody could tell what they were. Now it looks at them again too: from 75.1 to 82.1 out of every 100.
 
 ### Where it fails
 
-- With the whole drawing it gets 19 out of 100 wrong.
-- What it recognises worst, with the whole drawing: bear (23 out of 100), potato (31 out of 100), dog (32 out of 100). It mixes them up with things that are drawn almost the same way.
+- With the whole drawing it gets 18 out of 100 wrong.
+- What it recognises worst, with the whole drawing: bear (32 out of 100), jumper (33 out of 100), violin (36 out of 100). It mixes them up with things that are drawn almost the same way.
 
 ## The hunter
 
@@ -335,7 +339,7 @@ Done on 23 December 2026, from 18:25 to 20:40 (UTC), on four Xeon cores at 2.8 G
 - The hunter, how many futures it imagines before moving. 10 new worlds (seed 2026), 16 games in each: with 1, 10, 40, 200 and 600 futures it wins 9, 60, 116, 149 and 158 of 160.
 - The hunter, without the rule against repeating a situation: 125 of 160 instead of 149. 200 futures, the same 10 worlds and the same perfect prey with and without the rule.
 - The walker, 192 bodies per case, with the engine rebuilt from source: the whole exam file comes out identical byte for byte.
-- The drawer. The exam of 5,120 drawings, repeated from Google's data downloaded again: all three results files come out identical byte for byte. The one of 25,600, repeated with the code and the weights in this repository: all four files, identical too.
+- The drawer. With the current network and from this repository, on 24 December: the exam of 25,600 drawings gives all four files identical byte for byte, and the two networks of the blind test draw the same 256 endings again, point by point. With its memory it makes 118.5 drawings per second here, and without it, 3.2. For the first network, the exam of 5,120 was repeated from Google's data downloaded again, and so was the one of 25,600: identical too.
 
 ## Trained again from scratch
 

@@ -2,7 +2,7 @@
 
 | fichero | qué es |
 |---|---|
-| `../../pesos.js` | `const RED_DIBUJO={ES,ART,formas,datos,pesos()}`. 2,67 MB, un carácter base64 por peso |
+| `../../pesos.js` | `const RED_DIBUJO={ES,ART,formas,datos,pesos()}`. 4,56 MB, un carácter base64 por peso |
 | `wasm.js` | `const WASM_DIBUJO="…"`: cuatro versiones del motor separadas por comas (206 kB en total) |
 | `trabajador.js` | código del Web Worker (y la clase `Motor`, usable también suelta) |
 | `trazo.js` | `fichasDeTrazos(trazos,{tol,max,abierto})` |
@@ -14,7 +14,7 @@
 ## Pesos
 
 `RED_DIBUJO.pesos()` devuelve `{"bl.0.qkv.weight":Float32Array,…}` con todos los tensores (los de matriz, ya multiplicados por la escala
-de su fila) y deja sus formas en `RED_DIBUJO.formas` (`{"bl.0.qkv.weight":[576,192],…}`). Nombres y orden de filas son los de PyTorch.
+de su fila) y deja sus formas en `RED_DIBUJO.formas` (`{"bl.0.qkv.weight":[768,256],…}`). Nombres y orden de filas son los de PyTorch.
 `RED_DIBUJO.datos` es lo que se le pasa al trabajador, tal cual.
 
 ## Arranque
@@ -99,5 +99,5 @@ acabado se convierte en un guion mínimo).
 - Activaciones a 8 bits con escala por ficha; residuo, normas y softmax en float32. Caché de claves y valores en i8: 0,37 MB por rama.
 - Cuatro versiones con los mismos bits de salida, elegidas al arrancar: `relajado` (producto escalar i8: VNNI o ARM), `madd`
   (x86 sin VNNI), `dot16` (x86 sin SIMD relajado) y `mul16` (ARM sin SIMD relajado).
-- Las formas de la red (192, 6 capas, 6 cabezas, 576, 256 clases, 160 fichas) están fijas en `motor.c`; si cambian, se cambian los `#define`
+- Las formas de la red (256 de ancho, 6 capas, 8 cabezas, 768, 256 clases, 160 fichas) están fijas al compilar: el ancho y las capas los pone `compila.sh` (`ANCHO=256 CAPAS=6`) y tienen que ser los de los pesos
   y la comprobación del constructor de `Motor`.

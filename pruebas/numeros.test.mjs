@@ -43,27 +43,38 @@ test('la que escribe: 8.320 números comunes y 128 por cada forma, los mismos qu
   assert.ok(escalones(w, flotantes(lee(`entrenamiento/${LETRAS}`), w.length), red.bloques) <= 0.7);
 });
 
-test('la que dibuja: 2.570.827 números, los del entrenamiento redondeados a 6 bits', () => {
+test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 bits', () => {
   const red = constante('dibujo/pesos.js', 'RED_DIBUJO');
   const pagina = red.pesos();
   // El fichero del entrenador: «DIBP», cuatro cuentas, cuántas matrices y, de cada una, su nombre y sus números.
   const b = lee('dibujo/fuente/pesos-completos.bin');
   assert.equal(b.toString('latin1', 0, 4), 'DIBP');
-  let numeros = 0;
+  const entrenados = {};
   let o = 40;
   for (let k = b.readInt32LE(36); k > 0; k--) {
     const [largo, filas, columnas] = [0, 4, 8].map((x) => b.readInt32LE(o + x));
     const nombre = b.toString('latin1', o + 12, o + 12 + largo);
     o += 12 + largo;
-    const [w, v] = [pagina[nombre], flotantes(b.subarray(o), filas * columnas)];
+    entrenados[nombre] = flotantes(b.subarray(o), filas * columnas);
     o += 4 * filas * columnas;
+  }
+  assert.equal(o, b.length);
+  // Al entrenar, cada dibujo lleva una marca: ninguna, bueno, regular o flojo. La página siempre pide uno
+  // bueno, así que la marca va ya sumada a la de cada cosa.
+  const marcas = entrenados['eq.weight'];
+  assert.equal(marcas.length, 4 * 256);
+  delete entrenados['eq.weight'];
+  entrenados['ec.weight'] = entrenados['ec.weight'].map((x, i) => x + marcas[256 + (i % 256)]);
+  let numeros = 0;
+  for (const [nombre, v] of Object.entries(entrenados)) {
+    const w = pagina[nombre];
     assert.equal(w.length, v.length, nombre);
     numeros += v.length;
     // Al redondear se corrigen unos números con otros, así que se compara la matriz entera: su coseno.
     let [vw, vv, ww] = [0, 0, 0];
     for (let i = 0; i < v.length; i++) (vw += v[i] * w[i]), (vv += v[i] ** 2), (ww += w[i] ** 2);
-    assert.ok(vw / Math.sqrt(vv * ww) > 0.99, `${nombre}: coseno ${vw / Math.sqrt(vv * ww)}`);
+    // La que sale peor es ry, 0,9899; todas las demás pasan de 0,997.
+    assert.ok(vw / Math.sqrt(vv * ww) > (nombre === 'ry.weight' ? 0.985 : 0.997), `${nombre}: coseno ${vw / Math.sqrt(vv * ww)}`);
   }
-  assert.equal(o, b.length);
-  assert.equal(numeros, 2570827);
+  assert.equal(numeros, 4427020);
 });

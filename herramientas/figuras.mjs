@@ -76,7 +76,7 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
   const anda = cuerpo.curva[0];
   paneles.push(['Anda', { series: [{ x: anda.x, y: anda.y, c: AZUL }], ejex: 'minutos', ejey: '% de la velocidad pedida, mientras practica', ymax: 100, marcasY: [0, 50, 100], marcasX: [0, 10, 20, 30, 40], final: (v) => `${es(v)} %` }]);
   const imagina = [dibujo.curva].flat()[0];
-  paneles.push(['Dibuja', { series: [{ x: imagina.x, y: imagina.y, c: AZUL }], ejex: 'minutos', ejey: '% de aciertos, tras cada punto del dibujo', ymax: 60, marcasY: [0, 20, 40, 60], marcasX: [0, 20, 40, 60, 80], xmax: 80, final: (v) => `${es(v)} %` }]);
+  paneles.push(['Dibuja', { series: [{ x: imagina.x, y: imagina.y, c: AZUL }], ejex: 'minutos', ejey: '% de aciertos, tras cada punto del dibujo', ymax: 60, marcasY: [0, 20, 40, 60], marcasX: [0, 50, 100, 150, 200], xmax: 207, final: (v) => `${es(v)} %` }]);
   if (decide.curva) {
     const c = [decide.curva].flat()[0];
     const tope = +c.ejey.match(/ de (\d+)/)[1];

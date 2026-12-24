@@ -2,7 +2,7 @@
 const C = require('./comun.js'),
   fs = require('fs'),
   [pa, de] = process.argv.slice(2).map(Number),
-  { m } = C.abre(__dirname + '/../../../pesos.js'),
+  { m } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js'),
   F = [0.15, 0.25, 0.5, 0.75, 1],
   o = [];
 C.examen().forEach((d, i) => {

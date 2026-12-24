@@ -29,6 +29,7 @@ let pinza = null;
 const tocaVisitante = () => {
   if (!mano) {
     mano = true;
+    if (peli) trazando = false;
     peli = null;
     solo = false;
     sec.classList.add('dibujo-lista');
@@ -294,13 +295,14 @@ const tTodo = () => {
 const INFO = RED_DIBUJO.info || {};
 $('panel').innerHTML =
   `<button type="button" class="dibujo-cierra">Cerrar</button><h2>Lo que está pensando</h2><ol></ol>
+<p>Lo que más se dibuja, como una casa o una cara, cuenta 2,5 veces más. Eso lo hemos puesto a mano: aprendió de tantos graneros como casas.</p>
 <label for="dibujo-temp">Imaginación</label><input id="dibujo-temp" type="range" min="0.2" max="1.4" step="0.02" value="0.62"><div class="dibujo-extremos"><span>Va a lo seguro</span><span>Delira</span></div>
 <div class="dibujo-prueba"><h3>Ponla a prueba</h3><p>Sin memoria relee todo para poner cada punto. En el examen ve medio dibujo de otra persona, que nunca ha visto, y tiene que decir qué es.</p><button type="button" data-q="sin">Quítale la memoria</button><button type="button" data-q="examen">Examínala aquí</button></div>
 <h3>Qué está pasando</h3>
 <p>La red dibuja como tú: decide dónde va la punta del lápiz, un punto detrás de otro. No busca dibujos ni los copia. No tiene ninguno guardado.</p>
-<p>De sus ideas favoritas hace varios dibujos. Luego los mira sin saber qué eran y te enseña el que mejor reconoce.</p>
+<p>De sus ideas favoritas empieza varios dibujos. A medias ya nota cuáles van mal y los deja. A los que acaba les pone nota, vuelve a mirar los ocho mejores como si no supiera qué son, y te enseña el que mejor queda y se entiende.</p>
 <p>La luz azul del centro es su duda: los sitios a los que cree que puede ir la línea. Cuando se decide, la luz se recoge. Las células tuyas que se encienden son las que está mirando en ese momento.</p>
-<dl><div><dt>Dibujos imaginados en tu pantalla</dt><dd data-c="im">0</dd></div><div><dt>Puntos decididos, uno a uno</dt><dd data-c="pu">0</dd></div><div><dt>Puntos por segundo que decide tu aparato</dt><dd data-c="ve">0</dd></div><div><dt>Números que tiene la red</dt><dd>${miles(INFO.numeros || 0)}</dd></div></dl>
+<dl><div><dt>Dibujos empezados en tu aparato</dt><dd data-c="im">0</dd></div><div><dt>Puntos decididos, uno a uno</dt><dd data-c="pu">0</dd></div><div><dt>Puntos por segundo que decide tu aparato</dt><dd data-c="ve">0</dd></div><div><dt>Números que tiene la red</dt><dd>${miles(INFO.numeros || 0)}</dd></div></dl>
 <h3>Cómo se ha hecho</h3>
 <p>${INFO.historia || ''}</p>${INFO.nota || ''}
 <p class="dibujo-cred">Aprendió de <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw!</a>, garabatos de gente de todo el mundo reunidos por Google (licencia CC BY 4.0). La idea de una red que continúa dibujos es de Ha y Eck, <a href="https://arxiv.org/abs/1704.03477">sketch-rnn</a> (2017), y el tipo de red, de Vaswani y otros (2017). Son nuevos la red, su entrenamiento, el motor que la mueve en tu navegador y esta escena.</p>`;
@@ -402,7 +404,7 @@ cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
 
 let tInt = 0;
 const cambiaIntentos = (v) => {
-  mente.intentos = Math.round(lim(v, 1, 64));
+  mente.intentos = Math.round(lim(v, 1, mente.ramas));
   clearTimeout(tInt);
   tInt = setTimeout(() => {
     exa?.acaba();
@@ -419,9 +421,11 @@ const cambiaIntentos = (v) => {
     percibe(true);
     reposo = 0;
     di(
-      mente.intentos > 1
-        ? `Hace hasta ${cuantos(mente.intentos)} dibujos de cada idea.<br>Enseña el que mejor reconoce al releerlo.`
-        : 'Un solo intento por idea.<br>Enseña lo primero que le sale.',
+      mente.intentos > 7
+        ? `Empieza ${cuantos(mente.intentos)} dibujos de su idea favorita.<br>Deja a medias los que van mal.`
+        : mente.intentos > 1
+          ? `Hace ${cuantos(mente.intentos)} dibujos de su idea favorita.<br>Enseña el que mejor nota se pone.`
+          : 'Un solo intento por idea.<br>Entre sus ideas, enseña la que mejor le sale.',
     );
   }, 160);
 };
@@ -600,13 +604,13 @@ const api = {
       },
     },
     {
-      titulo: 'Se relee antes de enseñarte nada',
-      fichero: 'dibujo/fuente/pieza/p_mente_real.js',
+      titulo: 'Se pone nota antes de enseñarte nada',
+      fichero: 'dibujo/fuente/pieza/p_mente_real.js y dibujo/fuente/motor/trabajador.js',
       texto: CODIGO_DIBUJO.juicio,
       mando: {
         busca: 'intentos=32',
         min: 1,
-        max: 64,
+        max: mente.ramas,
         paso: 1,
         valor: mente.intentos,
         pon(v) {

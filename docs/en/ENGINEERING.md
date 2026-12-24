@@ -37,13 +37,15 @@ Four small networks and, around each one, the decisions that make so little be e
 
 ## The drawer
 
-`dibujo/fuente/`. A transformer with 6 layers and a width of 192 that reads a drawing point by point and decides the next one.
+`dibujo/fuente/`. A transformer with 6 layers and a width of 256 that reads a drawing point by point and decides the next one.
 
 - **One network for looking and for drawing.** Sometimes it trains knowing what the drawing is and sometimes not. Blind, it guesses. Given an idea, it draws it. Your stroke is read once and the hundreds of endings start from that same reading.
-- **Our own trainer** (`entrenador/`). C++ for one specific network and processor: matrices with AMX in 16 bits, the rest in AVX-512, drawings packed one after another with no padding. The gradients were compared with those of PyTorch in 32 bits (see [LIMITS.md](LIMITS.md)).
-- **Six bits per parameter** (`motor/exporta.py`). As each parameter is rounded, the ones left in its row are corrected, according to what really goes into each layer. The network goes down from 10 MB to 2.7, counting that the page carries it as text.
+- **Our own trainer** (`entrenador/`). C++ for one specific network and processor: matrices with AMX in 16 bits, the rest in AVX-512, drawings packed one after another with no padding. The gradients of the first network were compared with those of PyTorch in 32 bits (see [LIMITS.md](LIMITS.md)).
+- **Learning what a good drawing is** (`noche/`). Scribbles from the internet are good and bad, and the first network imitated them all. AI reviewers, not people, marked 39,552 drawings blind. A separate network learned to mark like them (a correlation of 0.74 with marks it had not seen) and scored the 20.2 million used for learning. The drawer is trained seeing that label on three out of every four drawings, so afterwards it can be asked for a good one.
+- **Practising on its own work** (`noche/ronda.sh`). It finishes thousands of beginnings many times, the other network scores them, and it goes on learning from the best, mixed with people's drawings. Of those, only the part it added counts. That is two rounds and 1,252,361 endings.
+- **Six bits per parameter** (`motor/exporta.py`). As each parameter is rounded, the ones left in its row are corrected, according to what really goes into each layer. The network goes down from 17.7 MB to 4.6, counting that the page carries it as text.
 - **Engine in C** (`motor/motor.c`). 8-bit arithmetic in WebAssembly, with four versions depending on what the processor has. All four give the same output bits, so a drawing with the same seed comes out the same everywhere.
-- **It judges itself before showing.** It makes several drawings of its favourite ideas, reads them again without knowing what they were, and shows the one it recognises best, also taking into account that it is finished.
+- **It judges itself before showing** (`motor/trabajador.js`, `Busca`). At every point it says what mark it expects the drawing to get once finished. With that it starts 48 of its favourite idea, drops the least promising halfway and follows the most promising along several paths. It reads the eight with the best marks again in full, without knowing what they were, and adds to the mark how well it recognises them. With the mark alone, it chose pretty drawings that nobody could make out.
 
 ## The hunter
 

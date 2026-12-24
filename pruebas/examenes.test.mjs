@@ -96,7 +96,7 @@ test('la que dibuja: 512 dibujos que no ha visto, con el motor y los pesos de la
   }
   assert.equal(n, 512);
   const pct = bien.map((x) => (100 * x) / n);
-  // el examen de 25.600 da 30,6, 54,5 y 80,8 %; con 512 el azar mueve unos 6 puntos
+  // el examen de 25.600 da 31,2, 55,7 y 82,2 %; con 512 el azar mueve unos 6 puntos
   [22, 46, 73].forEach((min, q) => assert.ok(pct[q] >= min, `con el ${cortes[q] * 100} % del dibujo acierta el ${pct[q].toFixed(1)} %`));
 });
 

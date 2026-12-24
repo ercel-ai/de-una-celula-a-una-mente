@@ -1,0 +1,9 @@
+{'intentos': 1, 'bien': 663, 'valor': 64.7, 'puntos': 49} 0.538 los deja como están 0
+{'intentos': 4, 'bien': 814, 'valor': 79.5, 'puntos': 196} 0.683 los deja como están 0
+{'intentos': 16, 'bien': 816, 'valor': 79.7, 'puntos': 365} 0.696 los deja como están 0
+{'intentos': 32, 'bien': 840, 'valor': 82.0, 'puntos': 730} 0.719 los deja como están 0
+{'intentos': 48, 'bien': 841, 'valor': 82.1, 'puntos': 1095} 0.73 los deja como están 0
+{'intentos': 64, 'bien': 861, 'valor': 84.1, 'puntos': 1459} 0.737 los deja como están 0
+sin terminar 2.5
+los de las personas 80.1
+48 contra 1, emparejados 226 48 | juez en 25.600 79.8

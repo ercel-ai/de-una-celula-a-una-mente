@@ -47,10 +47,10 @@ mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:
 mkdir -p web && cp ../*.js web/
 for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.csv; done
 
-# The drawer: 25,600 drawings (about 3 minutes on each of four cores)
+# The drawer: 25,600 drawings (around a minute on four cores)
 mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
-for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/examen/25600/ex$i.json; done   # says nothing: they are identical
+for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # says nothing: they are identical
 ```
 
 ## Training from scratch
@@ -75,4 +75,6 @@ g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba
 
 The third one, with long memory and no damage, goes on from the same point: `cp nca46 nca46m && ./corre_m.sh` writes `m.bin`.
 
-**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh`) and train for 78 minutes. `motor/exporta.py` rounds them for the page. Exact commands in `dibujo/registros/ORDENES.md`.
+**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh`) and train: 3 hours and 27 minutes in three stages, with another network that gives marks in between. `motor/exporta.py` rounds the weights for the page. The commands, one by one and with their seeds, are in [`dibujo/fuente/noche/LEEME.md`](../../dibujo/fuente/noche/LEEME.md). The reviewers' 39,552 marks are in `dibujo/registros/noche/valoraciones.json.gz`, so there is no need to ask for them again. The weights of the network that gives the marks and of the picture judge are not included: they have to be trained again, 37 and 8 minutes.
+
+The blind test against the first network can be counted again, and drawn again, with the commands in [`resultados/a-ciegas/`](../../resultados/a-ciegas/LEEME.md).

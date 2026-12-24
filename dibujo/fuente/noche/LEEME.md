@@ -1,0 +1,66 @@
+# La noche del 23 al 24: programas y órdenes
+
+Cómo se pasó de la primera red a la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
+
+El entrenador toma su semilla del reloj: repetirlo da una red parecida, no la misma. Las semillas de los comienzos y de las hojas son fijas y van en cada orden.
+
+## 1. Valorar
+
+```
+python3 arranques.py ar1.json 1 3400 1300 300      # salida, semilla, cuántos de cada tipo
+node termina.js ar1.json te$k.json pesos-primera.js 4 $k 4        # k de 0 a 3, a la vez
+python3 hojas.py hojas1 11 ar1.json te0.json te1.json te2.json te3.json   # 11: semilla del reparto
+python3 junta_notas.py votos.jsonl hojas1 lab1.json
+python3 arranques.py ar2.json 2 4900 560 260 ; node termina.js ar2.json tf$k.json pesos-primera.js 6 $k 4 ; python3 hojas.py hojas2 22 ar2.json tf?.json
+python3 arranques.py ar3.json 4243 1500 1400 640 ; node termina2.js ar3.json tg$k.json red-a-medias.js $k 2 .62 24 ; python3 hojas.py hojas3 33 tg0.json tg1.json ar3.json
+python3 arranques.py ar4.json 5151 1000 1250 850 ; node termina2.js ar4.json th$k.json red-a-medias.js $k 2 .62 24 ; SOLOB=1 node termina2.js ar4.json ti$k.json red-a-medias.js $k 2 .62 24
+python3 hojas.py hojas4 44 th0.json th1.json ti0.json ti1.json ar4.json ; python3 une4.py
+```
+
+Las 39.552 valoraciones, con el dibujo de cada una: `registros/noche/valoraciones.json.gz`. Cada hoja la miran revisores de IA con las instrucciones de la escala de 0 a 3.
+
+## 2. La red que pone nota
+
+```
+python3 maestro.py --lab lab1.json --ep 5 --sal m1
+python3 maestro.py --lab lab12.json --ep 5 --sal m2
+python3 maestro.py --de base_m3.bin --lab lab123.json --ep 5 --sal m3          # base_m3: la red mayor en el minuto 80
+python3 maestro.py --de ../corre/n2-fin.bin --sigue m3.pt --lab lab1234.json --ep 2.2 --lr 1e-4 --sal m4
+```
+
+## 3. Puntuar los dibujos de aprender
+
+```
+python3 saca_maestro.py m2 ; ../cpp2/e192x6 --de m2.bin --cabeza m2.cab --sal notas20M.f32
+python3 haz_notas.py        # por clase: 25 % bueno, 35 % regular, el resto flojo
+```
+
+## 4. Entrenar y practicar
+
+`e256x6` y `e256x6b` son `fuente/entrenador/entrenador.cpp` compilado con `./compila.sh e256x6 256 6`.
+
+```
+../cpp2/e256x6 --min 300 --notas notas.u8 --puntos puntos.u8 --flojos .5 --sal ../corre/n1        # parado a mano; vale el minuto 80
+python3 arranques.py pr1.json 9001 0 42000 20000 ; ./ronda.sh 1 ../corre/n1-fin.bin pr1.json 12 m3
+python3 banca.py elige r1.bin r1.f32 1.333 .726
+../cpp2/e256x6b --de ../corre/n1-fin.bin --min 62 --lr .015 --meseta .5 --notas notas.u8 --puntos puntos.u8 --flojos .5 --otros r1.bin --parte .35 --sal ../corre/n2
+python3 arranques.py pr2.json 9102 0 22000 23000 ; NB=16 ./ronda.sh 2 ../corre/n2-fin.bin pr2.json 6 m4
+python3 banca.py elige r2.bin r2.f32 1.319 .721
+../cpp2/e256x6b --de ../corre/n2-fin.bin --min 65 --lr .012 --decae --notas notas.u8 --puntos puntos.u8 --flojos .5 --otros r2.bin --parte .4 --sal ../corre/n3
+```
+
+`n3-fin.bin` es `fuente/pesos-completos.bin`.
+
+## 5. Fijar la regla de elegir
+
+`candidatos.js` guarda los finales de cada búsqueda sobre 256 comienzos de desarrollo y `mide_k.py` prueba cuánto debe pesar que se reconozca. La regla está en `fuente/motor/trabajador.js`, clase `Busca`.
+
+## 6. Comparar a ciegas con la primera
+
+```
+python3 arranques_ab2.py                                              # 256 comienzos nuevos, semilla 2412240400
+node visitante.js <carpeta de la primera> arr2.json vieja2.json 1 ; node visitante.js <carpeta de la de ahora> arr2.json n3b.json 1
+python3 hojas_ab.py final vieja2.json n3b.json ; python3 cuenta.py final votos.json arr2.json
+```
+
+`plazo.js` mide en la página de verdad si las búsquedas acaban a tiempo y `pagina.js`, que todo lo demás siga funcionando, con el examen entero.

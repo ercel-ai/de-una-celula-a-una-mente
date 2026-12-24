@@ -65,30 +65,37 @@
   "que": "192 cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte"
  },
  "dibujo": {
-  "que": "El examen de 5.120 dibujos, repetido desde los datos de Google descargados de nuevo: los tres ficheros de resultados salen iguales byte a byte. El de 25.600, repetido con el código y los pesos de este repositorio: los cuatro ficheros, también iguales.",
-  "ejex": "% del dibujo visto",
-  "x": [
-   15,
-   25,
-   50,
-   75,
-   100
-  ],
-  "primera": [
-   19.2,
-   31.2,
-   53.7,
-   74.5,
-   80.8
-  ],
-  "tres": [
-   36.8,
-   52.4,
-   76.8,
-   90.3,
-   93.8
-  ],
-  "azar": 0.39
+  "que": "Con la red de ahora y desde este repositorio, el 24 de diciembre: el examen de 25.600 dibujos da los cuatro ficheros iguales byte a byte, y las dos redes de la prueba a ciegas dibujan otra vez los mismos 256 finales, punto por punto. Con memoria hace aquí 118,5 dibujos por segundo, y sin ella, 3,2. De la primera red se repitieron el examen de 5.120, desde los datos de Google descargados de nuevo, y el de 25.600: también iguales.",
+  "memoria": {
+   "con": 118.5,
+   "sin": 3.2,
+   "unidad": "dibujos por segundo"
+  },
+  "primera_red": {
+   "ejex": "% del dibujo visto",
+   "x": [
+    15,
+    25,
+    50,
+    75,
+    100
+   ],
+   "primera": [
+    19.2,
+    31.2,
+    53.7,
+    74.5,
+    80.8
+   ],
+   "tres": [
+    36.8,
+    52.4,
+    76.8,
+    90.3,
+    93.8
+   ],
+   "azar": 0.39
+  }
  },
  "desde_cero": {
   "que": "Con las recetas `desde-cero.sh`, en otra máquina. Salen otras redes, con otros números, y se examinan con los mismos casos que las de la página.",

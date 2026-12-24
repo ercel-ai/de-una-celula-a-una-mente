@@ -559,7 +559,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       const nucleos = navigator.hardwareConcurrency || 4,
         movil = matchMedia('(pointer:coarse)').matches,
         NT = Math.max(1, Math.min(movil ? 4 : 7, nucleos - 1)),
-        RAMAS = movil ? 16 : 24;
+        RAMAS = movil ? 32 : 48;
       const url = URL.createObjectURL(
           new Blob(['(' + TRABAJADOR_DIBUJO + ')()'], { type: 'text/javascript' }),
         ),
@@ -594,29 +594,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       };
       const vista = nuevo(1),
         manos = [...Array(NT)].map(() => nuevo(RAMAS)),
-        jueces = [...Array(NT > 2 ? 2 : 1)].map(() => nuevo(1)),
-        todos = [vista, ...manos, ...jueces];
+        todos = [vista, ...manos];
       const plano = (f) => {
         const p = new Float32Array(f.length * 3);
         f.forEach((q, i) => p.set(q, i * 3));
         return p;
-      };
-      const llega = (id, v, x, y, pl) => {
-        if (id < 1e6) return al.punto(id, v, x, y, pl);
-        const q = cand.get(id);
-        if (q) q.pts.push([x, y, pl]);
-      };
-      const acaba = (id, v, lp) => {
-        if (id < 1e6) return al.fin(id, v, lp);
-        const q = cand.get(id);
-        if (q) {
-          q.soltura = lp;
-          al.ensayo(q.idea.id, q.idea.tanda, q.pts);
-          let i = cola.length;
-          while (i && cola[i - 1].idea.puesto > q.idea.puesto) i--;
-          cola.splice(i, 0, q);
-          juzga();
-        }
       };
       for (const w of manos)
         w.onmessage = ({ data: d }) => {
@@ -625,111 +607,34 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           if (d.tipo === 'examinado') return deExamen(d);
           if (d.tipo === 'puntos') {
             const p = d.datos;
-            for (let i = 0; i < p.length; i += 5) llega(p[i], d.v, p[i + 1], p[i + 2], p[i + 3]);
-            for (const f of d.fines) acaba(f.id, d.v, f.logp / Math.max(1, f.n));
+            for (let i = 0; i < p.length; i += 5) al.punto(p[i], d.v, p[i + 1], p[i + 2], p[i + 3]);
+            for (const f of d.fines) al.fin(f.id, d.v, f.logp / Math.max(1, f.n), f.nota);
+            for (const h of d.hallados || []) {
+              for (const o of h.otros) al.ensayo(h.id, d.v, o);
+              al.juicio(h, d.v);
+            }
           } else if (d.tipo === 'libre') {
             w.libre = true;
             if (d.fichas > 60) w.ritmo = (d.fichas / d.ms) * 1000;
           }
         };
-      let cand = new Map(),
-        cola = [],
-        base = [],
-        nCand = 0;
-      const largoDe = (u, pts) => {
-        let l = 0,
-          a = u;
-        for (const p of pts) {
-          if (!p[2]) l += Math.hypot(p[0] - a[0], p[1] - a[1]);
-          a = p;
-        }
-        return l;
-      };
-      //[ver juicio
+      //[ver intentos
+      // De su idea favorita no hace un solo dibujo: empieza estos a la vez.
       let intentos = 32;
-      // De cada idea favorita hace varios dibujos. Después los relee a ciegas, sin saber
-      // qué quería dibujar, y enseña el que mejor reconoce.
-      const intenta = (idea, veces) =>
-        [...Array(veces)].map((_, i) => {
-          const dibujo = {
-            idea,
-            pts: [],
-            id: 1e6 + (nCand++ % 1e6),
-            semilla: idea.semilla + i * 40503,
-          };
-          idea.dibujos.push(dibujo);
-          cand.set(dibujo.id, dibujo);
-          return {
-            id: dibujo.id,
-            clase: idea.clase,
-            semilla: dibujo.semilla >>> 0,
-            temp: idea.temp,
-          };
-        });
-      const releido = (dibujo, probs) => {
-        const { idea, pts } = dibujo,
-          largo = largoDe(base[base.length - 1] || [128, 128], pts);
-        const entero = Math.min(1, largo / umbral(base)); // que no lo deje a medias
-        dibujo.nota = probs[idea.clase] * (0.2 + 0.8 * entero); // cuánto lo reconoce
-        if (++idea.leidos >= idea.dibujos.length) elige(idea);
-      };
-      const elige = (idea) => {
-        if (idea.hecho || idea.tanda !== tanda) return;
-        idea.hecho = true;
-        clearTimeout(idea.reloj);
-        const l = idea.dibujos,
-          puesto = (d) => d.nota ?? (d.soltura !== undefined ? -1 : -2);
-        l.sort((a, b) => puesto(b) - puesto(a));
-        for (const d of l) cand.delete(d.id);
-        al.juicio(idea, l[0]);
-      };
       //]
-      // cada juez tiene su fila: así no espera a la pantalla entre un dibujo y el siguiente
-      const juzga = () => {
-        while (cola.length) {
-          const w = jueces.reduce((a, b) => (b.fila.length < a.fila.length ? b : a));
-          if (w.fila.length > 11) return;
-          const q = cola.shift();
-          if (q.idea.tanda !== tanda || q.idea.hecho) continue;
-          const f = base.concat(q.pts);
-          if (!q.pts.length || f.length > 150) {
-            releido(q, NADA);
-            continue;
-          }
-          w.fila.push(q);
-          w.postMessage({ tipo: 'prefijo', v: 1, puntos: plano(f) });
-        }
-      };
-      const NADA = new Float32Array(NC);
-      for (const w of jueces)
-        ((w.fila = []),
-          (w.onmessage = ({ data: d }) => {
-            if (d.tipo !== 'clases') return;
-            const q = w.fila.shift();
-            if (q && !q.idea.hecho && q.idea.tanda === tanda) releido(q, d.probs);
-            juzga();
-          }));
-      const abanico = (js) => {
-        const o = [];
-        for (const j of js) {
-          if (!j.juicio) {
-            o.push(j);
-            continue;
-          }
-          const idea = {
-            id: j.id,
-            clase: j.clase,
-            semilla: j.semilla,
-            temp: j.temp,
-            tanda,
-            dibujos: [],
-            leidos: 0,
-            puesto: o.length,
-          };
-          o.push(...intenta(idea, Math.max(1, Math.ceil((peli ? 32 : intentos) * j.juicio))));
-          idea.reloj = setTimeout(() => elige(idea), recuerda ? (peli ? 3200 : 1500) : 12000);
-        }
-        return o;
+      const trabajo = (j) => {
+        if (!j.juicio) return j;
+        const u = base[base.length - 1] || [128, 128];
+        return {
+          id: j.id,
+          clase: j.clase,
+          semilla: j.semilla,
+          temp: j.temp,
+          n: Math.max(1, Math.ceil((peli ? 32 : intentos) * j.juicio)),
+          desde: [u[0], u[1]],
+          minimo: umbral(base) * 0.3,
+          plazo: recuerda ? (peli ? 3200 : 1500) : 12000,
+        };
       };
       // La mirada: para cada punto que dibuja la red, su duda (mapa) y a qué parte del dibujo atiende
       let mir = null;
@@ -795,16 +700,19 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           o = [...a.keys()].sort((i, j) => a[i] - a[j]);
         o.forEach((c, k) => (ang[c] = (k / NC - 0.5) * 6.2832));
       }
-      let kMir = 0;
-      intentos = NT > 4 ? 32 : NT > 2 ? 24 : 16;
+      let base = [],
+        kMir = 0;
+      intentos = NT > 4 ? 48 : 32;
       const reparteTrabajo = (js) =>
-        manos.forEach((w, i) => {
-          const l = js.filter((_, k) => k % manos.length === i);
-          if (l.length) {
-            w.libre = false;
-            w.postMessage({ tipo: 'imagina', trabajos: l });
-          }
-        });
+        [...manos]
+          .sort((a, b) => b.libre - a.libre)
+          .forEach((w, i) => {
+            const l = js.filter((_, k) => k % manos.length === i);
+            if (l.length) {
+              w.libre = false;
+              w.postMessage({ tipo: 'imagina', trabajos: l });
+            }
+          });
       return {
         angulos: ang,
         pulso,
@@ -819,14 +727,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         imagina(f, js, t) {
           tanda = t;
           base = f;
-          cand.clear();
-          cola = [];
           const p = plano(f);
           for (const w of manos) w.postMessage({ tipo: 'prefijo', v: t, puntos: p });
-          reparteTrabajo(abanico(js));
+          reparteTrabajo(js.map(trabajo));
         },
-        suma(js) {
-          reparteTrabajo(abanico(js));
+        suma(js, t) {
+          tanda = t;
+          reparteTrabajo(js.map(trabajo));
         },
         mira(id, t, red, pts, c) {
           mir = { id, tanda: t, red, pts, c, i: 0, k: ++kMir, mapas: [], mira: [] };
@@ -834,8 +741,6 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         },
         examen(lista, t, hecho) {
           tanda = t;
-          cand.clear();
-          cola = [];
           deExamen = hecho;
           manos.forEach((w, i) => {
             w.libre = false;
@@ -1230,10 +1135,26 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       },
       dice = di;
     const cuantos = (n) => `<b>${miles(n)}</b>`;
+    // La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más casas. Se le dice aquí, a mano: es una suposición, no una medida.
+    // En los exámenes no se usa
+    const FRECUENTE = new Set(
+      'casa cara gato perro pez sol flor árbol coche estrella bicicleta manzana nube luna pájaro avión velero mariposa conejo caballo montaña mano'.split(
+        ' ',
+      ),
+    );
+    const intuye = (p) => {
+      let s = 0;
+      const q = p.map((v, c) => {
+        v *= ES[c] === 'granero' ? 0.15 : FRECUENTE.has(ES[c]) ? 2.5 : 1;
+        s += v;
+        return v;
+      });
+      return q.map((v) => v / s);
+    };
     const OIDO = {
       clases(p, n) {
         if (n !== version) return;
-        prob = p;
+        prob = intuye(p);
         if (trazando && !peli && T - tVoz > 0.6) {
           tVoz = T;
           const [a, b] = orden();
@@ -1254,11 +1175,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         tomadas++;
         pon(ents[id], x, y, pl);
       },
-      fin(id, t, lp) {
+      fin(id, t, lp, nota = -9) {
         if (t !== tandaN) return;
         const e = ents[id];
         // si lo ha dejado casi igual que estaba, que lo intente otra vez
-        if (e.arc < umbral(red) * 0.3 && e.re < 3 && e.c >= 0) {
+        if (!e.ya && e.arc < umbral(red) * 0.3 && e.re < 3 && e.c >= 0) {
           e.re++;
           e.rep = true;
           const n = e.sem;
@@ -1266,11 +1187,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           e.rep = false;
           j.semilla = e.sem = (n + e.re * 7717) >>> 0;
           imaginados--;
-          mente.suma([j]);
+          mente.suma([j], tandaN);
           return;
         }
         e.fin = true;
+        e.bus = false;
         e.lp = lp;
+        e.nota = nota;
         hechos++;
         tic(e.c);
       },
@@ -1279,15 +1202,14 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         const e = ents[id];
         if (t === tandaN && !quieto && pts.length > 2 && e.cola.length < 5) e.cola.push(pts);
       },
-      juicio(idea, mejor) {
-        if (idea.tanda !== tandaN) return;
-        const e = ents[idea.id],
-          l = idea.dibujos;
-        e.ju = mejor.nota || 0;
-        imaginados += l.length - 1;
-        tomadas += l.reduce((s, d) => s + d.pts.length, 0) - mejor.pts.length;
-        e.final = { pts: mejor.pts, lp: mejor.soltura ?? -9 };
-        e.veces = l.length;
+      juicio(h, t) {
+        if (t !== tandaN) return;
+        const e = ents[h.id];
+        e.ju = h.nota;
+        imaginados += h.intentos - 1;
+        tomadas += h.puntos - h.pts.length;
+        e.final = { pts: h.pts, lp: -9, nota: h.nota, ya: h.acabado };
+        e.veces = h.empezo;
       },
       mapa(m, n) {
         if (n === version && !ia) {
@@ -1317,8 +1239,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           e.ens = true;
         } else {
           e.final = null;
+          e.ya = f.ya;
           for (const p of f.pts) OIDO.punto(i, tandaN, p[0], p[1], p[2]);
-          OIDO.fin(i, tandaN, f.lp);
+          OIDO.fin(i, tandaN, f.lp, f.nota);
         }
       }
     };
@@ -1397,28 +1320,30 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         e.px = u[0];
         e.py = u[1];
         e.ret = esp(e);
-        e.ju = 0.1;
+        e.ju = e.nota = -9;
+        e.ya = false;
+        e.veces = 0;
         e.sem = (Math.imul(otraN * 977 + semillaBase, 2654435761) + e.c * 131 + e.v * 17) >>> 0;
-        return {
-          id: e.i,
-          clase: e.c,
-          semilla: e.sem,
-          temp: temp * (e.v ? 1.15 : 1),
-          juicio:
-            juicio && ((e.k < 9 && !e.v) || juicio > 1)
-              ? juicio > 1
-                ? 2
-                : e.k < 1
-                  ? 1
-                  : e.k < 3
-                    ? 0.5
-                    : 0.25
-              : 0,
-        };
+        const j =
+          juicio && ((e.k < 9 && !e.v) || juicio > 1)
+            ? juicio > 1
+              ? 2
+              : e.k < 1
+                ? 1
+                : e.k < 3
+                  ? 0.5
+                  : 0.25
+            : 0;
+        e.bus = j > 0;
+        return { id: e.i, clase: e.c, semilla: e.sem, temp: temp * (e.v ? 1.15 : 1), juicio: j };
       });
     };
     let semillaBase = 1,
       onda = null;
+    const azarNuevo = () => window.SEMILLA_DIBUJO || 1 + ((Math.random() * 1e6) | 0);
+    // Cuánto pesa la nota que se pone la red y desde dónde reconoce que no le ha salido: por debajo de 0,8, la mitad eran flojos en la prueba a ciegas
+    const valor = (n) => Math.exp(0.8 * Math.max(-3, n)),
+      FLOJO = 0.8;
     const lanzaOnda = (t) => {
       const p = t?.[t.length - 1] || [128, 128];
       suena([110, 220, 329.6], 0.03, 2.2);
@@ -1456,7 +1381,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       }
     };
     const empiezaTrazo = (p) => {
-      if (!peli) semillaBase = 1 + ((Math.random() * 1e6) | 0);
+      if (!peli) semillaBase = azarNuevo();
       if (ia || pendiente) sueltaIA();
       pendiente = null;
       forzada = -1;
@@ -1569,7 +1494,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         dos = o.find((c) => c !== e.c),
         antes = ultClase;
       ultClase = e.c;
-      if (peli && forzada >= 0) di(`Con el mismo trazo,<br>${nombre(e.c)}.`);
+      if (!e.pts.length) {
+        conMando = false;
+        parecido = '';
+        di(`${Nombre(e.c)}.<br>Ya está, no le añade nada.`);
+      } else if (peli && forzada >= 0) di(`Con el mismo trazo,<br>${nombre(e.c)}.`);
       else if (forzada >= 0 && parecido) {
         di(`No conoce «${parecido}».<br>Lo más parecido, ${nombre(e.c)}.`);
         parecido = '';
@@ -1578,13 +1507,16 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       else if (conMando) {
         conMando = false;
         di(
-          mente.intentos > 1
-            ? `${Nombre(e.c)}, el mejor de ${cuantos(e.veces || 1)} intentos.<br>Los ha releído a ciegas antes de elegir.`
-            : `${Nombre(e.c)}, a la primera.<br>Sin releer nada.`,
+          e.veces > 1
+            ? `${Nombre(e.c)}, el mejor de ${cuantos(e.veces)} que empezó.<br>La nota se la pone ella.`
+            : `${Nombre(e.c)}, a la primera.<br>Un solo intento por idea.`,
         );
-      } else if (antes >= 0 && antes !== e.c && otraN === 0)
+      } else if (e.nota < FLOJO && e.c === o[0])
+        di(`Cree que es ${nombre(e.c)}, pero no le sale bien.<br>Ayúdala con otro trazo.`);
+      else if (antes >= 0 && antes !== e.c && otraN === 0)
         di(`Ya no ve ${nombre(antes)}.<br>Ahora ve ${nombre(e.c)}.`);
-      else if (p > 0.55 && e.c === o[0]) di(`${Nombre(e.c)}.<br>Lo tiene claro.`);
+      else if (p > (FRECUENTE.has(ES[e.c]) ? 0.75 : 0.55) && e.c === o[0])
+        di(`${Nombre(e.c)}.<br>Está segura.`);
       else if (p > 0.2 && e.c === o[0])
         di(`Cree que es ${nombre(e.c)}.<br>También podría ser ${nombre(dos)}.`);
       else if (e.c !== o[0] && prob[o[0]] > 0.22)
@@ -1763,10 +1695,14 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         for (let i = 0; i < MAXE && !e; i++)
           if (
             ents[i].c < 0 ||
-            (ents[i].k >= K - 6 && ents[i].k < K && lejosA === 0 && ents[i].c !== c)
+            (ents[i].fin && ents[i].k >= K - 6 && ents[i].k < K && lejosA === 0 && ents[i].c !== c)
           )
             e = ents[i];
         if (!e) return false;
+        if (e.c < 0) {
+          e.k = K - 1;
+          e.sit = SIT[K - 1];
+        }
         e.c = c;
         e.v = 0;
         nE = Math.max(nE, e.i + 1);
@@ -1777,6 +1713,12 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           tandaN,
         );
       }
+      // si solo tenía un intento suelto, ahora que se lo piden lo busca de verdad
+      else if (e.fin && !e.veces)
+        mente.suma(
+          trabajos([e], () => 0, 2),
+          tandaN,
+        );
       elige(e);
       return true;
     };
@@ -1803,7 +1745,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       paseo.x = paseo.y = 0;
       lanzaOnda();
       const antes = new Set(ents.filter((e) => e.c >= 0 && e.tf > 0));
-      const l = reparte(NF, false).filter((e) => !antes.has(e) || (!e.fin && !e.n));
+      const l = reparte(NF, false).filter((e) => !antes.has(e) || (!e.fin && !e.n && !e.bus));
       const r = radioTodo;
       const js = trabajos(l, (e) => (quieto ? 0 : 0.35 + Math.pow(e.sit.d / r, 1.2) * 1.6));
       mente.suma(js, tandaN);
@@ -1874,27 +1816,28 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       if (ia && dichoIA) di(dichoIA);
     };
     // La película: se cuenta sola hasta que alguien toca
-    const SEMILLAS = [12, 4],
-      DEMOS = [
+    // Los dos trazos son siempre los mismos. Lo que imagina la red, no: cada visita empieza con otro número al azar
+    const DEMOS = [
+      [
         [
-          [
-            [44, 158],
-            [56, 124],
-            [82, 100],
-            [114, 92],
-            [146, 102],
-            [168, 122],
-            [186, 138],
-            [202, 128],
-            [214, 112],
-          ],
-          [
-            [84, 99],
-            [80, 62],
-            [104, 93],
-          ],
+          [44, 158],
+          [56, 124],
+          [82, 100],
+          [114, 92],
+          [146, 102],
+          [168, 122],
+          [186, 138],
+          [202, 128],
+          [214, 112],
         ],
-      ];
+        [
+          [44, 158],
+          [90, 166],
+          [140, 160],
+          [186, 138],
+        ],
+      ],
+    ];
     const redonda = (p) => {
       const c = curva(p, 2);
       return c.map((q) => [q[0], q[1]]);
@@ -1914,46 +1857,23 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       acabaTrazo();
     }
     const quietud = () => ia && ia.fin && !pendiente;
-    // De todos los dibujos lejanos, uno que no era el primero, que esté entero y del que la red esté segura
-    const VISTOSO = new Set([
-      'rinoceronte',
-      'ballena',
-      'elefante',
-      'tiburón',
-      'erizo',
-      'tortuga',
-      'dinosaurio',
-      'dragón',
-      'camello',
-      'cocodrilo',
-      'pájaro',
-      'delfín',
-      'pato',
-      'helicóptero',
-      'submarino',
-      'zapato',
-      'ratón',
-    ]);
+    // De todos los dibujos lejanos, el que mejor nota tiene, de otra cosa y cuanto más distinta mejor
     const sorpresa = () => {
       const o = orden()
           .filter((c) => !vistas.has(c))
           .slice(0, 9),
+        n = (e) =>
+          e.nota +
+          Math.log(prob[e.c] + 1e-3) * 0.5 +
+          (ia ? 0.7 * Math.abs(Math.sin((angClase[e.c] - angClase[ia.c]) / 2)) : 0),
         l = ents
           .filter((e) => e.fin && e.c >= 0 && o.includes(e.c) && e.arc > 130)
-          .map((e) => [
-            e,
-            (VISTOSO.has(ES[e.c]) ? 1 : 0) +
-              (e.ju || 0) * 3 +
-              e.lp * 0.2 +
-              Math.log(prob[e.c] + 1e-3) * 0.12 +
-              (ia ? 0.7 * Math.abs(Math.sin((angClase[e.c] - angClase[ia.c]) / 2)) : 0),
-          ]);
-      l.sort((a, b) => b[1] - a[1]);
-      return l[0]?.[0] || ents.find((e) => e.c === o[0] && e.fin);
+          .sort((a, b) => n(b) - n(a));
+      return l[0] || ents.find((e) => e.c === o[0] && e.fin);
     };
     function* pelicula() {
       const d = DEMOS[0];
-      semillaBase = SEMILLAS[0];
+      semillaBase = azarNuevo();
       di('Un trazo.<br>Todavía puede ser cualquier cosa.');
       if (!trazos.length) yield* traza(d[0], 1.2);
       else percibe(true);
@@ -1976,8 +1896,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       yield quietud;
       yield 1.4;
       if (!solo) sec.classList.add('dibujo-lista');
-      semillaBase = SEMILLAS[1];
-      yield* traza(d[1], 0.45);
+      semillaBase = azarNuevo();
+      yield* traza(d[1], 0.7);
       reposo = 0.2;
       yield 0.2;
       yield quietud;
@@ -2016,7 +1936,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
               .filter((c) => prob[c] > prob[o[0]] * 0.3)
               .map((c) => ents.find((e) => e.c === c && e.v === 0 && e.tf > 0))
               .filter(Boolean),
-            gana = (e) => Math.pow(prob[e.c], 0.75) * (0.12 + e.ju) * (e.arc > um ? 1 : 0.3),
+            gana = (e) =>
+              Math.pow(prob[e.c], 0.75) * valor(e.nota) * (e.ya ? 0.6 : e.arc > um ? 1 : 0.3),
             l = v.filter((e) => e.fin).sort((a, b) => gana(b) - gana(a)),
             e = l[0] || v[0];
           if (e && !quiereLanzar && (l.length === v.length || reposo > (peli ? 3.6 : 1.7))) {
@@ -2052,7 +1973,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       }
       if (lejosA && cuentaTodo)
         di(
-          `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos y un solo trazo.<br>Ninguno existía hace un momento.`,
+          `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos ${trazos.length > 1 ? 'y todos empiezan con tus trazos' : 'y un solo trazo'}.<br>Ninguno existía hace un momento.`,
         );
       cuentaSin();
       lejos += (lejosA - lejos) * (1 - Math.exp(-dt * (lejosA ? 1.5 : 2.6)));
@@ -2586,6 +2507,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const tocaVisitante = () => {
       if (!mano) {
         mano = true;
+        if (peli) trazando = false;
         peli = null;
         solo = false;
         sec.classList.add('dibujo-lista');
@@ -2852,13 +2774,14 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const INFO = RED_DIBUJO.info || {};
     $('panel').innerHTML =
       `<button type="button" class="dibujo-cierra">Cerrar</button><h2>Lo que está pensando</h2><ol></ol>
+<p>Lo que más se dibuja, como una casa o una cara, cuenta 2,5 veces más. Eso lo hemos puesto a mano: aprendió de tantos graneros como casas.</p>
 <label for="dibujo-temp">Imaginación</label><input id="dibujo-temp" type="range" min="0.2" max="1.4" step="0.02" value="0.62"><div class="dibujo-extremos"><span>Va a lo seguro</span><span>Delira</span></div>
 <div class="dibujo-prueba"><h3>Ponla a prueba</h3><p>Sin memoria relee todo para poner cada punto. En el examen ve medio dibujo de otra persona, que nunca ha visto, y tiene que decir qué es.</p><button type="button" data-q="sin">Quítale la memoria</button><button type="button" data-q="examen">Examínala aquí</button></div>
 <h3>Qué está pasando</h3>
 <p>La red dibuja como tú: decide dónde va la punta del lápiz, un punto detrás de otro. No busca dibujos ni los copia. No tiene ninguno guardado.</p>
-<p>De sus ideas favoritas hace varios dibujos. Luego los mira sin saber qué eran y te enseña el que mejor reconoce.</p>
+<p>De sus ideas favoritas empieza varios dibujos. A medias ya nota cuáles van mal y los deja. A los que acaba les pone nota, vuelve a mirar los ocho mejores como si no supiera qué son, y te enseña el que mejor queda y se entiende.</p>
 <p>La luz azul del centro es su duda: los sitios a los que cree que puede ir la línea. Cuando se decide, la luz se recoge. Las células tuyas que se encienden son las que está mirando en ese momento.</p>
-<dl><div><dt>Dibujos imaginados en tu pantalla</dt><dd data-c="im">0</dd></div><div><dt>Puntos decididos, uno a uno</dt><dd data-c="pu">0</dd></div><div><dt>Puntos por segundo que decide tu aparato</dt><dd data-c="ve">0</dd></div><div><dt>Números que tiene la red</dt><dd>${miles(INFO.numeros || 0)}</dd></div></dl>
+<dl><div><dt>Dibujos empezados en tu aparato</dt><dd data-c="im">0</dd></div><div><dt>Puntos decididos, uno a uno</dt><dd data-c="pu">0</dd></div><div><dt>Puntos por segundo que decide tu aparato</dt><dd data-c="ve">0</dd></div><div><dt>Números que tiene la red</dt><dd>${miles(INFO.numeros || 0)}</dd></div></dl>
 <h3>Cómo se ha hecho</h3>
 <p>${INFO.historia || ''}</p>${INFO.nota || ''}
 <p class="dibujo-cred">Aprendió de <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw!</a>, garabatos de gente de todo el mundo reunidos por Google (licencia CC BY 4.0). La idea de una red que continúa dibujos es de Ha y Eck, <a href="https://arxiv.org/abs/1704.03477">sketch-rnn</a> (2017), y el tipo de red, de Vaswani y otros (2017). Son nuevos la red, su entrenamiento, el motor que la mueve en tu navegador y esta escena.</p>`;
@@ -2962,7 +2885,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
 
     let tInt = 0;
     const cambiaIntentos = (v) => {
-      mente.intentos = Math.round(lim(v, 1, 64));
+      mente.intentos = Math.round(lim(v, 1, mente.ramas));
       clearTimeout(tInt);
       tInt = setTimeout(() => {
         exa?.acaba();
@@ -2979,9 +2902,11 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         percibe(true);
         reposo = 0;
         di(
-          mente.intentos > 1
-            ? `Hace hasta ${cuantos(mente.intentos)} dibujos de cada idea.<br>Enseña el que mejor reconoce al releerlo.`
-            : 'Un solo intento por idea.<br>Enseña lo primero que le sale.',
+          mente.intentos > 7
+            ? `Empieza ${cuantos(mente.intentos)} dibujos de su idea favorita.<br>Deja a medias los que van mal.`
+            : mente.intentos > 1
+              ? `Hace ${cuantos(mente.intentos)} dibujos de su idea favorita.<br>Enseña el que mejor nota se pone.`
+              : 'Un solo intento por idea.<br>Entre sus ideas, enseña la que mejor le sale.',
         );
       }, 160);
     };
@@ -3160,13 +3085,13 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           },
         },
         {
-          titulo: 'Se relee antes de enseñarte nada',
-          fichero: 'dibujo/fuente/pieza/p_mente_real.js',
+          titulo: 'Se pone nota antes de enseñarte nada',
+          fichero: 'dibujo/fuente/pieza/p_mente_real.js y dibujo/fuente/motor/trabajador.js',
           texto: CODIGO_DIBUJO.juicio,
           mando: {
             busca: 'intentos=32',
             min: 1,
-            max: 64,
+            max: mente.ramas,
             paso: 1,
             valor: mente.intentos,
             pon(v) {

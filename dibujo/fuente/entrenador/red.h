@@ -6,8 +6,14 @@
 #include <vector>
 #include <string>
 #include <algorithm>
-constexpr int D = 192, NL = 6, NH = 6, DH = 32, ML = 576, NC = 256, NF = 96, RX = 288, NB = 128,
-              TX = 104, ST = 112;
+#ifndef ANCHO
+#  define ANCHO 192
+#endif
+#ifndef CAPAS
+#  define CAPAS 6
+#endif
+constexpr int D = ANCHO, NL = CAPAS, DH = 32, NH = D / DH, ML = 3 * D, NC = 256, NF = 96, RX = 288,
+              NB = 128, TX = 104, ST = 112;
 constexpr float ISQ = 0.17677669529663687f;  // 1/raíz(32)
 
 // --- tabla de parámetros. Las matrices marcadas tr se guardan traspuestas (entrada × salida) ---
@@ -21,7 +27,8 @@ struct Tens {
 struct Tabla {
   std::vector<Tens> t;
   size_t tot = 0;
-  int ENT, EC, NFG, HPW, HPB, HCW, HCB, EP, AXW, AXB, AYW, AYB, RXW, RXB, RYW, RYB, EX, MX;
+  int ENT, EC, NFG, HPW, HPB, HCW, HCB, EP, AXW, AXB, AYW, AYB, RXW, RXB, RYW, RYB, EX, MX, EQ, HQW,
+      HQB;
   int T[NL], N1[NL], N2[NL], QKV[NL], O[NL], A[NL], B[NL];
   int mete(std::string n, int f, int c, bool tr = false, bool mu = false) {
     int r = tr ? c : f, cc = tr ? f : c, cp = cc == 257 ? RX : (cc + 15) & ~15;
@@ -60,6 +67,9 @@ struct Tabla {
     RYB = mete("ry.bias", 1, 257);
     EX = mete("ex.weight", D, 16, true);
     MX = mete("mx.weight", D, D);
+    EQ = mete("eq.weight", 4, D);
+    HQW = mete("hq.weight", 1, D);
+    HQB = mete("hq.bias", 1, 1);
   }
 };
 static const Tabla TB;
@@ -135,15 +145,18 @@ struct Paquetes {
 
 // --- un dibujo ya convertido en fichas ---
 struct Dibujo {
-  int T, c, hh;
+  int T, c, hh, des = 0; /* des: desde qué ficha cuenta; lo de antes lo puso otro */
+  int q = 0;             /* q: 0 sin nota, 1 bueno, 2 regular, 3 flojo */
+  float y = NAN;         /* nota del maestro, si la hay */
   float xy[TX][2], ini[TX][2];
   uint8_t pen[TX];
   int8_t obp[TX];
   uint8_t ob[TX][2];
 };
 struct Suma {
-  double lp = 0, lx = 0, ly = 0, lc = 0, ac = 0;
+  double lp = 0, lx = 0, ly = 0, lc = 0, ac = 0, lq = 0;
   void mas(const Suma& o) {
+    lq += o.lq;
     lp += o.lp;
     lx += o.lx;
     ly += o.ly;
@@ -233,6 +246,7 @@ struct Hilo {
   bf *b0, *b1, *b2, *b3, *b4, *b5, *b6, *AT, *BV, *ZV, *HV, *KT, *DS, *DT, *WT;
   float* S;
   Suma sum;
+  double nq = 0;  // nq: dibujos con nota en el lote global
   Hilo(int cap_) : cap(cap_ + 256) {
     size_t c = cap;
     G = reserva<float>(TB.tot);
@@ -252,13 +266,13 @@ struct Hilo {
       xh2[l] = reserva<bf>(c * D);
       s1[l] = reserva<float>(c);
       s2[l] = reserva<float>(c);
-      sqk[l] = reserva<float>(c * 12);
+      sqk[l] = reserva<float>(c * 2 * NH);
       Q[l] = reserva<bf>(c * D);
       K[l] = reserva<bf>(c * D);
       V[l] = reserva<bf>(c * D);
       Y[l] = reserva<bf>(c * D);
       R[l] = reserva<bf>(c * ML);
-      W[l] = reserva<bf>(c * 1300);
+      W[l] = reserva<bf>(c * 217 * NH);
     }
     VV = reserva<bf>(c * D);
     QV = reserva<bf>(c * D);
@@ -441,7 +455,7 @@ struct Hilo {
       size_t n = o + i;
       const v16 c = ld(FJ.C[i]), s = ld(FJ.S[i]);
       bf* z = dqkv + n * ML;
-      const float* e = sqk[l] + n * 12;
+      const float* e = sqk[l] + n * 2 * NH;
       for (int j = 0; j < NH; j++)
         for (int g = 0; g < 2; g++) {
           const bf* q = (g ? K[l] : Q[l]) + n * D + 32 * j;
@@ -450,7 +464,7 @@ struct Hilo {
           v16 r = _mm512_fmadd_ps(q0, d0, _mm512_mul_ps(q1, d1));
           if (!g) vt = _mm512_add_ps(vt, r);
           r = uno(red_(r) * (1.f / DH));
-          v16 f = uno(t * e[g * 6 + j]);
+          v16 f = uno(t * e[g * NH + j]);
           d0 = _mm512_mul_ps(_mm512_fnmadd_ps(q0, r, d0), f);
           d1 = _mm512_mul_ps(_mm512_fnmadd_ps(q1, r, d1), f);
           a_bf(z + g * D + 32 * j, _mm512_fmadd_ps(d0, c, _mm512_mul_ps(d1, s)),
@@ -483,14 +497,14 @@ struct Hilo {
       w += NH * tri_ini(P / 32);
     }
     N = (o + 31) & ~31;
-    if (N + 32 > cap || w > (size_t)cap * 1300) {
+    if (N + 32 > cap || w > (size_t)cap * 217 * NH) {
       fprintf(stderr, "puñado demasiado grande\n");
       exit(1);
     }
   }
   void entra(const Paquetes& w, const float* p) {
     TIC const float* P = p + TB.t[TB.ENT].o + (size_t)NF * D;
-    const float* ec = p + TB.t[TB.EC].o;
+    const float *ec = p + TB.t[TB.EC].o, *eq = p + TB.t[TB.EQ].o;
     const v16 fr = _mm512_load_ps(FJ.fr2);
     int o = 0;
     auto vacia = [&](int n) {
@@ -531,12 +545,13 @@ struct Hilo {
     for (int i = 0; i < ns; i++)
       for (int k = 0; k < sT[i]; k++) {
         float* z = x + (size_t)(so[i] + k) * D;
-        const float *a = P + pen[so[i] + k] * D, *b = ec + sc[i] * D;
-        bool sb = k >= sh[i];
+        const float *a = P + pen[so[i] + k] * D, *b = ec + sc[i] * D, *bq = eq + sd[i]->q * D;
+        bool sb = k >= sh[i], sq = sb && sd[i]->q;
         const v16 e = uno(.35f);
         for (int j = 0; j < D; j += 16) {
           v16 v = _mm512_fmadd_ps(ld(a + j), e, ld(z + j));
           if (sb) v = _mm512_add_ps(v, ld(b + j));
+          if (sq) v = _mm512_add_ps(v, ld(bq + j));
           st(z + j, v);
         }
       }
@@ -556,7 +571,7 @@ struct Hilo {
         for (int r = 0; r < 32; r++) {
           const size_t m = n + r;
           const float* z = t0 + r * ML;
-          float* e = sqk[l] + m * 12;
+          float* e = sqk[l] + m * 2 * NH;
           const v16 c = ld(FJ.C[pos[m]]), s = ld(FJ.S[pos[m]]);
           for (int g = 0; g < 2; g++)
             for (int j = 0; j < NH; j++) {
@@ -564,7 +579,7 @@ struct Hilo {
               v16 a = ld(q), b = ld(q + 16);
               float f = 1.f / sqrtf(red_(_mm512_fmadd_ps(a, a, _mm512_mul_ps(b, b))) * (1.f / DH) +
                                     1e-6f);
-              e[g * 6 + j] = f;
+              e[g * NH + j] = f;
               v16 vf = uno(f);
               a = _mm512_mul_ps(a, vf);
               b = _mm512_mul_ps(b, vf);
@@ -695,7 +710,7 @@ struct Hilo {
     float *gw = g(TB.HPW), *gb = g(TB.HPB);
     for (int i = 0; i < ns; i++) {
       const Dibujo& d = *sd[i];
-      for (int k = 0; k < sT[i]; k++) {
+      for (int k = d.des; k < sT[i]; k++) {
         int m = so[i] + k;
         const float* h = H + (size_t)m * D;
         float z[3];
@@ -726,6 +741,36 @@ struct Hilo {
         if (k < sh[i]) {
           ccl[nk] = sc[i];
           ic[nk++] = m;
+        }
+      }
+    }
+    // nota: una sola neurona que dice, en cada ficha ya con la cosa sabida, qué nota sacará el
+    // dibujo; la mitad del peso, en la última
+    if (nq > 0) {
+      const float *q1 = P(TB.HQW), q0 = *P(TB.HQB);
+      float *g1 = g(TB.HQW), *g0 = g(TB.HQB);
+      const float eq = float(.25 / nq);
+      for (int i = 0; i < ns; i++) {
+        const float y = sd[i]->y;
+        const int T = sT[i], m0 = T - sh[i];
+        if (!(y == y) || m0 < 1) continue;
+        for (int k = sh[i]; k < T; k++) {
+          const int m = so[i] + k;
+          const float* h = H + (size_t)m * D;
+          v16 a = cero();
+          for (int j = 0; j < D; j += 16) a = _mm512_fmadd_ps(ld(h + j), ld(q1 + j), a);
+          const float e = red_(a) + q0 - y, c = .5f / m0 + (k == T - 1 ? .5f : 0.f);
+          sum.lq += c * e * e;
+          if (atras) {
+            const float v = 2 * c * e * eq;
+            const v16 vv = uno(v);
+            float* dh = dx + (size_t)m * D;
+            *g0 += v;
+            for (int j = 0; j < D; j += 16) {
+              st(g1 + j, _mm512_fmadd_ps(vv, ld(h + j), ld(g1 + j)));
+              st(dh + j, _mm512_fmadd_ps(vv, ld(q1 + j), ld(dh + j)));
+            }
+          }
         }
       }
     }
@@ -980,17 +1025,18 @@ struct Hilo {
       conv(dx + (size_t)a * D, b0, nb * D);
       grad(F + (size_t)a * NF, NF, trenzada(b0, D, nb), D, nb, g(TB.ENT));
     }
-    float *gp = g(TB.ENT) + (size_t)NF * D, *gc = g(TB.EC);
+    float *gp = g(TB.ENT) + (size_t)NF * D, *gc = g(TB.EC), *gq = g(TB.EQ);
     for (int i = 0; i < ns; i++)
       for (int k = 0; k < sT[i]; k++) {
         const float* z = dx + (size_t)(so[i] + k) * D;
-        float *a = gp + pen[so[i] + k] * D, *b = gc + sc[i] * D;
-        bool sb = k >= sh[i];
+        float *a = gp + pen[so[i] + k] * D, *b = gc + sc[i] * D, *bq = gq + sd[i]->q * D;
+        bool sb = k >= sh[i], sq = sb && sd[i]->q;
         const v16 e = uno(.35f);
         for (int j = 0; j < D; j += 16) {
           v16 v = ld(z + j);
           st(a + j, _mm512_fmadd_ps(v, e, ld(a + j)));
           if (sb) st(b + j, _mm512_add_ps(ld(b + j), v));
+          if (sq) st(bq + j, _mm512_add_ps(ld(bq + j), v));
         }
       }
     TOC(14)

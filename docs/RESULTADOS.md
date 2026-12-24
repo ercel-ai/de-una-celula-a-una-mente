@@ -198,61 +198,65 @@ La última columna engaña: la marcha de 13 números llega a esa velocidad casi 
 
 | Lo que ha visto | Acierta a la primera (%) | Entre sus tres primeras (%) |
 |---|---|---|
-| con el 15 % del dibujo | 19,4 | 37,1 |
-| con el 25 % del dibujo | 30,6 | 51,8 |
-| con el 50 % del dibujo | 54,5 | 76,5 |
-| con el 75 % del dibujo | 74,2 | 90,5 |
-| con el 100 % del dibujo | 80,8 | 94 |
+| con el 15 % del dibujo | 20 | 37,8 |
+| con el 25 % del dibujo | 31,2 | 53 |
+| con el 50 % del dibujo | 55,7 | 77,5 |
+| con el 75 % del dibujo | 75,8 | 91,3 |
+| con el 100 % del dibujo | 82,2 | 94,7 |
 
-**Buscar, entre un millón de dibujos guardados, los que más se parecen a lo que lleva dibujado.** 5.120 dibujos del examen por fila. 4.000 dibujos de cada cosa, de los mismos con los que entrenó la red, como fotos de 28x28 puntos. La búsqueda se queda con lo mejor que sale votando entre los 20 o los 50 más parecidos; fiarse solo del más parecido da menos. Es una búsqueda sencilla, no la mejor posible. La red no guarda ningún dibujo: ocupa 1,9 MB.
+**Buscar, entre un millón de dibujos guardados, los que más se parecen a lo que lleva dibujado.** 5.120 dibujos del examen por fila. 4.000 dibujos de cada cosa, de los mismos con los que entrenó la red, como fotos de 28x28 puntos. La búsqueda se queda con lo mejor que sale votando entre los 20 o los 50 más parecidos; fiarse solo del más parecido da menos. Es una búsqueda sencilla, no la mejor posible. La red no guarda ningún dibujo: ocupa 3,3 MB.
 
 | Lo que ha visto | La red (%) | Buscar el más parecido (%) |
 |---|---|---|
-| con el 15 % del dibujo | 19,1 | 6,9 |
-| con el 25 % del dibujo | 30,9 | 13,2 |
-| con el 50 % del dibujo | 53,8 | 29,2 |
-| con el 75 % del dibujo | 74,5 | 42,5 |
-| con el 100 % del dibujo | 80,9 | 48,8 |
+| con el 15 % del dibujo | 19,9 | 6,9 |
+| con el 25 % del dibujo | 31,7 | 13,2 |
+| con el 50 % del dibujo | 54,9 | 29,2 |
+| con el 75 % del dibujo | 75,8 | 42,5 |
+| con el 100 % del dibujo | 81,9 | 48,8 |
 
 **Los dibujos que Google descartó.** El examen solo usa dibujos que el juego de Google reconoció cuando se hicieron. Los que no reconoció (7 de cada 100) se quitaron antes de entrenar. Con esos acierta mucho menos. 5.120 dibujos por fila.
 
 | Lo que ha visto | Acierta a la primera (%) | Entre tres (%) |
 |---|---|---|
-| con el 15 % del dibujo | 7,1 | 15,1 |
-| con el 25 % del dibujo | 10,5 | 21,7 |
-| con el 50 % del dibujo | 19,1 | 35,2 |
-| con el 75 % del dibujo | 25,2 | 42,4 |
-| con el 100 % del dibujo | 26,6 | 43,4 |
+| con el 15 % del dibujo | 7,5 | 15,3 |
+| con el 25 % del dibujo | 11,2 | 22,5 |
+| con el 50 % del dibujo | 20 | 36,3 |
+| con el 75 % del dibujo | 26,4 | 43,5 |
+| con el 100 % del dibujo | 27,8 | 44,2 |
 
 ### Qué se quita y qué pasa
 
 | Decisión | Con | Sin | Unidad | Casos |
 |---|---|---|---|---|
-| Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo. | 325 | 7,7 | dibujos por segundo | mediana de cinco tandas alternadas |
-| Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce. | 82,3 | 43,7 | % de dibujos que reconoce otra IA | 1.024 |
+| Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo. | 144 | 3,9 | dibujos por segundo | mediana de cinco tandas alternadas |
+| Que se ponga nota. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce. | 82,1 | 64,7 | % de dibujos que reconoce otra IA | 1.024 |
+| Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a 39.552 dibujos. Otra red aprendió a puntuar como ellos y puntuó los 20,2 millones de aprender y 1.252.361 finales de la propia red, que practicó con los mejores. | 93 | 40 | % de dibujos que no salen flojos | 128 |
 | Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador. | 2.046 | 813 | dibujos leídos por segundo |  |
 
 *Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa la página, 24 dibujos a la vez.
 
-*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. Al elegir premiábamos también que el dibujo saliera «natural», y así reconocía menos. Esa regla se quitó mirando estos mismos dibujos, así que no son independientes de la decisión; en cada mitad por separado sale lo mismo: de 75 a 82 y de 76 a 83. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
+*Que se ponga nota. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. El juez no ha entrenado la red. Sí avisó de un fallo: cuando elegía solo por su nota, reconocía 75,1, y por eso ahora vuelve a mirarlos. La página empieza 48 dibujos de su idea favorita si el aparato tiene seis núcleos o más, y 32 si tiene menos.
 
-*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, de uno en uno, en una máquina virtual compartida y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio nos salía 5,5 veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un 2 % de mediana.
+*Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a 39.552 dibujos. Otra red aprendió a puntuar como ellos y puntuó los 20,2 millones de aprender y 1.252.361 finales de la propia red, que practicó con los mejores.* 32 comienzos que nunca había visto quien entrenó la red, 16 de personas y 16 hechos para la prueba, terminados cuatro veces cada uno. Las condiciones para darla por mejor se escribieron antes de que la red existiera. Tres revisores de IA ponen la nota: de 1,23 a 2,46 de media. Con los dos finales lado a lado, eligen el de ahora 359 veces de 384. Cuenta todo lo que cambió: la red, que es mayor, y la forma de elegir. Lo que no mejora es que se reconozcan: el juez que solo ve la foto pasa de 90,6 a 92,2 de cada 100, que con 128 dibujos es un empate. Lo que peor le sale son las bicicletas. Son revisores de IA, como los que la guiaron: no hemos medido si a las personas les gusta más.
+
+*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Medido con la primera red, la de 2,6 millones de números. Mediana de tres vueltas alternas, de uno en uno, en una máquina virtual compartida y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio nos salía 5,5 veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un 2 % de mediana.
 
 | Intentos | Dibujos que reconoce el juez (%) |
 |---|---|
-| 1 | 43,7 |
-| 4 | 66,7 |
-| 16 | 80,5 |
-| 32 | 82,3 |
-| 64 | 86,4 |
+| 1 | 64,7 |
+| 4 | 79,5 |
+| 16 | 79,7 |
+| 32 | 82 |
+| 48 | 82,1 |
+| 64 | 84,1 |
 | los de las personas | 80,1 |
 
-El juez es otra red, de 1.618.016 números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el 79,8 % de 25.600 dibujos de personas. El juez encontró un fallo nuestro: al elegir, premiábamos también que el dibujo saliera «natural», y eso lo empeoraba. Quitada esa regla, de 75 a 82 de cada 100.
+El juez es otra red, de 1.618.016 números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el 79,8 % de 25.600 dibujos de personas. El juez encontró un fallo nuestro: eligiendo solo por la nota que se pone ella, algunos dibujos quedaban bonitos y no se entendían. Ahora también los vuelve a mirar: de 75,1 a 82,1 de cada 100.
 
 ### Dónde falla
 
-- Con el dibujo entero falla 19 de cada 100.
-- Lo que peor reconoce, con el dibujo entero: oso (23 de 100), patata (31 de 100), perro (32 de 100). Lo confunde con cosas que se dibujan casi igual.
+- Con el dibujo entero falla 18 de cada 100.
+- Lo que peor reconoce, con el dibujo entero: oso (32 de 100), jersey (33 de 100), violín (36 de 100). Lo confunde con cosas que se dibujan casi igual.
 
 ## La que caza
 
@@ -335,7 +339,7 @@ Hecha el 23 de diciembre de 2026, de 18:25 a 20:40 (hora universal), en cuatro n
 - La que caza, cuántos futuros imagina antes de moverse. 10 mundos nuevos (semilla 2026), 16 partidas en cada uno: con 1, 10, 40, 200, 600 futuros gana 9, 60, 116, 149, 158 de 160.
 - La que caza, sin la regla de no repetir situación: 125 de 160 en vez de 149. 200 futuros, mismos 10 mundos y misma presa perfecta con y sin la regla.
 - La que anda, 192 cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte.
-- La que dibuja. El examen de 5.120 dibujos, repetido desde los datos de Google descargados de nuevo: los tres ficheros de resultados salen iguales byte a byte. El de 25.600, repetido con el código y los pesos de este repositorio: los cuatro ficheros, también iguales.
+- La que dibuja. Con la red de ahora y desde este repositorio, el 24 de diciembre: el examen de 25.600 dibujos da los cuatro ficheros iguales byte a byte, y las dos redes de la prueba a ciegas dibujan otra vez los mismos 256 finales, punto por punto. Con memoria hace aquí 118,5 dibujos por segundo, y sin ella, 3,2. De la primera red se repitieron el examen de 5.120, desde los datos de Google descargados de nuevo, y el de 25.600: también iguales.
 
 ## Entrenadas otra vez desde cero
 

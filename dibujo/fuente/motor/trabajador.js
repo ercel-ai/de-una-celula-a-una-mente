@@ -3,8 +3,9 @@ class Motor {
   constructor(datos, wasm, ramas = 32) {
     // wasm: base64 de las cuatro versiones, separadas por comas (o una lista de módulos sueltos)
     const c = datos.cfg;
-    if (c.d !== 192 || c.nl !== 6 || c.nh !== 6 || c.mlp !== 576 || c.nc !== 256 || c.ctx !== 160)
-      throw Error('los pesos no casan con el motor');
+    if (c.nc !== 256 || c.ctx !== 160) throw Error('los pesos no casan con el motor');
+    this.d = c.d;
+    this.mlp = c.mlp;
     const [e, v] = Motor.elige(
       typeof wasm === 'string' ? wasm.split(',').map(Motor.bytes) : [].concat(wasm),
     );
@@ -67,12 +68,20 @@ class Motor {
       e = this.e;
     if ((m = /^bl\.(\d+)\.n([12])\.g$/.exec(n)))
       this.en(e.ganancia(+m[1], m[2] - 1), v.length).set(v);
-    else if ((m = /^bl\.(\d+)\.t$/.exec(n))) this.f(11, 6)[+m[1]] = v[0];
+    else if ((m = /^bl\.(\d+)\.t$/.exec(n))) this.f(11, 16)[+m[1]] = v[0];
     else if ((m = /^(hc|ax|ay|rx|ry)\.bias$/.exec(n))) {
       const [i, f] = Motor.sitio(m[1] + '.weight');
       this.en(e.sesgo(i) + 4 * f, v.length).set(v);
     } else {
-      const k = { 'nf.g': 10, 'hp.weight': 12, 'hp.bias': 13, 'ep.weight': 14, 'ex.weight': 16 }[n];
+      const k = {
+        'nf.g': 10,
+        'hp.weight': 12,
+        'hp.bias': 13,
+        'ep.weight': 14,
+        'ex.weight': 16,
+        'hq.weight': 17,
+        'hq.bias': 18,
+      }[n];
       if (k === undefined) throw Error('tensor desconocido: ' + n);
       this.f(k, v.length).set(v);
     }
@@ -92,8 +101,8 @@ class Motor {
       if (!n.endsWith('.esc')) this.vector(n, v[n]);
     }
     const t = e.buf(4),
-      I = new Int8Array(e.memory.buffer, t, 576 * 192),
-      E = this.en(t + 576 * 192 * 4, 576),
+      I = new Int8Array(e.memory.buffer, t, this.mlp * this.d),
+      E = this.en(t + this.mlp * this.d * 4, this.mlp),
       q = D.q;
     let p = 0;
     for (const [n, f, c] of D.qm) {
@@ -143,6 +152,12 @@ class Motor {
   probs(i = this.n) {
     return this.en(this.e.buf(1) + i * 1024, 256);
   } // clases vistas tras la ficha i
+  // cuánto reconoce una cosa en el dibujo entero (tu trazo más estos puntos) quien no sabe qué se quería dibujar
+  reconoce(p, c) {
+    const n = Math.min(p.length, 159 - this.n);
+    this.f(0, 480).set(p.slice(0, n).flat(), 3 * this.n);
+    return this.probs(this.e.mira(n))[c];
+  }
   nace(t) {
     return this.e.nace(
       t.clase ?? -1,
@@ -159,6 +174,89 @@ class Motor {
     return this.en(this.e.atenciondonde(), k).slice();
   }
 }
+//[ver busca
+// Busca el mejor final para una idea. Empieza varios dibujos a la vez y, a medias,
+// la red dice qué nota espera de cada uno: abandona los que prometen menos
+// y sigue por varios caminos desde los que prometen más.
+// Si la mitad levanta el lápiz sin añadir nada, es que tu dibujo ya está acabado.
+const CRIBAS = [
+  [6, 0.25, 0.62],
+  [14, 0.19, 0.5],
+  [24, 0.12, 0.31],
+]; // en qué punto; qué parte de los del principio sigue; hasta qué parte se vuelve a llenar
+class Busca {
+  constructor(m, t) {
+    this.m = m;
+    this.t = t;
+    this.vivos = new Map();
+    this.hechos = [];
+    this.hijos = this.puntos = this.pasos = this.k = this.nada = 0;
+    for (let i = 0; i < t.n; i++) {
+      const h = m.nace({ ...t, semilla: t.semilla + i * 40503 });
+      if (h >= 0) this.vivos.set(h, []);
+    }
+  }
+  // cada paso da un punto a cada dibujo; al levantar el lápiz, llega la nota que se pone la red
+  recibe(h, x, y, pluma, fin) {
+    const p = this.vivos.get(h);
+    if (fin !== 1) p.push([x, y, pluma]);
+    if (!fin) return;
+    this.vivos.delete(h);
+    if (!p.length) {
+      this.nada++;
+      this.ya = x;
+    }
+    this.hechos.push({ pts: p, nota: fin !== 1 ? -8 : this.vale(p) ? x : -9 });
+  }
+  criba() {
+    const c = CRIBAS[this.k],
+      n = this.t.n;
+    if (!c || n < 8 || ++this.pasos < c[0]) return;
+    this.k++;
+    const e = this.m.e,
+      l = [...this.vivos]
+        .map(([h, p]) => ({ h, p, promete: e.promete(h) }))
+        .sort((a, b) => b.promete - a.promete);
+    for (const d of l.splice(Math.ceil(n * c[1]))) {
+      e.mata(d.h);
+      this.vivos.delete(d.h);
+      this.hechos.push({ pts: d.p, nota: -10 });
+    }
+    for (let i = l.length, j = 0; l.length && i < n * c[2]; i++) {
+      const d = l[j++ % l.length],
+        h = e.bifurca(d.h, (this.t.semilla + 7919 * ++this.hijos) >>> 0);
+      if (h < 0) break;
+      this.vivos.set(h, d.p.slice());
+    }
+  }
+  // true si ya no hay nada que buscar
+  acabado() {
+    return this.t.n >= 8 && this.nada * 2 >= this.t.n;
+  }
+  // A los ocho con mejor nota los vuelve a mirar enteros, sin saber qué quería dibujar.
+  // Pierden los que ni ella misma reconoce, por bonitos que sean.
+  mejor() {
+    const m = this.m,
+      c = this.t.clase,
+      resta = (r) => 0.8 * Math.log(r + 0.05);
+    if (this.acabado()) return { pts: [], nota: this.ya + resta(m.probs()[c]), acabado: true };
+    const l = [...this.hechos].sort((a, b) => b.nota - a.nota).slice(0, 8);
+    for (const d of l) if (d.nota > -8) d.nota += resta(m.reconoce(d.pts, c));
+    return l.reduce((a, b) => (b.nota > a.nota ? b : a));
+  }
+  //]
+  // sin añadir casi nada no vale, por buena nota que se ponga
+  vale(p) {
+    let l = 0,
+      a = this.t.desde;
+    for (const b of p) {
+      if (!b[2]) l += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      a = b;
+    }
+    return l > this.t.minimo;
+  }
+}
+Motor.Busca = Busca;
 if (typeof postMessage === 'function' && typeof document === 'undefined')
   (() => {
     const TAJO = 6,
@@ -169,6 +267,7 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
       cola = [],
       pos = 0,
       hueco = [],
+      buscas = [],
       porId = new Map(),
       mapas = [],
       anda = false,
@@ -188,7 +287,8 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
     let P = new Float32Array(5 * 4096),
       np = 0,
       fines = [],
-      aten = [];
+      aten = [],
+      halla = [];
     const canal = new MessageChannel();
     canal.port1.onmessage = tajada;
     const arranca = () => {
@@ -201,7 +301,7 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
     };
     function vacia() {
       ult = ahora();
-      if (!np && !fines.length && !aten.length) {
+      if (!np && !fines.length && !aten.length && !halla.length) {
         if (anda) envia({ tipo: 'cuenta', v });
         return;
       }
@@ -209,8 +309,10 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
       np = 0;
       const o = { tipo: 'puntos', v, datos: d, fines };
       if (aten.length) o.atenciones = aten;
+      if (halla.length) o.hallados = halla;
       fines = [];
       aten = [];
+      halla = [];
       envia(o, [d.buffer]);
     }
     function olvida() {
@@ -226,17 +328,29 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
           }
       cola = [];
       pos = 0;
+      buscas = [];
       exa = null;
       porId.clear();
       mapas = [];
       np = 0;
       fines = [];
       aten = [];
+      halla = [];
     }
     function paso() {
       while (pos < cola.length) {
         const t = cola[pos];
         if (t.fuera) {
+          pos++;
+          continue;
+        }
+        if (t.n) {
+          t.n = Math.min(t.n, m.N);
+          if (hueco.reduce((s, h) => s + !h, 0) < t.n) break;
+          const b = new Busca(m, t);
+          b.hasta = t.hasta;
+          buscas.push(b);
+          for (const h of b.vivos.keys()) hueco[h] = b;
           pos++;
           continue;
         }
@@ -265,6 +379,15 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
         const i = S[b],
           t = hueco[i],
           f = S[b + 5];
+        if (t.vivos) {
+          t.puntos++;
+          t.recibe(i, S[b + 1], S[b + 2], S[b + 3], f);
+          if (f) {
+            acabados++;
+            hueco[i] = null;
+          }
+          continue;
+        }
         t.lp += S[b + 4];
         if (f !== 1) {
           P[np] = t.id;
@@ -283,11 +406,50 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
           });
         if (f) {
           acabados++;
-          fines.push({ id: t.id, motivo: f === 1 ? 'pluma' : 'largo', n: t.n, logp: t.lp });
+          fines.push({
+            id: t.id,
+            motivo: f === 1 ? 'pluma' : 'largo',
+            n: t.n,
+            logp: t.lp,
+            nota: f === 1 ? S[b + 1] : -9,
+          });
           hueco[i] = null;
           porId.delete(t.id);
         }
       }
+      for (const b of buscas) {
+        const antes = [...b.vivos.keys()];
+        b.criba();
+        for (const h of antes) if (!b.vivos.has(h)) hueco[h] = null;
+        for (const h of b.vivos.keys()) hueco[h] = b;
+        if (
+          b.vivos.size &&
+          !b.acabado() &&
+          !(ahora() > b.hasta && b.hechos.some((d) => d.nota > -9))
+        )
+          continue; // si se acaba el plazo, el mejor de los que ya ha terminado
+        for (const h of b.vivos.keys()) {
+          m.e.mata(h);
+          hueco[h] = null;
+        }
+        b.fuera = true;
+        porId.delete(b.t.id);
+        const j = b.mejor();
+        halla.push({
+          id: b.t.id,
+          pts: j.pts,
+          nota: j.nota,
+          acabado: j.acabado,
+          intentos: b.hechos.length + b.vivos.size,
+          puntos: b.puntos,
+          empezo: b.t.n,
+          otros: b.hechos
+            .filter((d) => d !== j && d.nota > -10 && d.pts.length > 2)
+            .slice(0, 4)
+            .map((d) => d.pts),
+        });
+      }
+      if (halla.length) buscas = buscas.filter((b) => !b.fuera);
       return true;
     }
     // un mapa se calcula clase a clase para poder ceder el turno entre medias
@@ -416,6 +578,7 @@ if (typeof postMessage === 'function' && typeof document === 'undefined')
       imagina(d) {
         for (const t of d.trabajos) {
           const c = { ...t };
+          if (c.plazo) c.hasta = ahora() + c.plazo;
           cola.push(c);
           porId.set(c.id, c);
         }

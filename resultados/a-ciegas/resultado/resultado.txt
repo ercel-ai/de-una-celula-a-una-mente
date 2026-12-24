@@ -1,0 +1,43 @@
+filas [128, 128, 128] [256, 256, 256] [256, 256]
+
+== todos: parejas {'nueva': 359, 'vieja': 25} gana la nueva 93% (azar 0.000) | nota 1.23 -> 2.46 | flojos 60% -> 7% | bajan de bien a mal [] | condiciones True True True
+
+== empezados por personas: parejas {'nueva': 180, 'vieja': 12} gana la nueva 94% (azar 0.000) | nota 1.14 -> 2.32 | flojos 66% -> 8% | bajan de bien a mal [] | condiciones True True True
+
+== míos: parejas {'nueva': 179, 'vieja': 13} gana la nueva 93% (azar 0.000) | nota 1.33 -> 2.59 | flojos 55% -> 6% | bajan de bien a mal [] | condiciones True True True
+
+VEREDICTO mejora clara
+mio-taza                   2.33 -> 2.67
+mio-pez                    1.83 -> 2.25
+persona-bicicleta          0.33 -> 1.08
+persona-flor               1.17 -> 1.92
+persona-avión              1.83 -> 2.67
+mio-flor                   1.75 -> 2.67
+mio-coche                  1.75 -> 2.67
+persona-caracol            1.08 -> 2.00
+persona-perro              1.25 -> 2.17
+mio-barco                  1.83 -> 2.83
+mio-bicicleta              0.42 -> 1.42
+mio-cara                   2.00 -> 3.00
+mio-pájaro                 1.25 -> 2.25
+persona-helado             1.83 -> 2.92
+persona-árbol              1.92 -> 3.00
+persona-tren               0.83 -> 1.92
+persona-cara               0.83 -> 2.00
+mio-estrella               1.75 -> 2.92
+persona-gato               0.58 -> 1.75
+persona-sol                0.92 -> 2.08
+mio-sol                    1.67 -> 3.00
+persona-pez                1.33 -> 2.67
+persona-velero             1.00 -> 2.33
+mio-casa                   1.00 -> 2.33
+persona-paraguas           1.58 -> 3.00
+mio-árbol                  1.58 -> 3.00
+mio-perro                  0.50 -> 2.25
+mio-gato                   0.83 -> 2.67
+persona-estrella           0.92 -> 2.75
+persona-manzana            0.75 -> 2.92
+mio-persona                0.75 -> 3.00
+mio-corazón                0.00 -> 2.50
+vieja fallos [('ninguno', 141), ('trazo-torpe', 83), ('mal-colocado', 64), ('a-medias', 61), ('no-se-reconoce', 14)] adivinan 0.83
+nueva fallos [('ninguno', 355), ('mal-colocado', 15), ('a-medias', 7), ('idea-rara', 5), ('trazo-torpe', 1)] adivinan 0.84

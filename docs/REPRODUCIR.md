@@ -47,10 +47,10 @@ mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:
 mkdir -p web && cp ../*.js web/
 for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.csv; done
 
-# La que dibuja: 25.600 dibujos (unos 3 minutos por núcleo de cuatro)
+# La que dibuja: 25.600 dibujos (alrededor de un minuto con cuatro núcleos)
 mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
-for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/examen/25600/ex$i.json; done   # no dice nada: son iguales
+for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # no dice nada: son iguales
 ```
 
 ## Entrenar desde cero
@@ -75,4 +75,6 @@ g++ -O3 -march=native -ffast-math -fopenmp -std=c++20 comprueba.cpp -o comprueba
 
 La tercera, con memoria larga y sin averías, sigue desde el mismo punto: `cp nca46 nca46m && ./corre_m.sh` escribe `m.bin`.
 
-**La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh`) y entrenar 78 minutos. `motor/exporta.py` los redondea para la página. Órdenes exactas en `dibujo/registros/ORDENES.md`.
+**La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh`) y entrenar: 3 horas y 27 minutos en tres etapas, con otra red que pone nota entre medias. `motor/exporta.py` redondea los pesos para la página. Las órdenes, una a una y con sus semillas, en [`dibujo/fuente/noche/LEEME.md`](../dibujo/fuente/noche/LEEME.md). Las 39.552 notas de los revisores están en `dibujo/registros/noche/valoraciones.json.gz`, así que no hay que volver a pedirlas. No se incluyen los pesos de la red que pone nota ni los del juez de fotos: hay que volver a entrenarlas, 37 y 8 minutos.
+
+La prueba a ciegas contra la primera red se cuenta otra vez, y se dibuja otra vez, con las órdenes de [`resultados/a-ciegas/`](../resultados/a-ciegas/LEEME.md).

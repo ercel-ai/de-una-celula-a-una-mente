@@ -2,7 +2,7 @@
 const nucleos = navigator.hardwareConcurrency || 4,
   movil = matchMedia('(pointer:coarse)').matches,
   NT = Math.max(1, Math.min(movil ? 4 : 7, nucleos - 1)),
-  RAMAS = movil ? 16 : 24;
+  RAMAS = movil ? 32 : 48;
 const url = URL.createObjectURL(
     new Blob(['(' + TRABAJADOR_DIBUJO + ')()'], { type: 'text/javascript' }),
   ),
@@ -37,29 +37,11 @@ const pulso = () => {
 };
 const vista = nuevo(1),
   manos = [...Array(NT)].map(() => nuevo(RAMAS)),
-  jueces = [...Array(NT > 2 ? 2 : 1)].map(() => nuevo(1)),
-  todos = [vista, ...manos, ...jueces];
+  todos = [vista, ...manos];
 const plano = (f) => {
   const p = new Float32Array(f.length * 3);
   f.forEach((q, i) => p.set(q, i * 3));
   return p;
-};
-const llega = (id, v, x, y, pl) => {
-  if (id < 1e6) return al.punto(id, v, x, y, pl);
-  const q = cand.get(id);
-  if (q) q.pts.push([x, y, pl]);
-};
-const acaba = (id, v, lp) => {
-  if (id < 1e6) return al.fin(id, v, lp);
-  const q = cand.get(id);
-  if (q) {
-    q.soltura = lp;
-    al.ensayo(q.idea.id, q.idea.tanda, q.pts);
-    let i = cola.length;
-    while (i && cola[i - 1].idea.puesto > q.idea.puesto) i--;
-    cola.splice(i, 0, q);
-    juzga();
-  }
 };
 for (const w of manos)
   w.onmessage = ({ data: d }) => {
@@ -68,101 +50,34 @@ for (const w of manos)
     if (d.tipo === 'examinado') return deExamen(d);
     if (d.tipo === 'puntos') {
       const p = d.datos;
-      for (let i = 0; i < p.length; i += 5) llega(p[i], d.v, p[i + 1], p[i + 2], p[i + 3]);
-      for (const f of d.fines) acaba(f.id, d.v, f.logp / Math.max(1, f.n));
+      for (let i = 0; i < p.length; i += 5) al.punto(p[i], d.v, p[i + 1], p[i + 2], p[i + 3]);
+      for (const f of d.fines) al.fin(f.id, d.v, f.logp / Math.max(1, f.n), f.nota);
+      for (const h of d.hallados || []) {
+        for (const o of h.otros) al.ensayo(h.id, d.v, o);
+        al.juicio(h, d.v);
+      }
     } else if (d.tipo === 'libre') {
       w.libre = true;
       if (d.fichas > 60) w.ritmo = (d.fichas / d.ms) * 1000;
     }
   };
-let cand = new Map(),
-  cola = [],
-  base = [],
-  nCand = 0;
-const largoDe = (u, pts) => {
-  let l = 0,
-    a = u;
-  for (const p of pts) {
-    if (!p[2]) l += Math.hypot(p[0] - a[0], p[1] - a[1]);
-    a = p;
-  }
-  return l;
-};
-//[ver juicio
+//[ver intentos
+// De su idea favorita no hace un solo dibujo: empieza estos a la vez.
 let intentos = 32;
-// De cada idea favorita hace varios dibujos. Después los relee a ciegas, sin saber
-// qué quería dibujar, y enseña el que mejor reconoce.
-const intenta = (idea, veces) =>
-  [...Array(veces)].map((_, i) => {
-    const dibujo = { idea, pts: [], id: 1e6 + (nCand++ % 1e6), semilla: idea.semilla + i * 40503 };
-    idea.dibujos.push(dibujo);
-    cand.set(dibujo.id, dibujo);
-    return { id: dibujo.id, clase: idea.clase, semilla: dibujo.semilla >>> 0, temp: idea.temp };
-  });
-const releido = (dibujo, probs) => {
-  const { idea, pts } = dibujo,
-    largo = largoDe(base[base.length - 1] || [128, 128], pts);
-  const entero = Math.min(1, largo / umbral(base)); // que no lo deje a medias
-  dibujo.nota = probs[idea.clase] * (0.2 + 0.8 * entero); // cuánto lo reconoce
-  if (++idea.leidos >= idea.dibujos.length) elige(idea);
-};
-const elige = (idea) => {
-  if (idea.hecho || idea.tanda !== tanda) return;
-  idea.hecho = true;
-  clearTimeout(idea.reloj);
-  const l = idea.dibujos,
-    puesto = (d) => d.nota ?? (d.soltura !== undefined ? -1 : -2);
-  l.sort((a, b) => puesto(b) - puesto(a));
-  for (const d of l) cand.delete(d.id);
-  al.juicio(idea, l[0]);
-};
 //]
-// cada juez tiene su fila: así no espera a la pantalla entre un dibujo y el siguiente
-const juzga = () => {
-  while (cola.length) {
-    const w = jueces.reduce((a, b) => (b.fila.length < a.fila.length ? b : a));
-    if (w.fila.length > 11) return;
-    const q = cola.shift();
-    if (q.idea.tanda !== tanda || q.idea.hecho) continue;
-    const f = base.concat(q.pts);
-    if (!q.pts.length || f.length > 150) {
-      releido(q, NADA);
-      continue;
-    }
-    w.fila.push(q);
-    w.postMessage({ tipo: 'prefijo', v: 1, puntos: plano(f) });
-  }
-};
-const NADA = new Float32Array(NC);
-for (const w of jueces)
-  ((w.fila = []),
-    (w.onmessage = ({ data: d }) => {
-      if (d.tipo !== 'clases') return;
-      const q = w.fila.shift();
-      if (q && !q.idea.hecho && q.idea.tanda === tanda) releido(q, d.probs);
-      juzga();
-    }));
-const abanico = (js) => {
-  const o = [];
-  for (const j of js) {
-    if (!j.juicio) {
-      o.push(j);
-      continue;
-    }
-    const idea = {
-      id: j.id,
-      clase: j.clase,
-      semilla: j.semilla,
-      temp: j.temp,
-      tanda,
-      dibujos: [],
-      leidos: 0,
-      puesto: o.length,
-    };
-    o.push(...intenta(idea, Math.max(1, Math.ceil((peli ? 32 : intentos) * j.juicio))));
-    idea.reloj = setTimeout(() => elige(idea), recuerda ? (peli ? 3200 : 1500) : 12000);
-  }
-  return o;
+const trabajo = (j) => {
+  if (!j.juicio) return j;
+  const u = base[base.length - 1] || [128, 128];
+  return {
+    id: j.id,
+    clase: j.clase,
+    semilla: j.semilla,
+    temp: j.temp,
+    n: Math.max(1, Math.ceil((peli ? 32 : intentos) * j.juicio)),
+    desde: [u[0], u[1]],
+    minimo: umbral(base) * 0.3,
+    plazo: recuerda ? (peli ? 3200 : 1500) : 12000,
+  };
 };
 // La mirada: para cada punto que dibuja la red, su duda (mapa) y a qué parte del dibujo atiende
 let mir = null;
@@ -228,16 +143,19 @@ const W = RED_DIBUJO.pesos()['hc.weight'],
     o = [...a.keys()].sort((i, j) => a[i] - a[j]);
   o.forEach((c, k) => (ang[c] = (k / NC - 0.5) * 6.2832));
 }
-let kMir = 0;
-intentos = NT > 4 ? 32 : NT > 2 ? 24 : 16;
+let base = [],
+  kMir = 0;
+intentos = NT > 4 ? 48 : 32;
 const reparteTrabajo = (js) =>
-  manos.forEach((w, i) => {
-    const l = js.filter((_, k) => k % manos.length === i);
-    if (l.length) {
-      w.libre = false;
-      w.postMessage({ tipo: 'imagina', trabajos: l });
-    }
-  });
+  [...manos]
+    .sort((a, b) => b.libre - a.libre)
+    .forEach((w, i) => {
+      const l = js.filter((_, k) => k % manos.length === i);
+      if (l.length) {
+        w.libre = false;
+        w.postMessage({ tipo: 'imagina', trabajos: l });
+      }
+    });
 return {
   angulos: ang,
   pulso,
@@ -252,14 +170,13 @@ return {
   imagina(f, js, t) {
     tanda = t;
     base = f;
-    cand.clear();
-    cola = [];
     const p = plano(f);
     for (const w of manos) w.postMessage({ tipo: 'prefijo', v: t, puntos: p });
-    reparteTrabajo(abanico(js));
+    reparteTrabajo(js.map(trabajo));
   },
-  suma(js) {
-    reparteTrabajo(abanico(js));
+  suma(js, t) {
+    tanda = t;
+    reparteTrabajo(js.map(trabajo));
   },
   mira(id, t, red, pts, c) {
     mir = { id, tanda: t, red, pts, c, i: 0, k: ++kMir, mapas: [], mira: [] };
@@ -267,8 +184,6 @@ return {
   },
   examen(lista, t, hecho) {
     tanda = t;
-    cand.clear();
-    cola = [];
     deExamen = hecho;
     manos.forEach((w, i) => {
       w.libre = false;

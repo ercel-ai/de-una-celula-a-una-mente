@@ -25,7 +25,7 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
 const comun = (d) => {
   pon('### Qué se quita y qué pasa', tabla(['Decisión', 'Con', 'Sin', 'Unidad', 'Casos'], d.decisiones.map((x) => [x.decision, x.con, x.sin, x.unidad, x.casos])));
   // La última frase de dos de esas notas habla de una escena o de unas cifras de la página, que aquí no están
-  for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${x.nota.replace(/ (La cifra al minuto 4 es|Los segundos son los de las) .*$/, '').replace('La regla que los empeoraba se quitó mirando estos mismos dibujos;', 'Al elegir premiábamos también que el dibujo saliera «natural», y así reconocía menos. Esa regla se quitó mirando estos mismos dibujos, así que no son independientes de la decisión;')}`);
+  for (const x of d.decisiones) if (x.nota) pon(`*${x.decision}* ${/\(la primera, de 2,6 millones/.test(x.que) ? 'Medido con la primera red, la de 2,6 millones de números. ' : ''}${x.nota.replace(/ (La cifra al minuto 4 es|Los segundos son los de las) .*$/, '').replace('La regla que los empeoraba se quitó mirando estos mismos dibujos;', 'Al elegir premiábamos también que el dibujo saliera «natural», y así reconocía menos. Esa regla se quitó mirando estos mismos dibujos, así que no son independientes de la decisión;')}`);
 };
 const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?? [])].map((x) => (x.t ?? x).replace(/ Estos son \d+ fallos .*$/, ''))));
 

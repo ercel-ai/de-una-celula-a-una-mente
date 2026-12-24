@@ -1,6 +1,6 @@
 // Con y sin memoria, cinco veces alternadas, un hilo y la máquina sola. Se queda con la mediana.
 const C = require('./comun.js'),
-  { m } = C.abre(__dirname + '/../../../pesos.js', 24),
+  { m } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 24),
   S = [
     [44, 158, 1],
     [82, 100, 0],

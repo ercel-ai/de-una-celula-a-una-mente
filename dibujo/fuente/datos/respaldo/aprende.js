@@ -2,21 +2,15 @@
 const C = require('./comun.js'),
   fs = require('fs'),
   T = process.env.T ? +process.env.T : 0.62,
-  F = [
-    ['r-392', 392],
-    ['r-5121', 5121],
-    ['r-20006', 20006],
-    ['r-80231', 80231],
-    ['r-320064', 320064],
-    ['r-1280243', 1280243],
-    ['v2-65min', 4679285],
-    [null, 6214014],
-  ],
+  F = JSON.parse(process.env.FOTOS),
   Q = (process.argv[2] || 'gato,bicicleta,casa,pez,cara,jirafa').split(','),
   SE = (process.argv[3] || '1').split(',').map(Number),
   o = [];
 for (const [f, n] of F) {
-  const { m, R } = C.abre(f ? `trabajo/fotos/p-${f}.js` : __dirname + '/../../../pesos.js', 1);
+  const { m, R } = C.abre(
+    f ? `trabajo/fotos2/${f}.js` : process.env.PESOS || __dirname + '/../../../pesos.js',
+    1,
+  );
   m.prefijo(new Float32Array(0));
   const l = [];
   for (const q of Q)

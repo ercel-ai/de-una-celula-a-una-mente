@@ -34,10 +34,14 @@ struct Barrera {  // espera activa y, si se alarga, cede el núcleo
 };
 struct Args {
   double min = 5;
-  std::string sal = "cpp0", de, buenos, prueba, vuelca, tren, examen, lotes;
+  std::string sal = "cpp0", de, buenos, notas, puntos, otros, cabeza, prueba, vuelca, tren, examen,
+              lotes;
   float lr = .02f;
   int tok = 11000, hilos = 4, micro = 1024;
   bool decae = false;
+  float flojos = 1, parte = .3f;
+  double meseta = .7;
+  int64_t cuantos = 0;
   uint64_t sem = 0;
 };
 
@@ -88,19 +92,20 @@ static void carga(const std::string& ruta, float* p) {
   lee(m, 4);
   lee(c, 32);
   lee(&n, 4);
-  if (memcmp(m, "DIBP", 4) || n != (int)TB.t.size()) {
+  const int n0 = TB.t.size();
+  if (memcmp(m, "DIBP", 4) || n < n0 - 3 || n > n0) {
     fprintf(stderr, "%s no vale\n", ruta.c_str());
     exit(1);
   }
   std::vector<float> b;
-  std::vector<char> visto(n);
+  std::vector<char> visto(n0);
   for (int k = 0; k < n; k++) {
     int h[3];
     lee(h, 12);
     std::string s(h[0], 0);
     lee(&s[0], h[0]);
     const Tens* x = 0;
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n0; i++)
       if (TB.t[i].nom == s) {
         x = &TB.t[i];
         visto[i] = 1;
@@ -116,8 +121,8 @@ static void carga(const std::string& ruta, float* p) {
       for (int j = 0; j < x->c; j++)
         (x->tr ? q[(size_t)j * x->cp + i] : q[(size_t)i * x->cp + j]) = b[(size_t)i * x->c + j];
   }
-  for (char v : visto)
-    if (!v) {
+  for (int i = 0; i < n0; i++)
+    if (!visto[i] && TB.t[i].nom != "eq.weight" && TB.t[i].nom.compare(0, 3, "hq.")) {
       fprintf(stderr, "faltan tensores en %s\n", ruta.c_str());
       exit(1);
     }
@@ -222,6 +227,22 @@ int main(int argc, char** argv) {
       a.buenos = v();
     else if (k == "--decae")
       a.decae = true;
+    else if (k == "--notas")
+      a.notas = v();
+    else if (k == "--puntos")
+      a.puntos = v();
+    else if (k == "--otros")
+      a.otros = v();
+    else if (k == "--parte")
+      a.parte = stof(v());
+    else if (k == "--flojos")
+      a.flojos = stof(v());
+    else if (k == "--cabeza")
+      a.cabeza = v();
+    else if (k == "--cuantos")
+      a.cuantos = stoll(v());
+    else if (k == "--meseta")
+      a.meseta = stod(v());
     else if (k == "--sem")
       a.sem = stoull(v());
     else if (k == "--micro")
@@ -248,8 +269,9 @@ int main(int argc, char** argv) {
   memcpy(op.ema, op.p, TB.tot * 4);
   const bool prueba = !a.prueba.empty();
   std::vector<std::vector<Dibujo>> lp;
-  Banco* B = 0;
-  Grupos* gr = 0;
+  Banco *B = 0, *B2 = 0, *Bp = 0;
+  Grupos *gr = 0, *gr2 = 0;
+  Azar zm(time(0));
   if (prueba) {
     lp = lee_lotes(a.prueba);
     if (lp.empty()) {
@@ -258,9 +280,31 @@ int main(int argc, char** argv) {
     }
   } else {
     B = new Banco(a.tren);
+    auto trae = [](const std::string& ruta, std::vector<uint8_t>& v, size_t n) {
+      if (ruta.empty()) return;
+      v.resize(n);
+      FILE* f = fopen(ruta.c_str(), "rb");
+      if (!f || fread(v.data(), 1, n, f) != n) {
+        fprintf(stderr, "%s no vale\n", ruta.c_str());
+        exit(1);
+      }
+      fclose(f);
+    };
+    trae(a.notas, B->nota, B->n);
+    trae(a.puntos, B->pun, B->n);
+    if (!a.otros.empty()) {
+      B2 = new Banco(a.otros);
+      trae(a.otros + ".notas", B2->nota, B2->n);
+      trae(a.otros + ".puntos", B2->pun, B2->n);
+      trae(a.otros + ".nb", B2->nb, B2->n);
+      gr2 = new Grupos(*B2, {}, a.tok, std::min<int64_t>(60000, B2->n), a.sem * 7919 + time(0) + 1);
+      gr2->flojos = a.flojos;
+      printf("otros %ld\n", (long)B2->n);
+    }
     auto ok = lee_buenos(a.buenos, B->n);
     printf("dibujos %ld %ld\n", (long)B->n, (long)(ok.empty() ? B->n : ok.size()));
     gr = new Grupos(*B, std::move(ok), a.tok, 60000, a.sem * 7919 + time(0));
+    if (!a.notas.empty()) gr->flojos = a.flojos;
   }
   size_t np = 0;
   for (auto& x : TB.t) np += (size_t)x.f * x.c;
@@ -286,6 +330,88 @@ int main(int argc, char** argv) {
     }
   }
 
+  if (!a.cabeza
+           // pone nota a los dibujos: red + cabeza (media y última ficha -> 64 -> 1) y guarda un
+           // float por dibujo (NAN, sin mirar)
+           .empty()) {
+    std::vector<float> W(2 * D * 64 + 64 + 64 + 1);
+    FILE* f = fopen(a.cabeza.c_str(), "rb");
+    if (!f || fread(W.data(), 4, W.size(), f) != W.size()) {
+      fprintf(stderr, "cabeza no vale\n");
+      return 1;
+    }
+    fclose(f);
+    std::vector<float> R(B->n, NAN);
+    std::vector<uint32_t> ord(B->n);
+    for (int64_t i = 0; i < B->n; i++) ord[i] = i;
+    Azar z(5);
+    if (a.cuantos && a.cuantos < B->n)
+      for (int64_t i = 0; i < a.cuantos; i++) std::swap(ord[i], ord[i + z.entero(B->n - i)]);
+    const int64_t M = a.cuantos ? std::min(a.cuantos, B->n) : B->n;
+    std::atomic<int64_t> c{0};
+    double t0 = ahora();
+    Paquetes pq;
+    {
+      bf* t = reserva<bf>(D * ML + 4096);
+      for (size_t i = 0; i < TB.t.size(); i++) pq.arma(i, op.p, t);
+    }
+    auto h1 = [&](int id) {
+      cpu_set_t s;
+      CPU_ZERO(&s);
+      CPU_SET(id, &s);
+      pthread_setaffinity_np(pthread_self(), sizeof s, &s);
+      amx_abre();
+      Hilo h(2048);
+      std::vector<Dibujo> d(32);
+      std::vector<const Dibujo*> p;
+      for (auto& x : d) p.push_back(&x);
+      for (int64_t i; (i = c.fetch_add(32)) < M;) {
+        int n = std::min<int64_t>(32, M - i);
+        for (int k = 0; k < n; k++) dibuja_fijo(*B, ord[i + k], d[k]);
+        int a0 = 0;
+        while (a0 < n) {
+          int b = a0, T = 0;
+          while (b < n && T + d[b].T + 1 <= 1500) {
+            T += d[b].T + 1;
+            b++;
+          }
+          h.coloca(p.data() + a0, b - a0);
+          h.entra(pq, op.p);
+          h.capas(pq, op.p);
+          for (int k = a0; k < b; k++) {
+            int o = h.so[k - a0], T = d[k].T;
+            float v[2 * D];
+            for (int j = 0; j < D; j++) {
+              float s = 0;
+              for (int t = 0; t < T; t++) s += h.H[(size_t)(o + t) * D + j];
+              v[j] = s / T;
+              v[D + j] = h.H[(size_t)(o + T - 1) * D + j];
+            }
+            const float *w = W.data(), *b1 = w + 2 * D * 64, *w2 = b1 + 64;
+            float y = w2[64];
+            for (int q = 0; q < 64; q++) {
+              float s = b1[q];
+              const float* e = w + q * 2 * D;
+              for (int j = 0; j < 2 * D; j++) s += e[j] * v[j];
+              if (s > 0) y += s * w2[q];
+            }
+            R[ord[i + k]] = y;
+          }
+          a0 = b;
+        }
+        if (id == 0 && (i / 32) % 4096 < 4) printf("%.0f %ld\n", ahora() - t0, (long)i);
+      }
+    };
+    std::vector<std::thread> th;
+    for (int i = 1; i < a.hilos; i++) th.emplace_back(h1, i);
+    h1(0);
+    for (auto& t : th) t.join();
+    f = fopen(a.sal.c_str(), "wb");
+    fwrite(R.data(), 4, R.size(), f);
+    fclose(f);
+    printf("%ld dibujos en %.0f s\n", (long)M, ahora() - t0);
+    _exit(0);
+  }
   const int H = a.hilos;
   Barrera bar(H);
   std::vector<Hilo*> hs(H);
@@ -293,7 +419,8 @@ int main(int argc, char** argv) {
   std::atomic<int> cola{0};
   // estado compartido del paso; lo escribe el hilo 0 entre barreras
   std::vector<uint32_t> ids;
-  std::vector<double> ns(H * 8), nks(H * 8), nor(H * 8);
+  std::vector<double> ns(H * 8), nks(H * 8), nqs(H * 8), nor(H * 8);
+  double nqt = 0, acq = 0;
   double nn = 0, nc = 0, t0 = 0, tl = 0, tv = 0, nd = 0, nt = 0;
   float lr = 0, rec = 1, e = 0;
   int paso = 0;
@@ -351,6 +478,7 @@ int main(int argc, char** argv) {
         dp.clear();
         for (auto& d : vl[i]) dp.push_back(&d);
         h.sum = Suma();
+        h.nq = 0;
         corre(pe, op.ema, vn[i][0], vn[i][1], false);
         vs[i] = h.sum;
       }
@@ -384,11 +512,16 @@ int main(int argc, char** argv) {
         double t = ahora(), f = (t - t0) / (a.min * 60);
         fin = prueba ? paso >= (int)lp.size() : f >= 1;
         if (prueba) f = 0;
-        double k = std::min(1., (paso + 1) / 150.) * (a.decae ? 1 - f : std::min(1., (1 - f) / .7));
+        double k =
+            std::min(1., (paso + 1) / 150.) * (a.decae ? 1 - f : std::min(1., (1 - f) / a.meseta));
         lr = a.lr * std::max(k, .01);
         if (prueba) lr = a.lr;
         e = std::min(.999, (paso + 1.) / (paso + 20));
-        if (!fin && !prueba) gr->da(ids);
+        if (!fin && !prueba) {
+          const bool o = gr2 && zm.u() < a.parte;
+          (o ? gr2 : gr)->da(ids);
+          Bp = o ? B2 : B;
+        }
       }
       bar.espera();
       if (fin) break;
@@ -402,24 +535,29 @@ int main(int argc, char** argv) {
         size_t n = 0;
         if (dib.size() < ids.size() / H + 1) dib.resize(ids.size() / H + 1);
         for (size_t i = id; i < ids.size(); i += H) {
-          dibuja(*B, ids[i], z, MEZCLA, dib[n]);
+          dibuja(*Bp, ids[i], z, MEZCLA, dib[n]);
           dp.push_back(&dib[n++]);
         }
       }
-      double x = 0, y = 0;
+      double x = 0, y = 0, w = 0;
       for (auto d : dp) {
-        x += d->T;
-        y += std::min(d->hh, d->T);
+        x += d->T - d->des;
+        y += std::max(0, std::min(d->hh, d->T) - d->des);
+        w += d->y == d->y && d->hh < d->T;
       }
       ns[id * 8] = x;
       nks[id * 8] = y;
+      nqs[id * 8] = w;
       h.sum = Suma();
       bar.espera();
-      double n = 0, c = 0;
+      double n = 0, c = 0, nq = 0;
       for (int i = 0; i < H; i++) {
         n += ns[i * 8];
         c += nks[i * 8];
+        nq += nqs[i * 8];
       }
+      h.nq = nq;
+      if (id == 0) nqt = nq;
       double r1 = ahora();
       // 2. ida y vuelta
       corre(pq, op.p, n, c, true);
@@ -485,6 +623,7 @@ int main(int argc, char** argv) {
         nt += nn;
         Suma t;
         for (auto q : hs) t.mas(q->sum);
+        if (nqt > 0) acq = acq ? acq * .98 + t.lq / nqt * .02 : t.lq / nqt;
         double v[6] = {
             (t.lp + t.lx + t.ly) / nn, t.lc / nc, t.lp / nn, t.lx / nn, t.ly / nn, t.ac / nc};
         if (nc > 0 || !hay)
@@ -505,10 +644,10 @@ int main(int argc, char** argv) {
         if (!prueba && (paso == 1 || s - tl > (a.min < 10 ? 20 : 60))) {
           tl = s;
           printf(
-              "%.1fm paso %d dib %.0fk %.0f/s fich/s %.0f lr %.2f | %.3f %.3f %.3f %.3f %.3f "
-              "%.3f\n",
+              "%.1fm paso %d dib %.0fk %.0f/s fich/s %.0f lr %.2f | %.3f %.3f %.3f %.3f %.3f %.3f "
+              "nota %.3f\n",
               (s - t0) / 60, paso, nd / 1e3, nd / (s - t0), nt / (s - t0), lr / a.lr, ac[0], ac[1],
-              ac[2], ac[3], ac[4], ac[5]);
+              ac[2], ac[3], ac[4], ac[5], acq);
         }
         if (valida) tv = s;
       }

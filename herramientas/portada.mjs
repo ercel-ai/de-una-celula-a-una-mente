@@ -2,7 +2,7 @@
 // Escribe las tablas de README.md y README.en.md desde los datos, entre las marcas <!--tabla--> y
 // <!--cuadro-->, y comprueba que las cifras sueltas del texto son las de los datos.
 import fs from 'node:fs';
-import { constante, datos, partidas, repetidas, ruta } from '../pruebas/comun.mjs';
+import { constante, datos, partidas, repetidas, ruta, texto } from '../pruebas/comun.mjs';
 
 const mira = process.argv.includes('--mira');
 const [cuerpo, dibujo, decide] = ['cuerpo', 'dibujo', 'decide'].map((p) => datos(p));
@@ -11,7 +11,9 @@ const num = (x, i) => x.toLocaleString(i, { useGrouping: 'always', maximumFracti
 const [imagina] = decide.decisiones;
 const medio = dibujo.examen.filas[2].valor;
 const anda = cuerpo.examen.filas[0];
-const [memoria, revisa, propio] = dibujo.decisiones;
+const [memoria, revisa] = dibujo.decisiones;
+const propio = dibujo.decisiones.find((d) => d.decision.startsWith('Un programa de entrenamiento propio'));
+const aCiegas = texto('resultados/a-ciegas/resultado/resultado.txt').match(/todos: parejas \{'nueva': (\d+), .* flojos (\d+)% -> (\d+)%/).slice(1);
 const { examen: vista } = datos('entrenamiento', 'web/datos-crece.js');
 const [alos100, letras] = ['100', '1.900'].map((n) => vista.filas.find((f) => f.que === `${n} pasos después de la herida`));
 const pct = (f) => Math.round(100 * f.valor);
@@ -20,13 +22,13 @@ const filas = {
   'README.md': ['es', [
     ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la recompone en parte si se rompe', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `recién arrancado un trozo coincide en un ${pct(vista.filas[1])} % con la letra que toca; 100 pasos después, en un ${pct(alos100)} %; a los 1.900, en un ${pct(letras)} % (${num(letras.casos, 'es')} heridas)`],
     ['[Anda](cuerpo/FICHA.md)', 'Un cuerpo que aprende a andar y se vuelve a montar', '8.690 números', `${cuerpo.coste.minutos} minutos`, `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos)`],
-    ['[Dibuja](dibujo/FICHA.md)', 'Termina de cientos de maneras lo que empiezas', '2.570.827 números', `${dibujo.coste.minutos} minutos`, `con medio dibujo acierta el ${num(medio, 'es')} % entre 256 cosas (${num(dibujo.examen.casos, 'es')} dibujos)`],
+    ['[Dibuja](dibujo/FICHA.md)', 'Termina de cientos de maneras lo que empiezas', '4.427.020 números', `${dibujo.coste.minutos} minutos`, `con medio dibujo acierta el ${num(medio, 'es')} % entre 256 cosas (${num(dibujo.examen.casos, 'es')} dibujos)`],
     ['[Caza](decide/FICHA.md)', 'Tres cuerpos a la mitad de velocidad que su presa la rodean', '48.800 números', `${decide.coste.minutos} minutos`, `${imagina.con} de ${imagina.casos} contra una presa perfecta`],
   ]],
   'README.en.md': ['en', [
     ['[Writes](docs/en/MODEL-CARDS.md#the-writer)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `${pct(vista.filas[1])}% match with the target letter just after losing a piece; ${pct(alos100)}% 100 steps later; ${pct(letras)}% after 1,900 (${num(letras.casos, 'en')} wounds)`],
     ['[Walks](docs/en/MODEL-CARDS.md#the-walker)', 'A body that learns to walk and puts itself back together', '8,690 parameters', `${cuerpo.coste.minutos} min`, `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`],
-    ['[Draws](docs/en/MODEL-CARDS.md#the-drawer)', 'Finishes what you start drawing, hundreds of ways at once', '2,570,827 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
+    ['[Draws](docs/en/MODEL-CARDS.md#the-drawer)', 'Finishes what you start drawing, hundreds of ways at once', '4,427,020 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
     ['[Hunts](docs/en/MODEL-CARDS.md#the-hunter)', 'Three bodies at half the speed of their prey surround it', '48,800 parameters', `${decide.coste.minutos} min`, `${imagina.con} of ${imagina.casos} against a perfect prey`],
   ]],
 };
@@ -88,7 +90,7 @@ for (const [f, [idioma, t]] of Object.entries(filas)) {
   s = ponTerreno(s, idioma);
   if (!mira) fs.writeFileSync(ruta(f), s);
   else if (s !== antes) mal++, console.error(`la tabla de ${f} no está al día: node herramientas/portada.mjs`);
-  const sueltas = [unPaso.gana, num(ventaja, idioma), num(erguida, idioma), num(anda.valor, idioma), ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
+  const sueltas = [unPaso.gana, num(ventaja, idioma), num(erguida, idioma), num(anda.valor, idioma), ...curada.map((x) => Math.round(100 * x)), memoria.con, num(memoria.sin, idioma), Math.round(revisa.con), Math.round(revisa.sin), ...aCiegas, imagina.con, imagina.sin, decide.examen.en_la_pagina.imaginando, mano.de - mano.gana, mano.gana, num(mano.segundos, idioma)];
   for (const c of sueltas) if (!new RegExp(`\\b${c}\\b`).test(s)) mal++, console.error(`${f} no dice ${c}, y es la cifra de los datos`);
 }
 process.exit(mal ? 1 : 0);

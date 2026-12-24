@@ -88,15 +88,31 @@ Records: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `hab
 
 The first attempt with PyTorch was dropped at minute 17 and a purpose-built trainer was written. It was then compared with that attempt: 2,533 drawings per second against 463, five times more. Each version ran alone on the machine and with the same batches, and it still was not fair: one had been tuned thoroughly and the other was a first draft.
 
-PyTorch was given the same as ours: four processes, compilation, 16 bits and huge pages. It went up to 813, and our own program, measured in the same rounds, gave 2,046. That is 2.5 times, and it is what we say now.
+PyTorch was given the same as ours: four processes, compilation, 16 bits and huge pages. It went up to 813, and our own program, measured in the same rounds, gave 2,046. That is 2.5 times, and it is what we say now. All of that is with the first network. With the current one, which is larger, it has not been repeated.
 
 The lesson is the same as with the hunter and the walker: the rival has to be tuned as hard as our own.
 
 Records: `dibujo/registros/entrenamiento/ritmo/2/`. The programs: `dibujo/fuente/entrenador/pytorch/`.
 
+## It guessed well and drew poorly
+
+From half a drawing, the first drawing network was right 54.5% of the time among 256 things, and we took that as good enough. But what people see on the page is what it draws. Looked at without saying whose they were, six out of ten of its endings came out weak: parts in the wrong place, wheels crossed. The exam measured guessing, which is the easy thing to measure.
+
+It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, gave 39,552 marks. Another network learned to mark like them and scored the 20.2 million drawings used for learning. The new one was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared before it existed by someone who did not train it, weak drawings drop from 60% to 7%.
+
+Three things this does not fix. Being recognised is still a tie, 90.6% and 92.2%. Bicycles still come out badly. And those who guided it and those who judge it are AI reviewers of the same kind: they may like it because it is like them.
+
+Raw data: `resultados/a-ciegas/` and `dibujo/registros/noche/`.
+
+## Pretty, but nobody could tell what they were
+
+The new network marks itself. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. It chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
+
+Logs: `dibujo/registros/noche/juez/`.
+
 ## Rewarding what felt natural made the drawings worse
 
-The drawer makes several attempts and shows the best. When choosing, it was also rewarded if the drawing had come naturally to it. That seemed sensible. A separate network, which only sees the finished drawing, said the opposite: with that rule it recognised 75%, and without it, 82%. It was removed.
+Something similar happened with the first network. It made several attempts and showed the best, and when choosing, it was also rewarded if the drawing had come naturally to it. That seemed sensible. A separate network, which only sees the finished drawing, said the opposite: with that rule it recognised 75%, and without it, 82%. It was removed.
 
 Records: `dibujo/registros/juez/`.
 
@@ -122,4 +138,4 @@ In the tests: `pruebas/navegador.test.mjs`.
 
 ## The machine shut down
 
-The drawer's training was cut off at minute 68. It was resumed from the last saved point, the one at 65, with an empty optimiser. The three lost minutes are not counted.
+The training of the first drawing network was cut off at minute 68. It was resumed from the last saved point, the one at 65, with an empty optimiser. The three lost minutes are not counted.

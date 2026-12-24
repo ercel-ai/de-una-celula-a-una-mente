@@ -1,0 +1,2 @@
+con dibujos/s 143.9 146.4 137.6 138.6 167.8 mediana 143.9 | miles de millones de multiplicaciones/s, mediana 35.1 | madd
+sin dibujos/s 3.9 3.9 3.6 3.9 3.7 mediana 3.9 | miles de millones de multiplicaciones/s, mediana 39.9 | madd

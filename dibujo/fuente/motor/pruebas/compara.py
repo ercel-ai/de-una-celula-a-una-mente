@@ -1,6 +1,6 @@
 # Compara los logits del motor con PyTorch float32 en 20 dibujos de examen, con relevo de clase a mitad
-import sys,os,json,tempfile,subprocess,torch,numpy as np; sys.path[:0]=["trabajo/","trabajo/motor"]
-from exporta import *; from red import *
+import sys,os,json,tempfile,subprocess,torch,numpy as np; sys.path[:0]=["trabajo/","trabajo/motor2"]
+from exporta import *; from red2 import *
 torch.set_num_threads(2); A=os.path.dirname(os.path.abspath(__file__)); T=tempfile.mkdtemp()
 ruta=sys.argv[1]; pj=sys.argv[2]; E=carga(ruta); Q=con_cuantizado(E,6,entradas(E)); V=torch.load(A+"/val.pt",weights_only=False)["ex"]
 J=dict(tensores=[[k,int(v.numel()),int(v.shape[0]) if v.ndim else 1] for k,v in E.items()],dibujos=[]); dib=[]
@@ -9,7 +9,7 @@ for b in V:
     J["dibujos"].append(dict(c=c,h=h,t=[dict(x=float(x[0]),y=float(x[1]),ix=float(i[0]),iy=float(i[1]),p=int(p),op=int(o),ox=int(q[0])) for x,i,p,o,q in zip(g("xy"),g("ini"),g("pen"),g("obp"),g("obxy"))])); dib.append((b,L,c,h))
 json.dump(J,open(T+"/entrada.json","w"))
 def torchlog(e):
-    R=Red(); R.load_state_dict(e); out=[]
+    R=Red(e["nf.g"].shape[0],sum(k.endswith("qkv.weight") for k in e)); R.load_state_dict(e,strict=False); out=[]
     with torch.no_grad():
         for b,L,c,h in dib:
             def corre(sabe):

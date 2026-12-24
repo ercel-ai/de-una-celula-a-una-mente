@@ -39,10 +39,26 @@ const di = (h) => {
   },
   dice = di;
 const cuantos = (n) => `<b>${miles(n)}</b>`;
+// La red aprendió con tantos graneros como casas, pero quien empieza un dibujo hace muchas más casas. Se le dice aquí, a mano: es una suposición, no una medida.
+// En los exámenes no se usa
+const FRECUENTE = new Set(
+  'casa cara gato perro pez sol flor árbol coche estrella bicicleta manzana nube luna pájaro avión velero mariposa conejo caballo montaña mano'.split(
+    ' ',
+  ),
+);
+const intuye = (p) => {
+  let s = 0;
+  const q = p.map((v, c) => {
+    v *= ES[c] === 'granero' ? 0.15 : FRECUENTE.has(ES[c]) ? 2.5 : 1;
+    s += v;
+    return v;
+  });
+  return q.map((v) => v / s);
+};
 const OIDO = {
   clases(p, n) {
     if (n !== version) return;
-    prob = p;
+    prob = intuye(p);
     if (trazando && !peli && T - tVoz > 0.6) {
       tVoz = T;
       const [a, b] = orden();
@@ -63,11 +79,11 @@ const OIDO = {
     tomadas++;
     pon(ents[id], x, y, pl);
   },
-  fin(id, t, lp) {
+  fin(id, t, lp, nota = -9) {
     if (t !== tandaN) return;
     const e = ents[id];
     // si lo ha dejado casi igual que estaba, que lo intente otra vez
-    if (e.arc < umbral(red) * 0.3 && e.re < 3 && e.c >= 0) {
+    if (!e.ya && e.arc < umbral(red) * 0.3 && e.re < 3 && e.c >= 0) {
       e.re++;
       e.rep = true;
       const n = e.sem;
@@ -75,11 +91,13 @@ const OIDO = {
       e.rep = false;
       j.semilla = e.sem = (n + e.re * 7717) >>> 0;
       imaginados--;
-      mente.suma([j]);
+      mente.suma([j], tandaN);
       return;
     }
     e.fin = true;
+    e.bus = false;
     e.lp = lp;
+    e.nota = nota;
     hechos++;
     tic(e.c);
   },
@@ -88,15 +106,14 @@ const OIDO = {
     const e = ents[id];
     if (t === tandaN && !quieto && pts.length > 2 && e.cola.length < 5) e.cola.push(pts);
   },
-  juicio(idea, mejor) {
-    if (idea.tanda !== tandaN) return;
-    const e = ents[idea.id],
-      l = idea.dibujos;
-    e.ju = mejor.nota || 0;
-    imaginados += l.length - 1;
-    tomadas += l.reduce((s, d) => s + d.pts.length, 0) - mejor.pts.length;
-    e.final = { pts: mejor.pts, lp: mejor.soltura ?? -9 };
-    e.veces = l.length;
+  juicio(h, t) {
+    if (t !== tandaN) return;
+    const e = ents[h.id];
+    e.ju = h.nota;
+    imaginados += h.intentos - 1;
+    tomadas += h.puntos - h.pts.length;
+    e.final = { pts: h.pts, lp: -9, nota: h.nota, ya: h.acabado };
+    e.veces = h.empezo;
   },
   mapa(m, n) {
     if (n === version && !ia) {
@@ -126,8 +143,9 @@ const repasa = () => {
       e.ens = true;
     } else {
       e.final = null;
+      e.ya = f.ya;
       for (const p of f.pts) OIDO.punto(i, tandaN, p[0], p[1], p[2]);
-      OIDO.fin(i, tandaN, f.lp);
+      OIDO.fin(i, tandaN, f.lp, f.nota);
     }
   }
 };
@@ -206,28 +224,30 @@ const trabajos = (lista, esp, juicio) => {
     e.px = u[0];
     e.py = u[1];
     e.ret = esp(e);
-    e.ju = 0.1;
+    e.ju = e.nota = -9;
+    e.ya = false;
+    e.veces = 0;
     e.sem = (Math.imul(otraN * 977 + semillaBase, 2654435761) + e.c * 131 + e.v * 17) >>> 0;
-    return {
-      id: e.i,
-      clase: e.c,
-      semilla: e.sem,
-      temp: temp * (e.v ? 1.15 : 1),
-      juicio:
-        juicio && ((e.k < 9 && !e.v) || juicio > 1)
-          ? juicio > 1
-            ? 2
-            : e.k < 1
-              ? 1
-              : e.k < 3
-                ? 0.5
-                : 0.25
-          : 0,
-    };
+    const j =
+      juicio && ((e.k < 9 && !e.v) || juicio > 1)
+        ? juicio > 1
+          ? 2
+          : e.k < 1
+            ? 1
+            : e.k < 3
+              ? 0.5
+              : 0.25
+        : 0;
+    e.bus = j > 0;
+    return { id: e.i, clase: e.c, semilla: e.sem, temp: temp * (e.v ? 1.15 : 1), juicio: j };
   });
 };
 let semillaBase = 1,
   onda = null;
+const azarNuevo = () => window.SEMILLA_DIBUJO || 1 + ((Math.random() * 1e6) | 0);
+// Cuánto pesa la nota que se pone la red y desde dónde reconoce que no le ha salido: por debajo de 0,8, la mitad eran flojos en la prueba a ciegas
+const valor = (n) => Math.exp(0.8 * Math.max(-3, n)),
+  FLOJO = 0.8;
 const lanzaOnda = (t) => {
   const p = t?.[t.length - 1] || [128, 128];
   suena([110, 220, 329.6], 0.03, 2.2);
@@ -265,7 +285,7 @@ const celulasDe = (t, desde = 0) => {
   }
 };
 const empiezaTrazo = (p) => {
-  if (!peli) semillaBase = 1 + ((Math.random() * 1e6) | 0);
+  if (!peli) semillaBase = azarNuevo();
   if (ia || pendiente) sueltaIA();
   pendiente = null;
   forzada = -1;
@@ -377,7 +397,11 @@ const dibujaIA = (e, vuela) => {
     dos = o.find((c) => c !== e.c),
     antes = ultClase;
   ultClase = e.c;
-  if (peli && forzada >= 0) di(`Con el mismo trazo,<br>${nombre(e.c)}.`);
+  if (!e.pts.length) {
+    conMando = false;
+    parecido = '';
+    di(`${Nombre(e.c)}.<br>Ya está, no le añade nada.`);
+  } else if (peli && forzada >= 0) di(`Con el mismo trazo,<br>${nombre(e.c)}.`);
   else if (forzada >= 0 && parecido) {
     di(`No conoce «${parecido}».<br>Lo más parecido, ${nombre(e.c)}.`);
     parecido = '';
@@ -385,13 +409,16 @@ const dibujaIA = (e, vuela) => {
   else if (conMando) {
     conMando = false;
     di(
-      mente.intentos > 1
-        ? `${Nombre(e.c)}, el mejor de ${cuantos(e.veces || 1)} intentos.<br>Los ha releído a ciegas antes de elegir.`
-        : `${Nombre(e.c)}, a la primera.<br>Sin releer nada.`,
+      e.veces > 1
+        ? `${Nombre(e.c)}, el mejor de ${cuantos(e.veces)} que empezó.<br>La nota se la pone ella.`
+        : `${Nombre(e.c)}, a la primera.<br>Un solo intento por idea.`,
     );
-  } else if (antes >= 0 && antes !== e.c && otraN === 0)
+  } else if (e.nota < FLOJO && e.c === o[0])
+    di(`Cree que es ${nombre(e.c)}, pero no le sale bien.<br>Ayúdala con otro trazo.`);
+  else if (antes >= 0 && antes !== e.c && otraN === 0)
     di(`Ya no ve ${nombre(antes)}.<br>Ahora ve ${nombre(e.c)}.`);
-  else if (p > 0.55 && e.c === o[0]) di(`${Nombre(e.c)}.<br>Lo tiene claro.`);
+  else if (p > (FRECUENTE.has(ES[e.c]) ? 0.75 : 0.55) && e.c === o[0])
+    di(`${Nombre(e.c)}.<br>Está segura.`);
   else if (p > 0.2 && e.c === o[0])
     di(`Cree que es ${nombre(e.c)}.<br>También podría ser ${nombre(dos)}.`);
   else if (e.c !== o[0] && prob[o[0]] > 0.22)
@@ -568,9 +595,16 @@ const pide = (txt) => {
   let e = ents.find((e) => e.c === c && e.v === 0 && e.tf > 0);
   if (!e) {
     for (let i = 0; i < MAXE && !e; i++)
-      if (ents[i].c < 0 || (ents[i].k >= K - 6 && ents[i].k < K && lejosA === 0 && ents[i].c !== c))
+      if (
+        ents[i].c < 0 ||
+        (ents[i].fin && ents[i].k >= K - 6 && ents[i].k < K && lejosA === 0 && ents[i].c !== c)
+      )
         e = ents[i];
     if (!e) return false;
+    if (e.c < 0) {
+      e.k = K - 1;
+      e.sit = SIT[K - 1];
+    }
     e.c = c;
     e.v = 0;
     nE = Math.max(nE, e.i + 1);
@@ -581,6 +615,12 @@ const pide = (txt) => {
       tandaN,
     );
   }
+  // si solo tenía un intento suelto, ahora que se lo piden lo busca de verdad
+  else if (e.fin && !e.veces)
+    mente.suma(
+      trabajos([e], () => 0, 2),
+      tandaN,
+    );
   elige(e);
   return true;
 };
@@ -607,7 +647,7 @@ const verTodo = () => {
   paseo.x = paseo.y = 0;
   lanzaOnda();
   const antes = new Set(ents.filter((e) => e.c >= 0 && e.tf > 0));
-  const l = reparte(NF, false).filter((e) => !antes.has(e) || (!e.fin && !e.n));
+  const l = reparte(NF, false).filter((e) => !antes.has(e) || (!e.fin && !e.n && !e.bus));
   const r = radioTodo;
   const js = trabajos(l, (e) => (quieto ? 0 : 0.35 + Math.pow(e.sit.d / r, 1.2) * 1.6));
   mente.suma(js, tandaN);
@@ -678,27 +718,28 @@ const cerca = () => {
   if (ia && dichoIA) di(dichoIA);
 };
 // La película: se cuenta sola hasta que alguien toca
-const SEMILLAS = [12, 4],
-  DEMOS = [
+// Los dos trazos son siempre los mismos. Lo que imagina la red, no: cada visita empieza con otro número al azar
+const DEMOS = [
+  [
     [
-      [
-        [44, 158],
-        [56, 124],
-        [82, 100],
-        [114, 92],
-        [146, 102],
-        [168, 122],
-        [186, 138],
-        [202, 128],
-        [214, 112],
-      ],
-      [
-        [84, 99],
-        [80, 62],
-        [104, 93],
-      ],
+      [44, 158],
+      [56, 124],
+      [82, 100],
+      [114, 92],
+      [146, 102],
+      [168, 122],
+      [186, 138],
+      [202, 128],
+      [214, 112],
     ],
-  ];
+    [
+      [44, 158],
+      [90, 166],
+      [140, 160],
+      [186, 138],
+    ],
+  ],
+];
 const redonda = (p) => {
   const c = curva(p, 2);
   return c.map((q) => [q[0], q[1]]);
@@ -718,46 +759,23 @@ function* traza(p, seg) {
   acabaTrazo();
 }
 const quietud = () => ia && ia.fin && !pendiente;
-// De todos los dibujos lejanos, uno que no era el primero, que esté entero y del que la red esté segura
-const VISTOSO = new Set([
-  'rinoceronte',
-  'ballena',
-  'elefante',
-  'tiburón',
-  'erizo',
-  'tortuga',
-  'dinosaurio',
-  'dragón',
-  'camello',
-  'cocodrilo',
-  'pájaro',
-  'delfín',
-  'pato',
-  'helicóptero',
-  'submarino',
-  'zapato',
-  'ratón',
-]);
+// De todos los dibujos lejanos, el que mejor nota tiene, de otra cosa y cuanto más distinta mejor
 const sorpresa = () => {
   const o = orden()
       .filter((c) => !vistas.has(c))
       .slice(0, 9),
+    n = (e) =>
+      e.nota +
+      Math.log(prob[e.c] + 1e-3) * 0.5 +
+      (ia ? 0.7 * Math.abs(Math.sin((angClase[e.c] - angClase[ia.c]) / 2)) : 0),
     l = ents
       .filter((e) => e.fin && e.c >= 0 && o.includes(e.c) && e.arc > 130)
-      .map((e) => [
-        e,
-        (VISTOSO.has(ES[e.c]) ? 1 : 0) +
-          (e.ju || 0) * 3 +
-          e.lp * 0.2 +
-          Math.log(prob[e.c] + 1e-3) * 0.12 +
-          (ia ? 0.7 * Math.abs(Math.sin((angClase[e.c] - angClase[ia.c]) / 2)) : 0),
-      ]);
-  l.sort((a, b) => b[1] - a[1]);
-  return l[0]?.[0] || ents.find((e) => e.c === o[0] && e.fin);
+      .sort((a, b) => n(b) - n(a));
+  return l[0] || ents.find((e) => e.c === o[0] && e.fin);
 };
 function* pelicula() {
   const d = DEMOS[0];
-  semillaBase = SEMILLAS[0];
+  semillaBase = azarNuevo();
   di('Un trazo.<br>Todavía puede ser cualquier cosa.');
   if (!trazos.length) yield* traza(d[0], 1.2);
   else percibe(true);
@@ -780,8 +798,8 @@ function* pelicula() {
   yield quietud;
   yield 1.4;
   if (!solo) sec.classList.add('dibujo-lista');
-  semillaBase = SEMILLAS[1];
-  yield* traza(d[1], 0.45);
+  semillaBase = azarNuevo();
+  yield* traza(d[1], 0.7);
   reposo = 0.2;
   yield 0.2;
   yield quietud;
@@ -820,7 +838,8 @@ const guion = (dt) => {
           .filter((c) => prob[c] > prob[o[0]] * 0.3)
           .map((c) => ents.find((e) => e.c === c && e.v === 0 && e.tf > 0))
           .filter(Boolean),
-        gana = (e) => Math.pow(prob[e.c], 0.75) * (0.12 + e.ju) * (e.arc > um ? 1 : 0.3),
+        gana = (e) =>
+          Math.pow(prob[e.c], 0.75) * valor(e.nota) * (e.ya ? 0.6 : e.arc > um ? 1 : 0.3),
         l = v.filter((e) => e.fin).sort((a, b) => gana(b) - gana(a)),
         e = l[0] || v[0];
       if (e && !quiereLanzar && (l.length === v.length || reposo > (peli ? 3.6 : 1.7))) {
@@ -856,7 +875,7 @@ const guion = (dt) => {
   }
   if (lejosA && cuentaTodo)
     di(
-      `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos y un solo trazo.<br>Ninguno existía hace un momento.`,
+      `${cuantos(Math.min(NF, Math.max(K, hechos)))} dibujos ${trazos.length > 1 ? 'y todos empiezan con tus trazos' : 'y un solo trazo'}.<br>Ninguno existía hace un momento.`,
     );
   cuentaSin();
   lejos += (lejosA - lejos) * (1 - Math.exp(-dt * (lejosA ? 1.5 : 2.6)));

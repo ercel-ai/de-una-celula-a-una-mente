@@ -37,7 +37,7 @@
               ]),
             )}`
           : ''
-      }${d.dado ? `<h4>Lo que se le da hecho</h4><ul>${d.dado.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<h4>Lo que falla</h4><ul>${d.falla.map((x) => `<li>${esc(x.t)}</li>`).join('')}${(d.limites || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h4>Lo que costó</h4><p>${num(d.coste.minutos)} minutos de entrenamiento con ${d.coste.nucleos} núcleos de procesador y sin tarjeta gráfica. ${num(d.coste.numeros)} números, ${num(d.coste.kb)} kB. ${esc(d.coste.nota || '')}</p><h4>De quién es la idea de base</h4><ul>${d.fuentes.map((x) => `<li>${esc(x).replace(/https?:\/\/[^\s]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${u.replace(/^https?:\/\//, '')}</a>`)}</li>`).join('')}</ul>`;
+      }${d.dado ? `<h4>Lo que se le da hecho</h4><ul>${d.dado.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<h4>Lo que falla</h4><ul>${d.falla.map((x) => `<li>${esc(x.t)}</li>`).join('')}${(d.limites || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h4>Lo que costó</h4><p>${coste(d.coste)} de entrenamiento con ${d.coste.nucleos} núcleos de procesador y sin tarjeta gráfica. ${num(d.coste.numeros)} números, ${num(d.coste.kb)} kB. ${esc(d.coste.nota || '')}</p><h4>De quién es la idea de base</h4><ul>${d.fuentes.map((x) => `<li>${esc(x).replace(/https?:\/\/[^\s]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${u.replace(/^https?:\/\//, '')}</a>`)}</li>`).join('')}</ul>`;
 
     // una escena con la pieza viva detrás: el interruptor que le quita la ingeniería y el código que está corriendo, con un número que se arrastra
     const viva = (ia, t, p, cual = 0) => {
@@ -336,7 +336,10 @@
     };
     const de = (q, o) => (q ? (i) => q[o + i] : null),
       LAS = (q) => q && q[0].valores;
-    const coste = (c) => `${num(c.minutos)} minutos`;
+    const coste = (c) =>
+      c.minutos < 120
+        ? `${num(c.minutos)} minutos`
+        : `${Math.floor(c.minutos / 60)} horas y ${c.minutos % 60} minutos`;
 
     // ================= la entrada: cuatro exámenes, con su ingeniería y sin ella =================
     const DEP = [],
@@ -1717,17 +1720,17 @@
       hecha('dibujo', {
         t: `${num(I.coste.numeros)} números para acabar tu dibujo.`,
         p: ancha()
-          ? 'Esta es la red entera: cada luz son cien números suyos. Es la misma clase de red que mueve a ChatGPT, en pequeño y con dibujos en vez de palabras.'
-          : 'Esta es la red entera: cada luz son seiscientos números suyos.',
-        por: 100,
-        porM: 600,
+          ? 'Esta es la red entera: cada luz son 170 números suyos. Es la misma clase de red que mueve a ChatGPT, en pequeño y con dibujos en vez de palabras.'
+          : 'Esta es la red entera: cada luz son mil números suyos.',
+        por: 170,
+        porM: 1000,
         ola: 2.6,
         filas: [
           ['Recibe', 'los puntos que llevas dibujados'],
           ['Decide', 'dónde va el siguiente punto, y cuándo levantar el lápiz'],
           [
             'Aprendió',
-            `de ${esc(I.cifras[1].v)} de dibujos hechos por personas. El programa que la entrena es nuestro`,
+            `de ${esc(I.cifras[1].v)} de dibujos hechos por personas y, al final, de practicar con ${num(I.coste.suyos / 1e6, 1)} millones suyos. El programa que la entrena es nuestro`,
           ],
           [
             'Costó',
@@ -1738,19 +1741,19 @@
         col: (q) => {
           const G = (f, n, t, c) => {
             const g = q ? gru(q, f) : { n, v: null };
-            return { t, n: g.n, v: g.v, c, junta: 100 };
+            return { t, n: g.n, v: g.v, c, junta: 170 };
           };
           return [
-            [G(/^(ent|ec|ex|ep)\./, 71616, 've', 8)],
+            [G(/^(ent|ec|ex|ep)\./, 95488, 've', 8)],
             ...[0, 1, 2, 3, 4, 5].map((k) => [
               G(
                 new RegExp('^bl\\.' + k + '\\.'),
-                369025,
+                655873,
                 ancha() ? 'capa ' + (k + 1) : String(k + 1),
                 20,
               ),
             ]),
-            [G(/^(nf|hp|hc|ax|ay|rx|ry|mx)\./, 285061, 'dibuja', 16)],
+            [G(/^(nf|hp|hc|hq|ax|ay|rx|ry|mx)\./, 396294, 'dibuja', 16)],
           ];
         },
       });
@@ -1843,7 +1846,7 @@
             si = (bits[q] >> bitDe(st.j)) & 1;
           return `Era ${esc(cl[0])}. ${si ? '<b>Lo acertó.</b>' : '<b>Falló.</b>'}<br>Con el dibujo entero acierta ${cl[2]} de 100${cl[4][0] ? `; lo confunde con ${esc(I.nombres[cl[4][0][0]])}` : ''}.`;
         },
-        pie: `Son dibujos que el juego de Google dio por buenos.${I.examen.rival ? ` Viendo lo mismo, buscar los más parecidos entre ${num(I.examen.rival.guardados)} acierta <span class="rival">${num(I.examen.rival.filas[2].rival)}</span> de cada 100. Con el dibujo entero, otra red que solo ve la foto acierta 80; ella, 81.` : ''}`,
+        pie: `Son dibujos que el juego de Google dio por buenos.${I.examen.rival ? ` Viendo lo mismo, buscar los más parecidos entre ${num(I.examen.rival.guardados)} acierta <span class="rival">${num(I.examen.rival.filas[2].rival)}</span> de cada 100. Con el dibujo entero, otra red que solo ve la foto acierta ${num(I.decisiones.find((q) => q.juez).juez.acierta)}; ella, ${num(cur.y[4])}.` : ''}`,
         tabla: tabI,
       });
       // juega tú: un dibujo del examen, al azar, contra ella
@@ -2050,6 +2053,129 @@
         },
         tabla: tabI,
       });
+      // la prueba a ciegas del jurado: los mismos comienzos con la red de antes y con la de ahora
+      const MJ = DT.mejora;
+      if (MJ?.dibujos?.length) {
+        // n puntos repartidos a lo largo de los trazos: así cada luz del dibujo de antes tiene su sitio en el de ahora
+        const reparte = (T, n) => {
+            const S = [];
+            let L = 0;
+            for (const t of T) {
+              if (t.length < 4) {
+                S.push([t[0], t[1], t[0], t[1], 2]);
+                L += 2;
+                continue;
+              }
+              for (let q = 2; q < t.length; q += 2) {
+                const l = Math.max(0.5, Math.hypot(t[q] - t[q - 2], t[q + 1] - t[q - 1]));
+                S.push([t[q - 2], t[q - 1], t[q], t[q + 1], l]);
+                L += l;
+              }
+            }
+            const P = [];
+            let k = 0,
+              a = 0;
+            for (let i = 0; i < n; i++) {
+              const d = ((i + 0.5) * L) / n;
+              while (k < S.length - 1 && a + S[k][4] < d) a += S[k++][4];
+              const s = S[k],
+                u = lim((d - a) / s[4], 0, 1);
+              P.push([s[0] + (s[2] - s[0]) * u, s[1] + (s[3] - s[1]) * u]);
+            }
+            return P;
+          },
+          cambia = (st, v) => {
+            st.s = v;
+            R.forma();
+            const b = st.b;
+            if (b) {
+              b.setAttribute('aria-checked', !!v);
+              b.lastChild.textContent = v ? 'La red de antes' : 'La red de ahora';
+            }
+          };
+        // en pantallas bajas, dos filas en vez de tres: si no, los dibujos quedan de 25 píxeles
+        const cu = ancha() ? (innerHeight < 760 ? 22 : 32) : 8;
+        escena({
+          ia: 'dibujo',
+          id: 'antes',
+          t: `De cada 100 dibujos, ${MJ.flojosAntes} salían flojos. Ahora, ${MJ.flojosAhora}.`,
+          p: `La volvimos a entrenar en una noche. ${ancha() ? 'En claro, lo que se le da empezado; en color, lo que pone ella. ' + (cu < 32 ? 'Los 22 primeros comienzos de los 32 de la prueba.' : 'Los 32 comienzos de la prueba, sin escoger ninguno.') : 'En claro, lo que se le da; en color, lo que pone ella. Los 8 primeros de los 32 de la prueba.'}`,
+          mandos: [
+            {
+              quita: ['La red de ahora', 'La red de antes'],
+              pon: (v, st) => {
+                st.mano = 1;
+                st.s = v ? 1 : 0;
+                R.forma();
+              },
+            },
+          ],
+          entra(st) {
+            st.b = this.mandos[0].b;
+            st.mano = 0;
+            cambia(st, 1);
+          },
+          vive(t, z, st) {
+            if (!st.mano && st.s && t > 3.4) cambia(st, 0);
+          },
+          forma(z, st) {
+            const g = z.grande,
+              l = MJ.dibujos.slice(0, g ? cu : 8),
+              co = g ? 11 : 4,
+              W = (z.x1 - z.x0) / co,
+              H = (z.y1 - z.y0 + (g ? 24 : 0)) / Math.ceil(l.length / co),
+              ro = g ? 20 : 15,
+              la = Math.min(W * 0.8, H - ro - (g ? 10 : 4)),
+              nb = g ? 70 : 60,
+              na = g ? 124 : 110,
+              r = g ? 1.55 : 1.25;
+            st.s ??= 0;
+            st.n = nb + na;
+            st.l = [];
+            let i = 0;
+            l.forEach((d, k) => {
+              const xs = [],
+                ys = [];
+              for (const T of [d.d, d.a[1], d.n[1]])
+                for (const t of T)
+                  for (let q = 0; q < t.length; q += 2) {
+                    xs.push(t[q]);
+                    ys.push(t[q + 1]);
+                  }
+              const x0 = Math.min(...xs),
+                x1 = Math.max(...xs),
+                y0 = Math.min(...ys),
+                y1 = Math.max(...ys),
+                e = la / Math.max(x1 - x0, y1 - y0),
+                cx = z.x0 + W * ((k % co) + 0.5),
+                cy = z.y0 + H * Math.floor(k / co) + (H - ro) / 2,
+                X = (x) => cx + (x - (x0 + x1) / 2) * e,
+                Y = (y) => cy + (y - (y0 + y1) / 2) * e;
+              st.l.push([cx, cy + (H - ro) / 2 + (g ? 9 : 7), d]);
+              for (const [x, y] of reparte(d.d, nb)) pon(i++, X(x), Y(y), r, 'hielo');
+              for (const [x, y] of reparte(st.s ? d.a[1] : d.n[1], na))
+                pon(i++, X(x), Y(y), r * 1.1, st.s ? 'sin' : 'con');
+            });
+            return i;
+          },
+          ejes(z, st) {
+            return st.l
+              .map(([x, y, d]) =>
+                txt(x, y, esc((st.s ? d.a : d.n)[0].replace('balón de baloncesto', 'balón')), {
+                  a: 'middle',
+                  c: z.grande ? '' : 'p',
+                }),
+              )
+              .join('');
+          },
+          dice(i, st) {
+            const d = st.l[Math.floor(i / st.n)]?.[2];
+            return d ? `Antes, ${esc(d.a[0])}. Ahora, <b>${esc(d.n[0])}</b>.` : '';
+          },
+          pie: `Tres revisores de IA, sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Flojo: su nota no llega a la mitad. ${ancha() ? `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100, según otra IA. Lo peor siguen siendo las bicicletas.` : `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100.`}`,
+          tabla: tabI,
+        });
+      }
       // el mismo encargo en ocho momentos de su entrenamiento
       const AP = I.aprende;
       if (AP?.momentos?.length)
@@ -2057,7 +2183,7 @@
           ia: 'dibujo',
           id: 'aprende-dibujo',
           t: 'Así aprendió a dibujar.',
-          p: 'El mismo encargo en varios momentos de su entrenamiento, siempre al primer intento y con el mismo azar. Solo ha visto dibujos de otros, punto a punto.',
+          p: `El mismo encargo en varios momentos de su entrenamiento, siempre al primer intento y con el mismo azar. ${ancha() ? 'Las dos últimas columnas son antes y después de practicar con sus propios dibujos.' : 'La última columna, después de practicar con sus propios dibujos.'}`,
           forma(z, st) {
             const mo = z.grande
                 ? AP.momentos
@@ -2135,7 +2261,7 @@
               (z.grande ? txt(z.x0, z.y0 + 6, 'ha visto') : '')
             );
           },
-          pie: 'Arriba, cuántos dibujos había visto. Los primeros momentos salen de repetir su entrenamiento con las mismas órdenes; los últimos son de esta red.',
+          pie: `Arriba, cuántos dibujos había visto. Hasta ${num(AP.momentos[4].dibujos)}, salen de repetir su entrenamiento con las mismas órdenes; después, son de esta red.`,
           tabla: () =>
             tabI() + (AP.nota ? `<h4>De dónde salen los momentos</h4><p>${esc(AP.nota)}</p>` : ''),
         });
@@ -2152,7 +2278,7 @@
           ia: 'dibujo',
           id: 'juez',
           t: JU.descubrio ? 'Otra IA la examina. Nos encontró un fallo.' : 'Otra IA la examina.',
-          p: `Le decimos qué dibujar. Al primer intento se entienden ${num(JU.sin)} de cada 100. Si hace 32, los relee y enseña el mejor, ${num(JU.con)}.${JU.descubrio ? ` El juez vio que una regla nuestra los empeoraba: al quitarla, de ${Math.floor(JU.descubrio.antes)} a ${num(JU.descubrio.ahora)}.` : ''}`,
+          p: `Le decimos qué dibujar. Al primer intento se entienden ${num(JU.sin)} de cada 100; eligiendo entre 48, ${num(JU.con)}.${JU.descubrio ? ` Si elegía solo por la nota que se pone ella, ${num(JU.descubrio.antes)}: por eso ahora los vuelve a mirar.` : ''}`,
           mandos: [
             {
               rango: 'Intentos',
@@ -2224,7 +2350,7 @@
           ia: 'dibujo',
           id: 'entrenador',
           t: `Escribimos un entrenador ${num(de.con / de.sin, 1)} veces más rápido que PyTorch.`,
-          p: `PyTorch es el programa habitual para entrenar redes. Cada luz es un dibujo leído en un segundo, con la misma red y la misma máquina. Debajo, cómo aprendió en ${num(I.coste.minutos)} minutos.`,
+          p: `PyTorch es el programa habitual para entrenar redes. Cada luz es un dibujo leído en un segundo por la primera red que hicimos, en la misma máquina. Debajo, cómo aprendió la de ahora en ${Math.floor(I.coste.minutos / 60)} h ${I.coste.minutos % 60} min.`,
           ley: [
             ['s', 'PyTorch, a tope: ' + num(de.sin)],
             ['', 'el nuestro: ' + num(de.con)],
@@ -2232,7 +2358,7 @@
           forma(z, st) {
             const W = z.x1 - z.x0,
               h = z.y1 - z.y0,
-              H = Math.min(h * (z.grande ? 0.5 : 0.42), h * 0.68 - 40),
+              H = Math.min(h * (z.grande ? 0.44 : 0.42), h * 0.62 - 40),
               r = z.grande ? 3.4 : 2;
             let i = 0;
             const bl = (n, x, w, c) => {
@@ -2251,11 +2377,19 @@
             bl(de.sin, z.x0, (W - 40) * a, 'sin');
             bl(de.con, z.x0 + (W - 40) * a + 40, (W - 40) * (1 - a), 'con');
             st.b = i;
-            const y = (v) => z.y1 - 22 - (z.y1 - z.y0) * 0.32 * (v / 60),
-              x = (m) => z.x0 + 44 + ((W - 60) * m) / 80;
+            const y = (v) => z.y1 - 22 - (z.y1 - z.y0) * 0.38 * (v / 60),
+              x = (m) => z.x0 + 44 + ((W - 60) * m) / (I.coste.minutos * 1.03);
             st.x = x;
             st.y = y;
-            c0.x.forEach((m, k) => pon(i++, x(m), y(c0.y[k]), z.grande ? 4.5 : 3.2, 'hielo'));
+            c0.x.forEach((m, k) =>
+              pon(
+                i++,
+                x(m),
+                y(c0.y[k]),
+                z.grande ? 4.5 : 3.2,
+                c0.marcas && m > c0.marcas[0].x ? 'con' : 'hielo',
+              ),
+            );
             return i;
           },
           ejes(z, st) {
@@ -2264,8 +2398,14 @@
               s +=
                 txt(st.x(0) - 10, st.y(v) + 5, v, { a: 'end' }) +
                 (v ? raya(st.x(0), st.y(v), z.x1, st.y(v)) : '');
-            for (const m of [20, 40, 60, 80])
+            for (const m of [60, 120, 180])
               s += txt(st.x(m), st.y(0) + 20, m + ' min', { a: 'middle' });
+            if (z.grande && c0.marcas)
+              s += txt(
+                st.x(c0.marcas[0].x),
+                st.y(60) - 2,
+                'desde aquí practica con sus propios dibujos',
+              );
             return (
               s +
               txt(
@@ -2282,7 +2422,7 @@
               ? `Minuto ${c0.x[k]}<br><b>${num(c0.y[k], 1)}</b> de cada 100`
               : '';
           },
-          pie: 'Mediana de tres vueltas, sin tarjeta gráfica. Con los mismos dibujos, el error que calculan los dos se separa 3 partes en 100.000. Al aprender de verdad, con la máquina ocupada, fue a 1.325 por segundo.',
+          pie: `Mediana de tres vueltas, sin tarjeta gráfica. Con los mismos dibujos, el error que calculan los dos se separa 3 partes en 100.000. Al aprender de verdad, la red de ahora, 1,7 veces mayor, fue a ${num(Math.round(I.coste.dibujos / I.coste.minutos / 60))} por segundo.`,
           tabla: tabI,
         });
       const ME = I.decisiones.find((q) => /memoria/i.test(q.decision));
@@ -2951,7 +3091,7 @@
           .map((n) => R.ESC.find((s) => s.ia === n && s.tabla && s.id !== 'rearma')?.tabla() || '')
           .join('<hr>'),
       t: 'Repite el examen tú.',
-      p: 'Casi todo con casos sorteados ahora mismo en tu aparato; los dibujos son 512 del examen. Cada luz del logotipo es una prueba tuya. Puedes quitar internet: sigue igual.',
+      p: 'Casi todo con casos sorteados ahora mismo en tu aparato; los dibujos, hasta 512 de su examen. Cada luz del logotipo es una prueba tuya. Puedes quitar internet: sigue igual.',
       html: '<ul class="exa"></ul>',
       monta(a, st) {
         st.l = [];
@@ -3118,7 +3258,16 @@
           'carrera',
           'falla-andar',
         ],
-        ['adivina', 'vivo-dibujo', 'hecha-dibujo', 'aprende-dibujo', 'entrenador', 'pared', 'juez'],
+        [
+          'adivina',
+          'antes',
+          'vivo-dibujo',
+          'hecha-dibujo',
+          'aprende-dibujo',
+          'entrenador',
+          'pared',
+          'juez',
+        ],
         ['regla', 'vivo-decide', 'hecha-decide', 'dato', 'aprende-caza', 'perdida', 'exacta'],
         ['cierre'],
       ],
@@ -3129,6 +3278,7 @@
         marcha: 'Contra una fórmula',
         carrera: 'Por qué la rehicimos',
         'falla-andar': 'Dónde falla',
+        antes: 'Antes y ahora',
         entrenador: 'El programa que la entrena',
         pared: 'Su examen',
         juez: 'Otra IA la examina',

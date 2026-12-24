@@ -38,6 +38,7 @@ struct Banco {  // binario de a_bin.py proyectado en memoria
   const int64_t* ini;
   const uint8_t *L, *xy, *pl;
   std::vector<uint32_t> O;
+  std::vector<uint8_t> nota, pun, nb;  // nota de cada dibujo, si la hay
   explicit Banco(const std::string& ruta) {
     int f = open(ruta.c_str(), O_RDONLY);
     struct stat e;
@@ -79,6 +80,7 @@ struct Banco {  // binario de a_bin.py proyectado en memoria
 };
 // Reparte los dibujos en lotes de longitud parecida con unas `tok` fichas
 struct Grupos {
+  float flojos = 1;  // parte de los dibujos flojos que se queda
   const Banco& b;
   std::vector<uint32_t> ok;
   int tok, trozo;
@@ -93,6 +95,10 @@ struct Grupos {
     for (auto& x : v) {
       uint32_t i = az.entero(n);
       if (!ok.empty()) i = ok[i];
+      while (flojos < 1 && b.nota[i] == 3 && az.u() > flojos) {
+        i = az.entero(n);
+        if (!ok.empty()) i = ok[i];
+      }
       float c = b.L[i] + az.u() * 3;
       uint32_t cb;
       memcpy(&cb, &c, 4);
@@ -121,6 +127,11 @@ struct Grupos {
   }
 };
 enum Modo { MEZCLA, CIEGO, DICHO };
+// Lo que lleva letras o números no se pone del revés: despertador, reloj, calculadora, calendario,
+// coche de policía y señal de stop
+static bool derecho(int c) {
+  return c == 1 || c == 29 || c == 142 || c == 143 || c == 206 || c == 232;
+}
 static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
   int L = B.L[id];
   const uint32_t o = B.O[id];
@@ -128,7 +139,8 @@ static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
   float x[TX], y[TX];
   uint8_t p[TX];
   // giro, espejo, estirón e inclinación
-  double a = z.normal(.07), f = z.u() < .5 ? -1 : 1, ex = exp(z.normal(.07));
+  double a = z.normal(.07), f = z.u() < .5 && !derecho(B.clase(id)) ? -1 : 1,
+         ex = exp(z.normal(.07));
   float sh = z.normal(.05), c = cos(a), sn = sin(a), fx = f * ex, lx = 1e9, ly = 1e9, hx = -1e9,
         hy = -1e9;
   for (int i = 0; i < L; i++) {
@@ -158,7 +170,7 @@ static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
     y[i] = (y[i] - ly) * e + oy;
   }
   // punto de más a mitad de un segmento
-  int h = -1;
+  int nb = B.nb.empty() ? 0 : B.nb[id], h = -1;
   bool q = z.u() < .35;
   int i = 1 + int(z.u() * (L - 1));
   if (q && i < L && !p[i]) {
@@ -173,6 +185,7 @@ static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
     p[i] = 0;
     L++;
     if (z.u() < .5) h = i + 1;
+    if (i < nb) nb++;
   }
   // fichas: inicio + puntos. Pluma: 0 línea, 1 salto, 2 inicio/fin
   d.T = L + 1;
@@ -193,6 +206,10 @@ static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
   }
   d.obp[L] = 2;
   d.ob[L][0] = d.ob[L][1] = 0;
+  d.q = B.nota.empty() || modo != MEZCLA || z.u() < .25 ? 0 : B.nota[id];
+  d.y = B.pun.empty() || !B.pun[id]
+            ? NAN
+            : (B.pun[id] - 1) * (5.f / 254) - 2.5f;  // en desviaciones típicas
   // relevo: a partir de la ficha hh la red sabe qué se le pide dibujar
   double r = z.u(), mj = -1;
   int hs = 1, hu = 1 + int(z.u() * L);
@@ -207,6 +224,41 @@ static void dibuja(const Banco& B, uint32_t id, Azar& z, Modo modo, Dibujo& d) {
   d.hh = h > 0 ? h : r < .17 ? 0 : r < .37 ? 999 : r < .75 ? hs : hu;
   if (modo == CIEGO) d.hh = 999;
   if (modo == DICHO) d.hh = 0;
+  d.des = 0;
+  if (nb)
+    d.hh = d.des = std::min(nb, L - 1);  // lo practicado: solo se aprende de lo que añadió la red
+}
+// Sin deformar, centrado y a 170 de lado, con la cosa dicha desde el principio: para ponerle nota
+static void dibuja_fijo(const Banco& B, uint32_t id, Dibujo& d) {
+  int L = B.L[id];
+  const uint32_t o = B.O[id];
+  const uint8_t* s = B.xy + 2 * (size_t)o;
+  float lx = 1e9, ly = 1e9, hx = -1e9, hy = -1e9;
+  for (int i = 0; i < L; i++) {
+    lx = std::min(lx, (float)s[2 * i]);
+    hx = std::max(hx, (float)s[2 * i]);
+    ly = std::min(ly, (float)s[2 * i + 1]);
+    hy = std::max(hy, (float)s[2 * i + 1]);
+  }
+  float e = 170 / std::max(std::max(hx - lx, hy - ly), 1.f), ox = 6 + .5f * (244 - (hx - lx) * e),
+        oy = 6 + .5f * (244 - (hy - ly) * e);
+  int t0 = 1;
+  d.T = L + 1;
+  d.c = B.clase(id);
+  d.hh = 0;
+  d.q = 0;
+  d.xy[0][0] = d.xy[0][1] = d.ini[0][0] = d.ini[0][1] = 0;
+  d.pen[0] = 2;
+  for (int k = 0; k < L; k++) {
+    uint32_t q = o + k;
+    int p = B.pl[q >> 3] >> (q & 7) & 1;
+    if (p) t0 = k + 1;
+    d.xy[k + 1][0] = (s[2 * k] - lx) * e + ox;
+    d.xy[k + 1][1] = (s[2 * k + 1] - ly) * e + oy;
+    d.pen[k + 1] = p;
+    d.ini[k + 1][0] = d.xy[t0][0];
+    d.ini[k + 1][1] = d.xy[t0][1];
+  }
 }
 // Lotes volcados desde Python (vuelca.py), para comprobar y para validar con los mismos dibujos
 static std::vector<std::vector<Dibujo>> lee_lotes(const std::string& ruta) {
@@ -227,7 +279,9 @@ static std::vector<std::vector<Dibujo>> lee_lotes(const std::string& ruta) {
       lee(c, 12);
       d.T = c[0];
       d.c = c[1];
-      d.hh = c[2];
+      d.hh = c[2] & 0xffff;
+      d.q = c[2] >> 16 & 3;
+      if (c[2] >> 18) d.y = ((c[2] >> 18) - 1) * (5.f / 254) - 2.5f;
       lee(d.xy, 8 * d.T);
       lee(d.ini, 8 * d.T);
       lee(d.pen, d.T);

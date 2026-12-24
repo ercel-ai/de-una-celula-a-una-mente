@@ -88,15 +88,31 @@ Registros: `cuerpo/entrenamiento/registros/centro/` (`desde_cero_con`, `con`, `h
 
 El primer intento con PyTorch se dejó al minuto 17 y se escribió un entrenador a medida. Luego se comparó con aquel intento: 2.533 dibujos por segundo contra 463, cinco veces más. Las dos versiones iban solas en la máquina y con los mismos lotes, y aun así no era justo: uno estaba afinado a fondo y el otro era un primer borrador.
 
-Se le dio a PyTorch lo mismo que al nuestro: cuatro procesos, compilación, 16 bits y páginas grandes. Subió a 813, y el programa propio, medido en las mismas vueltas, dio 2.046. Son 2,5 veces, y es lo que se dice ahora.
+Se le dio a PyTorch lo mismo que al nuestro: cuatro procesos, compilación, 16 bits y páginas grandes. Subió a 813, y el programa propio, medido en las mismas vueltas, dio 2.046. Son 2,5 veces, y es lo que se dice ahora. Todo eso es con la primera red. Con la de ahora, que es mayor, no se ha repetido.
 
 La lección es la misma que con la que caza y con la que anda: el rival hay que afinarlo tanto como lo propio.
 
 Registros: `dibujo/registros/entrenamiento/ritmo/2/`. Los programas: `dibujo/fuente/entrenador/pytorch/`.
 
+## Adivinaba bien y dibujaba flojo
+
+La primera red de los dibujos acertaba con medio dibujo el 54,5 % entre 256 cosas, y con eso la dábamos por buena. Pero lo que se ve en la página es lo que dibuja. Mirados sin decir de quién eran, seis de cada diez finales suyos salían flojos: las piezas mal puestas, las ruedas cruzadas. El examen medía adivinar, que es lo fácil de medir.
+
+Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron 39.552 notas. Otra red aprendió a puntuar como ellos y puntuó los 20,2 millones de dibujos de aprender. La nueva se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por quien no la entrenó, los flojos bajan del 60 al 7 %.
+
+Tres cosas que no arregla. Que se la reconozca sigue empatado, un 90,6 y un 92,2 %. Las bicicletas siguen saliendo mal. Y los que la guiaron y los que la juzgan son revisores de IA del mismo tipo: puede que les guste por parecerse.
+
+En bruto: `resultados/a-ciegas/` y `dibujo/registros/noche/`.
+
+## Bonitos, pero no se entendían
+
+La red nueva se pone nota. Al principio la página enseñaba sin más el dibujo con mejor nota, y la red que solo ve la foto reconocía el 75,1 %, menos que con la primera, el 82,3 %. Elegía dibujos bien hechos que no parecían lo que tenían que ser. Ahora los ocho con mejor nota los vuelve a mirar sin saber qué eran, y cuenta también si los reconoce: 82,1 %.
+
+Registros: `dibujo/registros/noche/juez/`.
+
 ## Premiar lo natural empeoraba los dibujos
 
-La que dibuja hace varios intentos y enseña el mejor. Al elegir se premiaba también que el dibujo le hubiera salido natural. Parecía sensato. Una red aparte, que solo ve el dibujo acabado, dijo lo contrario: con esa regla reconocía el 75 %, y sin ella, el 82 %. Se quitó.
+Con la primera red pasó algo parecido. Hacía varios intentos y enseñaba el mejor, y al elegir se premiaba también que el dibujo le hubiera salido natural. Parecía sensato. Una red aparte, que solo ve el dibujo acabado, dijo lo contrario: con esa regla reconocía el 75 %, y sin ella, el 82 %. Se quitó.
 
 Registros: `dibujo/registros/juez/`.
 
@@ -122,4 +138,4 @@ En las pruebas: `pruebas/navegador.test.mjs`.
 
 ## La máquina se apagó
 
-El entrenamiento de los dibujos se cortó en el minuto 68. Se siguió desde el último punto guardado, el del 65, con el optimizador vacío. Los tres minutos perdidos no se cuentan.
+El entrenamiento de la primera red de los dibujos se cortó en el minuto 68. Se siguió desde el último punto guardado, el del 65, con el optimizador vacío. Los tres minutos perdidos no se cuentan.

@@ -1,7 +1,7 @@
 // 240 dibujos del examen sacados al azar (semilla fija) con las tres respuestas de la red en cada corte; y los fallos más seguros
 const C = require('./comun.js'),
   fs = require('fs'),
-  { m, R } = C.abre(__dirname + '/../../../pesos.js'),
+  { m, R } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js'),
   E = C.examen(),
   F = [0.15, 0.25, 0.5, 0.75, 1];
 let s = 2026;

@@ -271,7 +271,7 @@
       "papel": "tirado",
       "frase": "La red de antes, con el programa que ya sabe leer notas. A los 4 minutos se para: hacía falta la máquina.",
       "registros": [
-        "dibujo/registros/noche/1-prueba-192.log"
+        "dibujo/registros/noche/entrenamiento/1-prueba-192.log"
       ]
     },
     {
@@ -281,7 +281,7 @@
       "papel": "tirado",
       "frase": "Una red que pone nota a los dibujos. Aprende de 9.408 que valoraron revisores de IA. La sustituye la siguiente.",
       "registros": [
-        "dibujo/registros/noche/2-maestro-1.txt"
+        "dibujo/registros/noche/entrenamiento/2-maestro-1.txt"
       ],
       "lee": "maestro"
     },
@@ -292,7 +292,7 @@
       "papel": "obra",
       "frase": "La que pone nota, con 18.944 valorados. Puntuó los 20,2 millones de dibujos con los que aprende la de la obra.",
       "registros": [
-        "dibujo/registros/noche/3-maestro-2.log"
+        "dibujo/registros/noche/entrenamiento/3-maestro-2.log"
       ],
       "lee": "maestro"
     },
@@ -303,7 +303,7 @@
       "papel": "obra",
       "frase": "La red mayor, desde cero, sabiendo qué dibujos son buenos. Valen sus primeros 80 minutos.",
       "registros": [
-        "dibujo/registros/noche/4-red-mayor.log"
+        "dibujo/registros/noche/entrenamiento/4-red-mayor.log"
       ],
       "lee": "examen",
       "dura": 84.1
@@ -315,7 +315,7 @@
       "papel": "obra",
       "frase": "La que pone nota, desde la red mayor y con 28.352 valorados. Puntuó la primera práctica.",
       "registros": [
-        "dibujo/registros/noche/5-maestro-3.log"
+        "dibujo/registros/noche/entrenamiento/5-maestro-3.log"
       ],
       "lee": "maestro"
     },
@@ -326,7 +326,7 @@
       "papel": "obra",
       "frase": "La red mayor practica con finales suyos, ya puntuados: 35 de cada 100 lotes.",
       "registros": [
-        "dibujo/registros/noche/6-practica-1.log"
+        "dibujo/registros/noche/entrenamiento/6-practica-1.log"
       ],
       "lee": "examen",
       "dura": 62
@@ -338,7 +338,7 @@
       "papel": "obra",
       "frase": "La que pone nota, con 39.552 valorados. Puntuó la segunda práctica.",
       "registros": [
-        "dibujo/registros/noche/7-maestro-4.log"
+        "dibujo/registros/noche/entrenamiento/7-maestro-4.log"
       ],
       "lee": "maestro"
     },
@@ -349,7 +349,7 @@
       "papel": "obra",
       "frase": "Segunda vuelta de práctica, con 40 de cada 100 lotes suyos. Es la que dibuja en la obra.",
       "registros": [
-        "dibujo/registros/noche/8-practica-2.log"
+        "dibujo/registros/noche/entrenamiento/8-practica-2.log"
       ],
       "lee": "examen",
       "dura": 65
@@ -361,7 +361,7 @@
       "papel": "control",
       "frase": "El principio de la red mayor otra vez, para guardar cómo dibujaba en sus primeros minutos.",
       "registros": [
-        "dibujo/registros/noche/9-repeticion-fotos.log"
+        "dibujo/registros/noche/entrenamiento/9-repeticion-fotos.log"
       ]
     }
   ],

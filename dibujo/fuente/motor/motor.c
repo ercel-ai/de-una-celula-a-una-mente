@@ -21,11 +21,15 @@ typedef double f64;
 #endif
 #define FUERA(n) __attribute__((export_name(#n)))
 #define FIJO static inline __attribute__((always_inline))
-#define D 192
-#define NL 6
-#define NH 6
+#ifndef D  // ancho y capas: los pone compila.sh
+#  define D 192
+#endif
+#ifndef NL
+#  define NL 6
+#endif
 #define DH 32
-#define MLP 576
+#define NH (D / DH)
+#define MLP (3 * D)
 #define NC 256
 #define CTX 160  // fichas de contexto, contando la de inicio
 #define NF 99    // rasgos de cada ficha
@@ -503,8 +507,8 @@ typedef struct {
 } Rama;
 static int N, BM;
 static Rama* RA;
-static f32 g1[NL][D], g2[NL][D], gf[D], tq[NL], hpw[3][D], hpb[4], epw[2][D], exw[D][16], *EC,
-    *TX;  // TX: ex(ondas(x+.5)) ya calculado
+static f32 g1[NL][D], g2[NL][D], gf[D], tq[NL], hpw[3][D], hpb[4], epw[2][D], exw[D][16], hqw[D],
+    hqb[4], *EC, *TX;  // TX: ex(ondas(x+.5)) ya calculado
 static f32 CO[CTX][16], SI[CTX][16];
 static f32 *PTS, *PROB, *MAPA, *SAL, *TMP, *ATN, *HR, *HP;
 static i32* CLS;
@@ -979,6 +983,12 @@ static void lpluma(const f32* h, f32* z) {
   }
   z[3] = -1e9f;
 }
+// la nota que se pone la red al levantar el lápiz
+static f32 lnota(const f32* h) {
+  v4 s = todo4(0);
+  for (int i = 0; i < D; i += 4) s = mas(s, por(carga4(h + i), carga4(hqw + i)));
+  return suma4(s) + hqb[0];
+}
 FIJO void sumapluma(f32* q, const f32* h, int pen) {
   for (int i = 0; i < D; i += 4) pon4(q + i, mas(carga4(h + i), carga4(epw[pen] + i)));
 }
@@ -996,7 +1006,8 @@ static void condx(int B, const i32* x) {
 
 // ---------- interfaz
 FUERA(buf) void* buf(int i) {
-  void* b[] = {PTS, PROB, MAPA, SAL, TMP, ATN, HR, HP, CLS, EC, gf, tq, hpw, hpb, epw, QY, exw};
+  void* b[] = {PTS, PROB, MAPA, SAL, TMP, ATN, HR,  HP,  CLS, EC,
+               gf,  tq,   hpw,  hpb, epw, QY,  exw, hqw, hqb};
   return b[i];
 }
 FUERA(ganancia) f32* ganancia(int l, int k) {
@@ -1230,6 +1241,31 @@ FUERA(prefijo) void prefijo(int a, int b, int clase, int probs) {
   }
   npre = b;
 }
+// Mira a ciegas un final: los n puntos de PTS que siguen al trazo, sin decirle a la red qué quería
+// dibujar. No toca las ramas. Devuelve la fila de PROB
+FUERA(mira) int mira(int n) {
+  int a = npre, B = 0;
+  const int b = npre + n > CTX ? CTX : npre + n;
+  while (a < b) {
+    B = b - a < 32 ? b - a : 32;
+    for (int r = 0; r < B; r++) {
+      f32 v[6];
+      int p;
+      ficha(a + r, v, v + 1, v + 2, v + 3, v + 4, v + 5, &p);
+      rasgos(Y1 + r * 112, v[0], v[1], v[2], v[3], v[4], v[5], p);
+      CLS[r] = -1;
+      FL[r] = (Fila){CP, CTX, a + r, a + r, 0};
+    }
+    entra(B, CLS);
+    tronco(B, 0, Z1);
+    a += B;
+  }
+  if (B) {
+    mat(M + HC, 1, Z1 + (B - 1) * D, D, PROB + (b - 1) * NC, NC);
+    blanda(PROB + (b - 1) * NC, NC);
+  }
+  return b - 1;
+}
 FUERA(trunca) void trunca(int n) {
   if (n < npre) npre = n;
   for (int i = 0; i < N; i++) RA[i].viva = 0;
@@ -1263,13 +1299,34 @@ FUERA(nace) int nace(int clase, u32 sem, f32 temp, f32 minp, f32 topp, int centr
 FUERA(mata) void mata(int i) {
   RA[i].viva = 0;
 }
+// Lo que promete una rama a medio hacer: la nota que la red espera que acabe teniendo
+FUERA(promete) f32 promete(int i) {
+  return lnota(HR + i * D);
+}
+// Otra rama que sigue desde donde va la i, con otra suerte: copia su memoria. Devuelve su hueco o
+// -1
+FUERA(bifurca) int bifurca(int i, u32 sem) {
+  for (int j = 0; j < N; j++)
+    if (!RA[j].viva && j != i) {
+      RA[j] = RA[i];
+      RA[j].viva = 1;
+      RA[j].g = ((u64)sem * 0x9E3779B97F4A7C15ull) ^ 0xD1B54A32D192ED03ull;
+      azar(&RA[j].g);
+      azar(&RA[j].g);
+      copia(HI + j * CTX, HI + i * CTX, RA[i].n * sizeof(Paso));
+      copia(HR + j * D, HR + i * D, D * 4);
+      copia(CR + CAPA(CTX) * NL * j, CR + CAPA(CTX) * NL * i, CAPA(CTX) * NL);
+      return j;
+    }
+  return -1;
+}
 FUERA(vivas) int vivas(void) {
   int n = 0;
   FI(N) n += RA[i].viva;
   return n;
 }
 // Avanza todas las ramas vivas una ficha. En SAL, seis números por rama: hueco, x, y, pluma, log-
-// probabilidad, fin (0 sigue, 1 pluma, 2 largo)
+// probabilidad, fin (0 sigue, 1 pluma, 2 largo). Con fin 1, en x va la nota
 FUERA(paso) int paso(void) {
   static int hu[256];
   int B = 0;
@@ -1304,6 +1361,7 @@ FUERA(paso) int paso(void) {
     s[3] = k;
     s[5] = 0;
     if (k == 2) {
+      s[1] = lnota(h);
       s[5] = 1;
       r->viva = 0;
     } else {

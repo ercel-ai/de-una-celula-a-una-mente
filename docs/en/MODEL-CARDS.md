@@ -41,17 +41,17 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | | |
 |---|---|
 | What it does | Looks at the start of a drawing, guesses what it may be and finishes it in hundreds of ways |
-| Type | Transformer with 6 layers and a width of 192 that draws point by point |
-| Size | 2,570,827 parameters, almost all at 6 bits. On the page, one character per parameter: 2.7 MB |
-| Learned from | Scribbles drawn at random from 20.2 million, of 256 things, from Google's Quick, Draw! (CC BY 4.0). The last 1,000 of each thing are not trained on |
-| Training | From scratch, 78 minutes and 6.2 million drawings seen, less than a third of them. 4 cores with AMX, no graphics card. The machine was busy with other work, so it went slower than in [Results](RESULTS.md#the-drawer) |
+| Type | Transformer with 6 layers and a width of 256 that draws point by point |
+| Size | 4,427,020 parameters, almost all at 6 bits. On the page, one character per parameter: 4.6 MB |
+| Learned from | Scribbles of 256 things, from Google's Quick, Draw! (CC BY 4.0): 13.7 million, drawn at random from 20.2. The last 1,000 of each thing are not trained on. And 3.7 million of its own endings, scored by another network that learned from 39,552 marks. The marks were given by AI reviewers, not people |
+| Training | From scratch, 3 hours and 27 minutes in three stages. 4 cores with AMX, no graphics card. That does not count the network that gives the marks (37 minutes) nor scoring and preparing the practice (a little over an hour) |
 | Exam | [Results](RESULTS.md#the-drawer) |
 
-**Where it fails.** With things that are drawn almost the same way: bears, potatoes and dogs. It knows nothing outside those 256 things. It has not seen very complicated drawings either: those with more than 100 points or 24 strokes were removed when preparing the data. It draws like the scribbles it learned from, made in 20 seconds.
+**Where it fails.** Guessing, with things that are drawn almost the same way: bears, jumpers and violins. Drawing, with bicycles: the frame comes out like a box and the handlebars float loose. It knows nothing outside those 256 things. It has not seen very complicated drawings either: those with more than 100 points or 24 strokes were removed when preparing the data. It draws like the scribbles it learned from, made in 20 seconds.
 
-**Bias.** The scribbles come from people who played Quick, Draw! on the internet. What comes out reflects how those people draw each thing.
+**Bias.** The scribbles come from people who played Quick, Draw! on the internet. What comes out reflects how those people draw each thing, and what some AI reviewers think a good drawing is. We have not measured whether people like it better.
 
-**Files.** In [`dibujo/fuente/`](../../dibujo/FICHA.md): `datos/` (download, prepare and examine; `red.py` defines the network), `entrenador/` (C++ with AMX), `motor/` (C for WebAssembly), `pieza/` (the scene). Details in [`LEEME.md`](../../dibujo/LEEME.md). Logs and commands, in [`registros/ORDENES.md`](../../dibujo/registros/ORDENES.md).
+**Files.** In [`dibujo/fuente/`](../../dibujo/FICHA.md): `datos/` (download, prepare and examine; `red2.py` defines the network), `entrenador/` (C++ with AMX), `motor/` (C for WebAssembly), `noche/` (the network that gives the marks, and the practice), `pieza/` (the scene). The weights of the network that gives the marks are not included; the reviewers' marks are (`registros/noche/valoraciones.json.gz`). The first network, smaller, is in [`registros/primera-red/`](../../dibujo/registros/primera-red/LEEME.md). Details in [`LEEME.md`](../../dibujo/LEEME.md). Logs and commands, in [`registros/ORDENES.md`](../../dibujo/registros/ORDENES.md).
 
 ## The hunter
 

@@ -20,7 +20,7 @@ exports.abre = (pes, ramas = 1) =>
       fs.readFileSync(MO + 'wasm.js', 'utf8') +
       '\n' +
       fs.readFileSync(pes, 'utf8') +
-      `\n;return{m:new Motor(RED_DIBUJO.datos,WASM_DIBUJO,${ramas}),R:RED_DIBUJO}`,
+      `\n;return{m:new Motor(RED_DIBUJO.datos,WASM_DIBUJO,${ramas}),R:RED_DIBUJO,Motor}`,
   )();
 // dibujo en bytes -> fichas de la red: centrado y a 170 de lado, como en el examen
 exports.coloca = (X, Pl) => {

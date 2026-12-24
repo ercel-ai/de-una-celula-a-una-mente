@@ -3,6 +3,8 @@ const fs = require('fs'),
   { Motor, Denso, red, wasm } = require('./nodo.cjs');
 const [, , dir, ver, pes] = process.argv;
 const J = JSON.parse(fs.readFileSync(dir + '/entrada.json'));
+const AN = +(process.env.ANCHO || 256),
+  NL = +(process.env.CAPAS || 6);
 let m;
 if (pes.endsWith('.js')) {
   const r = red(pes);
@@ -13,7 +15,7 @@ if (pes.endsWith('.js')) {
   let o = 0;
   m = new Denso(
     {
-      cfg: { d: 192, nl: 6, nh: 6, mlp: 576, nc: 256, ctx: 160 },
+      cfg: { d: AN, nl: NL, nh: AN / 32, mlp: 3 * AN, nc: 256, ctx: 160 },
       denso: J.tensores.map(([n, k, f]) => [n, F.subarray(o, (o += k)), f]),
     },
     [wasm(ver)],
@@ -37,7 +39,7 @@ for (const d of J.dibujos) {
   for (let k = 1; k <= h; k++) {
     if (k % 3 === 0 || k === h) m.prefijo(Float32Array.from(p.slice(0, 3 * k)));
   } // a trozos, como al dibujar
-  for (let i = 0; i <= h; i++) lee(H + i * 768, T[i]);
+  for (let i = 0; i <= h; i++) lee(H + i * AN * 4, T[i]);
   const s = [];
   for (let k = 0; k < 6; k++)
     s.push(m.nace({ clase: (d.c + k * (k === 3 ? 0 : 7)) % 256, semilla: k, temp: 1, minp: 0 }));
@@ -48,11 +50,11 @@ for (const d of J.dibujos) {
       e.fuerza(mia, t.x, t.y, T[i - 1].x, T[i - 1].y, t.ix, t.iy, t.p);
     }
     e.paso();
-    lee(e.buf(6) + mia * 768, T[i]);
+    lee(e.buf(6) + mia * AN * 4, T[i]);
   }
   // y el dibujo entero a ciegas, de una vez
   m.prefijo(Float32Array.from(T.slice(1).flatMap((t) => [t.x, t.y, t.p === 1 ? 1 : 0])));
-  for (let i = 0; i < T.length; i++) lee(H + i * 768, T[i]);
+  for (let i = 0; i < T.length; i++) lee(H + i * AN * 4, T[i]);
 }
 const o = new Float32Array(out.length * 772);
 out.forEach((a, i) => o.set(a, i * 772));

@@ -1,6 +1,39 @@
-# Registros de la que dibuja
+# Registros de «La que dibuja»
 
-Todo del 23 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`lscpu.txt`), sin tarjeta gráfica. Los ficheros están copiados tal cual. Donde se ha extraído algo del historial de la consola se dice.
+Del 23 y 24 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`lscpu.txt`), sin tarjeta gráfica. Primero, la red que usa la página. Después, la primera red, de la que salen el entrenador, el motor y los exámenes. Los ficheros están copiados tal cual.
+
+## La red de ahora: la noche del 23 al 24 (`noche/`)
+
+La primera red (2.570.827 números, 78 minutos) adivinaba bien y dibujaba flojo: colocaba mal las piezas y no sabía cuál de sus intentos era bueno. La de ahora tiene 6 capas de 256 de ancho y 4.427.020 números en la página. Al entrenar son 4.428.044: los 1.024 de más son las marcas de bueno, regular y flojo, y en la página solo queda la de bueno, sumada a la de cada cosa. Se hizo así, el 23 y el 24 de diciembre, en la misma máquina de cuatro núcleos sin tarjeta gráfica. Horas en UTC. Los registros de los nueve entrenamientos, con lo que se tiró, en `entrenamiento/LEEME.md`; las muestras de «Así aprendió a dibujar», en `entrenamiento/aprende_crudo.json`.
+
+1. **Valorar.** Diez revisores de IA por tanda, no personas, pusieron nota de 0 a 3 a ciegas a hojas de 64 dibujos: comienzos de personas o figuras sencillas, terminados por la red o por quien los empezó, mezclados y sin decir de quién era cada uno. Cuatro tandas: 9.408, 9.536, 9.408 y 11.200, en total 39.552 dibujos (`valoraciones.json.gz`). A cada revisor se le resta su sesgo medio. En la primera tanda, 640 dibujos los valoraron tres revisores: la correlación media entre dos de ellos es 0,807. Como cada tanda mezcla dibujos cada vez mejores y los revisores comparan, las tandas 3 y 4 se corrigen para que los dibujos de personas tengan la misma media (se suman 0,17 y 0,20).
+2. **El maestro.** Una red que aprende a poner esa nota (`maestro.py`). Con valoraciones apartadas, su correlación con los revisores es 0,70 (primera versión, `3-maestro-2.log`) y 0,74 (última, `7-maestro-4.log`). No va en la página.
+3. **Puntuar los dibujos de aprender.** La primera versión del maestro puntuó los 20.208.529 dibujos en 1.779 segundos (`puntuar-20M.log`). En cada clase, el 25 % mejor se marca como bueno, el 35 % siguiente como regular y el resto como flojo (`haz_notas.py`).
+4. **Entrenar.** Desde cero, 23:18 a 0:43. La red ve la marca de cada dibujo en tres de cada cuatro casos, así que después se le puede pedir uno bueno, y aprende a decir ella misma, en cada punto, qué nota tendrá el dibujo (`4-red-mayor.log`). De los flojos se usa la mitad.
+5. **Practicar, primera vuelta.** 1:01 a 1:22: la red termina 12 veces cada uno de 62.000 comienzos (641.132 finales válidos, `practica-1-dibujos.log`) y el maestro los puntúa. 1:23 a 2:25: sigue aprendiendo, 65 de cada 100 lotes con dibujos de personas y 35 con sus propios finales, marcados como buenos los dos mejores de cada comienzo (`6-practica-1.log`). De lo practicado solo cuenta lo que añadió ella.
+6. **Practicar, segunda vuelta.** Otros 45.000 comienzos, terminados también con la búsqueda que usa la página (611.229 finales, `practica-2-dibujos.log`), y 65 minutos más con 40 de cada 100 lotes de los suyos (`8-practica-2.log`).
+7. **Elegir.** Eligiendo solo por la nota que se pone la red, el juez de fotos (`juez.pt`, que no se ha usado para entrenar ni para afinar nada) reconocía 75,1 de cada 100 dibujos con 48 intentos; la red anterior, 82,3. Por eso la página suma a la nota lo que la red reconoce el dibujo acabado al leerlo a ciegas: nota + 0,8·ln(reconoce + 0,05), en los ocho con mejor nota. El 0,8 y los ocho se fijaron con 507 búsquedas de desarrollo, el maestro y la red anterior, sin el juez de fotos. Con eso, 82,1. El juez de fotos queda como medida, pero ya no es ajeno a esta decisión.
+8. **Compararla a ciegas con la primera (`noche/a-ciegas/`).** 256 comienzos de personas que no se habían usado para nada, terminados una vez por cada versión de la página, con su red y su regla. Seis revisores de IA eligen entre los dos finales, lado a lado al azar (cada pareja la ven dos): la de ahora 443 veces, la primera 68, y 1 empate. Otros cuatro ponen nota de 0 a 3 con todos mezclados (dos por dibujo): de 1,34 a 2,15 de media; con 0 o 1, del 61,5 % al 18,6 %. Siete de los 256 estaban bien antes y ahora salen flojos. Son revisores del mismo tipo que los que la guiaron: no hemos medido si a las personas les gusta más.
+
+## Los exámenes de la red de ahora (`noche/examen/`, `noche/juez/`, `noche/motor/`)
+
+Los mismos dibujos y los mismos programas que con la primera red, que se explican más abajo.
+
+- Adivinar, 25.600 no vistos: a la primera, 20,0 %, 31,2 %, 55,7 %, 75,8 % y 82,2 % con el 15, 25, 50, 75 y 100 % del dibujo; entre tres, 37,8 %, 53,0 %, 77,5 %, 91,3 % y 94,7 %.
+- Los que Google descartó, 5.120: 7,5 %, 11,2 %, 20,0 %, 26,4 % y 27,8 %.
+- Los 5.120 de la comparación con buscar el más parecido: 19,9 %, 31,7 %, 54,9 %, 75,8 % y 81,9 %. Lo que acierta buscar no cambia.
+- Terminar, según el juez de fotos, 1.024 casos con la búsqueda de la página: 64,7 % al primer intento, 79,5 % con 4, 79,7 % con 16, 82,0 % con 32, 82,1 % con 48 y 84,1 % con 64. Los de las personas, el 80,1 %. Eligiendo solo por su nota (`juez/sin-mirar.json`): 64,7 % al primer intento, 71,7 % con 4, 74,0 % con 16, 74,5 % con 32, 75,1 % con 48 y 75,1 % con 64.
+- Memoria, cinco tandas alternadas en un núcleo: mediana de 144 dibujos por segundo con ella y 3,9 sin ella; la red es mayor que la primera, por eso hace menos.
+
+Los 1.000 últimos dibujos de cada clase no se han usado para entrenar, practicar ni valorar. Solo salen de ahí los exámenes, los comienzos de la prueba a ciegas del paso 8 y 128 de los 256 comienzos con los que se fijó la regla de elegir del paso 7.
+
+La otra prueba a ciegas, la que decidió, la hizo quien juzga, con 32 comienzos que no conocíamos: [`resultados/a-ciegas/`](../../resultados/a-ciegas/RESULTADO.md). Eligen la de ahora 359 veces de 384 y los dibujos flojos bajan del 60 al 7 %. Lo que no mejora es que se reconozcan: 90,6 contra 92,2 de cada 100 según el juez de fotos, un empate con 128 dibujos. Lo más flojo, las bicicletas.
+
+Las órdenes exactas, con sus semillas, están en `fuente/noche/LEEME.md`.
+
+¿Copia? `respaldo/copia.py` busca, para 256 finales de 64 clases, el dibujo de aprender más parecido entre todos los de su clase (foto de 28x28, coseno): mediana 0,891. Con los dibujos de personas que tampoco ha visto, 0,879. Se parece a lo ya visto poco más que un dibujo nuevo de una persona.
+
+# La primera red (23 de diciembre)
 
 ## Entrenamiento (`entrenamiento/`)
 
@@ -8,7 +41,7 @@ Todo del 23 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`l
 |---|---|
 | `preparacion-datos.log` | paso de Quick, Draw! a matrices (`fuente/datos/prep.py`) |
 | `0-pytorch-abandonado.log` | primer intento, con PyTorch: el ritmo acumulado que apunta el registro va de 255 a 349 dibujos por segundo, con otras pruebas en marcha en la misma máquina. No sirve para comparar: la comparación buena está en `ritmo/`. Se dejó al minuto 17 y no llegó a guardar pesos. No forma parte de la red final |
-| `1-hasta-interrupcion.log` | la red definitiva, primera parte. Se cortó al minuto 68 porque se apagó la máquina. El último punto guardado es el del minuto 65 |
+| `1-hasta-interrupcion.log` | la primera red, primera parte. Se cortó al minuto 68 porque se apagó la máquina. El último punto guardado es el del minuto 65 |
 | `2-reanudado-final.log` | segunda parte, desde ese punto guardado, 13,2 minutos |
 
 Órdenes exactas, en la carpeta de trabajo, con el ejecutable de `fuente/entrenador/compila.sh`:
@@ -28,7 +61,7 @@ La semilla sale del reloj, así que repetirlo da una red parecida, no la misma.
 
 `aprende/` es una **repetición** hecha después (18:26 UTC), con el mismo programa y las mismas órdenes que la primera parte, solo para guardar fotos de la red al principio, que en la primera no se guardaron. No es la misma tirada.
 
-`aprende/aprende_crudo.json`: el mismo encargo a la red en ocho momentos, al primer intento y con la misma semilla (`respaldo/aprende.js`). Seis salen de la repetición; los dos últimos, de la red definitiva.
+`aprende/aprende_crudo.json`: el mismo encargo a la red en ocho momentos, al primer intento y con la misma semilla (`respaldo/aprende.js`). Seis salen de la repetición; los dos últimos, de la primera red.
 
 ### PyTorch contra el programa propio (`entrenamiento/ritmo/`)
 
