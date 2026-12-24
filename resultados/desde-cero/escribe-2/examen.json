@@ -1,0 +1,19 @@
+{
+ "casos": 2304,
+ "herida": 0.587,
+ "paso_100": {
+  "media": 0.893,
+  "llegan_a_0_90": 1148,
+  "se_reconocen": 2297
+ },
+ "paso_200": {
+  "media": 0.7657,
+  "llegan_a_0_90": 406,
+  "se_reconocen": 2122
+ },
+ "paso_2000": {
+  "media": 0.7125,
+  "llegan_a_0_90": 128,
+  "se_reconocen": 2028
+ }
+}

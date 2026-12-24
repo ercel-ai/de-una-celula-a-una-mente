@@ -15,7 +15,7 @@ The four networks have no model from Anthropic or anyone else inside. They were 
 An agent that programs fast also makes mistakes fast, and reports them with the same confidence. These are the rules that worked for us:
 
 1. **No figure is copied by hand.** Tables and charts come out of the measurement files, and a test fails if they say something else.
-2. **Whoever measures is not whoever builds.** The exams were repeated on another machine, with the code rebuilt, and the training of two of the four, from scratch.
+2. **Whoever measures is not whoever builds.** The exams were repeated on another machine, with the code rebuilt, and the training of three of the four, from scratch and several times. That is how we found out that the walker on the page is the best of four runs.
 3. **Before saying something is needed, put in its place the best that can be done without it, and tune it as hard as our own.** That is how four sentences already written fell: that brute force wins no games, that the messages between parts were essential, that walking needed a network, and that our trainer was five times faster than PyTorch.
 4. **What goes wrong is kept.** The discarded training runs have their logs, and [What went wrong](WHAT-WENT-WRONG.md) explains the ones that taught us most.
 

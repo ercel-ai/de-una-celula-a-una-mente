@@ -20,10 +20,6 @@
 "![What happens when a piece is torn off](figuras/repara.svg)"
 ],
 [
-"**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** # formas y # heridas distintas en cada una: # casos por fila. Crece # pasos desde una célula, se le borra un disco de radio # a # células con el centro al azar sobre la forma y se la deja sola hasta el paso #. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es # o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en #. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.",
-"**You tear off a piece and leave it alone. Is the letter still there?** # shapes with # different wounds each: # cases per row. It grows for # steps from a single cell, a disc with a radius of # to # cells is erased at a random centre on the shape, and it is left alone until step #. Match: cells visible where they should be, out of all those that are visible or should be. \"Good\" is # or more. That bar was set before measuring any network: shifting the whole shape by one cell already brings it down to #. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks."
-],
-[
 "Caso",
 "Case"
 ],
@@ -160,10 +156,6 @@
 "Where it fails"
 ],
 [
-"Se va deformando con el tiempo. En el paso # el parecido medio baja a #, casi lo que dejó la herida, y solo # de # llegan a #. Sin tocarla, # y #. Al entrenar casi nunca vivió tanto: como mucho # de cada # correcciones le llegaron con más de # pasos vividos (calculado repitiendo su sorteo).",
-"It gets deformed over time. By step # the average match falls to #, almost what the wound left, and only # of # reach #. Untouched, # and #. In training it almost never lived that long: at most # out of every # training updates started from a sheet more than # steps old (worked out by replaying the random draws)."
-],
-[
 "# heridas de # no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.",
 "# wounds out of # left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound."
 ],
@@ -190,10 +182,6 @@
 [
 "![Un punto por cuerpo](figuras/anda.svg)",
 "![One dot per body](figuras/anda.svg)"
-],
-[
-"**¿A qué velocidad va hacia donde se le pide, si se le pide # metro por segundo?** # cuerpos por caso, sorteados con semillas que no se usaron al practicar: tamaño (de # a # veces), largo de cada tramo (de # a #), sitio de cada pata, fuerza (de # a #) y roce con el suelo (de # a #); el peso sale de las medidas. Están dentro de los márgenes con los que practicó. Es una sola red, de un solo entrenamiento: son # cuerpos distintos, no # redes. Suelo llano salvo donde se dice; colinas y escalones son un solo terreno cada uno, el de la pieza. Con el mismo azar en los gestos con el que acabó de practicar (#), que es el que lleva la página. Se les deja arrancar # segundos y se mide durante #; con patas recién perdidas, de los # a los # segundos después. «Casi parados»: menos de # m/s hacia donde se les pide. Cada punto es un cuerpo.",
-"**How fast does it go where it is asked to, if it is asked for # metre per second?** # bodies per case, sampled with seeds that were not used in training: size (from # to # times), length of each segment (from # to #), position of each leg, strength (from # to #) and friction with the ground (from # to #); mass follows from the dimensions. They are within the ranges it practised with. It is a single network, from a single training run: these are # different bodies, not # networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. Actions are sampled with the same noise as at the end of training (#), which is also what the page uses. They get # seconds to start and are measured for #; with legs just lost, from second # to second # after the loss. \"Almost stopped\": less than # m/s towards where they are asked to go. Each dot is a body."
 ],
 [
 "Media (m/s)",
@@ -480,10 +468,6 @@
 "If it loses three legs at once, # of # almost stop."
 ],
 [
-"Sin nada de azar en los gestos va más despacio: # m/s en vez de #.",
-"With no action noise it is slower: # m/s instead of #."
-],
-[
 "Si el cuerpo se va y no espera a su pata, # de # no lo alcanzan en # segundos.",
 "If the body leaves without waiting for its leg, # out of # do not catch up within # seconds."
 ],
@@ -754,14 +738,6 @@
 [
 "La de la página",
 "The one on the page"
-],
-[
-"*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace # intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre # y # si tiene menos.",
-"*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The page makes # attempts at its favourite idea if the device has six cores or more, and between # and # if it has fewer."
-],
-[
-"*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos # dibujos: el programa propio, entre # y #; PyTorch, entre # y #. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf# y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (#). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #.",
-"*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same # drawings: our own program, between # and #; PyTorch, between # and #. We gave PyTorch everything we could find: four processes, torch.compile, bf# and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (#). The first trainer we wrote in PyTorch, the one we abandoned, gave #."
 ],
 [
 "Una onda por pata y # números buscados en la misma física, sin red ni memoria. La tercera usa solo # y practicó también volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
@@ -1130,5 +1106,65 @@
 [
 "Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a #, y las repetidas, a #, # y #. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y # minutos más de práctica, la de la página va a # y la repetida que también practicó, a #. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/`.",
 "They all walk and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at #, and the repeats, at #, # and #. The gap was already there at the end of the first phase. What does come out every time is getting up: see [Who gets up if it starts upside down](§who-gets-up-if-it-starts-upside-down). With reversed knees and # more minutes of practice, the one on the page goes at # and the repeat that also practised, at #. The weights and the # bodies of each case, in `resultados/desde-cero/`."
+],
+[
+"Dos veces más, desde cero, con las mismas órdenes y otras semillas. El examen es el mismo: # heridas. En tanto por ciento de parecido con la forma que toca.",
+"Two more times, from scratch, with the same commands and other seeds. The exam is the same: # wounds. As a percentage of match with the right shape."
+],
+[
+"Momento",
+"Moment"
+],
+[
+"Recién crecida",
+"Just grown"
+],
+[
+"Recién herida",
+"Just wounded"
+],
+[
+"# pasos después",
+"# steps later"
+],
+[
+"Se reconocen, # pasos después",
+"Recognised, # steps later"
+],
+[
+"Llegan a #, # pasos después",
+"Reach #, # steps later"
+],
+[
+"Los pesos y las heridas, una a una, en `resultados/desde-cero/`.",
+"The weights and the wounds, one by one, in `resultados/desde-cero/`."
+],
+[
+"**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** # formas y # heridas distintas en cada una: # casos por fila. Crece # pasos desde una célula, se le borra un disco de radio # a # células con el centro al azar sobre la forma y se la deja sola hasta el paso #. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El # se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en #. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.",
+"**You tear off a piece and leave it alone. Is the letter still there?** # shapes with # different wounds each: # cases per row. It grows for # steps from a single cell, a disc with a radius of # to # cells is erased at a random centre on the shape, and it is left alone until step #. Match: cells visible where they should be, out of all those that are visible or should be. The bar of # was set before measuring any network: shifting the whole shape by one cell already brings it down to #. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks."
+],
+[
+"Se va deformando con el tiempo. Recién heridas se reconocen # de #; # pasos después, #; al final, #. En el paso # el parecido medio baja a #, casi lo que dejó la herida, y solo # de # llegan a #. Sin tocarla, # y #. Al entrenar casi nunca vivió tanto: como mucho # de cada # correcciones le llegaron con más de # pasos vividos (calculado repitiendo su sorteo).",
+"It gets deformed over time. When just wounded, # of # are recognised; # steps later, #; at the end, #. By step # the average match falls to #, almost what the wound left, and only # of # reach #. Untouched, # and #. In training it almost never lived that long: at most # out of every # training updates started from a sheet more than # steps old (worked out by replaying the random draws)."
+],
+[
+"**¿A qué velocidad va hacia donde se le pide, si se le pide # metro por segundo?** # cuerpos por caso, sorteados con semillas que no se usaron al practicar: tamaño (de # a # veces), largo de cada tramo (de # a #), sitio de cada pata, fuerza (de # a #) y roce con el suelo (de # a #); el peso sale de las medidas. Están dentro de los márgenes con los que practicó. Es una sola red, de un solo entrenamiento: son # cuerpos distintos, no # redes. Suelo llano salvo donde se dice; colinas y escalones son un solo terreno cada uno, el de la pieza. Con el mismo azar en los gestos con el que acabó de practicar (#), que es el que lleva la página. Se les deja arrancar # segundos y se mide durante #; con patas recién perdidas, de los # a los # segundos después. «Casi parados»: menos de # m/s hacia donde se les pide.",
+"**How fast does it go where it is asked to, if it is asked for # metre per second?** # bodies per case, sampled with seeds that were not used in training: size (from # to # times), length of each segment (from # to #), position of each leg, strength (from # to #) and friction with the ground (from # to #); mass follows from the dimensions. They are within the ranges it practised with. It is a single network, from a single training run: these are # different bodies, not # networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. Actions are sampled with the same noise as at the end of training (#), which is also what the page uses. They get # seconds to start and are measured for #; with legs just lost, from second # to second # after the loss. \"Almost stopped\": less than # m/s towards where they are asked to go."
+],
+[
+"Sin nada de azar en los gestos va más despacio: # m/s en vez de #. Con las rodillas cruzadas y tras practicar, # en vez de #, y # de # casi se paran.",
+"With no action noise it is slower: # m/s instead of #. With reversed knees, after practising, # instead of #, and # of # almost stop."
+],
+[
+"La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a #, # y # m/s, y recién perdida una pata casi se paran #, # y # de #; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan #, # y # de # (esta, #; la mejor fórmula, #).",
+"The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at #, # and # m/s, and just after losing a leg #, # and # of # almost stop; in this one, none. What comes out every time: without messages they stop, and if they start upside down #, # and # of # get up (this one, #; the best formula, #)."
+],
+[
+"*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La regla que los empeoraba se quitó mirando estos mismos dibujos; en cada mitad por separado sale lo mismo: de # a # y de # a #. La página hace # intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre # y # si tiene menos.",
+"*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The rule that made them worse was removed after looking at these same drawings; in each half taken separately the result is the same: from # to # and from # to #. The page makes # attempts at its favourite idea if the device has six cores or more, and between # and # if it has fewer."
+],
+[
+"*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos # dibujos: el programa propio, entre # y #; PyTorch, entre # y #. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf# y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (#). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #. Al principio nos salía # veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un # % de mediana.",
+"*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same # drawings: our own program, between # and #; PyTorch, between # and #. We gave PyTorch everything we could find: four processes, torch.compile, bf# and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (#). The first trainer we wrote in PyTorch, the one we abandoned, gave #. At first we measured # times: PyTorch had not been tuned. The gradients of the two programs are not identical: the median difference is #%."
 ]
 ]

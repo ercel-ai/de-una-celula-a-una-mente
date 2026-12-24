@@ -98,6 +98,12 @@ La que dibuja hace varios intentos y enseña el mejor. Al elegir se premiaba tam
 
 Registros: `dibujo/registros/juez/`.
 
+## Seguir reconociéndose no es curarse
+
+A los 1.900 pasos de arrancarle un trozo se reconocen 81 letras de cada 100, y lo contábamos como prueba de que se rehacen. Faltaba preguntar cuántas se reconocían recién heridas, antes de que la red hiciera nada: 89. Con esa medida la letra aguanta, no mejora. Lo que sí vuelve es la forma: en cien pasos el parecido sube de 0,60 a 0,79, y luego se va perdiendo.
+
+Los casos: `entrenamiento/examen/base_con.csv.gz`.
+
 ## Romper las letras antes de tiempo las mata
 
 La primera red con el logotipo se entrenó con averías desde el principio. Algunas letras se apagaron y no volvieron a encenderse: borrarle un trozo a una hoja que aún no sabe crecer no enseña nada. Tras 2.800 vueltas el error seguía en 0,085. Se empezó otra vez, con 5.000 vueltas sin averías antes de la primera, y en la misma vuelta iba ya por 0,02.

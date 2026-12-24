@@ -506,7 +506,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
     sec.innerHTML = `<canvas class="decide-lienzo" aria-hidden="true"></canvas>
 <p class="decide-dicho" aria-live="polite"></p>
 <div class="decide-voz" aria-hidden="true">
-<p data-de="huye">La luz naranja huye.<br>Una IA mueve las tres azules.</p>
+<p data-de="huye">La luz naranja corre el doble.<br>Una IA mueve las tres azules.</p>
 <p data-de="una">Sin imaginar el futuro,<br>se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
@@ -3198,8 +3198,12 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             q[0] - q[2] - w > 8,
           izq = q[0] + q[2] + w > CW || choca;
         numL += ((izq ? -1 : 1) - numL) * (1 - Math.exp(-dt * 6));
-        const nx = q[0] + q[2] * 0.95 * numL - (1 - numL) * 0.5 * (w - 14),
+        let nx = q[0] + q[2] * 0.95 * numL - (1 - numL) * 0.5 * (w - 14),
           ny = q[1] - q[2] * 0.9;
+        if (pel && an[0] + an[2] + 12 + w < CW) {
+          nx = an[0] + an[2] + 12;
+          ny = an[1] - 18;
+        }
         cajaN = ve ? [nx - 8, ny - 6, nx + w, ny + 36] : null;
         eNum.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
         if (ve)

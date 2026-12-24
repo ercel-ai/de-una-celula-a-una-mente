@@ -98,6 +98,12 @@ The drawer makes several attempts and shows the best. When choosing, it was also
 
 Records: `dibujo/registros/juez/`.
 
+## Still being recognised is not healing
+
+At 1,900 steps after a piece is torn off, 81 letters out of 100 are recognised, and we counted it as proof that they rebuild themselves. The missing question was how many were recognised when just wounded, before the network did anything: 89. By that measure the letter holds on, it does not improve. What does come back is the shape: in a hundred steps the match goes up from 0.60 to 0.79, and then it is slowly lost.
+
+The cases: `entrenamiento/examen/base_con.csv.gz`.
+
 ## Breaking the letters too soon kills them
 
 The first network with the logo was trained with damage from the start. Some letters went out and never lit up again: erasing a piece of a sheet that does not yet know how to grow teaches nothing. After 2,800 steps the error was still at 0.085. It was started again, with 5,000 steps without damage before the first one, and at the same step it was already at 0.02.

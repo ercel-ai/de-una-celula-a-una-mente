@@ -1053,7 +1053,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
           tarda += 0.12;
         }
         if (herido <= 0) {
-          fase(mutados ? 'mutante' : p < 0.7 ? 'parte' : p < 0.88 ? 'casi' : 'curada');
+          const f = mutados ? 'mutante' : p < 0.7 ? 'parte' : p < 0.88 ? 'casi' : 'curada';
+          if (f !== 'curada' || !VIDA.callada) fase(f);
           raiz.classList.add('lista');
           herido = 0;
           curado = true;
@@ -1127,27 +1128,29 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     const ritmo = () =>
       modo === 'una'
         ? 0
-        : (sinEs || vuelve) && !cola && paso < ultima + 900
-          ? paso < ultima + 60
-            ? 34
-            : 70
-          : leccion && !cola
-            ? 36
-            : palabra === VERSO && !cola
-              ? modo === 'vuelo' && tModo < 4
-                ? 6 + 6 * tModo
-                : paso < ultima + 50
-                  ? 30
-                  : herido > 0
-                    ? 19
-                    : 9
-              : modo === 'vuelo'
-                ? 5 + 24 * suave(tModo / 4.5)
-                : cola
-                  ? 14
-                  : paso < ultima + 60 || herido > 0
-                    ? 19
-                    : 11;
+        : VIDA.callada && herido > 0
+          ? 19
+          : (sinEs || vuelve) && !cola && paso < ultima + 900
+            ? paso < ultima + 60
+              ? 34
+              : 70
+            : leccion && !cola
+              ? 36
+              : palabra === VERSO && !cola
+                ? modo === 'vuelo' && tModo < 4
+                  ? 6 + 6 * tModo
+                  : paso < ultima + 50
+                    ? 30
+                    : herido > 0
+                      ? 19
+                      : 9
+                : modo === 'vuelo'
+                  ? 5 + 24 * suave(tModo / 4.5)
+                  : cola
+                    ? 14
+                    : paso < ultima + 60 || herido > 0
+                      ? 19
+                      : 11;
     const camaraPaso = (dt) => {
       const z = libre(),
         ancha = innerWidth > 700;
@@ -1273,7 +1276,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
         restos = 1.3;
         if (vivas && toca(a) && !sinEs) {
           if (!herido) {
-            fase('hueco');
+            if (!VIDA.callada) fase('hueco');
             sonar.herida();
             foto = mapa && mapa.slice();
             zona = [W, A, 0, 0];
@@ -2026,6 +2029,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       tocado: () => herido > 0 || curado || escrito || mutados > 0,
       listo: () => modo === 'vivo',
       reinicia() {
+        this.callada = false;
         visto = false;
         vuelve = false;
         if (umbral !== 0.1) ponUmbral(0.1);

@@ -78,6 +78,26 @@
       ]
     },
     {
+      "ia": "crece",
+      "id": "otra-1",
+      "ini": "2026-12-24T02:09:11Z",
+      "papel": "control",
+      "frase": "La receta entera otra vez, con otra semilla: al final conserva un 70 % de la letra. La de la obra, un 63 %.",
+      "registros": [
+        "resultados/desde-cero/escribe-1/registro/c.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "otra-2",
+      "ini": "2026-12-24T02:55:04Z",
+      "papel": "control",
+      "frase": "Y otra más: un 71 %. Las tres se curan casi igual.",
+      "registros": [
+        "resultados/desde-cero/escribe-2/registro/c.log"
+      ]
+    },
+    {
       "ia": "cuerpo",
       "id": "otra-1",
       "ini": "2026-12-23T20:18:55Z",

@@ -454,7 +454,7 @@
     };
     escena({
       id: 'inicio',
-      t: 'Apaga una sola decisión. Mira qué queda.',
+      t: 'Quítales su ingeniería. Mira qué queda.',
       p: 'Son cuatro IA nuestras y sus exámenes. Cada luz es una prueba superada; en la que dibuja, un dibujo hecho en un segundo.'.replace(
         'Son cuatro',
         DEP.length < 4 ? 'Son tres' : 'Son cuatro',
@@ -477,8 +477,8 @@
         DEP[0]?.ia === 'crece'
           ? ((f) =>
               !ancha()
-                ? `La que escribe: 1.900 pasos después de arrancarle un trozo, se parece más a su forma que a las otras 35. Casi idénticas quedan ${f(/^1\.900/)}.`
-                : `La que escribe: le arrancamos un trozo y 1.900 pasos después lo que queda se parece más a su forma que a las otras 35. Casi idénticas quedan ${f(/^1\.900/)}. Si solo practica crecer, ${f(/^Sin aver.*1\.900/) || 'ninguna'}; si además practica durar, sin perder trozos, ${f(/^Con mem.*1\.900/)}.`)(
+                ? `La que escribe: al arrancarle un trozo, 2.049 se parecen más a su forma que a las otras 35; 1.900 pasos después, ${num(DEP[0].con)}. Aguanta, no mejora. Casi idénticas quedan ${f(/^1\.900/)}.`
+                : `La que escribe: al arrancarle un trozo, 2.049 de ${num(DEP[0].total)} se parecen más a su forma que a las otras 35; 1.900 pasos después, ${num(DEP[0].con)}. Aguanta, no mejora. Casi idénticas quedan ${f(/^1\.900/)}; si solo practica crecer, ${f(/^Sin aver.*1\.900/) || 'ninguna'}; si practica crecer y durar, ${f(/^Con mem.*1\.900/)}.`)(
               (q) => DT.crece.examen.filas.find((x) => q.test(x.que))?.bien,
             )
           : '',
@@ -532,7 +532,7 @@
         });
       escena({
         id: 'cuaderno',
-        t: `${CD.totales.total} arranques en un día. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
+        t: `${CD.totales.total} intentos en un día. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
         p: 'Este es el cuaderno entero: cada curva es una red aprendiendo de verdad, o un tramo de ella. Toca una y verás qué probamos y su registro.',
         ley: [
           ['', 'llegó a la obra'],
@@ -628,7 +628,7 @@
     // ================= la que escribe =================
     const L = DT.crece;
     hecha('crece', {
-      t: `${num(V.NP || 8320)} números iguales para todas y 128 por letra.`,
+      t: `${num(V.NP || 8320)} números comunes y 128 por letra.`,
       p: `Esta es la red entera, ${num((V.NP || 8320) + 128 * ((RED?.usadas?.length || 36) + (window.PLACAS ? 9 : 0)))} números: cada luz es uno. Ninguna célula lleva el dibujo completo.`,
       filas: [
         ['Recibe', 'lo que llevan ella y sus ocho vecinas'],
@@ -718,7 +718,9 @@
                   num(f.parecido100, 2),
                   num(f.parecido2000, 2),
                   num(f.seReconoce) + ' %',
-                  f.red === 'nada' ? 'crece también fuera' : num(f.repuesto * 100) + ' %',
+                  num(f.repuesto * 100) +
+                    ' %' +
+                    (f.red === 'nada' ? ', pero crece también fuera' : ''),
                   num(f.sinTocar2000, 2),
                 ]),
               )}`
@@ -979,7 +981,7 @@
         t: T3
           ? 'Vivir más le enseñó a durar. Romperla, a curarse.'
           : 'No basta con enseñarle a crecer.',
-        p: `La misma red, las mismas vueltas y el mismo azar; solo cambia lo que practicó.${T3 ? ` De cada 100 células arrancadas, la que aprendió a durar repone ${num(T3[1].repuesto * 100)}. Si además la rompimos, ${num(T3[2].repuesto * 100)}.` : ''}`,
+        p: `${ancha() ? 'La misma red, las mismas vueltas y el mismo azar; solo cambia lo que practicó.' : 'La que escribe, entrenada tres veces igual; solo cambia lo que practicó.'}${T3 ? ` De cada 100 células arrancadas, la que aprendió a durar repone ${num(T3[1].repuesto * 100)}. Si además la rompimos, ${num(T3[2].repuesto * 100)}.` : ''}`,
         forma(z, st) {
           const f = VE.length,
             co = VE[0].pasos.length,
@@ -1011,7 +1013,7 @@
                 ? z.x1 - z.x0 > 900
                   ? 'la herida'
                   : 'herida'
-                : (z.x1 - z.x0 > 900 ? 'paso ' : '') + num(p),
+                : (z.x1 - z.x0 > 900 || (st.q[0][0] === x && p < 100) ? 'paso ' : '') + num(p),
               { a: 'middle', c: p === 'herida' && z.grande ? 'g' : '' },
             );
           VE.forEach((v, j) => {
@@ -1030,17 +1032,18 @@
                 txt(z.x0, y + st.s * 18, a, { c: 'g' }) +
                 txt(z.x0, y + st.s * 18 + 23, b, { c: 'g' }) +
                 txt(z.x0, y + st.s * 18 + 46, `parecido: ${pa}`);
-            } else s += txt(z.x0, y + 11, `${NOM[v.red]}: ${pa}`, { c: 'n' });
+            } else
+              s += txt(z.x0, y + 11, `${NOM[v.red]}: ${j ? '' : 'parecido '}${pa}`, { c: 'n' });
           });
           return s;
         },
         pie: `${L.letra ? 'La «e» de ercel, con la misma herida en las tres. ' : ''}Durar: sigue viviendo de una práctica a la siguiente. Rehacerse: desde la vuelta 5.000, a una de cada cuatro le borramos un trozo.${
           T3
-            ? ` Con 2.304 heridas, 1.900 pasos después aún se reconocen ${T3.map((f) =>
-                num(f.seReconoce),
+            ? ` De cada 100 recién heridas se reconocen unas 89; 1.900 pasos después, ${T3.map(
+                (f) => num(f.seReconoce),
               )
                 .join(', ')
-                .replace(/, (\d+)$/, ' y $1')} de cada 100.`
+                .replace(/, (\d+)$/, ' y $1')}.`
             : ''
         }`,
         tabla: tabL,
@@ -1075,10 +1078,16 @@
           )}${
             C.sinUnaPata?.mano
               ? ((m) =>
-                  `<h4>Una marcha escrita a mano</h4><p>${esc(m.que)}. Los ${m.numeros.length} números: ${m.numeros.map((x) => num(x, 2)).join('; ')}.</p>${
+                  `<h4>Una fórmula de 18 números</h4><p>${esc(m.que)} Los ${m.numeros.length} números: ${m.numeros.map((x) => num(x, 2)).join('; ')}.</p>${
                     m.medias
                       ? tabla(
-                          ['Caso', 'A mano, m/s', 'Casi parados', 'La red, m/s', 'Casi parados'],
+                          [
+                            'Caso',
+                            'La fórmula, m/s',
+                            'Casi parados',
+                            'La red, m/s',
+                            'Casi parados',
+                          ],
                           [
                             ['En llano', 'llano'],
                             ['Recién perdida una pata', 'una'],
@@ -1229,14 +1238,14 @@
       if (MA)
         carrera(
           'marcha',
-          'Andando, gana una marcha escrita a mano.',
-          'Una onda por pata y 18 números andan más deprisa que la red, también recién perdida una pata y en cuestas. Se les da un reloj común, el rumbo en cada pata y cuáles faltan. A la red, solo el rumbo, y solo en el centro. A cambio, si empieza volcada, se levanta.',
+          'Andando, gana una fórmula de 18 números.',
+          'Es una onda por pata. Va más deprisa que la red, también sin una pata y en cuestas. Se le da un reloj común, el rumbo en cada pata y cuáles faltan; a la red, solo el rumbo, en el centro. Pero si empieza volcada, la red se levanta y la fórmula suele quedarse parada.',
           [
-            ['En llano', 'a mano', MA.llano, [0.13, 0.2, 0.46]],
+            ['En llano', 'fórmula', MA.llano, [0.13, 0.2, 0.46]],
             ['En llano', 'la red', d.valoresCon, 'con'],
-            ['Sin una pata', 'a mano', MA.una, [0.13, 0.2, 0.46], sep(pa(MA.una))],
+            ['Sin una pata', 'fórmula', MA.una, [0.13, 0.2, 0.46], sep(pa(MA.una))],
             ['Sin una pata', 'la red', C.sinUnaPata.con, 'con', sep(pa(C.sinUnaPata.con))],
-            ['Volcada', 'a mano', MA.volcada, [0.13, 0.2, 0.46], sep(pa(MA.volcada))],
+            ['Volcada', 'fórmula', MA.volcada, [0.13, 0.2, 0.46], sep(pa(MA.volcada))],
             [
               'Volcada',
               'la red',
@@ -1245,7 +1254,7 @@
               sep(pa(C.sinUnaPata.volcada || [])),
             ],
           ].filter((b) => b[2].length && (ancha() || b[0] !== 'Sin una pata')),
-          `Los 18 números salen de siete minutos de búsqueda en la misma física. Otra marcha a mano, que lo practicó, avanza casi como la red, pero sin levantarse: el 88 % del tiempo por el suelo; la red, el 2,5 %. Cada luz es un cuerpo, ${n} por grupo.`,
+          `Los 18 números salen de siete minutos de búsqueda en la misma física. Otra fórmula, que practicó volcada, avanza casi como la red, pero sin levantarse: el 88 % del tiempo por el suelo; la red, el 2,5 %. Cada luz es un cuerpo, ${n} por grupo.`,
         );
       if (dc?.valoresSin && PV?.valoresSin) {
         const B3 = [
@@ -1403,7 +1412,7 @@
             ? `Minuto ${num(cu.x[k], 1)}<br><b>${num(cu.y[k])} %</b> de lo que se le pide`
             : '';
         },
-        pie: 'La curva se mide mientras practica. Arriba, momentos guardados, con el azar que llevaban entonces sus gestos. No sale igual siempre: repetido desde cero, se quedó en 0,68 metros por segundo; esta red, en 0,90.',
+        pie: 'Arriba, momentos guardados de su práctica. Esta red es la que mejor salió: va a 0,90 metros por segundo; repetida tres veces desde cero, a 0,68, 0,75 y 0,69. Pero siempre se levanta: 184 de 192 esta; 177, 160 y 159 las otras.',
         tabla: tabC,
       });
       // el examen entero, con lo que hace mal
@@ -1503,7 +1512,7 @@
             ? `${esc(st.f[q[0]].que)}<br><b>${num(st.f[q[0]].valores[q[1]], 2)} m/s</b>`
             : '';
         },
-        pie: 'Cada luz es un cuerpo del examen y su velocidad. Sin rellenar: casi parado. Tras practicar se mide con algo de azar en los gestos.',
+        pie: 'Cada luz es un cuerpo. Sin rellenar: casi parado. Todo se mide con algo de azar en los gestos, como en la página. Sin él, tras practicar casi se paran 79 de 192.',
         tabla: tabC,
       });
       // desmontarla y mirar cuánto tarda en volver a estar entera
@@ -1520,7 +1529,10 @@
             F[0].bien === F[0].total
               ? `La desmontamos ${F[0].total} veces. Se rehízo sola las ${F[0].total}.`
               : `Desmontada, ${F[0].bien} de cada ${F[0].total} se rehacen solas.`,
-          p: `Sin que el programa las ayude y en menos de medio minuto. Con los mensajes cortados, ${F[1].bien || 'ninguna'}. Con las patas apagadas, ${F[2].bien || 'ninguna'}. Cada luz es un intento.`,
+          p:
+            F[1].bien || F[2].bien
+              ? `La que anda, sin que el programa la ayude y en menos de medio minuto. Con los mensajes cortados, ${F[1].bien}. Con las patas apagadas, ${F[2].bien}. Cada luz es un intento.`
+              : 'La que anda, sin que el programa la ayude y en menos de medio minuto. Con los mensajes cortados o las patas apagadas, ninguna vez. Cada luz es un intento.',
           forma(z, st) {
             const iz = z.grande ? 250 : 0,
               pr = z.grande ? 0.25 : 0.5,
@@ -1594,7 +1606,12 @@
             });
             for (const v of [0, 10, 20, 30])
               s += txt(X(v), yf + 20, v + (v === 30 ? ' s' : ''), { a: 'middle' });
-            return s + txt(z.x1, yf + (z.grande ? 20 : -st.y[2][1] - 10), 'no llegó', { a: 'end' });
+            return (
+              s +
+              (z.grande
+                ? txt((X(30) + z.x1) / 2 - 14, yf + 20, 'no llegó', { a: 'middle' })
+                : txt(z.x1, yf - st.y[2][1] - 10, 'no llegó', { a: 'end' }))
+            );
           },
           dice(i) {
             let k = 0,
@@ -1817,7 +1834,7 @@
             si = (bits[q] >> bitDe(st.j)) & 1;
           return `Era ${esc(cl[0])}. ${si ? '<b>Lo acertó.</b>' : '<b>Falló.</b>'}<br>Con el dibujo entero acierta ${cl[2]} de 100${cl[4][0] ? `; lo confunde con ${esc(I.nombres[cl[4][0][0]])}` : ''}.`;
         },
-        pie: `Son dibujos que el juego de Google dio por buenos.${I.examen.rival ? ` Viendo lo mismo, buscar los más parecidos entre ${num(I.examen.rival.guardados)} guardados acierta <span class="rival">${num(I.examen.rival.filas[2].rival)}</span> de cada 100. Ella no guarda ninguno.` : ''}`,
+        pie: `Son dibujos que el juego de Google dio por buenos.${I.examen.rival ? ` Viendo lo mismo, buscar los más parecidos entre ${num(I.examen.rival.guardados)} acierta <span class="rival">${num(I.examen.rival.filas[2].rival)}</span> de cada 100. Con el dibujo entero, otra red que solo ve la foto acierta 80; ella, 81.` : ''}`,
         tabla: tabI,
       });
       // juega tú: un dibujo del examen, al azar, contra ella
@@ -1850,7 +1867,7 @@
         id: 'adivina',
         lado: 1,
         t: '¿Qué es esto?',
-        p: 'Un dibujo del examen, a medias y al azar. Contesta tú. Ella contesta a la vez, viendo lo mismo.',
+        p: 'Un dibujo del examen, a medias y al azar. Contesta tú. La que dibuja contesta a la vez, viendo lo mismo.',
         html: '<div class="ops"></div><p class="res" aria-live="polite"></p><div class="mandos jue"></div>',
         monta(a, st) {
           st.t = [];
@@ -2126,7 +2143,7 @@
           ia: 'dibujo',
           id: 'juez',
           t: JU.descubrio ? 'Otra IA la examina. Nos encontró un fallo.' : 'Otra IA la examina.',
-          p: `Al primer intento se entienden ${num(JU.sin)} de cada 100 dibujos. Si hace 32, los relee y enseña el mejor, ${num(JU.con)}.${JU.descubrio ? ` El juez vio que una regla nuestra los empeoraba: al quitarla, de ${Math.floor(JU.descubrio.antes)} a ${num(JU.descubrio.ahora)}.` : ''}`,
+          p: `Le decimos qué dibujar. Al primer intento se entienden ${num(JU.sin)} de cada 100. Si hace 32, los relee y enseña el mejor, ${num(JU.con)}.${JU.descubrio ? ` El juez vio que una regla nuestra los empeoraba: al quitarla, de ${Math.floor(JU.descubrio.antes)} a ${num(JU.descubrio.ahora)}.` : ''}`,
           mandos: [
             {
               rango: 'Intentos',
@@ -2198,10 +2215,10 @@
           ia: 'dibujo',
           id: 'entrenador',
           t: `Escribimos un entrenador ${num(de.con / de.sin, 1)} veces más rápido que PyTorch.`,
-          p: `Cada luz es un dibujo leído en un segundo, con la misma red y la misma máquina. Debajo, cómo aprendió con la nuestra en ${num(I.coste.minutos)} minutos.`,
+          p: `PyTorch es el programa habitual para entrenar redes. Cada luz es un dibujo leído en un segundo, con la misma red y la misma máquina. Debajo, cómo aprendió en ${num(I.coste.minutos)} minutos.`,
           ley: [
             ['s', 'PyTorch, a tope: ' + num(de.sin)],
-            ['', 'la nuestra: ' + num(de.con)],
+            ['', 'el nuestro: ' + num(de.con)],
           ],
           forma(z, st) {
             const W = z.x1 - z.x0,
@@ -2256,7 +2273,7 @@
               ? `Minuto ${c0.x[k]}<br><b>${num(c0.y[k], 1)}</b> de cada 100`
               : '';
           },
-          pie: 'Mediana de tres vueltas cada uno, solos en la máquina y con los mismos dibujos. Al principio nos salía 5,5: a PyTorch le faltaba ajuste. Con todo lo que encontramos puesto, esta es la diferencia.',
+          pie: 'Mediana de tres vueltas, sin tarjeta gráfica. Con los mismos dibujos, el error que calculan los dos se separa 3 partes en 100.000. Al aprender de verdad, con la máquina ocupada, fue a 1.325 por segundo.',
           tabla: tabI,
         });
       const ME = I.decisiones.find((q) => /memoria/i.test(q.decision));
@@ -2294,7 +2311,7 @@
         );
       const Y = (z, s) => z.y1 - ((z.y1 - z.y0) * s) / 62;
       hecha('decide', {
-        t: `${num(Q.coste.numeros)} números que miran un mundo nuevo.`,
+        t: `${num(Q.coste.numeros)} números para cazarte.`,
         p: ancha()
           ? 'Esta es la red entera: cada luz son dos números suyos. Pesa menos que una foto.'
           : 'Esta es la red entera: cada luz son ocho números suyos.',
@@ -2367,8 +2384,8 @@
             },
             {
               ...CU.casos[0],
-              n: 'La red y su búsqueda',
-              nm: 'Red y búsqueda',
+              n: 'La red, imaginando',
+              nm: 'Red, imaginando',
               k: 'con',
               v: p.imaginando.map((x) => x != null),
               caso: DEP.find((q) => q.ia === 'decide')?.caso,
@@ -2377,7 +2394,7 @@
         escena({
           ia: 'decide',
           id: 'regla',
-          t: `Nuestra mejor regla: ${RE.gana}.<br>La red con su búsqueda: ${CU.casos[0].gana}.`,
+          t: `Nuestra mejor regla falla ${CU.de - RE.gana}.<br>La que caza, solo ${CU.de - CU.casos[0].gana}.`,
           p: `${CG ? `Son ${CU.de} partidas. Imaginar ${num(FU)} futuros sin haber aprendido nada no caza nunca. ` : ''}${UN ? `Mirando un solo paso, como la regla, la red gana ${UN.gana}: es imaginar lo que le quita los fallos. ` : ''}Y caza antes: ${num(CU.casos[0].segundos, 1)} segundos de media frente a ${num(RE.segundos, 1)}.`,
           forma(z, st) {
             return depositos(L3, z, st, (d) => [d.v, d.k]);
@@ -2396,7 +2413,7 @@
               )
               .join('');
           },
-          pie: `La regla hace la jugada que menos sitio le deja a la presa.${RI && RE !== RI ? ` Con una parecida, imaginar no ayuda: ${RI.gana}.` : ''}${RP ? ` Otras tres redes, entrenadas desde cero con la misma receta, ganan ${RP.imaginando.slice(0, -1).join(', ')} y ${RP.imaginando.at(-1)}.` : ''}`,
+          pie: `La regla hace la jugada que menos sitio le deja a la presa.${RI && RE !== RI ? ` Con una parecida, imaginar no ayuda: ${RI.gana}.` : ''}${RP ? ` Otras tres redes con la misma receta ganan ${RP.imaginando.slice(0, -1).join(', ')} y ${RP.imaginando.at(-1)}. En otros 30 mundos, esta gana 477 de 480.` : ''}`,
           tabla: tabD,
         });
       }
@@ -2676,7 +2693,7 @@
               ? ''
               : `Tras ${num(QV.x[k])} partidas de práctica<br>gana <b>${QV.y[k]} de ${NP}</b>`;
           },
-          pie: 'Rellena, ganada. Se atascó cerca del final: seguir entrenándola entera la empeoraba. Congelamos lo que ya sabía ver y afinamos solo cómo elige y cómo calcula el tiempo.',
+          pie: 'Rellena, ganada. Desde 17.335 este examen ya no distingue cuál es mejor. Seguir entrenándola entera la empeoraba. Afinar solo cómo elige y cómo calcula el tiempo bajó la caza de 17,7 a 14,2 segundos.',
           tabla: () =>
             ficha(
               Q,
@@ -2986,8 +3003,10 @@
             R.forma();
             for (const n of q) {
               const li = u.querySelector(`[data-n=${n}]`),
-                o = li.lastChild;
+                o = li.lastChild,
+                ca = `<small class="ca">el nuestro, ${n === 'dibujo' ? num(cort()) : NUE[n]()}</small>`;
               li.dataset.va = 1;
+              li.firstChild.innerHTML = O.NOMBRE[n] + ca;
               o.className = '';
               o.textContent = '…';
               if (O.secs[n] && !(await O.espera(O.monta(n), 12000))) {
@@ -3005,7 +3024,7 @@
                       s = r.sin,
                       ok = (x, k) =>
                         Array.from({ length: x?.hechos || 0 }, (_, i) => [i < x.bien, k]);
-                    o.innerHTML = `${c.hechos ? num(c.bien) + ' de ' + num(c.hechos) : '…'}${s?.hechos ? `<small>${n === 'dibujo' ? `sin memoria le da tiempo a ${num(s.hechos)}` : `sin su ingeniería, ${num(s.bien)} de ${num(s.hechos)}`}</small>` : ''}`;
+                    o.innerHTML = `${!c.hechos ? '…' : n === 'dibujo' ? num(Math.round((100 * c.bien) / c.hechos)) + ' de cada 100' : num(c.bien) + ' de ' + num(c.hechos)}${s?.hechos ? `<small>${n === 'dibujo' ? `${num(c.hechos)} dibujos; sin memoria, ${num(s.hechos)}` : `sin su ingeniería, ${num(s.bien)} de ${num(s.hechos)}`}</small>` : ''}`;
                     st.l = base.concat(ok(c, 'con'), ok(s, 'sin'));
                     R.forma();
                   };
@@ -3022,7 +3041,7 @@
                 pinta(r);
                 if (r?.error && !r.con?.hechos) o.textContent = 'no ha podido terminar';
                 if (r?.pregunta)
-                  li.firstChild.innerHTML = `${O.NOMBRE[n]}<small>${esc(r.pregunta)}</small>`;
+                  li.firstChild.innerHTML = `${O.NOMBRE[n]}${ca}<small>${esc(r.pregunta)}</small>`;
               } catch (e) {
                 if (mio !== yo) return;
                 o.textContent = 'no ha podido terminar';
@@ -3098,7 +3117,7 @@
         inicio: 'Los cuatro exámenes',
         cuaderno: 'El cuaderno',
         placas: 'Partido en nueve',
-        marcha: 'Contra una marcha a mano',
+        marcha: 'Contra una fórmula',
         carrera: 'Por qué la rehicimos',
         'falla-andar': 'Dónde falla',
         entrenador: 'El programa que la entrena',

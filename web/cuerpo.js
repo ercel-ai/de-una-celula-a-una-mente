@@ -810,13 +810,13 @@ const HTML=`<canvas class="cuerpo-lienzo" tabindex="0" role="application" aria-l
 <p data-f="anda">Solo el centro ve la luz.<br>Se lo cuenta a las patas.</p>
 <p data-f="rota">Le falta una pata.<br>Cambia el paso ella sola.</p>
 <p data-f="desmonta">La has desmontado entera.<br>Cada pata lleva la misma IA.</p>
-<p data-f="sola">Desmontada entera.<br>Cada pata lleva la misma IA.</p>
-<p data-f="vuelven">Cada una busca a su cuerpo.<br>Ya han vuelto <b class="cuerpo-van">0</b> de <b class="cuerpo-de">5</b>.</p>
+<p data-f="sola">Desmontada del todo.<br>Cada pata lleva la misma IA.</p>
+<p data-f="vuelven">Cada una busca a su cuerpo.<br>Ya de vuelta: <b class="cuerpo-van">0</b> de <b class="cuerpo-de">5</b>.</p>
 <p data-f="entera">Está entera otra vez.<br>Ha tardado <b class="cuerpo-tardo"></b>.</p>
 <p data-f="busca">La pata lleva la misma IA.<br>Va a buscar a su cuerpo.</p>
 <p data-f="unida">Se han encontrado.<br>Vuelven a ser uno.</p>
 <p data-f="tumbo">Los has empujado a todos.<br>Mira cómo se recuperan.</p>
-<p data-f="mudos">Sin mensajes entre trozos.<br>Las patas no saben adónde ir.</p>
+<p data-f="mudos">Sin mensajes entre piezas.<br>Las patas no saben adónde ir.</p>
 <p data-f="apenas">Casi no se oyen.<br>Las patas no saben adónde ir.</p>
 <p data-f="medias">Se oyen a medias.<br>Les cuesta andar.</p>
 <p data-f="oyen">Vuelven los mensajes.<br>Y vuelven a andar.</p>
@@ -900,7 +900,7 @@ function encuadra(h,dt){let f=-1;for(let i=0;i<L;i++)if(suelta[i]>=0&&(f<0||suel
  if(!dedo&&esc.cam)esc.cam.yaw+=dt*(fase==='muchas'?.05:.018)}
 function historia(dt){tf+=dt;if(desmon>=0){let v=0;for(let i=0;i<L;i++)if(suelta[i]===-1)v++;const c=v+'/'+L;if(c!==cuentas.van){cuentas.van=c;$('.cuerpo-van').textContent=v;$('.cuerpo-de').textContent=L}const tarda=relojCuerpo()-desmonR;if(tarda>1&&v===L){$('.cuerpo-tardo').textContent=(q=>q+(q===1?' segundo':' segundos'))(Math.round(tarda));desmon=-1;ponFase('entera')}}const N=BASE,h=pos(0);
  const peli=modo.solo&&!tocado;
- if(fase==='nace'&&tf>(peli?2.2:3.4)){ponFase('muchas');camara(movilV()?15:12.5,movilV()?.36:.27,.75)}
+ if(fase==='nace'&&tf>(peli?4:3.4)){ponFase('muchas');camara(movilV()?15:12.5,movilV()?.36:.27,.75)}
  else if(fase==='muchas'){const k=suave(lim(peli?(tf-.7)/4.3:(tf-1.2)/6.2,0,1)),i=Math.round(k*N);if(i!==edad)ponEdad(i);if(tf>(peli?5.8:8.8)){ponFase('anda');camara(null);sec.classList.add('cuerpo-lista')}}
  else if((fase==='desmonta'||fase==='sola')&&tf>3.2&&desmon>=0)ponFase(mudo()?habla():'vuelven');
  else if(fase==='rota'&&tf>3.6&&suelta.some(s=>s>=0))ponFase(mudo()?habla():'busca');
@@ -911,11 +911,11 @@ function historia(dt){tf+=dt;if(desmon>=0){let v=0;for(let i=0;i<L;i++)if(suelta
  // la luz que se puso con el dedo o las flechas vuelve a pasear sola al rato
  if(luzDe==='mano'){if(dedo||sobre)tMano=0;else if((tMano+=dt)>7){luzDe='auto';auto.a=Math.atan2(luz[1]-h[1],luz[0]-h[0])}}
  // la luz: la lleva el visitante o pasea sola
- if(luzDe==='auto'||fase==='nace'&&!tocado){auto.t+=dt;auto.a+=dt*.16;const r=3.4;if(fase==='nace'){luz[0]=h[0]+1.6;luz[1]=h[1]-.8}else{const a=auto.a+Math.sin(auto.t*.21)*.8,x=h[0]+Math.cos(a)*r,y=h[1]+Math.sin(a)*r;luz[0]+=(x-luz[0])*Math.min(1,dt*1.2);luz[1]+=(y-luz[1])*Math.min(1,dt*1.2)}}
+ if(luzDe==='auto'||fase==='nace'&&!tocado){auto.t+=dt;auto.a+=dt*.16;const r=peli&&/^(anda|mudos|oyen)$/.test(fase)?2.8:3.4;if(fase==='nace'){luz[0]=h[0]+1.6;luz[1]=h[1]-.8}else{if(peli&&/^(muchas|anda|mudos|oyen)$/.test(fase)&&esc.cam){const {d}=esc.rayo(cv.clientWidth/2,cv.clientHeight/2);auto.a=Math.atan2(d[1],d[0])-Math.PI/2+(movilV()?1.1:.75)-Math.sin(auto.t*.21)*.8}const a=auto.a+Math.sin(auto.t*.21)*.8,x=h[0]+Math.cos(a)*r,y=h[1]+Math.sin(a)*r;luz[0]+=(x-luz[0])*Math.min(1,dt*1.2);luz[1]+=(y-luz[1])*Math.min(1,dt*1.2)}}
  // la película corta los mensajes y los devuelve ella, también si alguien toca mientras tanto
  if(cuentas.corte===1&&(tocado||fase==='mudos'&&tf>2.7)){cuentas.corte=2;ponNervio(1)}
- if(peli){if(modo.azar?fase==='anda'&&tf>4.5&&!cuentas.sola:fase==='oyen'&&tf>2.7&&!cuentas.sola){cuentas.sola=1;desmon=T;desmonR=relojCuerpo();ponFase('sola');uno({q:'desmonta',brio:movilV()?.7:.95})}else if(!modo.azar&&fase==='anda'&&tf>1.8&&!cuentas.corte){cuentas.corte=1;ponNervio(0)}
-  if(cuentas.sola&&!acabado&&(fase==='entera'&&tf>1.9||T-T0>26)){acabado=true;modo.alAcabar&&modo.alAcabar()}}
+ if(peli){if(modo.azar?fase==='anda'&&tf>4.5&&!cuentas.sola:fase==='oyen'&&tf>2.7&&!cuentas.sola){cuentas.sola=1;desmon=T;desmonR=relojCuerpo();ponFase('sola');uno({q:'desmonta',brio:movilV()?.7:.95})}else if(!modo.azar&&fase==='anda'&&tf>4&&!cuentas.corte){cuentas.corte=1;ponNervio(0)}
+  if(cuentas.sola&&!acabado&&(fase==='entera'&&tf>3.6||T-T0>33)){acabado=true;modo.alAcabar&&modo.alAcabar()}}
  // la pista, encima de la pata más a mano
  const ver=fase==='anda'&&!cuentas.roturas&&tf>1.2&&!dedo&&!(modo.solo&&!tocado);if(ver){const i=cual(),q=esc.proyecta(pos(2+i*3)),k=esc.proyecta(h),dx=q[0]-k[0],lado=Math.abs(dx)<20?(ladoP||1):Math.sign(dx),R=esc.proyecta([h[0],h[1],h[2]+.62]);ladoP=lado;pista(true,movilV()?k[0]:k[0]+lado*(Math.abs(k[1]-R[1])*1.05+96),movilV()?k[1]-Math.abs(k[1]-R[1])*.55-38:q[1]+26,'Arráncale una pata')}else pista(false);
 }
@@ -1028,7 +1028,7 @@ const api={
  quitado(){return esc?mudo():false}, // ¿tiene ahora mismo el cable cortado?
  sin(si){if(!esc||mudo()===!!si&&cuentas.corte!==1)return;elige();ponNervio(si?0:1)},
  pulso(){const t=performance.timeOrigin+performance.now(),u=vivo?oper.filter(x=>x[0]>t-1000):[];let red=0,fisica=0;const h=new Set();for(const x of u){red+=x[2];fisica+=x[3];h.add(x[1])}return{ops:red,hilos:h.size,fisica,cuerpos:vivo?cuentas.n||0:0}},
- codigo(){const fichero='cuerpo/entrenamiento/red.h';return[{titulo:'Lo que oye cada trozo',fichero,texto:CODIGO_CUERPO.oye,mando:{busca:'1.00',min:0,max:1,paso:.05,valor:nervio,pon(v){if(!esc)return;elige();ponNervio(v)}}},{titulo:'Lo que decide cada trozo',fichero,texto:CODIGO_CUERPO.piensa}]},
+ codigo(){const fichero='cuerpo/entrenamiento/red.h';return[{titulo:'Lo que oye cada pieza',fichero,texto:CODIGO_CUERPO.oye,mando:{busca:'1.00',min:0,max:1,paso:.05,valor:nervio,pon(v){if(!esc)return;elige();ponNervio(v)}}},{titulo:'Lo que decide cada trozo',fichero,texto:CODIGO_CUERPO.piensa}]},
  dentro(si){if(esc&&panel!==!!si)accion.dentro()},
  // repite el examen aquí mismo, en otro obrero, con 96 cuerpos sorteados en este momento. Si el aparato va lento, para a los 15 segundos con los que lleve
  examen(avisa,{total=96,semilla=crypto.getRandomValues(new Uint32Array(1))[0]>>>1}={}){let w=null,r={con:{bien:0,hechos:0,total,media:0,valores:[]},sin:{bien:0,hechos:0,total,media:0,valores:[]}},acaba;const texto=()=>({...r,semilla,pregunta:'Empiezan volcadas. ¿Se levantan y andan?',unidad:'cuerpos',condiciones:'Cuerpos de cinco patas sorteados ahora mismo. Empiezan volcados, de lado o boca abajo. Tienen 6 segundos para levantarse y arrancar, y se mide durante 10. Aprueban si van a medio metro por segundo o más y pasan de pie nueve de cada diez instantes; se les pide 1 metro, en llano. Sin mensajes es la misma red con los mensajes cortados.'});

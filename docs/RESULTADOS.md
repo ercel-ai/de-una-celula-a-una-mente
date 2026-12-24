@@ -8,12 +8,12 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ![Lo que pasa al arrancarle un trozo](figuras/repara.svg)
 
-**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. «Bien» es 0,90 o más. Se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.
+**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** 36 formas y 64 heridas distintas en cada una: 2.304 casos por fila. Crece 100 pasos desde una célula, se le borra un disco de radio 4 a 12 células con el centro al azar sobre la forma y se la deja sola hasta el paso 2.000. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El 0,90 se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en 0,80. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.
 
 | Caso | Parecido | En una de cada diez, menos de | 0,90 o más | Aún se reconoce |
 |---|---|---|---|---|
 | Recién crecida, paso 100 | 0,91 | 0,86 | 1.601 de 2.304 |  |
-| Recién herida: lo que quedaría si la red no hiciera nada | 0,6 | 0,3 | 2 de 2.304 |  |
+| Recién herida: lo que quedaría si la red no hiciera nada | 0,6 | 0,3 | 2 de 2.304 | 2.049 de 2.304 |
 | 100 pasos después de la herida | 0,79 | 0,59 | 714 de 2.304 | 2.131 de 2.304 |
 | 1.900 pasos después de la herida | 0,63 | 0,33 | 67 de 2.304 | 1.870 de 2.304 |
 | Paso 2.000 sin haberla tocado | 0,73 | 0,52 | 143 de 2.304 |  |
@@ -46,7 +46,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ### Dónde falla
 
-- Se va deformando con el tiempo. En el paso 2.000 el parecido medio baja a 0,63, casi lo que dejó la herida, y solo 67 de 2.304 llegan a 0,90. Sin tocarla, 0,73 y 143. Al entrenar casi nunca vivió tanto: como mucho 2 de cada 100 correcciones le llegaron con más de 1.000 pasos vividos (calculado repitiendo su sorteo).
+- Se va deformando con el tiempo. Recién heridas se reconocen 2.049 de 2.304; 100 pasos después, 2.131; al final, 1.870. En el paso 2.000 el parecido medio baja a 0,63, casi lo que dejó la herida, y solo 67 de 2.304 llegan a 0,90. Sin tocarla, 0,73 y 143. Al entrenar casi nunca vivió tanto: como mucho 2 de cada 100 correcciones le llegaron con más de 1.000 pasos vividos (calculado repitiendo su sorteo).
 - 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
 - El logotipo nunca le sale perfecto: 0,83 recién crecido, y ninguna de las 64 veces llega a 0,90. Curado, 0,76. En el paso 2.000, 0,70. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,94 y 64 de 64.
 - Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos practicaron, saca 0,90; la que solo aprendió a crecer, 0,94.
@@ -58,7 +58,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ![Un punto por cuerpo](figuras/anda.svg)
 
-**¿A qué velocidad va hacia donde se le pide, si se le pide 1 metro por segundo?** 192 cuerpos por caso, sorteados con semillas que no se usaron al practicar: tamaño (de 0,85 a 1,15 veces), largo de cada tramo (de 0,82 a 1,2), sitio de cada pata, fuerza (de 0,85 a 1,2) y roce con el suelo (de 0,5 a 1,2); el peso sale de las medidas. Están dentro de los márgenes con los que practicó. Es una sola red, de un solo entrenamiento: son 192 cuerpos distintos, no 192 redes. Suelo llano salvo donde se dice; colinas y escalones son un solo terreno cada uno, el de la pieza. Con el mismo azar en los gestos con el que acabó de practicar (0,15), que es el que lleva la página. Se les deja arrancar 6 segundos y se mide durante 10; con patas recién perdidas, de los 2 a los 10 segundos después. «Casi parados»: menos de 0,2 m/s hacia donde se les pide. Cada punto es un cuerpo.
+**¿A qué velocidad va hacia donde se le pide, si se le pide 1 metro por segundo?** 192 cuerpos por caso, sorteados con semillas que no se usaron al practicar: tamaño (de 0,85 a 1,15 veces), largo de cada tramo (de 0,82 a 1,2), sitio de cada pata, fuerza (de 0,85 a 1,2) y roce con el suelo (de 0,5 a 1,2); el peso sale de las medidas. Están dentro de los márgenes con los que practicó. Es una sola red, de un solo entrenamiento: son 192 cuerpos distintos, no 192 redes. Suelo llano salvo donde se dice; colinas y escalones son un solo terreno cada uno, el de la pieza. Con el mismo azar en los gestos con el que acabó de practicar (0,15), que es el que lleva la página. Se les deja arrancar 6 segundos y se mide durante 10; con patas recién perdidas, de los 2 a los 10 segundos después. «Casi parados»: menos de 0,2 m/s hacia donde se les pide.
 
 | Caso | Media (m/s) | Mediana | Percentil 10 | Percentil 90 | Casi parados |
 |---|---|---|---|---|---|
@@ -182,7 +182,8 @@ La última columna engaña: la marcha que practicó volcada llega a esa velocida
 - Con dos patas menos, 61 de 192 casi se paran.
 - En colinas va a 0,29 m/s y 64 de 192 casi se paran. En escalones, a 0,28 y 77.
 - Si pierde tres patas de golpe, 161 de 192 casi se paran.
-- Sin nada de azar en los gestos va más despacio: 0,70 m/s en vez de 0,90.
+- Sin nada de azar en los gestos va más despacio: 0,70 m/s en vez de 0,90. Con las rodillas cruzadas y tras practicar, 0,39 en vez de 0,77, y 79 de 192 casi se paran.
+- La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a 0,68, 0,75 y 0,69 m/s, y recién perdida una pata casi se paran 6, 31 y 21 de 192; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan 177, 160 y 159 de 192 (esta, 184; la mejor fórmula, 27).
 - Si el cuerpo se va y no espera a su pata, 6 de 100 no lo alcanzan en 40 segundos.
 - No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados 9 segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.
 
@@ -230,9 +231,9 @@ La última columna engaña: la marcha que practicó volcada llega a esa velocida
 
 *Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa la página, 24 dibujos a la vez.
 
-*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
+*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La regla que los empeoraba se quitó mirando estos mismos dibujos; en cada mitad por separado sale lo mismo: de 75 a 82 y de 76 a 83. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
 
-*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482.
+*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio nos salía 5,5 veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un 2 % de mediana.
 
 | Intentos | Dibujos que reconoce el juez (%) |
 |---|---|
@@ -373,3 +374,18 @@ Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra s
 | 5 patas, al acabar la primera fase | 0,97 (0) | 0,74 (0) | 0,84 (0) | 0,72 (0) |
 
 Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a 0,9, y las repetidas, a 0,68, 0,75 y 0,69. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a 0,77 y la repetida que también practicó, a 0,72. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/`.
+
+### La que escribe
+
+Dos veces más, desde cero, con las mismas órdenes y otras semillas. El examen es el mismo: 2.304 heridas. En tanto por ciento de parecido con la forma que toca.
+
+| Momento | La de la página | Repetida 1 | Repetida 2 |
+|---|---|---|---|
+| Recién crecida | 91,4 | 89,7 | 89,3 |
+| Recién herida | 60 | 58,7 | 58,7 |
+| 100 pasos después | 78,6 | 77 | 76,6 |
+| 1.900 pasos después | 62,5 | 70,2 | 71,3 |
+| Se reconocen, 1.900 pasos después | 1.870 de 2.304 | 2.038 de 2.304 | 2.028 de 2.304 |
+| Llegan a 0,90, 1.900 pasos después | 67 | 88 | 128 |
+
+Los pesos y las heridas, una a una, en `resultados/desde-cero/`.

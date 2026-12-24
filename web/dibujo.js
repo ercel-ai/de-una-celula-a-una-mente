@@ -1955,7 +1955,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       if (!trazos.length) yield* traza(d[0], 1.2);
       else percibe(true);
       reposo = -1;
-      yield 0.7;
+      yield 2;
       di(`Imagina ${cuantos(K)} dibujos a la vez.<br>Todos empiezan con ese trazo.`);
       yield 1.9;
       reposo = 0.5;
@@ -1974,6 +1974,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       yield 1.4;
       if (!solo) sec.classList.add('dibujo-lista');
       semillaBase = PRUEBA_S ?? azarS();
+      di('Y ahora, un trazo más.');
+      yield 1.1;
       yield* traza(d[1], 0.45);
       reposo = 0.2;
       yield 0.2;

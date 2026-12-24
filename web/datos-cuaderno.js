@@ -1,7 +1,7 @@
 // Lo escribe herramientas/cuaderno.mjs, del repositorio, a partir de los registros. No tocar a mano.
 (window.DATOS ??= {}).cuaderno = {
   texto:
-    '102 entrenamientos en un día y una noche. 21 llegaron a la obra, 24 se hicieron para comparar y 57 se tiraron.',
+    '104 entrenamientos en un día y una noche. 21 llegaron a la obra, 26 se hicieron para comparar y 57 se tiraron.',
   horaCero: '2026-12-23T15:00:00Z',
   entrenamientos: [
     {
@@ -569,6 +569,67 @@
         '40500 perdida 0.00035 semilla 0.00034 0.113s/it 2.1m',
       ],
       entre: [382, 425],
+    },
+    {
+      ia: 'crece',
+      id: 'otra-1',
+      ini: 669.18,
+      fin: 706.98,
+      dura: 37.8,
+      sirvio: true,
+      papel: 'control',
+      frase:
+        'La receta entera otra vez, con otra semilla: al final conserva un 70 % de la letra. La de la obra, un 63 %.',
+      mide: 'error al dibujar desde una célula',
+      mejor: 'bajo',
+      x: [
+        0.1, 1.1, 1.8, 2.8, 3.8, 5.1, 6.1, 7, 7.8, 8.7, 9.8, 10.7, 11.8, 12.9, 13.8, 14.8, 15.7,
+        16.5, 17.5, 18.5, 19.4, 20.5, 21.5, 22.5, 23.4, 24.4, 25.3, 26.3, 27.3, 28.2, 29.2, 30.2,
+        30.9, 31.9, 32.9, 33.9, 34.9, 36, 36.8, 37.8,
+      ],
+      y: [
+        0.11646, 0.06041, 0.03543, 0.02905, 0.02565, 0.02431, 0.01876, 0.02537, 0.0266, 0.02475,
+        0.02503, 0.02315, 0.0246, 0.02122, 0.02387, 0.02268, 0.01669, 0.017, 0.01803, 0.01589,
+        0.01664, 0.01907, 0.0154, 0.01611, 0.01772, 0.01557, 0.0159, 0.01898, 0.01669, 0.0152,
+        0.01653, 0.0151, 0.01518, 0.01536, 0.01606, 0.0149, 0.01497, 0.01302, 0.01443, 0.01511,
+      ],
+      registro: 'c.log',
+      extracto: [
+        '100 perdida 0.11543 semilla 0.11646 0.061s/it 0.1m',
+        '10100 perdida 0.02597 semilla 0.02122 0.082s/it 6.6m',
+        '20000 perdida 0.01925 semilla 0.01590 0.081s/it 19.0m',
+        '30000 perdida 0.01575 semilla 0.01511 0.078s/it 31.5m',
+      ],
+    },
+    {
+      ia: 'crece',
+      id: 'otra-2',
+      ini: 715.07,
+      fin: 747.77,
+      dura: 32.7,
+      sirvio: true,
+      papel: 'control',
+      frase: 'Y otra más: un 71 %. Las tres se curan casi igual.',
+      mide: 'error al dibujar desde una célula',
+      mejor: 'bajo',
+      x: [
+        0.1, 0.8, 1.5, 2.3, 3.1, 3.7, 4.4, 5.2, 6.6, 7.6, 8.9, 9.9, 11.1, 12, 12.8, 13.6, 14.5,
+        15.2, 16.1, 17, 17.7, 18.5, 19.4, 20.2, 21, 22.1, 22.8, 23.6, 24.3, 25.1, 25.9, 26.6, 27.3,
+        28.1, 28.9, 29.6, 30.4, 31.2, 31.9, 32.7,
+      ],
+      y: [
+        0.11399, 0.05632, 0.04502, 0.02981, 0.02484, 0.02376, 0.0202, 0.02663, 0.03098, 0.02862,
+        0.03192, 0.02726, 0.02711, 0.02763, 0.0273, 0.02911, 0.02219, 0.02233, 0.02002, 0.02008,
+        0.01965, 0.01561, 0.01955, 0.02136, 0.02087, 0.0182, 0.02016, 0.02085, 0.01879, 0.02256,
+        0.01703, 0.01978, 0.01814, 0.01896, 0.0183, 0.01418, 0.01719, 0.01717, 0.01926, 0.01872,
+      ],
+      registro: 'c.log',
+      extracto: [
+        '100 perdida 0.11040 semilla 0.11399 0.052s/it 0.1m',
+        '10100 perdida 0.02867 semilla 0.02763 0.070s/it 7.4m',
+        '20000 perdida 0.02176 semilla 0.02016 0.059s/it 18.2m',
+        '30000 perdida 0.01776 semilla 0.01872 0.059s/it 28.1m',
+      ],
     },
     {
       ia: 'cuerpo',
@@ -2547,17 +2608,17 @@
     },
   ],
   totales: {
-    total: 102,
-    minutos: 1159,
+    total: 104,
+    minutos: 1229.5,
     porIA: {
-      crece: { total: 19, minutos: 303.9, obra: 3, control: 3, tirado: 13 },
+      crece: { total: 21, minutos: 374.4, obra: 3, control: 5, tirado: 13 },
       cuerpo: { total: 51, minutos: 416.4, obra: 11, control: 10, tirado: 30 },
       dibujo: { total: 6, minutos: 120.1, obra: 2, control: 3, tirado: 1 },
       decide: { total: 26, minutos: 318.6, obra: 5, control: 8, tirado: 13 },
     },
     porPapel: {
       obra: { total: 21, minutos: 247.7 },
-      control: { total: 24, minutos: 610.9 },
+      control: { total: 26, minutos: 681.4 },
       tirado: { total: 57, minutos: 300.4 },
     },
     enMarcha: 0,

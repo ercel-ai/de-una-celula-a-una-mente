@@ -510,7 +510,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p data-de="una">Sin imaginar el futuro,<br>se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
-<p data-de="examen">Imaginando, gana <b>${MEDIDO.con}</b> partidas de ${MEDIDO.de}.<br>Sin imaginar, <b>${MEDIDO.sola}</b> de ${MEDIDO.de}.</p>
+<p data-de="examen">En su examen gana <b>${MEDIDO.con}</b> de ${MEDIDO.de}.<br>Sin imaginar y cada una por su lado, <b>${MEDIDO.sola}</b>.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
@@ -2351,6 +2351,27 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
 
     // ---------- rótulos pegados a lo que nombran ----------
     const etis = [...$$('.decide-eti')];
+    let teT = -9,
+      teC = [0, 0];
+    const topeCab = (x) => {
+      if (T - teT > 0.5 || T < teT) {
+        teT = T;
+        const r = cv.getBoundingClientRect(),
+          v = (e) => {
+            const b = e && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect();
+            return b && b.width ? b : null;
+          },
+          h = v(document.querySelector('body>header')),
+          q = v(document.getElementById('quita')),
+          d = v(document.getElementById('directo'));
+        teC = [
+          Math.max(h ? h.bottom - r.top : 0, d ? d.bottom - r.top : 0, 14) + 4,
+          q ? q.right - r.left + 12 : 0,
+          q ? q.bottom - r.top - 6 : 0,
+        ];
+      }
+      return Math.max(teC[0], x < teC[1] ? teC[2] : 0);
+    };
     const rotulo = (i, txt, x, y, z, ve, izq) => {
       const e = etis[i],
         q = ve && pro(x, y, z);
@@ -2392,7 +2413,11 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             [q[0], q[1] - q[2] * 1.05 - 14],
             [q[0], q[1]],
           ];
-        e.style.transform = `translate(${lim(q[0] - w / 2, 8, CW - w - 8).toFixed(1)}px,${(q[1] + (izq ? -q[2] * 1.05 - 24 : q[2] * 1.05 + 4)).toFixed(1)}px)`;
+        const X = lim(q[0] - w / 2, 8, CW - w - 8),
+          te = topeCab(X),
+          ar = q[1] - q[2] * 1.05 - 24,
+          ab = q[1] + q[2] * 1.05 + 4;
+        e.style.transform = `translate(${X.toFixed(1)}px,${(izq && ar >= te ? ar : Math.max(te, ab)).toFixed(1)}px)`;
         return;
       }
       const tope = CW - w - (CW > 700 ? 76 : 12);

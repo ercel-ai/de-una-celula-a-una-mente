@@ -8,12 +8,12 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ![What happens when a piece is torn off](figures/repara.svg)
 
-**You tear off a piece and leave it alone. Is the letter still there?** 36 shapes with 64 different wounds each: 2,304 cases per row. It grows for 100 steps from a single cell, a disc with a radius of 4 to 12 cells is erased at a random centre on the shape, and it is left alone until step 2,000. Match: cells visible where they should be, out of all those that are visible or should be. "Good" is 0.90 or more. That bar was set before measuring any network: shifting the whole shape by one cell already brings it down to 0.80. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks.
+**You tear off a piece and leave it alone. Is the letter still there?** 36 shapes with 64 different wounds each: 2,304 cases per row. It grows for 100 steps from a single cell, a disc with a radius of 4 to 12 cells is erased at a random centre on the shape, and it is left alone until step 2,000. Match: cells visible where they should be, out of all those that are visible or should be. The bar of 0.90 was set before measuring any network: shifting the whole shape by one cell already brings it down to 0.80. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks.
 
 | Case | Match | One in ten is below | 0.90 or more | Still recognised |
 |---|---|---|---|---|
 | Just grown, step 100 | 0.91 | 0.86 | 1,601 of 2,304 |  |
-| Just wounded: what would remain if the network did nothing | 0.6 | 0.3 | 2 of 2,304 |  |
+| Just wounded: what would remain if the network did nothing | 0.6 | 0.3 | 2 of 2,304 | 2,049 of 2,304 |
 | 100 steps after the wound | 0.79 | 0.59 | 714 of 2,304 | 2,131 of 2,304 |
 | 1,900 steps after the wound | 0.63 | 0.33 | 67 of 2,304 | 1,870 of 2,304 |
 | Step 2,000, never touched | 0.73 | 0.52 | 143 of 2,304 |  |
@@ -46,7 +46,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ### Where it fails
 
-- It gets deformed over time. By step 2,000 the average match falls to 0.63, almost what the wound left, and only 67 of 2,304 reach 0.90. Untouched, 0.73 and 143. In training it almost never lived that long: at most 2 out of every 100 training updates started from a sheet more than 1,000 steps old (worked out by replaying the random draws).
+- It gets deformed over time. When just wounded, 2,049 of 2,304 are recognised; 100 steps later, 2,131; at the end, 1,870. By step 2,000 the average match falls to 0.63, almost what the wound left, and only 67 of 2,304 reach 0.90. Untouched, 0.73 and 143. In training it almost never lived that long: at most 2 out of every 100 training updates started from a sheet more than 1,000 steps old (worked out by replaying the random draws).
 - 119 wounds out of 2,304 left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
 - The logo never comes out perfect: 0.83 when just grown, and none of the 64 times does it reach 0.90. Healed, 0.76. At step 2,000, 0.70. That is why in the piece the symbol is nine plates, each with its own cell: 0.94 and 64 out of 64.
 - Learning to heal costs it drawing quality. At step 60, within what both of them practised, it scores 0.90; the one that only learned to grow, 0.94.
@@ -58,7 +58,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ![One dot per body](figures/anda.svg)
 
-**How fast does it go where it is asked to, if it is asked for 1 metre per second?** 192 bodies per case, sampled with seeds that were not used in training: size (from 0.85 to 1.15 times), length of each segment (from 0.82 to 1.2), position of each leg, strength (from 0.85 to 1.2) and friction with the ground (from 0.5 to 1.2); mass follows from the dimensions. They are within the ranges it practised with. It is a single network, from a single training run: these are 192 different bodies, not 192 networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. Actions are sampled with the same noise as at the end of training (0.15), which is also what the page uses. They get 6 seconds to start and are measured for 10; with legs just lost, from second 2 to second 10 after the loss. "Almost stopped": less than 0.2 m/s towards where they are asked to go. Each dot is a body.
+**How fast does it go where it is asked to, if it is asked for 1 metre per second?** 192 bodies per case, sampled with seeds that were not used in training: size (from 0.85 to 1.15 times), length of each segment (from 0.82 to 1.2), position of each leg, strength (from 0.85 to 1.2) and friction with the ground (from 0.5 to 1.2); mass follows from the dimensions. They are within the ranges it practised with. It is a single network, from a single training run: these are 192 different bodies, not 192 networks. Flat ground unless stated; hills and steps are one terrain each, the ones on the page. Actions are sampled with the same noise as at the end of training (0.15), which is also what the page uses. They get 6 seconds to start and are measured for 10; with legs just lost, from second 2 to second 10 after the loss. "Almost stopped": less than 0.2 m/s towards where they are asked to go.
 
 | Case | Mean (m/s) | Median | Percentile 10 | Percentile 90 | Almost stopped |
 |---|---|---|---|---|---|
@@ -182,7 +182,8 @@ The last column is misleading: the gait that practised upside down reaches that 
 - With two legs missing, 61 of 192 almost stop.
 - On hills it goes at 0.29 m/s and 64 of 192 almost stop. On steps, at 0.28 and 77.
 - If it loses three legs at once, 161 of 192 almost stop.
-- With no action noise it is slower: 0.70 m/s instead of 0.90.
+- With no action noise it is slower: 0.70 m/s instead of 0.90. With reversed knees, after practising, 0.39 instead of 0.77, and 79 of 192 almost stop.
+- The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at 0.68, 0.75 and 0.69 m/s, and just after losing a leg 6, 31 and 21 of 192 almost stop; in this one, none. What comes out every time: without messages they stop, and if they start upside down 177, 160 and 159 of 192 get up (this one, 184; the best formula, 27).
 - If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds.
 - It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after 9 seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay.
 
@@ -230,9 +231,9 @@ The last column is misleading: the gait that practised upside down reaches that 
 
 *Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at 2.1 GHz with the same engine the page uses, 24 drawings at a time.
 
-*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The page makes 32 attempts at its favourite idea if the device has six cores or more, and between 16 and 24 if it has fewer.
+*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The rule that made them worse was removed after looking at these same drawings; in each half taken separately the result is the same: from 75 to 82 and from 76 to 83. The page makes 32 attempts at its favourite idea if the device has six cores or more, and between 16 and 24 if it has fewer.
 
-*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482.
+*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482. At first we measured 5.5 times: PyTorch had not been tuned. The gradients of the two programs are not identical: the median difference is 2%.
 
 | Attempts | Drawings the judge recognises (%) |
 |---|---|
@@ -373,3 +374,18 @@ Three more times, from scratch, with the same commands and, from the second one 
 | 5 legs, at the end of the first phase | 0.97 (0) | 0.74 (0) | 0.84 (0) | 0.72 (0) |
 
 They all walk and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at 0.9, and the repeats, at 0.68, 0.75 and 0.69. The gap was already there at the end of the first phase. What does come out every time is getting up: see [Who gets up if it starts upside down](#who-gets-up-if-it-starts-upside-down). With reversed knees and 16 more minutes of practice, the one on the page goes at 0.77 and the repeat that also practised, at 0.72. The weights and the 192 bodies of each case, in `resultados/desde-cero/`.
+
+### The writer
+
+Two more times, from scratch, with the same commands and other seeds. The exam is the same: 2,304 wounds. As a percentage of match with the right shape.
+
+| Moment | The one on the page | Repeat 1 | Repeat 2 |
+|---|---|---|---|
+| Just grown | 91.4 | 89.7 | 89.3 |
+| Just wounded | 60 | 58.7 | 58.7 |
+| 100 steps later | 78.6 | 77 | 76.6 |
+| 1,900 steps later | 62.5 | 70.2 | 71.3 |
+| Recognised, 1,900 steps later | 1,870 of 2,304 | 2,038 of 2,304 | 2,028 of 2,304 |
+| Reach 0.90, 1,900 steps later | 67 | 88 | 128 |
+
+The weights and the wounds, one by one, in `resultados/desde-cero/`.

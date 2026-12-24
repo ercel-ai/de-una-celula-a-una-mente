@@ -3,6 +3,7 @@
 // y de resultados/segunda-medida.json. Ninguna cifra se copia a mano.
 //   node herramientas/resultados.mjs [--mira]
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import { datos, examenLetras, partidas, repetidas, ruta, texto } from '../pruebas/comun.mjs';
 
 const es = (x) => (typeof x === 'number' ? x.toLocaleString('es', { maximumFractionDigits: 2, useGrouping: 'always' }) : (x ?? ''));
@@ -29,8 +30,11 @@ const comun = (d) => {
 const fallos = (d) => pon('### Dónde falla', lista([...d.falla, ...(d.limites ?? [])].map((x) => (x.t ?? x).replace(/ Estos son \d+ fallos .*$/, ''))));
 
 const [vista, enSegunda] = [letras.examen, ['letras', 'letras-memoria-sin-averias', 'letras-sin-averias'].map((f) => examenLetras(`resultados/${f}.txt`))];
+// si la letra ya se reconoce recién arrancado el trozo, antes de que la red haga nada
+const recienHerida = zlib.gunzipSync(fs.readFileSync(ruta('entrenamiento/examen/base_con.csv.gz'))).toString().trim().split('\n').slice(2).filter((l) => l.split(',')[0] === l.split(',')[4]).length;
+const seLee = (f) => f.seLee ?? (/^Recién herida/.test(f.que) ? recienHerida : 0);
 pon('## La que escribe', '![Lo que pasa al arrancarle un trozo](figuras/repara.svg)', `**${vista.pregunta}** ${vista.condiciones.replace(/ «min» y «max»[^.]*\./, '').replace('Las dos redes reciben', 'Las tres redes reciben')}`,
-  tabla(['Caso', 'Parecido', 'En una de cada diez, menos de', '0,90 o más', 'Aún se reconoce'], vista.filas.map((f) => [f.que, f.valor, f.min, `${es(f.bien)} de ${es(f.casos)}`, f.seLee ? `${es(f.seLee)} de ${es(f.casos)}` : ''])),
+  tabla(['Caso', 'Parecido', 'En una de cada diez, menos de', '0,90 o más', 'Aún se reconoce'], vista.filas.map((f) => [f.que, f.valor, f.min, `${es(f.bien)} de ${es(f.casos)}`, seLee(f) ? `${es(seLee(f))} de ${es(f.casos)}` : ''])),
   '«Aún se reconoce»: se parece más a su forma que a cualquiera de las otras 35. Es una medida más blanda, añadida después de ver la red anterior y antes de medir estas. Las tres redes comparten las 5.000 primeras vueltas y tienen 30.000 en total. Programa y casos, en [`entrenamiento/examen/`](../entrenamiento/examen/LEEME.md).');
 comun(letras);
 const alPaso = (n) => enSegunda.map((x) => es(x.filas.find((f) => f.paso === n).parecido));
@@ -126,10 +130,10 @@ pon('### La que anda', `${otraVez(andan.length)} más, desde cero, con las misma
 const escriben = repeticiones('escribe').map((d) => JSON.parse(texto(`${d}/examen.json`)));
 if (escriben.length) {
   const a = JSON.parse(texto('entrenamiento/examen/examen.json')).con.herida_en_100;
-  const pagina = { herida: a.linea_base_herida_sin_actuar.media, ...Object.fromEntries([100, 200, 2000].map((p) => [`paso_${p}`, { media: a[`paso_${p}`].media, llegan_a_0_90: a[`paso_${p}`].bien, se_reconocen: Math.round((a[`paso_${p}`].se_lee_pct * a[`paso_${p}`].casos) / 100) }])) };
+  const pagina = { herida: a.linea_base_herida_sin_actuar.media, ...Object.fromEntries([100, 200, 2000].map((p) => [`paso_${p}`, { media: a[`paso_${p}`].media, llegan_a_0_90: a[`paso_${p}`].bien, se_reconocen: vista.filas.find((f) => f.que === { 200: '100 pasos después de la herida', 2000: '1.900 pasos después de la herida' }[p])?.seLee }])) };
   const todas = [pagina, ...escriben];
   const pct = (x) => es(+(100 * x).toFixed(1));
-  pon('### La que escribe', `${otraVez(escriben.length)} más, desde cero, con las mismas órdenes, y el mismo examen: ${es(a.paso_100.casos)} heridas. En tanto por ciento de parecido con la forma que toca.`,
+  pon('### La que escribe', `${otraVez(escriben.length)} más, desde cero, con las mismas órdenes y otras semillas. El examen es el mismo: ${es(a.paso_100.casos)} heridas. En tanto por ciento de parecido con la forma que toca.`,
     tabla(['Momento', 'La de la página', ...columnas(escriben)], [
       ['Recién crecida', ...todas.map((x) => pct(x.paso_100.media))],
       ['Recién herida', ...todas.map((x) => pct(x.herida))],

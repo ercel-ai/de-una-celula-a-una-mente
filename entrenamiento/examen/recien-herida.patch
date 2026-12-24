@@ -1,0 +1,33 @@
+--- examen.cpp
++++ recien-herida.cpp
+@@ -114,7 +114,8 @@
+       arranca(x, k.d);
+       k.base = parecido(x, m);
+       k.basel = perdida(x, k.l);
+-      cada(-t, x);
++      k.ops = cualquiera(x);
++      return;
+     }
+   }
+ }
+@@ -196,18 +197,9 @@
+   g = fopen(av[3], "w");
+   fprintf(g,
+           "# red %s vuelta %ld semilla %lu repeticiones "
+-          "%d\nbrazo,forma,rep,cy,cx,radio,quita,ops,base_parecido,base_perdida,paso,parecido,"
+-          "perdida,error_alfa,visibles,repuesto,se_lee_como\n",
++          "%d\nforma,rep,quita,base_parecido,se_lee_recien_herida\n",
+           av[1], it, sem, reps);
+-  for (auto& k : cs) {
+-    auto ps = cortes(k.b);
+-    for (size_t j = 0; j < ps.size(); j++) {
+-      auto& m = k.m[j];
+-      fprintf(g, "%c,%d,%d,%.2f,%.2f,%.2f,%d,%ld,%.4f,%.5f,%d,%.4f,%.5f,%.5f,%d,%.4f,%d\n", k.b,
+-              k.l, k.r, k.d.cy, k.d.cx, k.d.q, k.quita, k.ops, k.base, k.basel, ps[j], m.p, m.l,
+-              m.e, m.n, m.rec, m.cual);
+-    }
+-  }
++  for (auto& k : cs) fprintf(g, "%d,%d,%d,%.4f,%ld\n", k.l, k.r, k.quita, k.base, k.ops);
+   fclose(g);
+   fprintf(stderr, "%s vuelta %ld: %zu casos en %.0f s\n", av[1], it, cs.size(),
+           omp_get_wtime() - t0);

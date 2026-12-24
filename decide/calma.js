@@ -160,7 +160,7 @@
           e &&
           i < 900 &&
           !gl.isContextLost() &&
-          !gl.getProgramParameter(q.p, e.COMPLETION_STATUS_KHR);
+          gl.getProgramParameter(q.p, e.COMPLETION_STATUS_KHR) === false;
           i++
         )
           await espera(12);

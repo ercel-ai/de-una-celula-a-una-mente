@@ -1154,7 +1154,7 @@ header #b-datos:hover {
     border-radius: 99px;
   }
 }
-@media (min-width: 701px) and (min-height: 481px) and (max-height: 820px) {
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 980px) {
   .toma.haz .txt > p,
   .toma.haz .cr {
     display: none;
@@ -1707,4 +1707,44 @@ header #b-datos:hover {
     font-size: 13px;
     gap: 5px;
   }
+}
+
+/* repaso de la octava */
+@media (min-width: 701px) {
+  .hoja.r-vivo .pieza canvas {
+    -webkit-mask: linear-gradient(90deg, #0000, #000 26%);
+    mask: linear-gradient(90deg, #0000, #000 26%);
+  }
+}
+@media (min-width: 701px) and (min-aspect-ratio: 4/5) {
+  [data-acto='final']:not(.hoja) body::before,
+  [data-acto='final']:not(.hoja) body::after,
+  [data-acto='final']:not(.hoja) header::before {
+    -webkit-mask: linear-gradient(
+      90deg,
+      #000 calc(50% - 40vh),
+      #0000 calc(50% - 6vh) calc(50% + 58vh),
+      #000 calc(50% + 72vh)
+    );
+    mask: linear-gradient(
+      90deg,
+      #000 calc(50% - 40vh),
+      #0000 calc(50% - 6vh) calc(50% + 58vh),
+      #000 calc(50% + 72vh)
+    );
+  }
+}
+@media (max-width: 700px) {
+  .hoja.r-vivo :is(#pz-dibujo, #pz-cuerpo) canvas {
+    transform: translateY(64px);
+  }
+}
+#respaldo .toma.haz .exa span small.ca {
+  display: block;
+}
+#r-ejes text {
+  paint-order: stroke;
+  stroke: #05021a;
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }

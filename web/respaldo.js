@@ -298,30 +298,31 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
       ejes();
     };
     const desvio = () => (innerWidth > 700 ? Math.round(innerWidth * 0.17) : 0);
-    const celulas = (B, dx = 0) => {
-      const n = Math.min(B.n, 6000),
-        paso = B.n / n;
-      for (let i = 0; i < n; i++) {
-        const j = Math.floor(i * paso),
-          h = B.tono[j];
-        pon(
-          i,
-          B.xyr[j * 3] + dx,
-          B.xyr[j * 3 + 1],
-          Math.min(14, Math.max(0.8, B.xyr[j * 3 + 2] * 0.9)),
-          [0.01 + 0.1 * h, 0.08 + 0.3 * h, 0.42 + 0.2 * h],
-          0.95,
-        );
-      }
-      return n;
-    };
+    const baja = (n) => (innerWidth <= 700 && n === 'cuerpo' ? 64 : 0),
+      celulas = (B, dx = 0, dy = 0) => {
+        const n = Math.min(B.n, 6000),
+          paso = B.n / n;
+        for (let i = 0; i < n; i++) {
+          const j = Math.floor(i * paso),
+            h = B.tono[j];
+          pon(
+            i,
+            B.xyr[j * 3] + dx,
+            B.xyr[j * 3 + 1] + dy,
+            Math.min(14, Math.max(0.8, B.xyr[j * 3 + 2] * 0.9)),
+            [0.01 + 0.1 * h, 0.08 + 0.3 * h, 0.42 + 0.2 * h],
+            0.95,
+          );
+        }
+        return n;
+      };
     const desdePieza = () => {
       let C = null;
       try {
         C = O.pieza(O.act).entrega?.();
       } catch (x) {}
       if (C?.n) {
-        const n = celulas(C, vivo && vivo !== 'crece' ? desvio() : 0);
+        const n = celulas(C, vivo && vivo !== 'crece' ? desvio() : 0, baja(vivo));
         for (let i = 0; i < n; i++) for (const k of CH) A[k][i] = M[k][i];
         N = n;
       }
@@ -395,7 +396,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         } catch (x) {}
       O.pon(n);
       guia();
-      if (B?.n) cambia(celulas(B, n === 'crece' ? 0 : desvio()), 1.15);
+      if (B?.n) cambia(celulas(B, n === 'crece' ? 0 : desvio(), baja(n)), 1.15);
       await new Promise((r) => setTimeout(r, quieto ? 20 : 1500));
       if (yo !== pend || !abierta) return;
       vivo = n;
@@ -860,38 +861,6 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
         paso(-1);
       }
     });
-    // con la pieza corrida, lo que se toca también se corre
-    for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
-      addEventListener(
-        k,
-        (ev) => {
-          if (
-            !abierta ||
-            !vivo ||
-            vivo === 'crece' ||
-            !ev.isTrusted ||
-            !desvio() ||
-            !ev.target.closest?.('.pieza')
-          )
-            return;
-          ev.stopImmediatePropagation();
-          const q = new PointerEvent(k, {
-            bubbles: true,
-            cancelable: true,
-            composed: true,
-            pointerId: ev.pointerId,
-            pointerType: ev.pointerType,
-            isPrimary: ev.isPrimary,
-            button: ev.button,
-            buttons: ev.buttons,
-            clientX: ev.clientX - desvio(),
-            clientY: ev.clientY,
-            pressure: ev.pressure,
-          });
-          ev.target.dispatchEvent(q);
-        },
-        { capture: true },
-      );
     if (tactil)
       for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
         caja.addEventListener(k, (ev) => {
@@ -907,7 +876,7 @@ void main(){float r=p.z*dpr;tam=2.*(r*1.0+max(3.,r*1.6)+1.);rf=vec2(r,p.w);col=c
               isPrimary: ev.isPrimary,
               button: ev.button,
               buttons: ev.buttons,
-              clientX: ev.clientX - (vivo === 'crece' ? 0 : desvio()),
+              clientX: ev.clientX,
               clientY: ev.clientY,
               pressure: ev.pressure,
             }),

@@ -355,7 +355,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         if (this.paso === 0 && this.dt < 1.5)
           return { z: this.lejos(q.lado), x: 0, y: q.y - q.lado * 0.06, cz: 0, yaw: 0, pit: 0 };
         if (this.paso < n && q.grande) {
-          const w = Math.min(1, this.dt / 10),
+          const w = Math.min(1, this.dt / 6),
             e = 0.35 * w + 0.65 * w * w * (3 - 2 * w);
           return {
             z: 78 + 46 * w,
@@ -491,7 +491,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
           this.dice(
             this.paso
               ? `${NOMBRE[q.nombre]}.<br><b>${num(q.n)}</b> números.`
-              : `${NOMBRE[q.nombre]}, por dentro.<br><b>${num(q.n)}</b> números. Toca uno.`,
+              : `Todo lo que sabe ${NOMBRE[q.nombre].toLowerCase()}:<br><b>${num(q.n)}</b> números. Toca uno.`,
           );
         } else if (this.paso === r.length)
           this.dice(
@@ -549,7 +549,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         const n = this.redes.length;
         return this.paso < n
           ? this.redes[this.paso].grande
-            ? 10.5
+            ? 6.5
             : this.paso
               ? 4.6
               : 6.2
@@ -887,8 +887,13 @@ void main(){int i=gl_VertexID;float m=abs(w);
           this.hecho = 1;
           V.mano(0, 0, false);
         }
-        const d = V.haySin() ? 15 : 0,
-          h = a + b + 8.6;
+        const d = V.haySin() ? 16.2 : 0,
+          h = a + b + 8.6,
+          h2 = a + b + 17.4;
+        if (this.hecho === 1.6 && this.t > h2 && this.t < h2 + b) {
+          V.callada = true;
+          V.mano(...V.corteEn((this.t - h2) / b), true);
+        } else if (this.hecho === 1.6 && this.t >= h2 + b) V.mano(0, 0, false);
         if (this.hecho === 1.3 && this.t > h && this.t < h + b) {
           const k = (this.t - h) / b;
           V.mano(...V.corteEn(k), true);
@@ -904,10 +909,12 @@ void main(){int i=gl_VertexID;float m=abs(w);
         if (this.t > a + b + 5 + d && (this.hecho === 1 || this.hecho === 1.6)) {
           this.hecho = 2;
           this.t += 13 - d;
+          V.mano(0, 0, false);
         }
         if (this.t > a + b + 20 && this.hecho === 2 && !V.aprendiendo()) {
           this.t = Math.max(a + b + 20, Math.min(this.t, a + b + 20.2));
           this.hecho = 3;
+          V.callada = false;
           V.verso();
         }
         if (
@@ -1119,7 +1126,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
       marca();
       $('dentro').hidden = true;
       raiz.classList.remove('con-panel');
-      fin.dice('');
+      fin.dice(innerWidth > 700 && !quieto && n !== 'crece' && NOMBRE[n] ? NOMBRE[n] + '.' : '');
       const deja = () => {
         if (secs[de]) {
           P[de].para();
@@ -1148,6 +1155,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         t += dt;
         k = Math.min(1, t / D);
         if (!V.mudo) pintaVuelo(k, V.T + t);
+        if (k > 0.84) fin.dice('');
         if (k >= 1) {
           if (n !== 'final') {
             secs[n].classList.add('ve');
