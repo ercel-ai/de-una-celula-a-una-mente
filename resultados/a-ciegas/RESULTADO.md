@@ -21,7 +21,7 @@ La nota media sube en los 32 comienzos. En parejas gana en 31 y empata en uno (`
 
 ## Qué mejora la red y qué mejora la regla
 
-Con la red nueva y la regla de antes, contra lo de antes: 308 de 383 (80 %). Con la red nueva, la regla nueva contra la de antes: 309 de 380 (81 %). Aportan las dos. La red vieja con la regla nueva no se puede sacar, porque la vieja no sabe ponerse nota.
+Con la red nueva y la regla de antes, contra lo de antes: 308 de 383 (80 %). Con la red nueva, la regla nueva contra la de antes: 309 de 380 (81 %); contando solo las 88 parejas en que las dos dibujan la misma cosa, 208 de 260 (80 %). Aportan las dos. La red vieja con la regla nueva no se puede sacar, porque la vieja no sabe ponerse nota.
 
 ## Lo que NO mejora, y hay que decirlo
 
@@ -41,13 +41,14 @@ Repetida la prueba del plazo con 16 comienzos y cuatro clases de aparato simulad
 
 ## Lo que se vio después
 
-Al revisar el repositorio, el mismo día, salieron cinco cosas. Ninguna cambia la conclusión, pero la dejan en su sitio.
+Al revisar el repositorio, el mismo día, salieron seis cosas. Ninguna cambia la conclusión, pero la dejan en su sitio.
 
 - **Un comienzo repetido.** Los 16 de personas salen de los dibujos del examen, que quien entrenó la red tenía para examinarla y no usó para entrenar ni para ajustar la regla. Uno, `persona-caracol`, le había tocado además al azar, con otro tamaño, entre los 256 de su propia comparación (`p10143`, en `dibujo/registros/noche/a-ciegas/arr2.json`). Sin él, eligen la nueva 347 veces de 372, y los flojos bajan igual, del 60 al 7 %.
 - **Son cosas muy corrientes, y la regla nueva tira hacia ellas.** Los 16 de personas se sortearon entre 24 cosas populares y los otros 16 son figuras del mismo tipo. La página nueva multiplica por 2,5 la probabilidad de lo que más se dibuja, y 24 de los 32 comienzos son de esas cosas. En 59 de las 128 parejas, las dos redes dibujan cosas distintas. Contando solo las 69 en que dibujan la misma, eligen la nueva 195 veces de 207, y los flojos bajan del 55 al 10 %.
+- **Ese 2,5 solo lo lleva la nueva.** Está puesto a mano, como el 0,15 del granero, y el protocolo pedía probar la página entera. Sin eso, la red nueva dibujaría otra cosa en 18 de las 128 parejas: su casa pasa a ser un granero las cuatro veces, y su velero, un crucero (`resultado/sin-favoritos.json`). Dando por perdidas esas 18 parejas y por flojos esos dibujos, aún la eligen 314 veces de 384, y los flojos se quedan en el 20 %.
 - **Con más cosas mejora menos.** La comparación que hizo quien la entrenó tiene 256 comienzos de personas, de 161 cosas, y dos revisores por dibujo en vez de tres. Ahí eligen la nueva 443 veces de 512, y los flojos bajan del 57 al 16 % (`dibujo/registros/ORDENES.md`, paso 8).
 - **No son 384 votos sueltos.** Son tres revisores sobre 128 parejas, y las 128 salen de 32 comienzos. Sorteando otra vez los 32, la preferencia queda entre el 89 y el 97 %, y los flojos, entre el 1 y el 16 %. Ese 7 % son 9 dibujos: 7 son bicicletas.
-- **La tercera condición prueba poco.** Con la primera red solo salían bien dos comienzos, `mio-taza` y `mio-cara`. En la comparación de 256, siete que salían bien ahora salen flojos.
+- **La tercera condición prueba poco.** Con la primera red solo salían bien dos comienzos, `mio-taza` y `mio-cara`. En la comparación de 256, siete de los 87 que salían bien ahora salen flojos.
 
 ## Qué se puede comprobar aquí y qué no
 

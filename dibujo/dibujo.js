@@ -1503,7 +1503,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         di(`No conoce «${parecido}».<br>Lo más parecido, ${nombre(e.c)}.`);
         parecido = '';
       } else if (forzada >= 0)
-        di(`${Nombre(e.c)}, porque se lo pides tú.<br>Empieza con tu trazo.`);
+        di(
+          `${Nombre(e.c)}, porque se lo pides tú.<br>${e.nota < 0 ? 'No es de sus mejores: prueba con otro trazo' : 'Empieza con tu trazo'}.`,
+        );
       else if (conMando) {
         conMando = false;
         di(

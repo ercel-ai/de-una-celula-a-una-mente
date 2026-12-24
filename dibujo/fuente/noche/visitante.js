@@ -1,7 +1,7 @@
 // Lo que vería un visitante: carga motor.js y pesos.js de una carpeta de la pieza y repite la regla de la página
 // (dibujo.js: trabajos, intenta, releido, elige y «gana») con varias semillas.
 // Desde la sexta versión, si el motor trae Busca, repite la búsqueda de la página: n dibujos a la vez, abandona a medias los que prometen poco
-// y vuelve a mirar los ocho mejores antes de elegir. Variables: INTENTOS (48 en ordenador, 32 en móvil), REGLA=vieja para usar la regla de la quinta versión, SEM0 para mover las semillas.
+// y vuelve a mirar los ocho mejores antes de elegir. Variables: INTENTOS (48 en ordenador, 32 en móvil), REGLA=vieja para usar la regla de la quinta versión, SEM0 para mover las semillas, FAVORITOS=no para no multiplicar nada a mano.
 // uso: node visitante2.js <carpeta de la pieza> <arranques.json> <salida.json> [semillas=8] [parte/de] [regla.js]
 // regla.js (opcional): module.exports=({b,p,c,probs,motor,largo,um})=>nota. b: lo empezado; p: lo añadido; c: la idea; probs: la relectura a ciegas;
 // motor: el juez, con el dibujo entero ya leído. Si no se da, la nota es la de la quinta versión.
@@ -113,7 +113,10 @@ A.forEach((a, ia) => {
     u = b[b.length - 1],
     um = umbral(b);
   m.prefijo(Float32Array.from(b.flat()));
-  const p = NUEVA ? intuye(Array.from(m.probs())) : Array.from(m.probs()),
+  const p =
+      NUEVA && process.env.FAVORITOS !== 'no'
+        ? intuye(Array.from(m.probs()))
+        : Array.from(m.probs()),
     o = [...p.keys()].sort((x, y) => p[y] - p[x]);
   for (let s = 0; s < +NS; s++) {
     const base = (1 + (((s + 1 + (+process.env.SEM0 || 0)) * 7919 * 104729) % 1e6)) | 0,

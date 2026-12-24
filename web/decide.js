@@ -507,10 +507,10 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 <p class="decide-dicho" aria-live="polite"></p>
 <div class="decide-voz" aria-hidden="true">
 <p data-de="huye">La luz naranja corre el doble.<br>Una IA mueve las tres azules.</p>
-<p data-de="una">Sin imaginar el futuro,<br>se les escapa.</p>
+<p data-de="una">Sin imaginar el futuro,<br>casi siempre se les escapa.</p>
 <p data-de="uno">La IA imagina el futuro:<br>por dónde huirá y dónde la cogerá.</p>
 <p data-de="mil">En cada paso la IA imagina 1.200 futuros<br>y elige por dónde ir.</p>
-<p data-de="examen">En su examen gana <b>${MEDIDO.con}</b> de ${MEDIDO.de}.<br>Sin imaginar y cada una por su lado, <b>${MEDIDO.sola}</b>.</p>
+<p data-de="examen">En su examen falla <b>${MEDIDO.de - MEDIDO.con}</b> de ${MEDIDO.de}.<br>Nuestra mejor regla, escrita a mano, <b>${MEDIDO.de - MEDIDO.regla}</b>.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Cada hebra que sube es un camino posible.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
@@ -1623,7 +1623,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       luzH.fill(0);
       if (apagada) sombra.f = 0;
       for (const s of sat) s.length = 0;
-      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 2.6 : 1.5) : primero ? 2.1 : 1.5;
+      espera = p0 >= 0 ? 1 : guiada ? (suerte ? 4 : pelicula ? 2.4 : 1.5) : primero ? 2.1 : 1.5;
       Tm = 0;
       teje(visP[0], visP[1], primero === 2 ? 0 : primera ? 9 : 26);
       if (!primero || p0 >= 0) onda(visP[0], visP[1], p0 >= 0 ? 1.1 : 0.6, 13);
@@ -1724,19 +1724,19 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           onda(x, y, 1.3, 9);
           suena('ellas');
         }
-        if (tUnico > CRECE + CAE + 0.85) {
+        if (tUnico > CRECE + CAE + (pelicula ? 1.5 : 0.85)) {
           acto = 4;
           tActo = 0;
         }
       } else {
-        const n = Math.min(NHEB / 4 - 8, 2 ** (tActo * 4.6)) + tActo * 3;
+        const n = Math.min(NHEB / 4 - 8, 2 ** (tActo * (pelicula ? 3.4 : 4.6))) + tActo * 3;
         while (sueltos < n && reserva.length) {
           const s = reserva.shift();
           siembra(s);
           suena('gota', s);
           sueltos++;
         }
-        if (tActo > 2.6) descongela();
+        if (tActo > (pelicula ? 4.5 : 2.6)) descongela();
       }
     };
     const CRECE = 1.6,
@@ -1937,7 +1937,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         }
       } else if (modo === 'fin') {
         tFin += dt;
-        if (tFin > (auto ? (solo ? lim(26 - (T - desde) + tFin, 3.6, 4.8) : 4.8) : peor ? 9 : 7)) {
+        if (tFin > (auto ? (solo ? 5.5 : 4.8) : peor ? 9 : 7)) {
           if (solo && auto) {
             const f = solo;
             solo = pelicula = null;
@@ -2797,8 +2797,18 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       // lo que está calculando el árbol ahora mismo: hilos nítidos pegados a los cuerpos
       vela += ((acto === 5 ? 0.3 : acto ? 0 : 1) - vela) * (1 - Math.exp(-dt * 5));
       brillo +=
-        ((acto === 5 ? 0.2 : acto === 4 && tActo > 1.95 ? 0.06 : acto ? 1 : 0.8) - brillo) *
-        (1 - Math.exp(-dt * (acto === 5 ? 2.2 : acto === 4 && tActo > 1.95 ? 6 : 5)));
+        ((acto === 5
+          ? 0.2
+          : acto === 4 && tActo > (pelicula ? 3.8 : 1.95)
+            ? 0.06
+            : acto
+              ? 1
+              : 0.8) -
+          brillo) *
+        (1 -
+          Math.exp(
+            -dt * (acto === 5 ? 2.2 : acto === 4 && tActo > (pelicula ? 3.8 : 1.95) ? 6 : 5),
+          ));
       if (anillo.f > 0.03) {
         const r = 0.98 + 0.05 * Math.sin(T * 5);
         for (const [z, g, q] of [
@@ -3268,7 +3278,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
               ? 'mil'
               : acto === 5
                 ? 'preve'
-                : suerte || ahora < 7
+                : suerte || ahora < (pelicula ? 9 : 7)
                   ? pelicula
                     ? 'huye'
                     : 'tu'

@@ -139,7 +139,7 @@ Una onda por pata y 18 números buscados en la misma física, sin red ni memoria
 | Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 0,1 % | 1,5 % | 75,3 % | 27,4 % |
 | Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 0,7 % | 5 % | 97,8 % | 87,6 % |
 
-Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Que una marcha a mano vuelva a montarse no lo hemos intentado. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
 ### Quién se levanta si empieza volcada
 
@@ -178,6 +178,15 @@ La última columna engaña: la marcha de 13 números llega a esa velocidad casi 
 | Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8 | Lo que se ve en la obra. |
 | Una pata, con las ayudas y los mensajes cortados | 44 de 100 | 25 | 37,7 |  |
 | Una pata, con las ayudas y su red apagada | 100 de 100 | 9,1 | 13 |  |
+
+Y sin red, con las dos marchas que se turnan y una fórmula de 14 números para cada pata suelta. El mismo examen y sin ayudas:
+
+| Con la fórmula | Lo consigue | Mediana (s) | Peor (s) |
+|---|---|---|---|
+| Desmontada entera, se vuelve a montar | 100 de 100 | 9,6 | 17,5 |
+| Le arrancan una pata y la pata vuelve | 100 de 100 | 5,9 | 11,5 |
+
+Así que para volver a montarse tampoco hace falta una red. La nuestra tarda menos, y no usa el reloj común que la fórmula necesita. La idea de probarlo es de un juez de IA. El programa y las medidas, en [`cuerpo/entrenamiento/controles/montarse/`](../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
 ### Dónde falla
 
@@ -235,7 +244,7 @@ La última columna engaña: la marcha de 13 números llega a esa velocidad casi 
 
 *Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa la página, 24 dibujos a la vez.
 
-*Que haga varios, se ponga nota y enseñe uno. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. «Sin» es enseñar el primer intento. Lo que sube es hacer varios y elegir uno; que se ponga nota no hace que se la reconozca más. Con esta misma red y la regla sencilla de la primera, hacer 32 y quedarse con el que mejor reconoce, el juez reconoce 89,6 de cada 100. Se midió después de cerrar la regla. Lo que mejora con la nota es lo que dicen los revisores: prefieren esos dibujos 309 veces de 380. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque más no quiere decir que dibuje mejor: elige los más típicos. El juez no ha entrenado la red, pero por él se cambió la regla: cuando elegía solo por su nota, reconocía 75,1. Se vio en estos mismos 1.024 dibujos, así que el 82,1 no es independiente. La página empieza 48 dibujos de su idea favorita en un ordenador con seis núcleos o más, y 32 en los demás y en los móviles.
+*Que haga varios, se ponga nota y enseñe uno. Empieza varios dibujos a la vez, a medias abandona los que prometen menos y sigue por varios caminos los que prometen más. A los ocho con mejor nota los vuelve a mirar enteros, sin decirse qué quería dibujar, y baja la nota a los que ni ella reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. «Sin» es enseñar el primer intento. Lo que sube es hacer varios y elegir uno. Eligiendo solo por la nota ya pasa de 64,7 a 75,1, pero la regla sencilla de la primera sube más: con esta misma red, haciendo 32 y quedándose con el que mejor reconoce, el juez reconoce 89,6 de cada 100. Se midió después de cerrar la regla. Lo que mejora con la regla nueva es lo que dicen los revisores, y eso se midió con otros dibujos, los de los 32 comienzos de la prueba a ciegas: la prefieren 309 veces de 380. Ahí el juez reconoce casi lo mismo con las dos reglas, 90,6 y 92,2. Los 1.024 dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque más no quiere decir que dibuje mejor: elige los más típicos. El juez no ha entrenado la red, pero por él se cambió la regla, que antes elegía solo por la nota. Se vio en estos mismos 1.024 dibujos, así que el 82,1 no es independiente. La página empieza 48 dibujos de su idea favorita en un ordenador con seis núcleos o más, y 32 en los demás y en los móviles.
 
 *Enseñarle qué es un buen dibujo. Revisores de IA, no personas, pusieron nota a 39.552 dibujos, en cuatro tandas. Otra red aprendió a puntuar como ellos: con las dos primeras tandas puntuó los 20,2 millones de aprender, y con las demás, 1.252.361 finales de la propia red, que practicó con los mejores.* Aquí no se ha quitado una sola cosa: «con» es la red de ahora y «sin», la primera. Cambian a la vez las notas y la práctica, el tamaño (4,4 millones de números, antes 2,6), el tiempo (207 minutos, antes 78), los intentos y la forma de elegir, y no sabemos cuánto pone cada cosa. Son 32 comienzos de cosas muy corrientes, 16 de personas y 16 hechos para la prueba, que eligió y cifró quien no la entrenó (uno le había tocado también, al azar, en una prueba suya). Se terminan cuatro veces cada uno. Las condiciones para darla por mejor se escribieron antes de que la red existiera. Tres revisores de IA ponen la nota: de 1,23 a 2,46 de media. Con los dos finales lado a lado, eligen el de ahora 359 veces de 384. En otra prueba a ciegas, de quien la entrenó, con 256 comienzos de personas y 161 cosas distintas, la mejora es menor: 443 de 512, y los que salen flojos bajan del 57 al 16 %. Lo que no mejora es que se reconozcan: el juez que solo ve la foto pasa de 90,6 a 92,2 de cada 100, que con 128 dibujos es un empate. Lo que peor le sale son las bicicletas. Son revisores de IA, como los que la guiaron: no hemos medido si a las personas les gusta más.
 
@@ -261,7 +270,7 @@ Según revisores de IA, sí. Son dos pruebas a ciegas con comienzos distintos.
 |---|---|---|
 | Quién la preparó | otra sesión, que no la entrenó | quien la entrenó, con la red ya cerrada |
 | Eligen la de ahora, lado a lado | 359 de 384 | 443 de 512 |
-| Dibujos flojos | del 60 al 7 % | del 57 al 16 % |
+| Dibujos flojos (nota media por debajo de 1,5) | del 60 al 7 % | del 57 al 16 % |
 | Nota media, de 0 a 3 | de 1,23 a 2,46 | de 1,34 a 2,15 |
 
 Los revisores son IA, como los que la guiaron. Las condiciones, los votos y lo que esta prueba no demuestra, en [`resultados/a-ciegas/`](../resultados/a-ciegas/RESULTADO.md).
@@ -311,6 +320,22 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 | Directas a por ella | 0 | 0 de 480 |  |
 
 La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).
+
+### Qué pone cada parte de la que caza
+
+La búsqueda necesita dos cosas: qué jugadas mirar primero (las preferencias) y cuánto falta para cazar (el valor). Las dos las puede poner la red o la regla a mano. Las mismas 480 partidas:
+
+| Preferencias | Valor | Futuros | Gana | Segundos |
+|---|---|---|---|---|
+| todas iguales | la regla | 1.200 | 440 de 480 | 22,7 |
+| todas iguales | la red | 1.200 | 446 de 480 | 23,1 |
+| la regla | la regla | 1.200 | 462 de 480 | 18 |
+| la red | la regla | 1.200 | 470 de 480 | 15,8 |
+| la red | la red | 1.200 | 479 de 480 | 14,4 |
+| ninguna: compara todas las jugadas de golpe | la regla | 0 | 464 de 480 | 17,9 |
+| ninguna: compara todas las jugadas de golpe | la red | 0 | 447 de 480 | 22,3 |
+
+Lo que más pone la red son sus preferencias. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).
 
 Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: 138 millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en 29 de los 30 mundos se escapa desde más del 91 % de las posiciones, si mueve ella primero. En 1, dos bastan.
 

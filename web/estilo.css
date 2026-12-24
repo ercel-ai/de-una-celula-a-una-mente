@@ -1149,3 +1149,6 @@ table {
     background: linear-gradient(#05021a, #05021ad9 62%, #05021a00);
   }
 }
+#directo.quieta i {
+  visibility: hidden;
+}

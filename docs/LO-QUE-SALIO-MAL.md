@@ -22,9 +22,9 @@ La búsqueda no distinguía entre acercarse y pasar otra vez por el mismo sitio.
 
 ## «La fuerza bruta no gana ninguna» no era verdad
 
-La primera versión de este repositorio decía que buscar sin la red no ganaba nada. Lo que se había medido era buscar con una red de números al azar, que solo mete ruido. Con una regla escrita a mano en su lugar, la misma búsqueda gana 440 de las 480 partidas.
+La primera versión de este repositorio decía que buscar sin la red no ganaba nada. Lo que se había medido era buscar con una red de números al azar, que solo mete ruido. Con una regla escrita a mano en su lugar, la misma búsqueda gana 440 de las 480 partidas. Y a esa regla le faltaba algo que la red sí tenía: decir qué jugadas mirar primero. Estaba programado y no contamos lo que daba hasta que lo encontró un juez: 462.
 
-Y tampoco era ese el mejor rival. Una regla parecida pero sin búsqueda, que elige de golpe la jugada de los tres que más terreno le quita a la presa, gana 464. Buscar con ella la empeora. La red sigue ganando más, 479, y más deprisa. Pero la diferencia es esa, no todo o nada.
+Y tampoco era ese el mejor rival. Una regla parecida pero sin búsqueda, que elige de golpe la jugada de los tres que más terreno le quita a la presa, gana 464. Buscar con ella no la mejora. La red sigue ganando más, 479, y más deprisa. Pero la diferencia es esa, no todo o nada.
 
 La lección: antes de decir que algo es imprescindible, poner en su lugar el mejor sustituto barato que se nos ocurra, no ruido.
 
@@ -60,13 +60,15 @@ En vez de contarlo de otra manera se cambió el problema: el rumbo solo lo sabe 
 
 La primera versión, entera: `cuerpo/entrenamiento/version1/`. Las medidas: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
 
-## Para andar no hacía falta una red, ni para levantarse
+## Para andar no hacía falta una red, ni para levantarse, ni para volver a montarse
 
 Un crítico propuso comparar a la que anda con una marcha escrita a mano. La primera, de 13 números, andaba en llano tan bien como la red, pero la mitad de los cuerpos se paraban al perder una pata, y parecía que ahí ganaba la red. No era justo: esa marcha nunca había practicado sin una pata, y la red sí. Dejándola practicar lo mismo, aguanta igual o mejor. Con 18 números y pidiéndole que vaya erguida, anda a 1,04 metros por segundo contra 0,90 en llano, y a 1,00 contra 0,76 recién perdida una pata.
 
 Entonces dijimos que lo suyo era levantarse, y nos equivocamos dos veces más. La primera, al medir: contando solo la velocidad, una marcha que había practicado volcada empataba con la red, 186 contra 187 de 192, porque avanzaba de espaldas. Exigiendo además estar de pie, eran 8 contra 184, y la mejor de las marchas, 27. La segunda, al comparar: otro revisor vio que esas 27 empezaban solo inclinadas y que la marcha erguida nunca había practicado volcada. Dejándola practicar lo mismo, con sus 18 números se levanta 171 veces de 192, aunque entonces se atasca en las cuestas. Y con dos marchas que se turnan, una de pie y otra mientras el cuerpo está volcado, son 189, sin perder nada de lo que ya andaba. La red, 184.
 
-Lo que queda de la red es cómo lo hace. A las marchas se les da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda y se levanta sin nada de eso, con los mismos números en cada pieza, y si se desmonta se vuelve a montar. Eso es lo que decimos de ella.
+Quedaba volver a montarse, y escribimos que con una fórmula no lo habíamos intentado. Lo intentó un juez de IA: 98 de 100. Buscando bien sus números, son 100 de 100, igual que la red. Tarda más, 9,6 segundos de mediana contra 6,7.
+
+Lo que queda de la red es cómo lo hace. A las fórmulas se les da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda, se levanta y se vuelve a montar sin nada de eso, con los mismos números en cada pieza. Eso es lo que decimos de ella.
 
 Los programas y las medidas: `cuerpo/entrenamiento/controles/`.
 
@@ -98,7 +100,7 @@ Registros: `dibujo/registros/entrenamiento/ritmo/2/`. Los programas: `dibujo/fue
 
 La primera red de los dibujos acertaba con medio dibujo el 54,5 % entre 256 cosas, y con eso la dábamos por buena. Pero lo que se ve en la página es lo que dibuja. Mirados sin decir de quién eran, seis de cada diez finales suyos salían flojos: las piezas mal puestas, las ruedas cruzadas. El examen medía adivinar, que es lo fácil de medir.
 
-Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron nota a 39.552 dibujos en cuatro tandas. Otra red aprendió a puntuar como ellos y, con las dos primeras, puntuó los 20,2 millones de dibujos de aprender. La nueva se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por otra sesión que no la entrenó, los flojos bajan del 60 al 7 %. En la comparación que hizo quien la entrenó, con 256 comienzos de personas, bajan menos, del 57 al 16 %, y siete dibujos que salían bien ahora salen flojos.
+Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron nota a 39.552 dibujos en cuatro tandas. Otra red aprendió a puntuar como ellos y, con las dos primeras, puntuó los 20,2 millones de dibujos de aprender. La nueva se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por otra sesión que no la entrenó, los flojos bajan del 60 al 7 %. En la comparación que hizo quien la entrenó, con 256 comienzos de personas, bajan menos, del 57 al 16 %, y siete de los 87 que salían bien ahora salen flojos.
 
 Tres cosas que no arregla. Que se la reconozca sigue empatado, un 90,6 y un 92,2 %. Las bicicletas siguen saliendo mal. Y los que la guiaron y los que la juzgan son revisores de IA del mismo tipo: puede que les guste por parecerse.
 
@@ -108,7 +110,7 @@ En bruto: `resultados/a-ciegas/` y `dibujo/registros/noche/`.
 
 La red nueva se pone nota. Al principio la página enseñaba sin más el dibujo con mejor nota, y la red que solo ve la foto reconocía el 75,1 %, menos que con la primera, el 82,3 %. A veces elegía dibujos bien hechos que no parecían lo que tenían que ser. Ahora los ocho con mejor nota los vuelve a mirar sin saber qué eran, y cuenta también si los reconoce: 82,1 %.
 
-Después, con la regla ya cerrada, hicimos la prueba que faltaba: la misma red, eligiendo como la primera, sin nota y quedándose con el que mejor reconoce de 32. Llega al 89,6 %. Que se ponga nota no hace que se la reconozca más. Lo que mejora es lo que dicen los revisores de IA, que prefieren los dibujos de la regla nueva 309 veces de 380. Son dos cosas distintas, y estuvimos a punto de contarlas como una.
+Después, con la regla ya cerrada, hicimos la prueba que faltaba: la misma red, eligiendo como la primera, sin nota y quedándose con el que mejor reconoce de 32. Llega al 89,6 %. Con la nota se la reconoce menos que con esa regla. Lo que mejora es lo que dicen los revisores de IA: en la prueba a ciegas, que son otros dibujos, prefieren los de la regla nueva 309 veces de 380. Son dos cosas distintas, y en una versión anterior de este repositorio las contamos como una.
 
 Registros: `dibujo/registros/noche/juez/`.
 

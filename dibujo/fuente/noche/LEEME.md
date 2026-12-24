@@ -1,6 +1,6 @@
 # La noche del 23 al 24: programas y órdenes
 
-Cómo se pasó de la primera red a la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). `mejora` es esta carpeta; `datosweb` y `datosweb2`, `fuente/datos/respaldo`; `motor2`, `fuente/motor`; `motor_ok`, el motor de la primera red (el de `registros/primera-red/motor.js`); `ab`, donde se guardaban los comienzos y los finales de las comparaciones. Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
+Cómo se pasó de la primera red a la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). `mejora` es esta carpeta; `datosweb` y `datosweb2`, `fuente/datos/respaldo` (`datosweb` llevaba el motor de la primera red: ahora hay que dárselo con `MOTOR=`, o dibuja mal sin avisar); `motor2`, `fuente/motor`; `motor_ok`, el motor de la primera red (el de `registros/primera-red/motor.js`); `ab`, donde se guardaban los comienzos y los finales de las comparaciones. Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
 
 El entrenador toma su semilla del reloj: repetirlo da una red parecida, no la misma. Las semillas de los comienzos y de las hojas son fijas y van en cada orden.
 
@@ -8,10 +8,10 @@ El entrenador toma su semilla del reloj: repetirlo da una red parecida, no la mi
 
 ```
 python3 arranques.py ar1.json 1 3400 1300 300      # salida, semilla, cuántos de cada tipo
-node termina.js ar1.json te$k.json pesos-primera.js 4 $k 4        # k de 0 a 3, a la vez
+MOTOR=<repositorio>/dibujo/registros/primera-red/motor.js node termina.js ar1.json te$k.json pesos-primera.js 4 $k 4        # k de 0 a 3, a la vez
 python3 hojas.py hojas1 11 ar1.json te0.json te1.json te2.json te3.json   # 11: semilla del reparto
 python3 junta_notas.py votos.jsonl hojas1 lab1.json
-python3 arranques.py ar2.json 2 4900 560 260 ; node termina.js ar2.json tf$k.json pesos-primera.js 6 $k 4 ; python3 hojas.py hojas2 22 ar2.json tf?.json
+python3 arranques.py ar2.json 2 4900 560 260 ; MOTOR=<repositorio>/dibujo/registros/primera-red/motor.js node termina.js ar2.json tf$k.json pesos-primera.js 6 $k 4 ; python3 hojas.py hojas2 22 ar2.json tf?.json
 python3 arranques.py ar3.json 4243 1500 1400 640 ; node termina2.js ar3.json tg$k.json red-a-medias.js $k 2 .62 24 ; python3 hojas.py hojas3 33 tg0.json tg1.json ar3.json
 python3 arranques.py ar4.json 5151 1000 1250 850 ; node termina2.js ar4.json th$k.json red-a-medias.js $k 2 .62 24 ; SOLOB=1 node termina2.js ar4.json ti$k.json red-a-medias.js $k 2 .62 24
 python3 hojas.py hojas4 44 th0.json th1.json ti0.json ti1.json ar4.json ; python3 une4.py

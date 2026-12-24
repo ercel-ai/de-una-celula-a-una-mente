@@ -1134,7 +1134,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const vp = [...$('voz').children];
     let vi = 0,
       dicho = '';
-    let dichoIA = '';
+    let dichoIA = '',
+      tDicho = 0;
     const di = (h) => {
         if (h === dicho) return;
         const a = vp[vi];
@@ -1143,6 +1144,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
           return;
         }
         dicho = h;
+        tDicho = T;
         vi ^= 1;
         const b = vp[vi];
         b.innerHTML = h;
@@ -1520,7 +1522,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         di(`No conoce «${parecido}».<br>Lo más parecido, ${nombre(e.c)}.`);
         parecido = '';
       } else if (forzada >= 0)
-        di(`${Nombre(e.c)}, porque se lo pides tú.<br>Empieza con tu trazo.`);
+        di(
+          `${Nombre(e.c)}, porque se lo pides tú.<br>${e.nota < 0 ? 'No es de sus mejores: prueba con otro trazo' : 'Empieza con tu trazo'}.`,
+        );
       else if (conMando) {
         conMando = false;
         di(
@@ -1874,6 +1878,10 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       acabaTrazo();
     }
     const quietud = () => ia && ia.fin && !pendiente;
+    // una frase no se cambia hasta que ha dado tiempo a leerla, por deprisa que vaya la red
+    const leida = () => T - tDicho >= dicho.replace(/<[^>]+>/g, '').length / 15 + 0.35,
+      quietaYleida = () => quietud() && leida(),
+      llenoYleido = () => hechos >= NF * 0.97 && leida();
     // De todos los dibujos lejanos, el que mejor nota tiene, de otra cosa y cuanto más distinta mejor
     const sorpresa = () => {
       const o = orden()
@@ -1895,23 +1903,27 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       if (!trazos.length) yield* traza(d[0], 1.2);
       else percibe(true);
       reposo = -1;
-      yield 2;
+      yield 0.5;
+      yield leida;
       di(`Imagina ${cuantos(K)} dibujos a la vez.<br>Todos empiezan con ese trazo.`);
       yield 1.9;
+      yield leida;
       reposo = 0.5;
-      yield quietud;
-      yield 1.5;
+      yield 0.2;
+      yield quietaYleida;
+      yield 0.2;
       verTodo();
-      yield () => hechos >= NF * 0.97;
-      yield 1.1;
-      quitaMemoria(true);
-      yield 2.9;
-      quitaMemoria(false);
-      yield () => hechos >= NF * 0.97;
-      yield 1.5;
+      yield 0.2;
+      yield llenoYleido;
+      yield 0.2;
+      cribalos();
+      yield 0.2;
+      yield () => !criba || (criba.fin && leida());
+      yield 0.3;
       elige(sorpresa());
-      yield quietud;
-      yield 1.4;
+      yield 0.1;
+      yield quietaYleida;
+      yield 0.3;
       if (!solo) sec.classList.add('dibujo-lista');
       semillaBase = azarNuevo();
       di('Y ahora, un trazo más.');
@@ -1920,7 +1932,9 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       reposo = 0.2;
       yield 0.2;
       yield quietud;
-      yield 2.2;
+      yield 1.4;
+      yield leida;
+      yield 0.3;
       if (solo) {
         if (alAcabar && !avisado) {
           avisado = true;
@@ -1932,10 +1946,42 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
       dormir = 0,
       dtA = 0;
     const pista = (v) => $('pista').classList.toggle('dibujo-si', v);
+    // Se pone nota a sí misma: los que no llegan a su propio aprobado se apagan, de peor a mejor
+    let criba = null;
+    const cribalos = () => {
+      cuentaTodo = 0;
+      const l = ents
+        .slice(0, nE)
+        .filter((e) => e.c >= 0 && e.fin)
+        .sort((a, b) => a.nota - b.nota);
+      criba = { t: 0, l, i: 0, j: 0, n: l.filter((e) => e.nota < FLOJO).length };
+    };
+    const cribando = (dt) => {
+      const q = criba;
+      if (!peli || !lejosA) {
+        criba = null;
+        return;
+      }
+      q.t += dt;
+      const m = Math.ceil(q.n * suave((q.t - 0.5) / 2.6));
+      for (; q.i < m; q.i++) {
+        const e = q.l[q.i];
+        e.tl = 0.55;
+        e.th = 0.1;
+        e.tc = T;
+      }
+      for (; q.j < q.i && T - q.l[q.j].tc > 0.28; q.j++) q.l[q.j].tl = 0.03;
+      if (q.j >= q.n && !q.fin) {
+        q.fin = true;
+        for (const e of q.l.slice(q.n)) e.tl = Math.max(e.tl, 0.85);
+      }
+      di(`Se pone nota en cada uno.<br>Apaga los flojos: quedan ${cuantos(q.l.length - q.i)}.`);
+    };
     const guion = (dt) => {
       dtA = dt;
       repasa();
       cuentaExamen();
+      if (criba) cribando(dt);
       if (peli) {
         if (typeof dormir === 'number') {
           dormir -= dt;

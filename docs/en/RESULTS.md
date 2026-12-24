@@ -139,7 +139,7 @@ One wave per leg and 18 numbers searched for in the same physics, with no networ
 | Time spent fallen or dragging on the ground, with 5 legs | 0% | 0.1% | 0.1% | 1.5% | 75.3% | 27.4% |
 | Time spent fallen or dragging on the ground, if it starts tipped over | 2.5% | 85.9% | 0.7% | 5% | 97.8% | 87.6% |
 
-Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. Making a hand-written gait put itself back together is something we have not tried. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
 ### Who gets up if it starts tipped over
 
@@ -178,6 +178,15 @@ The last column is misleading: the gait with 13 numbers reaches that speed almos
 | A leg is torn off, with the page's help | 100 of 100 | 5.2 | 8 | What you see on the page. |
 | One leg, with the help and the messages cut | 44 of 100 | 25 | 37.7 |  |
 | One leg, with the help and its network switched off | 100 of 100 | 9.1 | 13 |  |
+
+And with no network, with the two gaits that take turns and a 14-number formula for each loose leg. The same exam and with no aids:
+
+| With the formula | Succeeds | Median (s) | Worst (s) |
+|---|---|---|---|
+| Taken fully apart, it reassembles itself | 100 of 100 | 9.6 | 17.5 |
+| A leg is torn off and the leg comes back | 100 of 100 | 5.9 | 11.5 |
+
+So putting itself back together does not need a network either. Ours takes less time, and does not use the shared clock the formula needs. The idea of trying it came from an AI judge. The program and the measurements, in [`cuerpo/entrenamiento/controles/montarse/`](../../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
 ### Where it fails
 
@@ -235,7 +244,7 @@ The last column is misleading: the gait with 13 numbers reaches that speed almos
 
 *Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at 2.1 GHz with the same engine the page uses, 24 drawings at a time.
 
-*Making several, giving itself a mark and showing one. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without telling itself what it meant to draw, and lowers the mark of those that not even it recognises.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. “Without” means showing the first attempt. What raises the figure is making several and choosing one; giving itself a mark does not make it easier to recognise. With this same network and the first one's simple rule, making 32 and keeping the one it recognises best, the judge recognises 89.6 out of every 100. That was measured after the rule was closed. What the mark does improve is what the reviewers say: they prefer those drawings 309 times out of 380. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring higher does not mean it draws better: it picks the most typical ones. The judge did not train the network, but the rule was changed because of it: when it chose by its own mark alone, the judge recognised 75.1. That was seen on these same 1,024 drawings, so the 82.1 is not independent. The page starts 48 drawings of its favourite idea on a computer with six cores or more, and 32 on the others and on phones.
+*Making several, giving itself a mark and showing one. It starts several drawings at once, halfway it drops the least promising ones and follows the most promising along several paths. It looks again, in full, at the eight with the best marks, without telling itself what it meant to draw, and lowers the mark of those that not even it recognises.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. “Without” means showing the first attempt. What raises the figure is making several and choosing one. Choosing by the mark alone already takes it from 64.7 to 75.1, but the first one's simple rule raises it more: with this same network, making 32 and keeping the one it recognises best, the judge recognises 89.6 out of every 100. That was measured after the rule was closed. What the new rule does improve is what the reviewers say, and that was measured on other drawings, those of the 32 beginnings of the blind test: they prefer it 309 times out of 380. There the judge recognises almost the same with both rules, 90.6 and 92.2. The 1,024 drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring higher does not mean it draws better: it picks the most typical ones. The judge did not train the network, but the rule was changed because of it: before, it chose by the mark alone. That was seen on these same 1,024 drawings, so the 82.1 is not independent. The page starts 48 drawings of its favourite idea on a computer with six cores or more, and 32 on the others and on phones.
 
 *Teaching it what a good drawing is. AI reviewers, not people, marked 39,552 drawings, in four batches. Another network learned to mark like them: with the first two batches it scored the 20.2 million used for learning, and with the rest, 1,252,361 endings by the network itself, which practised on the best.* Here we did not take one single thing away: “with” is the current network and “without” is the first one. The marks and the practice, the size (4.4 million parameters, up from 2.6), the time (207 minutes, up from 78), the number of attempts and the way of choosing all change at once, and we do not know how much each one contributes. They are 32 beginnings of very common things, 16 by people and 16 made for the test, chosen and encrypted by someone who did not train the network (one had also come up, by chance, in a test by whoever did). Each is finished four times. The conditions for calling it better were written before the network existed. Three AI reviewers give the marks: from 1.23 to 2.46 on average. With the two endings side by side, they choose the current one 359 times out of 384. In another blind test, by whoever trained it, with 256 beginnings by people and 161 different things, the improvement is smaller: 443 out of 512, and the weak drawings go down from 57 to 16%. What does not improve is being recognised: the judge that only sees the picture goes from 90.6 to 92.2 out of every 100, which with 128 drawings is a tie. What it draws worst is bicycles. They are AI reviewers, like the ones that guided it: we have not measured whether people like it better.
 
@@ -261,7 +270,7 @@ According to AI reviewers, yes. There are two blind tests, with different beginn
 |---|---|---|
 | Who prepared it | another session, which did not train it | whoever trained it, with the network already closed |
 | They choose the current one, side by side | 359 of 384 | 443 of 512 |
-| Weak drawings | from 60 to 7% | from 57 to 16% |
+| Weak drawings (average mark below 1.5) | from 60 to 7% | from 57 to 16% |
 | Average mark, from 0 to 3 | from 1.23 to 2.46 | from 1.34 to 2.15 |
 
 The reviewers are AI, like the ones that guided it. The conditions, the votes and what this test does not prove are in [`resultados/a-ciegas/`](../../resultados/a-ciegas/RESULTADO.md) (in Spanish).
@@ -311,6 +320,22 @@ A future is one simulation of the search, as in AlphaZero: it goes a few moves a
 | Straight for it | 0 | 0 of 480 |  |
 
 The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without searching than with it. The weight of the one without search was chosen on other worlds. The one that searches weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`).
+
+### What each part of the hunter contributes
+
+The search needs two things: which moves to look at first (the preferences) and how long is left to catch the prey (the value). Either can come from the network or from the hand-written rule. The same 480 games:
+
+| Preferences | Value | Futures | Wins | Seconds |
+|---|---|---|---|---|
+| all equal | the rule | 1,200 | 440 of 480 | 22.7 |
+| all equal | the network | 1,200 | 446 of 480 | 23.1 |
+| the rule | the rule | 1,200 | 462 of 480 | 18 |
+| the network | the rule | 1,200 | 470 of 480 | 15.8 |
+| the network | the network | 1,200 | 479 of 480 | 14.4 |
+| none: compares every joint move in one go | the rule | 0 | 464 of 480 | 17.9 |
+| none: compares every joint move in one go | the network | 0 | 447 of 480 | 22.3 |
+
+What the network contributes most is its preferences. Searching does not help the rule, not even when it guides the search itself. The games, one by one, in [`resultados/rivales/`](../../resultados/rivales/LEEME.md).
 
 To know whether it plays well, the whole game was solved in every world of the exam: 138 million situations on average. With three bodies played well the prey always falls. With two, in 29 of the 30 worlds it escapes from more than 91% of the positions if it moves first. In 1, two are enough.
 

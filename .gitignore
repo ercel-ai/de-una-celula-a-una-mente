@@ -35,6 +35,8 @@ entrenamiento/examen/con.csv
 entrenamiento/[psmc].bin
 entrenamiento/[psmc].log
 decide/entrenamiento/a-mano/
+decide/entrenamiento/rivales/
+cuerpo/entrenamiento/controles/montarse/busca
 decide/entrenamiento/salida/
 decide/entrenamiento/fotos/
 cuerpo/entrenamiento/nueva/

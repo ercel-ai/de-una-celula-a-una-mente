@@ -913,8 +913,8 @@ function historia(dt){tf+=dt;if(desmon>=0){let v=0;for(let i=0;i<L;i++)if(suelta
  // la luz: la lleva el visitante o pasea sola
  if(luzDe==='auto'||fase==='nace'&&!tocado){auto.t+=dt;auto.a+=dt*.16;const r=peli&&/^(anda|mudos|oyen)$/.test(fase)?2.8:3.4;if(fase==='nace'){luz[0]=h[0]+1.6;luz[1]=h[1]-.8}else{if(peli&&/^(muchas|anda|mudos|oyen)$/.test(fase)&&esc.cam){const {d}=esc.rayo(cv.clientWidth/2,cv.clientHeight/2);auto.a=Math.atan2(d[1],d[0])-Math.PI/2+(movilV()?1.1:.75)-Math.sin(auto.t*.21)*.8}const a=auto.a+Math.sin(auto.t*.21)*.8,x=h[0]+Math.cos(a)*r,y=h[1]+Math.sin(a)*r;luz[0]+=(x-luz[0])*Math.min(1,dt*1.2);luz[1]+=(y-luz[1])*Math.min(1,dt*1.2)}}
  // la película corta los mensajes y los devuelve ella, también si alguien toca mientras tanto
- if(cuentas.corte===1&&(tocado||fase==='mudos'&&tf>2.7)){cuentas.corte=2;ponNervio(1)}
- if(peli){if(modo.azar?fase==='anda'&&tf>4.5&&!cuentas.sola:fase==='oyen'&&tf>2.7&&!cuentas.sola){cuentas.sola=1;desmon=T;desmonR=relojCuerpo();ponFase('sola');uno({q:'desmonta',brio:movilV()?.7:.95})}else if(!modo.azar&&fase==='anda'&&tf>4&&!cuentas.corte){cuentas.corte=1;ponNervio(0)}
+ if(cuentas.corte===1&&(tocado||fase==='mudos'&&tf>3.9)){cuentas.corte=2;ponNervio(1)}
+ if(peli){if(modo.azar?fase==='anda'&&tf>4.5&&!cuentas.sola:fase==='oyen'&&tf>3.1&&!cuentas.sola){cuentas.sola=1;desmon=T;desmonR=relojCuerpo();ponFase('sola');uno({q:'desmonta',brio:movilV()?.7:.95})}else if(!modo.azar&&fase==='anda'&&tf>4&&!cuentas.corte){cuentas.corte=1;ponNervio(0)}
   if(cuentas.sola&&!acabado&&(fase==='entera'&&tf>3.6||T-T0>33)){acabado=true;modo.alAcabar&&modo.alAcabar()}}
  // la pista, encima de la pata más a mano
  const ver=fase==='anda'&&!cuentas.roturas&&tf>1.2&&!dedo&&!(modo.solo&&!tocado);if(ver){const i=cual(),q=esc.proyecta(pos(2+i*3)),k=esc.proyecta(h),dx=q[0]-k[0],lado=Math.abs(dx)<20?(ladoP||1):Math.sign(dx),R=esc.proyecta([h[0],h[1],h[2]+.62]);ladoP=lado;pista(true,movilV()?k[0]:k[0]+lado*(Math.abs(k[1]-R[1])*1.05+96),movilV()?k[1]-Math.abs(k[1]-R[1])*.55-38:q[1]+26,'Arráncale una pata')}else pista(false);

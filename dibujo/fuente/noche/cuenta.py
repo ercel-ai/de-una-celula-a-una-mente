@@ -21,3 +21,5 @@ for t in ("todos","persona","figura"):
         m=[np.mean(N[k]) for k in range(len(M)) if M[k]["q"]==q and N[k] and (t=="todos" or tipo(M[k]["a"])==t)] # como en resultados/a-ciegas: un dibujo es flojo si su media no llega a 1,5
         if m: print(f"   {q}: flojos {sum(x<1.5 for x in m)} de {len(m)}, {100*np.mean(np.array(m)<1.5):.1f} %")
         if n: print(f"   {q}: media {np.mean(n):.3f}, con 0 o 1 {100*np.mean(np.array(n)<2):.1f} %, con 0 {100*np.mean(np.array(n)==0):.1f} %, con 3 {100*np.mean(np.array(n)==3):.1f} % ({len(n)} notas)")
+nota={(M[k]["q"],M[k]["a"]):np.mean(N[k]) for k in range(len(M)) if N[k]}; bien=[a for q,a in nota if q=="vieja" and nota[q,a]>=2] # lo que ya salía bien, ¿se estropea?
+print(f"de los {len(bien)} que con la primera salían bien (media de 2 o más), con la de ahora salen flojos {sum(nota['nueva',a]<1.5 for a in bien)}")

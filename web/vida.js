@@ -943,7 +943,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
       palabra = MARCA,
       cola = null,
       cierra = 0;
-    const DUR = { una: 2.4, vuelo: 7.2, verso: 11 };
+    const DUR = { una: 3.7, vuelo: 7.2, verso: 11 };
     const empieza = () => {
       ajusta(MARCA);
       paso = 0;

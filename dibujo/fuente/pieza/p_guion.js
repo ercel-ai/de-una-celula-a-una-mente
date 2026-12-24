@@ -405,7 +405,10 @@ const dibujaIA = (e, vuela) => {
   else if (forzada >= 0 && parecido) {
     di(`No conoce «${parecido}».<br>Lo más parecido, ${nombre(e.c)}.`);
     parecido = '';
-  } else if (forzada >= 0) di(`${Nombre(e.c)}, porque se lo pides tú.<br>Empieza con tu trazo.`);
+  } else if (forzada >= 0)
+    di(
+      `${Nombre(e.c)}, porque se lo pides tú.<br>${e.nota < 0 ? 'No es de sus mejores: prueba con otro trazo' : 'Empieza con tu trazo'}.`,
+    );
   else if (conMando) {
     conMando = false;
     di(

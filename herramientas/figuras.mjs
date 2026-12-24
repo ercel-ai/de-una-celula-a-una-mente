@@ -3,7 +3,7 @@
 //   node herramientas/figuras.mjs            escribe docs/figuras/*.svg
 //   node herramientas/figuras.mjs --mira     falla si alguna no está al día
 import fs from 'node:fs';
-import { datos, ruta, texto } from '../pruebas/comun.mjs';
+import { datos, ruta, sinSello, texto } from '../pruebas/comun.mjs';
 
 const FONDO = '#0a0423';
 const TINTA = '#eaf4ff';
@@ -170,8 +170,6 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
 }
 
 const mira = process.argv.includes('--mira');
-// Algunas carpetas en la nube añaden a las imágenes un sello de procedencia: no cuenta como cambio.
-const sinSello = (t) => t.replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace(/ xmlns:c2pa="[^"]*"/, '');
 fs.mkdirSync(ruta('docs/figuras'), { recursive: true });
 let mal = 0;
 for (const [n, s] of Object.entries(F)) {

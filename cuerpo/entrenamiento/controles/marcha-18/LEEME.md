@@ -28,6 +28,6 @@ clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -Wno-everything -I../.
 
 **Lo que no se ajustó.** Los 60 grados se fijaron antes de medir y no se han tocado. Con otra semilla, el relevo se levanta 188 veces. Turnando la erguida con marchas buscadas sin relevo (las dos semillas de `levanta` y la que solo practica levantarse), 158, 163 y 126. Los cuerpos con los que se elige cada marcha no son los del examen.
 
-**Lo que no se ha intentado.** Que una marcha a mano vuelva a montarse después de soltar las patas.
+**Volver a montarse.** Tampoco pide una red: estas dos marchas y una fórmula de 14 números para las patas sueltas lo hacen 100 de 100 veces, aunque tardan más que ella ([`../montarse/`](../montarse/LEEME.md)).
 
 En [`../marcha-a-mano/`](../marcha-a-mano/LEEME.md) hay otra más sencilla, de 13 números, que salió de otra búsqueda. Anda igual de deprisa, pero si empieza volcada va de espaldas.

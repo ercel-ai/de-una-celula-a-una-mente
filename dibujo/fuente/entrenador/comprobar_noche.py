@@ -1,6 +1,6 @@
 # Compara con PyTorch las derivadas del entrenador de la noche: la red de 256 con las marcas de nota, la nota que se pone ella y los dibujos practicados (de esos solo cuenta lo que añadió la red)
 #   python3 comprobar_noche.py ../pesos-completos.bin lotes.pt [cuántos lotes] [parte practicada]
-# lotes.pt lo hace pytorch/lotes.py. Compila una copia del entrenador en una carpeta temporal: solo cambia cómo lee los lotes de prueba, para marcar los practicados
+# lotes.pt es el lotes11000.pt que crea pytorch/banco.py la primera vez (80 lotes; aquí se usan los que van del 5 en adelante). Compila una copia del entrenador en una carpeta temporal: solo cambia cómo lee los lotes de prueba, para marcar los practicados
 import sys,os,io,struct,shutil,subprocess,tempfile,numpy as np,torch
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.join(AQUI,x) for x in ("","../datos","../motor")]; TMP=tempfile.mkdtemp()
 for f in ("datos.h","entrenador.cpp","nucleos.h","optim.h","red.h"): shutil.copy(os.path.join(AQUI,f),TMP)

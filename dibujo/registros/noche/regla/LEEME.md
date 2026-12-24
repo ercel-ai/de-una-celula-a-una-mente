@@ -5,7 +5,7 @@ Horas en UTC, 24 de diciembre de 2026.
 | fichero | qué es |
 |---|---|
 | `mide_k.txt` | las 507 búsquedas de desarrollo con las que se fijaron el peso (0,8) y cuántos se releen (8). Salida de `fuente/noche/mide_k.py`, 4:12 y 4:13. Repetida a las 5:48, sale idéntica |
-| `cand0` a `cand3.json.gz` | los finales de esas búsquedas, para repetirla |
+| `cand0` a `cand3.json.gz` | los finales de esas búsquedas. Con ellos se repiten las dos columnas de reconocer; las del maestro no, porque sus pesos (`m4.pt`) no se incluyen y hay que volver a entrenarlo |
 | `suelo.txt` | el 0,05 de dentro del logaritmo no se midió entonces: se probaron 0,02 y 0,1, y se puso uno de en medio. Medido después, da lo mismo |
 | `regla-vieja.txt` | con esta misma red, la regla de la primera (32 finales enteros y quedarse con el que mejor reconoce al releer) hace que el juez de fotos reconozca 89,6 de cada 100, no 82,1. Se midió con todo ya cerrado. Se hace con `regla_vieja.js` y `regla_vieja.py`, en `fuente/datos/respaldo/` |
 | `plazo.txt` | si las búsquedas acaban a tiempo en la página: 720, en cinco clases de aparato simulado. Las 576 que cita el jurado son otra medida, suya |

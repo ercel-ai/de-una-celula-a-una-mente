@@ -1,0 +1,17 @@
+$ node notas1024.js 8 salida 1   (primer trazo de la película)
+cree: pez 0.52, ballena 0.33, delfín 0.04, tiburón 0.03, rinoceronte 0.01, puente 0.01, helicóptero 0.01, bumerán 0.01, tetera 0.01
+azar 0: notas 5 % -1.10, 25 % -0.35, mitad 0.27, 75 % 0.79, 95 % 1.55; de 0,8 o más 251; mejor nota: ojo 2.5, hamburguesa 2.5, hamburguesa 2.4, ojo 2.3; gana en la página: pez 1.9, ballena 2.2, pez 1.7
+azar 1: notas 5 % -1.08, 25 % -0.35, mitad 0.24, 75 % 0.85, 95 % 1.50; de 0,8 o más 274; mejor nota: ojo 2.6, ojo 2.5, hamburguesa 2.4, monopatín 2.2; gana en la página: pez 2.0, pez 1.9, pez 1.9
+azar 2: notas 5 % -1.09, 25 % -0.38, mitad 0.20, 75 % 0.75, 95 % 1.48; de 0,8 o más 238; mejor nota: ojo 2.6, ojo 2.5, ojo 2.5, ballena 2.3; gana en la página: pez 2.0, pez 1.9, ballena 2.3
+azar 3: notas 5 % -1.21, 25 % -0.36, mitad 0.24, 75 % 0.81, 95 % 1.55; de 0,8 o más 261; mejor nota: ojo 2.6, ballena 2.2, monopatín 2.2, lavadora 2.1; gana en la página: pez 2.0, pez 1.9, pez 1.8
+azar 4: notas 5 % -1.09, 25 % -0.35, mitad 0.22, 75 % 0.77, 95 % 1.46; de 0,8 o más 242; mejor nota: ojo 2.6, ojo 2.4, hamburguesa 2.3, ojo 2.3; gana en la página: pez 1.9, pez 1.8, ballena 2.2
+azar 5: notas 5 % -1.22, 25 % -0.37, mitad 0.22, 75 % 0.75, 95 % 1.48; de 0,8 o más 237; mejor nota: hamburguesa 2.6, hamburguesa 2.4, ojo 2.3, ojo 2.3; gana en la página: pez 2.0, pez 1.9, pez 1.9
+azar 6: notas 5 % -1.17, 25 % -0.33, mitad 0.23, 75 % 0.82, 95 % 1.48; de 0,8 o más 262; mejor nota: ojo 2.4, ojo 2.3, cara 2.3, ojo 2.3; gana en la página: pez 2.0, pez 1.9, ballena 2.2
+azar 7: notas 5 % -1.29, 25 % -0.39, mitad 0.19, 75 % 0.79, 95 % 1.50; de 0,8 o más 249; mejor nota: ojo 2.4, ojo 2.4, hamburguesa 2.4, ballena 2.3; gana en la página: pez 1.9, ballena 2.3, pez 1.8
+
+$ node notas1024.js 4 salida 2   (los dos trazos)
+cree: ojo 0.44, pez 0.12, ballena 0.09, tortuga 0.07, ratón 0.05, boca 0.04, erizo 0.04, hoja 0.04, helicóptero 0.01
+azar 0: notas 5 % -1.00, 25 % -0.31, mitad 0.19, 75 % 0.71, 95 % 1.48; de 0,8 o más 210; mejor nota: ojo 2.8, hamburguesa 2.4, polo 2.3, ojo 2.2; gana en la página: ojo 2.8, ojo 2.2, ojo 2.0
+azar 1: notas 5 % -1.06, 25 % -0.40, mitad 0.16, 75 % 0.74, 95 % 1.48; de 0,8 o más 233; mejor nota: ojo 2.8, ojo 2.5, hamburguesa 2.3, hamburguesa 2.3; gana en la página: ojo 2.8, ojo 2.5, ojo 2.2
+azar 2: notas 5 % -1.07, 25 % -0.33, mitad 0.17, 75 % 0.75, 95 % 1.45; de 0,8 o más 239; mejor nota: ojo 2.9, ojo 2.5, hamburguesa 2.4, polo 2.3; gana en la página: ojo 2.9, ojo 2.5, ojo 2.2
+azar 3: notas 5 % -1.05, 25 % -0.35, mitad 0.16, 75 % 0.70, 95 % 1.45; de 0,8 o más 216; mejor nota: ojo 2.7, hamburguesa 2.5, hamburguesa 2.4, hamburguesa 2.3; gana en la página: ojo 2.7, ojo 2.0, ojo 1.5

@@ -23,11 +23,11 @@ SEM0=100 node ../../dibujo/fuente/noche/visitante.js ../../dibujo/registros/prim
 SEM0=100 node ../../dibujo/fuente/noche/visitante.js ../../dibujo resultado/reservados.json ahora.json 4
 ```
 
-`antes.json` trae lo mismo que `resultado/vv.json`, y `ahora.json`, lo mismo que `resultado/nn.json`, en otro orden de escritura. La red de ahora con la regla de antes (`resultado/nv.json`) sale con el `visitante.js` de esta carpeta.
+`antes.json` trae lo mismo que `resultado/vv.json`, y `ahora.json`, lo mismo que `resultado/nn.json`, en otro orden de escritura. La red de ahora con la regla de antes (`resultado/nv.json`) sale con el `visitante.js` de esta carpeta. Con `FAVORITOS=no` delante de la segunda orden no se multiplica nada a mano, y sale lo que dibujaría cada vez en `resultado/sin-favoritos.json`.
 
 ## Rehacer las hojas que vieron los revisores
 
-Pesan 10 MB y no se incluyen. Salen otra vez, con el mismo orden y los mismos lados, con la misma semilla (hacen falta numpy y Pillow):
+Pesan 13 MB y no se incluyen. Salen otra vez, con el mismo orden y los mismos lados, con la misma semilla (hacen falta numpy y Pillow):
 
 ```
 python3 parejas.py resultado/vv.json resultado/nn.json hojas $(cat resultado/semilla-hojas.txt)

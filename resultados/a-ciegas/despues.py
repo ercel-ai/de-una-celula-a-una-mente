@@ -49,6 +49,10 @@ print(f"Comienzos de cosas que la página nueva multiplica por 2,5: {len(frecuen
 misma = [k for k in claves if S["vieja", *k]["c"] == S["nueva", *k]["c"]]
 print(f"Parejas en que las dos redes dibujan cosas distintas: {len(claves) - len(misma)} de {len(claves)}")
 di("Las que dibujan la misma cosa", misma)
+sin = {(x["a"], x["s"] - min(y["s"] for y in abre("sin-favoritos.json")) + semilla0): x["c"] for x in abre("sin-favoritos.json")}
+otra = [k for k in claves if sin[k] != S["nueva", *k]["c"]]
+n, t, _, h = cuenta([k for k in claves if k not in otra])
+print(f"Sin multiplicar nada a mano, la nueva dibujaría otra cosa en {len(otra)} de {len(claves)}. Dando por perdidas esas parejas y por flojos esos dibujos: {n} de {cuenta(claves)[1]}, flojos el {100 * (len(otra) + round(h * (len(claves) - len(otra)) / 100)) / len(claves):.0f} %")
 malos = Counter(cosa[k[1]] for k, f in flojo.items() if f and k[0] == "nueva")
 print("Los flojos de la nueva:", ", ".join(f"{c} {n}" for c, n in malos.most_common()))
 unanimes = sum(max(v.values()) == 3 for v in P.values())
@@ -67,3 +71,13 @@ for cual, que in (("red", "La red nueva contra la primera, las dos con la regla 
         for f in revisor["filas"]:
             g[izq[f["n"]] if f["e"] == "izq" else "igual" if f["e"] != "der" else "nueva" if izq[f["n"]] == "vieja" else "vieja"] += 1
     print(f"{que}: {g['nueva']} de {g['nueva'] + g['vieja']}, y {g['igual']} iguales")
+# las dos reglas, con la misma red: en cuántas parejas dibujan la misma cosa, y qué se vota en esas
+nn, nv = ({(x["a"], x["s"]): x["c"] for x in abre(f)} for f in ("nn.json", "nv.json"))
+clave, g, iguales = {c["n"]: c for c in abre("clave-parejas-regla.json")}, Counter(), set()
+for revisor in otros["regla"]:
+    for f in revisor["filas"]:
+        c = clave[f["n"]]
+        if nn[tuple(c["k"])] == nv[tuple(c["k"])]:
+            iguales.add(f["n"])
+            g[c["izq"] if f["e"] == "izq" else "igual" if f["e"] != "der" else "nueva" if c["izq"] == "vieja" else "vieja"] += 1
+print(f"Las dos reglas dibujan la misma cosa en {len(iguales)} de {len(clave)} parejas. En esas, la nueva: {g['nueva']} de {g['nueva'] + g['vieja']}, y {g['igual']} iguales")

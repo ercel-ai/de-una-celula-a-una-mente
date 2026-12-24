@@ -19,7 +19,7 @@ En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 ## Exámenes grandes
 
-Cada grupo que empieza con `cd` o con `mkdir salida` sale de la raíz del repositorio. Los tres que van detrás del de la que caza siguen en su carpeta, `decide/entrenamiento`.
+Cada grupo que empieza con `cd` o con `mkdir salida` sale de la raíz del repositorio. Los tres que van detrás del de la que caza siguen en su carpeta, `decide/entrenamiento`. El del juez de fotos, detrás del de la que dibuja, sigue en `salida`.
 
 ```
 # La que escribe: 2.304 heridas (unos minutos)
@@ -30,6 +30,7 @@ g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o e
 # La que anda: 192 cuerpos por caso (minuto y medio). mide_todo.sh repite todas las medidas
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # iguales
+controles/montarse/examina.sh pata   # volver a montarse con una fórmula, sin red
 
 # La que caza: 480 partidas contra la presa perfecta (unos 8 minutos)
 cd decide/entrenamiento
@@ -40,8 +41,8 @@ for s in 424201 424202 424203; do ./medir salida 10 16 $s pesos.bin:1200 pesos.b
 # Lo mismo con reglas escritas a mano en vez de la red: sin imaginar y con 1.200 futuros (unos 5 minutos)
 mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:0:1:.6 mano:1200:1:1; done
 
-# Y la red con el mismo trato que la regla: las tres a la vez, mirando un solo movimiento (unos 3 minutos)
-../../resultados/un-paso/mide.sh a-mano
+# Y mezclando la red y la regla, y la red con el mismo trato que la regla: las tres a la vez, mirando un solo movimiento (un cuarto de hora)
+mkdir -p rivales && ../../resultados/rivales/mide.sh rivales
 
 # Y con lo que corre en la página, WebAssembly y los números redondeados
 mkdir -p web && cp ../*.js web/
@@ -52,7 +53,8 @@ mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
 for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # no dice nada: son iguales
 
-# El juez de fotos, otra red que solo ve el dibujo acabado: cuántos reconoce, elija como elija (medio minuto, con numpy)
+# El juez de fotos, otra red que solo ve el dibujo acabado: cuántos reconoce, elija como elija (medio minuto, con numpy y un compilador de C).
+# RESULTADOS.md se midió con PyTorch en 16 bits; aquí, con 32, cambian una o dos fotos por fila: 82,2 en vez de 82 con 32 intentos, 80,0 en vez de 80,1 en los de las personas.
 python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 ```
 

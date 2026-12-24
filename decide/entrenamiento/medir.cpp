@@ -2,7 +2,13 @@
 //   ./medir carpeta mapas partidas semilla config...
 //   config: pesos.bin:futuros[:repite]   repite = sin la regla de no volver a una situación ya vista
 //           directas                      sin red: los tres van por el camino más corto a por la presa
-//           mano:futuros[:libres:lejos]   sin red: la misma búsqueda con un valor escrito a mano (mano.h)
+//           mano:futuros[:libres:lejos[:reparto]]   sin red: la misma búsqueda con un valor escrito a mano (mano.h). Con 0 futuros
+//                                         compara todas las jugadas de las tres a un solo movimiento. Con reparto, la regla pone también
+//                                         las preferencias; cuanto menor, más se fía de ellas
+//           mano2[:libres:lejos]          sin red ni búsqueda: lo mismo a un movimiento, contando con la mejor respuesta de la presa
+//           uno:pesos.bin                 la red, a un solo movimiento, igual que mano:0
+//           prefiere:pesos.bin:futuros[:libres:lejos]   la búsqueda con las preferencias de la red y el valor escrito a mano
+//           valora:pesos.bin:futuros      la búsqueda con el valor de la red y sin sus preferencias
 // Mismo orden de azar que examen.cpp: con s2.bin:1200 tienen que salir las mismas partidas.
 #include "arbol.h"
 #include "exacto2.h"
@@ -19,7 +25,10 @@ struct Config {
   std::string nombre;
   const Red *red = nullptr;
   int futuros = 0;
-  bool repite = false, mano = false;
+  bool repite = false, mano = false;     // mano: no hay red
+  bool uno = false, dos = false;         // a un movimiento y a dos, sin búsqueda
+  bool prefiere = false, valora = false; // de la red, solo las preferencias o solo el valor
+  float reparto = 0; // las preferencias, de la regla a mano; 0: todas las jugadas empiezan iguales
   AMano valor;
 };
 struct Partida {
@@ -82,9 +91,21 @@ int main(int ac, char **av) {
     std::string s = av[i];
     Config c;
     c.nombre = s;
+    if (s.rfind("uno:", 0) == 0) c.uno = true, s = s.substr(4) + ":0";
+    if (s.rfind("valora:", 0) == 0) c.valora = true, s = s.substr(7);
+    if (s.rfind("prefiere:", 0) == 0) {
+      c.prefiere = true, s = s.substr(9);
+      sscanf(s.c_str() + s.find(':'), ":%*d:%f:%f", &c.valor.libres, &c.valor.lejos);
+      s = s.substr(0, s.find(':', s.find(':') + 1));
+    }
     if (s.rfind("mano:", 0) == 0) {
       c.mano = true;
-      sscanf(s.c_str(), "mano:%d:%f:%f", &c.futuros, &c.valor.libres, &c.valor.lejos);
+      sscanf(s.c_str(), "mano:%d:%f:%f:%f", &c.futuros, &c.valor.libres, &c.valor.lejos,
+             &c.reparto);
+      c.uno = !c.futuros;
+    } else if (s.rfind("mano2", 0) == 0) {
+      c.mano = c.dos = true;
+      sscanf(s.c_str(), "mano2:%f:%f", &c.valor.libres, &c.valor.lejos);
     } else if (s != "directas") {
       size_t a = s.find(':'), b = s.find(':', a + 1);
       std::string f = s.substr(0, a);
@@ -143,14 +164,34 @@ int main(int ac, char **av) {
         for (int i = 0; i < 20; i++) y.n();
         auto ev = [&](const Estado &s, float pol[3][7]) {
           int k = s.tipo == 1 ? 3 : 1;
-          if (K.mano) {
+          auto iguales = [&] {
             for (int i = 0; i < k; i++) {
               int n = m->nv[k == 3 ? s.h[i] : s.p];
               for (int j = 0; j < n; j++) pol[i][j] = 1.f / n;
             }
-            return K.valor.turnos(*m, s);
-          }
+          };
+          if (K.mano &&
+              K.reparto) { // cada jugada, según lo que diga la regla si solo se mueve ese cuerpo
+            for (int i = 0; i < k; i++) {
+              int de = k == 3 ? s.h[i] : s.p, n = m->nv[de];
+              float l[7];
+              for (int j = 0; j < n; j++) {
+                Estado e = s;
+                (k == 3 ? e.h[i] : e.p) = m->v[de][j];
+                e.tipo = (s.tipo + 1) % 3;
+                float v = fin(e) ? -3 : K.valor.turnos(*m, e);
+                l[j] = (k == 3 ? -v : v) / K.reparto;
+              }
+              A::blando(l, pol[i], n);
+            }
+          } else if (K.mano) iguales();
+          if (K.mano) return K.valor.turnos(*m, s);
           float v = adelante(*K.red, *m, s, *tr, B);
+          if (K.valora) {
+            iguales();
+            return v;
+          }
+          if (K.prefiere) v = K.valor.turnos(*m, s);
           for (int i = 0; i < k; i++) A::blando(tr->lg[i], pol[i], m->nv[k == 3 ? s.h[i] : s.p]);
           return v;
         };
@@ -160,7 +201,24 @@ int main(int ac, char **av) {
           for (int i = 1; i < K.futuros; i++)
             if (t->simula(*m, ev) < 0) break;
         };
-        // la regla a mano sin búsqueda: de todas las jugadas de las tres, la que mejor deja las cosas, sin repetir
+        // sin búsqueda: de todas las jugadas de las tres, la que mejor deja las cosas, sin repetir
+        auto queda = [&](const Estado &e, float mejor) -> float {
+          if (fin(e)) return -1;
+          if (!K.mano) return adelante(*K.red, *m, e, *tr, B);
+          if (!K.dos) return K.valor.turnos(*m, e);
+          float peor = -1; // la presa se mueve dos veces, y se cuenta con lo que mejor le venga
+          for (int a = 0; a < m->nv[e.p] && peor < mejor; a++) {
+            Estado u = e;
+            u.p = m->v[e.p][a], u.tipo = 0;
+            if (fin(u)) continue;
+            for (int b = 0; b < m->nv[u.p] && peor < mejor; b++) {
+              Estado w = u;
+              w.p = m->v[u.p][b], w.tipo = 1;
+              if (!fin(w)) peor = fmx(peor, K.valor.turnos(*m, w));
+            }
+          }
+          return peor;
+        };
         auto unpaso = [&](Estado &s) {
           float mejor = 1e9f;
           Estado b = s;
@@ -173,7 +231,7 @@ int main(int ac, char **av) {
                 e.h[2] = m->v[s.h[2]][k];
                 e.tipo = 2;
                 if (!fin(e) && H->hay(2, clave(e.h, e.p))) continue;
-                float v = fin(e) ? -1 : K.valor.turnos(*m, e);
+                float v = queda(e, mejor);
                 if (v < mejor) mejor = v, b = e;
               }
           b.tipo = s.tipo;
@@ -241,7 +299,7 @@ int main(int ac, char **av) {
             s.tipo = y.k(3);
           } while (fin(s));
           int o = X.t(s);
-          if (o == 255 || !(K.red || (K.mano && K.futuros))) continue;
+          if (o == 255 || K.uno || K.dos || !(K.red || K.mano)) continue;
           piensa(s);
           S[c * NG + g].push_back({t->valor(), o});
         }
@@ -261,7 +319,7 @@ int main(int ac, char **av) {
         apunta();
         while (n < 300) {
           if (s.tipo == 1) {
-            if (K.mano && !K.futuros) unpaso(s);
+            if (K.uno || K.dos) unpaso(s);
             else if (K.red || K.mano) cazadoras(s);
             else directas(s);
           } else {

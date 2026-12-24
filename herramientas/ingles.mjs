@@ -5,7 +5,7 @@
 //   node herramientas/ingles.mjs [--mira | --faltan]
 import fs from 'node:fs';
 import path from 'node:path';
-import { ruta, texto } from '../pruebas/comun.mjs';
+import { ruta, sinSello, texto } from '../pruebas/comun.mjs';
 
 const frases = new Map(JSON.parse(texto('herramientas/ingles.json')));
 const NUMERO = /\d+(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
@@ -42,7 +42,7 @@ const salidas = { 'docs/en/RESULTS.md': enlaces(texto('docs/RESULTADOS.md').spli
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const sinEsc = (t) => t.replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 for (const f of fs.readdirSync(ruta('docs/figuras')).filter((f) => f.endsWith('.svg')))
-  salidas[`docs/en/figures/${f}`] = texto(`docs/figuras/${f}`)
+  salidas[`docs/en/figures/${f}`] = sinSello(texto(`docs/figuras/${f}`))
     .replace(/(<text[^>]*>)([^<]*)(<\/text>)/g, (_, a, t, c) => a + esc(traduce(sinEsc(t))) + c)
     .replace(/aria-label="([^"]*)"/, (_, t) => `aria-label="${esc(traduce(sinEsc(t)))}"`);
 
@@ -54,6 +54,6 @@ else {
     if (!process.argv.includes('--mira')) {
       fs.mkdirSync(path.dirname(ruta(f)), { recursive: true });
       fs.writeFileSync(ruta(f), s);
-    } else if (!fs.existsSync(ruta(f)) || texto(f) !== s) mal++, console.error(`${f} no está al día: node herramientas/ingles.mjs`);
+    } else if (!fs.existsSync(ruta(f)) || sinSello(texto(f)).trim() !== s.trim()) mal++, console.error(`${f} no está al día: node herramientas/ingles.mjs`);
 }
 process.exit(mal ? 1 : 0);

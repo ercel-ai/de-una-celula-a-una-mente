@@ -1,5 +1,5 @@
 // Los mismos casos que intentos.js, pero eligiendo como la primera red: 64 dibujos sin nota propia, se releen a ciegas
-// y gana el que mejor se reconoce. Con PESOS=…/registros/primera-red/pesos.js hace lo mismo con aquella.
+// y gana el que mejor se reconoce. Con MOTOR=…/registros/primera-red/motor.js y PESOS=…/registros/primera-red/pesos.js hace lo mismo con aquella; sin su motor sale mal y no avisa.
 // uso: node regla_de_antes.js parte de [por clase=4] [fracción=.25]   deja antes-<parte>.json donde se lance
 const C = require('./comun.js'),
   fs = require('fs'),

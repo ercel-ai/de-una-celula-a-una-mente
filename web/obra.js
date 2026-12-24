@@ -484,7 +484,9 @@ void main(){int i=gl_VertexID;float m=abs(w);
         );
       },
       texto() {
-        const r = this.redes;
+        const r = this.redes,
+          s = $('sigue');
+        if (s) s.textContent = this.paso === r.length + 2 ? 'Otra vez' : 'Seguir';
         if (this.elegido) return;
         if (this.paso < r.length) {
           const q = r[this.paso];
@@ -558,9 +560,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
             : this.paso === n + 1
               ? 5.5
               : this.paso === n + 2
-                ? V.simbolo
-                  ? 18
-                  : 8
+                ? Infinity
                 : 2.6;
       },
       cuadro(dt) {
@@ -635,8 +635,9 @@ void main(){int i=gl_VertexID;float m=abs(w);
           const s = this.dt > 6.4 && !this.rasgado;
           if (s) {
             const q = this.pantalla(this.bola);
+            const r = ((1.12 * this.R * this.camara().foco[1]) / this.cam.z) * innerHeight * 0.5;
             $('pista').style.left = q[0] + 'px';
-            $('pista').style.top = q[1] + 'px';
+            $('pista').style.top = (innerWidth < 700 ? q[1] - r - 30 : q[1]) + 'px';
           }
           raiz.classList.toggle('pista', s);
         } else raiz.classList.remove('pista');
@@ -704,7 +705,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         gl.uniform1f(
           u.brilloE,
           Math.min(
-            3.4,
+            18,
             (0.98 * rp * rp * 4) /
               (total * Math.min(tp * tp, (((0.34 * c.foco[1]) / this.cam.z) * V.RH) ** 2)),
           ) *
@@ -877,8 +878,9 @@ void main(){int i=gl_VertexID;float m=abs(w);
         if (V.listo()) this.rato += dt;
         if (!this.solo || !this.fin1 || !V.listo()) return;
         this.t += dt;
-        const a = 4.5,
-          b = 0.7;
+        const a = 6,
+          b = 0.7,
+          c = 1.3;
         if (this.hecho === 1 && V.curando()) this.t = Math.min(this.t, a + b + 2.6);
         if (this.t > a && this.t < a + b) {
           const k = (this.t - a) / b;
@@ -888,8 +890,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
           V.mano(0, 0, false);
         }
         const d = V.haySin() ? 16.2 : 0,
-          h = a + b + 8.6,
-          h2 = a + b + 17.4;
+          h = a + b + c + 8.6,
+          h2 = a + b + c + 17.4;
         if (this.hecho === 1.6 && this.t > h2 && this.t < h2 + b) {
           V.callada = true;
           V.mano(...V.corteEn((this.t - h2) / b), true);
@@ -898,28 +900,28 @@ void main(){int i=gl_VertexID;float m=abs(w);
           const k = (this.t - h) / b;
           V.mano(...V.corteEn(k), true);
         } else if (this.hecho === 1.3 && this.t >= h + b) V.mano(0, 0, false);
-        if (d && this.t > a + b + 5 && this.hecho === 1) {
+        if (d && this.t > a + b + c + 5 && this.hecho === 1) {
           this.hecho = 1.3;
           V.sin(true);
         }
-        if (this.t > a + b + 14 && this.hecho === 1.3) {
+        if (this.t > a + b + c + 14 && this.hecho === 1.3) {
           this.hecho = 1.6;
           V.sin(false);
         }
-        if (this.t > a + b + 5 + d && (this.hecho === 1 || this.hecho === 1.6)) {
+        if (this.t > a + b + c + 5 + d && (this.hecho === 1 || this.hecho === 1.6)) {
           this.hecho = 2;
           this.t += 13 - d;
           V.mano(0, 0, false);
         }
-        if (this.t > a + b + 20 && this.hecho === 2 && !V.aprendiendo()) {
-          this.t = Math.max(a + b + 20, Math.min(this.t, a + b + 20.2));
+        if (this.t > a + b + c + 20 && this.hecho === 2 && !V.aprendiendo()) {
+          this.t = Math.max(a + b + c + 20, Math.min(this.t, a + b + c + 20.2));
           this.hecho = 3;
           V.callada = false;
           V.verso();
         }
         if (
           this.hecho === 3 &&
-          ((this.t > a + b + 24.5 && !V.creciendo()) || this.t > a + b + 45)
+          ((this.t > a + b + c + 24.5 && !V.creciendo()) || this.t > a + b + c + 45)
         ) {
           const f = this.fin1;
           this.fin1 = null;
@@ -1017,6 +1019,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
       sigue = () => ACTOS[(ACTOS.indexOf(act) + 1) % ACTOS.length];
     const marca = () => {
       raiz.dataset.acto = act;
+      if ($('sigue')) $('sigue').textContent = 'Seguir';
       document
         .querySelectorAll('#ruta [data-n]')
         .forEach((b) => b.setAttribute('aria-current', b.dataset.n === act));
@@ -1380,7 +1383,8 @@ void main(){int i=gl_VertexID;float m=abs(w);
       hist.copyWithin(0, 1);
       hist[55] = visto;
       const m = Math.max(1, ...hist);
-      cifra.textContent = visto ? grande(visto) : '0';
+      cifra.textContent = visto ? grande(visto) : 'En espera';
+      $('directo').classList.toggle('quieta', !visto);
       lx.clearRect(0, 0, 112, 32);
       lx.strokeStyle = '#81d6f3';
       lx.lineWidth = 3;

@@ -407,7 +407,7 @@
         b: d.sin.map((x, k) => x >= v && d.sinPie[k] >= d.pie),
         falta: 'con el cable cortado',
         fm: 'sin cable',
-        u: 'empiezan volcadas, se ponen de pie y andan',
+        u: 'se levantan y andan',
         um: 'se levantan',
         caso: (k) =>
           `Cuerpo ${k + 1}, empieza volcado<br><b>${num(Math.max(0, d.con[k]), 2)} m/s</b>, de pie el ${num(d.conPie[k] * 100)} % del rato<br>Con el cable cortado, <b>${num(Math.max(0, d.sin[k]), 2)} m/s</b> y el ${num(d.sinPie[k] * 100)} %`,
@@ -672,7 +672,7 @@
     const L = DT.crece;
     hecha('crece', {
       t: `${num(V.NP || 8320)} números comunes y 128 por letra.`,
-      p: `Esta es la red entera, ${num((V.NP || 8320) + 128 * ((RED?.usadas?.length || 36) + (window.PLACAS ? 9 : 0)))} números: cada luz es uno. Ninguna célula lleva el dibujo completo.`,
+      p: `Esta es la red entera, ${num((V.NP || 8320) + 128 * ((RED?.usadas?.length || 36) + (window.PLACAS ? 9 : 0)))} números: cada luz es uno. Todas las células llevan la misma receta y ninguna sabe qué parte le toca.`,
       filas: [
         ['Recibe', 'lo que llevan ella y sus ocho vecinas'],
         ['Decide', 'cuánto cambia en el siguiente paso'],
@@ -682,7 +682,7 @@
         ],
         [
           'Le dimos hecho',
-          'qué letra toca, dónde empieza y hasta dónde puede llegar cada placa del logotipo',
+          'qué letra toca, dónde empieza y hasta dónde llega cada placa del logotipo. En el final, el sitio de cada luz: ella decide cuáles se encienden',
         ],
       ],
       col: (q, g) => {
@@ -1024,7 +1024,7 @@
         t: T3
           ? 'Vivir más le enseñó a durar. Romperla, a curarse.'
           : 'No basta con enseñarle a crecer.',
-        p: `${ancha() ? 'La misma red, las mismas vueltas y el mismo azar; solo cambia lo que practicó.' : 'La que escribe, entrenada tres veces igual; solo cambia lo que practicó.'}${T3 ? ` De cada 100 células arrancadas, la que aprendió a durar repone ${num(T3[1].repuesto * 100)}. Si además la rompimos, ${num(T3[2].repuesto * 100)}.` : ''}`,
+        p: `${ancha() ? 'La misma red, las mismas vueltas y el mismo azar; solo cambia lo que practicó.' : 'La que escribe, entrenada tres veces igual; solo cambia lo que practicó.'}${T3 ? ` De cada 100 células arrancadas, la que aprendió a durar repone ${num(T3[1].repuesto * 100)}. Si además la rompimos, ${num(T3[2].repuesto * 100)}. Con el tiempo se ensucia, y se ve.` : ''}`,
         forma(z, st) {
           const f = VE.length,
             co = VE[0].pasos.length,
@@ -1297,7 +1297,7 @@
               sep(pa(C.sinUnaPata.volcada || [])),
             ],
           ].filter((b) => b[2].length && (ancha() || b[0] !== 'Sin una pata')),
-          `Los 36 números salen de doce minutos de búsqueda en la misma física. Lo de la red no es correr más: es que ninguna pieza manda, y que si se desmonta se vuelve a montar. Cada luz es un cuerpo, ${n} por grupo.`,
+          `Los 36 números salen de doce minutos de búsqueda en la misma física. Lo de la red no es correr más: es que ninguna pieza manda ni hay reloj común, y que desmontada se vuelve a montar en la mitad de tiempo que otra fórmula. Cada luz es un cuerpo, ${n} por grupo.`,
         );
       if (dc?.valoresSin && PV?.valoresSin) {
         const B3 = [
@@ -1665,19 +1665,24 @@
               v = l[i - b];
             return `${R3[k]}<br>${v == null ? '<b>No llegó</b> en 30 segundos' : `Entera en <b>${num(v, 1)} s</b>`}`;
           },
-          pie: 'Se le da hecho hacia dónde está el cuerpo y un imán que engancha a medio metro. En la obra, además, el programa empuja a la que se atasca.',
+          pie: 'Una fórmula también la monta, 98 de 100 veces, pero tarda el doble: 12,8 segundos de mediana contra 6,7. Se le da hecho hacia dónde está el cuerpo y un imán que engancha a medio metro. En la obra, además, el programa empuja a la que se atasca.',
           tabla: () =>
             ficha(
               { ...C },
               tabla(
                 ['Prueba', 'Lo logran', 'En 9 s', 'Mediana'],
-                mj.map((f) => [
-                  esc(f.que),
-                  `${f.bien} de ${f.total}`,
-                  f.antes ? f.antes.bien : '',
-                  f.mediana == null ? '' : num(f.mediana, 1) + ' s',
-                ]),
-              ),
+                mj
+                  .map((f) => [
+                    esc(f.que),
+                    `${f.bien} de ${f.total}`,
+                    f.antes ? f.antes.bien : '',
+                    f.mediana == null ? '' : num(f.mediana, 1) + ' s',
+                  ])
+                  .concat([
+                    ['Una fórmula de 50 números, sin red y sin ayudas', '98 de 100', 6, '12,8 s'],
+                  ]),
+              ) +
+                `<p>${esc(C.condicionesMontaje || '')} La distancia se mide desde el punto más cercano de la pata, sea la cadera o el pie.</p>`,
             ),
         });
       }
@@ -1767,7 +1772,10 @@
             'Costó',
             `${coste(I.coste)} en cuatro núcleos, sin tarjeta gráfica. Pesa ${num(I.coste.kb / 1000, 1)} MB`,
           ],
-          ['Le dimos hecho', 'el nombre de lo que había en cada dibujo'],
+          [
+            'Le dimos hecho',
+            'el nombre de lo que había en cada dibujo, y que se dibujan más casas y gatos que graneros',
+          ],
         ],
         col: (q) => {
           const G = (f, n, t, c) => {
@@ -2203,7 +2211,7 @@
             const d = st.l[Math.floor(i / st.n)]?.[2];
             return d ? `Antes, ${esc(d.a[0])}. Ahora, <b>${esc(d.n[0])}</b>.` : '';
           },
-          pie: `Tres revisores de IA, sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Flojo: su nota no llega a la mitad. ${ancha() ? `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100, según otra IA. Lo peor siguen siendo las bicicletas.` : `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100.`}`,
+          pie: `Tres revisores de IA, sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Flojo: su nota no llega a la mitad. ${ancha() ? `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100, según otra IA. Con 256 comienzos más variados, los flojos bajan del 57 al 16 %. Lo peor, las bicicletas.` : `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100.`}`,
           tabla: tabI,
         });
       }
@@ -2214,18 +2222,23 @@
           ia: 'dibujo',
           id: 'aprende-dibujo',
           t: 'Así aprendió a dibujar.',
-          p: `El mismo encargo en varios momentos de su entrenamiento, siempre al primer intento y con el mismo azar. ${ancha() ? 'Las dos últimas columnas son antes y después de practicar con sus propios dibujos.' : 'La última columna, después de practicar con sus propios dibujos.'}`,
+          p: `El mismo encargo en varios momentos de su entrenamiento, al primer intento y con el mismo azar. ${AP.elige ? `La última columna es como trabaja aquí: empieza ${num(AP.elige.intentos)} y enseña el que cree mejor.` : 'La última columna, después de practicar con sus propios dibujos.'}`,
           forma(z, st) {
-            const mo = z.grande
-                ? AP.momentos
-                : [1, 2, 4, 7].map((q) => AP.momentos[q]).filter(Boolean),
+            const EL = AP.elige,
+              mo = [
+                ...(z.grande
+                  ? AP.momentos
+                  : (EL ? [1, 4, 7] : [1, 2, 4, 7]).map((q) => AP.momentos[q]).filter(Boolean)),
+                ...(EL ? [EL] : []),
+              ],
               cl = AP.clases,
               iz = z.grande ? 110 : 58,
-              W = (z.x1 - z.x0 - iz - (z.grande ? 80 : 0)) / mo.length,
+              hu = EL ? (z.grande ? 22 : 8) : 0,
+              W = (z.x1 - z.x0 - iz - hu - (z.grande ? (EL ? 30 : 80) : 0)) / mo.length,
               H = (z.y1 - z.y0 - (z.grande ? 26 : 22)) / cl.length,
               la = Math.min(W * 0.8, H * (z.grande ? 0.86 : 0.82));
             let i = 0;
-            st.m = mo.map((m, j) => [z.x0 + iz + W * (j + 0.5), m.dibujos]);
+            st.m = mo.map((m, j) => [z.x0 + iz + W * (j + 0.5) + (m === EL ? hu : 0), m.dibujos]);
             st.c = cl.map((c, f) => [z.y0 + (z.grande ? 26 : 22) + H * (f + 0.5), I.nombres[c]]);
             mo.forEach((m, j) =>
               cl.forEach((c, f) => {
@@ -2277,9 +2290,13 @@
                   txt(
                     x,
                     z.y0 + (z.grande ? 6 : 8),
-                    n >= 1e6
-                      ? `${num(n / 1e6, 1)} ${z.grande && (st.m[1]?.[0] ?? 999) - st.m[0][0] > 132 ? (num(n / 1e6, 1) === '1' ? 'millón' : 'millones') : 'mill.'}`
-                      : num(n),
+                    n === undefined
+                      ? z.grande
+                        ? `elige entre ${num(AP.elige.intentos)}`
+                        : 'elige'
+                      : n >= 1e6
+                        ? `${num(n / 1e6, 1)} ${z.grande && (st.m[1]?.[0] ?? 999) - st.m[0][0] > 132 ? (num(n / 1e6, 1) === '1' ? 'millón' : 'millones') : 'mill.'}`
+                        : num(n),
                     { a: 'middle', c: z.grande ? 'g' : '' },
                   ),
                 )
@@ -2292,7 +2309,7 @@
               (z.grande ? txt(z.x0, z.y0 + 6, 'ha visto') : '')
             );
           },
-          pie: `Arriba, cuántos dibujos había visto. Hasta ${num(AP.momentos[4].dibujos)}, salen de repetir su entrenamiento con las mismas órdenes; después, son de esta red.`,
+          pie: `Arriba, cuántos dibujos había visto. Hasta ${num(AP.momentos[4].dibujos)}, salen de repetir su entrenamiento con las mismas órdenes; después, son de esta red.${AP.elige && ancha() ? ` Entre ${num(AP.momentos[6].dibujos / 1e6, 1)} y ${num(AP.momentos[7].dibujos / 1e6, 1)} millones, practicó con los suyos.` : ''}`,
           tabla: () =>
             tabI() + (AP.nota ? `<h4>De dónde salen los momentos</h4><p>${esc(AP.nota)}</p>` : ''),
         });
@@ -2593,7 +2610,7 @@
               )
               .join('');
           },
-          pie: `La regla hace la jugada que menos sitio le deja a la presa.${RI && RE !== RI ? ` Con una parecida, imaginar no ayuda: ${RI.gana}.` : ''}${RP ? ` Otras tres redes con la misma receta ganan ${RP.imaginando.slice(0, -1).join(', ')} y ${RP.imaginando.at(-1)}. En otros 30 mundos, esta gana 477 de 480.` : ''}`,
+          pie: `La regla hace la jugada que menos sitio le deja a la presa.${RI && RE !== RI ? ` Con otras dos parecidas, imaginar no ayuda: ${RI.gana} y 462.` : ''}${RP ? ` Otras tres redes con la misma receta ganan ${RP.imaginando.slice(0, -1).join(', ')} y ${RP.imaginando.at(-1)}. En otros 30 mundos, esta gana 477 de 480.` : ''}`,
           tabla: tabD,
         });
       }

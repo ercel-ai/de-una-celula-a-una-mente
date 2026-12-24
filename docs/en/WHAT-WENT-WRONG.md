@@ -22,9 +22,9 @@ The search could not tell getting closer from passing through the same place aga
 
 ## "Brute force wins no games" was not true
 
-The first version of this repository said that searching without the network won nothing. What had been measured was searching with a network of random numbers, which only adds noise. With a hand-written rule in its place, the same search wins 440 of the 480 games.
+The first version of this repository said that searching without the network won nothing. What had been measured was searching with a network of random numbers, which only adds noise. With a hand-written rule in its place, the same search wins 440 of the 480 games. And that rule lacked something the network did have: saying which moves to look at first. It was already programmed and we did not report what it gave until a judge found it: 462.
 
-And that was not the best rival either. A similar rule with no search, which picks in one go the joint move that takes the most ground from the prey, wins 464. Searching with it makes it worse. The network still wins more, 479, and faster. But that is the difference, not all or nothing.
+And that was not the best rival either. A similar rule with no search, which picks in one go the joint move that takes the most ground from the prey, wins 464. Searching with it does not make it better. The network still wins more, 479, and faster. But that is the difference, not all or nothing.
 
 The lesson: before saying that something is essential, put in its place the best cheap substitute we can think of, not noise.
 
@@ -60,13 +60,15 @@ Instead of telling it another way, we changed the problem: only the centre knows
 
 The first version, complete: `cuerpo/entrenamiento/version1/`. The measurements: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
 
-## Walking did not need a network, nor did getting up
+## Walking did not need a network, nor did getting up or putting itself back together
 
 A critic suggested comparing the walker with a hand-written gait. The first one, with 13 numbers, walked on flat ground as well as the network, but half of its bodies stopped when they lost a leg, and it looked as if the network won there. It was not fair: that gait had never practised with a leg missing, and the network had. Allowed to practise the same things, it copes just as well or better. With 18 numbers and asked to stay upright, it goes at 1.04 metres per second against 0.90 on flat ground, and at 1.00 against 0.76 just after losing a leg.
 
 Then we said that what it had going for it was getting up, and we were wrong twice more. First, in the measuring: counting only speed, a gait that had practised tipped over tied with the network, 186 against 187 out of 192, because it moved along on its back. Requiring it to be upright as well, it was 8 against 184, and the best of the gaits, 27. Second, in the comparing: another reviewer saw that those 27 only started tilted, and that the upright gait had never practised tipped over. Allowed to practise the same, it gets up 171 times out of 192 with its 18 numbers, although it then gets stuck on hills. And with two gaits that take turns, one while upright and the other while the body is tipped over, it is 189, without losing any of the walking it already had. The network, 184.
 
-What is left of the network is how it does it. The gaits are given a shared clock, the heading in every leg and which ones are missing. The network walks and gets up with none of that, with the same numbers in every part, and if it is taken apart it puts itself back together. That is what we say about it.
+Putting itself back together was left, and we wrote that we had not tried it with a formula. An AI judge tried it: 98 out of 100. Searching its numbers properly, it is 100 out of 100, the same as the network. It takes longer, a median of 9.6 seconds against 6.7.
+
+What is left of the network is how it does it. The formulas are given a shared clock, the heading in every leg and which ones are missing. The network walks, gets up and puts itself back together with none of that, with the same numbers in every part. That is what we say about it.
 
 The programs and the measurements: `cuerpo/entrenamiento/controles/`.
 
@@ -98,7 +100,7 @@ Records: `dibujo/registros/entrenamiento/ritmo/2/`. The programs: `dibujo/fuente
 
 From half a drawing, the first drawing network was right 54.5% of the time among 256 things, and we took that as good enough. But what people see on the page is what it draws. Looked at without saying whose they were, six out of ten of its endings came out weak: parts in the wrong place, wheels crossed. The exam measured guessing, which is the easy thing to measure.
 
-It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, marked 39,552 drawings in four batches. Another network learned to mark like them and, with the first two, scored the 20.2 million drawings used for learning. The new one was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared by another session that did not train it and before the network existed, weak drawings drop from 60% to 7%. In the comparison run by the session that trained it, with 256 beginnings by people, they drop less, from 57% to 16%, and seven drawings that used to come out well now come out weak.
+It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, marked 39,552 drawings in four batches. Another network learned to mark like them and, with the first two, scored the 20.2 million drawings used for learning. The new one was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared by another session that did not train it and before the network existed, weak drawings drop from 60% to 7%. In the comparison run by the session that trained it, with 256 beginnings by people, they drop less, from 57% to 16%, and seven of the 87 that used to come out well now come out weak.
 
 Three things this does not fix. Being recognised is still a tie, 90.6% and 92.2%. Bicycles still come out badly. And those who guided it and those who judge it are AI reviewers of the same kind: they may like it because it is like them.
 
@@ -108,7 +110,7 @@ Raw data: `resultados/a-ciegas/` and `dibujo/registros/noche/`.
 
 The new network gives itself a mark. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. Sometimes it chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
 
-Later, with the rule already closed, we ran the test that was missing: the same network, choosing like the first one, with no mark and keeping the one it recognises best out of 32. It reaches 89.6%. Giving itself a mark does not get it recognised more. What improves is what the AI reviewers say: they prefer the drawings of the new rule 309 times out of 380. Those are two different things, and we came close to telling them as one.
+Later, with the rule already closed, we ran the test that was missing: the same network, choosing like the first one, with no mark and keeping the one it recognises best out of 32. It reaches 89.6%. With the mark it is recognised less than with that rule. What improves is what the AI reviewers say: in the blind test, which has other drawings, they prefer those of the new rule 309 times out of 380. Those are two different things, and an earlier version of this repository told them as one.
 
 Logs: `dibujo/registros/noche/juez/`.
 

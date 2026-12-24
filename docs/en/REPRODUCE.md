@@ -19,7 +19,7 @@ On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 ## Full exams
 
-Each group that begins with `cd` or `mkdir salida` starts at the root of the repository. The three that come after the hunter's go on from its folder, `decide/entrenamiento`.
+Each group that begins with `cd` or `mkdir salida` starts at the root of the repository. The three that come after the hunter's go on from its folder, `decide/entrenamiento`. The picture judge's, after the drawer's, goes on from `salida`.
 
 ```
 # The writer: 2,304 wounds (a few minutes)
@@ -30,6 +30,7 @@ g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp examen.cpp -o e
 # The walker: 192 bodies per case (a minute and a half). mide_todo.sh repeats every measurement
 cd cuerpo/entrenamiento && ./compila.sh
 node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_examen.json   # identical
+controles/montarse/examina.sh pata   # putting itself back together with a formula, no network
 
 # The hunter: 480 games against the perfect prey (about 8 minutes)
 cd decide/entrenamiento
@@ -40,8 +41,8 @@ for s in 424201 424202 424203; do ./medir salida 10 16 $s pesos.bin:1200 pesos.b
 # The same with hand-written rules instead of the network: with no search and with 1,200 futures (about 5 minutes)
 mkdir -p a-mano; for s in 424201 424202 424203; do ./medir a-mano 10 16 $s mano:0:1:.6 mano:1200:1:1; done
 
-# And the network treated like the rule: all three at once, looking a single move ahead (about 3 minutes)
-../../resultados/un-paso/mide.sh a-mano
+# And mixing the network and the rule, and the network treated like the rule: all three at once, looking a single move ahead (a quarter of an hour)
+mkdir -p rivales && ../../resultados/rivales/mide.sh rivales
 
 # And with what runs on the page, WebAssembly and rounded numbers
 mkdir -p web && cp ../*.js web/
@@ -52,7 +53,8 @@ mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
 for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # says nothing: they are identical
 
-# The picture judge, another network that only sees the finished drawing: how many it recognises, whichever way one is chosen (half a minute, needs numpy)
+# The picture judge, another network that only sees the finished drawing: how many it recognises, whichever way one is chosen (half a minute, needs numpy and a C compiler).
+# RESULTS.md was measured with PyTorch in 16 bits; here, in 32, one or two pictures per row change: 82.2 instead of 82 with 32 attempts, 80.0 instead of 80.1 for the ones by people.
 python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 ```
 

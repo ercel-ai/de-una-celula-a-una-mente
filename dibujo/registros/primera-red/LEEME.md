@@ -7,7 +7,7 @@ La que llevó la obra el 23 de diciembre de 2026, hasta que esa noche se entren�
 | `pesos.js`, `motor.js` | la red y su motor, como iban en la página |
 | `pesos-completos.bin` | los pesos sin redondear |
 | `datos.js` | las cifras que enseñaba la página |
-| `programas/` | los programas que hoy, con el mismo nombre, hacen otra cosa para la red nueva |
+| `programas/` | los programas de la primera red: tres que hoy, con el mismo nombre, hacen otra cosa para la nueva, y `barre.py`, que ya no se usa |
 
 Un transformer de 6 capas y 192 de ancho, 2.570.827 números. Desde cero, 78 minutos y 6,2 millones de dibujos vistos, sin notas ni práctica. Sus registros están en `../entrenamiento/`, `../examen/` y `../juez/`, y se explican en [`../ORDENES.md`](../ORDENES.md).
 

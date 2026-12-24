@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { avx512, carpeta, datos, hay, lanza, RAIZ, ruta, texto } from './comun.mjs';
+import { avx512, carpeta, datos, hay, lanza, partidas, RAIZ, ruta, texto } from './comun.mjs';
 
 for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   test(`docs/ está al día con los datos (${f})`, () => {
@@ -13,7 +13,7 @@ for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   });
 
 test('los enlaces de los documentos llevan a algún sitio', () => {
-  const docs = fs.globSync('{*.md,docs/*.md,docs/en/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md}', { cwd: RAIZ });
+  const docs = fs.globSync('{*.md,docs/*.md,docs/en/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md,resultados/*/*.md,cuerpo/entrenamiento/controles/*/*.md}', { cwd: RAIZ });
   assert.ok(docs.length > 8);
   for (const d of docs)
     for (const [, a] of texto(d).matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g))
@@ -40,6 +40,19 @@ for (const [es, en] of PAREJAS)
     const t = [es].flat().map((f) => texto(f)).join('\n');
     assert.deepEqual(cifras(texto(en), true), cifras(t));
   });
+
+test('las tablas de los rivales y de la fórmula dicen lo que hay en sus partidas y en sus medidas', () => {
+  const es = (x) => x.toFixed(1).replace('.', ',');
+  const r = { ...partidas('decide/entrenamiento/medidas/examen'), ...partidas('decide/entrenamiento/medidas/mano'), ...partidas('resultados/rivales') };
+  const caza = ['mano:1200:1:1', 'valora:pesos.bin:1200', 'mano:1200:1:.6:5', 'prefiere:pesos.bin:1200:1:1', 's2.bin:1200', 'mano:0:1:.6', 'uno:pesos.bin', 'mano2:1:.6'];
+  const filas = [...texto('resultados/rivales/LEEME.md').matchAll(/\| \**(\d+)\** \| ([\d,]+) \|$/gm)].map((m) => `${m[1]} ${m[2]}`);
+  assert.deepEqual(filas, caza.map((c) => `${r[c].gana} ${es(r[c].segundos)}`));
+  const leeme = texto('cuerpo/entrenamiento/controles/montarse/LEEME.md').replaceAll('*', '');
+  for (const [quien, f] of [['La fórmula', 'pata'], ['La red', 'red']]) {
+    const m = ['desmontada', 'arrancada'].map((q) => JSON.parse(texto(`cuerpo/entrenamiento/controles/montarse/medidas/${f}-${q}.json`)));
+    assert.ok(leeme.includes(`| ${quien} | ${m.map((x) => `${x.bien} de ${x.total} | ${es(x.mediana)} | ${es(x.max)}`).join(' | ')} |`), quien);
+  }
+});
 
 test('la que caza: su datos.js sale otra vez, igual, de las partidas guardadas', () => {
   const d = carpeta();

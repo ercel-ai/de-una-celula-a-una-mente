@@ -12,6 +12,8 @@ export const RAIZ = path.resolve(import.meta.dirname, '..');
 export const ruta = (...p) => path.join(RAIZ, ...p);
 export const lee = (p) => fs.readFileSync(ruta(p));
 export const texto = (p) => fs.readFileSync(ruta(p), 'utf8');
+/** Algunas carpetas en la nube añaden a las imágenes un sello de procedencia, distinto en cada una. No cuenta como cambio. */
+export const sinSello = (t) => t.replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace(/ xmlns:c2pa="[^"]*"/, '');
 
 /** Ejecuta un fichero de la página (`const RED=…`) y devuelve la constante que declara. */
 export const constante = (fichero, nombre) =>

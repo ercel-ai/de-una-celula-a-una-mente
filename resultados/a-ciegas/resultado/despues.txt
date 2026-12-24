@@ -3,8 +3,10 @@ Sin persona-caracol: 124 parejas, eligen la nueva 347 de 372, flojos del 60 al 7
 Comienzos de cosas que la página nueva multiplica por 2,5: 24 de 32
 Parejas en que las dos redes dibujan cosas distintas: 59 de 128
 Las que dibujan la misma cosa: 69 parejas, eligen la nueva 195 de 207, flojos del 55 al 10 %
+Sin multiplicar nada a mano, la nueva dibujaría otra cosa en 18 de 128. Dando por perdidas esas parejas y por flojos esos dibujos: 314 de 384, flojos el 20 %
 Los flojos de la nueva: bicicleta 7, perro 1, gato 1
 Parejas en que los tres revisores dicen lo mismo: 120 de 128
 Sorteando otra vez los 32 comienzos, 95 de cada 100 veces: la eligen entre el 89 y el 97 %; flojos, entre el 1 y el 16 %
 La red nueva contra la primera, las dos con la regla de antes: 308 de 383, y 1 iguales
 La regla nueva contra la de antes, las dos con la red nueva: 309 de 380, y 4 iguales
+Las dos reglas dibujan la misma cosa en 88 de 128 parejas. En esas, la nueva: 208 de 260, y 4 iguales
