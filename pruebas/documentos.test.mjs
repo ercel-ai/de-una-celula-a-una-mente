@@ -290,7 +290,8 @@ test('la que escribe: sus cifras salen otra vez, iguales, de los 2.304 casos gua
   const repuesto = (filas) => media(filas.map((f) => +f.repuesto).filter((v) => v >= 0));
   redes.forEach(({ en, recien }, i) => {
     const [curada, final] = [en('A', 200), en('A', 2000)];
-    // la página da para las cuatro el parecido recién herida de la primera: las otras van de 0,590 a 0,598
+    // la página da para las cuatro el parecido recién herida de la primera: las otras van de 0,590
+    // a 0,598
     const { que, recienHerida, ...dice } = D.cuatro[i];
     const quedo = media(recien.map((f) => +f.base_parecido));
     assert.ok(Math.abs(recienHerida - quedo) < (i ? 0.01 : 0.00055), `${que}: herida, ${quedo}`);

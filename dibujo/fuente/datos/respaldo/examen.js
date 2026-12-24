@@ -1,30 +1,21 @@
 // Examen grande: 25.600 dibujos no vistos, 100 por clase, con los pesos de 6 bits y el motor de la
-// página
-const C = require('./comun.js'),
-  fs = require('fs'),
-  [pa, de] = process.argv.slice(2).map(Number),
-  { m } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js'),
-  F = [0.15, 0.25, 0.5, 0.75, 1],
-  o = [];
-C.examen().forEach((d, i) => {
-  if (i % de !== pa) return;
-  const f = C.coloca(d.X, d.P).slice(0, 159);
-  m.prefijo(Float32Array.from(f.flat()));
-  const ac = C.largos(f),
-    t = ac[ac.length - 1],
-    r = [i, d.c];
-  for (const x of F) {
-    const k = ac.findIndex((v) => v >= x * t - 1e-6),
-      q = m.probs(k + 1);
-    let s = q[d.c],
-      n = 0,
-      b = 0;
-    for (let j = 0; j < 256; j++) {
-      if (q[j] > s) n++;
-      if (q[j] > q[b]) b = j;
-    }
-    r.push(n, b, +q[b].toFixed(3));
-  }
-  o.push(r);
+// página.
+//
+//   node examen.js parte de
+//
+// Hace uno de cada `de` dibujos, desde `parte`: así se reparte entre varios procesos. PESOS
+// (variable de entorno): sin decirlo, los de la página. Deja ex<parte>.json donde se lance: por
+// dibujo, su número, su clase y, con el 15, 25, 50, 75 y 100 % de lo pintado, tres cifras: cuántas
+// clases ve más probables que la buena, cuál dice y con qué seguridad. Las juntan junta.py y
+// muestra.js.
+const fs = require('fs');
+const C = require('./comun.js');
+
+const [parte, de] = process.argv.slice(2).map(Number);
+const { m } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js');
+
+const sale = [];
+C.examen().forEach((dibujo, i) => {
+  if (i % de === parte) sale.push([i, dibujo.c, ...C.examina(m, dibujo)]);
 });
-fs.writeFileSync(`ex${pa}.json`, JSON.stringify(o));
+fs.writeFileSync(`ex${parte}.json`, JSON.stringify(sale));

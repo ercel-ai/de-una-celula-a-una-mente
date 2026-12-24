@@ -1,106 +1,84 @@
-// Como termina.js con la red que se pone nota: de 48 intentos por arranque guarda cuatro (el que
-// elegiría, uno de los ocho mejores y dos al azar)
-const C = require('../datosweb2/comun.js'),
-  fs = require('fs'),
-  [fe, fs_, pes] = process.argv.slice(2, 5),
-  [pa, de, TE = 0.62, K = 48] = process.argv.slice(5).map(Number),
-  { m } = C.abre(pes, 48);
-let g = 7919 * (pa + 1) + K + (+process.env.SEM || 0);
-const az = () => {
-  g = (Math.imul(g, 1664525) + 1013904223) >>> 0;
-  return g / 4294967296;
-};
-const A = JSON.parse(fs.readFileSync(fe, 'utf8')),
-  sal = [];
-A.forEach((a, ia) => {
-  if (ia % de !== pa || a.t !== 'red') return;
-  m.prefijo(Float32Array.from(a.b.flat()));
-  const pr = m.probs().slice(),
-    o = [...pr.keys()]
-      .sort((x, y) => pr[y] - pr[x])
-      .slice(0, 8)
-      .filter((c, k, l) => pr[c] > pr[l[0]] * 0.3);
-  let s = 0;
-  for (const c of o) s += pr[c];
-  let u = az() * s,
-    c = o[0];
-  for (const x of o) {
-    u -= pr[x];
-    if (u <= 0) {
-      c = x;
-      break;
-    }
+// Como termina.js, con la red que se pone nota. De cada comienzo guarda cinco finales: el que
+// enseñaría la página, con su búsqueda, y cuatro de K intentos sueltos: el de mejor nota, uno de
+// los siete siguientes y dos al azar.
+//
+//   node termina2.js ar3.json tg0.json pesos.js parte de [temp=.62] [K=48]
+//   SOLOB=1: solo el de la búsqueda. SEM=1: sortea de otra manera la clase y cuáles guarda; las
+//   semillas de los dibujos no cambian
+//
+// De cada final: a, qué comienzo; k, de 0 a 3, o 9 el de la búsqueda; c, la clase; b, los puntos
+// del comienzo; p, los que añade; n, la nota que se pone la red, y puesto, el que ocupa por nota
+// entre los intentos, desde el 0, o -1 el de la búsqueda.
+const C = require('../datosweb2/comun.js');
+const fs = require('fs');
+
+const [entrada, salida, pesos] = process.argv.slice(2, 5);
+const [parte, de, temperatura = C.TEMPERATURA, K = 48] = process.argv.slice(5).map(Number);
+const soloBusqueda = !!process.env.SOLOB;
+const PARTE_DE_VERDAD = 0.4; // de las veces, la clase es la que dibujaba la persona
+const MAX_PUNTOS = 150;
+const MIN_INTENTOS = 12; // con menos intentos que valgan, el comienzo se salta
+
+const { m: motor, Motor } = C.abre(pesos, 48);
+const azar = C.azar(7919 * (parte + 1) + K + (+process.env.SEM || 0));
+const cabe = (comienzo, puntos) => comienzo.b.length + puntos.length <= MAX_PUNTOS;
+
+// Los intentos que han acabado y caben, de mejor a peor nota
+function intentos(comienzo, i, clase) {
+  const encargos = Array.from({ length: K }, (_, k) => ({
+    clase,
+    semilla: C.semilla(i * 977 + k * 40503 + 1),
+    temp: temperatura,
+  }));
+  return C.dibuja(motor, encargos)
+    .filter(({ puntos, nota }) => puntos.length && cabe(comienzo, puntos) && nota > -9)
+    .sort((x, y) => y.nota - x.nota);
+}
+
+// Qué puestos se guardan. Gasta azar aunque no haya intentos: de eso dependen los siguientes
+function sorteaPuestos(cuantos) {
+  const puestos = [0, 1 + ((azar() * 7) | 0)];
+  while (cuantos && puestos.length < 4) {
+    const puesto = (azar() * cuantos) | 0;
+    if (!puestos.includes(puesto)) puestos.push(puesto);
   }
-  if (a.c >= 0 && az() < 0.4) c = a.c;
-  const h = {},
-    r = [...Array(K)].map(() => ({ p: [], q: -9 }));
-  let q = 0;
-  for (;;) {
-    while (!process.env.SOLOB && q < K) {
-      const s = m.nace({
-        clase: c,
-        semilla: ((ia * 977 + q * 40503 + 1) * 2654435761) >>> 0,
-        temp: TE,
-      });
-      if (s < 0) break;
-      h[s] = q++;
-    }
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) {
-      const v = r[h[S[x]]];
-      if (S[x + 5] === 1) v.q = S[x + 1];
-      else v.p.push([+S[x + 1].toFixed(1), +S[x + 2].toFixed(1), S[x + 3]]);
-    }
-  }
-  const l = r
-    .filter((v) => v.p.length && a.b.length + v.p.length <= 150 && v.q > -9)
-    .sort((x, y) => y.q - x.q);
-  if (process.env.SOLOB) l.length = 0;
-  else if (l.length < 12) return;
-  const e = [0, 1 + ((az() * 7) | 0)];
-  while (l.length && e.length < 4) {
-    const j = (az() * l.length) | 0;
-    if (!e.includes(j)) e.push(j);
-  }
-  // y el que saldría en la página, con la búsqueda
-  const ul = a.b[a.b.length - 1],
-    M = m.constructor;
-  let al = 0;
-  for (let i = 1; i < a.b.length; i++)
-    if (!a.b[i][2]) al += Math.hypot(a.b[i][0] - a.b[i - 1][0], a.b[i][1] - a.b[i - 1][1]);
-  const bu = new M.Busca(m, {
-    clase: c,
-    semilla: ia * 977 + 5,
-    temp: TE,
-    n: 32,
-    desde: ul,
-    minimo: Math.min(150, Math.max(30, 190 - 0.4 * al)) * 0.2,
-  });
-  while (bu.vivos.size) {
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) bu.recibe(S[x], S[x + 1], S[x + 2], S[x + 3], S[x + 5]);
-    bu.criba();
-  }
-  const w = bu.mejor();
-  if (w.nota > -9 && a.b.length + w.pts.length <= 150)
-    sal.push({
+  return puestos;
+}
+
+const finales = [];
+JSON.parse(fs.readFileSync(entrada, 'utf8')).forEach((comienzo, i) => {
+  if (i % de !== parte || comienzo.t !== 'red') return;
+  C.lee(motor, comienzo.b);
+  let clase = C.sorteaClase(motor.probs().slice(), azar);
+  if (comienzo.c >= 0 && azar() < PARTE_DE_VERDAD) clase = comienzo.c;
+  const guarda = (k, puntos, nota, puesto) =>
+    finales.push({
       t: 'red',
-      a: ia,
-      k: 9,
-      c,
-      b: a.b,
-      p: w.pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1), p[2]]),
-      n: +w.nota.toFixed(4),
-      puesto: -1,
+      a: i,
+      k,
+      c: clase,
+      b: comienzo.b,
+      p: C.redondea(puntos),
+      n: +nota.toFixed(4),
+      puesto,
     });
-  if (l.length)
-    e.forEach((j, k) =>
-      sal.push({ t: 'red', a: ia, k, c, b: a.b, p: l[j].p, n: +l[j].q.toFixed(4), puesto: j }),
-    );
+
+  const sueltos = soloBusqueda ? [] : intentos(comienzo, i, clase);
+  if (!soloBusqueda && sueltos.length < MIN_INTENTOS) return;
+  const puestos = sorteaPuestos(sueltos.length);
+
+  const busca = C.busca(motor, Motor, {
+    clase,
+    semilla: i * 977 + 5,
+    temp: temperatura,
+    n: 32,
+    desde: comienzo.b.at(-1),
+    minimo: C.umbral(comienzo.b) * 0.2,
+  });
+  const mejor = busca.mejor();
+  if (mejor.nota > -9 && cabe(comienzo, mejor.pts)) guarda(9, mejor.pts, mejor.nota, -1);
+  if (sueltos.length)
+    puestos.forEach((puesto, k) => guarda(k, sueltos[puesto].puntos, sueltos[puesto].nota, puesto));
 });
-fs.writeFileSync(fs_, JSON.stringify(sal));
-console.log(pa, sal.length);
+fs.writeFileSync(salida, JSON.stringify(finales));
+console.log(parte, finales.length);

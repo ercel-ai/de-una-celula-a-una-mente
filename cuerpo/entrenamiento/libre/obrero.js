@@ -29,7 +29,7 @@ function OBRERO() {
   //   numero, obreros   qué obrero es y cuántos hay
   //   manada            cuántas criaturas lleva
   //   semilla           de sus sorteos
-  //   area              cuánto se separan los anillos en los que nace la manada
+  //   area              cuánto suelo le toca a cada una al nacer: metros cuadrados, partidos por pi
   //   radio             a qué distancia de ella se quedan atrás, y reaparecen por delante
   //   claro             el hueco que le dejan
   //   caidas            qué parte nace volcada
@@ -43,7 +43,7 @@ function OBRERO() {
   //   iman              desde qué distancia se unen
   //   vuelve            a los cuántos segundos va ella a su encuentro
   //   espera            a qué distancia se para a esperarlas
-  //   tiron             cuánto hay que estirar una para arrancarla
+  //   tiron             cuánto hay que estirar una para arrancarla, pasados los primeros 22 cm
   let cfg;
 
   // ---------- los motores y su memoria ----------
@@ -58,7 +58,7 @@ function OBRERO() {
   let enMarcha = false;
   let previsto = 0; // cuándo toca la siguiente decisión, en milisegundos
   let temporizador = 0;
-  let retraso = 0; // cuántas veces seguidas no ha dado tiempo
+  let retraso = 0; // cuántas veces no ha dado tiempo; cuando sí da, va bajando
   let gasto = 0; // milisegundos que cuesta una decisión, de media
 
   // ---------- los mandos ----------
@@ -72,7 +72,7 @@ function OBRERO() {
   let hielo = 0;
   let gravedad = 9.81;
   let cables = 1; // -1: los de las rodillas, cruzados
-  let quietas = false;
+  let quietas = false; // la manada, sin ir a ningún sitio
   // Con ayuda, a la que se atasca se la empuja y el imán alcanza más pasados nueve segundos. Sin
   // ella, como en el examen, nada de eso
   let ayuda = true;
@@ -86,7 +86,7 @@ function OBRERO() {
     numero: 0, // cambia cada vez que nace o que se le pide otro cuerpo
     ve: 0, // qué centro ve la luz
     sueltaDesde: new Float64Array(MAXP).fill(-1), // de cada pata, cuándo se soltó; -1, unida
-    masLejos: new Float64Array(MAXP), // de cada pata suelta, lo más que se ha alejado de su centro
+    masLejos: new Float64Array(MAXP), // de cada pata suelta, lo más que se ha alejado de su destino
     cupo: [], // cuántas patas le tocan a cada centro
     tregua: 0, // en vez de cfg.tregua, cuando se ha desmontado entera
     piezaCogida: -1, // por el dedo
@@ -105,11 +105,13 @@ function OBRERO() {
   let nManada = 0;
   // de cada una: dónde está, qué velocidad se le pide, su tamaño y por dónde va su vaivén
   let manadaX, manadaY, manadaVel, manadaTam, manadaFase;
-  let formas; // y sus medidas, para dibujarla: ver prepara()
+  let formas; // y sus medidas, para dibujarla: ver naceEnLaManada()
   let salto; // 1 en las que acaban de reaparecer en otro sitio
   let otros = new Float32Array(0); // las de los demás obreros: x, y, tamaño de cada una
 
-  let avisos = []; // lo que ha pasado desde el último cuadro
+  // Lo que ha pasado desde el último cuadro. De cada cosa: q, qué; pata, cuál, o b, qué pieza; p,
+  // dónde; n, hacia dónde; y f, con cuánta fuerza
+  let avisos = [];
   const libres = []; // memoria que la página ya ha devuelto
 
   let estadoAzar = 12345;
@@ -121,7 +123,7 @@ function OBRERO() {
   };
 
   // ---------- dónde está cada pieza ----------
-  // dónde empieza el primer centro de una criatura de la manada en piezasManada
+  // dónde empieza una criatura de la manada en piezasManada: lo primero es su centro
   const sitioManada = (lote, k) => (lote * 4 + k) * PIEZAS_MANADA * POR_PIEZA;
   // y de ella: posición de una pieza, y de uno de sus extremos (-1, el de dentro; 1, el de fuera)
   const posElla = (pieza) => {
@@ -581,7 +583,8 @@ function OBRERO() {
     }
     return mejor;
   }
-  // Une la pata i a un centro por el hueco libre que le queda más a mano. punto: por dónde llega
+  // Une la pata i a un centro por el hueco libre que le queda más a mano. punto: por dónde llega;
+  // pieza: qué pieza es ese centro
   function engancha(i, punto, pieza) {
     const { arbol, cuerpo } = ella;
     const pata = cuerpo.p[i];
@@ -679,7 +682,7 @@ function OBRERO() {
 
   // ---------- la manada: andar ----------
   // La manada, repartida en casillas de 2,2 metros, para encontrar pronto a las vecinas. Las de los
-  // demás obreros van con números negativos: -1, -2...
+  // demás obreros van con números negativos: -1 menos su sitio en 'otros', es decir -1, -4, -7...
   const CASILLA = 2.2;
   function ponEnCasillas() {
     const casillas = new Map();
@@ -794,10 +797,10 @@ function OBRERO() {
 
       manadaFase[m] += DT * 6;
       const vaiven = 0.35 * Math.sin(manadaFase[m] * 0.21 + m);
-      const co = Math.cos(vaiven);
-      const se = Math.sin(vaiven);
-      const vx = rumboX * rapidez * co - rumboY * rapidez * se + aparta[0] * 1.5;
-      const vy = rumboY * rapidez * co + rumboX * rapidez * se + aparta[1] * 1.5;
+      const coseno = Math.cos(vaiven);
+      const seno = Math.sin(vaiven);
+      const vx = rumboX * rapidez * coseno - rumboY * rapidez * seno + aparta[0] * 1.5;
+      const vy = rumboY * rapidez * coseno + rumboX * rapidez * seno + aparta[1] * 1.5;
       const v = Math.hypot(vx, vy);
       manadaVel[m] = v < 0.12 ? 0 : Math.min(1.2, v);
       const seMueve = v > 1e-4;
@@ -1022,7 +1025,8 @@ function OBRERO() {
   // Los que quedan por dar. De cada uno: cuando, en qué momento; lote y k, a quién (lote -1, a
   // ella); y una de estas tres cosas:
   //   dx, dy, fuerza          un golpe hacia ese lado, en metros por segundo
-  //   dx, dy, fuerza, giro    un empujón que además la hace girar
+  //   dx, dy, fuerza, giro    un empujón hacia arriba que la hace girar en torno a (dx, dy), en
+  //                           radianes por segundo
   //   rueda (1 o -1)          a un cuerpo largo se le da la vuelta sobre su eje
   let golpes = [];
   // Una onda que sale de un punto a 14 metros por segundo y tira lo que encuentra
@@ -1046,8 +1050,8 @@ function OBRERO() {
     if (cfg.prota) alcanza(-1, 0);
   }
 
-  // La que lleva unos segundos sin moverse aunque quiera ir a algún sitio recibe un empujoncito y
-  // lo vuelve a intentar.
+  // La que quiere ir a algún sitio y lleva unos segundos con el cuerpo en el suelo, sin avanzar,
+  // recibe un empujoncito y lo vuelve a intentar.
   // ultimos: dónde y cuándo se movió cada una por última vez (x, y, reloj). Primero la manada,
   // luego ella y luego sus patas sueltas
   let ultimos = null;
@@ -1082,6 +1086,7 @@ function OBRERO() {
       giro: 5.6,
     });
   }
+  // Una pata suelta que no avanza da un salto hacia el centro que la espera
   function empujaPataSiParada(pata) {
     const i = nManada + 1 + pata;
     const cadera = ella.arbol.cad[pata];
@@ -1237,36 +1242,51 @@ function OBRERO() {
       clase: cuerpo.clase || '',
     };
   };
-  // Lo de ella, en el cuadro m. Devuelve la memoria que se traspasa con él
-  function ponElla(m) {
+  // Lo de ella, en ese cuadro. Devuelve la memoria que se traspasa con él.
+  //   ella, mente      sus piezas y lo que piensan: POR_PIEZA y POR_MENTE números de cada una
+  //   suelta           de cada pata, cuándo se soltó; -1, unida
+  //   va, num, ve      su versión, su número y qué centro ve la luz; -1, todos
+  //   arbol, resumen   cómo es, solo si se ha vuelto a montar
+  //   tira             cuánto ha estirado el dedo; con 1, se arranca
+  //   suelo, version   las alturas del suelo y cuáles son, solo si han cambiado
+  function ponElla(cuadro) {
     const { n, np } = ella.arbol;
-    m.ella = piezasElla.slice(0, n * POR_PIEZA);
-    m.mente = menteElla.slice(0, n * POR_MENTE);
-    const traspasa = [m.ella.buffer, m.mente.buffer];
-    m.suelta = Array.from(ella.sueltaDesde).slice(0, np);
-    m.va = ella.version;
-    m.num = ella.numero;
-    m.ve = mandaLaOtra() ? ella.ve : -1;
+    cuadro.ella = piezasElla.slice(0, n * POR_PIEZA);
+    cuadro.mente = menteElla.slice(0, n * POR_MENTE);
+    const traspasa = [cuadro.ella.buffer, cuadro.mente.buffer];
+    cuadro.suelta = Array.from(ella.sueltaDesde).slice(0, np);
+    cuadro.va = ella.version;
+    cuadro.num = ella.numero;
+    cuadro.ve = mandaLaOtra() ? ella.ve : -1;
     if (ella.version !== arbolEnviado) {
       arbolEnviado = ella.version;
-      m.arbol = ella.arbol;
-      m.resumen = resumen();
+      cuadro.arbol = ella.arbol;
+      cuadro.resumen = resumen();
     }
-    m.tira = ella.dedo ? ella.dedo.tira || 0 : 0;
+    cuadro.tira = ella.dedo ? ella.dedo.tira || 0 : 0;
     if (versionSuelo !== versionEnviada) {
       versionEnviada = versionSuelo;
-      m.suelo = alturas.slice();
-      m.version = versionSuelo;
-      traspasa.push(m.suelo.buffer);
+      cuadro.suelo = alturas.slice();
+      cuadro.version = versionSuelo;
+      traspasa.push(cuadro.suelo.buffer);
     }
     return traspasa;
   }
+  // El cuadro que se manda a la página tras cada decisión.
+  //   n             qué obrero es
+  //   b             las piezas de la manada: POR_CRIATURA números de cada una
+  //   lotes         cuántos se mueven
+  //   gasto         milisegundos por decisión, de media
+  //   av            avisos: lo que ha pasado (brota, cae, gira, pie, rotura, union)
+  //   ops, fis      multiplicaciones de las redes y de la física desde el cuadro anterior
+  //   reloj, t      segundos de vida de este mundo; y la hora del aparato, en milisegundos
+  //   salto         1 en las que han reaparecido en otro sitio, si hay alguna
   function envia() {
     const cuantos = lotesActivos * 4 * POR_CRIATURA;
     let manada = libres.pop();
     if (!manada || manada.length < cuantos) manada = new Float32Array(lotes * 4 * POR_CRIATURA);
     manada.set(piezasManada.subarray(0, cuantos));
-    const m = {
+    const cuadro = {
       q: 'cuadro',
       n: cfg.numero,
       b: manada,
@@ -1280,13 +1300,13 @@ function OBRERO() {
     };
     cuentas = 0;
     const traspasa = [manada.buffer];
-    if (cfg.prota) traspasa.push(...ponElla(m));
+    if (cfg.prota) traspasa.push(...ponElla(cuadro));
     if (salto && salto.some((v) => v)) {
-      m.salto = salto.slice();
+      cuadro.salto = salto.slice();
       salto.fill(0);
     }
     avisos = [];
-    postMessage(m, traspasa);
+    postMessage(cuadro, traspasa);
   }
 
   // ---------- el ritmo ----------

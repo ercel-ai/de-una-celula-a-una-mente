@@ -1,87 +1,107 @@
-# Junta lo practicado en un fichero como tren.bin, ordenado por clases:  banca.py junta practica.bin p0.bin p1.bin...   y después:  banca.py elige practica.bin notas.f32 media desv
-import sys, numpy as np
+"""El banco de dibujos practicados: lo que dibujó practica.js, como lo lee el entrenador.
+
+    python3 banca.py junta r1.bin r1-0.bin r1-1.bin ...
+    python3 banca.py elige r1.bin r1.f32 media desviación
+
+junta: reúne lo que dejan varios practica.js en r1.bin, por clases y con el formato de tren.bin
+(a_bin.py), y en r1.bin.meta.npz lo demás de cada dibujo: c, la clase; a, de qué comienzo; k, qué
+intento; nb, cuántos puntos son del comienzo, y q, la nota que se puso la red.
+
+elige: lee r1.bin.meta.npz y r1.f32, la nota del maestro a cada dibujo, y reparte los finales de
+cada comienzo: la octava parte mejor es buena (1); los demás hasta la mitad, regulares (2), y el
+resto, flojos (3). Deja r1.bin.notas; r1.bin.nb, los puntos del comienzo, y r1.bin.puntos, la nota
+en un byte, de 1 a 255, contada en desviaciones desde la media.
+"""
+
+import sys
+
+import numpy as np
 
 
-def escribe(ruta, X, P, L, C):
-    nc = np.bincount(C, minlength=256)
-    n, m = len(L), len(P)
+def escribe(ruta, puntos, pluma, largos, clases):
+    """El formato de tren.bin: cabecera, dónde empieza cada clase, largos, puntos y pluma."""
+    por_clase = np.bincount(clases, minlength=256)
+    cuantos, cuantos_puntos = len(largos), len(pluma)
     with open(ruta, "wb") as f:
-        f.write(
-            b"DIB1"
-            + np.array([256], np.int32).tobytes()
-            + np.array([n, m], np.int64).tobytes()
-            + np.r_[0, np.cumsum(nc)].astype(np.int64).tobytes()
-        )
-        pl = f.tell()
-        f.write(L.astype(np.uint8).tobytes())
-        px = (pl + n + 63) // 64 * 64
-        f.write(b"\0" * (px - f.tell()))
-        f.write(X.astype(np.uint8).tobytes())
-        pp = (px + 2 * m + 63) // 64 * 64
-        f.write(b"\0" * (pp - f.tell()))
-        f.write(np.packbits(P.astype(np.uint8), bitorder="little").tobytes() + b"\0" * 64)
+
+        def rellena():
+            """Cada bloque empieza en un múltiplo de 64 bytes."""
+            f.write(bytes(-f.tell() % 64))
+
+        f.write(b"DIB1")
+        f.write(np.array([256], np.int32).tobytes())
+        f.write(np.array([cuantos, cuantos_puntos], np.int64).tobytes())
+        f.write(np.r_[0, np.cumsum(por_clase)].astype(np.int64).tobytes())
+        f.write(largos.astype(np.uint8).tobytes())
+        rellena()
+        f.write(puntos.astype(np.uint8).tobytes())
+        rellena()
+        f.write(np.packbits(pluma.astype(np.uint8), bitorder="little").tobytes() + bytes(64))
 
 
-if sys.argv[1] == "junta":
-    c = []
-    a = []
-    k = []
-    nb = []
-    n = []
-    q = []
-    tr = []
-    for h, r in enumerate(sys.argv[3:]):
-        b = np.fromfile(r, np.uint8)
-        i = 0
-        while i < len(b):
-            c.append(b[i])
-            a.append(int(b[i + 1 : i + 5].view("<u4")[0]))
-            k.append(b[i + 5])
-            nb.append(b[i + 6])
-            n.append(int(b[i + 7]))
-            q.append(b[i + 8 : i + 12].view("<f4")[0])
-            j = i + 12 + 3 * n[-1]
-            tr.append(b[i + 12 : j])
-            i = j
-    c = np.array(c, int)
-    o = np.lexsort((np.array(k), np.array(a), c))
-    T = np.concatenate([tr[i] for i in o]).reshape(-1, 3)
-    L = np.array(n)[o]
-    escribe(sys.argv[2], T[:, :2], T[:, 2], L, c[o])
+def lee_practicados(fichero):
+    """De cada dibujo: clase, comienzo, intento, puntos del comienzo, nota propia y sus puntos."""
+    datos = np.fromfile(fichero, np.uint8)
+    i = 0
+    while i < len(datos):
+        comienzo = int(datos[i + 1 : i + 5].view("<u4")[0])
+        nota = datos[i + 8 : i + 12].view("<f4")[0]
+        hasta = i + 12 + 3 * int(datos[i + 7])
+        puntos = datos[i + 12 : hasta].reshape(-1, 3)
+        yield int(datos[i]), comienzo, datos[i + 5], datos[i + 6], nota, puntos
+        i = hasta
+
+
+def junta(salida, ficheros):
+    dibujos = [dibujo for fichero in ficheros for dibujo in lee_practicados(fichero)]
+    dibujos.sort(key=lambda dibujo: dibujo[:3])  # por clase, comienzo e intento
+    clases, comienzos, intentos, del_comienzo, propias, puntos = zip(*dibujos)
+    clases = np.array(clases)
+    largos = np.array([len(p) for p in puntos])
+    todos = np.concatenate(puntos)
+    escribe(salida, todos[:, :2], todos[:, 2], largos, clases)
     np.savez(
-        sys.argv[2] + ".meta.npz",
-        c=c[o],
-        a=np.array(a)[o],
-        k=np.array(k)[o],
-        nb=np.array(nb)[o],
-        q=np.array(q)[o],
+        salida + ".meta.npz",
+        c=clases,
+        a=np.array(comienzos),
+        k=np.array(intentos),
+        nb=np.array(del_comienzo),
+        q=np.array(propias),
     )
-    print(len(o), "dibujos de", len(set(a)), "arranques")
-else:
-    z = np.load(sys.argv[2] + ".meta.npz")
-    s = np.fromfile(sys.argv[3], np.float32)
-    me, de = map(float, sys.argv[4:6])
-    assert len(s) == len(z["a"])
-    a = z["a"]
-    o = np.lexsort((-s, a))
-    ini = np.r_[True, a[o][1:] != a[o][:-1]]
-    g = np.cumsum(ini) - 1
-    pos = np.arange(len(o)) - np.nonzero(ini)[0][g]
-    K = np.bincount(g)[g]
-    no = np.full(len(o), 3, np.uint8)
-    f = pos / K
-    no[o] = np.where(f < 1 / 8, 1, np.where(f < 0.5, 2, 3))
+    print(len(dibujos), "dibujos de", len(set(comienzos)), "arranques")
+
+
+def elige(banco, fichero_notas, media, desviacion):
+    dibujos = np.load(banco + ".meta.npz")
+    comienzos, propias = dibujos["a"], dibujos["q"]
+    notas = np.fromfile(fichero_notas, np.float32)
+    assert len(notas) == len(comienzos)
+    orden = np.lexsort((-notas, comienzos))  # juntos los de cada comienzo, de mejor a peor
+    en_orden = comienzos[orden]
+    es_primero = np.r_[True, en_orden[1:] != en_orden[:-1]]
+    grupo = np.cumsum(es_primero) - 1
+    puesto = np.arange(len(orden)) - np.nonzero(es_primero)[0][grupo]
+    parte = puesto / np.bincount(grupo)[grupo]
+    marcas = np.zeros(len(orden), np.uint8)
+    marcas[orden] = np.where(parte < 1 / 8, 1, np.where(parte < 0.5, 2, 3))
     print(
         "media %.3f mejor %.3f | la elegida por la propia red %.3f, corr propia-maestro %.3f"
         % (
-            s.mean(),
-            s[o][ini].mean(),
-            s[np.lexsort((-z["q"], a))][ini].mean(),
-            np.corrcoef(z["q"], s)[0, 1],
+            notas.mean(),
+            notas[orden][es_primero].mean(),
+            notas[np.lexsort((-propias, comienzos))][es_primero].mean(),
+            np.corrcoef(propias, notas)[0, 1],
         )
     )
-    no.tofile(sys.argv[2] + ".notas")
-    z["nb"].astype(np.uint8).tofile(sys.argv[2] + ".nb")
-    (1 + np.clip((((s - me) / de + 2.5) * 254 / 5).round(), 0, 254)).astype(np.uint8).tofile(
-        sys.argv[2] + ".puntos"
-    )
+    marcas.tofile(banco + ".notas")
+    dibujos["nb"].astype(np.uint8).tofile(banco + ".nb")
+    # cinco desviaciones en 254 pasos; el 0 es, para el entrenador, «sin puntuación»
+    en_byte = 1 + np.clip((((notas - media) / desviacion + 2.5) * 254 / 5).round(), 0, 254)
+    en_byte.astype(np.uint8).tofile(banco + ".puntos")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "junta":
+        junta(sys.argv[2], sys.argv[3:])
+    else:
+        elige(sys.argv[2], sys.argv[3], *map(float, sys.argv[4:6]))

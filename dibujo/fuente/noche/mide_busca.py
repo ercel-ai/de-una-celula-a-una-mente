@@ -1,34 +1,51 @@
-# Nota del maestro (la red que aprendió de los revisores) a los finales de busca.js, por método
-import sys, json, numpy as np, torch
-from maestro import *
+"""La nota que pone el maestro a los finales de busca.js, por manera de buscar.
 
-sys.argv = [sys.argv[0]] + sys.argv[1:]
-torch.set_num_threads(2)
+    MAESTRO=m2.pt python3 mide_busca.py salida-de-busca.json
+
+Lee la salida de busca.js y el maestro (m2.pt si no se dice otro). De cada manera imprime la nota
+media y su error, cuántos finales no llegan a 1, la nota que se pone la propia red y si las dos
+van juntas (correlación).
+"""
+
+import json
 import os
+import sys
 
-d = torch.load(os.environ.get("MAESTRO", "m2.pt"), weights_only=False)
-M = Nota(d.get("d", 192))
-M.load_state_dict(d["m"], strict=False)
-M.eval()
-D = [x for x in json.load(open(sys.argv[1]))]
-for x in D:
-    x["f"] = np.array(x["b"] + x["p"], float)[:158]
-s = pasa(M, D)
-R = {}
-for x, v in zip(D, s):
-    R.setdefault(x["k"], []).append((v, x["q"], x["a"]))
-b = None
-for k, l in R.items():
-    v = np.array([t[0] for t in l])
-    b = v if b is None else b
-    print(
-        "%-9s nota %.3f ± %.3f  bajo 1: %4.1f %%  | propia %.2f corr %.2f"
-        % (
-            k,
-            v.mean(),
-            v.std() / len(v) ** 0.5,
-            100 * (v < 1).mean(),
-            np.mean([t[1] for t in l]),
-            np.corrcoef([t[1] for t in l], v)[0, 1],
+import numpy as np
+import torch
+
+from maestro import PUNTOS_AL_MEDIR, Nota, pon_notas
+
+
+def abre_maestro(fichero):
+    guardado = torch.load(fichero, weights_only=False)
+    red = Nota(guardado.get("d", 192))
+    red.load_state_dict(guardado["m"], strict=False)
+    red.eval()
+    return red
+
+
+if __name__ == "__main__":
+    torch.set_num_threads(2)
+    red = abre_maestro(os.environ.get("MAESTRO", "m2.pt"))
+    with open(sys.argv[1]) as f:
+        finales = json.load(f)
+    for final in finales:
+        final["f"] = np.array(final["b"] + final["p"], float)[:PUNTOS_AL_MEDIR]
+    por_manera = {}
+    for final, nota in zip(finales, pon_notas(red, finales)):
+        por_manera.setdefault(final["k"], []).append((nota, final["q"]))
+    for manera, pares in por_manera.items():
+        notas = np.array([nota for nota, _ in pares])
+        propias = [propia for _, propia in pares]
+        print(
+            "%-9s nota %.3f ± %.3f  bajo 1: %4.1f %%  | propia %.2f corr %.2f"
+            % (
+                manera,
+                notas.mean(),
+                notas.std() / len(notas) ** 0.5,
+                100 * (notas < 1).mean(),
+                np.mean(propias),
+                np.corrcoef(propias, notas)[0, 1],
+            )
         )
-    )

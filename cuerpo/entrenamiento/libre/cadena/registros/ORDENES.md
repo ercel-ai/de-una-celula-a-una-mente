@@ -1,6 +1,6 @@
 # Órdenes, tal cual se lanzaron (24-dic-2026, cuatro núcleos de un procesador de servidor)
 
-Solo cambian las rutas: se lanzan desde `cadena/`, después de `mkdir -p run`.
+Solo cambian las rutas: se lanzan desde `cadena/`, después de `mkdir -p run`. Con más de un hilo (`-h`) no salen dos veces los mismos pesos: los lotes que le tocan a cada uno cambian, y con ellos el redondeo de las sumas.
 
 Compilar:
 

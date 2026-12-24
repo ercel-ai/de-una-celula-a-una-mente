@@ -1,40 +1,31 @@
-// Cuánto acierta la red (con los mismos pesos y motor de la página) según la parte del dibujo que
-// ha visto
-const fs = require('fs'),
-  vm = require('vm'),
-  P = __dirname + '/../';
-vm.runInThisContext(
-  fs.readFileSync(P + 'motor/trabajador.js', 'utf8').split('if(typeof postMessage')[0] +
-    '\n' +
-    fs.readFileSync(P + 'motor/wasm.js', 'utf8') +
-    '\n' +
-    fs.readFileSync(P + '../pesos.js', 'utf8') +
-    '\n;globalThis.X={Motor,W:WASM_DIBUJO,R:RED_DIBUJO}',
+// Cuánto acierta la red, con los pesos y el motor de la página, según la parte del dibujo que ha
+// visto.
+//
+//   node examen.js [parte=0] [de=1]       examen.sh lo reparte en tres y hace la cuenta
+//
+// Lee registros/examen/examen.json, de examen.py: uno de cada `de` dibujos, desde `parte`. Imprime
+// n, cuántos; F, las partes que se le enseñan, de lo pintado; y a, por cada una, en cuántos la cosa
+// buena está la primera, entre las tres primeras y entre las diez primeras.
+const fs = require('fs');
+const C = require('./respaldo/comun.js');
+
+const DIBUJO = __dirname + '/../../';
+const MAX_PUNTOS = 159; // los que lee la red
+const PUESTOS = [1, 3, 10];
+
+const [parte = 0, de = 1] = process.argv.slice(2).map(Number);
+const { m: motor } = C.abre(DIBUJO + 'pesos.js');
+const examen = JSON.parse(fs.readFileSync(DIBUJO + 'registros/examen/examen.json')).filter(
+  (_, i) => i % de === parte,
 );
-const { Motor, W, R } = X,
-  m = new Motor(R.datos, W, 1),
-  [pa = 0, de = 1] = process.argv.slice(2).map(Number),
-  E = JSON.parse(fs.readFileSync(P + '../registros/examen/examen.json')).filter(
-    (_, i) => i % de === pa,
-  ),
-  F = [0.15, 0.25, 0.5, 0.75, 1],
-  a = F.map(() => [0, 0, 0]);
-for (const [c, f] of E) {
-  if (f.length > 159) f.length = 159;
-  m.prefijo(Float32Array.from(f.flat()));
-  let t = 0;
-  const ac = f.map((p, i) =>
-    i && !p[2] ? (t += Math.hypot(p[0] - f[i - 1][0], p[1] - f[i - 1][1])) : t,
-  );
-  F.forEach((x, k) => {
-    let i = ac.findIndex((v) => v >= x * t - 1e-6);
-    const q = [...m.probs(i + 1)],
-      s = q[c];
-    let r = 0;
-    for (const v of q) if (v > s) r++;
-    if (r < 1) a[k][0]++;
-    if (r < 3) a[k][1]++;
-    if (r < 10) a[k][2]++;
+const aciertos = C.PARTES.map(() => PUESTOS.map(() => 0));
+for (const [clase, dibujo] of examen) {
+  const puntos = dibujo.slice(0, MAX_PUNTOS);
+  C.lee(motor, puntos);
+  C.PARTES.forEach((visto, k) => {
+    const probs = motor.probs(C.hasta(puntos, visto));
+    const delante = probs.filter((p) => p > probs[clase]).length;
+    PUESTOS.forEach((puesto, j) => (aciertos[k][j] += delante < puesto ? 1 : 0));
   });
 }
-console.log(JSON.stringify({ n: E.length, F, a }));
+console.log(JSON.stringify({ n: examen.length, F: C.PARTES, a: aciertos }));

@@ -1,24 +1,42 @@
-# Saca 20 dibujos por clase de los apartados (nunca entrenados) y los deja listos para el motor
-import sys, json, os
+"""El examen de la primera red: 20 dibujos de cada clase de los apartados, que nunca se entrenan.
+
+    python3 examen.py      lee npz/ y deja examen.json, los dos junto a este fichero
+
+Cada dibujo es [clase, puntos], y cada punto, [x, y, empieza trazo], centrado y a 170 de lado, listo
+para el motor. Lo lee examen.js.
+"""
+
+import json
+import os
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+
 from datos import Datos
 
-d = Datos(test=True)
-r = np.random.default_rng(1)
-ids = np.concatenate([np.nonzero(d.C == k)[0][r.permutation(1000)[:20]] for k in range(256)])
-o = []
+APARTADOS = 1000  # por clase
+POR_CLASE = 20
+
+datos = Datos(test=True)
+azar = np.random.default_rng(1)
+ids = np.concatenate(
+    [
+        np.nonzero(datos.C == clase)[0][azar.permutation(APARTADOS)[:POR_CLASE]]
+        for clase in range(256)
+    ]
+)
+examen = []
 for i in ids:
-    b = d.lote(np.array([i]), r, aug=False, modo="ciego")
-    L = int(b["L"][0])
-    xy = b["xy"][0, 1 : L + 1].numpy()
-    p = (b["pen"][0, 1 : L + 1].numpy() == 1).astype(int)
-    o.append(
+    lote = datos.lote(np.array([i]), azar, aug=False, modo="ciego")
+    suyas = slice(1, int(lote["L"][0]) + 1)  # sin la ficha de inicio
+    puntos = lote["xy"][0, suyas].tolist()
+    pluma = lote["pen"][0, suyas].tolist()
+    examen.append(
         [
-            int(b["c"][0]),
-            [[round(float(a[0]), 1), round(float(a[1]), 1), int(q)] for a, q in zip(xy, p)],
+            int(lote["c"][0]),
+            [[round(x, 1), round(y, 1), int(p == 1)] for (x, y), p in zip(puntos, pluma)],
         ]
     )
-json.dump(o, open("examen.json", "w"))
-print(len(o))
+with open("examen.json", "w") as f:
+    json.dump(examen, f)
+print(len(examen))

@@ -45,7 +45,7 @@
    const int n_varios = (int)opcion("-varios", 48);       // lotes con cuerpos de varios centros
    const float imita_sueltas = opcion("-imis", 1);        // cuánto más pesa en las piezas sueltas
    const bool maestro_mudo = opcion("-mnervio", 1) < .5;  // aquí nadie lo mira
-@@ -303,6 +324,7 @@
+@@ -303,15 +324,25 @@
    // patas que tiene cada lote, por turno, según cuántos centros tenga
    const int PATAS_DE_LOTE[8] = {4, 5, 6, 4, 3, 5, 4, 6};
    const int PATAS_CON_2[5] = {4, 5, 6, 7, 8}, PATAS_CON_3[4] = {6, 7, 8, 9};
@@ -53,25 +53,28 @@
    for (int i = 0; i < n_lotes; i++) {
      mundos[i].reset(new (std::align_val_t(64)) Mundo);
      rollos[i].reset(new (std::align_val_t(64)) Rollo);
-@@ -310,8 +332,15 @@
-     int j = i - (n_lotes - n_varios);  // los últimos lotes son los de varios centros
+     uint64_t semilla = i * 1234567ull + opcion("-sem", 1) * 99991;
+-    int j = i - (n_lotes - n_varios);  // los últimos lotes son los de varios centros
++    // Los últimos lotes son los de varios centros. Con CENTROS 4, de cada 24: 6 con dos, 7 con
++    // tres y 11 con cuatro. Con CENTROS 3, de cada 5: 2 con dos y 3 con tres
++    int j = i - (n_lotes - n_varios);
      if (j < 0)
        mundos[i]->crea(PATAS_DE_LOTE[i % 8], semilla, &suelos, &mando);
 -    else if (j % 5 < 2)
 -      mundos[i]->crea(PATAS_CON_2[j / 5 % 5], semilla, &suelos, &mando, 2);
 +    else if (CENTROS > 3 && j % 24 >= 13) {
-+      // con cuatro, de cada 11 lotes: el último cuelga del tercero en 7, del segundo en 2 y del
++      // de los 11 con cuatro centros, el último cuelga del tercero en 7, del segundo en 2 y del
 +      // primero en 2
-+      int u = j % 24 - 13;
-+      mundos[i]->crea(PATAS_CON_4[(u + j / 24) % 4], semilla, &suelos, &mando, 4,
-+                      u % 11 < 7 ? 2 : u % 2);
++      int cual = j % 24 - 13;
++      mundos[i]->crea(PATAS_CON_4[(cual + j / 24) % 4], semilla, &suelos, &mando, 4,
++                      cual % 11 < 7 ? 2 : cual % 2);
 +    } else if (CENTROS > 3 ? j % 24 < 6 : j % 5 < 2)
 +      mundos[i]->crea(PATAS_CON_2[(CENTROS > 3 ? j % 24 + j / 24 * 6 : j / 5) % 5], semilla,
 +                      &suelos, &mando, 2);
      else
        mundos[i]->crea(PATAS_CON_3[(j * 3 + j / 5) % 4], semilla, &suelos, &mando, 3);
    }
-@@ -387,9 +416,13 @@
+@@ -387,9 +418,13 @@
            piensa(maestro, arbol, sentidos, unida, rollo.memoria_maestro, memoria_maestro,
                   rollo.media_maestro[t], paso_maestro);
            memcpy(rollo.memoria_maestro, memoria_maestro, sizeof memoria_maestro);
@@ -86,7 +89,7 @@
          }
          // sumarle azar, y apuntar cómo de probable era
          for (int b = 0; b < n; b++) {
-@@ -500,13 +533,15 @@
+@@ -500,13 +535,15 @@
                     paso);
              valora(pesos, arbol, rollo.sentidos_critico[t], paso);
              if (imita > 0)  // que los centros recuerden lo que recordaba el maestro
@@ -104,7 +107,7 @@
              vf sigue = F(1) - rollo.acaba[t];
              for (int b = 0; b < n; b++)
                for (int k = 0; k < MEM; k++) memoria[b][k] = memoria_nueva[b][k] * sigue;
-@@ -648,15 +683,15 @@
+@@ -648,15 +685,15 @@
               expf(pesos.log_desv[1]));
        for (int i = 1; i < 7; i++) printf(" %d:%.2f", i, n_avance[i] ? avance[i] / n_avance[i] : 0.);
        {  // y el de los cuerpos de varios centros en que la luz la ve uno solo

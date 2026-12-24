@@ -57,7 +57,8 @@ struct Dedo {
 };
 static Dedo dedos[4];
 static float para_dibujar[MAX_LOTES * W * PIEZAS * POR_PIEZA], mente[PIEZAS * POR_MENTE];
-static int apagada[PIEZAS];  // de la primera criatura: qué piezas no reciben órdenes de la red
+// de la primera criatura: a qué piezas no les llega lo que pide la red (el azar de ponRuido, sí)
+static int apagada[PIEZAS];
 
 // ---------- memoria compartida: dónde escribe la página y dónde lee ----------
 EXPORTA float* suelo() {
@@ -214,6 +215,7 @@ EXPORTA float medio(int lote, int criatura, int pieza) {
 EXPORTA float grueso(int lote, int criatura, int pieza) {
   return mundos[lote].cuerpo.radio[pieza][criatura];
 }
+// una pieza sin memoria y sin gesto anterior; y una criatura entera
 static void olvida_pieza(Mundo& m, int k, int b) {
   for (int j = 0; j < MEM; j++) m.memoria[b][j][k] = 0;
   for (int x = 0; x < 2; x++) m.accion[b][x][k] = m.accion_previa[b][x][k] = 0;
@@ -285,7 +287,7 @@ EXPORTA void trae(int nueva, int vieja) {
   }
   mundos[0].sentido_rodilla[nueva] = anterior.sentido_rodilla[vieja];
 }
-// el suelo, la gravedad, el azar y quién ve la luz siguen como estaban
+// el roce del suelo, la gravedad, el azar y quién ve la luz siguen como estaban
 EXPORTA void ambiente() {
   for (int k = 0; k < W; k++) {
     mundos[0].cuerpo.roce[k] = anterior.cuerpo.roce[k];
@@ -297,8 +299,8 @@ EXPORTA void ambiente() {
                                      ? anterior.centro_que_ve[k]
                                      : 0;
 }
-// una pata nueva, casi sin apretar aún (ver rigidez), con esos dos ángulos y a la velocidad de la
-// pieza que la sujeta
+// Una pata nueva, casi sin apretar aún (ver rigidez), con esos dos ángulos y a la velocidad de la
+// pieza que la sujeta. Como brotaCentro y afloja, solo a la primera criatura del primer lote
 EXPORTA void brota(int que_pata, float angulo_y, float angulo_z) {
   Cuerpo& c = mundos[0].cuerpo;
   for (int s = 0; s < SEG; s++) {
@@ -337,6 +339,7 @@ EXPORTA void meta(int lote, int criatura, int parte, float x, float y, float met
   pon(mundos[lote].meta[parte], criatura, x, y, 0);
   mundos[lote].rapidez[parte][criatura] = metros_por_segundo;
 }
+// separa una pieza de la que la sujeta
 EXPORTA void suelta(int lote, int criatura, int pieza) {
   mundos[lote].cuerpo.unida[pieza][criatura] = 0;
 }
@@ -364,9 +367,11 @@ EXPORTA void rodillas(float sentido) {
       mundos[l].sentido_rodilla[arbol.cadera[i] + 1] = F(sentido);
   }
 }
+// cambia cuánto aprieta una unión, de 0 a 1. Sola vuelve a 1 en cosa de medio segundo
 EXPORTA void afloja(int pieza, float rigidez) {
   mundos[0].cuerpo.rigidez[pieza][0] = rigidez;
 }
+// la del suelo en un punto, en metros
 EXPORTA float altura(float x, float y) {
   Vec3 normal;
   vf alturas;
@@ -426,8 +431,8 @@ EN_LINEA void ensena_memoria(const Mundo& m, int n) {
     mente[b * POR_MENTE + MEM] = sqrtf(cambio2);
   }
 }
-// Si la física se ha roto (números imposibles), la criatura vuelve a empezar donde estaba. n:
-// cuántas piezas tiene
+// La criatura vuelve a empezar donde estaba. Se usa si la física se ha roto: números imposibles,
+// o más de 50 m/s por pieza, de media. n: cuántas piezas tiene
 EN_LINEA void recupera(int l, int k, int n) {
   Cuerpo& c = mundos[l].cuerpo;
   float x = c.pos[0].x[k], y = c.pos[0].y[k];
@@ -487,8 +492,8 @@ EXPORTA void tic(int desde, int hasta) {
 #endif
     }
 
-    // ---------- moverse, como Cuerpo::tic, pero en el primer lote tiran además los dedos. Y
-    // ---------- afirmar poco a poco las uniones recién hechas
+    // ---------- moverse: lo mismo que Cuerpo::tic, pero en el primer lote tiran además los dedos,
+    // ---------- y las uniones recién hechas van apretando poco a poco
     m.actua(pide);
     c.planos();
     float dt = DT / SUBPASOS;

@@ -1,40 +1,66 @@
-import json, sys
+"""Hojas de dibujos con su nombre debajo, para mirarlos.
+
+    python3 hoja.py
+
+Lee, donde se lance, muestra.json, de saca.py, y m240.json, de muestra.js. Deja tres láminas:
+h_apr.png, un dibujo de aprender por clase; h_exa.png, los 240 del examen, y h_fa.png, los fallos,
+con lo que era y lo que dijo.
+"""
+
+import json
+import sys
+
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, __file__.rsplit("/", 2)[0])
 from clases import ES
 
-F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 9)
+LETRA = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 9)
+BLANCO = (255, 255, 255)
+NEGRO = (0, 0, 0)
+ROJO = (180, 0, 0)
 
 
-def hoja(l, sal, W=20, T=76):
-    im = Image.new("RGB", (W * T, -(-len(l) // W) * (T + 10)), (255, 255, 255))
-    d = ImageDraw.Draw(im)
-    for k, (t, n) in enumerate(l):
-        ox, oy = k % W * T + 3, k // W * (T + 10) + 2
-        for s in t:
-            p = [
-                (ox + s[i] * (T - 6) / 256, oy + s[i + 1] * (T - 6) / 256)
-                for i in range(0, len(s), 2)
+def hoja(dibujos, salida, por_fila=20, celda=76):
+    """dibujos: (trazos, nombre), con cada trazo x, y, x, y…, de 0 a 255. celda: su ancho."""
+    alto = celda + 10  # debajo va el nombre
+    lado = celda - 6
+    filas = -(-len(dibujos) // por_fila)
+    lamina = Image.new("RGB", (por_fila * celda, filas * alto), BLANCO)
+    lapiz = ImageDraw.Draw(lamina)
+    for k, (trazos, nombre) in enumerate(dibujos):
+        izquierda = k % por_fila * celda + 3
+        arriba = k // por_fila * alto + 2
+        for trazo in trazos:
+            puntos = [
+                (izquierda + x * lado / 256, arriba + y * lado / 256)
+                for x, y in zip(trazo[::2], trazo[1::2])
             ]
-            if len(p) > 1:
-                d.line(p, fill=(0, 0, 0), width=1)
-        d.text((ox, oy + T - 6), n[:14], fill=(180, 0, 0), font=F)
-    im.save(sal)
+            if len(puntos) > 1:
+                lapiz.line(puntos, fill=NEGRO, width=1)
+        lapiz.text((izquierda, arriba + lado), nombre[:14], fill=ROJO, font=LETRA)
+    lamina.save(salida)
 
 
-def tr(x, p):
-    o = []
-    for (a, b), q in zip(x, p):
-        if q == 1 or not o:
-            o.append([])
-        o[-1] += [a, b]
-    return o
+def en_trazos(puntos, pluma):
+    """De puntos seguidos, [x, y], y su pluma, 1 donde empieza un trazo, a trazos x, y, x, y…"""
+    trazos = []
+    for (x, y), empieza in zip(puntos, pluma):
+        if empieza == 1 or not trazos:
+            trazos.append([])
+        trazos[-1] += [x, y]
+    return trazos
+
+
+def main():
+    aprender = json.load(open("muestra.json"))
+    hoja([(en_trazos(*aprender[c][0]), ES[c]) for c in range(256)], "h_apr.png")
+    examen = json.load(open("m240.json"))
+    hoja([(caso["t"], ES[caso["c"]]) for caso in examen["m"]], "h_exa.png")
+    # r[4]: las tres primeras respuestas con el dibujo entero
+    fallos = [(caso["t"], ES[caso["c"]] + ">" + ES[caso["r"][4][0]]) for caso in examen["fa"]]
+    hoja(fallos, "h_fa.png", 8, 140)
 
 
 if __name__ == "__main__":
-    M = json.load(open("muestra.json"))
-    hoja([(tr(*M[k][0]), ES[k]) for k in range(256)], "h_apr.png")
-    m = json.load(open("m240.json"))
-    hoja([(x["t"], ES[x["c"]]) for x in m["m"]], "h_exa.png")
-    hoja([(x["t"], ES[x["c"]] + ">" + ES[x["r"][4][0]]) for x in m["fa"]], "h_fa.png", 8, 140)
+    main()

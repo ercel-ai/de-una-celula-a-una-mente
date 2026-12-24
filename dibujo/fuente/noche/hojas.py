@@ -1,65 +1,104 @@
-# Hojas de 8x8 para puntuar a ciegas: blanco lo que había, azul lo que se añadió. Las de personas y las de la red van mezcladas
-import sys, json, random
+"""Pinta las hojas que puntúan los revisores: 64 dibujos en ocho filas, sin decir de quién son.
+
+    python3 hojas.py hojas1 11 ar1.json te0.json te1.json      carpeta, semilla y listas
+
+De arranques.py coge los dibujos de personas, y de termina.js y termina2.js, los finales de la red.
+Los baraja, deja fuera los que no llenan una hoja y escribe en la carpeta h000.png, h001.png... y
+clave.json, los dibujos en el orden de las hojas. Lo que había va en blanco, y lo que se añadió, en
+azul.
+"""
+
+import json
+import os
+import random
+import sys
 
 sys.path.insert(0, "trabajo/")
 from clases import ES
 from PIL import Image, ImageDraw, ImageFont
-import os
 
-F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
-G = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+LETRAS = "/usr/share/fonts/truetype/dejavu/"
+F = ImageFont.truetype(LETRAS + "DejaVuSans.ttf", 15)  # el nombre de la cosa
+G = ImageFont.truetype(LETRAS + "DejaVuSans-Bold.ttf", 18)  # los números
+POR_HOJA = 64
+
+FONDO = (8, 6, 30)
+BORDE = (70, 70, 120)
+ROTULO = (255, 170, 90)
+BLANCO = (240, 240, 240)
+AZUL = (90, 170, 255)
 
 
 def celda(d, x, ox, oy, L=200, S=2):
-    P = x["b"] + x["p"]
-    n = len(x["b"])
-    xs = [q[0] for q in P]
-    ys = [q[1] for q in P]
-    e = min(1.05, (L - 26) / max(max(xs) - min(xs), max(ys) - min(ys), 1))
-    cx = (min(xs) + max(xs)) / 2
-    cy = (min(ys) + max(ys)) / 2
-    a0 = None
-    for j, q in enumerate(P):
-        a = (S * (ox + L / 2 + (q[0] - cx) * e), S * (oy + 18 + (L - 18) / 2 + (q[1] - cy) * e))
-        c = (240, 240, 240) if j < n else (90, 170, 255)
-        if a0 and not q[2]:
-            d.line([a0, a], fill=c, width=2 * S)
+    """Pinta un dibujo en su casilla.
+
+    d: el pincel. x: el dibujo; b, los puntos que había, y p, los añadidos. ox, oy: la esquina de
+    la casilla, y L, su lado, en puntos de la hoja acabada. S: cuántas veces más grande se pinta.
+    """
+    puntos = x["b"] + x["p"]
+    xs = [punto[0] for punto in puntos]
+    ys = [punto[1] for punto in puntos]
+    escala = min(1.05, (L - 26) / max(max(xs) - min(xs), max(ys) - min(ys), 1))
+    centro_x = (min(xs) + max(xs)) / 2
+    centro_y = (min(ys) + max(ys)) / 2
+    anterior = None
+    for j, punto in enumerate(puntos):
+        aqui = (
+            S * (ox + L / 2 + (punto[0] - centro_x) * escala),
+            S * (oy + 18 + (L - 18) / 2 + (punto[1] - centro_y) * escala),  # arriba va el rótulo
+        )
+        color = BLANCO if j < len(x["b"]) else AZUL
+        if anterior and not punto[2]:
+            d.line([anterior, aqui], fill=color, width=2 * S)
         else:
-            d.ellipse([a[0] - S, a[1] - S, a[0] + S, a[1] + S], fill=c)
-        a0 = a
+            d.ellipse([aqui[0] - S, aqui[1] - S, aqui[0] + S, aqui[1] + S], fill=color)
+        anterior = aqui
 
 
 def hoja(l, sal, L=200, C=8, rot=True):
-    S = 2
-    f = -(-len(l) // C)
-    H = L + 4
-    im = Image.new("RGB", (S * (26 + C * H), S * (4 + f * H)), (8, 6, 30))
-    d = ImageDraw.Draw(im)
-    pon = []
-    for i, x in enumerate(l):
-        ox, oy = 26 + (i % C) * H, 2 + (i // C) * H
-        d.rectangle([S * ox, S * oy, S * (ox + L), S * (oy + L)], outline=(70, 70, 120))
-        celda(d, x, ox, oy, L)
-        pon.append((ox, oy, x))
-    im = im.resize((im.width // S, im.height // S), Image.LANCZOS)
-    d = ImageDraw.Draw(im)
-    for ox, oy, x in pon:
-        if rot:
-            d.text((ox + 5, oy + 2), ES[x["c"]] if x["c"] >= 0 else "", fill=(255, 170, 90), font=F)
-    for i in range(f):
-        d.text((6, 2 + i * H + L // 2 - 8), str(i + 1), fill=(255, 170, 90), font=G)
-    im.save(sal)
+    """Pinta una hoja en un PNG.
+
+    l: los dibujos, como en celda(), con c, la clase. sal: el fichero. L: el lado de cada casilla.
+    C: cuántas por fila. rot: si se pone el nombre de la cosa.
+    """
+    S = 2  # se pinta al doble y se encoge, para que las líneas queden suaves
+    filas = -(-len(l) // C)
+    paso = L + 4  # de una casilla a la siguiente
+    margen = 26  # a la izquierda, para los números de fila
+    imagen = Image.new("RGB", (S * (margen + C * paso), S * (4 + filas * paso)), FONDO)
+    pincel = ImageDraw.Draw(imagen)
+    esquinas = [(margen + (i % C) * paso, 2 + (i // C) * paso) for i in range(len(l))]
+    for (ox, oy), dibujo in zip(esquinas, l):
+        pincel.rectangle([S * ox, S * oy, S * (ox + L), S * (oy + L)], outline=BORDE)
+        celda(pincel, dibujo, ox, oy, L)
+    imagen = imagen.resize((imagen.width // S, imagen.height // S), Image.LANCZOS)
+    pincel = ImageDraw.Draw(imagen)
+    if rot:
+        for (ox, oy), dibujo in zip(esquinas, l):
+            nombre = ES[dibujo["c"]] if dibujo["c"] >= 0 else ""
+            pincel.text((ox + 5, oy + 2), nombre, fill=ROTULO, font=F)
+    for i in range(filas):
+        pincel.text((6, 2 + i * paso + L // 2 - 8), str(i + 1), fill=ROTULO, font=G)
+    imagen.save(sal)
+
+
+def main():
+    carpeta, semilla = sys.argv[1], int(sys.argv[2])
+    dibujos = []
+    for lista in sys.argv[3:]:
+        with open(lista) as f:
+            # de los comienzos solo valen los de personas; los finales de la red llevan k
+            dibujos += [x for x in json.load(f) if x["t"] == "persona" or "k" in x]
+    random.Random(semilla).shuffle(dibujos)
+    dibujos = dibujos[: len(dibujos) // POR_HOJA * POR_HOJA]
+    os.makedirs(carpeta, exist_ok=True)
+    with open(carpeta + "/clave.json", "w") as f:
+        json.dump(dibujos, f)
+    for desde in range(0, len(dibujos), POR_HOJA):
+        fichero = f"{carpeta}/h{desde // POR_HOJA:03d}.png"
+        hoja(dibujos[desde : desde + POR_HOJA], fichero)
+    print(len(dibujos), len(dibujos) // POR_HOJA)
 
 
 if __name__ == "__main__":
-    sal, sem = sys.argv[1], int(sys.argv[2])
-    D = []
-    for f in sys.argv[3:]:
-        D += [x for x in json.load(open(f)) if x["t"] == "persona" or "k" in x]
-    random.Random(sem).shuffle(D)
-    D = D[: len(D) // 64 * 64]
-    os.makedirs(sal, exist_ok=True)
-    json.dump(D, open(sal + "/clave.json", "w"))
-    for h in range(0, len(D), 64):
-        hoja(D[h : h + 64], f"{sal}/h{h//64:03d}.png")
-    print(len(D), len(D) // 64)
+    main()

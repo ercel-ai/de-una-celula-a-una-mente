@@ -1,4 +1,5 @@
-// La prueba a ciegas de la que dibuja: los comienzos son los que se cerraron antes, las cuentas salen y las redes
+// La prueba a ciegas de la que dibuja: los comienzos son los que se cerraron antes, las cuentas
+// salen y las redes
 // dibujan lo que vieron los revisores.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -28,7 +29,8 @@ test('prueba a ciegas: la red y el motor tienen la huella que se apuntó entonce
   );
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
   assert.equal(sha(lee('dibujo/motor.js')), huellas['pagina/motor.js']);
-  // Después se corrigió una cifra de la información: los números de la página, y no los que tenía al entrenar
+  // Después se corrigió una cifra de la información: los números de la página, y no los que tenía
+  // al entrenar
   const pesos = texto('dibujo/pesos.js').replace('"numeros":4427020', '"numeros":4428044');
   assert.equal(sha(pesos), huellas['pagina/pesos.js']);
 });

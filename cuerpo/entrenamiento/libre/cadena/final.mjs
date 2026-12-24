@@ -43,7 +43,7 @@ const corta = (x) => +(Math.floor(x * 100 + 1e-6) / 100).toFixed(2);
 
 const todo = {};
 for (const clase of clases) {
-  const r = (todo[clase] = {});
+  const medidas = (todo[clase] = {});
   for (const [columna, motor, opciones, enClases] of COLUMNAS) {
     if (!enClases.includes(clase) || (columnas && !columnas.includes(columna))) continue;
     const casos = examinaVarios(motor, clase, cuantos, +semilla, opciones);
@@ -51,7 +51,7 @@ for (const clase of clases) {
     const velocidades = casos.map(({ v }) => (isFinite(v) ? v : 0));
     const media = +(velocidades.reduce((a, b) => a + b, 0) / casos.length).toFixed(2);
     const deVarios = casos.filter(({ d }) => d.c.length > 1);
-    const medida = (r[columna] = {
+    const medida = (medidas[columna] = {
       bien: casos.filter(anda).length,
       media,
       parados: velocidades.filter((v) => v < 0.2).length,
@@ -60,9 +60,9 @@ for (const clase of clases) {
       pie: casos.map(({ pie }) => corta(pie)),
       ve: casos.map(({ d }) => d.ve),
     });
-    if (clase === 'azar' && !r.ficha) {
-      r.ficha = casos.map(ficha);
-      r.formas = casos.map(({ d }) => cuerpos.silueta(d));
+    if (clase === 'azar' && !medidas.ficha) {
+      medidas.ficha = casos.map(ficha);
+      medidas.formas = casos.map(({ d }) => cuerpos.silueta(d));
     }
     const bien = String(medida.bien).padStart(4);
     const varios = medida.varios.join(' de ');

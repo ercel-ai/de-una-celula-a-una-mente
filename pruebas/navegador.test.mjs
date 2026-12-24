@@ -1,5 +1,7 @@
-// La que escribe corre en la página dentro de la tarjeta gráfica, en GLSL. Aquí se saca ese mismo programa
-// de web/vida.js, se ejecuta en un navegador y se compara, célula a célula, con la red calculada con números
+// La que escribe corre en la página dentro de la tarjeta gráfica, en GLSL. Aquí se saca ese mismo
+// programa
+// de web/vida.js, se ejecuta en un navegador y se compara, célula a célula, con la red calculada
+// con números
 // corrientes. Hace falta Playwright con Chromium: si no está, la prueba se salta.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -100,7 +102,12 @@ function programas() {
   return new Function(
     'H',
     'HV',
-    `const SALIDA=[0,1,2,3].map((i)=>'layout(location='+i+') out vec4 o'+i+';').join('');const ENTRA='uniform sampler2D x0,x1,x2,x3;';const CELULA=${cual('CELULA')};return [${cual('PASO_GLSL')},${cual('VIDA_GLSL')}]`,
+    `
+      const SALIDA =
+          [ 0, 1, 2, 3 ].map((i) = > 'layout(location=' + i + ') out vec4 o' + i + ';').join('');
+      const ENTRA = 'uniform sampler2D x0,x1,x2,x3;';
+      const CELULA = ${cual('CELULA')};
+      return [ ${cual('PASO_GLSL')}, ${cual('VIDA_GLSL')} ]`,
   )(H, HV);
 }
 
@@ -196,6 +203,9 @@ function enTarjeta({ glsl, inicio, letra, azares, S, H, W1, sesgo, W2 }) {
     e.t.forEach((t, i) => pon(`x${i}`, i, t));
     pon('sesgo', 4, tSes);
     pon('gen', 5, tGen);
+    pon('reloj', 6, tGen);
+    // sin el reloj que las duerme: solo la red
+    gl.uniform1ui(gl.getUniformLocation(p, 'vigilia'), 0);
     gl.uniform1i(gl.getUniformLocation(p, 'paso'), 1);
     gl.uniform1ui(gl.getUniformLocation(p, 'azar'), azar);
     gl.uniform1f(gl.getUniformLocation(p, 'corte'), -2);

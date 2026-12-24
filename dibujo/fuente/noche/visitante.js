@@ -1,197 +1,233 @@
-// Lo que vería un visitante: carga motor.js y pesos.js de una carpeta de la pieza y repite la regla
-// de la página
-// (dibujo.js: trabajos, intenta, releido, elige y «gana») con varias semillas.
-// Desde la sexta versión, si el motor trae Busca, repite la búsqueda de la página: n dibujos a la
-// vez, abandona a medias los que prometen poco
-// y vuelve a mirar los ocho mejores antes de elegir. Variables: INTENTOS (48 en ordenador, 32 en
-// móvil), REGLA=vieja para usar la regla de la quinta versión, SEM0 para mover las semillas,
-// FAVORITOS=no para no multiplicar nada a mano.
-// uso: node visitante2.js <carpeta de la pieza> <arranques.json> <salida.json> [semillas=8]
-// [parte/de] [regla.js]
-// regla.js (opcional): module.exports=({b,p,c,probs,motor,largo,um})=>nota. b: lo empezado; p: lo
-// añadido; c: la idea; probs: la relectura a ciegas;
-// motor: el juez, con el dibujo entero ya leído. Si no se da, la nota es la de la quinta versión.
-const fs = require('fs'),
-  vm = require('vm'),
-  path = require('path');
-const [dir, fa, fs_, NS = '8', pt = '0/1', fr = ''] = process.argv.slice(2),
-  [pa, de] = pt.split('/').map(Number);
-const src = fs.readFileSync(path.join(dir, 'motor.js'), 'utf8'),
-  pes = fs.readFileSync(path.join(dir, 'pesos.js'), 'utf8');
-const cls = src.slice(
-  src.indexOf('class Motor{'),
-  src.indexOf('if(typeof postMessage==="function"'),
-);
-vm.runInThisContext(pes.replace('const RED_DIBUJO=', 'globalThis.RED_DIBUJO='));
-vm.runInThisContext(src.match(/^const WASM_DIBUJO=.*$/m)[0].replace('const ', 'globalThis.'));
-const Motor = vm.runInThisContext('(()=>{' + cls + ';return Motor})()'),
-  ES = RED_DIBUJO.ES;
-const NUEVA = !!Motor.Busca && process.env.REGLA !== 'vieja',
-  NI = +process.env.INTENTOS || (NUEVA ? 48 : 32),
-  m = new Motor(RED_DIBUJO.datos, WASM_DIBUJO, NUEVA ? NI : 32),
-  j = new Motor(RED_DIBUJO.datos, WASM_DIBUJO, 1);
-const lim = (x, a, b) => (x < a ? a : x > b ? b : x),
-  TEMP = 0.62;
-const umbral = (f) => {
-  let l = 0;
-  for (let i = 1; i < f.length; i++)
-    if (!f[i][2]) l += Math.hypot(f[i][0] - f[i - 1][0], f[i][1] - f[i - 1][1]);
-  return lim(190 - 0.4 * l, 30, 150);
-};
-const largo = (u, p) => {
-  let l = 0,
-    a = u;
-  for (const q of p) {
-    if (!q[2]) l += Math.hypot(q[0] - a[0], q[1] - a[1]);
-    a = q;
+// Lo que vería un visitante: carga motor.js y pesos.js de una carpeta de la pieza y repite, con
+// varias semillas, lo que hace la página para terminar un dibujo (dibujo.js: trabajos, intenta,
+// releido, elige y «gana»). Vale para la primera red y para la de ahora.
+//
+//   node visitante.js <carpeta de la pieza> <comienzos.json> <salida.json> [semillas=8] [parte/de]
+//                     [regla.js]
+//   INTENTOS=32       con cuántos dibujos empieza a buscar la idea favorita: 48 (si no se dice) en
+//                     un ordenador, 32 en móvil. Sin búsqueda son siempre 32
+//   REGLA=vieja       elige como la quinta versión, aunque el motor sepa buscar
+//   SEM0=100          mueve las semillas
+//   FAVORITOS=no      no multiplica a mano lo que más se dibuja
+//
+// Desde la sexta versión el motor trae la clase Busca, y entonces se hace la búsqueda de la página:
+// varios dibujos a la vez, abandona a medias los que prometen poco y vuelve a mirar los ocho
+// mejores antes de elegir. Si no la trae, hace los intentos enteros y elige releyéndolos.
+//
+// regla.js (opcional, solo sin búsqueda): module.exports=({b,p,c,probs,motor,largo,um})=>nota.
+// b: lo empezado; p: lo añadido; c: la clase; probs: lo que ve la red al releerlo sin saber qué
+// quería dibujar; motor: el que lo ha releído; largo(punto,puntos): lo que pintan unos puntos; um:
+// lo que hay que pintar para que cuente. Sin ella, la nota es la de la quinta versión.
+//
+// Los comienzos son como los de arranques_ab.py. Deja, por comienzo y semilla: a, el comienzo; s,
+// la semilla; c, la cosa que enseña; seguro, su probabilidad; nota; b, los puntos del comienzo; p,
+// los que añade; primero, los del primer intento, y cree, las tres cosas que más ve.
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const [carpeta, entrada, salida, semillas = '8', reparto = '0/1', ficheroRegla = ''] =
+  process.argv.slice(2);
+const [parte, de] = reparto.split('/').map(Number);
+
+const TEMPERATURA = 0.62;
+const IDEAS = 8;
+const MAX_PUNTOS = 150;
+
+// ---------- cargar la pieza ----------
+
+function abrePieza() {
+  const lee = (nombre) => fs.readFileSync(path.join(carpeta, nombre), 'utf8');
+  const codigo = lee('motor.js');
+  vm.runInThisContext(lee('pesos.js').replace('const RED_DIBUJO=', 'globalThis.RED_DIBUJO='));
+  vm.runInThisContext(codigo.match(/^const WASM_DIBUJO=.*$/m)[0].replace('const ', 'globalThis.'));
+  const clases = codigo.slice(
+    codigo.indexOf('class Motor{'),
+    codigo.indexOf('if(typeof postMessage==="function"'),
+  );
+  return vm.runInThisContext('(()=>{' + clases + ';return Motor})()');
+}
+
+const Motor = abrePieza();
+const NOMBRES = RED_DIBUJO.ES;
+const conBusqueda = !!Motor.Busca && process.env.REGLA !== 'vieja';
+const INTENTOS = +process.env.INTENTOS || (conBusqueda ? 48 : 32);
+const motor = new Motor(RED_DIBUJO.datos, WASM_DIBUJO, conBusqueda ? INTENTOS : 32);
+const relee = new Motor(RED_DIBUJO.datos, WASM_DIBUJO, 1);
+const leePuntos = (m, puntos) => m.prefijo(Float32Array.from(puntos.flat()));
+
+// ---------- medir lo pintado ----------
+
+// Lo que pintan unos puntos añadidos detrás de `ultimo`, sin contar los saltos
+function largo(ultimo, puntos) {
+  let total = 0;
+  let anterior = ultimo;
+  for (const punto of puntos) {
+    if (!punto[2]) total += Math.hypot(punto[0] - anterior[0], punto[1] - anterior[1]);
+    anterior = punto;
   }
-  return l;
-};
-const dibuja = (lista) => {
-  const h = {},
-    o = lista.map(() => []);
-  let q = 0;
-  for (;;) {
-    while (q < lista.length) {
-      const s = m.nace(lista[q]);
-      if (s < 0) break;
-      h[s] = q++;
-    }
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6)
-      if (S[x + 5] !== 1) o[h[S[x]]].push([+S[x + 1].toFixed(1), +S[x + 2].toFixed(1), S[x + 3]]);
-  }
-  return o;
-};
-const REGLA = fr
-  ? require(path.resolve(fr))
-  : ({ b, p, c, probs, um }) =>
-      probs[c] * (0.2 + 0.8 * Math.min(1, largo(b[b.length - 1], p) / um));
-// una idea, con la búsqueda de la página
-const busca = (c, sem, n, u, um) => {
-  const b = new Motor.Busca(m, {
-    clase: c,
-    semilla: sem,
-    temp: TEMP,
-    n,
-    desde: u,
-    minimo: um * 0.3,
+  return total;
+}
+
+// Lo que hay que pintar para que cuente como terminar: menos cuanto más pintado esté ya
+const umbral = (puntos) =>
+  Math.min(150, Math.max(30, 190 - 0.4 * largo(puntos[0], puntos.slice(1))));
+
+const redondea = (puntos) =>
+  puntos.map(([x, y, empieza]) => [+x.toFixed(1), +y.toFixed(1), empieza]);
+
+// ---------- dibujar ----------
+
+// Un paso del motor: un punto más en cada dibujo a medias. fin es 1 si ha acabado, y entonces no
+// hay punto: en x viene la nota que se pone la red
+function paso() {
+  const cuantos = motor.e.paso();
+  if (!cuantos) return [];
+  const resultado = motor.f(3, 6 * cuantos); // la zona 3 del motor: seis números por rama
+  return Array.from({ length: cuantos }, (_, i) => {
+    const [rama, x, y, empieza, , fin] = resultado.subarray(6 * i, 6 * i + 6);
+    return { rama, x, y, empieza, fin };
   });
-  while (b.vivos.size) {
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) b.recibe(S[x], S[x + 1], S[x + 2], S[x + 3], S[x + 5]);
-    b.criba();
+}
+
+// Dibujos enteros, uno por semilla
+function dibuja(clase, semillas) {
+  const dibujos = semillas.map(() => []);
+  const enRama = new Map();
+  let empezados = 0;
+  for (;;) {
+    while (empezados < semillas.length) {
+      const rama = motor.nace({ clase, semilla: semillas[empezados], temp: TEMPERATURA });
+      if (rama < 0) break; // no hay sitio hasta que acabe alguno
+      enRama.set(rama, dibujos[empezados++]);
+    }
+    const pasos = paso();
+    if (!pasos.length) return dibujos.map(redondea);
+    for (const { rama, x, y, empieza, fin } of pasos)
+      if (fin !== 1) enRama.get(rama).push([x, y, empieza]);
   }
-  const j = b.mejor();
-  return {
-    p: j.pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1), p[2]]),
-    nota: j.nota,
-    acabado: !!j.acabado,
-    intentos: b.hechos.length,
-    puntos: b.puntos,
-  };
-};
-// lo que más se dibuja pesa más, como en la página
-const FRECUENTE = new Set(
+}
+
+// Una idea, con la búsqueda de la página
+function busca(clase, semilla, n, desde, minimo) {
+  const busqueda = new Motor.Busca(motor, { clase, semilla, temp: TEMPERATURA, n, desde, minimo });
+  while (busqueda.vivos.size) {
+    const pasos = paso();
+    if (!pasos.length) break;
+    for (const { rama, x, y, empieza, fin } of pasos) busqueda.recibe(rama, x, y, empieza, fin);
+    busqueda.criba();
+  }
+  const mejor = busqueda.mejor();
+  return { puntos: redondea(mejor.pts), nota: mejor.nota, acabado: !!mejor.acabado };
+}
+
+// ---------- la regla de la página ----------
+
+// Lo que más se dibuja pesa más. La lista la lee también resultados/a-ciegas/despues.py: el primer
+// texto entre comillas simples detrás de este Set
+const FRECUENTES = new Set(
   'casa cara gato perro pez sol flor árbol coche estrella bicicleta manzana nube luna pájaro avión velero mariposa conejo caballo montaña mano'.split(
     ' ',
   ),
 );
-const intuye = (p) => {
-  let s = 0;
-  const q = p.map((v, c) => {
-    v *= ES[c] === 'granero' ? 0.15 : FRECUENTE.has(ES[c]) ? 2.5 : 1;
-    s += v;
-    return v;
+function pesaFavoritos(probs) {
+  const pesadas = probs.map((v, c) => {
+    if (NOMBRES[c] === 'granero') return v * 0.15;
+    return FRECUENTES.has(NOMBRES[c]) ? v * 2.5 : v;
   });
-  return q.map((v) => v / s);
-};
-const valor = (n) => Math.exp(0.8 * Math.max(-3, n));
-const A = JSON.parse(fs.readFileSync(fa, 'utf8')),
-  sal = [];
-A.forEach((a, ia) => {
-  if (ia % de !== pa) return;
-  const b = a.red,
-    u = b[b.length - 1],
-    um = umbral(b);
-  m.prefijo(Float32Array.from(b.flat()));
-  const p =
-      NUEVA && process.env.FAVORITOS !== 'no'
-        ? intuye(Array.from(m.probs()))
-        : Array.from(m.probs()),
-    o = [...p.keys()].sort((x, y) => p[y] - p[x]);
-  for (let s = 0; s < +NS; s++) {
-    const base = (1 + (((s + 1 + (+process.env.SEM0 || 0)) * 7919 * 104729) % 1e6)) | 0,
-      ideas = [];
-    if (NUEVA) {
-      for (let k = 0; k < 8; k++) {
-        const c = o[k];
-        if (!(p[c] > p[o[0]] * 0.3)) continue;
-        const sem = (Math.imul(base, 2654435761) + c * 131) >>> 0,
-          x = busca(c, sem, Math.ceil(NI * (k < 1 ? 1 : k < 3 ? 0.5 : 0.25)), u, um);
-        ideas.push({
-          c,
-          p: x.p,
-          ju: x.nota,
-          primero: dibuja([{ clase: c, semilla: sem, temp: TEMP }])[0],
-          gana:
-            Math.pow(p[c], 0.75) *
-            valor(x.nota) *
-            (x.acabado ? 0.6 : largo(u, x.p) > um * 0.45 ? 1 : 0.3),
-        });
-      }
-    } else
-      for (let k = 0; k < 8; k++) {
-        const c = o[k];
-        if (!(p[c] > p[o[0]] * 0.3)) continue;
-        const sem = (Math.imul(base, 2654435761) + c * 131) >>> 0,
-          n = k < 1 ? 32 : k < 3 ? 16 : 8;
-        const l = dibuja(
-          [...Array(n)].map((_, i) => ({ clase: c, semilla: (sem + i * 40503) >>> 0, temp: TEMP })),
-        );
-        let mejor = null;
-        l.forEach((q, i) => {
-          const g = b.concat(q);
-          let nota = 0,
-            r = 0;
-          if (q.length && g.length <= 150) {
-            j.prefijo(Float32Array.from(g.flat()));
-            const pr = j.probs();
-            r = pr[c];
-            nota = REGLA({ b, p: q, c, probs: pr, motor: j, largo, um });
-          }
-          if (!mejor || nota > mejor.nota) mejor = { p: q, nota, r };
-        });
-        let ju = mejor.nota,
-          f = mejor.p;
-        for (let re = 1; re <= 3 && largo(u, f) < um * 0.3; re++)
-          f = dibuja([{ clase: c, semilla: (sem + re * 7717) >>> 0, temp: TEMP }])[0];
-        ideas.push({
-          c,
-          p: f,
-          ju,
-          primero: l[0],
-          gana: Math.pow(p[c], 0.75) * (0.12 + ju) * (largo(u, f) > um * 0.45 ? 1 : 0.3),
-        });
-      }
-    ideas.sort((x, y) => y.gana - x.gana);
-    const g = ideas[0];
-    sal.push({
-      a: a.n,
+  const suma = pesadas.reduce((a, b) => a + b, 0);
+  return pesadas.map((v) => v / suma);
+}
+
+// La nota de la quinta versión: cuánto se reconoce, y menos si ha pintado poco
+const notaDeAntes = ({ b, p, c, probs, um }) =>
+  probs[c] * (0.2 + 0.8 * Math.min(1, largo(b[b.length - 1], p) / um));
+const regla = ficheroRegla ? require(path.resolve(ficheroRegla)) : notaDeAntes;
+
+// Una idea como desde la sexta versión
+function ideaBuscando({ puesto, clase, probable, semilla, ultimo, um }) {
+  const n = Math.ceil(INTENTOS * (puesto < 1 ? 1 : puesto < 3 ? 0.5 : 0.25));
+  const { puntos, nota, acabado } = busca(clase, semilla, n, ultimo, um * 0.3);
+  const rebaja = acabado ? 0.6 : largo(ultimo, puntos) > um * 0.45 ? 1 : 0.3;
+  return {
+    clase,
+    puntos,
+    nota,
+    primero: dibuja(clase, [semilla])[0],
+    gana: Math.pow(probable, 0.75) * Math.exp(0.8 * Math.max(-3, nota)) * rebaja,
+  };
+}
+
+// Una idea como hasta la quinta: intentos enteros, y se queda el que mejor nota saca al releerlo
+function ideaReleyendo({ puesto, clase, probable, semilla, comienzo, ultimo, um }) {
+  const n = puesto < 1 ? 32 : puesto < 3 ? 16 : 8;
+  const intentos = dibuja(
+    clase,
+    Array.from({ length: n }, (_, i) => (semilla + i * 40503) >>> 0),
+  );
+  let mejor = null;
+  for (const puntos of intentos) {
+    const entero = comienzo.concat(puntos);
+    let nota = 0;
+    if (puntos.length && entero.length <= MAX_PUNTOS) {
+      leePuntos(relee, entero);
+      const probs = relee.probs();
+      nota = regla({ b: comienzo, p: puntos, c: clase, probs, motor: relee, largo, um });
+    }
+    if (!mejor || nota > mejor.nota) mejor = { puntos, nota };
+  }
+  // si apenas ha pintado, lo intenta hasta tres veces más
+  let { puntos } = mejor;
+  for (let vez = 1; vez <= 3 && largo(ultimo, puntos) < um * 0.3; vez++)
+    puntos = dibuja(clase, [(semilla + vez * 7717) >>> 0])[0];
+  const rebaja = largo(ultimo, puntos) > um * 0.45 ? 1 : 0.3;
+  return {
+    clase,
+    puntos,
+    nota: mejor.nota,
+    primero: intentos[0],
+    gana: Math.pow(probable, 0.75) * (0.12 + mejor.nota) * rebaja,
+  };
+}
+
+// ---------- cada comienzo, con cada semilla ----------
+
+const finales = [];
+JSON.parse(fs.readFileSync(entrada, 'utf8')).forEach((caso, i) => {
+  if (i % de !== parte) return;
+  const comienzo = caso.red;
+  const ultimo = comienzo[comienzo.length - 1];
+  const um = umbral(comienzo);
+  leePuntos(motor, comienzo);
+  let probs = Array.from(motor.probs());
+  if (conBusqueda && process.env.FAVORITOS !== 'no') probs = pesaFavoritos(probs);
+  const orden = [...probs.keys()].sort((a, b) => probs[b] - probs[a]);
+
+  for (let s = 0; s < +semillas; s++) {
+    const vez = s + 1 + (+process.env.SEM0 || 0);
+    const base = (1 + ((vez * 7919 * 104729) % 1e6)) | 0;
+    const ideas = [];
+    for (let puesto = 0; puesto < IDEAS; puesto++) {
+      const clase = orden[puesto];
+      const probable = probs[clase];
+      if (!(probable > probs[orden[0]] * 0.3)) continue;
+      const semilla = (Math.imul(base, 2654435761) + clase * 131) >>> 0;
+      const idea = conBusqueda ? ideaBuscando : ideaReleyendo;
+      ideas.push(idea({ puesto, clase, probable, semilla, comienzo, ultimo, um }));
+    }
+    const [gana] = ideas.sort((x, y) => y.gana - x.gana);
+    finales.push({
+      a: caso.n,
       s,
-      c: ES[g.c],
-      seguro: +p[g.c].toFixed(3),
-      nota: +g.ju.toFixed(3),
-      b,
-      p: g.p,
-      primero: g.primero,
-      cree: o.slice(0, 3).map((c) => ES[c] + ' ' + (100 * p[c]).toFixed(0)),
+      c: NOMBRES[gana.clase],
+      seguro: +probs[gana.clase].toFixed(3),
+      nota: +gana.nota.toFixed(3),
+      b: comienzo,
+      p: gana.puntos,
+      primero: gana.primero,
+      cree: orden.slice(0, 3).map((c) => NOMBRES[c] + ' ' + (100 * probs[c]).toFixed(0)),
     });
   }
 });
-fs.writeFileSync(fs_, JSON.stringify(sal));
-console.log(pt, sal.length);
+fs.writeFileSync(salida, JSON.stringify(finales));
+console.log(reparto, finales.length);

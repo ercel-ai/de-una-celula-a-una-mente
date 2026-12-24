@@ -1,377 +1,564 @@
-# Arranques para enseñar a distinguir un buen final: trazos de personas cortados (de los dibujos de entrenar) y figuras sencillas hechas a regla con pulso
-import sys, json, numpy as np
+"""Comienzos de dibujo, para que la red los termine y los revisores pongan nota a los finales.
+
+    python3 arranques.py salida.json semilla personas red figuras
+    python3 arranques.py ar1.json 1 3400 1300 300
+
+    personas   dibujos de una persona, enteros, para compararlos con los de la red
+    red        comienzos de dibujos de personas, que terminará la red
+    figuras    comienzos hechos a regla y con algo de temblor, que también terminará la red
+
+Lee clases.py y los dibujos de aprender, trabajo/npz/<clase>.npz (los hace prep.py). Deja una lista
+con un objeto por comienzo:
+    t   "persona" o "red"
+    c   la clase, de 0 a 255; -1 en las figuras
+    i   qué dibujo de los de su clase es; las figuras no lo llevan
+    b   los puntos del comienzo, [x, y, empieza trazo]
+    p   los que puso después la persona; las figuras no lo llevan
+"""
+
+import json
+import sys
+
+import numpy as np
 
 sys.path.insert(0, "trabajo/")
 from clases import EN
 
-TIP = "house;barn;face;cat;dog;bicycle;motorbike;car;fish;tree;palm tree;flower;sun;star;person;heart;sailboat;airplane;bus;truck;train;rabbit;bird;duck;elephant;pig;cup;clock;umbrella;ice cream;snowman;skull;wheel;apple;pizza;castle;church;eye;hand;butterfly;whale;giraffe;horse;penguin;owl;spider;robot;table;chair;guitar;rocket;moon;mountain;cloud;boat;ladder;key".split(
-    ";"
-)
-TIP = [EN.index(x) for x in TIP if x in EN]
+# Lo que más se dibuja: la mitad de los comienzos de personas sale de aquí
+CORRIENTES = (
+    "house;barn;face;cat;dog;bicycle;motorbike;car;fish;tree;palm tree;flower;sun;star;person;"
+    "heart;sailboat;airplane;bus;truck;train;rabbit;bird;duck;elephant;pig;cup;clock;umbrella;"
+    "ice cream;snowman;skull;wheel;apple;pizza;castle;church;eye;hand;butterfly;whale;giraffe;"
+    "horse;penguin;owl;spider;robot;table;chair;guitar;rocket;moon;mountain;cloud;boat;ladder;key"
+).split(";")
+CORRIENTES = [EN.index(nombre) for nombre in CORRIENTES if nombre in EN]
+
+APARTADOS = 1000  # los últimos dibujos de cada clase son para los exámenes: no se tocan
+MARGEN = 6  # del lienzo, que mide 256 de lado
+HUECO = 244  # lo que queda entre los dos márgenes
+MAX_PUNTOS = 100
+CLASES_ABIERTAS = 4  # cuántas se tienen a la vez en memoria
 
 
-def pone(xy, r, lado=None):  # coloca y escala como un visitante
-    lo, hi = xy.min(0), xy.max(0)
-    w = (hi - lo).astype(float)
-    e = (lado or r.uniform(110, 215)) / max(w.max(), 1)
-    w = w * e
-    u = 0.5 + (r.random(2) - 0.5) * 0.5
-    return (xy - lo) * e + 6 + u * (244 - w)
+def coloca(xy, azar):
+    """Lleva un dibujo a un tamaño y a un sitio del lienzo como los que usaría un visitante."""
+    minimo, maximo = xy.min(0), xy.max(0)
+    medidas = (maximo - minimo).astype(float)
+    escala = azar.uniform(110, 215) / max(medidas.max(), 1)
+    medidas = medidas * escala
+    sitio = 0.5 + (azar.random(2) - 0.5) * 0.5  # 0, pegado a un margen; 1, al otro
+    return (xy - minimo) * escala + MARGEN + sitio * (HUECO - medidas)
 
 
-def humano(r, k, hasta=None):
-    z = Z(k)
-    n = len(z[2]) - 1 - 1000
-    i = r.integers(n)
-    a, b = z[2][i], z[2][i + 1]
-    xy = z[0][a:b].astype(float)
-    p = (z[1][a:b] == 1).astype(int)
-    p[0] = 1
-    return pone(xy, r), p, int(i)
+# ---------- dibujos de personas ----------
+
+abiertas = {}  # por clase: puntos, pluma y dónde empieza cada dibujo
 
 
-_c = {}
+def dibujos_de(clase):
+    if clase not in abiertas:
+        datos = np.load(f"trabajo/npz/{clase}.npz")
+        principios = np.concatenate([[0], np.cumsum(datos["L"].astype(np.int64))])
+        abiertas[clase] = (datos["X"], datos["P"], principios)
+    return abiertas[clase]
 
 
-def Z(k):
-    if k not in _c:
-        z = np.load(f"trabajo/npz/{k}.npz")
-        _c[k] = (z["X"], z["P"], np.concatenate([[0], np.cumsum(z["L"].astype(np.int64))]))
-    return _c[k]
+def dibujo_de_persona(azar, clase):
+    """Uno al azar, ya colocado: sus puntos, cuáles empiezan trazo y su número en la clase."""
+    puntos, pluma, principios = dibujos_de(clase)
+    cual = azar.integers(len(principios) - 1 - APARTADOS)
+    desde, hasta = principios[cual], principios[cual + 1]
+    xy = puntos[desde:hasta].astype(float)
+    empieza = (pluma[desde:hasta] == 1).astype(int)
+    empieza[0] = 1
+    return coloca(xy, azar), empieza, int(cual)
 
 
-def corta(
-    xy, p, r
-):  # deja lo que habría hecho el visitante: uno o dos trazos, o una parte del dibujo
-    n = len(p)
-    ini = np.nonzero(p)[0].tolist() + [n]
-    q = r.random()
-    if q < 0.4 or len(ini) < 3:
-        k = ini[1]
-    elif q < 0.7:
-        k = ini[2]
-    else:
-        s = np.r_[0, np.cumsum(np.hypot(*(xy[1:] - xy[:-1]).T) * (p[1:] == 0))]
-        k = int((s <= r.uniform(0.2, 0.55) * s[-1]).sum())
-    if k >= n:
-        k = max(2, int(n * r.uniform(0.4, 0.75)))
-    return max(2, min(k, n - 1))
+def donde_corta(xy, empieza, azar):
+    """Cuántos puntos habría hecho ya el visitante: uno o dos trazos, o una parte del dibujo."""
+    puntos = len(empieza)
+    finales = np.nonzero(empieza)[0].tolist() + [puntos]  # finales[k]: lo que ocupan k trazos
+    suerte = azar.random()
+    if suerte < 0.4 or len(finales) < 3:
+        corte = finales[1]
+    elif suerte < 0.7:
+        corte = finales[2]
+    else:  # entre el 20 y el 55 % de lo pintado
+        pasos = np.hypot(*(xy[1:] - xy[:-1]).T) * (empieza[1:] == 0)
+        pintado = np.r_[0, np.cumsum(pasos)]
+        corte = int((pintado <= azar.uniform(0.2, 0.55) * pintado[-1]).sum())
+    if corte >= puntos:
+        corte = max(2, int(puntos * azar.uniform(0.4, 0.75)))
+    return max(2, min(corte, puntos - 1))
 
 
-def liso(
-    pts, r, cierra=False, t=2.0
-):  # polilínea con algo de temblor, simplificada como hace la página
-    pts = np.array(pts, float)
-    return pts + r.normal(0, t, pts.shape)
+# ---------- figuras a regla ----------
+# Cada una recibe el azar y su tamaño, en puntos del lienzo, y devuelve una lista de trazos. El
+# orden en que gastan el azar fija qué sale con cada semilla: no se puede cambiar
 
 
-def circ(cx, cy, a, b, r, n=None, ini=None, arco=2 * np.pi):
-    n = n or int(r.integers(11, 18))
-    g = (ini if ini is not None else r.uniform(0, 6.28)) + np.linspace(0, arco, n) * r.choice(
-        [-1, 1]
-    )
-    return np.c_[cx + a * np.cos(g), cy + b * np.sin(g)]
+def elipse(cx, cy, radio_x, radio_y, azar, puntos=None, inicio=None, arco=2 * np.pi):
+    """Centro, radios, cuántos puntos, por qué ángulo empieza y cuánto recorre, en radianes.
+
+    Hacia qué lado gira sale al azar.
+    """
+    puntos = puntos or int(azar.integers(11, 18))
+    inicio = inicio if inicio is not None else azar.uniform(0, 6.28)
+    angulos = inicio + np.linspace(0, arco, puntos) * azar.choice([-1, 1])
+    return np.c_[cx + radio_x * np.cos(angulos), cy + radio_y * np.sin(angulos)]
 
 
-VIEJAS = False
+def caja(cx, cy, medio_ancho, medio_alto):
+    izquierda, derecha = cx - medio_ancho, cx + medio_ancho
+    arriba, abajo = cy - medio_alto, cy + medio_alto
+    esquinas = [[izquierda, arriba], [derecha, arriba], [derecha, abajo], [izquierda, abajo]]
+    return esquinas + esquinas[:1]
 
 
-def figura(r):
-    t = r.choice([0, 1.2, 2.5])
-    k = int(r.integers(18 if VIEJAS else 42))
-    T = []
-    R = r.uniform(40, 85)
-    if k == 0:
-        T = [circ(128, 128, R, R * r.uniform(0.9, 1.1), r)]
-    elif k == 1:
-        a = R * 0.5
-        d = a * r.uniform(2.6, 3.6)
-        T = [circ(128 - d / 2, 150, a, a, r), circ(128 + d / 2, 150, a * r.uniform(0.9, 1.1), a, r)]
-    elif k == 2:
-        w, h = R * r.uniform(0.8, 1.2), R * r.uniform(0.6, 1)
-        c = [
-            [128 - w, 210],
-            [128 - w, 210 - h],
-            [128, 210 - h - R * r.uniform(0.6, 1)],
-            [128 + w, 210 - h],
-            [128 + w, 210],
-            [128 - w, 210],
-        ]
-        T = [c]
-    elif k == 3:
-        w, h = R, R * r.uniform(0.7, 1)
-        T = [
-            [
-                [128 - w, 210 - h],
-                [128 - w, 210],
-                [128 + w, 210],
-                [128 + w, 210 - h],
-                [128 - w, 210 - h],
-            ],
-            [[128 - w * 1.1, 210 - h], [128, 210 - h - R * 0.8], [128 + w * 1.1, 210 - h]],
-        ]
-    elif k == 4:
-        T = [circ(128, 145, R, R * 0.95, r)] + [
-            [
-                [128 + s * R * 0.8, 145 - R * 0.6],
-                [128 + s * R * 0.75, 145 - R * 1.45],
-                [128 + s * R * 0.25, 145 - R * 0.97],
-            ]
-            for s in (-1, 1)
-        ]
-    elif k == 5:
-        T = [circ(128, 128, R * 1.2, R * 0.65, r)]
-    elif k == 6:
-        n = int(r.integers(5, 9))
-        T = [[[40 + i * 170 / (n - 1), 128 + (R * 0.6) * (1 if i % 2 else -1)] for i in range(n)]]
-    elif k == 7:
-        T = [[[128, 60], [128 + R, 60 + R * 1.6], [128 - R, 60 + R * 1.6], [128, 60]]]
-    elif k == 8:
-        w, h = R, R * r.uniform(0.6, 1)
-        T = [
-            [
-                [128 - w, 128 - h],
-                [128 + w, 128 - h],
-                [128 + w, 128 + h],
-                [128 - w, 128 + h],
-                [128 - w, 128 - h],
-            ]
-        ]
-    elif k == 9:
-        T = [[[118, 120], [118, 230]], [[140, 120], [140, 230]]]
-    elif k == 10:
-        T = [circ(128, 190, R * 1.2, R * 1.1, r, ini=np.pi, arco=np.pi)]
-    elif k == 11:
-        T = [circ(128, 128, R, R, r)] + [
-            circ(128 + s * R * 0.38, 128 - R * 0.25, R * 0.1, R * 0.1, r, n=7) for s in (-1, 1)
-        ]
-    elif k == 12:
-        T = [
-            [
-                [40, 170],
-                [70, 120],
-                [95, 115],
-                [115, 80],
-                [165, 80],
-                [185, 118],
-                [220, 125],
-                [222, 168],
-                [40, 170],
-            ]
-        ]
-    elif k == 13:
-        T = [circ(128, 80, R * 0.42, R * 0.42, r), [[128, 80 + R * 0.42], [128, 180]]]
-    elif k == 14:
-        T = [
-            [
-                [
-                    128 + s * R * np.sin(a) ** 3,
-                    120
-                    - R
-                    * 0.06
-                    * (13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)),
-                ]
-                for a in np.linspace(0, 2 * np.pi, 22)
-            ]
-            for s in (1,)
-        ]
-    elif k == 15:
-        x = np.linspace(30, 226, 14)
-        T = [np.c_[x, 128 + R * 0.3 * np.sin(x / R * 1.6)]]
-    elif k == 16:
-        T = [[[128, 30], [128, 226]]]
-    elif k == 17:
-        T = [
-            circ(128, 150, R * 0.8, R * 0.7, r),
-            circ(128 + R * 0.85, 150 - R * 0.75, R * 0.42, R * 0.4, r),
-        ]
-    elif k == 18:
-        g = np.linspace(0, r.uniform(3, 6) * np.pi, 26)
-        T = [np.c_[128 + R * g / g[-1] * np.cos(g), 128 + R * g / g[-1] * np.sin(g)]]
-    elif k == 19:
-        g = np.linspace(-2.2, 2.2, 12)
-        a = np.c_[128 + R * np.cos(g), 128 + R * np.sin(g)]
-        b = np.c_[128 - R * 0.25 + R * 0.75 * np.cos(g[::-1]), 128 + R * 0.82 * np.sin(g[::-1])]
-        T = [np.r_[a, b, a[:1]][: int(r.integers(12, 26))]]
-    elif k == 20:
-        g = -np.pi / 2 + np.arange(6) * 4 * np.pi / 5
-        T = [np.c_[128 + R * np.cos(g), 128 + R * np.sin(g)]]
-    elif k == 21:
-        n = int(r.integers(4, 8))
-        T = [
-            np.concatenate(
-                [
-                    np.c_[
-                        128 + R * 1.2 * np.cos(c) + R * 0.45 * np.cos(c + h),
-                        128 + R * 0.6 * np.sin(c) + R * 0.4 * np.sin(c + h),
-                    ]
-                    for c, h in (
-                        (c, np.linspace(-1.3, 1.3, 5))
-                        for c in np.linspace(0, 2 * np.pi, n, endpoint=False)
-                    )
-                ]
-            )
-        ]
-    elif k == 22:
-        w = R * 1.2
-        T = [
-            [
-                [128 - w, 150],
-                [128 - w * 0.9, 125],
-                [128 - w * 0.45, 120],
-                [128 - w * 0.25, 92],
-                [128 + w * 0.4, 92],
-                [128 + w * 0.6, 120],
-                [128 + w, 126],
-                [128 + w, 152],
-                [128 - w, 150],
-            ]
-        ] + [circ(128 + s * w * 0.55, 155, R * 0.22, R * 0.22, r, n=9) for s in (-1, 1)][
-            : int(r.integers(0, 3))
-        ]
-    elif k == 23:
-        w = R * 1.1
-        T = [
-            [
-                [128 - w, 140],
-                [128 - w * 0.65, 185],
-                [128 + w * 0.65, 185],
-                [128 + w, 140],
-                [128 - w, 140],
-            ]
-        ] + ([[[128, 140], [128, 60]]] if r.random() < 0.5 else [])
-    elif k == 24:
-        T = [[[128 - R * 0.5, 120], [128, 215], [128 + R * 0.5, 120], [128 - R * 0.5, 120]]]
-    elif k == 25:
-        a = R * 0.5
-        T = [
-            circ(128 - a * 1.25, 128, a, a * 0.9, r),
-            circ(128 + a * 1.25, 128, a, a * 0.9, r),
-            [[128 - a * 0.25, 124], [128 + a * 0.25, 124]],
-        ]
-    elif k == 26:
-        a = R * 0.7
-        T = [circ(128, 175, a, a, r), circ(128, 175 - a * 1.65, a * 0.68, a * 0.66, r)] + (
-            [circ(128, 175 - a * 2.7, a * 0.45, a * 0.45, r)] if r.random() < 0.5 else []
-        )
-    elif k == 27:
-        a = R * 0.3
-        g = np.arange(int(r.integers(1, 4))) * 1.1 + r.uniform(0, 6)
-        T = [circ(128, 110, a, a, r, n=10)] + [
-            circ(128 + a * 2 * np.cos(q), 110 + a * 2 * np.sin(q), a, a, r, n=9) for q in g
-        ]
-    elif k == 28:
-        T = [circ(128, 70, R * 0.35, R * 0.35, r), [[128, 70 + R * 0.35], [128, 165]]] + [
-            [[128 - R * 0.6, 115], [128, 105], [128 + R * 0.6, 115]]
-        ][: int(r.integers(0, 2))]
-    elif k == 29:
-        n = int(r.integers(2, 4))
-        x = np.linspace(30, 226, 2 * n + 1)
-        T = [[[a, 200 if i % 2 == 0 else r.uniform(70, 130)] for i, a in enumerate(x)]]
-    elif k == 30:
-        w = R * 0.6
-        T = [
-            [
-                [128 - w, 90],
-                [128 - w * 0.9, 90 + R * 1.1],
-                [128 + w * 0.9, 90 + R * 1.1],
-                [128 + w, 90],
-            ]
-        ] + ([circ(128, 90, w, w * 0.25, r)] if r.random() < 0.5 else [])
-    elif k == 31:
-        T = [circ(128, 140, R * 1.2, R, r, ini=np.pi, arco=np.pi), [[128, 140], [128, 215]]]
-    elif k == 32:
-        w, h = R * 1.1, R * 0.8
-        f = r.uniform(0.4, 0.75)
-        T = [
-            [
-                [128 - a, 128 - b],
-                [128 + a, 128 - b],
-                [128 + a, 128 + b],
-                [128 - a, 128 + b],
-                [128 - a, 128 - b],
-            ]
-            for a, b in ((w, h), (w * f, h * f))
-        ]
-    elif k == 33:
-        n = int(r.integers(1, 5))
-        T = [circ(128, 120, R * 1.1, R * 0.6, r)] + [
-            [
-                [128 - R * 0.7 + i * R * 0.46, 120 + R * 0.52],
-                [128 - R * 0.7 + i * R * 0.46, 120 + R * 1.2],
-            ]
-            for i in range(n)
-        ]
-    elif k == 34:
-        x = np.linspace(0, 1, 12)
-        T = [
-            np.c_[
-                128 - R * 1.2 + x * R * 2.2, 150 - R * 0.8 * np.sin(np.pi * np.minimum(1, x * 1.15))
-            ]
-        ]
-    elif k == 35:
-        T = [[[128, 60], [128, 200]], [[128 - R * 0.8, 110], [128 + R * 0.8, 110]]]
-    elif k == 36:
-        n = int(r.integers(8, 20))
-        a = np.cumsum(r.normal(0, 0.5, n)) + r.uniform(0, 6.3)
-        T = [np.cumsum(np.c_[np.cos(a), np.sin(a)] * r.uniform(8, 18), 0)]
-    elif k == 37:
-        T = [
-            [
-                [[80, 70], [128, 190], [176, 70]],
-                [[90, 60], [90, 190], [170, 190]],
-                [[170, 70], [110, 75], [100, 115], [150, 135], [160, 175], [95, 190]],
-                [[80, 190], [80, 70], [128, 130], [176, 70], [176, 190]],
-            ][int(r.integers(4))]
-        ]
-    elif k == 38:
-        n = int(r.integers(5, 8))
-        g = np.linspace(0, 2 * np.pi, n, endpoint=False)
-        q = R * r.uniform(0.7, 1.2, n)
-        a = np.c_[128 + q * np.cos(g), 128 + q * np.sin(g)]
-        T = [np.r_[a, a[:1]]]
-    elif k == 39:
-        T = [[[50, 100], [206, 100]], [[50, 100 + R * 0.6], [206, 100 + R * 0.6]]]
-    elif k == 40:
-        T = [circ(128, 128, R * 0.3, R * 0.3, r, n=10)]
-    else:
-        n = int(r.integers(3, 6))
-        T = [[[60 + (i // 2) * 150 / n, 200 - ((i + 1) // 2) * 130 / n] for i in range(2 * n)]]
-    xy = np.concatenate([liso(q, r, t=t) for q in T])
-    p = np.concatenate([[1] + [0] * (len(q) - 1) for q in T])
-    return pone(xy, r), p
+def circulo(azar, tam):
+    return [elipse(128, 128, tam, tam * azar.uniform(0.9, 1.1), azar)]
 
 
-def lista(xy, p):
+def dos_ruedas(azar, tam):
+    radio = tam * 0.5
+    separadas = radio * azar.uniform(2.6, 3.6)
+    primera = elipse(128 - separadas / 2, 150, radio, radio, azar)
+    segunda = elipse(128 + separadas / 2, 150, radio * azar.uniform(0.9, 1.1), radio, azar)
+    return [primera, segunda]
+
+
+def casa_de_un_trazo(azar, tam):
+    ancho, alto = tam * azar.uniform(0.8, 1.2), tam * azar.uniform(0.6, 1)
     return [
-        [round(float(a), 1), round(float(b), 1), int(c)]
-        for (a, b), c in zip(np.clip(xy, 0, 255.9), p)
+        [
+            [128 - ancho, 210],
+            [128 - ancho, 210 - alto],
+            [128, 210 - alto - tam * azar.uniform(0.6, 1)],
+            [128 + ancho, 210 - alto],
+            [128 + ancho, 210],
+            [128 - ancho, 210],
+        ]
     ]
 
 
-if __name__ == "__main__":
-    r = np.random.default_rng(int(sys.argv[2]))
-    nr, na, nf = map(int, sys.argv[3:6])
-    o = []
+def casa_con_tejado(azar, tam):
+    ancho, alto = tam, tam * azar.uniform(0.7, 1)
+    paredes = [
+        [128 - ancho, 210 - alto],
+        [128 - ancho, 210],
+        [128 + ancho, 210],
+        [128 + ancho, 210 - alto],
+        [128 - ancho, 210 - alto],
+    ]
+    tejado = [
+        [128 - ancho * 1.1, 210 - alto],
+        [128, 210 - alto - tam * 0.8],
+        [128 + ancho * 1.1, 210 - alto],
+    ]
+    return [paredes, tejado]
 
-    def clase():
-        return int(r.choice(TIP)) if r.random() < 0.5 else int(r.integers(256))
 
-    orden = sorted(clase() for _ in range(nr + na))  # por clases, para no reabrir ficheros
-    es = np.zeros(nr + na, int)
-    es[r.permutation(nr + na)[:nr]] = 1
-    for k, e in zip(orden, es):
-        if len(_c) > 3:
-            _c.clear()
+def cabeza_con_orejas(azar, tam):
+    orejas = [
+        [
+            [128 + lado * tam * 0.8, 145 - tam * 0.6],
+            [128 + lado * tam * 0.75, 145 - tam * 1.45],
+            [128 + lado * tam * 0.25, 145 - tam * 0.97],
+        ]
+        for lado in (-1, 1)
+    ]
+    return [elipse(128, 145, tam, tam * 0.95, azar)] + orejas
+
+
+def ovalo(azar, tam):
+    return [elipse(128, 128, tam * 1.2, tam * 0.65, azar)]
+
+
+def zigzag(azar, tam):
+    n = int(azar.integers(5, 9))
+    return [[[40 + i * 170 / (n - 1), 128 + (tam * 0.6) * (1 if i % 2 else -1)] for i in range(n)]]
+
+
+def triangulo(azar, tam):
+    return [[[128, 60], [128 + tam, 60 + tam * 1.6], [128 - tam, 60 + tam * 1.6], [128, 60]]]
+
+
+def rectangulo(azar, tam):
+    return [caja(128, 128, tam, tam * azar.uniform(0.6, 1))]
+
+
+def dos_rayas_de_pie(azar, tam):
+    return [[[118, 120], [118, 230]], [[140, 120], [140, 230]]]
+
+
+def medio_circulo(azar, tam):
+    """El de arriba o el de abajo, según hacia dónde gire elipse()."""
+    return [elipse(128, 190, tam * 1.2, tam * 1.1, azar, inicio=np.pi, arco=np.pi)]
+
+
+def cara_con_ojos(azar, tam):
+    return [elipse(128, 128, tam, tam, azar)] + [
+        elipse(128 + lado * tam * 0.38, 128 - tam * 0.25, tam * 0.1, tam * 0.1, azar, puntos=7)
+        for lado in (-1, 1)
+    ]
+
+
+def coche_sin_ruedas(azar, tam):
+    return [
+        [
+            [40, 170],
+            [70, 120],
+            [95, 115],
+            [115, 80],
+            [165, 80],
+            [185, 118],
+            [220, 125],
+            [222, 168],
+            [40, 170],
+        ]
+    ]
+
+
+def cabeza_y_cuerpo(azar, tam):
+    """Un círculo y una raya hacia abajo."""
+    radio = tam * 0.42
+    return [elipse(128, 80, radio, radio, azar), [[128, 80 + radio], [128, 180]]]
+
+
+def corazon(azar, tam):
+    trazo = []
+    for a in np.linspace(0, 2 * np.pi, 22):
+        alto = 13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)
+        trazo.append([128 + tam * np.sin(a) ** 3, 120 - tam * 0.06 * alto])
+    return [trazo]
+
+
+def ola(azar, tam):
+    x = np.linspace(30, 226, 14)
+    return [np.c_[x, 128 + tam * 0.3 * np.sin(x / tam * 1.6)]]
+
+
+def raya_de_pie(azar, tam):
+    return [[[128, 30], [128, 226]]]
+
+
+def cuerpo_y_cabeza(azar, tam):
+    """De un animal: un óvalo grande y otro pequeño arriba, a su derecha."""
+    return [
+        elipse(128, 150, tam * 0.8, tam * 0.7, azar),
+        elipse(128 + tam * 0.85, 150 - tam * 0.75, tam * 0.42, tam * 0.4, azar),
+    ]
+
+
+def espiral(azar, tam):
+    giro = np.linspace(0, azar.uniform(3, 6) * np.pi, 26)
+    radio = tam * giro / giro[-1]
+    return [np.c_[128 + radio * np.cos(giro), 128 + radio * np.sin(giro)]]
+
+
+def luna(azar, tam):
+    """Entera o a medio hacer: al menos, la curva de fuera."""
+    giro = np.linspace(-2.2, 2.2, 12)
+    vuelta = giro[::-1]
+    fuera = np.c_[128 + tam * np.cos(giro), 128 + tam * np.sin(giro)]
+    dentro = np.c_[
+        128 - tam * 0.25 + tam * 0.75 * np.cos(vuelta),
+        128 + tam * 0.82 * np.sin(vuelta),
+    ]
+    entera = np.r_[fuera, dentro, fuera[:1]]
+    return [entera[: int(azar.integers(12, 26))]]
+
+
+def estrella(azar, tam):
+    giro = -np.pi / 2 + np.arange(6) * 4 * np.pi / 5
+    return [np.c_[128 + tam * np.cos(giro), 128 + tam * np.sin(giro)]]
+
+
+def nube(azar, tam):
+    bultos = int(azar.integers(4, 8))
+    trazo = []
+    for centro in np.linspace(0, 2 * np.pi, bultos, endpoint=False):
+        giro = centro + np.linspace(-1.3, 1.3, 5)
+        x = 128 + tam * 1.2 * np.cos(centro) + tam * 0.45 * np.cos(giro)
+        y = 128 + tam * 0.6 * np.sin(centro) + tam * 0.4 * np.sin(giro)
+        trazo.append(np.c_[x, y])
+    return [np.concatenate(trazo)]
+
+
+def coche_con_ruedas(azar, tam):
+    """Con ninguna, con una o con las dos."""
+    ancho = tam * 1.2
+    carroceria = [
+        [128 - ancho, 150],
+        [128 - ancho * 0.9, 125],
+        [128 - ancho * 0.45, 120],
+        [128 - ancho * 0.25, 92],
+        [128 + ancho * 0.4, 92],
+        [128 + ancho * 0.6, 120],
+        [128 + ancho, 126],
+        [128 + ancho, 152],
+        [128 - ancho, 150],
+    ]
+    ruedas = [
+        elipse(128 + lado * ancho * 0.55, 155, tam * 0.22, tam * 0.22, azar, puntos=9)
+        for lado in (-1, 1)
+    ]
+    return [carroceria] + ruedas[: int(azar.integers(0, 3))]
+
+
+def barco(azar, tam):
+    ancho = tam * 1.1
+    casco = [
+        [128 - ancho, 140],
+        [128 - ancho * 0.65, 185],
+        [128 + ancho * 0.65, 185],
+        [128 + ancho, 140],
+        [128 - ancho, 140],
+    ]
+    mastil = [[128, 140], [128, 60]]
+    return [casco] + ([mastil] if azar.random() < 0.5 else [])
+
+
+def cucurucho(azar, tam):
+    return [[[128 - tam * 0.5, 120], [128, 215], [128 + tam * 0.5, 120], [128 - tam * 0.5, 120]]]
+
+
+def gafas(azar, tam):
+    radio = tam * 0.5
+    return [
+        elipse(128 - radio * 1.25, 128, radio, radio * 0.9, azar),
+        elipse(128 + radio * 1.25, 128, radio, radio * 0.9, azar),
+        [[128 - radio * 0.25, 124], [128 + radio * 0.25, 124]],
+    ]
+
+
+def muneco_de_nieve(azar, tam):
+    """De dos bolas o de tres."""
+    radio = tam * 0.7
+    bolas = [
+        elipse(128, 175, radio, radio, azar),
+        elipse(128, 175 - radio * 1.65, radio * 0.68, radio * 0.66, azar),
+    ]
+    if azar.random() < 0.5:
+        bolas.append(elipse(128, 175 - radio * 2.7, radio * 0.45, radio * 0.45, azar))
+    return bolas
+
+
+def flor(azar, tam):
+    """El centro y de uno a tres pétalos."""
+    radio = tam * 0.3
+    giros = np.arange(int(azar.integers(1, 4))) * 1.1 + azar.uniform(0, 6)
+    centro = elipse(128, 110, radio, radio, azar, puntos=10)
+    petalos = [
+        elipse(
+            128 + radio * 2 * np.cos(giro),
+            110 + radio * 2 * np.sin(giro),
+            radio,
+            radio,
+            azar,
+            puntos=9,
+        )
+        for giro in giros
+    ]
+    return [centro] + petalos
+
+
+def monigote(azar, tam):
+    """Cabeza y cuerpo; la mitad de las veces, también los brazos."""
+    radio = tam * 0.35
+    cabeza = elipse(128, 70, radio, radio, azar)
+    cuerpo = [[128, 70 + radio], [128, 165]]
+    brazos = [[128 - tam * 0.6, 115], [128, 105], [128 + tam * 0.6, 115]]
+    return [cabeza, cuerpo] + [brazos][: int(azar.integers(0, 2))]
+
+
+def montanas(azar, tam):
+    cimas = int(azar.integers(2, 4))
+    lados = enumerate(np.linspace(30, 226, 2 * cimas + 1))
+    return [[[x, 200 if i % 2 == 0 else azar.uniform(70, 130)] for i, x in lados]]
+
+
+def vaso(azar, tam):
+    """La mitad de las veces, con la boca."""
+    ancho = tam * 0.6
+    lados = [
+        [128 - ancho, 90],
+        [128 - ancho * 0.9, 90 + tam * 1.1],
+        [128 + ancho * 0.9, 90 + tam * 1.1],
+        [128 + ancho, 90],
+    ]
+    return [lados] + ([elipse(128, 90, ancho, ancho * 0.25, azar)] if azar.random() < 0.5 else [])
+
+
+def paraguas(azar, tam):
+    """La tela es la mitad de arriba o, si elipse() gira hacia el otro lado, la de abajo."""
+    tela = elipse(128, 140, tam * 1.2, tam, azar, inicio=np.pi, arco=np.pi)
+    return [tela, [[128, 140], [128, 215]]]
+
+
+def marco(azar, tam):
+    ancho, alto = tam * 1.1, tam * 0.8
+    dentro = azar.uniform(0.4, 0.75)
+    return [caja(128, 128, ancho, alto), caja(128, 128, ancho * dentro, alto * dentro)]
+
+
+def ovalo_con_patas(azar, tam):
+    patas = int(azar.integers(1, 5))
+    cuerpo = elipse(128, 120, tam * 1.1, tam * 0.6, azar)
+    trazos = [cuerpo]
+    for i in range(patas):
+        x = 128 - tam * 0.7 + i * tam * 0.46
+        trazos.append([[x, 120 + tam * 0.52], [x, 120 + tam * 1.2]])
+    return trazos
+
+
+def joroba(azar, tam):
+    x = np.linspace(0, 1, 12)
+    y = 150 - tam * 0.8 * np.sin(np.pi * np.minimum(1, x * 1.15))
+    return [np.c_[128 - tam * 1.2 + x * tam * 2.2, y]]
+
+
+def cruz(azar, tam):
+    return [[[128, 60], [128, 200]], [[128 - tam * 0.8, 110], [128 + tam * 0.8, 110]]]
+
+
+def garabato(azar, tam):
+    n = int(azar.integers(8, 20))
+    rumbo = np.cumsum(azar.normal(0, 0.5, n)) + azar.uniform(0, 6.3)
+    return [np.cumsum(np.c_[np.cos(rumbo), np.sin(rumbo)] * azar.uniform(8, 18), 0)]
+
+
+LETRAS = [
+    [[80, 70], [128, 190], [176, 70]],  # V
+    [[90, 60], [90, 190], [170, 190]],  # L
+    [[170, 70], [110, 75], [100, 115], [150, 135], [160, 175], [95, 190]],  # S
+    [[80, 190], [80, 70], [128, 130], [176, 70], [176, 190]],  # M
+]
+
+
+def letra(azar, tam):
+    return [LETRAS[int(azar.integers(4))]]
+
+
+def poligono(azar, tam):
+    """De cinco a siete lados desiguales."""
+    n = int(azar.integers(5, 8))
+    giro = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    radio = tam * azar.uniform(0.7, 1.2, n)
+    puntas = np.c_[128 + radio * np.cos(giro), 128 + radio * np.sin(giro)]
+    return [np.r_[puntas, puntas[:1]]]
+
+
+def dos_rayas_tumbadas(azar, tam):
+    return [[[50, 100], [206, 100]], [[50, 100 + tam * 0.6], [206, 100 + tam * 0.6]]]
+
+
+def circulo_pequeno(azar, tam):
+    return [elipse(128, 128, tam * 0.3, tam * 0.3, azar, puntos=10)]
+
+
+def escalones(azar, tam):
+    n = int(azar.integers(3, 6))
+    return [[[60 + (i // 2) * 150 / n, 200 - ((i + 1) // 2) * 130 / n] for i in range(2 * n)]]
+
+
+# El orden también cuenta: el azar elige por el puesto
+FIGURAS = (
+    circulo,
+    dos_ruedas,
+    casa_de_un_trazo,
+    casa_con_tejado,
+    cabeza_con_orejas,
+    ovalo,
+    zigzag,
+    triangulo,
+    rectangulo,
+    dos_rayas_de_pie,
+    medio_circulo,
+    cara_con_ojos,
+    coche_sin_ruedas,
+    cabeza_y_cuerpo,
+    corazon,
+    ola,
+    raya_de_pie,
+    cuerpo_y_cabeza,
+    espiral,
+    luna,
+    estrella,
+    nube,
+    coche_con_ruedas,
+    barco,
+    cucurucho,
+    gafas,
+    muneco_de_nieve,
+    flor,
+    monigote,
+    montanas,
+    vaso,
+    paraguas,
+    marco,
+    ovalo_con_patas,
+    joroba,
+    cruz,
+    garabato,
+    letra,
+    poligono,
+    dos_rayas_tumbadas,
+    circulo_pequeno,
+    escalones,
+)
+VIEJAS = False  # con True, solo las 18 primeras
+
+
+def figura(azar):
+    """Una figura al azar, con temblor de mano y colocada: sus puntos y cuáles empiezan trazo."""
+    temblor = azar.choice([0, 1.2, 2.5])  # desviación típica, en puntos del lienzo
+    cual = int(azar.integers(18 if VIEJAS else len(FIGURAS)))
+    trazos = FIGURAS[cual](azar, azar.uniform(40, 85))
+    trazos = [np.array(trazo, float) for trazo in trazos]
+    xy = np.concatenate([trazo + azar.normal(0, temblor, trazo.shape) for trazo in trazos])
+    empieza = np.concatenate([[1] + [0] * (len(trazo) - 1) for trazo in trazos])
+    return coloca(xy, azar), empieza
+
+
+# ---------- la lista ----------
+
+
+def en_lista(xy, empieza):
+    """[x, y, empieza trazo] por punto, dentro del lienzo y con un decimal."""
+    dentro = np.clip(xy, 0, 255.9)
+    return [[round(float(x), 1), round(float(y), 1), int(e)] for (x, y), e in zip(dentro, empieza)]
+
+
+def clase_al_azar(azar):
+    return int(azar.choice(CORRIENTES)) if azar.random() < 0.5 else int(azar.integers(256))
+
+
+def haz_comienzos(azar, personas, red, figuras):
+    comienzos = []
+    # por clases, para no abrir dos veces el mismo fichero
+    clases = sorted(clase_al_azar(azar) for _ in range(personas + red))
+    es_de_persona = np.zeros(personas + red, int)
+    es_de_persona[azar.permutation(personas + red)[:personas]] = 1
+    for clase, de_persona in zip(clases, es_de_persona):
+        if len(abiertas) >= CLASES_ABIERTAS:
+            abiertas.clear()
         while True:
-            xy, p, i = humano(r, k)
-            if 4 < len(p) <= 100:
+            xy, empieza, cual = dibujo_de_persona(azar, clase)
+            if 4 < len(empieza) <= MAX_PUNTOS:
                 break
-        k0 = corta(xy, p, r)
-        f = lista(xy, p)
-        o.append(dict(t="persona" if e else "red", c=k, i=i, b=f[:k0], p=f[k0:]))
-    for _ in range(nf):
-        xy, p = figura(r)
-        o.append(dict(t="red", c=-1, b=lista(xy, p)))
-    json.dump(o, open(sys.argv[1], "w"))
-    print(len(o))
+        corte = donde_corta(xy, empieza, azar)
+        puntos = en_lista(xy, empieza)
+        quien = "persona" if de_persona else "red"
+        comienzos.append(dict(t=quien, c=clase, i=cual, b=puntos[:corte], p=puntos[corte:]))
+    for _ in range(figuras):
+        xy, empieza = figura(azar)
+        comienzos.append(dict(t="red", c=-1, b=en_lista(xy, empieza)))
+    return comienzos
+
+
+if __name__ == "__main__":
+    comienzos = haz_comienzos(np.random.default_rng(int(sys.argv[2])), *map(int, sys.argv[3:6]))
+    with open(sys.argv[1], "w") as f:
+        json.dump(comienzos, f)
+    print(len(comienzos))

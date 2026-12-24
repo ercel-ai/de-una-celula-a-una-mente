@@ -1,80 +1,110 @@
-// Pinta dibujos a 28x28 en grises: encaja en 24 px y deja 2 de margen. Con f<1 solo se ve esa parte
-// de la longitud, como en el examen
+// Pinta dibujos como fotos de 28x28 en grises, que es lo que ve el juez: encajados en 24 puntos y
+// con 2 de margen.
+//
+//   gcc -O3 -march=native -shared -fPIC raster.c -o pinta.so -lm
+//
+// Lo usan raster.py, con esa orden, y juez_np.py, que lo compila él.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
-#define LA 28
-static void uno(const float* x, const float* y, const uint8_t* p, int n, float g, uint8_t* o) {
-  float a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-  for (int i = 0; i < n; i++) {
-    a = fminf(a, x[i]);
-    b = fminf(b, y[i]);
-    c = fmaxf(c, x[i]);
-    d = fmaxf(d, y[i]);
+
+#define LADO 28         // de la foto
+#define MAX_PUNTOS 159  // los que lee la red que dibuja
+#define SITIO 4096      // para los puntos de un dibujo
+
+static float recorta(float x) {
+  return x < 0 ? 0 : x > 1 ? 1 : x;
+}
+
+// Una foto. x, y: los puntos del dibujo; empieza: 1 si el punto abre trazo; grosor: medio ancho de
+// la línea, en puntos de la foto; foto: LADO x LADO bytes, de 0 a 255
+static void pinta_uno(const float* x, const float* y, const uint8_t* empieza, int puntos,
+                      float grosor, uint8_t* foto) {
+  float izquierda = 1e9, arriba = 1e9, derecha = -1e9, abajo = -1e9;
+  for (int i = 0; i < puntos; i++) {
+    izquierda = fminf(izquierda, x[i]);
+    arriba = fminf(arriba, y[i]);
+    derecha = fmaxf(derecha, x[i]);
+    abajo = fmaxf(abajo, y[i]);
   }
-  float w = fmaxf(fmaxf(c - a, d - b), 1), e = 23.f / w, ox = 2.5f + .5f * (23 - (c - a) * e),
-        oy = 2.5f + .5f * (23 - (d - b) * e), t[LA * LA];
-  memset(t, 0, sizeof t);
-  for (int i = 0; i < n; i++) {
-    int j = (i && p[i] != 1) ? i - 1 : i;
-    if (j == i && i + 1 < n && p[i + 1] != 1) continue;
-    float x0 = (x[j] - a) * e + ox, y0 = (y[j] - b) * e + oy, x1 = (x[i] - a) * e + ox,
-          y1 = (y[i] - b) * e + oy, dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy;
-    int u0 = fmaxf(0, floorf(fminf(x0, x1) - g - 1)),
-        u1 = fminf(LA - 1, ceilf(fmaxf(x0, x1) + g + 1)),
-        v0 = fmaxf(0, floorf(fminf(y0, y1) - g - 1)),
-        v1 = fminf(LA - 1, ceilf(fmaxf(y0, y1) + g + 1));
-    for (int v = v0; v <= v1; v++)
-      for (int u = u0; u <= u1; u++) {
-        float qx = u + .5f - x0, qy = v + .5f - y0, k = l2 > 1e-9f ? (qx * dx + qy * dy) / l2 : 0;
-        k = k < 0 ? 0 : k > 1 ? 1 : k;
-        float ex = qx - k * dx, ey = qy - k * dy, m = g + .5f - sqrtf(ex * ex + ey * ey);
-        m = m < 0 ? 0 : m > 1 ? 1 : m;
-        if (m > t[v * LA + u]) t[v * LA + u] = m;
+  float medida = fmaxf(fmaxf(derecha - izquierda, abajo - arriba), 1);
+  float escala = 23.f / medida;
+  float margen_x = 2.5f + .5f * (23 - (derecha - izquierda) * escala);
+  float margen_y = 2.5f + .5f * (23 - (abajo - arriba) * escala);
+  float tinta[LADO * LADO];
+  memset(tinta, 0, sizeof tinta);
+
+  for (int i = 0; i < puntos; i++) {
+    // el segmento desde el punto anterior; un punto suelto es un segmento de largo cero
+    int desde = (i && empieza[i] != 1) ? i - 1 : i;
+    int abre_segmento = desde == i && i + 1 < puntos && empieza[i + 1] != 1;
+    if (abre_segmento) continue;
+    float x0 = (x[desde] - izquierda) * escala + margen_x;
+    float y0 = (y[desde] - arriba) * escala + margen_y;
+    float x1 = (x[i] - izquierda) * escala + margen_x;
+    float y1 = (y[i] - arriba) * escala + margen_y;
+    float dx = x1 - x0, dy = y1 - y0;
+    float largo2 = dx * dx + dy * dy;
+    int columna0 = fmaxf(0, floorf(fminf(x0, x1) - grosor - 1));
+    int columna1 = fminf(LADO - 1, ceilf(fmaxf(x0, x1) + grosor + 1));
+    int fila0 = fmaxf(0, floorf(fminf(y0, y1) - grosor - 1));
+    int fila1 = fminf(LADO - 1, ceilf(fmaxf(y0, y1) + grosor + 1));
+    for (int fila = fila0; fila <= fila1; fila++)
+      for (int columna = columna0; columna <= columna1; columna++) {
+        // del centro de la casilla al sitio más cercano del segmento
+        float cx = columna + .5f - x0, cy = fila + .5f - y0;
+        float parte = recorta(largo2 > 1e-9f ? (cx * dx + cy * dy) / largo2 : 0);
+        float ex = cx - parte * dx, ey = cy - parte * dy;
+        float cubre = recorta(grosor + .5f - sqrtf(ex * ex + ey * ey));
+        if (cubre > tinta[fila * LADO + columna]) tinta[fila * LADO + columna] = cubre;
       }
   }
-  for (int i = 0; i < LA * LA; i++) o[i] = (uint8_t)(t[i] * 255);
+  for (int i = 0; i < LADO * LADO; i++) foto[i] = (uint8_t)(tinta[i] * 255);
 }
-// X: x,y seguidos (bytes), P: 1 si el punto abre trazo; el dibujo k va de O[k] a O[k+1]
-void pinta(const uint8_t* X, const uint8_t* P, const int64_t* O, const int64_t* ids, int64_t n,
-           float f, float g, uint8_t* out) {
-  static __thread float x[4096], y[4096];
-  for (int64_t r = 0; r < n; r++) {
-    int64_t k = ids[r], o = O[k];
-    int l = O[k + 1] - o;
-    if (l > 159) l = 159;
-    for (int i = 0; i < l; i++) {
-      x[i] = X[2 * (o + i)];
-      y[i] = X[2 * (o + i) + 1];
-    }
-    const uint8_t* p = P + o;
-    if (f < 1) {
-      double t = 0, q = 0;
-      for (int i = 1; i < l; i++)
-        if (p[i] != 1) t += hypotf(x[i] - x[i - 1], y[i] - y[i - 1]);
-      int c = l;
-      for (int i = 0; i < l; i++) {
-        if (i && p[i] != 1) q += hypotf(x[i] - x[i - 1], y[i] - y[i - 1]);
-        if (q >= f * t - 1e-6) {
-          c = i + 1;
-          break;
-        }
-      }
-      l = c;
-    }
-    uno(x, y, p, l, g, out + r * LA * LA);
+
+// Con cuántos puntos se llega a esa parte de lo pintado, de 0 a 1
+static int puntos_hasta(const float* x, const float* y, const uint8_t* empieza, int puntos,
+                        float parte) {
+  double total = 0, llevo = 0;
+  for (int i = 1; i < puntos; i++)
+    if (empieza[i] != 1) total += hypotf(x[i] - x[i - 1], y[i] - y[i - 1]);
+  for (int i = 0; i < puntos; i++) {
+    if (i && empieza[i] != 1) llevo += hypotf(x[i] - x[i - 1], y[i] - y[i - 1]);
+    if (llevo >= parte * total - 1e-6) return i + 1;
   }
+  return puntos;
 }
-// lo mismo con coordenadas en coma flotante (los dibujos que hace la red)
-void pintaf(const float* XY, const uint8_t* P, const int64_t* O, int64_t n, float g, uint8_t* out) {
-  static __thread float x[4096], y[4096];
+
+// Las fotos de n dibujos de los de aprender o del examen. xy: x, y, seguidos, de 0 a 255; empieza:
+// 1 si el punto abre trazo; el dibujo k va de principio[k] a principio[k + 1]; cuales: qué dibujos.
+// Con parte < 1 solo se ve esa parte de lo pintado, como en el examen
+void pinta(const uint8_t* xy, const uint8_t* empieza, const int64_t* principio,
+           const int64_t* cuales, int64_t n, float parte, float grosor, uint8_t* fotos) {
+  static __thread float x[SITIO], y[SITIO];
   for (int64_t k = 0; k < n; k++) {
-    int64_t o = O[k];
-    int l = O[k + 1] - o;
-    for (int i = 0; i < l; i++) {
-      x[i] = XY[2 * (o + i)];
-      y[i] = XY[2 * (o + i) + 1];
+    int64_t primero = principio[cuales[k]];
+    int puntos = principio[cuales[k] + 1] - primero;
+    if (puntos > MAX_PUNTOS) puntos = MAX_PUNTOS;
+    for (int i = 0; i < puntos; i++) {
+      x[i] = xy[2 * (primero + i)];
+      y[i] = xy[2 * (primero + i) + 1];
     }
-    uno(x, y, P + o, l, g, out + k * LA * LA);
+    if (parte < 1) puntos = puntos_hasta(x, y, empieza + primero, puntos, parte);
+    pinta_uno(x, y, empieza + primero, puntos, grosor, fotos + k * LADO * LADO);
+  }
+}
+
+// Lo mismo con coordenadas en coma flotante, las de los dibujos que hace la red, y todos enteros
+void pintaf(const float* xy, const uint8_t* empieza, const int64_t* principio, int64_t n,
+            float grosor, uint8_t* fotos) {
+  static __thread float x[SITIO], y[SITIO];
+  for (int64_t k = 0; k < n; k++) {
+    int64_t primero = principio[k];
+    int puntos = principio[k + 1] - primero;
+    for (int i = 0; i < puntos; i++) {
+      x[i] = xy[2 * (primero + i)];
+      y[i] = xy[2 * (primero + i) + 1];
+    }
+    pinta_uno(x, y, empieza + primero, puntos, grosor, fotos + k * LADO * LADO);
   }
 }

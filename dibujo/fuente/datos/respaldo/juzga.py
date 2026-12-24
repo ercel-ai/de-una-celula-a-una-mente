@@ -1,63 +1,87 @@
-# ¿Sirve buscar entre varios intentos? Lo dice el juez distinto (la red de píxeles). No ha entrenado la red ni fijado ningún número de la regla, pero por él se cambió la forma de elegir. Sin PyTorch: juez_np.py
-import json, numpy as np, torch
+"""¿Sirve buscar entre varios intentos? Lo dice el juez distinto (la red de píxeles, juez.py).
+
+    python3 juzga.py
+
+No ha entrenado la red ni fijado ningún número de la regla, pero por él se cambió la forma de
+elegir. Lee, donde se lance, juez.pt e in0.json a in3.json, de intentos.js, y el examen. Escribe las
+cuentas y las deja en juez_crudo.json, en aciertos de cada 100. Sin PyTorch: juez_np.py.
+"""
+
+import json
+
+import numpy as np
+import torch
+
 from juez import *
 
-m = Juez().to(memory_format=torch.channels_last)
-m.load_state_dict(torch.load("juez.pt"))
+INTENTOS = (1, 4, 16, 32, 48, 64)  # los de intentos.js
+
+juez = abre_juez()
 torch.set_num_threads(4)
-NS = (1, 4, 16, 32, 48, 64)
-L = [x for k in range(4) for x in json.load(open(f"in{k}.json"))]
-c = np.array([x["c"] for x in L])
-n = len(L)
 
 
-def fotos(D):
-    XY = np.array([p[:2] for d in D for p in d], np.float32)
-    P = np.array([1 if p[2] else 0 for d in D for p in d], np.uint8)
-    return pintaf(XY, P, np.cumsum([0] + [len(d) for d in D]))
+def de_cada_100(aciertos):
+    return round(100 * float(aciertos.mean()), 1)
 
 
-r = []
-A = []
-for q, k in enumerate(NS):
-    p = prob(m, fotos([x["b"] + x["o"][q][2] for x in L]))
-    a = p.argmax(1) == c
-    A.append(a)
-    r.append(
+casos = [caso for k in range(4) for caso in json.load(open(f"in{k}.json"))]
+clases = np.array([caso["c"] for caso in casos])
+
+filas = []
+aciertos = []  # por cada número de intentos, si acierta cada caso
+for cual, intentos in enumerate(INTENTOS):
+    # de cada final: nota, si lo acabó, los puntos que añade y los que calculó
+    finales = [caso["o"][cual] for caso in casos]
+    dibujos = [caso["b"] + final[2] for caso, final in zip(casos, finales)]
+    probabilidades = prob(juez, fotos_de_la_red(dibujos))
+    acierta = probabilidades.argmax(1) == clases
+    aciertos.append(acierta)
+    filas.append(
         dict(
-            intentos=k,
-            bien=int(a.sum()),
-            valor=round(100 * float(a.mean()), 1),
-            puntos=round(float(np.mean([x["o"][q][3] for x in L]))),
+            intentos=intentos,
+            bien=int(acierta.sum()),
+            valor=de_cada_100(acierta),
+            puntos=round(float(np.mean([final[3] for final in finales]))),
         )
     )
     print(
-        r[-1],
-        round(float(p[np.arange(n), c].mean()), 3),
+        filas[-1],
+        round(float(probabilidades[np.arange(len(casos)), clases].mean()), 3),
         "los deja como están",
-        sum(x["o"][q][1] for x in L),
+        sum(final[1] for final in finales),
     )
-solo = round(100 * float((prob(m, fotos([x["b"] for x in L])).argmax(1) == c).mean()), 1)
-print("sin terminar", solo)
-X, P, O, C = examen()
-h = prob(m, pinta(X, P, O, np.array([x["i"] for x in L]))).argmax(1) == c
-hum = round(100 * float(h.mean()), 1)
-print("los de las personas", hum)
-todo = prob(m, pinta(X, P, O, np.arange(len(C)))).argmax(1) == C
+
+comienzos = fotos_de_la_red([caso["b"] for caso in casos])
+sin_terminar = de_cada_100(prob(juez, comienzos).argmax(1) == clases)
+print("sin terminar", sin_terminar)
+
+*examen_de_personas, clases_del_examen = examen()
+
+
+def acierta_personas(cuales):
+    """Con los dibujos enteros del examen, como los hizo quien los empezó."""
+    probabilidades = prob(juez, pinta(*examen_de_personas, cuales))
+    return de_cada_100(probabilidades.argmax(1) == clases_del_examen[cuales])
+
+
+personas = acierta_personas(np.array([caso["i"] for caso in casos]))
+print("los de las personas", personas)
+en_25600 = acierta_personas(np.arange(len(clases_del_examen)))
+con_1, con_48 = aciertos[0], aciertos[4]
 print(
     "48 contra 1, emparejados",
-    int((A[4] & ~A[0]).sum()),
-    int((A[0] & ~A[4]).sum()),
+    int((con_48 & ~con_1).sum()),
+    int((con_1 & ~con_48).sum()),
     "| juez en 25.600",
-    round(100 * float(todo.mean()), 1),
+    en_25600,
 )
 json.dump(
     dict(
-        casos=n,
-        filas=r,
-        sinTerminar=solo,
-        personas=hum,
-        juezEn25600=round(100 * float(todo.mean()), 1),
+        casos=len(casos),
+        filas=filas,
+        sinTerminar=sin_terminar,
+        personas=personas,
+        juezEn25600=en_25600,
     ),
     open("juez_crudo.json", "w"),
 )

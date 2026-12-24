@@ -1,5 +1,7 @@
-// Las cifras de dibujo/datos.js, que son las que enseñan la página y los documentos, contadas otra vez desde los
-// registros en bruto. Los programas que lo escriben necesitan ficheros que no caben aquí, así que se cuentan aparte.
+// Las cifras de dibujo/datos.js, que son las que enseñan la página y los documentos, contadas otra
+// vez desde los
+// registros en bruto. Los programas que lo escriben necesitan ficheros que no caben aquí, así que
+// se cuentan aparte.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import zlib from 'node:zlib';
@@ -10,7 +12,8 @@ const DE = 'dibujo/registros/noche';
 const json = (f) => JSON.parse(texto(f));
 const pct = (n, de) => Math.round((1000 * n) / de) / 10;
 const cortes = [0, 1, 2, 3, 4];
-// De cada dibujo: número, clase y, en cada corte, el puesto de la respuesta buena, lo que dijo y con cuánta seguridad
+// De cada dibujo: número, clase y, en cada corte, el puesto de la respuesta buena, lo que dijo y
+// con cuánta seguridad
 const respuestas = (f) => [0, 1, 2, 3].flatMap((i) => json(`${DE}/examen/${f}${i}.json`));
 const acierta = (r, k, puestos) => pct(r.filter((x) => x[2 + 3 * k] < puestos).length, r.length);
 const igual = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b);
@@ -32,7 +35,8 @@ test('la que dibuja: los aciertos del examen salen de las respuestas guardadas',
     D.examen.descartados.filas.map((f) => [f.valor, f.tres]),
     cortes.map((k) => [acierta(d, k, 1), acierta(d, k, 3)]),
   );
-  const mismos = r.filter((x) => x[0] % 100 < 20); // los 5.120 que también pasaron por la búsqueda del más parecido
+  // los 5.120 que también pasaron por la búsqueda del más parecido
+  const mismos = r.filter((x) => x[0] % 100 < 20);
   igual(
     D.examen.rival.filas.map((f) => f.red),
     cortes.map((k) => acierta(mismos, k, 1)),

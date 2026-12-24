@@ -1,58 +1,65 @@
-# De ndjson a matrices planas. Cada dibujo: puntos (x,y) uint8 y pluma (1 = primer punto de un trazo)
-import orjson, numpy as np, sys
+"""De los garabatos de Quick, Draw!, como los baja baja.sh, a matrices planas.
+
+    python3 prep.py       lee raw/<nombre>.nd y deja npz/<clase>.npz; salta las que ya están
+
+Cada npz lleva, de todos los dibujos de una clase, seguidos: X, los puntos (x, y), de 0 a 255; P, la
+pluma, 1 en el primer punto de cada trazo, y L, cuántos puntos tiene cada dibujo. Se quitan los que
+el juego no reconoció, los de menos de 4 puntos o más de 100 y los de más de 24 trazos. De cada
+clase quedan, como mucho, los 84.000 primeros.
+"""
+
+import os
 from multiprocessing import Pool
-from clases import *
+
+import numpy as np
+import orjson
+
+from clases import EN
+
+POR_CLASE = 84000
 
 
-def uno(k):
-    X = []
-    P = []
-    L = []
-    tot = rec = 0
-    data = open(f"raw/{EN[k]}.nd", "rb").read().split(b"\n")[:-1]
-    for ln in data:
-        tot += 1
-        d = orjson.loads(ln)
-        if not d["recognized"]:
+def trazos_que_valen(dibujo):
+    """Sus trazos, cada uno una matriz de puntos. Si hay cuatro o más, se quitan los de un punto."""
+    pocos = len(dibujo) < 4
+    return [np.array(trazo, dtype=np.int32).T for trazo in dibujo if len(trazo[0]) > 1 or pocos]
+
+
+def prepara(clase):
+    """Devuelve la clase, cuántos dibujos ha leído, cuántos reconoció el juego, cuántos quedan y
+    cuántos puntos tienen de media."""
+    puntos, plumas, largos = [], [], []
+    leidos = reconocidos = 0
+    with open(f"raw/{EN[clase]}.nd", "rb") as f:
+        lineas = f.read().split(b"\n")[:-1]  # la última puede estar a medias
+    for linea in lineas:
+        leidos += 1
+        dibujo = orjson.loads(linea)
+        if not dibujo["recognized"]:
             continue
-        rec += 1
-        s = [
-            np.array(t, dtype=np.int32).T
-            for t in d["drawing"]
-            if len(t[0]) > 1 or len(d["drawing"]) < 4
-        ]
-        if not s:
+        reconocidos += 1
+        trazos = trazos_que_valen(dibujo["drawing"])
+        largo = sum(map(len, trazos))
+        if not 4 <= largo <= 100 or len(trazos) > 24:
             continue
-        n = sum(map(len, s))
-        if n > 100 or n < 4 or len(s) > 24:
-            continue
-        a = np.concatenate(s)
-        p = np.zeros(n, np.uint8)
-        i = 0
-        for t in s:
-            p[i] = 1
-            i += len(t)
-        X.append(a.astype(np.uint8))
-        P.append(p)
-        L.append(n)
-        if len(X) >= 84000:
+        pluma = np.zeros(largo, np.uint8)
+        pluma[np.cumsum([0] + [len(trazo) for trazo in trazos[:-1]])] = 1
+        puntos.append(np.concatenate(trazos).astype(np.uint8))
+        plumas.append(pluma)
+        largos.append(largo)
+        if len(puntos) >= POR_CLASE:
             break
-    X = np.concatenate(X)
-    P = np.concatenate(P)
-    L = np.array(L, np.int32)
-    np.savez(f"npz/{k}.npz", X=X, P=P, L=L)
-    return k, tot, rec, len(L), L.mean()
+    largos = np.array(largos, np.int32)
+    np.savez(f"npz/{clase}.npz", X=np.concatenate(puntos), P=np.concatenate(plumas), L=largos)
+    return clase, leidos, reconocidos, len(largos), largos.mean()
 
 
 if __name__ == "__main__":
-    import os
-
     os.makedirs("npz", exist_ok=True)
-    T = 0
-    with Pool(4) as p:
-        for r in p.imap_unordered(
-            uno, [k for k in range(len(EN)) if not os.path.exists(f"npz/{k}.npz")]
-        ):
-            T += r[3]
-            print(EN[r[0]], r[1:], flush=True)
-    print("TOTAL", T)
+    faltan = [clase for clase in range(len(EN)) if not os.path.exists(f"npz/{clase}.npz")]
+    total = 0
+    with Pool(4) as procesos:
+        for clase, *cuentas in procesos.imap_unordered(prepara, faltan):
+            total += cuentas[2]
+            print(EN[clase], tuple(cuentas), flush=True)
+    print("TOTAL", total)

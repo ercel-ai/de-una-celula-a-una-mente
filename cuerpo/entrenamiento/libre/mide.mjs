@@ -23,7 +23,7 @@ const TODOS = {
   mano: { mano: 1 },
 };
 const QUIEN = process.env.QUIEN?.split(',') ?? Object.keys(TODOS);
-for (const q of QUIEN) if (!TODOS[q]) throw new Error(`QUIEN: no sé quién es «${q}»`);
+for (const quien of QUIEN) if (!TODOS[quien]) throw new Error(`QUIEN: no sé quién es «${quien}»`);
 const alto = process.env.ALTO ? +process.env.ALTO : undefined;
 
 const motor = await abreMotor(
@@ -38,19 +38,19 @@ const redondo = (x) => +x.toFixed(2);
 
 const todo = {};
 for (const clase of clases) {
-  const r = (todo[clase] = {});
+  const medidas = (todo[clase] = {});
   let linea = clase.padEnd(11);
   for (const quien of QUIEN) {
     const opciones = { ...TODOS[quien], alto };
     const casos = examinaVarios(motor, POCAS[clase] ?? clase, +cuantos, +semilla, opciones);
     if (clase === 'azar') {
-      r.formas = casos.map(({ d }) => cuerpos.silueta(d));
-      r.ficha = casos.map(ficha);
+      medidas.formas = casos.map(({ d }) => cuerpos.silueta(d));
+      medidas.ficha = casos.map(ficha);
     }
     const media = casos.reduce((a, x) => a + x.v, 0) / casos.length;
     const parados = casos.filter((x) => x.v < 0.2).length;
     const bien = casos.filter(anda).length;
-    r[quien] = {
+    medidas[quien] = {
       media: redondo(media),
       parados,
       bien,

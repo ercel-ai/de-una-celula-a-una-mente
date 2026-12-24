@@ -1,6 +1,7 @@
 // El mundo en el que aprende: cuerpos al azar, suelos, empujones, patas que se pierden y se
-// recuperan. Es el de ../mundo.h, con cuerpos de uno o de varios centros. Con varios, la luz (hacia
-// dónde hay que ir) la ve uno solo; a los demás les tiene que llegar por los mensajes.
+// recuperan. Es el de ../mundo.h, con cuerpos de uno o de varios centros. Con varios, casi siempre
+// ve la luz (hacia dónde hay que ir) uno solo, 'centro_que_ve'; a los demás les tiene que llegar
+// por los mensajes.
 //
 // Cada Mundo lleva W mundos a la vez, con una criatura en cada uno. El índice 'mundo' dice cuál,
 // e i, la pata. Cada pieza pide dos ángulos: el 0, en vertical (y); el 1, en horizontal (z).
@@ -466,7 +467,7 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
   // pasa lo que pide la red (-1..1) a ángulos de los músculos
   void actua(const vf pide[][2]) {
     for (int pieza = 1; pieza < cuerpo.n_piezas(); pieza++) {
-      if (!cuerpo.nivel(pieza)) continue;  // los centros no tienen músculos que mover
+      if (!cuerpo.nivel(pieza)) continue;  // a los centros no se les piden ángulos
       for (int x = 0; x < 2; x++) {
         accion_previa[pieza][x] = accion[pieza][x];
         accion[pieza][x] = acota(pide[pieza][x], -1, 1);

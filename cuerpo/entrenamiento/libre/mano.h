@@ -1,7 +1,7 @@
 // La marcha escrita a mano (dos que se turnan, 18 números cada una; la buscó
 // ../controles/marcha-18/busca.cpp), llevada a cuerpos con más patas y varios centros: cada centro
-// mueve las suyas con el mismo reloj, y el vecino va medio paso por detrás. Una pata que cuelga de
-// otra repite lo que hace la que la lleva.
+// mueve las suyas con el mismo reloj, y el siguiente va medio paso por detrás. Una pata que cuelga
+// de otra repite lo que hace la que la lleva.
 // Aquí se le da hecho lo que la red no tiene: un reloj común, el rumbo en cada pata, cuántas
 // patas hay y en qué ángulo está cada una.
 #pragma once

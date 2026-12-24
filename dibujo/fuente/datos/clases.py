@@ -1,4 +1,12 @@
-C = """airplane:avión:un
+"""Las 256 cosas que sabe dibujar la red, en el orden de sus números.
+
+    from clases import EN, ES, ART
+    python3 clases.py       imprime cuántas hay y cuántas distintas
+
+EN: el nombre en los ficheros de Quick, Draw!. ES: en español. ART: su artículo, o nada.
+"""
+
+CLASES = """airplane:avión:un
 alarm clock:despertador:un
 angel:ángel:un
 ant:hormiga:una
@@ -254,9 +262,10 @@ washing machine:lavadora:una
 watermelon:sandía:una
 wheel:rueda:una
 wine bottle:botella:una""".split("\n")
-C = [c.split(":") for c in C]
-EN = [c[0] for c in C]
-ES = [c[1] for c in C]
-ART = [c[2] for c in C]
+CLASES = [linea.split(":") for linea in CLASES]
+EN = [en for en, _, _ in CLASES]
+ES = [es for _, es, _ in CLASES]
+ART = [articulo for _, _, articulo in CLASES]
+
 if __name__ == "__main__":
-    print(len(C), len(set(EN)))
+    print(len(CLASES), len(set(EN)))

@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""El juez de fotos sin PyTorch: solo numpy y un compilador de C. Vuelve a contar lo que dicen los documentos de él.
+"""El juez de fotos sin PyTorch: solo numpy y un compilador de C.
 
-uso: python3 juez_np.py            cuenta otra vez las tres medidas, desde los dibujos guardados (medio minuto)
-     python3 juez_np.py --examen   además, cuánto acierta con los 25.600 dibujos de personas del examen
-     python3 juez_np.py --junta carpeta   de los antes-*.json de regla_de_antes.js a regla-de-antes.json.gz
+Vuelve a contar lo que dicen de él los documentos.
 
-La red es la de juez.py y los pesos, los mismos números que guardó: registros/juez/juez.npz.
+    python3 juez_np.py            cuenta otra vez las tres medidas, desde los dibujos guardados
+                                  (medio minuto)
+    python3 juez_np.py --examen   además, cuánto acierta con los 25.600 dibujos de personas del
+                                  examen
+    python3 juez_np.py --junta carpeta   de los antes-*.json de regla_de_antes.js a
+                                         regla-de-antes.json.gz
+
+La red es la de juez.py y los pesos, los mismos números que guardó: registros/juez/juez.npz. Lee
+también registros/noche/juez, registros/examen y resultados/a-ciegas. Solo --junta escribe.
+
+Un punto es [x, y, empieza trazo]; un dibujo, una lista de puntos.
 """
 
 import ctypes
@@ -21,154 +29,222 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, "..", "..", "..", "..")
 REG = os.path.join(RAIZ, "dibujo", "registros")
-PASOS = (1, 2, 1, 2, 1, 2, 1)  # cuánto encoge cada una de las siete convoluciones
-INTENTOS = (1, 4, 16, 32, 48, 64)
-ANTES = (1, 4, 16, 32, 64)
+ENCOGE = (1, 2, 1, 2, 1, 2, 1)  # cuánto, cada una de las siete convoluciones
+INTENTOS = (1, 4, 16, 32, 48, 64)  # los de intentos.js
+ANTES = (1, 4, 16, 32, 64)  # entre cuántos de los 64 de regla_de_antes.js se elige
 
-W = dict(np.load(os.path.join(REG, "juez", "juez.npz")))
+PESOS = dict(np.load(os.path.join(REG, "juez", "juez.npz")))
+
+
+# ---------- la red ----------
 
 
 def compila():
     """raster.c, el que pinta las fotos de 28x28 con las que se entrenó el juez."""
-    so = os.path.join(tempfile.mkdtemp(), "pinta.so")
+    biblioteca = os.path.join(tempfile.mkdtemp(), "pinta.so")
     orden = [os.environ.get("CC", "cc"), "-O2", "-ffp-contract=off", "-shared", "-fPIC"]
-    subprocess.run(orden + [os.path.join(AQUI, "raster.c"), "-o", so, "-lm"], check=True)
-    return ctypes.CDLL(so)
+    fuente = os.path.join(AQUI, "raster.c")
+    subprocess.run(orden + [fuente, "-o", biblioteca, "-lm"], check=True)
+    return ctypes.CDLL(biblioteca)
 
 
 PINTA = compila()
 
 
 def fotos(dibujos):
-    """Cada dibujo es una lista de [x, y, empieza trazo]."""
-    xy = np.array([p[:2] for d in dibujos for p in d], np.float32)
-    pluma = np.array([1 if p[2] else 0 for d in dibujos for p in d], np.uint8)
-    corte = np.cumsum([0] + [len(d) for d in dibujos]).astype(np.int64)
+    """Una matriz de dibujos x 784, en grises de 0 a 255."""
+    xy = np.array([punto[:2] for dibujo in dibujos for punto in dibujo], np.float32)
+    pluma = np.array([1 if punto[2] else 0 for dibujo in dibujos for punto in dibujo], np.uint8)
+    corte = np.cumsum([0] + [len(dibujo) for dibujo in dibujos]).astype(np.int64)
     sale = np.zeros((len(dibujos), 784), np.uint8)
-    de = lambda a: a.ctypes.data_as(ctypes.c_void_p)
+
+    def direccion(matriz):
+        return matriz.ctypes.data_as(ctypes.c_void_p)
+
     PINTA.pintaf(
-        de(xy), de(pluma), de(corte), ctypes.c_int64(len(dibujos)), ctypes.c_float(0.7), de(sale)
+        direccion(xy),
+        direccion(pluma),
+        direccion(corte),
+        ctypes.c_int64(len(dibujos)),
+        ctypes.c_float(0.7),
+        direccion(sale),
     )
     return sale
 
 
-def conv(x, w, paso):
+def convolucion(x, pesos, encoge):
+    """De 3x3. x: fotos, canales, alto, ancho; pesos: canales que salen, los que entran, 3, 3."""
     x = np.pad(x, ((0, 0), (0, 0), (1, 1), (1, 1)))
-    v = np.lib.stride_tricks.sliding_window_view(x, (3, 3), (2, 3))[:, :, ::paso, ::paso]
-    n, canales, alto, ancho = v.shape[:4]
-    v = v.transpose(0, 2, 3, 1, 4, 5).reshape(n * alto * ancho, -1) @ w.reshape(len(w), -1).T
-    return v.reshape(n, alto, ancho, -1).transpose(0, 3, 1, 2)
+    ventanas = np.lib.stride_tricks.sliding_window_view(x, (3, 3), (2, 3))
+    ventanas = ventanas[:, :, ::encoge, ::encoge]
+    n, _, alto, ancho = ventanas.shape[:4]
+    entra = ventanas.transpose(0, 2, 3, 1, 4, 5).reshape(n * alto * ancho, -1)
+    sale = entra @ pesos.reshape(len(pesos), -1).T
+    return sale.reshape(n, alto, ancho, -1).transpose(0, 3, 1, 2)
+
+
+def normaliza(x, capa):
+    """Cada canal, con la media y la varianza que se apuntaron al entrenar."""
+    media, varianza, escala, suma = (
+        PESOS[f"t.{capa}.1.{cual}"][None, :, None, None]
+        for cual in ("running_mean", "running_var", "weight", "bias")
+    )
+    return (x - media) / np.sqrt(varianza + 1e-5) * escala + suma
 
 
 def probabilidades(fs):
-    r = []
+    """De las fotos de fotos(), la probabilidad que da el juez a cada una de las 256 clases."""
+    sale = []
     for i in range(0, len(fs), 256):
         x = (fs[i : i + 256].reshape(-1, 1, 28, 28).astype(np.float32) / 255 - 0.15) / 0.3
-        for j, paso in enumerate(PASOS):
-            x = conv(x, W[f"t.{j}.0.weight"], paso)
-            media, varianza, g, b = (
-                W[f"t.{j}.1.{q}"][None, :, None, None]
-                for q in ("running_mean", "running_var", "weight", "bias")
-            )
-            x = np.maximum((x - media) / np.sqrt(varianza + 1e-5) * g + b, 0)
-        o = x.reshape(len(x), -1) @ W["o.weight"].T + W["o.bias"]
-        e = np.exp(o - o.max(1, keepdims=True))
-        r.append(e / e.sum(1, keepdims=True))
-    return np.concatenate(r)
+        for capa, encoge in enumerate(ENCOGE):
+            x = convolucion(x, PESOS[f"t.{capa}.0.weight"], encoge)
+            x = np.maximum(normaliza(x, capa), 0)
+        logitos = x.reshape(len(x), -1) @ PESOS["o.weight"].T + PESOS["o.bias"]
+        exponenciales = np.exp(logitos - logitos.max(1, keepdims=True))
+        sale.append(exponenciales / exponenciales.sum(1, keepdims=True))
+    return np.concatenate(sale)
 
 
 def reconoce(dibujos, clases):
+    """Si acierta la clase de cada dibujo."""
     return probabilidades(fotos(dibujos)).argmax(1) == clases
 
 
+# ---------- los ficheros ----------
+
+
 def abre(*ruta):
-    f = os.path.join(*ruta)
-    with gzip.open(f, "rt") if f.endswith(".gz") else open(f, encoding="utf8") as t:
-        return json.load(t)
+    fichero = os.path.join(*ruta)
+    with (
+        gzip.open(fichero, "rt") if fichero.endswith(".gz") else open(fichero, encoding="utf8")
+    ) as abierto:
+        return json.load(abierto)
 
 
-def es(x):
-    return f"{100 * np.mean(x):.1f}".replace(".", ",") + " %"
+def abre_cuatro(*ruta):
+    """Lo que dejaron cuatro procesos, en el orden del examen. En la ruta, {} es el número."""
+    casos = [caso for k in range(4) for caso in abre(*ruta[:-1], ruta[-1].format(k))]
+    return sorted(casos, key=lambda caso: caso["i"])
 
 
 def junta(carpeta):
-    """De los 64 finales de cada caso, el que elige la regla de la primera red mirando 1, 4, 16, 32 y 64."""
+    """De los 64 finales de cada caso, el que elige la regla de la primera red mirando unos cuantos.
+
+    Mira 1, 4, 16, 32 y 64.
+    """
     sale = []
-    for x in sorted(
-        (x for k in range(4) for x in abre(carpeta, f"antes-{k}.json")), key=lambda x: x["i"]
-    ):
-        gana = [max(range(k), key=lambda j: x["o"][j][0]) for k in ANTES]
-        sale.append(dict(i=x["i"], c=x["c"], b=x["b"], o=[x["o"][j][2] for j in gana]))
-    f = os.path.join(REG, "noche", "juez", "regla-de-antes.json.gz")
-    with open(f, "wb") as t:
-        t.write(gzip.compress(json.dumps(sale, separators=(",", ":")).encode(), mtime=0))
+    for caso in abre_cuatro(carpeta, "antes-{}.json"):
+        finales = caso["o"]  # de cada uno: lo que vale, lo probable que era y sus puntos
+        ganan = [max(range(cuantos), key=lambda j: finales[j][0]) for cuantos in ANTES]
+        elegidos = [finales[j][2] for j in ganan]
+        sale.append(dict(i=caso["i"], c=caso["c"], b=caso["b"], o=elegidos))
+    texto = json.dumps(sale, separators=(",", ":"))
+    with open(os.path.join(REG, "noche", "juez", "regla-de-antes.json.gz"), "wb") as fichero:
+        fichero.write(gzip.compress(texto.encode(), mtime=0))
 
 
 def examen():
-    b = open(os.path.join(REG, "examen", "25600", "examen25600.bin"), "rb").read()
-    i, sale = 0, []
-    while i < len(b):
-        c, n = b[i], b[i + 1]
-        xy, p = b[i + 2 : i + 2 + 2 * n], b[i + 2 + 2 * n : i + 2 + 3 * n]
-        sale.append((c, [[xy[2 * k], xy[2 * k + 1], p[k] == 1] for k in range(n)]))
+    """Los dibujos apartados: (clase, dibujo), con x e y de 0 a 255.
+
+    En el fichero, cada dibujo es: clase, número de puntos n, 2n bytes de x e y, y n de pluma.
+    """
+    with open(os.path.join(REG, "examen", "25600", "examen25600.bin"), "rb") as fichero:
+        datos = fichero.read()
+    i = 0
+    sale = []
+    while i < len(datos):
+        clase, n = datos[i], datos[i + 1]
+        xy = datos[i + 2 : i + 2 + 2 * n]
+        pluma = datos[i + 2 + 2 * n : i + 2 + 3 * n]
+        sale.append((clase, [[xy[2 * k], xy[2 * k + 1], pluma[k] == 1] for k in range(n)]))
         i += 2 + 3 * n
     return sale
 
 
-def cuenta(todo):
+def nombres_de_las_clases():
+    """La lista ES de pesos.js."""
+    with open(os.path.join(RAIZ, "dibujo", "pesos.js"), encoding="utf8") as fichero:
+        pesos = fichero.read()
+    clave = pesos.index("ES")
+    return json.loads(pesos[pesos.index("[", clave) : pesos.index("]", clave) + 1])
+
+
+# ---------- las cuentas ----------
+
+
+def tanto(aciertos):
+    """Como «89,6 %»."""
+    return f"{100 * np.mean(aciertos):.1f}".replace(".", ",") + " %"
+
+
+def cuenta_terminar(dibujos_del_examen):
+    pagina = abre_cuatro(REG, "noche", "juez", "in{}.json.gz")
     de_antes = abre(REG, "noche", "juez", "regla-de-antes.json.gz")
-    pagina = sorted(
-        (x for k in range(4) for x in abre(REG, "noche", "juez", f"in{k}.json.gz")),
-        key=lambda x: x["i"],
-    )
-    clases = np.array([x["c"] for x in pagina])
-    assert [x["i"] for x in de_antes] == [x["i"] for x in pagina]
+    assert [caso["i"] for caso in de_antes] == [caso["i"] for caso in pagina]
+    clases = np.array([caso["c"] for caso in pagina])
+
+    def dice(intentos, aciertos):
+        print(f"  {intentos:2} intentos: {aciertos.sum()} de {len(clases)}, {tanto(aciertos)}")
+
     print("TERMINAR. 1.024 dibujos de personas a los que se les deja la primera cuarta parte.")
     print("La red de ahora, como elige la página: con su nota y su búsqueda.")
-    con = {}
-    for q, k in enumerate(INTENTOS):
-        con[k] = reconoce([x["b"] + x["o"][q][2] for x in pagina], clases)
-        print(f"  {k:2} intentos: {con[k].sum()} de {len(clases)}, {es(con[k])}")
+    con_nota = {}
+    for cual, intentos in enumerate(INTENTOS):
+        con_nota[intentos] = reconoce([caso["b"] + caso["o"][cual][2] for caso in pagina], clases)
+        dice(intentos, con_nota[intentos])
     print(
-        "La red de ahora, como elegía la primera: intentos enteros y el que mejor reconoce al releerlo."
+        "La red de ahora, como elegía la primera: "
+        "intentos enteros y el que mejor reconoce al releerlo."
     )
-    sin = {}
-    for q, k in enumerate(ANTES):
-        sin[k] = reconoce([x["b"] + x["o"][q] for x in de_antes], clases)
-        print(f"  {k:2} intentos: {sin[k].sum()} de {len(clases)}, {es(sin[k])}")
-    a, b = con[48], sin[32]
+    releidos = {}
+    for cual, intentos in enumerate(ANTES):
+        releidos[intentos] = reconoce([caso["b"] + caso["o"][cual] for caso in de_antes], clases)
+        dice(intentos, releidos[intentos])
+    nota, releer = con_nota[48], releidos[32]
     print(
-        f"  48 con nota contra 32 releídos, caso a caso: solo la nota {(a & ~b).sum()}, solo releer {(b & ~a).sum()}"
+        "  48 con nota contra 32 releídos, caso a caso: "
+        f"solo la nota {(nota & ~releer).sum()}, solo releer {(releer & ~nota).sum()}"
     )
-    ex = examen()
-    personas = reconoce([ex[x["i"]][1] for x in pagina], clases)
-    print(f"Los mismos dibujos, terminados por las personas que los empezaron: {es(personas)}")
-    if todo:
-        ok = reconoce([d for _, d in ex], np.array([c for c, _ in ex]))
-        print(f"Los {len(ex)} del examen: {es(ok)}")
+    personas = reconoce([dibujos_del_examen[caso["i"]][1] for caso in pagina], clases)
+    print(f"Los mismos dibujos, terminados por las personas que los empezaron: {tanto(personas)}")
 
+
+def cuenta_a_ciegas():
     print("\nLA PRUEBA A CIEGAS. 32 comienzos, cuatro veces cada uno.")
-    pesos = open(os.path.join(RAIZ, "dibujo", "pesos.js"), encoding="utf8").read()
-    nombres = json.loads(
-        pesos[pesos.index("[", pesos.index("ES")) : pesos.index("]", pesos.index("ES")) + 1]
-    )
-    r = {}
-    for n, que in (
+    nombres = nombres_de_las_clases()
+    aciertos = {}
+    for prueba, que in (
         ("vv", "red y regla de antes"),
         ("nv", "red de ahora, regla de antes"),
         ("nn", "red y regla de ahora"),
     ):
-        d = abre(RAIZ, "resultados", "a-ciegas", "resultado", f"{n}.json")
-        c = np.array([nombres.index(x["c"]) for x in d])
-        suyo = np.array([x["a"].startswith("persona") for x in d])
-        r[n] = reconoce([x["b"] + x["p"] for x in d], c)
-        uno = reconoce([x["b"] + x["primero"] for x in d], c)
+        casos = abre(RAIZ, "resultados", "a-ciegas", "resultado", f"{prueba}.json")
+        clases = np.array([nombres.index(caso["c"]) for caso in casos])
+        de_persona = np.array([caso["a"].startswith("persona") for caso in casos])
+        elegidos = reconoce([caso["b"] + caso["p"] for caso in casos], clases)
+        primeros = reconoce([caso["b"] + caso["primero"] for caso in casos], clases)
+        aciertos[prueba] = elegidos
         print(
-            f"  {que}: {es(r[n])} (personas {es(r[n][suyo])}, los otros {es(r[n][~suyo])}); al primer intento, {es(uno)}"
+            f"  {que}: {tanto(elegidos)} "
+            f"(personas {tanto(elegidos[de_persona])}, los otros {tanto(elegidos[~de_persona])}); "
+            f"al primer intento, {tanto(primeros)}"
         )
+    ahora, antes = aciertos["nn"], aciertos["vv"]
     print(
-        f"  emparejados: solo la de ahora {(r['nn'] & ~r['vv']).sum()}, solo la de antes {(r['vv'] & ~r['nn']).sum()}"
+        f"  emparejados: solo la de ahora {(ahora & ~antes).sum()}, "
+        f"solo la de antes {(antes & ~ahora).sum()}"
     )
+
+
+def cuenta(con_examen):
+    dibujos_del_examen = examen()
+    cuenta_terminar(dibujos_del_examen)
+    if con_examen:
+        clases = np.array([clase for clase, _ in dibujos_del_examen])
+        aciertos = reconoce([dibujo for _, dibujo in dibujos_del_examen], clases)
+        print(f"Los {len(dibujos_del_examen)} del examen: {tanto(aciertos)}")
+    cuenta_a_ciegas()
 
 
 if __name__ == "__main__":

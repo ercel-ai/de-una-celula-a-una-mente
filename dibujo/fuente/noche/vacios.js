@@ -1,59 +1,52 @@
-// ¿Cuántas de las 48 ramas acaban sin añadir nada? En los comienzos de prueba y en dibujos enteros
-const fs = require('fs'),
-  vm = require('vm'),
-  path = require('path');
-const dir = 'trabajo/pieza2';
-const src = fs.readFileSync(path.join(dir, 'motor.js'), 'utf8'),
-  pes = fs.readFileSync(path.join(dir, 'pesos.js'), 'utf8');
-const cls = src.slice(
-  src.indexOf('class Motor{'),
-  src.indexOf('if(typeof postMessage==="function"'),
-);
-vm.runInThisContext(pes.replace('const RED_DIBUJO=', 'globalThis.RED_DIBUJO='));
-vm.runInThisContext(src.match(/^const WASM_DIBUJO=.*$/m)[0].replace('const ', 'globalThis.'));
-const Motor = vm.runInThisContext('(()=>{' + cls + ';return Motor})()'),
-  ES = RED_DIBUJO.ES,
-  m = new Motor(RED_DIBUJO.datos, WASM_DIBUJO, 48);
-const A = JSON.parse(fs.readFileSync(process.argv[2]));
-const out = [];
-for (const a of A) {
-  const b = a.red;
-  m.prefijo(Float32Array.from(b.flat()));
-  const p = Array.from(m.probs()),
-    c = p.indexOf(Math.max(...p));
-  for (let i = 0; i < 48; i++) m.nace({ clase: c, semilla: 77 + i * 40503, temp: 0.62 });
-  const B = m.e.paso(),
-    S = m.f(3, 6 * B);
-  let v = 0,
-    n = 0;
-  for (let x = 0; x < 6 * B; x += 6)
-    if (S[x + 5] === 1) {
-      v++;
-      n = S[x + 1];
-    }
-  for (let i = 0; i < 48; i++) m.e.mata(i);
-  out.push([a.n, a.tipo, ES[c], +p[c].toFixed(2), v / 48, +n.toFixed(2)]);
-}
-fs.writeFileSync(process.argv[3], JSON.stringify(out));
-const h = {};
-for (const o of out) {
-  (h[o[1]] ??= []).push(o[4]);
-}
-for (const k in h) {
-  const v = h[k];
-  console.log(
-    k,
-    v.length,
-    'acaba ya >=.5:',
-    v.filter((x) => x >= 0.5).length,
-    '>=.25:',
-    v.filter((x) => x >= 0.25).length,
-  );
+// De 48 intentos, cuántos levantan el lápiz sin añadir nada, porque el dibujo ya está acabado. Para
+// comparar comienzos con dibujos enteros.
+//
+//   node vacios.js arr.json salida.json
+//
+// Lee dibujos como los de arranques_ab.py. Deja, de cada uno: su nombre, su tipo, la cosa que ve la
+// red, con qué seguridad, qué parte de los 48 no añade nada y la nota que se pone entonces. Imprime
+// cuántos hay de cada tipo en los que no añaden nada al menos la mitad o la cuarta parte, y los
+// primeros 60 de estos.
+const fs = require('fs');
+const PIEZA = 'trabajo/pieza2';
+process.env.MOTOR = PIEZA + '/motor.js';
+const C = require('../datosweb2/comun.js');
+
+const INTENTOS = 48;
+const [entrada, salida] = process.argv.slice(2);
+const { m: motor, R } = C.abre(PIEZA + '/pesos.js', INTENTOS);
+
+const SITIO_DE_LA_PARTE = 4; // en cada resultado, donde va la parte que no añade nada
+const resultados = JSON.parse(fs.readFileSync(entrada)).map((dibujo) => {
+  C.lee(motor, dibujo.red);
+  const probs = Array.from(motor.probs());
+  const clase = probs.indexOf(Math.max(...probs));
+  for (let i = 0; i < INTENTOS; i++)
+    motor.nace({ clase, semilla: 77 + i * 40503, temp: C.TEMPERATURA });
+  const acaban = C.paso(motor).filter(({ fin }) => fin === 1);
+  const nota = acaban.length ? acaban.at(-1).x : 0;
+  for (let i = 0; i < INTENTOS; i++) motor.e.mata(i);
+  return [
+    dibujo.n,
+    dibujo.tipo,
+    R.ES[clase],
+    +probs[clase].toFixed(2),
+    acaban.length / INTENTOS,
+    +nota.toFixed(2),
+  ];
+});
+fs.writeFileSync(salida, JSON.stringify(resultados));
+
+const porTipo = {};
+for (const r of resultados) (porTipo[r[1]] ??= []).push(r[SITIO_DE_LA_PARTE]);
+for (const [tipo, partes] of Object.entries(porTipo)) {
+  const cuantos = (minimo) => partes.filter((parte) => parte >= minimo).length;
+  console.log(tipo, partes.length, 'acaba ya >=.5:', cuantos(0.5), '>=.25:', cuantos(0.25));
 }
 console.log(
-  out
-    .filter((o) => o[4] >= 0.25)
+  resultados
+    .filter((r) => r[SITIO_DE_LA_PARTE] >= 0.25)
     .slice(0, 60)
-    .map((o) => o.join(' '))
+    .map((r) => r.join(' '))
     .join('\n'),
 );

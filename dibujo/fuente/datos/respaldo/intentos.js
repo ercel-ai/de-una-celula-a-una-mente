@@ -1,64 +1,39 @@
-// Termina dibujos no vistos a partir de su primera cuarta parte como lo hace la página: con su
-// búsqueda, empezando 1, 4, 16, 32, 48 y 64 dibujos. Guarda el que enseña y la nota que se puso
-// uso: node intentos.js parte de [por clase=4] [fracción=.25]
-const C = require('./comun.js'),
-  fs = require('fs'),
-  [pa, de, PORC = 4, FR = 0.25] = process.argv.slice(2).map(Number),
-  { m, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64),
-  NS = [1, 4, 16, 32, 48, 64];
-const lim = (x, a, b) => (x < a ? a : x > b ? b : x),
-  umbral = (f) => {
-    let l = 0;
-    for (let i = 1; i < f.length; i++)
-      if (!f[i][2]) l += Math.hypot(f[i][0] - f[i - 1][0], f[i][1] - f[i - 1][1]);
-    return lim(190 - 0.4 * l, 30, 150);
-  };
-const busca = (c, sem, n, b) => {
-  const q = new Motor.Busca(m, {
-    clase: c,
-    semilla: sem,
-    temp: 0.62,
-    n,
-    desde: b[b.length - 1],
-    minimo: umbral(b) * 0.3,
+// Termina dibujos que la red no ha visto a partir de su primera cuarta parte, como lo hace la
+// página: con su búsqueda, empezando 1, 4, 16, 32, 48 y 64 dibujos. Guarda el que enseñaría y la
+// nota que se puso.
+//
+//   node intentos.js parte de [por clase=4] [fracción=.25]
+//
+// Hace uno de cada `de` casos, desde `parte`: así se reparte entre varios procesos. Lee los dibujos
+// del examen (comun.js) y PESOS (variable de entorno; sin decirlo, los de la página). Deja
+// in<parte>.json donde se lance: una lista de { i, su número en el examen; c, la clase; b, el
+// comienzo; o, uno por cada número de intentos: [nota, 1 si lo acabó, los puntos que añade, los que
+// calculó] }.
+const fs = require('fs');
+const C = require('./comun.js');
+
+const [parte, de, porClase = 4, fraccion = 0.25] = process.argv.slice(2).map(Number);
+const { m, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64);
+const INTENTOS = [1, 4, 16, 32, 48, 64];
+
+function termina(clase, comienzo, intentos, semilla) {
+  const busca = C.busca(m, Motor, {
+    clase,
+    semilla,
+    temp: C.TEMPERATURA,
+    n: intentos,
+    desde: comienzo[comienzo.length - 1],
+    minimo: C.umbral(comienzo) * 0.3,
   });
-  while (q.vivos.size) {
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) {
-      if (q.vivos.has(S[x])) q.puntos++;
-      q.recibe(S[x], S[x + 1], S[x + 2], S[x + 3], S[x + 5]);
-    }
-    q.criba();
-  }
-  const j = q.mejor();
-  return [
-    +j.nota.toFixed(4),
-    j.acabado ? 1 : 0,
-    j.pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1), p[2]]),
-    q.puntos,
-  ];
-};
-const E = C.examen(),
-  sal = [];
-E.forEach((d, i) => {
-  const n = (i % 100) - 20;
-  if (n < 0 || n >= PORC) return;
-  const caso = d.c * PORC + n;
-  if (caso % de !== pa) return;
-  const f = C.coloca(d.X, d.P).slice(0, 159),
-    ac = C.largos(f),
-    t = ac[ac.length - 1],
-    k = ac.findIndex((v) => v >= FR * t - 1e-6),
-    b = f.slice(0, k + 1);
-  if (b.length < 2) b.push([b[0][0] + 1.5, b[0][1] + 1, 0]);
-  m.prefijo(Float32Array.from(b.flat()));
-  sal.push({
-    i,
-    c: d.c,
-    b,
-    o: NS.map((N, q) => busca(d.c, ((caso * 64 + q * 9 + 1) * 2654435761) >>> 0, N, b)),
-  });
+  const mejor = busca.mejor();
+  return [+mejor.nota.toFixed(4), mejor.acabado ? 1 : 0, C.redondea(mejor.pts), busca.puntos];
+}
+
+const sale = C.comienzos(parte, de, porClase, fraccion).map(({ i, caso, c, comienzo }) => {
+  C.lee(m, comienzo);
+  const finales = INTENTOS.map((intentos, puesto) =>
+    termina(c, comienzo, intentos, C.semilla(caso * 64 + puesto * 9 + 1)),
+  );
+  return { i, c, b: comienzo, o: finales };
 });
-fs.writeFileSync(`in${pa}.json`, JSON.stringify(sal));
+fs.writeFileSync(`in${parte}.json`, JSON.stringify(sale));

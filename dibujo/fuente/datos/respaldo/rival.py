@@ -1,50 +1,89 @@
-# El rival honrado: buscar entre un millón de dibujos guardados el que más se parece a lo que llevas dibujado (foto de 28x28, coseno)
-import sys, json, time, numpy as np, torch
+"""El rival honrado: buscar entre un millón de dibujos guardados el que más se parece.
+
+    python3 rival.py
+
+Dos dibujos se parecen según el coseno de sus fotos de 28x28 (raster.py). A lo que se lleva
+dibujado le busca los guardados más parecidos, también a medias, y dice la clase del más parecido o
+la que gana votando entre los 20 o los 50 más parecidos.
+Lee los npz de prep.py y, del examen, los 20 primeros dibujos de cada clase. Deja rival_crudo.json
+donde se lance: por cada corte, f, la parte vista; "1", "20" y "50", los aciertos de cada 100, y ms,
+lo que tarda cada búsqueda en milisegundos. Necesita unos 4 GB de memoria.
+"""
+
+import json
+import time
 from multiprocessing import Pool
+
+import numpy as np
+import torch
+
 from raster import *
 
-POR = 4000
-FR = [0.15, 0.25, 0.5, 0.75, 1.0]
+POR = 4000  # guardados de cada clase
+APARTADOS = 1000  # los últimos de cada clase no se entrenan
+PARTES = [0.15, 0.25, 0.5, 0.75, 1.0]
+VOTAN = (1, 20, 50)
+GROSOR = 1.1
 
 
-def tren(a):
-    k, f = a
+def guardados(clase_y_parte):
+    """Las fotos de los guardados de una clase, vistos hasta esa parte."""
+    k, parte = clase_y_parte
     X, P, O = clase(k)
-    n = len(O) - 1 - 1000
-    return pinta(X, P, O, np.random.default_rng(1000 + k).choice(n, POR, replace=False), f, 1.1)
+    cuantos = len(O) - 1 - APARTADOS
+    cuales = np.random.default_rng(1000 + k).choice(cuantos, POR, replace=False)
+    return pinta(X, P, O, cuales, parte, GROSOR)
 
 
-nor = lambda a: torch.nn.functional.normalize(torch.from_numpy(a).float() - 0, dim=1)
-if __name__ == "__main__":
-    X, P, O, C = examen()
-    ids = np.array([i for i in range(len(C)) if i % 100 < 20])
-    CE = C[ids]
-    res = []
+def de_largo_uno(fotos):
+    return torch.nn.functional.normalize(torch.from_numpy(fotos).float(), dim=1)
+
+
+def mas_parecidos(preguntas, fotos):
+    """Los 50 más parecidos a cada pregunta, del más al menos: el parecido y cuáles son."""
+    parecidos = []
+    cuales = []
+    for i in range(0, len(preguntas), 512):
+        parecido, cual = (preguntas[i : i + 512] @ fotos.T).topk(50, 1)
+        parecidos.append(parecido)
+        cuales.append(cual)
+    return torch.cat(parecidos), torch.cat(cuales)
+
+
+def vota(parecidos, clases, votan):
+    """La clase que gana. Cada voto vale más cuanto más se parece que el que hace 50."""
+    votos = (parecidos[:, :votan] - parecidos[:, -1:]) * 20 + 1e-3
+    suma = torch.zeros(len(clases), 256).scatter_add_(1, clases[:, :votan], votos)
+    return suma.argmax(1).numpy()
+
+
+def prueba(parte, examen_de_personas, cuales, buenas):
+    with Pool(4) as procesos:
+        encargos = [(k, parte) for k in range(256)]
+        fotos = np.concatenate(procesos.map(guardados, encargos, chunksize=4))
+    fotos = de_largo_uno(fotos)
+    preguntas = de_largo_uno(pinta(*examen_de_personas, cuales, parte, GROSOR))
+    antes = time.time()
+    parecidos, vecinos = mas_parecidos(preguntas, fotos)
+    segundos = time.time() - antes
+    clases = torch.arange(256).repeat_interleave(POR)[vecinos]
+    aciertos = {
+        str(votan): round(100 * float((vota(parecidos, clases, votan) == buenas).mean()), 1)
+        for votan in VOTAN
+    }
+    return dict(f=parte, **aciertos, ms=round(1000 * segundos / len(preguntas), 1))
+
+
+def main():
+    *examen_de_personas, clases = examen()
+    cuales = np.array([i for i in range(len(clases)) if i % 100 < 20])
     torch.set_num_threads(4)
-    for f in FR:
-        with Pool(4) as p:
-            A = np.concatenate(p.map(tren, [(k, f) for k in range(256)], chunksize=4))
-        A = nor(A)
-        Q = nor(pinta(X, P, O, ids, f, 1.1))
-        c = torch.arange(256).repeat_interleave(POR)
-        t = time.time()
-        v = []
-        w = []
-        for i in range(0, len(Q), 512):
-            s, j = (Q[i : i + 512] @ A.T).topk(50, 1)
-            v.append(j)
-            w.append(s)
-        dt = time.time() - t
-        v = torch.cat(v)
-        w = torch.cat(w)
-        k = c[v]
-        r = {}
-        for n in (1, 20, 50):
-            z = torch.zeros(len(k), 256).scatter_add_(
-                1, k[:, :n], ((w[:, :n] - w[:, -1:]) * 20 + 1e-3)
-            )
-            r[n] = round(100 * float((z.argmax(1).numpy() == CE).mean()), 1)
-        res.append(dict(f=f, **{str(n): x for n, x in r.items()}, ms=round(1000 * dt / len(Q), 1)))
-        print(res[-1], flush=True)
-        del A
-    json.dump(res, open("rival_crudo.json", "w"))
+    sale = []
+    for parte in PARTES:
+        sale.append(prueba(parte, examen_de_personas, cuales, clases[cuales]))
+        print(sale[-1], flush=True)
+    json.dump(sale, open("rival_crudo.json", "w"))
+
+
+if __name__ == "__main__":
+    main()

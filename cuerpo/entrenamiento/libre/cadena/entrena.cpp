@@ -329,15 +329,17 @@ int main(int argc, char** argv) {
     mundos[i].reset(new (std::align_val_t(64)) Mundo);
     rollos[i].reset(new (std::align_val_t(64)) Rollo);
     uint64_t semilla = i * 1234567ull + opcion("-sem", 1) * 99991;
-    int j = i - (n_lotes - n_varios);  // los últimos lotes son los de varios centros
+    // Los últimos lotes son los de varios centros. Con CENTROS 4, de cada 24: 6 con dos, 7 con
+    // tres y 11 con cuatro. Con CENTROS 3, de cada 5: 2 con dos y 3 con tres
+    int j = i - (n_lotes - n_varios);
     if (j < 0)
       mundos[i]->crea(PATAS_DE_LOTE[i % 8], semilla, &suelos, &mando);
     else if (CENTROS > 3 && j % 24 >= 13) {
-      // con cuatro, de cada 11 lotes: el último cuelga del tercero en 7, del segundo en 2 y del
+      // de los 11 con cuatro centros, el último cuelga del tercero en 7, del segundo en 2 y del
       // primero en 2
-      int u = j % 24 - 13;
-      mundos[i]->crea(PATAS_CON_4[(u + j / 24) % 4], semilla, &suelos, &mando, 4,
-                      u % 11 < 7 ? 2 : u % 2);
+      int cual = j % 24 - 13;
+      mundos[i]->crea(PATAS_CON_4[(cual + j / 24) % 4], semilla, &suelos, &mando, 4,
+                      cual % 11 < 7 ? 2 : cual % 2);
     } else if (CENTROS > 3 ? j % 24 < 6 : j % 5 < 2)
       mundos[i]->crea(PATAS_CON_2[(CENTROS > 3 ? j % 24 + j / 24 * 6 : j / 5) % 5], semilla,
                       &suelos, &mando, 2);

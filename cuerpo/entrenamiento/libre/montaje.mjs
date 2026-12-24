@@ -66,13 +66,13 @@ async function prueba(caso) {
       vaiven += 0.1;
       giro += 0.016;
       const [x, y] = cuadro ? cuadro.ella : [0, 0];
-      const a = giro + Math.sin(vaiven * 0.21) * 0.8;
+      const angulo = giro + Math.sin(vaiven * 0.21) * 0.8;
       if (opcion.lejos) {
         luz[0] = 500 * Math.cos(caso * 2.4);
         luz[1] = 500 * Math.sin(caso * 2.4);
       } else {
-        luz[0] += (x + 3.4 * Math.cos(a) - luz[0]) * 0.12;
-        luz[1] += (y + 3.4 * Math.sin(a) - luz[1]) * 0.12;
+        luz[0] += (x + 3.4 * Math.cos(angulo) - luz[0]) * 0.12;
+        luz[1] += (y + 3.4 * Math.sin(angulo) - luz[1]) * 0.12;
       }
       await manda({ q: 'luz', p: luz.slice(), auto: !opcion.lejos });
       await manda({ q: 'pasos', n: 3 });
@@ -101,8 +101,8 @@ async function prueba(caso) {
   };
   // hacia dónde mira la espalda, de media entre sus centros: 1, arriba del todo; -1, abajo
   const espalda = () => {
-    const S = cuadro.ella;
-    const deUno = (c) => 1 - 2 * (S[c * 8 + 3] ** 2 + S[c * 8 + 4] ** 2);
+    const { ella } = cuadro;
+    const deUno = (c) => 1 - 2 * (ella[c * 8 + 3] ** 2 + ella[c * 8 + 4] ** 2);
     return arbol.cen.reduce((suma, c) => suma + deUno(c), 0) / arbol.cen.length;
   };
 
@@ -119,10 +119,10 @@ async function prueba(caso) {
   }
   await anda(150 + ((caso * 7) % 60));
   const patas = cuadro.suelta.length;
-  const r = { caso, patas, andaba: await recorre(CUADROS) };
+  const medida = { caso, patas, andaba: await recorre(CUADROS) };
   if (opcion.despues) {
-    r.antes = await velocidad();
-    r.reparto = [patasDeCadaCentro()];
+    medida.antes = await velocidad();
+    medida.reparto = [patasDeCadaCentro()];
   }
 
   aCero();
@@ -134,24 +134,24 @@ async function prueba(caso) {
       if (entera || i === caso % patas) await manda({ q: 'apaga', i, v: 1 });
   const faltan = entera ? patas : 1;
   while (tiempo < limite - 0.01 && uniones < faltan) await anda(3);
-  r.rehecha = uniones >= faltan;
-  r.tarda = r.rehecha && ultima <= limite ? +ultima.toFixed(1) : NO;
-  if (!opcion.despues || !r.rehecha) return r;
+  medida.rehecha = uniones >= faltan;
+  medida.tarda = medida.rehecha && ultima <= limite ? +ultima.toFixed(1) : NO;
+  if (!opcion.despues || !medida.rehecha) return medida;
 
   await anda(CUADROS);
-  r.luego = await velocidad();
-  r.reparto.push(patasDeCadaCentro());
+  medida.luego = await velocidad();
+  medida.reparto.push(patasDeCadaCentro());
   // Si acaba panza arriba, se mira otra vez al medio minuto y al minuto. Con sigue=1, contados
   // desde aquí; sin él, el minuto se cuenta desde que se rehizo, y a la que se ha levantado no se
   // la espera
-  r.espalda = [espalda()];
+  medida.espalda = [espalda()];
   for (const segundos of opcion.sigue ? [30, 30] : [30, 24]) {
-    const sigue = r.espalda.at(opcion.sigue ? 0 : -1) < 0;
+    const sigue = medida.espalda.at(opcion.sigue ? 0 : -1) < 0;
     if (!sigue) break;
     await anda(segundos * CUADROS);
-    r.espalda.push(espalda());
+    medida.espalda.push(espalda());
   }
-  return r;
+  return medida;
 }
 
 const todas = [];
@@ -161,15 +161,15 @@ const tiempos = todas
   .map((r) => r.tarda)
   .filter((x) => x < NO)
   .sort((a, b) => a - b);
-const n = tiempos.length;
+const bien = tiempos.length; // cuántas lo consiguen
 const sale = {
   ...opcion,
   limite,
-  bien: n,
+  bien,
   total: opcion.casos,
-  mediana: +(n ? (tiempos[(n - 1) >> 1] + tiempos[n >> 1]) / 2 : 0).toFixed(1),
+  mediana: +(bien ? (tiempos[(bien - 1) >> 1] + tiempos[bien >> 1]) / 2 : 0).toFixed(1),
   min: tiempos[0],
-  max: tiempos[n - 1],
+  max: tiempos[bien - 1],
   en9: cuantos(tiempos, (x) => x <= 9),
   patas: todas[0].patas,
   andaba: media(todas.map((r) => r.andaba)),

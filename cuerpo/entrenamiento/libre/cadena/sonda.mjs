@@ -48,12 +48,12 @@ const enSusEjes = ([x, y, z, w], [rx, ry]) => [
 ];
 
 /**
- * Un cuerpo de esa clase, andando 'decisiones' con un rumbo que cambia cada 'cada'. En cada una,
- * y por cada centro, llama a mira con: saltos, a cuántos centros está del que ve la luz; memoria,
- * la suya; rumbo, el que se pide, en sus ejes; segundos, desde el último cambio; y giro, de
- * cuánto fue.
+ * Un cuerpo de esa clase, andando 'decisiones' con un rumbo que cambia cada 'entreCambios'. En
+ * cada una, y por cada centro, llama a mira con: saltos, a cuántos centros está del que ve la luz;
+ * memoria, la suya; rumbo, el que se pide, en sus ejes; segundos, desde el último cambio; y giro,
+ * de cuánto fue.
  */
-function corre(clase, semillaCuerpo, decisiones, cada, mira) {
+function corre(clase, semillaCuerpo, decisiones, entreCambios, mira) {
   const azar = cuerpos.azar(semillaCuerpo);
   const forma = cuerpos.forma(clase, azar);
   const arbol = cuerpos.arbol(motor, 0, forma, semillaCuerpo);
@@ -75,7 +75,7 @@ function corre(clase, semillaCuerpo, decisiones, cada, mira) {
   let cambio = 0; // en qué decisión fue el último
   let rapidez = otraRapidez();
   for (let t = 0; t < decisiones; t++) {
-    if (t && t % cada === 0) {
+    if (t && t % entreCambios === 0) {
       const nuevo = angulo + (azar() < 0.5 ? -1 : 1) * (1 + azar() * 1.8);
       giro = nuevo - angulo;
       angulo = nuevo;

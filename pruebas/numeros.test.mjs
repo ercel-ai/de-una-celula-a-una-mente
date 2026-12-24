@@ -49,7 +49,8 @@ test('la que escribe: 8.320 números comunes y 128 por cada forma, los mismos qu
 test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 bits', () => {
   const red = constante('dibujo/pesos.js', 'RED_DIBUJO');
   const pagina = red.pesos();
-  // El fichero del entrenador: «DIBP», cuatro cuentas, cuántas matrices y, de cada una, su nombre y sus números.
+  // El fichero del entrenador: «DIBP», cuatro cuentas, cuántas matrices y, de cada una, su nombre y
+  // sus números.
   const b = lee('dibujo/fuente/pesos-completos.bin');
   assert.equal(b.toString('latin1', 0, 4), 'DIBP');
   const entrenados = {};
@@ -62,7 +63,8 @@ test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 b
     o += 4 * filas * columnas;
   }
   assert.equal(o, b.length);
-  // Al entrenar, cada dibujo lleva una marca: ninguna, bueno, regular o flojo. La página siempre pide uno
+  // Al entrenar, cada dibujo lleva una marca: ninguna, bueno, regular o flojo. La página siempre
+  // pide uno
   // bueno, así que la marca va ya sumada a la de cada cosa.
   const marcas = entrenados['eq.weight'];
   assert.equal(marcas.length, 4 * 256);
@@ -73,7 +75,8 @@ test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 b
     const w = pagina[nombre];
     assert.equal(w.length, v.length, nombre);
     numeros += v.length;
-    // Al redondear se corrigen unos números con otros, así que se compara la matriz entera: su coseno.
+    // Al redondear se corrigen unos números con otros, así que se compara la matriz entera: su
+    // coseno.
     let [vw, vv, ww] = [0, 0, 0];
     for (let i = 0; i < v.length; i++) ((vw += v[i] * w[i]), (vv += v[i] ** 2), (ww += w[i] ** 2));
     // La que sale peor es ry, 0,9899; todas las demás pasan de 0,997.

@@ -175,8 +175,8 @@ function CUERPOS() {
    * Vacía un lote del motor y pone en él las piezas de un cuerpo, sin medidas: primero los
    * centros y luego las patas. Devuelve el árbol: n, cuántas piezas; np, cuántas patas; nc,
    * cuántos centros; cen y cad, qué pieza es cada centro y la primera de cada pata; y de cada
-   * pieza, pad, de cuál cuelga (-1, ninguna); niv, a cuántas uniones está de su centro; pata, de
-   * qué pata es (-1, de ninguna).
+   * pieza, pad, de cuál cuelga (-1, ninguna); pata, de qué pata es (-1, de ninguna); y niv, cuál de
+   * sus tres tramos (1, 2 o 3; 0, un centro).
    */
   function arbol(motor, lote, cuerpo, semilla) {
     motor.vacia(lote, semilla | 0);

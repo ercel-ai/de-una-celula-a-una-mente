@@ -1,83 +1,65 @@
 // La última columna de «Así aprendió a dibujar»: los mismos seis encargos y la misma semilla que
-// aprende.js, hoja en blanco,
-// pero como en la página: empieza 48 dibujos, aparta los flojos por el camino, relee a los ocho
-// mejores y se queda uno
-// uso: node elige48.js [salida]
-const C = require('./comun.js'),
-  fs = require('fs'),
-  A = JSON.parse(fs.readFileSync(__dirname + '/aprende_crudo.json')),
-  { m, R, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64),
-  SE = A.SE[0],
-  N = 48;
-m.prefijo(new Float32Array(0));
-const trazos = (p) => {
-  const t = [];
-  let u = null;
-  for (const [x, y, pl] of p) {
-    if (pl === 1 || !u) t.push((u = []));
-    u.push(Math.round(x), Math.round(y));
-  }
-  return t;
-};
-const uno = (q, n) => {
-  m.e.trunca(1);
-  const b = new Motor.Busca(m, {
-    clase: R.ES.indexOf(q),
-    semilla: SE,
-    temp: 0.62,
-    n,
+// aprende.js, hoja en blanco, pero como en la página: empieza 48 dibujos, aparta los flojos por el
+// camino, relee a los ocho mejores y se queda uno.
+//
+//   node elige48.js [salida]
+//
+// Lee aprende_crudo.json, junto a este fichero. PESOS (variable de entorno): sin decirlo, los de la
+// página. Deja, en elige48.json o donde se diga: Q, los encargos; semilla; intentos; t, los trazos
+// de cada dibujo, y notas.
+const fs = require('fs');
+const C = require('./comun.js');
+
+const GUARDADO = JSON.parse(fs.readFileSync(__dirname + '/aprende_crudo.json'));
+const { m, R, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64);
+const ENCARGOS = GUARDADO.Q;
+const SEMILLA = GUARDADO.SE[0];
+const INTENTOS = 48;
+
+C.lee(m, []);
+
+function dibuja(cosa, intentos) {
+  m.e.trunca(1); // la hoja, otra vez en blanco
+  const busca = C.busca(m, Motor, {
+    clase: R.ES.indexOf(cosa),
+    semilla: SEMILLA,
+    temp: C.TEMPERATURA,
+    n: intentos,
     desde: [128, 128],
     minimo: 45,
   });
-  while (b.vivos.size) {
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) {
-      if (b.vivos.has(S[x])) b.puntos++;
-      b.recibe(S[x], S[x + 1], S[x + 2], S[x + 3], S[x + 5]);
-    }
-    b.criba();
-  }
-  const h = b.hechos.map((d) => d.nota),
-    j = b.mejor();
+  const mejor = busca.mejor();
   return {
-    t: trazos(j.pts),
-    nota: +j.nota.toFixed(3),
-    hechos: b.hechos.length,
-    acabados: h.filter((x) => x > -8).length,
-    puntos: b.puntos,
-    acabado: !!j.acabado,
+    trazos: C.trazos(mejor.pts),
+    nota: +mejor.nota.toFixed(3),
+    hechos: busca.hechos.length,
+    acabados: busca.hechos.filter((dibujo) => dibujo.nota > -8).length, // -8: no cabía entero
   };
-};
-// de control: con un solo intento tiene que salir el dibujo que ya estaba guardado
-const ult = A.o[A.o.length - 1].t.filter((_, i) => i % A.SE.length === 0),
-  ig = A.Q.map((q, i) => JSON.stringify(uno(q, 1).t) === JSON.stringify(ult[i]));
-console.log('con un intento, igual que lo guardado:', ig.filter(Boolean).length, 'de', ig.length);
-const t0 = Date.now(),
-  l = A.Q.map((q) => uno(q, N)),
-  ms = Date.now() - t0;
-l.forEach((d, i) =>
-  console.log(
-    A.Q[i],
-    'nota',
-    d.nota,
-    'terminados',
-    d.acabados,
-    'de',
-    d.hechos,
-    'trazos',
-    d.t.length,
-  ),
+}
+
+// De control: con un solo intento tiene que salir el dibujo que ya estaba guardado
+const ultimo = GUARDADO.o[GUARDADO.o.length - 1].t;
+const primeros = ultimo.filter((_, i) => i % GUARDADO.SE.length === 0); // los de SEMILLA
+const iguales = ENCARGOS.filter(
+  (cosa, i) => JSON.stringify(dibuja(cosa, 1).trazos) === JSON.stringify(primeros[i]),
 );
-console.log(ms, 'ms');
+console.log('con un intento, igual que lo guardado:', iguales.length, 'de', ENCARGOS.length);
+
+const antes = Date.now();
+const dibujos = ENCARGOS.map((cosa) => dibuja(cosa, INTENTOS));
+const milisegundos = Date.now() - antes;
+dibujos.forEach(({ trazos, nota, hechos, acabados }, i) => {
+  const cosa = ENCARGOS[i];
+  console.log(cosa, 'nota', nota, 'terminados', acabados, 'de', hechos, 'trazos', trazos.length);
+});
+console.log(milisegundos, 'ms');
 fs.writeFileSync(
   process.argv[2] || 'elige48.json',
   JSON.stringify({
-    Q: A.Q,
-    semilla: SE,
-    intentos: N,
-    t: l.map((d) => d.t),
-    notas: l.map((d) => d.nota),
+    Q: ENCARGOS,
+    semilla: SEMILLA,
+    intentos: INTENTOS,
+    t: dibujos.map((dibujo) => dibujo.trazos),
+    notas: dibujos.map((dibujo) => dibujo.nota),
   }),
 );

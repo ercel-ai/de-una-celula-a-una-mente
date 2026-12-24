@@ -28,15 +28,15 @@ for (const [que, conMotor, opciones, clases] of CONTROLES) {
   todo[que] = {};
   for (const clase of clases) {
     const casos = examinaVarios(conMotor, clase, CUANTOS, +semilla, opciones);
-    const r = (todo[que][clase] = {
+    const medida = (todo[que][clase] = {
       bien: casos.filter(anda).length,
       media: +(casos.reduce((a, x) => a + x.v, 0) / casos.length).toFixed(2),
     });
     if (clase === 'azar' && conMotor === veElPrimero) {
       const varios = casos.filter((x) => x.d.c.length > 1);
-      r.variosCentros = [varios.filter(anda).length, varios.length];
+      medida.variosCentros = [varios.filter(anda).length, varios.length];
     }
-    console.log(que.padEnd(46), clase.padEnd(10), JSON.stringify(r));
+    console.log(que.padEnd(46), clase.padEnd(10), JSON.stringify(medida));
   }
 }
 if (salida) fs.writeFileSync(salida, JSON.stringify(todo));

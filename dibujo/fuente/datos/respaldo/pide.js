@@ -1,59 +1,56 @@
 // Lo que pasa cuando se le pide algo por su nombre: 160 comienzos de personas, a cada uno se le
-// pide una de 19 cosas, por turno, con la búsqueda de la página y la nota que se pone. uso: node
-// pide.js [comienzos.json]
-const C = require('./comun.js'),
-  fs = require('fs'),
-  { m, R, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64),
-  ES = R.ES;
-const umbral = (f) => {
-  let l = 0;
-  for (let i = 1; i < f.length; i++)
-    if (!f[i][2]) l += Math.hypot(f[i][0] - f[i - 1][0], f[i][1] - f[i - 1][1]);
-  return Math.max(30, Math.min(150, 190 - 0.4 * l));
-};
-const PIDE =
-  'jirafa,gato,coche,bicicleta,casa,perro,árbol,dragón,pulpo,velero,guitarra,flor,pez,elefante,avión,castillo,sol,caballo,barco,tetera'
-    .split(',')
-    .map((n) => ES.indexOf(n))
-    .filter((c) => c >= 0);
-const A = JSON.parse(
+// pide una de 19 cosas, por turno, con la búsqueda de la página y la nota que se pone.
+//
+//   node pide.js [comienzos.json]
+//
+// Los comienzos llevan los puntos en red, en b o en f; sin decirlo, arr2.json de los registros,
+// visto desde donde se lance. PESOS (variable de entorno): sin decirlo, los de la página. Escribe
+// las notas repartidas y deja pide.json: ES, los nombres, y L, de cada comienzo: red, sus puntos;
+// c, la clase pedida; nota; ya, si lo acabó, y pts, lo que añade.
+const fs = require('fs');
+const C = require('./comun.js');
+
+const { m, R, Motor } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 64);
+const ES = R.ES;
+const COMIENZOS = JSON.parse(
   fs.readFileSync(process.argv[2] || '../../../registros/noche/a-ciegas/arr2.json'),
 );
-let k = 0;
-const sal = [];
-for (let i = 0; i < 160; i++) {
-  const a = A[(i * 37 + 5) % A.length],
-    b = a.red || a.b || a.f;
-  const c = PIDE[i % PIDE.length],
-    u = b[b.length - 1],
-    um = umbral(b);
-  m.prefijo(Float32Array.from(b.flat()));
-  const q = new Motor.Busca(m, {
-    clase: c,
-    semilla: ((i * 977 + 11) * 2654435761) >>> 0,
-    temp: 0.62,
+const NOMBRES =
+  'jirafa,gato,coche,bicicleta,casa,perro,árbol,dragón,pulpo,velero,guitarra,flor,pez,elefante,' +
+  'avión,castillo,sol,caballo,barco,tetera';
+// las que conoce la red: «barco» no es una de ellas
+const PEDIDAS = NOMBRES.split(',')
+  .map((nombre) => ES.indexOf(nombre))
+  .filter((clase) => clase >= 0);
+
+function pide(clase, comienzo, semilla) {
+  C.lee(m, comienzo);
+  const mejor = C.busca(m, Motor, {
+    clase,
+    semilla,
+    temp: C.TEMPERATURA,
     n: 48,
-    desde: u,
-    minimo: um * 0.3,
-  });
-  while (q.vivos.size) {
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) q.recibe(S[x], S[x + 1], S[x + 2], S[x + 3], S[x + 5]);
-    q.criba();
-  }
-  const j = q.mejor();
-  sal.push({ red: b, c, nota: j.nota, ya: !!j.acabado, pts: j.pts });
+    desde: comienzo[comienzo.length - 1],
+    minimo: C.umbral(comienzo) * 0.3,
+  }).mejor();
+  return { red: comienzo, c: clase, nota: mejor.nota, ya: !!mejor.acabado, pts: mejor.pts };
 }
-fs.writeFileSync('pide.json', JSON.stringify({ ES, L: sal }));
-const n = sal.map((x) => x.nota).sort((a, b) => a - b);
+
+const sale = [];
+for (let i = 0; i < 160; i++) {
+  const { red, b, f } = COMIENZOS[(i * 37 + 5) % COMIENZOS.length];
+  sale.push(pide(PEDIDAS[i % PEDIDAS.length], red || b || f, C.semilla(i * 977 + 11)));
+}
+fs.writeFileSync('pide.json', JSON.stringify({ ES, L: sale }));
+
+const notas = sale.map((final) => final.nota).sort((a, b) => a - b);
+const REPARTO = [0.05, 0.1, 0.25, 0.5, 0.75];
 console.log(
-  [0.05, 0.1, 0.25, 0.5, 0.75].map((q) => n[Math.floor(q * n.length)].toFixed(2)).join(' '),
+  REPARTO.map((parte) => notas[Math.floor(parte * notas.length)].toFixed(2)).join(' '),
   'menos de 0:',
-  n.filter((x) => x < 0).length,
+  notas.filter((nota) => nota < 0).length,
   'menos de 0,8:',
-  n.filter((x) => x < 0.8).length,
+  notas.filter((nota) => nota < 0.8).length,
   'de',
-  n.length,
+  notas.length,
 );

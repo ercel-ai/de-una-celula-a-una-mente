@@ -4,7 +4,8 @@
 # libre.wasm: el de la página.
 # antes.wasm: con SIN_SENAL, a ningún centro se le dice si ve la luz ni cuántos toca. Es el motor
 #   con el que se midió la red de la página sola (mide.mjs, controles.mjs, montaje.mjs).
-# formula-con-azar.wasm: con MANO_CON_AZAR, la fórmula lleva en los gestos el azar que se pida.
+# formula-con-azar.wasm: con MANO_CON_AZAR, la marcha escrita a mano (mano.h) lleva en los gestos el
+#   mismo azar que la red: 0,15.
 set -e
 cd "$(dirname "$0")"
 

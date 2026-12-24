@@ -1,4 +1,5 @@
-// El código que se lee aquí es el que corre en la página: recompilado, sale el mismo WebAssembly byte a byte.
+// El código que se lee aquí es el que corre en la página: recompilado, sale el mismo WebAssembly
+// byte a byte.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

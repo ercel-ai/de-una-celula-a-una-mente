@@ -1,122 +1,107 @@
-// La red practica: termina K veces cada arranque, y otra vez buscando como en la página (NB dibujos
-// a la vez), y lo guarda todo en binario para ponerle nota
-// node practica.js arranques.json salida.bin pesos.js K parte de [temp=.62]. Registro: clase u8,
-// arranque u32, intento u8, n_arranque u8, n u8, propia f32, puntos (x u8,y u8,pluma u8)
-const NB = +process.env.NB || 0,
-  C = require('../datosweb2/comun.js'),
-  fs = require('fs'),
-  [fe, fs_, pes] = process.argv.slice(2, 5),
-  [K, pa, de, TE = 0.62] = process.argv.slice(5).map(Number),
-  { m } = C.abre(pes, 48);
-let g = 7919 * (pa + 1) + K;
-const az = () => {
-  g = (Math.imul(g, 1664525) + 1013904223) >>> 0;
-  return g / 4294967296;
-};
-const A = JSON.parse(fs.readFileSync(fe, 'utf8')),
-  f = fs.openSync(fs_, 'w');
-let B0 = Buffer.alloc(1 << 22),
-  o = 0,
-  n = 0;
-const t0 = Date.now();
-const sem = ((Date.now() / 1000) | 0) * 31;
-for (let ia = pa; ia < A.length; ia += de) {
-  const a = A[ia];
-  if (a.b.length > 70) continue;
-  m.prefijo(Float32Array.from(a.b.flat()));
-  const pr = m.probs().slice(),
-    l = [...pr.keys()]
-      .sort((x, y) => pr[y] - pr[x])
-      .slice(0, 8)
-      .filter((c, k, l) => pr[c] > pr[l[0]] * 0.3);
-  let s = 0;
-  for (const c of l) s += pr[c];
-  let u = az() * s,
-    c = l[0];
-  for (const x of l) {
-    u -= pr[x];
-    if (u <= 0) {
-      c = x;
-      break;
-    }
-  }
-  if (a.c >= 0 && az() < 0.5) c = a.c;
-  const h = {},
-    r = [...Array(K)].map(() => ({ p: [], q: NaN }));
-  let q = 0;
-  for (;;) {
-    while (q < K) {
-      const s = m.nace({
-        clase: c,
-        semilla: ((ia * 977 + q * 40503 + sem) * 2654435761) >>> 0,
-        temp: TE,
-      });
-      if (s < 0) break;
-      h[s] = q++;
-    }
-    const B = m.e.paso();
-    if (!B) break;
-    const S = m.f(3, 6 * B);
-    for (let x = 0; x < 6 * B; x += 6) {
-      const v = r[h[S[x]]];
-      if (S[x + 5] === 1) v.q = S[x + 1];
-      else v.p.push([S[x + 1], S[x + 2], S[x + 3]]);
-    }
-  }
-  if (NB) {
-    const ul = a.b[a.b.length - 1];
-    let al = 0;
-    for (let i = 1; i < a.b.length; i++)
-      if (!a.b[i][2]) al += Math.hypot(a.b[i][0] - a.b[i - 1][0], a.b[i][1] - a.b[i - 1][1]);
-    const bu = new m.constructor.Busca(m, {
-      clase: c,
-      semilla: ((ia * 977 + sem + 5) * 2654435761) >>> 0,
-      temp: TE,
-      n: NB,
-      desde: ul,
-      minimo: Math.min(150, Math.max(30, 190 - 0.4 * al)) * 0.2,
-    });
-    while (bu.vivos.size) {
-      const B = m.e.paso();
-      if (!B) break;
-      const S = m.f(3, 6 * B);
-      for (let x = 0; x < 6 * B; x += 6) bu.recibe(S[x], S[x + 1], S[x + 2], S[x + 3], S[x + 5]);
-      bu.criba();
-    }
-    for (const h of bu.hechos) if (h.nota > -9) r.push({ p: h.pts, q: h.nota });
-  }
-  r.forEach((v, k) => {
-    const t = a.b.concat(v.p);
-    if (!v.p.length || t.length > 100 || v.q !== v.q) return;
-    let x0 = 1e9,
-      y0 = 1e9,
-      x1 = -1e9,
-      y1 = -1e9;
-    for (const p of t) {
-      x0 = Math.min(x0, p[0]);
-      y0 = Math.min(y0, p[1]);
-      x1 = Math.max(x1, p[0]);
-      y1 = Math.max(y1, p[1]);
-    }
-    const e = 255 / Math.max(x1 - x0, y1 - y0, 1);
-    if (o + 16 + 3 * t.length > B0.length) {
-      fs.writeSync(f, B0, 0, o);
-      o = 0;
-    }
-    B0[o] = c;
-    B0.writeUInt32LE(ia, o + 1);
-    B0[o + 5] = k;
-    B0[o + 6] = a.b.length;
-    B0[o + 7] = t.length;
-    B0.writeFloatLE(v.q, o + 8);
-    o += 12;
-    for (const p of t) {
-      B0[o++] = Math.round((p[0] - x0) * e);
-      B0[o++] = Math.round((p[1] - y0) * e);
-      B0[o++] = p[2] ? 1 : 0;
-    }
-    n++;
-  });
+// La red practica: termina cada comienzo K veces y, con NB, otra vez buscando como la página. Lo
+// guarda todo para que el maestro le ponga nota.
+//
+//   NB=16 node practica.js pr2.json r2-0.bin pesos.js K parte de [temp=.62]
+//   NB (0): con cuántos dibujos empieza la búsqueda; de ella guarda los que acaban y valen
+//
+// Lee los comienzos de arranques.py: uno de cada `de`, desde `parte`. La semilla sale del reloj,
+// así que repetirlo da otros dibujos. Lo que deja lo junta banca.py. De cada dibujo, 12 bytes y sus
+// puntos:
+//   clase u8, comienzo u32, intento u8, puntos del comienzo u8, puntos en total u8,
+//   nota que se pone la red f32, y por cada punto x u8, y u8, empieza trazo u8
+// El dibujo va agrandado, sin deformarlo, hasta que su lado mayor ocupa de 0 a 255.
+const C = require('../datosweb2/comun.js');
+const fs = require('fs');
+
+const [entrada, salida, pesos] = process.argv.slice(2, 5);
+const [K, parte, de, temperatura = C.TEMPERATURA] = process.argv.slice(5).map(Number);
+const dibujosDeBusqueda = +process.env.NB || 0;
+const PARTE_DE_VERDAD = 0.5; // de las veces, la clase es la que dibujaba la persona
+const MAX_COMIENZO = 70; // puntos
+const MAX_PUNTOS = 100;
+const BYTES_JUNTOS = 1 << 22; // cada cuántos se escribe en el fichero
+
+const { m: motor, Motor } = C.abre(pesos, 48);
+const azar = C.azar(7919 * (parte + 1) + K);
+const principio = Date.now();
+const semillaDelReloj = ((Date.now() / 1000) | 0) * 31;
+
+function intentos(i, clase) {
+  const encargos = Array.from({ length: K }, (_, k) => ({
+    clase,
+    semilla: C.semilla(i * 977 + k * 40503 + semillaDelReloj),
+    temp: temperatura,
+  }));
+  return C.dibuja(motor, encargos);
 }
-fs.writeSync(f, B0, 0, o);
-console.log(pa, n, 'intentos', ((n / (Date.now() - t0)) * 1000).toFixed(0) + '/s');
+
+// Los finales de una búsqueda que han acabado y añaden bastante
+function buscados(comienzo, i, clase) {
+  const busca = C.busca(motor, Motor, {
+    clase,
+    semilla: C.semilla(i * 977 + semillaDelReloj + 5),
+    temp: temperatura,
+    n: dibujosDeBusqueda,
+    desde: comienzo.at(-1),
+    minimo: C.umbral(comienzo) * 0.2,
+  });
+  return busca.hechos
+    .filter(({ nota }) => nota > -9)
+    .map(({ pts, nota }) => ({ puntos: pts, nota }));
+}
+
+function enBytes(clase, i, intento, delComienzo, nota, puntos) {
+  const x = puntos.map((punto) => punto[0]);
+  const y = puntos.map((punto) => punto[1]);
+  const [x0, y0] = [Math.min(...x), Math.min(...y)];
+  const escala = 255 / Math.max(Math.max(...x) - x0, Math.max(...y) - y0, 1);
+  const bytes = Buffer.alloc(12 + 3 * puntos.length);
+  bytes[0] = clase;
+  bytes.writeUInt32LE(i, 1);
+  bytes[5] = intento;
+  bytes[6] = delComienzo;
+  bytes[7] = puntos.length;
+  bytes.writeFloatLE(nota, 8);
+  puntos.forEach((punto, k) => {
+    bytes[12 + 3 * k] = Math.round((punto[0] - x0) * escala);
+    bytes[13 + 3 * k] = Math.round((punto[1] - y0) * escala);
+    bytes[14 + 3 * k] = punto[2] ? 1 : 0;
+  });
+  return bytes;
+}
+
+const comienzos = JSON.parse(fs.readFileSync(entrada, 'utf8'));
+const fichero = fs.openSync(salida, 'w');
+let pendientes = []; // de escribir
+let bytesPendientes = 0;
+function escribe(bytes) {
+  pendientes.push(bytes);
+  bytesPendientes += bytes.length;
+}
+function vacia() {
+  fs.writeSync(fichero, Buffer.concat(pendientes));
+  pendientes = [];
+  bytesPendientes = 0;
+}
+
+let guardados = 0;
+for (let i = parte; i < comienzos.length; i += de) {
+  const { b: comienzo, c: deVerdad } = comienzos[i];
+  if (comienzo.length > MAX_COMIENZO) continue;
+  C.lee(motor, comienzo);
+  let clase = C.sorteaClase(motor.probs().slice(), azar);
+  if (deVerdad >= 0 && azar() < PARTE_DE_VERDAD) clase = deVerdad;
+  const finales = intentos(i, clase);
+  if (dibujosDeBusqueda) finales.push(...buscados(comienzo, i, clase));
+  finales.forEach(({ puntos, nota }, k) => {
+    const entero = comienzo.concat(puntos);
+    // sin nota, el dibujo no llegó a acabar
+    if (!puntos.length || entero.length > MAX_PUNTOS || nota === undefined) return;
+    escribe(enBytes(clase, i, k, comienzo.length, nota, entero));
+    guardados++;
+  });
+  if (bytesPendientes > BYTES_JUNTOS) vacia();
+}
+vacia();
+const porSegundo = (guardados / (Date.now() - principio)) * 1000;
+console.log(parte, guardados, 'intentos', porSegundo.toFixed(0) + '/s');

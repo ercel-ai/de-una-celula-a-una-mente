@@ -265,7 +265,7 @@ struct Cuerpo {
   }
 
   // ---------- las partes de un subpaso (n: cuántas piezas hay) ----------
-  // a una pieza la gravedad la acelera y el aire la frena: conserva esa parte de sus velocidades
+  // la gravedad y el aire. queda_vel, queda_giro: qué parte de cada velocidad deja el aire
   METODO_EN_LINEA void frena_y_cae(int pieza, float dt, vf queda_vel, vf queda_giro) {
     vel[pieza] = vel[pieza] * queda_vel + fuerza_externa[pieza] * (inv_masa[pieza] * dt);
     vel[pieza].z -= gravedad * dt;
@@ -603,11 +603,15 @@ struct Forma {
   // Desde aquí, solo los cuerpos a medida (masas_a_medida): cada pata y cada centro, con lo suyo
   bool a_medida;  // nadie lo lee
   float largo_pata[PATAS][SEG], radio_pata[PATAS][SEG];
+  // escala: de la masa y los músculos de la pata, que los largos ya vienen dados. fuerza: solo de
+  // los músculos; 1 es la normal
   float escala_pata[PATAS], fuerza_pata[PATAS];
   float anclaje_pata[PATAS][3];  // dónde se une, en los ejes de la pieza que la sujeta
   // radianes de la cadera en reposo: cuánto se levanta, hacia dónde sale y cuánto se ladea sobre
   // su propio eje (media vuelta: la pata va del revés)
   float elevacion_pata[PATAS], giro_pata[PATAS], ladeo_pata[PATAS];
+  // de cada centro: su radio y, si cuelga de otro, dónde se une a él, en los ejes de ese otro, y
+  // cuánto va girado, en radianes alrededor de z (siempre es cero)
   float radio_de_centro[CENTROS], anclaje_centro[CENTROS][3], giro_centro[CENTROS];
 };
 // radianes que se levanta cada tramo en reposo respecto a la pieza que lo sujeta; en negativo, baja
@@ -708,7 +712,7 @@ static void masas_a_medida(Cuerpo& cuerpo, int mundo, const Forma& forma) {
   for (int i = 0; i < arbol.n_centros; i++) {
     int pieza = arbol.centro[i];
     float radio = forma.radio_de_centro[i];
-    // en proporción al cuadrado del radio; el normal es de 24 centímetros
+    // en proporción al cuadrado del radio. El normal, en un cuerpo de escala 1, es de 24 cm
     float masa =
         2.4f * forma.escala * (radio * radio) / (.24f * .24f * forma.escala * forma.escala);
     pon_masa(cuerpo, mundo, pieza, masa, .4f * masa * radio * radio, .4f * masa * radio * radio);
@@ -744,18 +748,21 @@ static void masas_a_medida(Cuerpo& cuerpo, int mundo, const Forma& forma) {
       } else {
         pon(cuerpo.anclaje[pieza], mundo, forma.anclaje_pata[pata][0], forma.anclaje_pata[pata][1],
             forma.anclaje_pata[pata][2]);
-        float giro = forma.giro_pata[pata], elevacion = -forma.elevacion_pata[pata];
+        // bajada: alrededor de y, lo positivo es hacia abajo
+        float giro = forma.giro_pata[pata], bajada = -forma.elevacion_pata[pata];
         float ladeo = forma.ladeo_pata[pata];
         Cuaternion1 hacia_fuera{0, 0, sinf(giro / 2), cosf(giro / 2)};
-        Cuaternion1 levantada{0, sinf(elevacion / 2), 0, cosf(elevacion / 2)};
+        Cuaternion1 levantada{0, sinf(bajada / 2), 0, cosf(bajada / 2)};
         Cuaternion1 sin_ladear = compone(hacia_fuera, levantada);
         Cuaternion1 ladeada{sinf(ladeo / 2), 0, 0, cosf(ladeo / 2)};
         pon(cuerpo.orientacion_reposo[pieza], mundo, compone(sin_ladear, ladeada));
       }
     }
 }
-// coloca una pata en su postura de reposo (o con los ángulos dados) unida a su padre, desde el
-// tramo 'desde' hasta la punta
+// Coloca una pata en su postura de reposo (o con los ángulos dados) unida a su padre, desde el
+// tramo 'desde' hasta la punta.
+// colocaPata y colocaCentro no se renombran: el .wasm lleva dentro sus nombres, y así sale igual
+// que el que se midió
 static void colocaPata(Cuerpo& cuerpo, int mundo, int pata, int desde, float angulo_y,
                        float angulo_z) {
   for (int tramo = desde; tramo < SEG; tramo++) {
