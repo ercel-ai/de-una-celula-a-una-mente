@@ -560,7 +560,8 @@ def fallos():
         ),
         dict(
             t=f"Si el cuerpo se va y no espera a su pata, {no_se_rehacen('lejos')} de 100 no lo "
-            "alcanzan en 40 segundos."
+            "alcanzan en 40 segundos. Es con las ayudas de esta página; sin ellas, "
+            f"{no_se_rehacen('lejos_sola')}."
         ),
     ]
     if no_se_rehacen("arma_sola"):

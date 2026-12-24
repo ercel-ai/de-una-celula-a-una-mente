@@ -374,8 +374,10 @@ def decision_memoria_larga(medidas):
 
 def decision_averias(medidas):
     """Lo que cambia entre la que solo tiene memoria larga y la de la página."""
-    con, memoria = (medidas.redes[red].resumen for red in ("con", "memoria"))
-    curada, curada_memoria = (cifras_en(red, HERIDA, 200) for red in (con, memoria))
+    con, sin, memoria = (medidas.redes[red].resumen for red in ("con", "sin", "memoria"))
+    curada, curada_sin, curada_memoria = (
+        cifras_en(red, HERIDA, 200) for red in (con, sin, memoria)
+    )
     sola, sola_memoria = (cifras_en(red, SIN_HERIDA, 2000)["media"] for red in (con, memoria))
     recien_herida = con[HERIDA][SIN_ACTUAR]["media"]
     return dict(
@@ -395,7 +397,9 @@ def decision_averias(medidas):
         nota=(
             "Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio "
             f"{round(100 * curada['repuesto'])} de cada 100 células arrancadas, frente a "
-            f"{round(100 * curada_memoria['repuesto'])}. Sin tocarla, en el paso 2.000 la que las "
+            f"{round(100 * curada_memoria['repuesto'])}. La que solo practicó crecer repone "
+            f"{round(100 * curada_sin['repuesto'])}, pero luego se deshace. "
+            "Sin tocarla, en el paso 2.000 la que las "
             f"vio se conserva peor, {en_espanol(sola)} frente a {en_espanol(sola_memoria)}. "
             "Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las "
             f"vieron, se quedan en {frase_repetidas(medidas)}."

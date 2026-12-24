@@ -132,7 +132,7 @@
       sirvio: false,
       papel: 'tirado',
       frase:
-        'Diez minutos con el programa retocado. El error se queda clavado entre 0,017 y 0,019.',
+        'Diez minutos con el programa retocado. El error se queda clavado entre 0,016 y 0,019.',
       mide: 'error al dibujar desde una célula',
       mejor: 'bajo',
       x: [
@@ -1281,7 +1281,7 @@
       dura: 14.2,
       sirvio: false,
       papel: 'tirado',
-      frase: 'Catorce minutos más: 78 %. Anduvo en la obra hasta las 20:10, y la cambiamos entera.',
+      frase: 'Catorce minutos más: 78 %. Anduvo en la obra hasta las 21:10, y la cambiamos entera.',
       mide: '% de la velocidad pedida, con 5 patas',
       mejor: 'alto',
       x: [
@@ -2144,7 +2144,7 @@
       sirvio: false,
       papel: 'tirado',
       frase:
-        'Cinco minutos más de lo mismo y empeora: con seis centros andan 52 de 96. Se para y se tira.',
+        'Cinco minutos más de lo mismo y empeora: con seis centros andan 52 de 96 cuerpos de ajuste. Se para y se tira.',
       mide: '% de la velocidad pedida, con 5 patas',
       mejor: 'alto',
       x: [0.4, 0.7, 1.2, 1.5, 1.9, 2.3, 2.8, 3.3, 3.7, 4.2, 4.6],
@@ -2166,7 +2166,7 @@
       sirvio: true,
       papel: 'obra',
       frase:
-        'Entran los de cuatro centros. Con seis, que sigue sin practicar, andan 190 de 192. Es la de la obra.',
+        'Entran los de cuatro centros. Con seis, que sigue sin practicar, en el examen andan 190 de 192. Es la de la obra.',
       mide: '% de la velocidad pedida, con 5 patas',
       mejor: 'alto',
       x: [
@@ -2191,7 +2191,7 @@
       sirvio: false,
       papel: 'tirado',
       frase:
-        'Seis minutos más, a pasos cortos: con seis centros baja de 183 a 175 de 192. Se queda la anterior.',
+        'Seis minutos más, a pasos cortos: con seis centros baja de 183 a 175 de 192, con los cuerpos de ajuste. Se queda la anterior.',
       mide: '% de la velocidad pedida, con 5 patas',
       mejor: 'alto',
       x: [0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.7, 3.1, 3.6, 3.9, 4.3, 4.7, 5, 5.4, 5.8, 6.2],
@@ -2732,7 +2732,7 @@
       dura: 10.6,
       sirvio: false,
       papel: 'tirado',
-      frase: 'Diez minutos con más partidas cortas: sigue cazando menos de dos de cada diez.',
+      frase: 'Once minutos con más partidas cortas: sigue cazando menos de dos de cada diez.',
       mide: 'de cada 100 partidas contra sí misma, cuántas acaban en caza',
       mejor: 'alto',
       x: [
@@ -2919,7 +2919,8 @@
       dura: 1,
       sirvio: false,
       papel: 'tirado',
-      frase: 'Frenando una parte de la red: en un minuto, su error al calcular el tiempo se dobla.',
+      frase:
+        'Frenando una parte de la red: en un minuto, su error al calcular el tiempo sube a más del doble.',
       mide: 'error al calcular cuánto falta para la caza',
       mejor: 'bajo',
       x: [0.3, 0.7, 1],
@@ -2982,7 +2983,7 @@
       sirvio: false,
       papel: 'tirado',
       frase:
-        'Le prohibimos repetir una situación. Aun así se hunde: a los cinco minutos caza el 27 %.',
+        'Le prohibimos repetir una situación. Aun así se hunde: a los cinco minutos caza el 27 % y al final, el 74.',
       mide: 'de cada 100 partidas contra sí misma, cuántas acaban en caza',
       mejor: 'alto',
       x: [0.4, 0.7, 1.1, 1.4, 1.8, 2.1, 2.5, 2.8, 3.2, 3.5, 3.9, 4.2, 4.6, 4.9, 5.3, 5.6],
@@ -3051,7 +3052,7 @@
       sirvio: false,
       papel: 'tirado',
       frase:
-        'Primer intento de afinar solo el final de la red. A los 80 segundos se cambia el plan.',
+        'Primer intento de afinar solo el final de la red. Al minuto y pico se cambia el plan.',
       mide: 'de cada 100 partidas contra sí misma, cuántas acaban en caza',
       mejor: 'alto',
       x: [0.5, 0.8, 1.2],

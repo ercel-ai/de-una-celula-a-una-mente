@@ -385,7 +385,7 @@
             valor = mano ? 0 : m.valor(),
             n = ella && sims ? m.calculaflujo(0.004) : 0,
             fl = n ? v(Uint8Array, m.tramos(), n * 12).slice() : null,
-            fin = mano ? m.regla(0.3, 16) : ella ? m.mueveellas() : m.muevepresa(-1);
+            fin = mano ? m.regla(0.6, 256) : ella ? m.mueveellas() : m.muevepresa(-1);
           sale(
             {
               t: 'gpaso',
@@ -866,7 +866,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 ${
   GRANDE
     ? `<h3>El mundo grande</h3>
-<p>Ahí juega otra red, de 79.378 números, entrenada desde cero en unas cuatro horas de cuatro núcleos. Mueve a los seis cuerpos y también a la luz, que corre el triple. No hay solución exacta con la que compararla. En ${GRANDE.de} partidas de dos minutos caza ${GRANDE.gana}; nuestra mejor regla, contra la misma luz, ${GRANDE.regla}. La salida que ves está elegida para que la caza quepa en la escena.</p>
+<p>Ahí juega otra red, de 79.378 números, entrenada desde cero en unas cuatro horas de cuatro núcleos. Mueve a los seis cuerpos y también a la luz, que corre el triple. No hay solución exacta con la que compararla. En ${GRANDE.de} partidas de dos minutos caza ${GRANDE.gana}; nuestra mejor regla, contra la misma luz, ${GRANDE.regla}. La salida que ves está elegida: la red la caza y la regla no. En el examen eso pasa 52 veces; al revés, 14. La partida de la regla va grabada; la de la red se juega ahora, en tu aparato.</p>
 `
     : ''
 }<h3>Qué se le da hecho</h3>
@@ -908,6 +908,10 @@ ${
 <p data-de="examen">En su examen la presa juega perfecto.<br>La caza <b>${MEDIDO.pag}</b> de ${MEDIDO.de} veces.</p>
 <p data-de="tu">La luz naranja eres tú.<br>${matchMedia('(pointer:coarse)').matches ? 'Arrastra el dedo' : 'Mueve el ratón'} para huir.</p>
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
+<p data-de="regla1">Este mundo no sabemos resolverlo.${matchMedia('(max-width:700px)').matches ? ' ' : '<br>'}Primero caza una regla escrita a mano.</p>
+<p data-de="regla2">Dos minutos después,<br>no la ha cogido.</p>
+<p data-de="red1">Misma salida, ahora otra red.<br>Mueve a las seis y a la presa.</p>
+<p data-de="red2">${GRANDE ? `La red caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>La regla, <b>${GRANDE.regla}</b>.` : ''}</p>
 <p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>
 <p data-de="grande3">${GRANDE ? `La red también mueve la presa.<br>Caza <b>${GRANDE.gana}</b> de ${GRANDE.de}; nuestra regla, <b>${GRANDE.regla}</b>.` : ''}</p>
 <p data-de="grande4">${GRANDE ? `Sin imaginar, caza <b>1</b> de ${GRANDE.de}.<br>Imaginando, <b>${GRANDE.gana}</b>.` : ''}</p>
@@ -3189,8 +3193,32 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           sm,
         );
       }
+      if (gran?.r) {
+        const r = gran.r,
+          n = Math.min(r.n, ahora);
+        for (let i = 0; i < n; i++) {
+          const a = r.P[i],
+            b = r.P[i + 1];
+          if (a === b) continue;
+          const q = Math.min(1, n - i),
+            e = Math.exp(-(n - i) / 16);
+          hilo(
+            px[a],
+            py[a],
+            0.22,
+            mez(px[a], px[b], q),
+            mez(py[a], py[b], q),
+            0.22,
+            0.06 + 0.05 * e,
+            0.15 + 0.55 * e,
+            1,
+            0.36,
+            0.13,
+          );
+        }
+      }
       const nTej = ni;
-      mente += ((fut || fin ? 1 : 0) - mente) * (1 - Math.exp(-dt * 4));
+      mente += (((fut && !gran?.r) || fin ? 1 : 0) - mente) * (1 - Math.exp(-dt * 4));
       // los cuerpos
       const br = [visP[0], visP[1], 0.5],
         latido = 1 + 0.05 * Math.sin(T * 5.2);
@@ -3804,7 +3832,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           b =
             (modo === 'cayendo' && cap.t - ahora < 0.4) ||
             (modo === 'fin' && (tFin < 1.3 || deFrente()));
-        if (b) rotulo(3, 'cazada', cap.x, cap.y, 0.45, auto, 1);
+        if (gran?.dos) {
+          const s = Math.floor((gran.caza ? gran.tf : ahora) * PASO),
+            l = s < 60 ? `${s} s` : `${(s / 60) | 0} min${s % 60 ? ` ${s % 60} s` : ''}`;
+          gran.caza
+            ? rotulo(3, `cazada en ${l}`, cap.x, cap.y, 0.45, true, 1)
+            : rotulo(3, `huye ${l}`, visP[0], visP[1], 0.45, gran.va && luzP > 0.5 && s > 0, 1);
+        } else if (b) rotulo(3, 'cazada', cap.x, cap.y, 0.45, auto, 1);
         else if (quieta()) rotulo(3, 'ahora', visP[0], visP[1], 0.45, tUnico > 0.2, 1);
         else
           rotulo(
@@ -4068,7 +4102,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           visH[i] = [px[HH[i]], py[HH[i]]];
           sat[i].length = cola[i].length = 0;
         }
-        gran.te = d.te;
+        gran.te = gran.r ? null : d.te;
+        gran.te0 = d.te;
         gran.va = true;
         teje(visP[0], visP[1], 24);
         onda(visP[0], visP[1], 1.6, 16);
@@ -4118,6 +4153,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         tCaza: 0,
         n: 0,
         te: null,
+        r: null,
+        dos: false,
       };
       solo = pelicula = null;
       empieza();
@@ -4136,6 +4173,11 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       while (luzH.length < KC) luzH.push(0);
       HH = HH.map(() => 0);
       ultimasEllas = Array(KC).fill(null);
+      if (q?.r && fut) {
+        const u = new Uint16Array(Uint8Array.from(atob(q.r), (c) => c.charCodeAt(0)).buffer);
+        gran.dos = true;
+        gran.r = { P: u.subarray(0, q.n), E: u.subarray(q.n), n: q.n - 1, t: 0, a: 0, f: 0, q: 0 };
+      }
       modo = 'gran';
       campo.fill(0);
       campoM.fill(0);
@@ -4143,7 +4185,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       malla = 1;
       encuadra();
       boton();
-      di('grande1', 1e9);
+      di(gran.r ? 'regla1' : 'grande1', 1e9);
       mandaG({
         t: 'mundo',
         g: ++gGen,
@@ -4174,6 +4216,57 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       encuadra();
       return f;
     };
+    // la partida de la regla: seis segundos a su paso, el resto de los dos minutos en tres, y
+    // vuelta a la salida por el mismo camino
+    const avanzaR = (dt) => {
+      const o = gran,
+        r = o.r;
+      r.t += dt;
+      r.q += dt;
+      if (r.f === 0) {
+        if (r.t > 1.6)
+          r.a = Math.min(r.n, r.a + dt * mez(1 / GR.PASO, 235, suave((r.t - 4.4) / 1.1)));
+        if (calmado && r.t > 5) r.a = r.n;
+        if (r.a >= r.n) {
+          r.f = 1;
+          r.q = 0;
+          di('regla2', 1e9);
+        }
+      } else if (r.f === 1) {
+        if (r.q > (calmado ? 3.4 : 2.3) && $('.decide-dentro').hidden) {
+          r.f = 2;
+          r.q = 0;
+        }
+      } else {
+        r.a = calmado ? 0 : r.n * (1 - suave(r.q / 1.2));
+        if (r.q >= 1.2 || calmado) {
+          o.r = null;
+          o.te = o.te0;
+          o.t = 0;
+          ahora = 0;
+          P = r.P[0];
+          HH = [...r.E.subarray(0, KC)];
+          ultimaPresa = null;
+          ultimasEllas = Array(KC).fill(null);
+          onda(px[P], py[P], 1.6, 16);
+          suena('pone');
+          di('red1', 1e9);
+          return;
+        }
+      }
+      const a = (ahora = r.a),
+        i = Math.min(r.n - 1, a | 0),
+        j = Math.min(r.E.length / KC - 1, ((a + 0.5) / GR.V) | 0);
+      if (r.f === 0 && r.t < 5.2 && r.P[i + 1] !== P && i !== r.i) suena('presa');
+      r.i = i;
+      P = r.P[i + 1];
+      ultimaPresa = { e: 1, s: i, d: 1, a: r.P[i], b: P };
+      HH = [...r.E.subarray(j * KC, j * KC + KC)];
+      for (let q = 0; q < KC; q++)
+        ultimasEllas[q] = j
+          ? { e: 0, s: GR.V * j - 0.5, d: 3, a: r.E[(j - 1) * KC + q], b: HH[q], i: q }
+          : null;
+    };
     const avanzaG = (dt) => {
       const o = gran;
       o.t += dt;
@@ -4181,9 +4274,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         if (o.t > 6) salG();
         return;
       }
+      if (o.r) return avanzaR(dt);
       const lee1 = calmado ? 6 : 4.6,
         lee2 = calmado ? 6 : 5; // lo que se tarda en leer cada frase
-      if (!o.caza && o.t > 1.7) {
+      if (!o.caza && o.t > (o.dos ? 0.5 : 1.7)) {
         const d = o.cola[0];
         if (o.ahora < o.k || d || o.fin) o.ahora += dt / GR.PASO;
         if (!o.fin && o.ahora >= o.k && !d) o.ahora = o.k;
@@ -4246,6 +4340,14 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       }
       ahora = o.ahora;
       if (o.caza) o.tCaza += dt;
+      if (o.dos) {
+        if (o.t > (calmado ? 6 : 4.4) && ((o.caza && o.tCaza > 0.9) || o.t > 13)) {
+          di('red2', 1e9);
+          o.tr = (o.tr || 0) + dt;
+          if (o.tr > (calmado ? 7 : 5.2) && $('.decide-dentro').hidden) salG();
+        }
+        return;
+      }
       if (o.t > lee1 + lee2 && (o.caza || o.t > 17)) {
         di(fut ? 'grande3' : 'grande4', 1e9);
         o.tr = (o.tr || 0) + dt;

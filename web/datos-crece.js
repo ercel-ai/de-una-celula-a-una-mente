@@ -234,7 +234,7 @@
         unidad: 'parecido (1 es idéntica)',
         casos: 2304,
         que: 'parecido 100 pasos después de la herida. La herida lo deja en 0,60',
-        nota: 'Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. Sin tocarla, en el paso 2.000 la que las vio se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.',
+        nota: 'Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. La que solo practicó crecer repone 61, pero luego se deshace. Sin tocarla, en el paso 2.000 la que las vio se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.',
       },
       {
         problema:
@@ -957,7 +957,7 @@
       },
       { t: 'Las peores letras al final: logotipo 0,75, ¿ 0,79, r 0,79, C 0,79, c 0,80, e 0,81.' },
       {
-        t: 'Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,73; con radio de 4 a 6, a 0,86.',
+        t: 'Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,74; con radio de 4 a 6, a 0,86.',
       },
     ],
     dado: [

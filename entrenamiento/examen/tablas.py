@@ -6,6 +6,7 @@ resume.lee_casos.
 """
 
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,8 @@ PASOS_CON_HERIDA = [100, 200, 300, 500, 750, 1000, 1500, 2000]
 
 def en_espanol(numero, decimales=2):
     """Con coma y puntos de millar: 1234.5 se escribe «1.234,50»."""
-    texto = f"{numero:,.{decimales}f}"
+    # lo medido llega ya con tres o cuatro decimales: un 0,735 sube a 0,74, y no baja a 0,73
+    texto = f"{Decimal(str(numero)).quantize(Decimal(10) ** -decimales, ROUND_HALF_UP):,}"
     return texto.replace(",", "_").replace(".", ",").replace("_", ".")
 
 

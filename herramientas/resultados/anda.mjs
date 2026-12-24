@@ -268,7 +268,7 @@ const otrosCuerpos = [
     raros.uno.filas.map(([q, l]) => [q, ...l]),
   ),
   lista([
-    ...corta(raros.uno.nota, 'Practicó 29', 'Con cuerpos de hasta', 'A una fórmula'),
+    ...corta(raros.uno.nota, 'Practicó 28', 'Con cuerpos de hasta', 'A una fórmula'),
     'La red de varios centros va aparte y no sustituye a la de la página: volcada se levanta 342 veces de 384, y la de siempre, 361. Antes de entrenarla habíamos escrito que para cambiarla tenía que llegar a 350.',
   ]),
   '### Con un centro y patas iguales',

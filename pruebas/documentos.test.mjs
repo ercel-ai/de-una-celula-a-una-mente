@@ -29,6 +29,18 @@ test('los enlaces de los documentos llevan a algún sitio', () => {
     }
 });
 
+test('los documentos hablan de carpetas que existen', () => {
+  const docs = fs.globSync(
+    '{*.md,docs/**/*.md,cuerpo/entrenamiento/**/LEEME.md,resultados/**/LEEME.md}',
+    { cwd: RAIZ },
+  );
+  const raices =
+    /^(?:web|docs|cuerpo|dibujo|decide|entrenamiento|resultados|herramientas|pruebas)\//;
+  for (const d of docs)
+    for (const [, p] of texto(d).matchAll(/`([\w./-]+\/)`/g))
+      if (raices.test(p)) assert.ok(fs.existsSync(ruta(p)), `${d}: ${p} no existe`);
+});
+
 test('los resultados: el resumen cabe en dos pantallas y a las tablas no les falta ninguna cifra', () => {
   for (const f of ['docs/RESULTADOS.md', 'docs/en/RESULTS.md']) {
     // las barras de las tablas no son palabras
