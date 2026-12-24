@@ -19,7 +19,7 @@ On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 ## Full exams
 
-Each block starts at the root of the repository.
+Each group that begins with `cd` or `mkdir salida` starts at the root of the repository. The three that come after the hunter's go on from its folder, `decide/entrenamiento`.
 
 ```
 # The writer: 2,304 wounds (a few minutes)

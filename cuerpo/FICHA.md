@@ -9,7 +9,7 @@
 | Entrenamiento | PPO desde cero. 1.536 cuerpos a la vez, 96 millones de decisiones, 44 minutos. Los 35 primeros usó dos de los cuatro núcleos. Con las rodillas cruzadas (todas doblan al revés de lo que se les pide), 41 millones más, en 16 minutos |
 | Examen | [Resultados](../docs/RESULTADOS.md#la-que-anda) |
 
-**Dónde falla.** Con dos patas de nacimiento no sabe andar. Si pierde dos de golpe, un tercio de los cuerpos casi se paran; si pierde tres, la mayoría. En colinas y escalones, un tercio o más. Sin nada de azar en los gestos va más despacio. Y al aprender a andar con las rodillas cruzadas olvida buena parte de lo anterior: son dos redes. Es la mejor de cuatro entrenamientos: los otros tres van a 0,68, 0,75 y 0,69 metros por segundo, aunque se levantan casi igual de bien ([Lo que salió mal](../docs/LO-QUE-SALIO-MAL.md#repetida-tres-veces-salió-peor)).
+**Dónde falla.** Con dos patas de nacimiento no sabe andar. Si pierde dos de golpe, un tercio de los cuerpos casi se paran; si pierde tres, la mayoría. En colinas y escalones, un tercio o más. Sin nada de azar en los gestos va más despacio. Y al aprender a andar con las rodillas cruzadas olvida buena parte de lo anterior: son dos redes. Es la mejor de cuatro entrenamientos: los otros tres van a 0,68, 0,75 y 0,69 metros por segundo. También se levantan si empiezan volcados, aunque dos de ellos bastante menos: 177, 160 y 159 cuerpos de 192, y con este, 184 ([Lo que salió mal](../docs/LO-QUE-SALIO-MAL.md#repetida-tres-veces-salió-peor)).
 
 **Lo que se le da hecho.** Al centro, la dirección de la luz, y un empujón del programa si se atasca. A la pata suelta, dónde está su cuerpo y un imán que engancha de cerca.
 

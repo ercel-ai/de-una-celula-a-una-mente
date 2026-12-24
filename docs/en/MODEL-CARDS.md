@@ -30,7 +30,7 @@ In the same order as the piece. Each one is also in Spanish in its own folder.
 | Training | PPO from scratch. 1,536 bodies at once, 96 million decisions, 44 minutes. For the first 35 it used two of the four cores. With reversed knees (every knee bends the opposite way from what it is told), 41 million more, in 16 minutes |
 | Exam | [Results](RESULTS.md#the-walker) |
 
-**Where it fails.** Born with two legs it cannot walk. If it loses two at once, a third of the bodies almost stop; if it loses three, most of them. On hills and steps, a third or more. With no action noise it is slower. And learning to walk with reversed knees makes it forget a good part of what it knew: they are two networks. It is the best of four training runs: the other three go at 0.68, 0.75 and 0.69 metres per second, although they get up almost as well ([What went wrong](WHAT-WENT-WRONG.md#repeated-three-times-it-came-out-worse)).
+**Where it fails.** Born with two legs it cannot walk. If it loses two at once, a third of the bodies almost stop; if it loses three, most of them. On hills and steps, a third or more. With no action noise it is slower. And learning to walk with reversed knees makes it forget a good part of what it knew: they are two networks. It is the best of four training runs: the other three go at 0.68, 0.75 and 0.69 metres per second. They also get up if they start tipped over, although two of them clearly less often: 177, 160 and 159 bodies of 192, against 184 for this one ([What went wrong](WHAT-WENT-WRONG.md#repeated-three-times-it-came-out-worse)).
 
 **What it is handed.** At the centre, the direction of the light, and a push from the program if it gets stuck. For the loose leg, where its body is and a magnet that attaches from close by.
 

@@ -13,17 +13,18 @@ const medio = dibujo.examen.filas[2].valor;
 const anda = cuerpo.examen.filas[0];
 const [memoria, revisa, propio] = dibujo.decisiones;
 const { examen: vista } = datos('entrenamiento', 'web/datos-crece.js');
-const letras = vista.filas.find((f) => f.que === '1.900 pasos después de la herida');
+const [alos100, letras] = ['100', '1.900'].map((n) => vista.filas.find((f) => f.que === `${n} pasos después de la herida`));
+const pct = (f) => Math.round(100 * f.valor);
 
 const filas = {
   'README.md': ['es', [
-    ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la recompone en parte si se rompe', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `tras arrancarle un trozo se sigue reconociendo ${num(letras.seLee, 'es')} veces de ${num(letras.casos, 'es')}`],
+    ['[Escribe](entrenamiento/FICHA.md)', 'De una célula hace crecer una letra, y la recompone en parte si se rompe', `8.320 números y 128 por forma (${formas} formas)`, '30.000 vueltas', `recién arrancado un trozo coincide en un ${pct(vista.filas[1])} % con la letra que toca; 100 pasos después, en un ${pct(alos100)} %; a los 1.900, en un ${pct(letras)} % (${num(letras.casos, 'es')} heridas)`],
     ['[Anda](cuerpo/FICHA.md)', 'Un cuerpo que aprende a andar y se vuelve a montar', '8.690 números', `${cuerpo.coste.minutos} minutos`, `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos)`],
     ['[Dibuja](dibujo/FICHA.md)', 'Termina de cientos de maneras lo que empiezas', '2.570.827 números', `${dibujo.coste.minutos} minutos`, `con medio dibujo acierta el ${num(medio, 'es')} % entre 256 cosas (${num(dibujo.examen.casos, 'es')} dibujos)`],
     ['[Caza](decide/FICHA.md)', 'Tres cuerpos a la mitad de velocidad que su presa la rodean', '48.800 números', `${decide.coste.minutos} minutos`, `${imagina.con} de ${imagina.casos} contra una presa perfecta`],
   ]],
   'README.en.md': ['en', [
-    ['[Writes](docs/en/MODEL-CARDS.md#the-writer)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `still recognised after losing a piece, ${num(letras.seLee, 'en')} times out of ${num(letras.casos, 'en')}`],
+    ['[Writes](docs/en/MODEL-CARDS.md#the-writer)', 'Grows a letter from a single cell, and partly heals it when broken', `8,320 parameters plus 128 per shape (${formas} shapes)`, '30,000 steps', `${pct(vista.filas[1])}% match with the target letter just after losing a piece; ${pct(alos100)}% 100 steps later; ${pct(letras)}% after 1,900 (${num(letras.casos, 'en')} wounds)`],
     ['[Walks](docs/en/MODEL-CARDS.md#the-walker)', 'A body that learns to walk and puts itself back together', '8,690 parameters', `${cuerpo.coste.minutos} min`, `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies)`],
     ['[Draws](docs/en/MODEL-CARDS.md#the-drawer)', 'Finishes what you start drawing, hundreds of ways at once', '2,570,827 parameters', `${dibujo.coste.minutos} min`, `${num(medio, 'en')}% top-1 over 256 classes from half a drawing (${num(dibujo.examen.casos, 'en')} drawings)`],
     ['[Hunts](docs/en/MODEL-CARDS.md#the-hunter)', 'Three bodies at half the speed of their prey surround it', '48,800 parameters', `${decide.coste.minutos} min`, `${imagina.con} of ${imagina.casos} against a perfect prey`],

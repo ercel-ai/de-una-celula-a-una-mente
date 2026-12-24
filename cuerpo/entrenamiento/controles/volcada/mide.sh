@@ -1,7 +1,7 @@
 #!/bin/bash
-# Quién se levanta si empieza volcada: la red, la red sin mensajes, las entrenadas otra vez desde cero y las cuatro marchas de ../marcha-18. ./mide.sh → medidas.json (un minuto)
+# Quién se levanta si empieza volcada: la red, la red sin mensajes, las entrenadas otra vez desde cero y las marchas de ../marcha-18. ./mide.sh → medidas.json (un minuto)
 set -e
-cd "$(dirname "$0")"; AQUI=$PWD; export T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+cd "$(dirname "$0")"; [ -f ../../cuerpo.wasm ] || (cd ../.. && ./compila.sh); AQUI=$PWD; export T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir "$T/red"; cp ../../datos.mjs ../../cuerpo.wasm "$T/red"; cp ../../centro/run2/fin_fin.bin "$T/red/red.bin"
 RED='{"final":"red.bin","cruz":"red.bin","calla":"red.bin","base":[[0,0]],"curva":[],"curvaCruz":[],"posturas":[]}'
 echo "$RED" > "$T/red/RED.json"; cat mide.mjs >> "$T/red/datos.mjs"
@@ -9,12 +9,12 @@ QUIEN=red,red_sin; n=0
 for d in ../../../../resultados/desde-cero/anda-*; do n=$((n + 1)); cp "$d/anda.bin" "$T/red/repetida_$n.bin"; QUIEN+=,repetida_$n:repetida_$n.bin; done
 (cd "$T/red"; node datos.mjs "$T/red.json" levanta "$QUIEN")
 # examina.sh monta el motor de cada marcha en una carpeta suya; aquí se le pide esa carpeta y otro examen
-for N in sana erguida completa volcada; do SOLO=levanta DEJA="$T/$N.json" MAS="$AQUI/mide.mjs" bash ../marcha-18/examina.sh $N; done
+for N in sana erguida completa volcada levanta relevo; do SOLO=levanta DEJA="$T/$N.json" MAS="$AQUI/mide.mjs" bash ../marcha-18/examina.sh $N; done
 python3 - <<'P'
 import json, os
 T = os.environ["T"]
 r = json.load(open(f"{T}/red.json"))
-for n in ("sana", "erguida", "completa", "volcada"): r["marcha_" + n] = json.load(open(f"{T}/{n}.json"))["red"]
+for n in ("sana", "erguida", "completa", "volcada", "levanta", "relevo"): r["marcha_" + n] = json.load(open(f"{T}/{n}.json"))["red"]
 json.dump(r, open("medidas.json", "w"))
 for k, v in r.items():
     j = list(zip(v["velocidad"], v["de_pie"]))

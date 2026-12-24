@@ -140,10 +140,6 @@
 "*Long memory (a sample pool): instead of always starting from one cell, it goes on living from where it was.* The one with long memory here has seen no damage: only one thing changes. The one on the page, which has also seen damage, stays at #."
 ],
 [
-"*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio # de cada # células arrancadas, frente a #. No sale gratis: sin tocarla, en el paso # la que vio averías se conserva peor, # frente a #.",
-"*Damage: in at most three out of ten practice runs, a disc is erased before going on.* Both have long memory: only the damage changes. Out of every #2 cells torn off, #1 come back, against #3. It is not free: untouched, at step #4 the one that saw damage holds up worse, #5 against #6."
-],
-[
 "*Primero solo crecer, # vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta # y se tiró; se compara con la otra en la #. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.",
 "*First only growing, for # steps. Damage comes later.* The one that started with damage was stopped at step # and thrown away; it is compared with the other one at step #. It is a single run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly."
 ],
@@ -162,10 +158,6 @@
 [
 "Aprender a curarse le cuesta dibujo. En el paso #, dentro de lo que las dos practicaron, saca #; la que solo aprendió a crecer, #.",
 "Learning to heal costs it drawing quality. At step #, within what both of them practised, it scores #; the one that only learned to grow, #."
-],
-[
-"Las averías le quitan aguante. Con memoria larga y sin averías se conserva mejor: sin tocarla, # en el paso # frente a #. Y tras la herida son más las que acaban en # o más: # de # frente a #, aunque de media queda peor, # frente a #.",
-"Damage takes away endurance. With long memory and no damage it holds up better: untouched, # at step # against #. And after the wound more of them end at # or above: # of # against #, although on average it does worse, # against #."
 ],
 [
 "Las peores letras al final: L #, C #, N #, ¿ #, D #, Y #.",
@@ -249,7 +241,7 @@
 ],
 [
 "Empieza volcada",
-"Starts upside down"
+"Starts tipped over"
 ],
 [
 "Colinas",
@@ -349,7 +341,7 @@
 ],
 [
 "Rato que pasa por el suelo, con # patas",
-"Time spent on the ground, with # legs"
+"Time spent fallen or dragging on the ground, with # legs"
 ],
 [
 "Volver a montarse",
@@ -740,16 +732,8 @@
 "The one on the page"
 ],
 [
-"Una onda por pata y # números buscados en la misma física, sin red ni memoria. La tercera usa solo # y practicó también volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
-"One wave per leg and # numbers searched for in the same physics, with no network and no memory. The third one uses only # and also practised upside down. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of # almost stop."
-],
-[
-"Marcha que practicó volcada",
-"Gait that practised upside down"
-],
-[
 "Rato que pasa por el suelo, si empieza volcada",
-"Time spent on the ground, if it starts upside down"
+"Time spent fallen or dragging on the ground, if it starts tipped over"
 ],
 [
 "Cuánto adivina según lo que lleva visto del dibujo",
@@ -1044,10 +1028,6 @@
 "A future is one simulation of the search, as in AlphaZero: it goes a few moves ahead, reaches a new position, and the network says what it expects from it. No rollouts to the end of the game. A turn is # seconds."
 ],
 [
-"Con el dato ganan entre # y #; sin él, entre # y #. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: # partidas de práctica sin el dato dan menos que # con él. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
-"With the fact they win between # and #; without it, between # and #. The repeated ones are cut by the clock, so some practise more games than others. That is not what separates the two groups: # practice games without the fact give less than # with it. The first time we measured # and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md§the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`."
-],
-[
 "*Darle calculado el terreno que le queda a la presa antes de que la corten.* Son siete redes entrenadas desde cero. Con el dato, #, #, # y #; sin él, #, # y #. Hubo otra antes, sin él, que ganó #: se había entrenado menos y no cuenta.",
 "*Being handed, already computed, the ground the prey has left before it is cut off.* These are seven networks trained from scratch. With the fact, #, #, # and #; without it, #, # and #. There was an earlier one, without it, that won #: it had been trained less and does not count."
 ],
@@ -1056,16 +1036,8 @@
 "Training the whole network further made it worse: from # games won out of # to # and #, the two attempts that were measured on the full exam. It got out of there by freezing what it already knew how to see and tuning only how it chooses and how it works out the time: over the # games both of them win, it takes # seconds instead of #."
 ],
 [
-"Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace bien es levantarse, y se mide aquí debajo. Tampoco vuelven a montarse. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
-"Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does well is get up, and that is measured right below. They do not put themselves back together either. The programs and the # bodies of each case are in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
-],
-[
 "Quién se levanta si empieza volcada",
-"Who gets up if it starts upside down"
-],
-[
-"Los mismos # cuerpos, de lado o boca abajo. Hay # segundos para levantarse y arrancar, y se miden los # siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a # centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes.",
-"The same # bodies, on their side or upside down. They have # seconds to get up and start, and the next # are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre # centimetres or more off the ground and the back facing up, nine moments out of ten."
+"Who gets up if it starts tipped over"
 ],
 [
 "Quién manda",
@@ -1076,10 +1048,6 @@
 "Upright and walking, out of #"
 ],
 [
-"Solo mirando la velocidad",
-"Looking at speed alone"
-],
-[
 "La red, sin mensajes",
 "The network, without messages"
 ],
@@ -1088,24 +1056,12 @@
 "Gait that only practised on flat ground"
 ],
 [
-"La última columna engaña: la marcha que practicó volcada llega a esa velocidad casi tantas veces como la red, pero va de espaldas. El programa y los # cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).",
-"The last column is misleading: the gait that practised upside down reaches that speed almost as often as the network, but it moves along on its back. The program and the # bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md)."
-],
-[
 "La red, repetida #",
 "The network, repeat #"
 ],
 [
-"Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
-"Three more times, from scratch, with the same commands and, from the second one on, another seed. In metres per second and, in brackets, how many out of # almost stop."
-],
-[
 "Repetida #",
 "Repeat #"
-],
-[
-"Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a #, y las repetidas, a #, # y #. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y # minutos más de práctica, la de la página va a # y la repetida que también practicó, a #. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/`.",
-"They all walk and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at #, and the repeats, at #, # and #. The gap was already there at the end of the first phase. What does come out every time is getting up: see [Who gets up if it starts upside down](§who-gets-up-if-it-starts-upside-down). With reversed knees and # more minutes of practice, the one on the page goes at # and the repeat that also practised, at #. The weights and the # bodies of each case, in `resultados/desde-cero/`."
 ],
 [
 "Dos veces más, desde cero, con las mismas órdenes y otras semillas. El examen es el mismo: # heridas. En tanto por ciento de parecido con la forma que toca.",
@@ -1136,10 +1092,6 @@
 "Reach #, # steps later"
 ],
 [
-"Los pesos y las heridas, una a una, en `resultados/desde-cero/`.",
-"The weights and the wounds, one by one, in `resultados/desde-cero/`."
-],
-[
 "**Le arrancas un trozo y la dejas sola. ¿Sigue ahí la letra?** # formas y # heridas distintas en cada una: # casos por fila. Crece # pasos desde una célula, se le borra un disco de radio # a # células con el centro al azar sobre la forma y se la deja sola hasta el paso #. Parecido: células que se ven donde deben, entre todas las que se ven o deberían verse. El # se fijó antes de medir ninguna red: correr la forma entera una célula ya la deja en #. Todas las redes reciben las mismas heridas y el mismo azar. Es una red de cada tipo, de un solo entrenamiento: son heridas distintas, no redes distintas.",
 "**You tear off a piece and leave it alone. Is the letter still there?** # shapes with # different wounds each: # cases per row. It grows for # steps from a single cell, a disc with a radius of # to # cells is erased at a random centre on the shape, and it is left alone until step #. Match: cells visible where they should be, out of all those that are visible or should be. The bar of # was set before measuring any network: shifting the whole shape by one cell already brings it down to #. All networks get the same wounds and the same randomness. There is one network of each kind, from a single training run: these are different wounds, not different networks."
 ],
@@ -1156,15 +1108,107 @@
 "With no action noise it is slower: # m/s instead of #. With reversed knees, after practising, # instead of #, and # of # almost stop."
 ],
 [
-"La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a #, # y # m/s, y recién perdida una pata casi se paran #, # y # de #; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan #, # y # de # (esta, #; la mejor fórmula, #).",
-"The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at #, # and # m/s, and just after losing a leg #, # and # of # almost stop; in this one, none. What comes out every time: without messages they stop, and if they start upside down #, # and # of # get up (this one, #; the best formula, #)."
+"*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio # de cada # células arrancadas, frente a #. Sin tocarla, en el paso # la de la página se conserva peor, # frente a #. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en # y #.",
+"*Damage: in at most three out of ten practice runs, a disc is erased before going on.* Both have long memory: only the damage changes. Out of every #2 cells torn off, #1 come back, against #3. Untouched, at step #4 the one on the page holds up worse, #5 against #6. But that cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at #7 and #8."
 ],
 [
-"*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La regla que los empeoraba se quitó mirando estos mismos dibujos; en cada mitad por separado sale lo mismo: de # a # y de # a #. La página hace # intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre # y # si tiene menos.",
-"*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The rule that made them worse was removed after looking at these same drawings; in each half taken separately the result is the same: from # to # and from # to #. The page makes # attempts at its favourite idea if the device has six cores or more, and between # and # if it has fewer."
+"Sin tocarla se conserva peor que la que no vio averías: # en el paso # frente a #. No se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en # y #. Tras la herida acaban en # o más # de #, y # en la que no vio averías, aunque de media esa queda peor, # frente a #.",
+"Untouched, it holds up worse than the one that saw no damage: # at step # against #. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at # and #. After the wound, # of # end at # or above, and # in the one that saw no damage, although on average that one does worse, # against #."
 ],
 [
-"*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos # dibujos: el programa propio, entre # y #; PyTorch, entre # y #. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf# y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (#). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #. Al principio nos salía # veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un # % de mediana.",
+"Con el dato ganan entre # y #; sin él, entre # y #. La de # partidas dio casi los mismos pasos por fase que la de la página. Las otras cinco repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: # partidas de práctica sin el dato dan menos que # con él. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
+"With the fact they win between # and #; without it, between # and #. The one with # games took almost the same number of steps per phase as the one on the page. The other five repeats are cut by the clock, so some practise more games than others. That is not what separates the two groups: # practice games without the fact give less than # with it. The first time we measured # and it did not count, because that network had trained less (see [What went wrong](WHAT-WENT-WRONG.md§the-clock-fooled-a-comparison)). The games and the weights are in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`."
+],
+[
+"Paso #, sin haberla tocado",
+"Step #, never touched"
+],
+[
+"Llegan a #, recién crecidas",
+"Reach #, just grown"
+],
+[
+"A los # pasos las repetidas se curan parecido de media, pero llegan a # bastantes menos. Al final es al revés: aguantan mejor que la de la página. Los pesos y las heridas, una a una, en `resultados/desde-cero/`.",
+"After # steps the repeats heal about as well on average, but noticeably fewer reach #. At the end it is the other way round: they hold up better than the one on the page. The weights and the wounds, one by one, are in `resultados/desde-cero/`."
+],
+[
+"*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de # dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce # de cada # veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. Al elegir premiábamos también que el dibujo saliera «natural», y así reconocía menos. Esa regla se quitó mirando estos mismos dibujos, así que no son independientes de la decisión; en cada mitad por separado sale lo mismo: de # a # y de # a #. La página hace # intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre # y # si tiene menos.",
+"*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of # drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge # out of every # times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. When choosing, we also used to reward drawings that came out \"natural\", and the judge recognised fewer. That rule was removed after looking at these same drawings, so they are not independent of the decision; in each half taken separately the gain is the same: from # to # and from # to #. The page makes # attempts at its favourite idea if the device has six cores or more, and between # and # if it has fewer."
+],
+[
+"*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, de uno en uno, en una máquina virtual compartida y con los mismos # dibujos: el programa propio, entre # y #; PyTorch, entre # y #. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf# y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (#). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba #. Al principio nos salía # veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un # % de mediana.",
 "*Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same # drawings: our own program, between # and #; PyTorch, between # and #. We gave PyTorch everything we could find: four processes, torch.compile, bf# and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (#). The first trainer we wrote in PyTorch, the one we abandoned, gave #. At first we measured # times: PyTorch had not been tuned. The gradients of the two programs are not identical: the median difference is #%."
+],
+[
+"De los # que hay que levantar",
+"Out of the # that have to be raised"
+],
+[
+"Solo mirando la velocidad, de #",
+"Counting speed alone, out of #"
+],
+[
+"Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. Las semillas, en [`resultados/desde-cero/`](../resultados/desde-cero/LEEME.md). En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
+"Three more times, from scratch, with the same commands and, from the second one on, another seed. The seeds are in [`resultados/desde-cero/`](../resultados/desde-cero/LEEME.md). In metres per second and, in brackets, how many out of # almost stop."
+],
+[
+"Con el azar con el que acabaron de practicar, todas andan, y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a #, y las repetidas, a #, # y #. La diferencia ya estaba al acabar la primera fase. Sin nada de azar en los gestos, las repetidas aguantan mucho peor: casi se paran #, # y # cuerpos de #, y en la de la página, #. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y # millones de decisiones más, la de la página va a # y la repetida que también practicó, a #. Los pesos y los # cuerpos de cada caso, en `resultados/desde-cero/`.",
+"With the action noise they finished practising with, they all walk, and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at #, and the repeats, at #, # and #. The gap was already there at the end of the first phase. With no action noise the repeats cope much worse: #, # and # bodies out of # almost stop, and in the one on the page, #. What does come out every time is getting up: see [Who gets up if it starts tipped over](§who-gets-up-if-it-starts-tipped-over). With reversed knees and # million more decisions, the one on the page goes at # and the repeat that also practised, at #. The weights and the # bodies of each case are in `resultados/desde-cero/`."
+],
+[
+"Una onda por pata y # números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de # grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo # números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
+"One wave per leg and # numbers searched for in the same physics, with no network and no memory. “Two taking turns” are the upright one and another that practised getting up, which is in charge while the body is tilted more than # degrees. “Practised everything” is a single gait that practised flat ground, slopes, losing a leg and starting tipped over. The last one uses only # numbers and also practised tipped over. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of # almost stop."
+],
+[
+"Dos que se turnan",
+"Two taking turns"
+],
+[
+"Practicó de todo",
+"Practised everything"
+],
+[
+"No se le pide ir erguida",
+"Not asked to stay upright"
+],
+[
+"De # números",
+"With # numbers"
+],
+[
+"Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con # números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Que una marcha a mano vuelva a montarse no lo hemos intentado. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
+"Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with # numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. Making a hand-written gait put itself back together is something we have not tried. The programs and the # bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
+],
+[
+"Los mismos # cuerpos, de lado o boca abajo. Hay # segundos para levantarse y arrancar, y se miden los # siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a # centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes. # de los cuerpos empiezan inclinados solo # grados, y eso ya cuenta como estar de pie. Los otros # no: a esos hay que levantarlos, y van también aparte. Las repetidas # a # son las de [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero).",
+"The same # bodies, on their side or upside down. They have # seconds to get up and start, and the next # are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre # centimetres or more off the ground and the back facing up, nine moments out of ten. # of the bodies start tilted by only # degrees, and that already counts as upright. The other # do not: those have to be got up, and they are also counted apart. Repeats # to # are the ones in [Trained again from scratch](§trained-again-from-scratch)."
+],
+[
+"Dos marchas que se turnan",
+"Two gaits taking turns"
+],
+[
+"Una marcha que practicó de todo",
+"One gait that practised everything"
+],
+[
+"Marcha erguida, que no practicó volcada",
+"Upright gait, which did not practise tipped over"
+],
+[
+"Marcha de # números, que sí",
+"Gait with # numbers, which did"
+],
+[
+"La última columna engaña: la marcha de # números llega a esa velocidad casi tantas veces como la red, pero va de espaldas. Las dos que se turnan no: van de pie. El programa y los # cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).",
+"The last column is misleading: the gait with # numbers reaches that speed almost as often as the network, but it moves along on its back. The two that take turns do not: they are upright. The program and the # bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md)."
+],
+[
+"La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a #, # y # m/s, y recién perdida una pata casi se paran #, # y # de #; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan #, # y # de # (esta, #).",
+"The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at #, # and # m/s, and just after losing a leg #, # and # of # almost stop; in this one, none. What comes out every time: without messages they stop, and if they start tipped over #, # and # of # get up (this one, #)."
+],
+[
+"Andar y levantarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a # m/s (esta, #) y se levantan # de # (esta, #). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.",
+"Walking and getting up do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at # m/s (this one, #) and get up # times out of # (this one, #). They do need a shared clock, though, and every leg has to know the heading and which ones are missing."
 ]
 ]

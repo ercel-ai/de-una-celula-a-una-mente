@@ -19,7 +19,7 @@ En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 ## Exámenes grandes
 
-Cada bloque empieza en la raíz del repositorio.
+Cada grupo que empieza con `cd` o con `mkdir salida` sale de la raíz del repositorio. Los tres que van detrás del de la que caza siguen en su carpeta, `decide/entrenamiento`.
 
 ```
 # La que escribe: 2.304 heridas (unos minutos)

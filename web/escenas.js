@@ -521,7 +521,7 @@
       const abreE = (e) =>
         R.panel({
           tabla: () =>
-            `<h3>${esc(e.frase)}</h3><p>${NI[e.ia]}. ${PA[e.papel][1]}. ${e.ini != null ? `Empezó a las ${hora(e.ini)}. ` : ''}Duró ${num(e.dura, 1)} minutos.</p>${
+            `<h3>${esc(e.frase).replace(/ %/g, '\u00a0%')}</h3><p>${NI[e.ia]}. ${PA[e.papel][1]}. ${e.ini != null ? `Empezó a las ${hora(e.ini)}. ` : ''}Duró ${num(e.dura, 1)} minutos.</p>${
               e.y.length > 1
                 ? tabla(
                     ['Minuto', esc(e.mide)],
@@ -532,7 +532,7 @@
         });
       escena({
         id: 'cuaderno',
-        t: `${CD.totales.total} intentos en un día. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
+        t: `${CD.totales.total} intentos en un día y una noche. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
         p: 'Este es el cuaderno entero: cada curva es una red aprendiendo de verdad, o un tramo de ella. Toca una y verás qué probamos y su registro.',
         ley: [
           ['', 'llegó a la obra'],
@@ -543,7 +543,7 @@
           const iz = z.grande ? 150 : 0,
             co = z.grande ? 17 : 9,
             G = IA.map((n) => E.filter((e) => e.ia === n)),
-            filas = G.map((g) => Math.ceil(g.length / co)),
+            filas = G.map((g) => Math.max(z.grande ? 1.5 : 1, Math.ceil(g.length / co))),
             hu = z.grande ? 10 : 19,
             W = (z.x1 - z.x0 - iz) / co,
             H = (z.y1 - z.y0 + (z.grande ? 40 : 10) - hu * 4) / filas.reduce((a, b) => a + b, 0);
@@ -604,9 +604,18 @@
           );
         },
         puntero(x, y, st, tipo) {
-          const c = st.c?.find(
-            (q) => x >= q[0] - 6 && x < q[0] + q[2] - 6 && y >= q[1] - 6 && y < q[1] + q[3] - 6,
-          );
+          let c,
+            cd = innerWidth <= 700 ? 24 : 0.5;
+          for (const q of st.c || []) {
+            const l = Math.hypot(
+              Math.max(q[0] - 6 - x, 0, x - q[0] - q[2] + 6),
+              Math.max(q[1] - 6 - y, 0, y - q[1] - q[3] + 6),
+            );
+            if (l < cd) {
+              cd = l;
+              c = q;
+            }
+          }
           if (c !== st.sel) {
             st.sel = c;
             R.ejes();
@@ -621,7 +630,7 @@
           );
           if (tipo === 'click' && c) abreE(c[4]);
         },
-        pie: `Sumando lo que duró cada una, ${num(CD.totales.minutos / 60, 1)} horas. Algunas corrieron a la vez, a dos núcleos. Sin tarjeta gráfica.`,
+        pie: `Sumando lo que duró cada una, ${num(CD.totales.minutos / 60, 1)} horas. Algunas corrieron a la vez. Sin tarjeta gráfica.`,
       });
     }
 
@@ -723,7 +732,7 @@
                     (f.red === 'nada' ? ', pero crece también fuera' : ''),
                   num(f.sinTocar2000, 2),
                 ]),
-              )}`
+              )}<p>Repetida entera otras dos veces desde cero, con otras semillas y las mismas 2.304 heridas: 0,77 y 0,77 de parecido 100 pasos después; 0,70 y 0,71 a los 1.900. Al final se reconocen 2.038 y 2.028. La de la página, 1.870: aguanta algo peor que esas dos.</p>`
             : ''
         }<h4>Parecido del logotipo con el de verdad, según los pasos vividos</h4>${tabla(
           ['Red', ...VI[0].pasos.filter((q) => q.iou != null).map((q) => num(q.p))],
@@ -1043,7 +1052,7 @@
                 (f) => num(f.seReconoce),
               )
                 .join(', ')
-                .replace(/, (\d+)$/, ' y $1')}.`
+                .replace(/, (\d+)$/, ' y $1')}. La tercera, repetida dos veces desde cero, 88.`
             : ''
         }`,
         tabla: tabL,
@@ -1078,12 +1087,12 @@
           )}${
             C.sinUnaPata?.mano
               ? ((m) =>
-                  `<h4>Una fórmula de 18 números</h4><p>${esc(m.que)} Los ${m.numeros.length} números: ${m.numeros.map((x) => num(x, 2)).join('; ')}.</p>${
+                  `<h4>Dos fórmulas de 18 números que se turnan</h4><p>${esc(m.que)} Los ${m.numeros.length} números: ${m.numeros.map((x) => num(x, 2)).join('; ')}.</p>${
                     m.medias
                       ? tabla(
                           [
                             'Caso',
-                            'La fórmula, m/s',
+                            'Las fórmulas, m/s',
                             'Casi parados',
                             'La red, m/s',
                             'Casi parados',
@@ -1238,8 +1247,8 @@
       if (MA)
         carrera(
           'marcha',
-          'Andando, gana una fórmula de 18 números.',
-          'Es una onda por pata. Va más deprisa que la red, también sin una pata y en cuestas. Se le da un reloj común, el rumbo en cada pata y cuáles faltan; a la red, solo el rumbo, en el centro. Pero si empieza volcada, la red se levanta y la fórmula suele quedarse parada.',
+          'Andando y levantándose, gana una fórmula.',
+          'Son dos marchas que se turnan, de 18 números cada una: una de pie y otra mientras está volcada. Van más deprisa que la red y se levantan 189 de 192 veces; la red, 184. Se les da un reloj común, el rumbo en cada pata y cuáles faltan; a la red, solo el rumbo, en el centro.',
           [
             ['En llano', 'fórmula', MA.llano, [0.13, 0.2, 0.46]],
             ['En llano', 'la red', d.valoresCon, 'con'],
@@ -1254,7 +1263,7 @@
               sep(pa(C.sinUnaPata.volcada || [])),
             ],
           ].filter((b) => b[2].length && (ancha() || b[0] !== 'Sin una pata')),
-          `Los 18 números salen de siete minutos de búsqueda en la misma física. Otra fórmula, que practicó volcada, avanza casi como la red, pero sin levantarse: el 88 % del tiempo por el suelo; la red, el 2,5 %. Cada luz es un cuerpo, ${n} por grupo.`,
+          `Los 36 números salen de doce minutos de búsqueda en la misma física. Lo de la red no es correr más: es que ninguna pieza manda, y que si se desmonta se vuelve a montar. Cada luz es un cuerpo, ${n} por grupo.`,
         );
       if (dc?.valoresSin && PV?.valoresSin) {
         const B3 = [
@@ -1412,7 +1421,7 @@
             ? `Minuto ${num(cu.x[k], 1)}<br><b>${num(cu.y[k])} %</b> de lo que se le pide`
             : '';
         },
-        pie: 'Arriba, momentos guardados de su práctica. Esta red es la que mejor salió: va a 0,90 metros por segundo; repetida tres veces desde cero, a 0,68, 0,75 y 0,69. Pero siempre se levanta: 184 de 192 esta; 177, 160 y 159 las otras.',
+        pie: 'Arriba, momentos guardados de su práctica. Esta red es la que mejor salió: va a 0,90 metros por segundo; repetida tres veces desde cero, a 0,68, 0,75 y 0,69. Pero las cuatro aprenden a levantarse: 184 de 192 esta; 177, 160 y 159 las otras.',
         tabla: tabC,
       });
       // el examen entero, con lo que hace mal

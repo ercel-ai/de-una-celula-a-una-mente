@@ -28,7 +28,7 @@ Cuánto pesa ese dato está medido, y a la segunda, con siete redes entrenadas d
 - `sin-terreno-igual` dio los mismos pasos por fase que la publicada. Las `caza-*` se hicieron con `desde-cero.sh` en otra máquina y se cortan por tiempo, así que unas practican más que otras. No es eso lo que separa a los dos grupos: la que menos gana sin el dato practicó más que tres de las que lo tienen.
 - Los segundos son la media de las partidas que gana cada una.
 - En la página sigue la de 479. Se eligió antes de tener las demás, y cambiarla por la mejor de cuatro mirando el examen haría que el examen dejara de medir nada.
-- Pesos y registros de las `caza-*`, en `desde-cero/`; los de `sin-terreno-igual`, en `registros/fotos` y `registros/medir`.
+- Pesos y registros de las `caza-*`, en [`resultados/desde-cero/`](../../resultados/desde-cero/); los de `sin-terreno-igual`, en `registros/fotos` y `registros/medir`.
 
 La primera medida dio 266, y con ella se dijo que el terreno pesaba mucho. No valía: se dieron los mismos minutos, pero la máquina iba más cargada y en las fases b y c la red dio 270 y 130 pasos en vez de 1.090 y 480. Casi dos tercios de aquella diferencia eran entrenamiento de menos. Por eso `entrena.cpp` admite ahora `RITMO` (pasos por minuto: el reloj cuenta pasos y no segundos) y `PASOS` (cuántos dar antes de guardar y acabar). La medida vieja se conserva en `medidas/sinterreno`.
 

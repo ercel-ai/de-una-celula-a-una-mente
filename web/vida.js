@@ -771,7 +771,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);float 
     };
     const alturaTexto = () =>
       vertical
-        ? Math.min(0.21, Math.max(0.1, 122 / innerHeight))
+        ? Math.min(0.21, Math.max(0.09, 110 / innerHeight))
         : innerWidth > 700
           ? 0.066
           : 0.045; // sube el tejido para dejar sitio al texto

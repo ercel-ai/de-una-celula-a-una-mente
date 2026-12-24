@@ -1,0 +1,6 @@
+(Extraído del historial de la consola: este registro no se guardó en su momento. Columnas: paso, total, pérdida)
+8430 965 384
+200 658 0.683  jueces: elige 1.89 (azar 0.78, mejor 2.56) corr 0.561 | propias: corr 0.631 red 0.683 ecm 0.484 de 0.773 | 112s
+400 658 0.488  jueces: elige 2.06 (azar 0.78, mejor 2.56) corr 0.648 | propias: corr 0.656 red 0.697 ecm 0.460 de 0.773 | 226s
+600 658 0.398  jueces: elige 1.89 (azar 0.78, mejor 2.56) corr 0.645 | propias: corr 0.667 red 0.695 ecm 0.454 de 0.773 | 343s
+FIN jueces: elige 1.86 (azar 0.78, mejor 2.56) corr 0.640 | propias: corr 0.667 red 0.694 ecm 0.451 de 0.773 | 382s

@@ -427,7 +427,7 @@ const cruceta=()=>{ // columnas: derecha, arriba, hacia atrás
  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);
  g[6]=cp*cy;g[7]=cp*sy;g[8]=sp;g[0]=-sy;g[1]=cy;g[2]=0;g[3]=-sp*cy;g[4]=-sp*sy;g[5]=cp;
  const vert=lim((1.05-aspecto)/.55,0,1);          // 1 en un móvil vertical
- dReal=cam.dist*(1+.62*vert);foco[1]=2/FOV;foco[0]=foco[1]/aspecto;foco[2]=.13+.07*vert+(cam.sube||0);
+ dReal=cam.dist*(1+.62*vert);foco[1]=2/FOV;foco[0]=foco[1]/aspecto;foco[2]=.13+.11*vert+(cam.sube||0);
  for(let i=0;i<3;i++)ojo[i]=mira[i]+g[6+i]*dReal};
 const rayo=(x,y)=>{const u=(x/CW*2-1)/foco[0],v=(1-y/CH*2-foco[2])/foco[1],d=[g[0]*u+g[3]*v-g[6],g[1]*u+g[4]*v-g[7],g[2]*u+g[5]*v-g[8]],l=Math.hypot(d[0],d[1],d[2]);return{o:[ojo[0],ojo[1],ojo[2]],d:[d[0]/l,d[1]/l,d[2]/l]}};
 const proyecta=p=>{const x=p[0]-ojo[0],y=p[1]-ojo[1],z=p[2]-ojo[2],a=x*g[0]+y*g[1]+z*g[2],b=x*g[3]+y*g[4]+z*g[5],w=-(x*g[6]+y*g[7]+z*g[8]);return[(a*foco[0]/w*.5+.5)*CW,(.5-(b*foco[1]/w+foco[2])*.5)*CH,w]};

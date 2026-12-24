@@ -9,6 +9,18 @@
       "ia": "dibujo",
       "id": "ritmo-propio",
       "frase": "Nuestro programa: 2.533. Contra PyTorch ya afinado, 2,5 veces más deprisa."
+    },
+    {
+      "ia": "dibujo",
+      "id": "1",
+      "papel": "control",
+      "frase": "La primera que enseñó la obra, con un programa nuestro. En el minuto 68 se apagó la máquina."
+    },
+    {
+      "ia": "dibujo",
+      "id": "2",
+      "papel": "control",
+      "frase": "Sigue desde lo último guardado y termina. Fue la de la obra hasta que la red mayor la ganó a ciegas."
     }
   ],
   "nuevos": [
@@ -59,10 +71,11 @@
         382,
         425
       ],
-      "frase": "El logotipo en nueve placas, cada una como una letra más: ya sale limpio. Es el de la obra.",
+      "frase": "El logotipo en nueve placas, cada una como una letra más: ya sale limpio. Es el de la obra. Del primer minuto no quedó registro.",
       "registros": [
         "entrenamiento/placas/c.log"
-      ]
+      ],
+      "dura": 7.2
     },
     {
       "ia": "crece",
@@ -110,6 +123,19 @@
         "resultados/desde-cero/anda-1/registro/b1.log",
         "resultados/desde-cero/anda-1/registro/b2.log",
         "resultados/desde-cero/anda-1/registro/b3.log"
+      ]
+    },
+    {
+      "ia": "cuerpo",
+      "id": "otra-1-cruz",
+      "papel": "control",
+      "frase": "Y con las rodillas cruzadas, también otra vez: 0,72. La de la obra, 0,77.",
+      "registros": [
+        "resultados/desde-cero/anda-1/registro/c0.log",
+        "resultados/desde-cero/anda-1/registro/c1.log",
+        "resultados/desde-cero/anda-1/registro/c2.log",
+        "resultados/desde-cero/anda-1/registro/c3.log",
+        "resultados/desde-cero/anda-1/registro/c4.log"
       ]
     },
     {
@@ -179,7 +205,8 @@
       "registros": [
         "decide/entrenamiento/registros/medir/sin-terreno-igual.txt"
       ],
-      "seccion": "---- a.log"
+      "seccion": "---- a.log",
+      "dura": 31.6
     },
     {
       "ia": "decide",
@@ -236,6 +263,109 @@
         "resultados/desde-cero/caza-con-3/registro/s.log",
         "resultados/desde-cero/caza-con-3/registro/t.log"
       ]
+    },
+    {
+      "ia": "dibujo",
+      "id": "prueba-192",
+      "ini": "2026-12-23T22:17:58Z",
+      "papel": "tirado",
+      "frase": "La red de antes, con el programa que ya sabe leer notas. A los 4 minutos se para: hacía falta la máquina.",
+      "registros": [
+        "dibujo/registros/noche/1-prueba-192.log"
+      ]
+    },
+    {
+      "ia": "dibujo",
+      "id": "maestro-1",
+      "ini": "2026-12-23T22:26:33Z",
+      "papel": "tirado",
+      "frase": "Una red que pone nota a los dibujos. Aprende de 9.408 que valoraron revisores de IA. La sustituye la siguiente.",
+      "registros": [
+        "dibujo/registros/noche/2-maestro-1.txt"
+      ],
+      "lee": "maestro"
+    },
+    {
+      "ia": "dibujo",
+      "id": "maestro-2",
+      "ini": "2026-12-23T22:40:56Z",
+      "papel": "obra",
+      "frase": "La que pone nota, con 18.944 valorados. Puntuó los 20,2 millones de dibujos con los que aprende la de la obra.",
+      "registros": [
+        "dibujo/registros/noche/3-maestro-2.log"
+      ],
+      "lee": "maestro"
+    },
+    {
+      "ia": "dibujo",
+      "id": "red-mayor",
+      "ini": "2026-12-23T23:18:45Z",
+      "papel": "obra",
+      "frase": "La red mayor, desde cero, sabiendo qué dibujos son buenos. Valen sus primeros 80 minutos.",
+      "registros": [
+        "dibujo/registros/noche/4-red-mayor.log"
+      ],
+      "lee": "examen",
+      "dura": 84.1
+    },
+    {
+      "ia": "dibujo",
+      "id": "maestro-3",
+      "ini": "2026-12-24T00:43:09Z",
+      "papel": "obra",
+      "frase": "La que pone nota, desde la red mayor y con 28.352 valorados. Puntuó la primera práctica.",
+      "registros": [
+        "dibujo/registros/noche/5-maestro-3.log"
+      ],
+      "lee": "maestro"
+    },
+    {
+      "ia": "dibujo",
+      "id": "practica-1",
+      "ini": "2026-12-24T01:23:25Z",
+      "papel": "obra",
+      "frase": "La red mayor practica con finales suyos, ya puntuados: 35 de cada 100 lotes.",
+      "registros": [
+        "dibujo/registros/noche/6-practica-1.log"
+      ],
+      "lee": "examen",
+      "dura": 62
+    },
+    {
+      "ia": "dibujo",
+      "id": "maestro-4",
+      "ini": "2026-12-24T02:25:30Z",
+      "papel": "obra",
+      "frase": "La que pone nota, con 39.552 valorados. Puntuó la segunda práctica.",
+      "registros": [
+        "dibujo/registros/noche/7-maestro-4.log"
+      ],
+      "lee": "maestro"
+    },
+    {
+      "ia": "dibujo",
+      "id": "practica-2",
+      "ini": "2026-12-24T02:54:39Z",
+      "papel": "obra",
+      "frase": "Segunda vuelta de práctica, con 40 de cada 100 lotes suyos. Es la que dibuja en la obra.",
+      "registros": [
+        "dibujo/registros/noche/8-practica-2.log"
+      ],
+      "lee": "examen",
+      "dura": 65
+    },
+    {
+      "ia": "dibujo",
+      "id": "repeticion",
+      "ini": "2026-12-24T04:28:26Z",
+      "papel": "control",
+      "frase": "El principio de la red mayor otra vez, para guardar cómo dibujaba en sus primeros minutos.",
+      "registros": [
+        "dibujo/registros/noche/9-repeticion-fotos.log"
+      ]
     }
+  ],
+  "dudas": [
+    "dibujo/maestro-2, maestro-3 y maestro-4 van como obra: no están en la página, pero pusieron las notas con las que aprendió la que sí está."
   ]
 }

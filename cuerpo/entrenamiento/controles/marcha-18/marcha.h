@@ -37,3 +37,15 @@ static void marcha(const Mundo &m, const float *p, float t, vf a[][2]) {
     }
   }
 }
+// Dos marchas y un relevo: con el cuerpo vencido más de 60 grados mandan los segundos 18 números, los de levantarse; si no, los primeros.
+static void marcha(const Mundo &m, const float (*p)[NPAR], float t, vf a[][2]) {
+  alignas(64) static thread_local vf b[NB][2];
+  memset(b, 0, sizeof b);
+  marcha(m, p[0], t, a);
+  marcha(m, p[1], t, b);
+  const vf arriba = rot(m.c.q[0], v3(F(0), F(0), F(1))).z;
+  for (int i = 1; i <= m.c.L * SEG; i++)
+    for (int e = 0; e < 2; e++)
+      for (int k = 0; k < W; k++)
+        if (arriba[k] < .5f) a[i][e][k] = b[i][e][k];
+}

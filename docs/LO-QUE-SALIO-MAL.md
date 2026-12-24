@@ -60,19 +60,21 @@ En vez de contarlo de otra manera se cambió el problema: el rumbo solo lo sabe 
 
 La primera versión, entera: `cuerpo/entrenamiento/version1/`. Las medidas: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
 
-## Para andar no hacía falta una red
+## Para andar no hacía falta una red, ni para levantarse
 
 Un crítico propuso comparar a la que anda con una marcha escrita a mano. La primera, de 13 números, andaba en llano tan bien como la red, pero la mitad de los cuerpos se paraban al perder una pata, y parecía que ahí ganaba la red. No era justo: esa marcha nunca había practicado sin una pata, y la red sí. Dejándola practicar lo mismo, aguanta igual o mejor. Con 18 números y pidiéndole que vaya erguida, anda a 1,04 metros por segundo contra 0,90 en llano, y a 1,00 contra 0,76 recién perdida una pata.
 
-A la marcha se le da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda sin nada de eso, se levanta si empieza volcada y se vuelve a montar. Al medir lo de levantarse casi nos volvemos a equivocar: contando solo la velocidad, la marcha que practicó volcada empata con la red, 186 contra 187 de 192, porque avanza de espaldas. Exigiendo además estar de pie, son 8 contra 184. Eso es lo que decimos de ella, y no que haga falta para andar.
+Entonces dijimos que lo suyo era levantarse, y nos equivocamos dos veces más. La primera, al medir: contando solo la velocidad, una marcha que había practicado volcada empataba con la red, 186 contra 187 de 192, porque avanzaba de espaldas. Exigiendo además estar de pie, eran 8 contra 184, y la mejor de las marchas, 27. La segunda, al comparar: otro revisor vio que esas 27 empezaban solo inclinadas y que la marcha erguida nunca había practicado volcada. Dejándola practicar lo mismo, con sus 18 números se levanta 171 veces de 192, aunque entonces se atasca en las cuestas. Y con dos marchas que se turnan, una de pie y otra mientras el cuerpo está volcado, son 189, sin perder nada de lo que ya andaba. La red, 184.
+
+Lo que queda de la red es cómo lo hace. A las marchas se les da un reloj común, el rumbo en todas las patas y cuáles faltan. La red anda y se levanta sin nada de eso, con los mismos números en cada pieza, y si se desmonta se vuelve a montar. Eso es lo que decimos de ella.
 
 Los programas y las medidas: `cuerpo/entrenamiento/controles/`.
 
 ## Repetida tres veces, salió peor
 
-La que anda se volvió a entrenar desde cero tres veces en otra máquina, con las mismas órdenes; las dos últimas, además, con otra semilla. Van a 0,68, 0,75 y 0,69 metros por segundo. La de la página, a 0,90. También aguantan peor recién perdida una pata: casi se paran 6, 31 y 21 cuerpos de 192, y en la de la página ninguno. A los 40 millones de decisiones las cuatro iban a la par; al acabar la primera fase, a los 64,9, la diferencia ya estaba, y no sabemos por qué. La red de la página es la mejor de cuatro tiradas, no la que sale siempre.
+La que anda se volvió a entrenar desde cero tres veces en otra máquina, con las mismas órdenes; las dos últimas, además, con otra semilla. Van a 0,68, 0,75 y 0,69 metros por segundo. La de la página, a 0,90. También aguantan peor recién perdida una pata: casi se paran 6, 31 y 21 cuerpos de 192, y en la de la página ninguno. A los 40 millones de decisiones las cuatro iban a la par, aunque la tercera repetida venía de muy atrás: entre los 20 y los 25, a 0,41 de lo pedido, y la de la página, a 0,70. Desde ahí la de la página fue casi siempre por delante, y al acabar la primera fase, a los 64,9, la diferencia ya estaba. No sabemos por qué. La red de la página es la mejor de cuatro tiradas, no la que sale siempre.
 
-Hay cosas que sí salen siempre. Las cuatro se paran si se les cortan los mensajes. Y las cuatro se levantan si empiezan volcadas: 184 cuerpos de 192 en la de la página y 177, 160 y 159 en las otras, cuando la mejor marcha a mano deja de pie a 27.
+Hay cosas que sí salen siempre. Las cuatro se paran si se les cortan los mensajes. Y las cuatro se levantan si empiezan volcadas: 184 cuerpos de 192 en la de la página y 177, 160 y 159 en las otras.
 
 Pesos, registros y exámenes: `resultados/desde-cero/anda-1/`, `anda-2/` y `anda-3/`.
 
@@ -100,7 +102,7 @@ Registros: `dibujo/registros/juez/`.
 
 ## Seguir reconociéndose no es curarse
 
-A los 1.900 pasos de arrancarle un trozo se reconocen 81 letras de cada 100, y lo contábamos como prueba de que se rehacen. Faltaba preguntar cuántas se reconocían recién heridas, antes de que la red hiciera nada: 89. Con esa medida la letra aguanta, no mejora. Lo que sí vuelve es la forma: en cien pasos el parecido sube de 0,60 a 0,79, y luego se va perdiendo.
+A los 1.900 pasos de arrancarle un trozo se reconocen 81 letras de cada 100, y lo contábamos como prueba de que se rehacen. Faltaba preguntar cuántas se reconocían recién heridas, antes de que la red hiciera nada: 89. Con esa medida la letra aguanta, no mejora. Lo que sí vuelve es la forma: en cien pasos el parecido sube de 0,60 a 0,79, y luego se va perdiendo. En las dos repetidas desde cero, las que se reconocen ni suben ni bajan: 88 de cada 100 recién heridas y 88 al final.
 
 Los casos: `entrenamiento/examen/base_con.csv.gz`.
 

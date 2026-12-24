@@ -1,0 +1,11 @@
+25433 2897 384
+200 1986 0.645  jueces: elige 2.28 (azar 0.78, mejor 2.56) corr 0.692 | propias: corr 0.685 red 0.731 ecm 0.418 de 0.746 | 107s
+400 1986 0.547  jueces: elige 2.28 (azar 0.78, mejor 2.56) corr 0.705 | propias: corr 0.710 red 0.749 ecm 0.376 de 0.746 | 216s
+600 1986 0.504  jueces: elige 2.25 (azar 0.78, mejor 2.56) corr 0.732 | propias: corr 0.713 red 0.753 ecm 0.376 de 0.746 | 325s
+800 1986 0.474  jueces: elige 2.28 (azar 0.78, mejor 2.56) corr 0.730 | propias: corr 0.723 red 0.760 ecm 0.368 de 0.746 | 437s
+1000 1986 0.444  jueces: elige 2.28 (azar 0.78, mejor 2.56) corr 0.722 | propias: corr 0.726 red 0.761 ecm 0.365 de 0.746 | 545s
+1200 1986 0.429  jueces: elige 2.28 (azar 0.78, mejor 2.56) corr 0.735 | propias: corr 0.728 red 0.763 ecm 0.363 de 0.746 | 651s
+1400 1986 0.407  jueces: elige 2.28 (azar 0.78, mejor 2.56) corr 0.723 | propias: corr 0.733 red 0.765 ecm 0.354 de 0.746 | 761s
+1600 1986 0.390  jueces: elige 2.31 (azar 0.78, mejor 2.56) corr 0.745 | propias: corr 0.733 red 0.765 ecm 0.363 de 0.746 | 871s
+1800 1986 0.385  jueces: elige 2.31 (azar 0.78, mejor 2.56) corr 0.738 | propias: corr 0.734 red 0.767 ecm 0.357 de 0.746 | 977s
+FIN jueces: elige 2.31 (azar 0.78, mejor 2.56) corr 0.739 | propias: corr 0.734 red 0.765 ecm 0.355 de 0.746 | 1080s

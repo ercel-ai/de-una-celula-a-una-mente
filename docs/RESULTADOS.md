@@ -38,7 +38,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 *Memoria larga: en vez de empezar siempre de una célula, sigue viviendo donde se quedó.* La de la memoria larga aquí no ha visto averías: solo cambia una cosa. La que se enseña, que además las vio, se queda en 0,73.
 
-*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. No sale gratis: sin tocarla, en el paso 2.000 la que vio averías se conserva peor, 0,73 frente a 0,80.
+*Averías: en tres de cada diez prácticas, como mucho, se le borra un disco antes de seguir.* Las dos con memoria larga: solo cambian las averías. Vuelven a su sitio 78 de cada 100 células arrancadas, frente a 46. Sin tocarla, en el paso 2.000 la de la página se conserva peor, 0,73 frente a 0,80. Pero no se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84.
 
 *Primero solo crecer, 5.000 vueltas. Después, las averías.* La que empezó con averías se paró en la vuelta 2.800 y se tiró; se compara con la otra en la 3.000. Es una sola tirada de cada una. La red anterior, con menos formas y sin el logotipo, sí arrancó con averías desde el principio, aunque más despacio.
 
@@ -50,7 +50,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 - 119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.
 - El logotipo nunca le sale perfecto: 0,83 recién crecido, y ninguna de las 64 veces llega a 0,90. Curado, 0,76. En el paso 2.000, 0,70. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,94 y 64 de 64.
 - Aprender a curarse le cuesta dibujo. En el paso 60, dentro de lo que las dos practicaron, saca 0,90; la que solo aprendió a crecer, 0,94.
-- Las averías le quitan aguante. Con memoria larga y sin averías se conserva mejor: sin tocarla, 0,80 en el paso 2.000 frente a 0,73. Y tras la herida son más las que acaban en 0,90 o más: 141 de 2.304 frente a 67, aunque de media queda peor, 0,57 frente a 0,63.
+- Sin tocarla se conserva peor que la que no vio averías: 0,73 en el paso 2.000 frente a 0,80. No se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en 0,80 y 0,84. Tras la herida acaban en 0,90 o más 67 de 2.304, y 141 en la que no vio averías, aunque de media esa queda peor, 0,57 frente a 0,63.
 - Las peores letras al final: L 0,34, C 0,50, N 0,51, ¿ 0,52, D 0,53, Y 0,55.
 - Una herida grande puede llevarse una pieza entera, y entonces a veces cierra el borde sin rehacerla. Con radio de 10 a 12 células el parecido vuelve a 0,70; con radio de 4 a 6, a 0,86.
 
@@ -121,43 +121,45 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ### Contra una marcha escrita a mano
 
-Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. La tercera usa solo 13 y practicó también volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de 60 grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo 13 números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
 
-| Caso | La red | Marcha erguida | Marcha a la que no se le pide ir erguida | Marcha que practicó volcada |
-|---|---|---|---|---|
-| 5 patas | 0,9 (0) | 1,04 (0) | 1,03 (0) | 1,06 (0) |
-| Recién perdida una | 0,76 (0) | 1 (0) | 0,95 (1) | 0,86 (2) |
-| Recién perdidas dos | 0,43 (61) | 0,52 (54) | 0,67 (29) | 0,6 (49) |
-| 4 patas de nacimiento | 0,78 (0) | 1,04 (0) | 0,97 (0) | 0,89 (0) |
-| 3 patas de nacimiento | 0,62 (2) | 0,82 (26) | 0,89 (10) | 0,57 (31) |
-| Colinas | 0,29 (64) | 0,42 (56) | 0,54 (26) | 0,31 (78) |
-| Escalones | 0,28 (77) | 0,43 (48) | 0,25 (91) | 0,24 (106) |
-| Hielo | 1,1 (0) | 0,92 (0) | 0,74 (1) | 0,96 (0) |
-| Gravedad de la Luna | 0,85 (0) | 0,86 (51) | 1,32 (0) | 1,29 (0) |
-| Rodillas cruzadas, sin practicar | 0,53 (39) | 0,54 (45) | -0,09 (169) | -0,04 (140) |
-| Empieza volcada | 0,88 (3) | 0,11 (165) | 0,55 (0) | 0,82 (3) |
-| Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 75,3 % | 27,4 % |
-| Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 97,8 % | 87,6 % |
+| Caso | La red | Marcha erguida | Dos que se turnan | Practicó de todo | No se le pide ir erguida | De 13 números |
+|---|---|---|---|---|---|---|
+| 5 patas | 0,9 (0) | 1,04 (0) | 1,04 (0) | 1,03 (0) | 1,03 (0) | 1,06 (0) |
+| Recién perdida una | 0,76 (0) | 1 (0) | 1 (0) | 0,76 (23) | 0,95 (1) | 0,86 (2) |
+| Recién perdidas dos | 0,43 (61) | 0,52 (54) | 0,53 (41) | 0,16 (134) | 0,67 (29) | 0,6 (49) |
+| 4 patas de nacimiento | 0,78 (0) | 1,04 (0) | 1,04 (0) | 1,26 (2) | 0,97 (0) | 0,89 (0) |
+| 3 patas de nacimiento | 0,62 (2) | 0,82 (26) | 0,91 (5) | 0,25 (88) | 0,89 (10) | 0,57 (31) |
+| Colinas | 0,29 (64) | 0,42 (56) | 0,42 (56) | 0,06 (167) | 0,54 (26) | 0,31 (78) |
+| Escalones | 0,28 (77) | 0,43 (48) | 0,42 (49) | 0,09 (152) | 0,25 (91) | 0,24 (106) |
+| Hielo | 1,1 (0) | 0,92 (0) | 0,92 (0) | 1,05 (0) | 0,74 (1) | 0,96 (0) |
+| Gravedad de la Luna | 0,85 (0) | 0,86 (51) | 0,89 (38) | 0,66 (49) | 1,32 (0) | 1,29 (0) |
+| Rodillas cruzadas, sin practicar | 0,53 (39) | 0,54 (45) | 0,5 (50) | 0,67 (12) | -0,09 (169) | -0,04 (140) |
+| Empieza volcada | 0,88 (3) | 0,11 (165) | 1,04 (0) | 0,98 (4) | 0,55 (0) | 0,82 (3) |
+| Rato que pasa por el suelo, con 5 patas | 0 % | 0,1 % | 0,1 % | 1,5 % | 75,3 % | 27,4 % |
+| Rato que pasa por el suelo, si empieza volcada | 2,5 % | 85,9 % | 0,7 % | 5 % | 97,8 % | 87,6 % |
 
-Para andar no hace falta una red: la marcha erguida va más deprisa en llano, sin una pata y en cuestas. Pero se le da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Lo que ninguna de las tres hace bien es levantarse, y se mide aquí debajo. Tampoco vuelven a montarse. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Que una marcha a mano vuelva a montarse no lo hemos intentado. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
 ### Quién se levanta si empieza volcada
 
-Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y arrancar, y se miden los 10 siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a 25 centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes.
+Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y arrancar, y se miden los 10 siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a 25 centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes. 28 de los cuerpos empiezan inclinados solo 69 grados, y eso ya cuenta como estar de pie. Los otros 164 no: a esos hay que levantarlos, y van también aparte. Las repetidas 1 a 3 son las de [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero).
 
-| Quién manda | De pie y andando, de 192 | Solo mirando la velocidad |
-|---|---|---|
-| La red | 184 | 187 |
-| La red, sin mensajes | 0 | 0 |
-| La red, repetida 1 | 177 | 182 |
-| La red, repetida 2 | 160 | 168 |
-| La red, repetida 3 | 159 | 162 |
-| Marcha erguida | 27 | 27 |
-| Marcha que practicó volcada | 8 | 186 |
-| Marcha que solo practicó en llano | 6 | 39 |
-| Marcha a la que no se le pide ir erguida | 1 | 102 |
+| Quién manda | De pie y andando, de 192 | De los 164 que hay que levantar | Solo mirando la velocidad, de 192 |
+|---|---|---|---|
+| La red | 184 | 156 | 187 |
+| La red, sin mensajes | 0 | 0 | 0 |
+| La red, repetida 1 | 177 | 150 | 182 |
+| La red, repetida 2 | 160 | 132 | 168 |
+| La red, repetida 3 | 159 | 131 | 162 |
+| Dos marchas que se turnan | 189 | 161 | 191 |
+| Una marcha que practicó de todo | 171 | 143 | 183 |
+| Marcha erguida, que no practicó volcada | 27 | 0 | 27 |
+| Marcha de 13 números, que sí | 8 | 2 | 186 |
+| Marcha que solo practicó en llano | 6 | 4 | 39 |
+| Marcha a la que no se le pide ir erguida | 1 | 1 | 102 |
 
-La última columna engaña: la marcha que practicó volcada llega a esa velocidad casi tantas veces como la red, pero va de espaldas. El programa y los 192 cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).
+La última columna engaña: la marcha de 13 números llega a esa velocidad casi tantas veces como la red, pero va de espaldas. Las dos que se turnan no: van de pie. El programa y los 192 cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).
 
 ### Volver a montarse
 
@@ -183,7 +185,8 @@ La última columna engaña: la marcha que practicó volcada llega a esa velocida
 - En colinas va a 0,29 m/s y 64 de 192 casi se paran. En escalones, a 0,28 y 77.
 - Si pierde tres patas de golpe, 161 de 192 casi se paran.
 - Sin nada de azar en los gestos va más despacio: 0,70 m/s en vez de 0,90. Con las rodillas cruzadas y tras practicar, 0,39 en vez de 0,77, y 79 de 192 casi se paran.
-- La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a 0,68, 0,75 y 0,69 m/s, y recién perdida una pata casi se paran 6, 31 y 21 de 192; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan 177, 160 y 159 de 192 (esta, 184; la mejor fórmula, 27).
+- La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a 0,68, 0,75 y 0,69 m/s, y recién perdida una pata casi se paran 6, 31 y 21 de 192; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan 177, 160 y 159 de 192 (esta, 184).
+- Andar y levantarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a 1,04 m/s (esta, 0,90) y se levantan 189 de 192 (esta, 184). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.
 - Si el cuerpo se va y no espera a su pata, 6 de 100 no lo alcanzan en 40 segundos.
 - No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados 9 segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.
 
@@ -231,9 +234,9 @@ La última columna engaña: la marcha que practicó volcada llega a esa velocida
 
 *Memoria. Tu trazo se lee una sola vez y todos los dibujos salen de esa lectura; cada uno recuerda lo suyo y solo calcula el punto nuevo.* El procesador trabaja lo mismo en los dos casos. Los dibujos salen idénticos, bit a bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de servidor a 2,1 GHz con el mismo motor que usa la página, 24 dibujos a la vez.
 
-*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. La regla que los empeoraba se quitó mirando estos mismos dibujos; en cada mitad por separado sale lo mismo: de 75 a 82 y de 76 a 83. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
+*Que se corrija sola: hace varios, los relee sin saber qué quería dibujar y enseña el que mejor reconoce.* Se le da la primera cuarta parte de 1.024 dibujos que no ha visto, cuatro de cada cosa, y se le dice qué tiene que ser. Los mismos dibujos, terminados por las personas que los empezaron, el juez los reconoce 80,1 de cada 100 veces. Que la red saque lo mismo o más no quiere decir que dibuje mejor: elige los más típicos. Al elegir premiábamos también que el dibujo saliera «natural», y así reconocía menos. Esa regla se quitó mirando estos mismos dibujos, así que no son independientes de la decisión; en cada mitad por separado sale lo mismo: de 75 a 82 y de 76 a 83. La página hace 32 intentos de su idea favorita si el aparato tiene seis núcleos o más, y entre 16 y 24 si tiene menos.
 
-*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, solos en la máquina y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio nos salía 5,5 veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un 2 % de mediana.
+*Un programa de entrenamiento propio en C++, con las derivadas escritas a mano para esta red y este procesador.* Mediana de tres vueltas alternas, de uno en uno, en una máquina virtual compartida y con los mismos 19.707 dibujos: el programa propio, entre 1.765 y 2.283; PyTorch, entre 709 y 915. A PyTorch le dimos todo lo que encontramos: cuatro procesos, torch.compile, bf16 y páginas grandes. Con su atención de serie, scaled_dot_product_attention, iba más despacio (506). El primer entrenador que escribimos en PyTorch, el que abandonamos, daba 482. Al principio nos salía 5,5 veces: a PyTorch le faltaba ajuste. Las derivadas de los dos programas no son idénticas: se separan un 2 % de mediana.
 
 | Intentos | Dibujos que reconoce el juez (%) |
 |---|---|
@@ -352,11 +355,11 @@ La receta de la página, entera, dándole o no calculado el terreno que le queda
 | Repetida | no | 38.951 | 415 | 21,4 | 14 |
 | Repetida | no | 50.569 | 398 | 23 | 15 |
 
-Con el dato ganan entre 473 y 480; sin él, entre 398 y 415. Las repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: 50.569 partidas de práctica sin el dato dan menos que 28.552 con él. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.
+Con el dato ganan entre 473 y 480; sin él, entre 398 y 415. La de 37.274 partidas dio casi los mismos pasos por fase que la de la página. Las otras cinco repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: 50.569 partidas de práctica sin el dato dan menos que 28.552 con él. La primera vez medimos 266 y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.
 
 ### La que anda
 
-Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra semilla. Las semillas, en [`resultados/desde-cero/`](../resultados/desde-cero/LEEME.md). En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
 
 | Caso | La de la página | Repetida 1 | Repetida 2 | Repetida 3 |
 |---|---|---|---|---|
@@ -371,9 +374,10 @@ Tres veces más, desde cero, con las mismas órdenes y, desde la segunda, otra s
 | Gravedad de la Luna | 0,85 (0) | 0,87 (0) | 1,03 (1) | 0,85 (0) |
 | Empieza volcada | 0,88 (3) | 0,67 (1) | 0,67 (18) | 0,62 (16) |
 | Sin mensajes entre piezas | -0,01 (192) | 0 (192) | 0 (192) | 0 (192) |
+| 5 patas, sin nada de azar en los gestos | 0,7 (1) | 0,27 (71) | 0,59 (24) | 0,31 (87) |
 | 5 patas, al acabar la primera fase | 0,97 (0) | 0,74 (0) | 0,84 (0) | 0,72 (0) |
 
-Todas andan y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a 0,9, y las repetidas, a 0,68, 0,75 y 0,69. La diferencia ya estaba al acabar la primera fase. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y 16 minutos más de práctica, la de la página va a 0,77 y la repetida que también practicó, a 0,72. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/`.
+Con el azar con el que acabaron de practicar, todas andan, y todas se paran si se les cortan los mensajes. Pero no todas van igual de deprisa: la de la página, a 0,9, y las repetidas, a 0,68, 0,75 y 0,69. La diferencia ya estaba al acabar la primera fase. Sin nada de azar en los gestos, las repetidas aguantan mucho peor: casi se paran 71, 24 y 87 cuerpos de 192, y en la de la página, 1. Lo que sí sale siempre es levantarse: está en [Quién se levanta si empieza volcada](#quién-se-levanta-si-empieza-volcada). Con las rodillas cruzadas y 41 millones de decisiones más, la de la página va a 0,77 y la repetida que también practicó, a 0,72. Los pesos y los 192 cuerpos de cada caso, en `resultados/desde-cero/`.
 
 ### La que escribe
 
@@ -385,7 +389,10 @@ Dos veces más, desde cero, con las mismas órdenes y otras semillas. El examen 
 | Recién herida | 60 | 58,7 | 58,7 |
 | 100 pasos después | 78,6 | 77 | 76,6 |
 | 1.900 pasos después | 62,5 | 70,2 | 71,3 |
+| Paso 2.000, sin haberla tocado | 72,7 | 80,1 | 83,5 |
 | Se reconocen, 1.900 pasos después | 1.870 de 2.304 | 2.038 de 2.304 | 2.028 de 2.304 |
+| Llegan a 0,90, recién crecidas | 1.601 | 1.196 | 1.148 |
+| Llegan a 0,90, 100 pasos después | 714 | 432 | 406 |
 | Llegan a 0,90, 1.900 pasos después | 67 | 88 | 128 |
 
-Los pesos y las heridas, una a una, en `resultados/desde-cero/`.
+A los 100 pasos las repetidas se curan parecido de media, pero llegan a 0,90 bastantes menos. Al final es al revés: aguantan mejor que la de la página. Los pesos y las heridas, una a una, en `resultados/desde-cero/`.

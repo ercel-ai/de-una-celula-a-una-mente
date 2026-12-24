@@ -38,7 +38,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 *Long memory (a sample pool): instead of always starting from one cell, it goes on living from where it was.* The one with long memory here has seen no damage: only one thing changes. The one on the page, which has also seen damage, stays at 0.73.
 
-*Damage: in at most three out of ten practice runs, a disc is erased before going on.* Both have long memory: only the damage changes. Out of every 100 cells torn off, 78 come back, against 46. It is not free: untouched, at step 2,000 the one that saw damage holds up worse, 0.73 against 0.80.
+*Damage: in at most three out of ten practice runs, a disc is erased before going on.* Both have long memory: only the damage changes. Out of every 100 cells torn off, 78 come back, against 46. Untouched, at step 2,000 the one on the page holds up worse, 0.73 against 0.80. But that cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at 0.80 and 0.84.
 
 *First only growing, for 5,000 steps. Damage comes later.* The one that started with damage was stopped at step 2,800 and thrown away; it is compared with the other one at step 3,000. It is a single run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly.
 
@@ -50,7 +50,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 - 119 wounds out of 2,304 left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
 - The logo never comes out perfect: 0.83 when just grown, and none of the 64 times does it reach 0.90. Healed, 0.76. At step 2,000, 0.70. That is why in the piece the symbol is nine plates, each with its own cell: 0.94 and 64 out of 64.
 - Learning to heal costs it drawing quality. At step 60, within what both of them practised, it scores 0.90; the one that only learned to grow, 0.94.
-- Damage takes away endurance. With long memory and no damage it holds up better: untouched, 0.80 at step 2,000 against 0.73. And after the wound more of them end at 0.90 or above: 141 of 2,304 against 67, although on average it does worse, 0.57 against 0.63.
+- Untouched, it holds up worse than the one that saw no damage: 0.73 at step 2,000 against 0.80. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at 0.80 and 0.84. After the wound, 0.90 of 67 end at 2,304 or above, and 141 in the one that saw no damage, although on average that one does worse, 0.57 against 0.63.
 - The worst letters at the end: L 0.34, C 0.50, N 0.51, ¿ 0.52, D 0.53, Y 0.55.
 - A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.70; with a radius of 4 to 6, to 0.86.
 
@@ -76,7 +76,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 | Born with 3 legs | 0.62 | 0.6 | 0.41 | 0.85 | 2 of 192 |
 | Ice | 1.1 | 1.11 | 0.97 | 1.25 | 0 of 192 |
 | Moon gravity | 0.85 | 0.86 | 0.75 | 0.97 | 0 of 192 |
-| Starts upside down | 0.88 | 0.9 | 0.74 | 1.01 | 3 of 192 |
+| Starts tipped over | 0.88 | 0.9 | 0.74 | 1.01 | 3 of 192 |
 | Hills | 0.29 | 0.31 | 0.01 | 0.56 | 64 of 192 |
 | Steps | 0.28 | 0.26 | 0.04 | 0.53 | 77 of 192 |
 | The same hills, at a random height between none and full | 0.7 | 0.76 | 0.34 | 0.94 | 9 of 192 |
@@ -121,43 +121,45 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ### Against a hand-written gait
 
-One wave per leg and 18 numbers searched for in the same physics, with no network and no memory. The third one uses only 13 and also practised upside down. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of 192 almost stop.
+One wave per leg and 18 numbers searched for in the same physics, with no network and no memory. “Two taking turns” are the upright one and another that practised getting up, which is in charge while the body is tilted more than 60 degrees. “Practised everything” is a single gait that practised flat ground, slopes, losing a leg and starting tipped over. The last one uses only 13 numbers and also practised tipped over. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of 192 almost stop.
 
-| Case | The network | Upright gait | Gait not asked to stay upright | Gait that practised upside down |
-|---|---|---|---|---|
-| 5 legs | 0.9 (0) | 1.04 (0) | 1.03 (0) | 1.06 (0) |
-| One leg just lost | 0.76 (0) | 1 (0) | 0.95 (1) | 0.86 (2) |
-| Two just lost | 0.43 (61) | 0.52 (54) | 0.67 (29) | 0.6 (49) |
-| Born with 4 legs | 0.78 (0) | 1.04 (0) | 0.97 (0) | 0.89 (0) |
-| Born with 3 legs | 0.62 (2) | 0.82 (26) | 0.89 (10) | 0.57 (31) |
-| Hills | 0.29 (64) | 0.42 (56) | 0.54 (26) | 0.31 (78) |
-| Steps | 0.28 (77) | 0.43 (48) | 0.25 (91) | 0.24 (106) |
-| Ice | 1.1 (0) | 0.92 (0) | 0.74 (1) | 0.96 (0) |
-| Moon gravity | 0.85 (0) | 0.86 (51) | 1.32 (0) | 1.29 (0) |
-| Reversed knees (they bend the opposite way), no practice | 0.53 (39) | 0.54 (45) | -0.09 (169) | -0.04 (140) |
-| Starts upside down | 0.88 (3) | 0.11 (165) | 0.55 (0) | 0.82 (3) |
-| Time spent on the ground, with 5 legs | 0% | 0.1% | 75.3% | 27.4% |
-| Time spent on the ground, if it starts upside down | 2.5% | 85.9% | 97.8% | 87.6% |
+| Case | The network | Upright gait | Two taking turns | Practised everything | Not asked to stay upright | With 13 numbers |
+|---|---|---|---|---|---|---|
+| 5 legs | 0.9 (0) | 1.04 (0) | 1.04 (0) | 1.03 (0) | 1.03 (0) | 1.06 (0) |
+| One leg just lost | 0.76 (0) | 1 (0) | 1 (0) | 0.76 (23) | 0.95 (1) | 0.86 (2) |
+| Two just lost | 0.43 (61) | 0.52 (54) | 0.53 (41) | 0.16 (134) | 0.67 (29) | 0.6 (49) |
+| Born with 4 legs | 0.78 (0) | 1.04 (0) | 1.04 (0) | 1.26 (2) | 0.97 (0) | 0.89 (0) |
+| Born with 3 legs | 0.62 (2) | 0.82 (26) | 0.91 (5) | 0.25 (88) | 0.89 (10) | 0.57 (31) |
+| Hills | 0.29 (64) | 0.42 (56) | 0.42 (56) | 0.06 (167) | 0.54 (26) | 0.31 (78) |
+| Steps | 0.28 (77) | 0.43 (48) | 0.42 (49) | 0.09 (152) | 0.25 (91) | 0.24 (106) |
+| Ice | 1.1 (0) | 0.92 (0) | 0.92 (0) | 1.05 (0) | 0.74 (1) | 0.96 (0) |
+| Moon gravity | 0.85 (0) | 0.86 (51) | 0.89 (38) | 0.66 (49) | 1.32 (0) | 1.29 (0) |
+| Reversed knees (they bend the opposite way), no practice | 0.53 (39) | 0.54 (45) | 0.5 (50) | 0.67 (12) | -0.09 (169) | -0.04 (140) |
+| Starts tipped over | 0.88 (3) | 0.11 (165) | 1.04 (0) | 0.98 (4) | 0.55 (0) | 0.82 (3) |
+| Time spent fallen or dragging on the ground, with 5 legs | 0% | 0.1% | 0.1% | 1.5% | 75.3% | 27.4% |
+| Time spent fallen or dragging on the ground, if it starts tipped over | 2.5% | 85.9% | 0.7% | 5% | 97.8% | 87.6% |
 
-Walking does not need a network: the upright gait is faster on flat ground, with a leg missing and on hills. But it is given a shared clock, the heading in every leg and the list of missing ones. The network gets the heading only at its centre. What none of the three does well is get up, and that is measured right below. They do not put themselves back together either. The programs and the 192 bodies of each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. Making a hand-written gait put itself back together is something we have not tried. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
-### Who gets up if it starts upside down
+### Who gets up if it starts tipped over
 
-The same 192 bodies, on their side or upside down. They have 6 seconds to get up and start, and the next 10 are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre 25 centimetres or more off the ground and the back facing up, nine moments out of ten.
+The same 192 bodies, on their side or upside down. They have 6 seconds to get up and start, and the next 10 are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre 25 centimetres or more off the ground and the back facing up, nine moments out of ten. 28 of the bodies start tilted by only 69 degrees, and that already counts as upright. The other 164 do not: those have to be got up, and they are also counted apart. Repeats 1 to 3 are the ones in [Trained again from scratch](#trained-again-from-scratch).
 
-| Who is in charge | Upright and walking, out of 192 | Looking at speed alone |
-|---|---|---|
-| The network | 184 | 187 |
-| The network, without messages | 0 | 0 |
-| The network, repeat 1 | 177 | 182 |
-| The network, repeat 2 | 160 | 168 |
-| The network, repeat 3 | 159 | 162 |
-| Upright gait | 27 | 27 |
-| Gait that practised upside down | 8 | 186 |
-| Gait that only practised on flat ground | 6 | 39 |
-| Gait not asked to stay upright | 1 | 102 |
+| Who is in charge | Upright and walking, out of 192 | Out of the 164 that have to be raised | Counting speed alone, out of 192 |
+|---|---|---|---|
+| The network | 184 | 156 | 187 |
+| The network, without messages | 0 | 0 | 0 |
+| The network, repeat 1 | 177 | 150 | 182 |
+| The network, repeat 2 | 160 | 132 | 168 |
+| The network, repeat 3 | 159 | 131 | 162 |
+| Two gaits taking turns | 189 | 161 | 191 |
+| One gait that practised everything | 171 | 143 | 183 |
+| Upright gait, which did not practise tipped over | 27 | 0 | 27 |
+| Gait with 13 numbers, which did | 8 | 2 | 186 |
+| Gait that only practised on flat ground | 6 | 4 | 39 |
+| Gait not asked to stay upright | 1 | 1 | 102 |
 
-The last column is misleading: the gait that practised upside down reaches that speed almost as often as the network, but it moves along on its back. The program and the 192 bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../../cuerpo/entrenamiento/controles/volcada/LEEME.md).
+The last column is misleading: the gait with 13 numbers reaches that speed almost as often as the network, but it moves along on its back. The two that take turns do not: they are upright. The program and the 192 bodies are in [`cuerpo/entrenamiento/controles/volcada/`](../../cuerpo/entrenamiento/controles/volcada/LEEME.md).
 
 ### Putting itself back together
 
@@ -183,7 +185,8 @@ The last column is misleading: the gait that practised upside down reaches that 
 - On hills it goes at 0.29 m/s and 64 of 192 almost stop. On steps, at 0.28 and 77.
 - If it loses three legs at once, 161 of 192 almost stop.
 - With no action noise it is slower: 0.70 m/s instead of 0.90. With reversed knees, after practising, 0.39 instead of 0.77, and 79 of 192 almost stop.
-- The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at 0.68, 0.75 and 0.69 m/s, and just after losing a leg 6, 31 and 21 of 192 almost stop; in this one, none. What comes out every time: without messages they stop, and if they start upside down 177, 160 and 159 of 192 get up (this one, 184; the best formula, 27).
+- The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at 0.68, 0.75 and 0.69 m/s, and just after losing a leg 6, 31 and 21 of 192 almost stop; in this one, none. What comes out every time: without messages they stop, and if they start tipped over 177, 160 and 159 of 192 get up (this one, 184).
+- Walking and getting up do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at 1.04 m/s (this one, 0.90) and get up 189 times out of 192 (this one, 184). They do need a shared clock, though, and every leg has to know the heading and which ones are missing.
 - If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds.
 - It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after 9 seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay.
 
@@ -231,7 +234,7 @@ The last column is misleading: the gait that practised upside down reaches that 
 
 *Memory (a KV cache). Your stroke is read only once and every drawing starts from that reading; each one remembers its own part and only computes the new point.* The processor does about the same number of multiplications per second in both cases; without the memory, each drawing needs many more of them. The drawings come out identical, bit for bit: memory does not change what it draws, only what it costs. Measured on one server core at 2.1 GHz with the same engine the page uses, 24 drawings at a time.
 
-*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. The rule that made them worse was removed after looking at these same drawings; in each half taken separately the result is the same: from 75 to 82 and from 76 to 83. The page makes 32 attempts at its favourite idea if the device has six cores or more, and between 16 and 24 if it has fewer.
+*Correcting itself: it makes several, rereads them without knowing what it meant to draw, and shows the one it recognises best.* It is given the first quarter of 1,024 drawings it has not seen, four of each thing, and told what each one has to be. The same drawings, finished by the people who started them, are recognised by the judge 80.1 out of every 100 times. The network scoring the same or higher does not mean it draws better: it picks the most typical ones. When choosing, we also used to reward drawings that came out "natural", and the judge recognised fewer. That rule was removed after looking at these same drawings, so they are not independent of the decision; in each half taken separately the gain is the same: from 75 to 82 and from 76 to 83. The page makes 32 attempts at its favourite idea if the device has six cores or more, and between 16 and 24 if it has fewer.
 
 *Its own training program in C++, with gradients written by hand for this network and this processor.* Median of three alternating rounds, run one at a time on a shared virtual machine and with the same 19,707 drawings: our own program, between 1,765 and 2,283; PyTorch, between 709 and 915. We gave PyTorch everything we could find: four processes, torch.compile, bf16 and huge pages. With its built-in attention, scaled_dot_product_attention, it was slower (506). The first trainer we wrote in PyTorch, the one we abandoned, gave 482. At first we measured 5.5 times: PyTorch had not been tuned. The gradients of the two programs are not identical: the median difference is 2%.
 
@@ -352,11 +355,11 @@ The recipe of the page, in full, being handed or not the ground the prey has lef
 | Repeated | no | 38,951 | 415 | 21.4 | 14 |
 | Repeated | no | 50,569 | 398 | 23 | 15 |
 
-With the fact they win between 473 and 480; without it, between 398 and 415. The repeated ones are cut by the clock, so some practise more games than others. That is not what separates the two groups: 50,569 practice games without the fact give less than 28,552 with it. The first time we measured 266 and it was not valid, because that network had been trained less (see [What went wrong](WHAT-WENT-WRONG.md#the-clock-fooled-a-comparison)). The games and the weights, in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`.
+With the fact they win between 473 and 480; without it, between 398 and 415. The one with 37,274 games took almost the same number of steps per phase as the one on the page. The other five repeats are cut by the clock, so some practise more games than others. That is not what separates the two groups: 50,569 practice games without the fact give less than 28,552 with it. The first time we measured 266 and it did not count, because that network had trained less (see [What went wrong](WHAT-WENT-WRONG.md#the-clock-fooled-a-comparison)). The games and the weights are in `resultados/desde-cero/` and `decide/entrenamiento/medidas/sinterreno-igual/`.
 
 ### The walker
 
-Three more times, from scratch, with the same commands and, from the second one on, another seed. In metres per second and, in brackets, how many out of 192 almost stop.
+Three more times, from scratch, with the same commands and, from the second one on, another seed. The seeds are in [`resultados/desde-cero/`](../../resultados/desde-cero/LEEME.md). In metres per second and, in brackets, how many out of 192 almost stop.
 
 | Case | The one on the page | Repeat 1 | Repeat 2 | Repeat 3 |
 |---|---|---|---|---|
@@ -369,11 +372,12 @@ Three more times, from scratch, with the same commands and, from the second one 
 | Steps | 0.28 (77) | 0.18 (125) | 0.23 (92) | 0.22 (106) |
 | Ice | 1.1 (0) | 0.72 (0) | 0.87 (0) | 0.87 (0) |
 | Moon gravity | 0.85 (0) | 0.87 (0) | 1.03 (1) | 0.85 (0) |
-| Starts upside down | 0.88 (3) | 0.67 (1) | 0.67 (18) | 0.62 (16) |
+| Starts tipped over | 0.88 (3) | 0.67 (1) | 0.67 (18) | 0.62 (16) |
 | No messages between parts | -0.01 (192) | 0 (192) | 0 (192) | 0 (192) |
+| 5 legs, no action noise | 0.7 (1) | 0.27 (71) | 0.59 (24) | 0.31 (87) |
 | 5 legs, at the end of the first phase | 0.97 (0) | 0.74 (0) | 0.84 (0) | 0.72 (0) |
 
-They all walk and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at 0.9, and the repeats, at 0.68, 0.75 and 0.69. The gap was already there at the end of the first phase. What does come out every time is getting up: see [Who gets up if it starts upside down](#who-gets-up-if-it-starts-upside-down). With reversed knees and 16 more minutes of practice, the one on the page goes at 0.77 and the repeat that also practised, at 0.72. The weights and the 192 bodies of each case, in `resultados/desde-cero/`.
+With the action noise they finished practising with, they all walk, and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at 0.9, and the repeats, at 0.68, 0.75 and 0.69. The gap was already there at the end of the first phase. With no action noise the repeats cope much worse: 71, 24 and 87 bodies out of 192 almost stop, and in the one on the page, 1. What does come out every time is getting up: see [Who gets up if it starts tipped over](#who-gets-up-if-it-starts-tipped-over). With reversed knees and 41 million more decisions, the one on the page goes at 0.77 and the repeat that also practised, at 0.72. The weights and the 192 bodies of each case are in `resultados/desde-cero/`.
 
 ### The writer
 
@@ -385,7 +389,10 @@ Two more times, from scratch, with the same commands and other seeds. The exam i
 | Just wounded | 60 | 58.7 | 58.7 |
 | 100 steps later | 78.6 | 77 | 76.6 |
 | 1,900 steps later | 62.5 | 70.2 | 71.3 |
+| Step 2,000, never touched | 72.7 | 80.1 | 83.5 |
 | Recognised, 1,900 steps later | 1,870 of 2,304 | 2,038 of 2,304 | 2,028 of 2,304 |
+| Reach 0.90, just grown | 1,601 | 1,196 | 1,148 |
+| Reach 0.90, 100 steps later | 714 | 432 | 406 |
 | Reach 0.90, 1,900 steps later | 67 | 88 | 128 |
 
-The weights and the wounds, one by one, in `resultados/desde-cero/`.
+After 100 steps the repeats heal about as well on average, but noticeably fewer reach 0.90. At the end it is the other way round: they hold up better than the one on the page. The weights and the wounds, one by one, are in `resultados/desde-cero/`.

@@ -1685,6 +1685,14 @@ header #b-datos:hover {
   background: linear-gradient(#0a0423 78%, #0a042300);
 }
 @media (max-width: 700px) {
+  #r-tabla {
+    overflow-x: hidden;
+  }
+  #r-tabla .cierra {
+    width: calc(100% + 36px);
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
   #r-tabla table {
     display: block;
     overflow-x: auto;

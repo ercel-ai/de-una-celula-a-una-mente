@@ -25,7 +25,15 @@ python3 resume.py casos_con.csv casos_sin.csv examen.json casos_memoria.csv
 (cd .. && python3 targets.py) && python3 datos_crece.py  # escribe datos.js: las cifras de la página
 ```
 
-Para saber si se reconocen recién heridas, el mismo examen parado ahí (`patch -o recien-herida.cpp examen.cpp recien-herida.patch`, se compila igual y tarda 16 segundos por red):
+Para saber si se reconocen recién heridas, el mismo examen parado ahí. Solo con el brazo `A`, el de las heridas, y tarda 16 segundos por red:
+
+```bash
+patch -o recien-herida.cpp examen.cpp recien-herida.patch
+g++ -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp recien-herida.cpp -o recien-herida
+./recien-herida ../red-ercel-30000.bin 64 base.csv A 1
+awk -F, 'NR > 2 && $1 == $5' base.csv | wc -l            # 2049
+```
+
 
 | Se reconocen, de 2.304 | Recién heridas | 100 pasos después | 1.900 después |
 |---|---|---|---|

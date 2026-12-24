@@ -544,6 +544,11 @@ html:not([data-acto='crece']) header {
     display: inline;
   }
 }
+@media (max-width: 700px) {
+  #voz p br.m {
+    display: none;
+  }
+}
 #fin-voz {
   text-wrap: balance;
 }
@@ -1092,8 +1097,15 @@ table {
 }
 @media (max-width: 700px) {
   header::before {
-    height: calc(env(safe-area-inset-top, 0px) + 136px);
-    background: linear-gradient(#05021a, #05021ad9 64%, #05021a00);
+    height: calc(env(safe-area-inset-top, 0px) + 150px);
+    background: linear-gradient(
+      #05021a,
+      #05021ae0 34%,
+      #05021aad 52%,
+      #05021a66 70%,
+      #05021a24 86%,
+      #05021a00
+    );
   }
   #ruta button {
     min-width: 34px;

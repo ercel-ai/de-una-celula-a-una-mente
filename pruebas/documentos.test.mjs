@@ -48,11 +48,18 @@ test('la que caza: su datos.js sale otra vez, igual, de las partidas guardadas',
   assert.equal(fs.readFileSync(path.join(d, 'datos.js'), 'utf8'), texto('decide/datos.js'));
 });
 
+test('la que anda: su datos.js sale otra vez, igual, de las medidas guardadas', () => {
+  const sale = path.join(carpeta(), 'datos.js');
+  lanza('python3', ['-B', 'genera_datos.py', sale], { cwd: ruta('cuerpo/entrenamiento') });
+  assert.equal(fs.readFileSync(sale, 'utf8'), texto('cuerpo/datos.js'));
+});
+
 const sinPython = !avx512 ? 'hace falta AVX-512' : !hay('python3', '-c', 'import numpy, PIL') ? 'hacen falta numpy y Pillow' : false;
 test('la que escribe: sus cifras salen otra vez, iguales, de los registros y de los 2.304 casos', { skip: sinPython }, () => {
   const t = path.join(carpeta(), 'e');
   fs.cpSync(ruta('entrenamiento'), t, { recursive: true });
   fs.cpSync(ruta('marca'), path.join(t, '../marca'), { recursive: true });
+  for (const x of ['escribe-1', 'escribe-2']) fs.cpSync(ruta('resultados/desde-cero', x, 'examen.json'), path.join(t, '../resultados/desde-cero', x, 'examen.json'));
   const d = path.join(t, 'examen');
   lanza('python3', ['targets.py'], { cwd: t });
   lanza('g++', ['-O3', '-march=native', '-ffast-math', '-fno-finite-math-only', '-fopenmp', '-w', 'examen.cpp', '-o', 'examen'], { cwd: d });

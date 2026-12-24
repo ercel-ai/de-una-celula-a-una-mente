@@ -1,10 +1,9 @@
 #!/bin/bash
 # La red de la que caza con el mismo trato que la mejor regla escrita a mano: valora todas las jugadas de las tres a la vez,
 # mira un solo movimiento por delante, no repite situación y no busca. Es medir.cpp con tres líneas cambiadas.
-#   ./mide.sh [carpeta de salida]      unos minutos
+#   ./mide.sh [carpeta de salida]      unos minutos; sin carpeta, deja las partidas aquí al lado
 set -e
-cd "$(dirname "$0")"
-S=$(realpath "${1:-.}"); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+S=$(realpath "${1:-$(dirname "$0")}"); cd "$(dirname "$0")"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp ../../decide/entrenamiento/{*.h,medir.cpp,pesos.bin} "$T"; cd "$T"
 python3 - <<'P'
 t = open("medir.cpp").read()

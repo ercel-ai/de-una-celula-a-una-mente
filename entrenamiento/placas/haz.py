@@ -1,7 +1,7 @@
 import numpy as np,sys
 from PIL import Image
 LOGO=float(sys.argv[1]) if len(sys.argv)>1 else 37; S=40; K=16
-m=np.asarray(Image.open('/mnt/project-files/portafolio/marca/mascara.png').convert('L'))
+m=np.asarray(Image.open('../marca/mascara.png').convert('L'))
 L=int(round(LOGO*K)); M=np.asarray(Image.fromarray(m).resize((L,L),Image.LANCZOS))>127
 # nueve placas, por componentes
 l=np.zeros(M.shape,np.int32);n=0

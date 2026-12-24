@@ -102,7 +102,7 @@ En `fotos/` están todas las redes con las que se midió la curva (`../medidas/c
 
 `fotos/foto-0` no es el principio de ese entrenamiento. Es otra red al azar, sacada después con `./entrena r/z.bin 0.03 - 8 1e-12`.
 
-Las cinco redes de `../desde-cero/` (`caza-con-1`, `-2` y `-3`; `caza-sin-1` y `-2`) se entrenaron en otra máquina con `desde-cero.sh`. Cada carpeta trae sus pesos, el registro de las cinco fases, sus partidas del examen y `entrenamiento.json`, con los pasos de cada fase y las partidas que jugó contra sí misma. Las `sin` llevan el mismo cambio en `cerebro.h`. La tabla con las siete está en `LEEME.md`.
+Las cinco redes de [`resultados/desde-cero/`](../../../resultados/desde-cero/) (`caza-con-1`, `-2` y `-3`; `caza-sin-1` y `-2`) se entrenaron en otra máquina con `desde-cero.sh`. Cada carpeta trae sus pesos, el registro de las cinco fases, sus partidas del examen y `entrenamiento.json`, con los pasos de cada fase y las partidas que jugó contra sí misma. Las `sin` llevan el mismo cambio en `cerebro.h`. La tabla con las siete está en `LEEME.md`.
 
 ## Lo que falta
 - La red al azar con la que empezó a: no se guardó.

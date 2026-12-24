@@ -60,19 +60,21 @@ Instead of telling it another way, we changed the problem: only the centre knows
 
 The first version, complete: `cuerpo/entrenamiento/version1/`. The measurements: `cuerpo/entrenamiento/registros/medidas_nuevas/d_primera.json`.
 
-## Walking did not need a network
+## Walking did not need a network, nor did getting up
 
 A critic suggested comparing the walker with a hand-written gait. The first one, with 13 numbers, walked on flat ground as well as the network, but half of its bodies stopped when they lost a leg, and it looked as if the network won there. It was not fair: that gait had never practised with a leg missing, and the network had. Allowed to practise the same things, it copes just as well or better. With 18 numbers and asked to stay upright, it goes at 1.04 metres per second against 0.90 on flat ground, and at 1.00 against 0.76 just after losing a leg.
 
-The gait is given a shared clock, the heading in every leg and which ones are missing. The network walks with none of that, gets up if it starts upside down and puts itself back together. When we measured the getting up, we nearly got it wrong again: counting only speed, the gait that practised upside down ties with the network, 186 against 187 out of 192, because it moves along on its back. Requiring it to be upright as well, it is 8 against 184. That is what we say about it, and not that it is needed for walking.
+Then we said that what it had going for it was getting up, and we were wrong twice more. First, in the measuring: counting only speed, a gait that had practised tipped over tied with the network, 186 against 187 out of 192, because it moved along on its back. Requiring it to be upright as well, it was 8 against 184, and the best of the gaits, 27. Second, in the comparing: another reviewer saw that those 27 only started tilted, and that the upright gait had never practised tipped over. Allowed to practise the same, it gets up 171 times out of 192 with its 18 numbers, although it then gets stuck on hills. And with two gaits that take turns, one while upright and the other while the body is tipped over, it is 189, without losing any of the walking it already had. The network, 184.
+
+What is left of the network is how it does it. The gaits are given a shared clock, the heading in every leg and which ones are missing. The network walks and gets up with none of that, with the same numbers in every part, and if it is taken apart it puts itself back together. That is what we say about it.
 
 The programs and the measurements: `cuerpo/entrenamiento/controles/`.
 
 ## Repeated three times, it came out worse
 
-The walker was trained again from scratch three times on another machine, with the same commands; the last two also with another seed. They go at 0.68, 0.75 and 0.69 metres per second. The one on the page, at 0.90. They also cope worse just after losing a leg: 6, 31 and 21 bodies out of 192 almost stop, and none in the one on the page. At 40 million decisions the four were level; by the end of the first phase, at 64.9, the gap was already there, and we do not know why. The network on the page is the best of four runs, not the one that always comes out.
+The walker was trained again from scratch three times on another machine, with the same commands; the last two also with another seed. They go at 0.68, 0.75 and 0.69 metres per second. The one on the page, at 0.90. They also cope worse just after losing a leg: 6, 31 and 21 bodies out of 192 almost stop, and none in the one on the page. At 40 million decisions the four were level, although the third repeat came from far behind: between 20 and 25 million it was at 0.41 of the requested speed, and the one on the page at 0.70. From there on the one on the page was nearly always ahead, and by the end of the first phase, at 64.9, the gap was already there. We do not know why. The network on the page is the best of four runs, not the one that always comes out.
 
-Some things do come out every time. All four stop if their messages are cut. And all four get up if they start upside down: 184 bodies out of 192 in the one on the page and 177, 160 and 159 in the others, while the best hand-written gait gets 27 upright.
+Some things do come out every time. All four stop if their messages are cut. And all four get up if they start tipped over: 184 bodies out of 192 in the one on the page and 177, 160 and 159 in the others.
 
 Weights, logs and exams: `resultados/desde-cero/anda-1/`, `anda-2/` and `anda-3/`.
 
@@ -100,7 +102,7 @@ Records: `dibujo/registros/juez/`.
 
 ## Still being recognised is not healing
 
-At 1,900 steps after a piece is torn off, 81 letters out of 100 are recognised, and we counted it as proof that they rebuild themselves. The missing question was how many were recognised when just wounded, before the network did anything: 89. By that measure the letter holds on, it does not improve. What does come back is the shape: in a hundred steps the match goes up from 0.60 to 0.79, and then it is slowly lost.
+At 1,900 steps after a piece is torn off, 81 letters out of 100 are recognised, and we counted it as proof that they rebuild themselves. The missing question was how many were recognised when just wounded, before the network did anything: 89. By that measure the letter holds on, it does not improve. What does come back is the shape: in a hundred steps the match goes up from 0.60 to 0.79, and then it is slowly lost. In the two repeats from scratch, the count of recognised letters neither rises nor falls: 88 out of 100 when just wounded and 88 at the end.
 
 The cases: `entrenamiento/examen/base_con.csv.gz`.
 

@@ -1,6 +1,6 @@
 # Cómo se hizo
 
-En un día, el 23 de diciembre de 2026, con [Claude Code](https://claude.com/claude-code), el agente de programación de Anthropic. Lo contamos porque es parte de lo que enseña este repositorio: hasta dónde se llega en un día con esa forma de trabajar, y qué hay que vigilar.
+En un día y una noche, del 23 al 24 de diciembre de 2026, con [Claude Code](https://claude.com/claude-code), el agente de programación de Anthropic. Lo contamos porque es parte de lo que enseña este repositorio: hasta dónde se llega en un día y una noche con esa forma de trabajar, y qué hay que vigilar.
 
 ## Quién hizo qué
 
@@ -16,7 +16,7 @@ Un agente que programa deprisa también se equivoca deprisa, y lo cuenta con la 
 
 1. **Ninguna cifra se copia a mano.** Las tablas y las figuras salen de los ficheros de medidas, y una prueba falla si dicen otra cosa.
 2. **Quien mide no es quien construye.** Los exámenes se repitieron en otra máquina, con el código recompilado, y los entrenamientos de tres de las cuatro, desde cero y varias veces. Así se supo que la de la página que anda es la mejor de cuatro tiradas.
-3. **Antes de decir que algo hace falta, se pone en su lugar lo mejor que se pueda hacer sin ello, y se afina tanto como lo propio.** Así cayeron cuatro frases que ya estaban escritas: que la fuerza bruta no gana ninguna partida, que los mensajes entre las piezas eran imprescindibles, que para andar hacía falta una red y que nuestro entrenador iba cinco veces más rápido que PyTorch.
+3. **Antes de decir que algo hace falta, se pone en su lugar lo mejor que se pueda hacer sin ello, y se afina tanto como lo propio.** Así cayeron cuatro frases que ya estaban escritas: que la fuerza bruta no gana ninguna partida, que los mensajes entre las piezas eran imprescindibles, que para andar, o para levantarse, hacía falta una red y que nuestro entrenador iba cinco veces más rápido que PyTorch.
 4. **Lo que sale mal se guarda.** Los entrenamientos tirados tienen su registro, y [Lo que salió mal](LO-QUE-SALIO-MAL.md) explica los que más enseñaron.
 
 ## Lo que costó

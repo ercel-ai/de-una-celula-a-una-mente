@@ -5,25 +5,31 @@
 import fs from 'node:fs';
 import { datos, ruta } from '../pruebas/comun.mjs';
 
-const { corrige, nuevos } = JSON.parse(fs.readFileSync(ruta('herramientas/cuaderno.json'), 'utf8'));
+const { corrige, nuevos, dudas = [] } = JSON.parse(fs.readFileSync(ruta('herramientas/cuaderno.json'), 'utf8'));
 const C = datos('cuaderno', 'web/datos-cuaderno.js');
 const redondea = (x, n) => +x.toFixed(n);
 
-// Cómo se lee una línea de cada registro: [minuto, valor].
+// Cómo se lee una línea de cada registro: [minuto, valor]. «antes» es el minuto de la última línea que lo dice.
 const LEE = {
   crece: (l) => /^\d+ perdida/.test(l) && [+l.match(/([\d.]+)m\s*$/)[1], +l.match(/semilla ([\d.]+)/)[1]],
   cuerpo: (l) => / 5:/.test(l) && [+l.match(/min ([\d.]+)/)[1], Math.round(100 * l.match(/ 5:(-?[\d.]+)/)[1])],
   decide: (l) => /^[\d.]+m paso/.test(l) && [parseFloat(l), redondea(100 * l.match(/caza ([\d.]+)/)[1], 1)],
+  dibujo: (l) => /^[\d.]+m paso/.test(l) && [parseFloat(l), redondea(100 * l.replace(/ nota .*/, '').match(/([\d.]+)\s*$/)[1], 1)],
+  examen: (l, minuto) => /VAL ciego/.test(l) && [minuto, redondea(100 * l.match(/acierta ([\d.]+)/)[1], 1)],
+  maestro: (l) => /propias: corr/.test(l) && [redondea(l.match(/(\d+)s\s*$/)[1] / 60, 1), +l.match(/propias: corr ([\d.]+)/)[1]],
 };
 const MIDE = {
   crece: ['error al dibujar desde una célula', 'bajo'],
   cuerpo: ['% de la velocidad pedida, con 5 patas', 'alto'],
   decide: ['de cada 100 partidas contra sí misma, cuántas acaban en caza', 'alto'],
+  dibujo: ['aciertos de cada 100 mientras practica', 'alto'],
+  examen: ['aciertos de cada 100, con dibujos que no entrena', 'alto'],
+  maestro: ['cuánto se parecen sus notas a las de los revisores (1 sería del todo)', 'alto'],
 };
 const repartidas = (a, n) =>
   a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.round((i * (a.length - 1)) / (n - 1))]);
 
-function entrada({ ia, id, ini = null, entre, papel, frase, registros, seccion }) {
+function entrada({ ia, id, ini = null, entre, papel, frase, registros, seccion, dura: aMano, lee = ia }) {
   // Una receta de varias fases es una sola curva: cada fase empieza donde acabó la anterior.
   const puntos = [];
   const lineas = [];
@@ -33,20 +39,24 @@ function entrada({ ia, id, ini = null, entre, papel, frase, registros, seccion }
     if (seccion) texto = texto.slice(texto.indexOf(seccion));
     let ultimo = 0;
     let base = antes;
+    let minuto = 0;
+    let previa = '';
     for (const l of texto.split('\n')) {
-      const p = LEE[ia](l);
+      if (/^[\d.]+m paso/.test(l)) [minuto, previa] = [parseFloat(l), l];
+      const p = LEE[lee](l, minuto);
       if (!p) continue;
       if (p[0] < ultimo) base += ultimo; // otra fase dentro del mismo fichero
       ultimo = p[0];
       antes = base + p[0];
       puntos.push([redondea(antes, 1), p[1]]);
-      lineas.push(l);
+      lineas.push(lee === 'examen' ? `${previa}\n${l}` : l);
     }
   }
   const p = repartidas(puntos, 40);
   const inicio = ini && redondea((Date.parse(ini) - Date.parse(C.horaCero)) / 6e4, 2);
-  const dura = redondea(antes, 1);
-  const [mide, mejor] = MIDE[ia];
+  // si al registro le falta una fase o su reloj cuenta pasos, la duración va a mano en cuaderno.json
+  const dura = aMano ?? redondea(antes, 1);
+  const [mide, mejor] = MIDE[lee];
   return {
     ...{ ia, id, ini: inicio, fin: ini && redondea(inicio + dura, 2), dura, sirvio: papel !== 'tirado', papel, frase },
     ...{ mide, mejor, x: p.map((q) => q[0]), y: p.map((q) => q[1]) },
@@ -65,6 +75,8 @@ for (const { ia, id, ...cambio } of corrige) {
 const ids = new Set(nuevos.map((e) => `${e.ia}/${e.id}`));
 const todos = [...C.entrenamientos.filter((e) => !ids.has(`${e.ia}/${e.id}`)), ...nuevos.map(entrada)];
 C.entrenamientos = ['crece', 'cuerpo', 'dibujo', 'decide'].flatMap((ia) => todos.filter((e) => e.ia === ia));
+
+C.dudas = [...new Set([...C.dudas, ...dudas])];
 
 const suma = (l) => redondea(l.reduce((a, e) => a + e.dura, 0), 1);
 const papeles = ['obra', 'control', 'tirado'];

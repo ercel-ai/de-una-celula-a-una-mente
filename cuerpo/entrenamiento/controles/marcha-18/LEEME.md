@@ -1,12 +1,14 @@
 # Una marcha escrita a mano, con el mismo examen que la red
 
-Es el mejor sustituto barato que se nos ha ocurrido para la que anda: una onda por pata y 18 números, sin red ni memoria (`marcha.h`). Los números los encuentra una búsqueda por evolución en la misma física (`busca.cpp`), de 4 a 13 minutos en cuatro núcleos. Hay tres, y una cuarta prestada:
+Es el mejor sustituto barato que se nos ha ocurrido para la que anda: una onda por pata y 18 números, sin red ni memoria (`marcha.h`). Los números los encuentra una búsqueda por evolución en la misma física (`busca.cpp`), de 4 a 13 minutos en cuatro núcleos:
 
 | Marcha | Qué practicó |
 |---|---|
 | `sana.h` | entera y en llano |
 | `completa.h` | además, con una pata recién perdida y en cuestas |
 | `erguida.h` | lo mismo que `completa`, y le cuesta puntos ir arrastrándose |
+| `levanta.h` | lo mismo que `erguida`, y además empezando volcada |
+| `relevo.h` | son dos: `erguida` y otros 18 números que solo mandan mientras el cuerpo está vencido más de 60 grados, y que practicaron eso |
 | `volcada.h` | entera, con una pata recién perdida y empezando volcada. Son los 13 números de [`../marcha-a-mano/`](../marcha-a-mano/LEEME.md), con los otros cinco a cero |
 
 `examina.sh` le pasa el mismo examen que a la red: el mismo motor, los mismos 192 cuerpos por caso y el mismo `datos.mjs`. Solo cambia quién manda en los músculos. Los resultados, cuerpo a cuerpo, en `medidas/`. La tabla, en [Resultados](../../../../docs/RESULTADOS.md#la-que-anda).
@@ -14,13 +16,18 @@ Es el mejor sustituto barato que se nos ha ocurrido para la que anda: una onda p
 ```
 clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -Wno-everything -I../.. busca.cpp -o busca
 ./busca erguida 250 1 > erguida.h
-./examina.sh erguida        # erguida.json, igual que medidas/erguida.json
+./busca relevo 400 1 > relevo.h      # usa la erguida.h que haya
+./examina.sh relevo                  # relevo.json, igual que medidas/relevo.json
 ```
 
-**Lo que dice.** Para andar no hace falta una red. La marcha erguida va más deprisa que ella en llano, sin una pata y en cuestas.
+**Lo que dice.** Para andar no hace falta una red, y para levantarse, tampoco. Las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan 189 de 192 veces; la red, 184 ([`../volcada/`](../volcada/LEEME.md)).
 
 **Lo que se le da y la red no tiene.** Un reloj común a todas las patas, el rumbo en cada una y la lista de las que faltan. A la red, el rumbo solo se le da al centro, y ninguna pieza sabe más que lo suyo y lo que le cuentan las que toca.
 
-**Lo que no hace ninguna.** Levantarse si empieza volcada. La que lo practicó, y perdía puntos por no ir derecha, avanza a 0,82 metros por segundo, pero de espaldas: pasa por el suelo el 87,6 % del tiempo, y la red el 2,5 %. Y, claro, tampoco vuelven a montarse.
+**Lo que una sola no consigue.** Con 18 números, la que practicó de todo se levanta 171 veces, pero se atasca en las cuestas: en colinas casi se paran 167 de 192. Buscada otra vez con otra semilla, 168 y 163. Y si solo practica levantarse, 150.
 
-En [`../marcha-a-mano/`](../marcha-a-mano/LEEME.md) hay otra más sencilla, de 13 números, que es la que cita la página. Salió de otra búsqueda y dice lo mismo.
+**Lo que no se ajustó.** Los 60 grados se fijaron antes de medir y no se han tocado. Con otra semilla, el relevo se levanta 188 veces. Turnando la erguida con marchas buscadas sin relevo (las dos semillas de `levanta` y la que solo practica levantarse), 158, 163 y 126. Los cuerpos con los que se elige cada marcha no son los del examen.
+
+**Lo que no se ha intentado.** Que una marcha a mano vuelva a montarse después de soltar las patas.
+
+En [`../marcha-a-mano/`](../marcha-a-mano/LEEME.md) hay otra más sencilla, de 13 números, que salió de otra búsqueda. Anda igual de deprisa, pero si empieza volcada va de espaldas.

@@ -2,7 +2,11 @@
 //   ./busca sana 300 1 > sana.h           solo ha practicado entera y en llano
 //   ./busca completa 250 1 > completa.h   además, con una pata recién perdida y en cuestas
 //   ./busca erguida 250 1 > erguida.h     lo mismo que completa, y le cuesta puntos ir arrastrándose
+//   ./busca levanta 250 1 > levanta.h     lo mismo que erguida, y además empezando volcada
+//   ./busca sololevanta 400 1 > sololevanta.h   solo empezando volcada, y le cuesta puntos ir arrastrándose
+//   ./busca relevo 400 1 > relevo.h       los 18 números que mandan mientras está volcada; de pie manda erguida.h
 #include "marcha.h"
+#include "erguida.h"
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +14,7 @@
 #include <thread>
 #include <vector>
 struct Gen { float p[NPAR]; };
-enum Caso { LLANO, UNA_MENOS, CUESTAS };
+enum Caso { LLANO, UNA_MENOS, CUESTAS, VOLCADA };
 static Suelos llano, cuestas;
 static Mando mando{0, 0, 0, 0};
 static void prepara(Mundo &m, int L, uint64_t sem, Caso caso) {
@@ -36,7 +40,13 @@ static void prepara(Mundo &m, int L, uint64_t sem, Caso caso) {
     V3 n;
     vf h;
     m.c.suelo(v3(F(x), F(y), F(0)), h, n);
-    ponq(m.c.q[0], k, {0, 0, 0, 1});
+    q4 q{0, 0, 0, 1};
+    if (caso == VOLCADA) { // en cualquier postura, sorteada como en la práctica de la red (Mundo::nace)
+      q = {u.n(), u.n(), u.n(), u.n()};
+      float n = 1 / sqrtf(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+      q = {q.x * n, q.y * n, q.z * n, q.w * n};
+    }
+    ponq(m.c.q[0], k, q);
     pon3(m.c.p[0], k, x, y, h[k] + .6f);
     pon3(m.c.v[0], k, 0, 0, 0);
     pon3(m.c.w[0], k, 0, 0, 0);
@@ -48,6 +58,7 @@ static void prepara(Mundo &m, int L, uint64_t sem, Caso caso) {
   }
 }
 // Metros por segundo hacia la meta, cuánto va derecha y qué parte del rato va por el suelo (la misma cuenta que «caida» en datos.mjs).
+static bool relevo;
 static void anda(const Gen &g, int L, uint64_t sem, Caso caso, float *v, float *pie, float *cae) {
   alignas(64) static thread_local Mundo m;
   prepara(m, L, sem, caso);
@@ -60,7 +71,11 @@ static void anda(const Gen &g, int L, uint64_t sem, Caso caso, float *v, float *
     if (t == 120 && caso == UNA_MENOS)
       for (int k = 0; k < W; k++) m.c.att[1 + (int)((sem + k) % L) * SEG][k] = 0;
     if (t == desde) x0 = m.c.p[0].x;
-    marcha(m, g.p, t * DT, a);
+    if (relevo) {
+      float dos[2][NPAR];
+      memcpy(dos[0], MARCHA, sizeof MARCHA), memcpy(dos[1], g.p, sizeof g.p);
+      marcha(m, dos, t * DT, a);
+    } else marcha(m, g.p, t * DT, a);
     m.actua(a);
     m.fisica();
     if (t >= desde) {
@@ -78,21 +93,27 @@ static void anda(const Gen &g, int L, uint64_t sem, Caso caso, float *v, float *
     cae[k] = bajo[k] / 300;
   }
 }
-static bool completa, erguida;
+static bool erguida;
+static std::vector<Caso> casos;
 static float nota(const Gen &g, int lotes, uint64_t sem) {
   float s = 0;
   int n = 0;
   for (int l = 0; l < lotes; l++)
-    for (int c = 0; c < (completa ? 3 : 1); c++) {
+    for (Caso c : casos) {
       float v[W], pie[W], cae[W];
-      anda(g, 5, sem + l, (Caso)c, v, pie, cae);
+      anda(g, 5, sem + l, c, v, pie, cae);
       for (int k = 0; k < W; k++) s += 1 - fabsf(std::max(-1.f, v[k]) - 1) - .2f * (1 - pie[k]) - (erguida ? cae[k] : 0), n++;
     }
   return s / n;
 }
 int main(int n, char **a) {
-  erguida = !strcmp(a[1], "erguida");
-  completa = erguida || !strcmp(a[1], "completa");
+  const bool levanta = !strcmp(a[1], "levanta"), solo = !strcmp(a[1], "sololevanta");
+  relevo = !strcmp(a[1], "relevo");
+  erguida = levanta || solo || relevo || !strcmp(a[1], "erguida");
+  if (solo || relevo) casos = {VOLCADA};
+  else if (!strcmp(a[1], "sana")) casos = {LLANO};
+  else casos = {LLANO, UNA_MENOS, CUESTAS};
+  if (levanta) casos.push_back(VOLCADA);
   int vueltas = atoi(a[2]), H = 4, P = 64;
   Azar z{(uint64_t)atoi(a[3])};
   llano.h.assign(1, std::vector<float>(NSUELO * NSUELO, 0.f));
@@ -139,8 +160,9 @@ int main(int n, char **a) {
   // se elige con cuerpos aparte, ni los de la búsqueda ni los del examen
   auto r = evalua(buenos, 6, 500000);
   int m = std::max_element(r.begin(), r.end()) - r.begin();
-  fprintf(stderr, "elegida: %.3f en %d cuerpos aparte\n", r[m], 6 * W * (completa ? 3 : 1));
-  printf("// Lo escribe busca.cpp: ./busca %s %s %s\nstatic const float MARCHA[NPAR] = {", a[1], a[2], a[3]);
-  for (int j = 0; j < NPAR; j++) printf("%s%.4ff", j ? ", " : "", buenos[m].p[j]);
-  puts("};");
+  fprintf(stderr, "elegida: %.3f en %d cuerpos aparte\n", r[m], 6 * W * (int)casos.size());
+  auto pinta = [](const float *p) { for (int j = 0; j < NPAR; j++) printf("%s%.4ff", j ? ", " : "", p[j]); };
+  printf("// Lo escribe busca.cpp: ./busca %s %s %s\nstatic const float MARCHA%s[NPAR] = {", a[1], a[2], a[3], relevo ? "[2]" : "");
+  if (relevo) printf("{"), pinta(MARCHA), printf("},\n  {"), pinta(buenos[m].p), puts("}};");
+  else pinta(buenos[m].p), puts("};");
 }

@@ -83,5 +83,5 @@ export const repetidas = (clase) =>
   fs.readdirSync(ruta('resultados/desde-cero')).filter((d) => d.startsWith(`caza-${clase}-`)).sort().map((d) => {
     const { de, ...entrenamiento } = JSON.parse(texto(`resultados/desde-cero/${d}/entrenamiento.json`));
     const p = Object.entries(partidas(de ?? `resultados/desde-cero/${d}`));
-    return { ...entrenamiento, con: p.find(([c]) => c.endsWith(':1200'))[1], sola: p.find(([c]) => c.endsWith(':0'))[1] };
+    return { ...entrenamiento, mismosPasos: !!de, con: p.find(([c]) => c.endsWith(':1200'))[1], sola: p.find(([c]) => c.endsWith(':0'))[1] };
   });

@@ -17,6 +17,14 @@ decide/entrenamiento/web/
 dibujo/fuente/entrenador/entrenador
 dibujo/fuente/entrenador/*.bin
 entrenamiento/nca46
+entrenamiento/nca46m
+entrenamiento/placas/P/
+entrenamiento/placas/*.png
+entrenamiento/placas/ncap
+entrenamiento/placas/mide_placas
+entrenamiento/examen/recien-herida
+entrenamiento/examen/recien-herida.cpp
+entrenamiento/examen/base.csv
 entrenamiento/comprueba
 entrenamiento/examen/examen
 entrenamiento/examen/_caso.bin

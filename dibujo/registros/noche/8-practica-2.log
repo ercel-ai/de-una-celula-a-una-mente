@@ -1,0 +1,82 @@
+otros 611229
+dibujos 20208529 20208529
+números 4428044
+0.0m paso 1 dib 0k 1351/s fich/s 42336 lr 0.01 | 5.003 -nan 0.133 2.504 2.366 -nan nota 0.174
+1.0m paso 398 dib 98k 1632/s fich/s 60453 lr 0.98 | 6.664 -nan 0.213 3.320 3.132 -nan nota 0.143
+2.0m paso 629 dib 154k 1272/s fich/s 47840 lr 0.97 | 6.710 -nan 0.216 3.341 3.154 -nan nota 0.149
+3.0m paso 772 dib 190k 1048/s fich/s 39072 lr 0.95 | 6.726 -nan 0.216 3.347 3.162 -nan nota 0.150
+4.0m paso 992 dib 242k 1005/s fich/s 37726 lr 0.94 | 6.706 -nan 0.215 3.337 3.154 -nan nota 0.146
+   VAL ciego 6.6660 clase 2.174 acierta 0.476 | dicho 6.6628 
+5.0m paso 1137 dib 277k 920/s fich/s 34614 lr 0.92 | 6.699 -nan 0.213 3.335 3.150 -nan nota 0.147
+6.0m paso 1498 dib 365k 1012/s fich/s 37962 lr 0.91 | 6.753 -nan 0.219 3.358 3.176 -nan nota 0.149
+7.0m paso 1917 dib 468k 1111/s fich/s 41672 lr 0.89 | 6.713 -nan 0.214 3.344 3.155 -nan nota 0.143
+8.0m paso 2338 dib 571k 1186/s fich/s 44518 lr 0.88 | 6.756 -nan 0.217 3.363 3.177 -nan nota 0.146
+9.0m paso 2749 dib 672k 1241/s fich/s 46472 lr 0.86 | 6.717 -nan 0.213 3.347 3.157 -nan nota 0.138
+   VAL ciego 6.6521 clase 2.126 acierta 0.488 | dicho 6.6475 
+10.0m paso 3149 dib 769k 1278/s fich/s 47903 lr 0.85 | 6.707 -nan 0.213 3.339 3.155 -nan nota 0.141
+11.0m paso 3553 dib 865k 1308/s fich/s 49230 lr 0.83 | 6.709 -nan 0.213 3.343 3.154 -nan nota 0.136
+12.0m paso 3918 dib 956k 1325/s fich/s 49782 lr 0.81 | 6.754 -nan 0.214 3.365 3.175 -nan nota 0.138
+13.0m paso 4316 dib 1052k 1346/s fich/s 50535 lr 0.80 | 6.719 -nan 0.214 3.347 3.158 -nan nota 0.142
+14.0m paso 4709 dib 1147k 1363/s fich/s 51207 lr 0.78 | 6.712 -nan 0.213 3.343 3.156 -nan nota 0.136
+   VAL ciego 6.6428 clase 2.090 acierta 0.496 | dicho 6.6401 
+15.0m paso 5018 dib 1223k 1356/s fich/s 50939 lr 0.77 | 6.662 -nan 0.212 3.319 3.132 -nan nota 0.131
+16.0m paso 5417 dib 1318k 1370/s fich/s 51529 lr 0.75 | 6.664 -nan 0.212 3.322 3.130 -nan nota 0.132
+17.0m paso 5818 dib 1418k 1388/s fich/s 52081 lr 0.74 | 6.699 -nan 0.212 3.339 3.149 -nan nota 0.130
+18.0m paso 6242 dib 1521k 1406/s fich/s 52780 lr 0.72 | 6.717 -nan 0.211 3.350 3.157 -nan nota 0.127
+19.0m paso 6640 dib 1619k 1417/s fich/s 53220 lr 0.71 | 6.677 -nan 0.211 3.330 3.136 -nan nota 0.125
+   VAL ciego 6.6342 clase 2.095 acierta 0.492 | dicho 6.6288 
+20.0m paso 7033 dib 1715k 1427/s fich/s 53556 lr 0.69 | 6.712 -nan 0.213 3.345 3.154 -nan nota 0.130
+21.0m paso 7420 dib 1808k 1432/s fich/s 53807 lr 0.68 | 6.677 -nan 0.210 3.330 3.136 -nan nota 0.131
+22.0m paso 7790 dib 1900k 1437/s fich/s 53872 lr 0.66 | 6.714 -nan 0.214 3.346 3.154 -nan nota 0.128
+23.0m paso 8121 dib 1978k 1431/s fich/s 53696 lr 0.65 | 6.635 -nan 0.209 3.314 3.112 -nan nota 0.123
+24.0m paso 8469 dib 2063k 1430/s fich/s 53638 lr 0.63 | 6.691 -nan 0.211 3.338 3.142 -nan nota 0.123
+   VAL ciego 6.6300 clase 2.085 acierta 0.497 | dicho 6.6249 
+25.0m paso 8644 dib 2107k 1402/s fich/s 52559 lr 0.61 | 6.683 -nan 0.212 3.332 3.138 -nan nota 0.122
+26.1m paso 8812 dib 2146k 1373/s fich/s 51533 lr 0.60 | 6.653 -nan 0.209 3.316 3.128 -nan nota 0.124
+27.1m paso 9117 dib 2222k 1369/s fich/s 51333 lr 0.58 | 6.692 -nan 0.211 3.336 3.145 -nan nota 0.128
+28.1m paso 9492 dib 2315k 1376/s fich/s 51518 lr 0.57 | 6.669 -nan 0.211 3.328 3.130 -nan nota 0.126
+29.1m paso 9871 dib 2406k 1380/s fich/s 51765 lr 0.55 | 6.636 -nan 0.209 3.312 3.115 -nan nota 0.121
+   VAL ciego 6.6233 clase 2.072 acierta 0.499 | dicho 6.6165 
+30.1m paso 10245 dib 2497k 1385/s fich/s 51933 lr 0.54 | 6.651 -nan 0.211 3.318 3.122 -nan nota 0.120
+31.1m paso 10639 dib 2591k 1390/s fich/s 52185 lr 0.52 | 6.630 -nan 0.208 3.309 3.112 -nan nota 0.121
+32.1m paso 11004 dib 2682k 1394/s fich/s 52297 lr 0.51 | 6.648 -nan 0.209 3.317 3.122 -nan nota 0.124
+33.1m paso 11378 dib 2774k 1398/s fich/s 52452 lr 0.49 | 6.676 -nan 0.210 3.331 3.135 -nan nota 0.123
+34.1m paso 11752 dib 2867k 1403/s fich/s 52617 lr 0.48 | 6.685 -nan 0.210 3.336 3.140 -nan nota 0.124
+   VAL ciego 6.6155 clase 2.046 acierta 0.506 | dicho 6.6092 
+35.1m paso 12134 dib 2957k 1406/s fich/s 52789 lr 0.46 | 6.640 -nan 0.206 3.316 3.118 -nan nota 0.119
+36.1m paso 12517 dib 3053k 1411/s fich/s 52934 lr 0.45 | 6.672 -nan 0.209 3.332 3.131 -nan nota 0.118
+37.1m paso 12906 dib 3149k 1416/s fich/s 53112 lr 0.43 | 6.706 -nan 0.209 3.348 3.149 -nan nota 0.117
+38.1m paso 13291 dib 3240k 1419/s fich/s 53267 lr 0.41 | 6.630 -nan 0.209 3.314 3.108 -nan nota 0.120
+39.1m paso 13684 dib 3339k 1424/s fich/s 53447 lr 0.40 | 6.696 -nan 0.207 3.344 3.144 -nan nota 0.112
+   VAL ciego 6.6077 clase 2.027 acierta 0.507 | dicho 6.6031 
+40.1m paso 14067 dib 3430k 1427/s fich/s 53567 lr 0.38 | 6.653 -nan 0.208 3.324 3.121 -nan nota 0.116
+41.1m paso 14458 dib 3525k 1431/s fich/s 53717 lr 0.37 | 6.629 -nan 0.208 3.312 3.110 -nan nota 0.112
+42.1m paso 14837 dib 3616k 1432/s fich/s 53814 lr 0.35 | 6.585 -nan 0.205 3.289 3.090 -nan nota 0.110
+43.1m paso 15222 dib 3712k 1436/s fich/s 53932 lr 0.34 | 6.660 -nan 0.209 3.328 3.123 -nan nota 0.115
+44.1m paso 15605 dib 3804k 1438/s fich/s 54045 lr 0.32 | 6.630 -nan 0.204 3.316 3.111 -nan nota 0.113
+   VAL ciego 6.6033 clase 2.017 acierta 0.507 | dicho 6.5953 
+45.1m paso 15957 dib 3890k 1438/s fich/s 54055 lr 0.31 | 6.608 -nan 0.204 3.306 3.098 -nan nota 0.108
+46.1m paso 16324 dib 3981k 1440/s fich/s 54093 lr 0.29 | 6.627 -nan 0.206 3.313 3.108 -nan nota 0.108
+47.1m paso 16709 dib 4073k 1442/s fich/s 54195 lr 0.28 | 6.613 -nan 0.206 3.306 3.102 -nan nota 0.110
+48.1m paso 17095 dib 4169k 1445/s fich/s 54287 lr 0.26 | 6.653 -nan 0.210 3.323 3.121 -nan nota 0.113
+49.1m paso 17473 dib 4260k 1446/s fich/s 54368 lr 0.24 | 6.593 -nan 0.204 3.300 3.089 -nan nota 0.106
+   VAL ciego 6.5980 clase 2.020 acierta 0.509 | dicho 6.5889 
+50.1m paso 17858 dib 4354k 1449/s fich/s 54462 lr 0.23 | 6.635 -nan 0.202 3.321 3.112 -nan nota 0.108
+51.1m paso 18253 dib 4451k 1452/s fich/s 54588 lr 0.21 | 6.616 -nan 0.206 3.308 3.102 -nan nota 0.109
+52.1m paso 18636 dib 4543k 1454/s fich/s 54659 lr 0.20 | 6.607 -nan 0.203 3.308 3.096 -nan nota 0.105
+53.1m paso 19019 dib 4635k 1455/s fich/s 54723 lr 0.18 | 6.592 -nan 0.202 3.300 3.090 -nan nota 0.105
+54.1m paso 19405 dib 4731k 1458/s fich/s 54798 lr 0.17 | 6.587 -nan 0.203 3.297 3.086 -nan nota 0.103
+   VAL ciego 6.5921 clase 2.012 acierta 0.511 | dicho 6.5848 
+55.1m paso 19764 dib 4817k 1457/s fich/s 54787 lr 0.15 | 6.623 -nan 0.206 3.313 3.104 -nan nota 0.105
+56.1m paso 20138 dib 4910k 1459/s fich/s 54835 lr 0.14 | 6.601 -nan 0.203 3.305 3.094 -nan nota 0.100
+57.1m paso 20443 dib 4983k 1455/s fich/s 54685 lr 0.12 | 6.559 -nan 0.201 3.285 3.072 -nan nota 0.099
+58.1m paso 20772 dib 5063k 1453/s fich/s 54595 lr 0.11 | 6.604 -nan 0.202 3.309 3.094 -nan nota 0.099
+59.1m paso 21129 dib 5149k 1452/s fich/s 54576 lr 0.09 | 6.616 -nan 0.203 3.314 3.099 -nan nota 0.097
+   VAL ciego 6.5888 clase 2.005 acierta 0.512 | dicho 6.5814 
+60.1m paso 21422 dib 5221k 1448/s fich/s 54408 lr 0.08 | 6.569 -nan 0.201 3.291 3.076 -nan nota 0.096
+61.1m paso 21684 dib 5285k 1442/s fich/s 54155 lr 0.06 | 6.609 -nan 0.204 3.309 3.097 -nan nota 0.097
+62.1m paso 22029 dib 5370k 1441/s fich/s 54139 lr 0.04 | 6.609 -nan 0.202 3.312 3.096 -nan nota 0.097
+63.1m paso 22350 dib 5449k 1439/s fich/s 54059 lr 0.03 | 6.612 -nan 0.202 3.313 3.098 -nan nota 0.096
+64.1m paso 22667 dib 5526k 1437/s fich/s 53973 lr 0.01 | 6.579 -nan 0.201 3.297 3.081 -nan nota 0.095
+FIN VAL ciego 6.5869 clase 1.998 acierta 0.513 | dicho 6.5787 22887 5580500
+fases (s): generar 3.4, red 3152.5, espera 438.5, suma 63.5, optimizador 226.4, espera 8.1 | 209622726 fichas en 3900.8 s
