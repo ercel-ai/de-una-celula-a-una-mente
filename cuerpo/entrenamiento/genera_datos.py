@@ -49,6 +49,8 @@ cj=lambda n:(MO(n)['total']-MO(n)['bien'])
 # las otras tres redes, entrenadas desde cero, y quién se levanta si empieza volcada (controles/volcada/mide.sh)
 AQUI=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/';abre=lambda f:__import__('json').load(open(AQUI+f))
 OTRAS=[abre('../../resultados/desde-cero/anda-%d/examen.json'%i) for i in (1,2,3)];LEV=abre('controles/volcada/medidas.json');ER=abre('controles/marcha-18/medidas/relevo.json');VA,PIE=.5,.9
+PATA=abre('controles/montarse/medidas/pata-desmontada.json');RAROS=abre('libre/raros.json');POCAS=abre('libre/pocas-patas.json')
+AHORA=lambda n:'Con las ayudas. En la obra, con el motor de ahora: %s segundos de mediana, y la peor, %s.'%tuple(es(abre('libre/montaje/%s-con-ayuda.json'%n)[k],1) for k in ('mediana','max'))
 de_pie=lambda q:sum(v>=VA and p>=PIE for v,p in zip(LEV[q]['velocidad'],LEV[q]['de_pie']))
 lista=lambda l:', '.join(map(str,l[:-1]))+' y '+str(l[-1])
 assert not pp('sorteados_quita1') and de_pie('red')>max(de_pie('repetida_%d'%i) for i in (1,2,3))
@@ -58,7 +60,8 @@ falla=[dict(t='Con dos patas menos, %d de %d casi se paran.'%(pp('sorteados_quit
   dict(t='Sin nada de azar en los gestos va más despacio: %s m/s en vez de %s. Con las rodillas cruzadas y tras practicar, %s en vez de %s, y %d de %d casi se paran.'%(mm('sorteados_seco'),mm('sorteados_5'),mm('sorteados_cruz2seco'),mm('sorteados_cruz2'),pp('sorteados_cruz2seco'),N)),
   dict(t='La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a %s m/s, y recién perdida una pata casi se paran %s de %d; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan %s de %d (esta, %d).'%(
    lista([mm('sorteados_5',d) for d in OTRAS]),lista([pp('sorteados_quita1',d) for d in OTRAS]),N,lista([de_pie('repetida_%d'%i) for i in (1,2,3)]),N,de_pie('red'))),
-  dict(t='Andar y levantarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a %s m/s (esta, %s) y se levantan %d de %d (esta, %d). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.'%(mm('sorteados_5',ER),mm('sorteados_5'),de_pie('marcha_relevo'),N,de_pie('red'))),
+  dict(t='Andar, levantarse y volver a montarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a %s m/s (esta, %s) y se levantan %d de %d (esta, %d). Con otra fórmula para las patas sueltas se vuelven a montar %d de 100 veces, en %s segundos de mediana (esta, %s). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.'%(mm('sorteados_5',ER),mm('sorteados_5'),de_pie('marcha_relevo'),N,de_pie('red'),PATA['bien'],es(PATA['mediana'],1),es(MO('arma_sola')['mediana'],1))),
+  dict(t='Con las cinco patas al mismo lado no anda: %d de %d. Con una del revés, %d. Y con tres patas, aunque las practicó, solo %d van de pie y a medio metro por segundo o más; con cuatro, %d.'%(RAROS['lado']['con']['bien'],N,RAROS['reves']['con']['bien'],POCAS['tresPatas']['con']['bien'],POCAS['cuatroPatas']['con']['bien'])),
   dict(t='Si el cuerpo se va y no espera a su pata, %d de 100 no lo alcanzan en 40 segundos.'%cj('lejos'))]
 if pp('sorteados_quita1'): falla.append(dict(t='Recién perdida una pata, %d de %d casi se paran.'%(pp('sorteados_quita1'),N)))
 if cj('arma_sola'): falla.append(dict(t='Desmontada entera y sin ninguna ayuda, %d de 100 no se rehacen en 30 segundos.'%cj('arma_sola')))
@@ -86,16 +89,16 @@ D=dict(frase='Aprende a andar y se vuelve a montar.',
    monta('Lo mismo, con los mensajes cortados','vuelta_mudo_sola','Sin ayudas. La misma red, sin mensajes entre piezas desde que se le arranca.',5),
    monta('Lo mismo, con la red de esa pata apagada','vuelta_off_sola','Sin ayudas. La pata no se mueve: es el cuerpo el que va a buscarla.',5),
    monta('Si el cuerpo se va y no la espera, la pata lo alcanza','lejos','Con las ayudas de la pieza. La luz está tan lejos que el cuerpo no para de andar.',5),
-   monta('Desmontada entera, con las ayudas de la pieza','arma','Lo que se ve en la obra.',2.4),
+   monta('Desmontada entera, con las ayudas de la pieza','arma',AHORA('cinco-patas'),2.4),
    monta('Con las ayudas y los mensajes cortados','arma_mudo','',2.4),
    monta('Con las ayudas y la red de las patas apagada','arma_off','',2.4),
-   monta('Le arrancan una pata, con las ayudas de la pieza','vuelta','Lo que se ve en la obra.',5),
+   monta('Le arrancan una pata, con las ayudas de la pieza','vuelta',AHORA('cinco-patas-arrancada'),5),
    monta('Una pata, con las ayudas y los mensajes cortados','vuelta_mudo','',5),
    monta('Una pata, con las ayudas y su red apagada','vuelta_off','',5)],
   pasos=dict(que='En un solo cuerpo, qué patas pisan, 30 veces por segundo durante 5 segundos',antes=pa['pasos']['antes'],despues=pa['pasos']['despues'],quitada=pa['pasos']['quitada'])),
  falla=falla,
  coste=dict(minutos=round(MIN),minutosExtra=round(MC,1),nucleos=4,nota=FA['notaCoste'],maquina='cuatro núcleos de un procesador de servidor, sin tarjeta gráfica',numeros=8690,kb=17,multiplicaciones=dict(porCriatura=round(cuenta['porCriatura']),red=round(cuenta['red']),resto=round(cuenta['resto']),fisica=round(cuenta['resto']),que='por decisión de una criatura de 5 patas, 30 decisiones por segundo; contadas una a una. «fisica» incluye también los sentidos y la memoria de cada pieza')),
- fuentes=['Repetir la misma red en cada pieza del cuerpo: Pathak y otros (NeurIPS 2019) y Huang, Mordatch y Pathak (ICML 2020), que ya vieron que así anda en cuerpos que no practicó.','Hablar solo con los vecinos: Mordvintsev y otros (Distill, 2020).','El método de aprendizaje, PPO, que prueba, puntúa y corrige la red a pasos cortos: Schulman y otros (2017). Con muchas copias a la vez: Rudin y otros (2021).','Imitar a una red que sabe más para aprender a arreglarse con menos: Lee y otros (Science Robotics, 2020).','La física: pasos pequeños de Macklin y otros (2019) y uniones blandas de Erin Catto (2024).','Los datos: medidos con datos.mjs, montaje.mjs y cuentas/cuenta.sh, en entrenamiento/, sobre el mismo motor que corre en la página. Registros en entrenamiento/registros/.'])
+ fuentes=['Repetir la misma red en cada pieza del cuerpo: Pathak y otros (NeurIPS 2019) y Huang, Mordatch y Pathak (ICML 2020), que ya vieron que así anda en cuerpos que no practicó.','Hablar solo con los vecinos: Mordvintsev y otros (Distill, 2020).','El método de aprendizaje, PPO, que prueba, puntúa y corrige la red a pasos cortos: Schulman y otros (2017). Con muchas copias a la vez: Rudin y otros (2021).','Imitar a una red que sabe más para aprender a arreglarse con menos: Lee y otros (Science Robotics, 2020).','La física: pasos pequeños de Macklin y otros (2019) y uniones blandas de Erin Catto (2024).','Los datos: medidos con datos.mjs, montaje.mjs y cuentas/cuenta.sh, en entrenamiento/, sobre el motor que mueve a la manada en la página. Los de cuerpos que nunca practicó, con libre/mide.mjs y libre/montaje.mjs, sobre el que mueve a la criatura que se toca. Registros en entrenamiento/registros/.'])
 # lo que se levanta y lo que aguanta recién perdida una pata, cuerpo a cuerpo, para los interruptores de la página
 UNA=abre('controles/marcha-a-mano/red-sin-una-pata.json');TRES=lambda k:'sorteados_'+k if 'sorteados_'+k in ER else 'suelo_'+k
 D['volcada']=dict(umbral=VA,pie=PIE,que='Empieza volcada, de lado o boca abajo: 6 segundos para levantarse y arrancar, y se mide durante 10. Aprueba si va a medio metro por segundo o más y está de pie nueve de cada diez instantes. %d cuerpos sorteados; se les pide 1 metro por segundo'%N,

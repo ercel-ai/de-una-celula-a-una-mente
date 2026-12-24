@@ -1240,6 +1240,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
       }
       const D = quieto ? 0.6 : 2.6;
       B = B && B.n ? B : null;
+      punta(n, B);
       A = A && A.n ? A : B;
       const nada = { n: 0, xyr: [], tono: [] };
       cargaVuelo(A || nada, B || A || nada);
@@ -1269,6 +1270,26 @@ void main(){int i=gl_VertexID;float m=abs(w);
             }, 1500);
         }
       };
+    };
+    const punta = (n, B) => {
+      let x = innerWidth / 2,
+        y = innerHeight * 0.45;
+      if (n === 'dibujo' && B) {
+        x = -1;
+        for (let i = 0; i < B.n; i++)
+          if (B.xyr[i * 3] > x) {
+            x = B.xyr[i * 3];
+            y = B.xyr[i * 3 + 1];
+          }
+      }
+      raiz.style.setProperty('--px', x.toFixed(0) + 'px');
+      raiz.style.setProperty('--py', y.toFixed(0) + 'px');
+      if (n === 'dibujo') {
+        const h = $('papel');
+        h.style.transition = 'none';
+        h.offsetWidth;
+        h.style.transition = '';
+      }
     };
     const pasa = () => {
       if (hoja()) return;
@@ -1592,6 +1613,7 @@ void main(){int i=gl_VertexID;float m=abs(w);
         try {
           B = V.entrega();
         } catch (e) {}
+      punta(n, B && B.n ? B : null);
       cargaVuelo(X, B && B.n ? B : X);
       let t = 0;
       V.sonar.aire(1.8);

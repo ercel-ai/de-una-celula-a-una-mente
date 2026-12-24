@@ -1,0 +1,5 @@
+dosPatas    | con  0.13 parados 144 bien   0 | sin -0.01 parados 171 bien   0 | mano -0.02 parados 188 bien   0
+tresPatas   | con  0.62 parados   2 bien  52 | sin -0.00 parados 192 bien   0 | mano  0.91 parados   4 bien 170
+cuatroPatas | con  0.80 parados   0 bien 180 | sin -0.00 parados 192 bien   0 | mano  1.03 parados   0 bien 192
+cinco       | con  0.89 parados   0 bien 192 | sin -0.00 parados 192 bien   0 | mano  1.05 parados   0 bien 192
+seis        | con  0.89 parados   0 bien 192 | sin -0.01 parados 192 bien   0 | mano  1.05 parados   0 bien 192

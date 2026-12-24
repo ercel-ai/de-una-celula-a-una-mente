@@ -111,6 +111,42 @@
       ]
     },
     {
+      "ia": "crece",
+      "id": "vieja-1",
+      "papel": "tirado",
+      "frase": "Practicar con letras mucho más viejas, de hasta 2.600 pasos, para que duren. El error sube y no baja del todo.",
+      "registros": [
+        "entrenamiento/registros/intento-larga-vida/l1.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "vieja-2",
+      "papel": "tirado",
+      "frase": "Lo mismo con pasos más cortos. Se queda parado.",
+      "registros": [
+        "entrenamiento/registros/intento-larga-vida/l2.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "vieja-3",
+      "papel": "tirado",
+      "frase": "Seguir la primera 39 minutos más. Baja el error, pero en el examen crece peor y no dura más.",
+      "registros": [
+        "entrenamiento/registros/intento-larga-vida/l3.log"
+      ]
+    },
+    {
+      "ia": "crece",
+      "id": "vieja-4",
+      "papel": "tirado",
+      "frase": "Mover solo los 128 números de cada letra. Tampoco: se para.",
+      "registros": [
+        "entrenamiento/registros/intento-larga-vida/g1.log"
+      ]
+    },
+    {
       "ia": "cuerpo",
       "id": "otra-1",
       "ini": "2026-12-23T20:18:55Z",
@@ -366,6 +402,7 @@
     }
   ],
   "dudas": [
-    "dibujo/maestro-2, maestro-3 y maestro-4 van como obra: no están en la página, pero pusieron las notas con las que aprendió la que sí está."
+    "dibujo/maestro-2, maestro-3 y maestro-4 van como obra: no están en la página, pero pusieron las notas con las que aprendió la que sí está.",
+    "crece/vieja-1 a vieja-4: de estos cuatro no quedó la hora. Solo se sabe que acabaron antes de las 8:49 del 24 de diciembre, hora de España."
   ]
 }

@@ -121,7 +121,7 @@ Todas las cifras salen de los ficheros `datos.js` de cada carpeta, que son tambi
 
 ### Contra una marcha escrita a mano
 
-Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de 60 grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo 13 números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
+Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de 60 grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo 13 números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos, pero sin azar en los gestos, que a la red le ayuda y a ellas les estorba. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.
 
 | Caso | La red | Marcha erguida | Dos que se turnan | Practicó de todo | No se le pide ir erguida | De 13 números |
 |---|---|---|---|---|---|---|
@@ -172,10 +172,10 @@ La última columna engaña: la marcha de 13 números llega a esa velocidad casi 
 | Lo mismo, con los mensajes cortados | 33 de 100 | 25,7 | 38,2 | Sin ayudas. La misma red, sin mensajes entre piezas desde que se le arranca. |
 | Lo mismo, con la red de esa pata apagada | 72 de 100 | 9,5 | 38,9 | Sin ayudas. La pata no se mueve: es el cuerpo el que va a buscarla. |
 | Si el cuerpo se va y no la espera, la pata lo alcanza | 94 de 100 | 10,3 | 34,6 | Con las ayudas de la pieza. La luz está tan lejos que el cuerpo no para de andar. |
-| Desmontada entera, con las ayudas de la pieza | 100 de 100 | 7,1 | 11,3 | Lo que se ve en la obra. |
+| Desmontada entera, con las ayudas de la pieza | 100 de 100 | 7,1 | 11,3 | Con las ayudas. En la obra, con el motor de ahora: 6,5 segundos de mediana, y la peor, 9,8. |
 | Con las ayudas y los mensajes cortados | 0 de 100 |  |  |  |
 | Con las ayudas y la red de las patas apagada | 12 de 100 | 28,2 | 29,9 |  |
-| Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8 | Lo que se ve en la obra. |
+| Le arrancan una pata, con las ayudas de la pieza | 100 de 100 | 5,2 | 8 | Con las ayudas. En la obra, con el motor de ahora: 5,6 segundos de mediana, y la peor, 9,3. |
 | Una pata, con las ayudas y los mensajes cortados | 44 de 100 | 25 | 37,7 |  |
 | Una pata, con las ayudas y su red apagada | 100 de 100 | 9,1 | 13 |  |
 
@@ -186,11 +186,13 @@ Y sin red, con las dos marchas que se turnan y una fórmula de 14 números para 
 | Desmontada entera, se vuelve a montar | 100 de 100 | 9,6 | 17,5 |
 | Le arrancan una pata y la pata vuelve | 100 de 100 | 5,9 | 11,5 |
 
+A la red y a la fórmula se les suma el azar en los gestos que lleva la página, y la fórmula no practicó con él. Sin ese azar, desmontada entera, la fórmula tarda 8,3 segundos de mediana, y la red, 5,8.
+
 Así que para volver a montarse tampoco hace falta una red. La nuestra tarda menos, y no usa el reloj común que la fórmula necesita. La idea de probarlo es de un juez de IA. El programa y las medidas, en [`cuerpo/entrenamiento/controles/montarse/`](../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
 ### Cuerpos que nunca practicó
 
-Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. 192 cuerpos por fila, con medidas y roce del suelo sorteados y algo de azar en los gestos, como en la página. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes. En la fila «Todo al azar» los 192 tienen formas distintas: de uno a cuatro centros y de cuatro a doce patas, y ninguno es de los que practicó. Cada centro nota hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de 18 números, sin volver a ajustarla. Juega con ventaja: reloj común, el rumbo en cada pata y cuáles faltan.
+Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. 192 cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a 0,5 metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a 20 centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba. En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas, y ninguna es de las que practicó. A cada centro se le dice hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de 18 números, sin volver a ajustarla. Juega con ventaja: un reloj común, el rumbo en cada pata y cuántas hay. Donde hay varios centros, van unidos en una sola criatura. Una pata del revés está girada media vuelta, con la rodilla hacia abajo.
 
 | Cuerpo | La red anda | A (m/s) | Sin mensajes | La fórmula anda | A (m/s) |
 |---|---|---|---|---|---|
@@ -199,10 +201,10 @@ Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas
 | Diez patas | 192 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,03 |
 | Doce patas | 192 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,03 |
 | Cada pata de un tamaño | 190 de 192 | 0,83 | 0 de 192 | 190 de 192 | 0,96 |
-| Dos cuerpos juntos, ocho patas | 192 de 192 | 0,95 | 0 de 192 | 192 de 192 | 1,11 |
-| Tres cuerpos, nueve patas | 192 de 192 | 0,93 | 0 de 192 | 192 de 192 | 1,09 |
-| Cuatro cuerpos en fila, ocho patas | 185 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,02 |
-| Seis cuerpos en fila, doce patas | 189 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,08 |
+| Dos centros unidos, ocho patas | 192 de 192 | 0,95 | 0 de 192 | 192 de 192 | 1,11 |
+| Tres centros unidos, nueve patas | 192 de 192 | 0,93 | 0 de 192 | 192 de 192 | 1,09 |
+| Cuatro centros en fila, ocho patas | 185 de 192 | 0,78 | 0 de 192 | 192 de 192 | 1,02 |
+| Seis centros en fila, doce patas | 189 de 192 | 0,79 | 0 de 192 | 192 de 192 | 1,08 |
 | Todo al azar | 169 de 192 | 0,76 | 0 de 192 | 179 de 192 | 0,95 |
 | Seis patas, dos del revés | 156 de 192 | 0,64 | 0 de 192 | 189 de 192 | 0,87 |
 | Una pata colgada de otra | 141 de 192 | 0,71 | 0 de 192 | 169 de 192 | 0,83 |
@@ -217,9 +219,19 @@ Los sorteados, según lo raros que son:
 | Además, cada pata de un tamaño | 59 | 55 | 57 |
 | Con una pata del revés, colgada de otra o las dos cosas | 60 | 41 | 49 |
 
-Con otro sorteo, la red anda en 164 de 192, y la fórmula, en 178. La fórmula va más deprisa en todas las clases. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.
+Con otro sorteo, la red anda en 164 de 192, y la fórmula, en 178. La fórmula va más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en 180 de los sorteados, pero solo en 115 con una pata del revés y en 2 con todas al mismo lado. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.
 
-**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar 100 de 100 veces, en 6,4 segundos de mediana (la peor, 12,8). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las 100 veces. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
+El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí practicó, y aun así con tres falla mucho:
+
+| Cuerpo | La red anda | A (m/s) | La fórmula anda | A (m/s) |
+|---|---|---|---|---|
+| Dos patas | 0 de 192 | 0,13 | 0 de 192 | -0,02 |
+| Tres patas | 52 de 192 | 0,62 | 170 de 192 | 0,91 |
+| Cuatro patas | 180 de 192 | 0,8 | 192 de 192 | 1,03 |
+| Cinco patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
+| Seis patas | 192 de 192 | 0,89 | 192 de 192 | 1,05 |
+
+**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar 100 de 100 veces, en 6,4 segundos de mediana (la peor, 12,8). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las 100 veces. Una fórmula también lo rehace las 100, en 7,8 segundos de mediana. Es la de antes, sin volver a ajustarla y sin azar en los gestos, y la peor vez tarda 27,4. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).
 
 ### Dónde falla
 
@@ -228,7 +240,8 @@ Con otro sorteo, la red anda en 164 de 192, y la fórmula, en 178. La fórmula v
 - Si pierde tres patas de golpe, 161 de 192 casi se paran.
 - Sin nada de azar en los gestos va más despacio: 0,70 m/s en vez de 0,90. Con las rodillas cruzadas y tras practicar, 0,39 en vez de 0,77, y 79 de 192 casi se paran.
 - La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a 0,68, 0,75 y 0,69 m/s, y recién perdida una pata casi se paran 6, 31 y 21 de 192; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan 177, 160 y 159 de 192 (esta, 184).
-- Andar y levantarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a 1,04 m/s (esta, 0,90) y se levantan 189 de 192 (esta, 184). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.
+- Andar, levantarse y volver a montarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a 1,04 m/s (esta, 0,90) y se levantan 189 de 192 (esta, 184). Con otra fórmula para las patas sueltas se vuelven a montar 100 de 100 veces, en 9,6 segundos de mediana (esta, 6,7). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.
+- Con las cinco patas al mismo lado no anda: 1 de 192. Con una del revés, 128. Y con tres patas, aunque las practicó, solo 52 van de pie y a medio metro por segundo o más; con cuatro, 180.
 - Si el cuerpo se va y no espera a su pata, 6 de 100 no lo alcanzan en 40 segundos.
 - No es un robot: vive en una física simulada y al centro se le da hecha la dirección de la luz. La pata suelta sabe dónde está su cuerpo y se engancha con un imán que, pasados 9 segundos, alcanza más. Si una pata o un cuerpo se atascan, el programa los empuja. Sus sentidos son perfectos: sabe su velocidad y su altura exactas, sin error ni retraso.
 
@@ -352,23 +365,30 @@ Un futuro es una simulación de la búsqueda, como en AlphaZero: avanza unas jug
 | Imaginar a ciegas: sin red ni regla para valorar | 1.200 | 0 de 480 |  |
 | Directas a por ella | 0 | 0 de 480 |  |
 
-La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).
+La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de tres versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).
 
 ### Qué pone cada parte de la que caza
 
 La búsqueda necesita dos cosas: qué jugadas mirar primero (las preferencias) y cuánto falta para cazar (el valor). Las dos las puede poner la red o la regla a mano. Las mismas 480 partidas:
 
-| Preferencias | Valor | Futuros | Gana | Segundos |
+| Preferencias | Valor | Futuros | Gana | Segundos de media, si gana |
 |---|---|---|---|---|
-| todas iguales | la regla | 1.200 | 440 de 480 | 22,7 |
+| todas iguales | la regla, 1 y 1 | 1.200 | 440 de 480 | 22,7 |
+| todas iguales | la regla, 1 y 0,6 | 1.200 | 426 de 480 | 22,5 |
 | todas iguales | la red | 1.200 | 446 de 480 | 23,1 |
-| la regla | la regla | 1.200 | 462 de 480 | 18 |
-| la red | la regla | 1.200 | 470 de 480 | 15,8 |
+| la regla, 1 y 1 | la regla, 1 y 1 | 1.200 | 465 de 480 | 17,5 |
+| la regla, 1 y 0,6 | la regla, 1 y 0,6 | 1.200 | 462 de 480 | 18 |
+| la red | la regla, 1 y 1 | 1.200 | 470 de 480 | 15,8 |
+| la red | la regla, 1 y 0,6 | 1.200 | 474 de 480 | 15,9 |
+| la regla, 1 y 1 | la red | 1.200 | 476 de 480 | 15,4 |
+| la regla, 1 y 0,6 | la red | 1.200 | 478 de 480 | 16,3 |
 | la red | la red | 1.200 | 479 de 480 | 14,4 |
-| ninguna: compara todas las jugadas de golpe | la regla | 0 | 464 de 480 | 17,9 |
+| ninguna: compara todas las jugadas de golpe | la regla, 1 y 0,6 | 0 | 464 de 480 | 17,9 |
 | ninguna: compara todas las jugadas de golpe | la red | 0 | 447 de 480 | 22,3 |
 
-Lo que más pone la red son sus preferencias. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).
+Los dos números de la regla son lo que pesa cada cosa que suma: a cuántos sitios llega la presa antes que nadie y lo lejos que están las tres. Los de la que se guía a sí misma se eligieron en otros mundos, 1 y 0,6: por eso citamos la de 462.
+
+Sin preferencias no llega ninguna de las dos. Con ellas, basta con que la red ponga una de las dos partes para quedarse muy cerca de la red entera, y la diferencia es de pocas partidas: no se puede decir cuál pone más. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).
 
 Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen: 138 millones de situaciones de media. Con tres cuerpos bien llevados la presa cae siempre. Con dos, en 29 de los 30 mundos se escapa desde más del 91 % de las posiciones, si mueve ella primero. En 1, dos bastan.
 

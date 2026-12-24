@@ -57,7 +57,7 @@ const va = (x) => `${es(x.media)} (${x.parados})`;
 const casos = [['5', '5 patas'], ['quita1', 'Recién perdida una'], ['quita2', 'Recién perdidas dos'], ['4', '4 patas de nacimiento'], ['3', '3 patas de nacimiento'], ['suelo_colinas', 'Colinas'], ['suelo_escalones', 'Escalones'], ['hielo', 'Hielo'], ['luna', 'Gravedad de la Luna'], ['cruz', 'Rodillas cruzadas, sin practicar'], ['volcada', 'Empieza volcada']];
 const enCasos = (...l) => casos.map(([k, q]) => [q, ...l.map((x) => va(x[k] ?? x[`sorteados_${k}`]))]);
 const suelo = (caso) => [red, erguida, relevo, levantada, completa, volcada].map((x) => `${es(100 * x[caso].caida)} %`);
-pon('### Contra una marcha escrita a mano', 'Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de 60 grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo 13 números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.',
+pon('### Contra una marcha escrita a mano', 'Una onda por pata y 18 números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de 60 grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo 13 números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos, pero sin azar en los gestos, que a la red le ayuda y a ellas les estorba. En metros por segundo y, entre paréntesis, cuántos de 192 casi se paran.',
   tabla(['Caso', 'La red', 'Marcha erguida', 'Dos que se turnan', 'Practicó de todo', 'No se le pide ir erguida', 'De 13 números'], [...enCasos(red, erguida, relevo, levantada, completa, volcada), ['Rato que pasa por el suelo, con 5 patas', ...suelo('sorteados_5')], ['Rato que pasa por el suelo, si empieza volcada', ...suelo('sorteados_volcada')]]),
   'Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con 18 números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Los programas y los 192 cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-18/`](../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).');
 const levanta = JSON.parse(texto('cuerpo/entrenamiento/controles/volcada/medidas.json'));
@@ -67,10 +67,11 @@ const [soloInclinados, tumbados] = [levanta.red.velocidad.filter((_, i) => i % 7
 pon('### Quién se levanta si empieza volcada', 'Los mismos 192 cuerpos, de lado o boca abajo. Hay 6 segundos para levantarse y arrancar, y se miden los 10 siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a 25 centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes. ' + `${soloInclinados} de los cuerpos empiezan inclinados solo 69 grados, y eso ya cuenta como estar de pie. Los otros ${tumbados} no: a esos hay que levantarlos, y van también aparte. Las repetidas 1 a 3 son las de [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero).`,
   tabla(['Quién manda', 'De pie y andando, de 192', `De los ${tumbados} que hay que levantar`, 'Solo mirando la velocidad, de 192'], [['La red', 'red'], ['La red, sin mensajes', 'red_sin'], ...Object.keys(levanta).filter((n) => /^repetida/.test(n)).map((n) => [`La red, repetida ${n.at(-1)}`, n]), ['Dos marchas que se turnan', 'marcha_relevo'], ['Una marcha que practicó de todo', 'marcha_levanta'], ['Marcha erguida, que no practicó volcada', 'marcha_erguida'], ['Marcha de 13 números, que sí', 'marcha_volcada'], ['Marcha que solo practicó en llano', 'marcha_sana'], ['Marcha a la que no se le pide ir erguida', 'marcha_completa']].map(([q, n]) => [q, cuenta(n, (v, p) => v && p), cuenta(n, (v, p, t) => v && p && t), cuenta(n, (v) => v)])),
   'La última columna engaña: la marcha de 13 números llega a esa velocidad casi tantas veces como la red, pero va de espaldas. Las dos que se turnan no: van de pie. El programa y los 192 cuerpos, en [`cuerpo/entrenamiento/controles/volcada/`](../cuerpo/entrenamiento/controles/volcada/LEEME.md).');
-const formula = (n) => JSON.parse(texto(`cuerpo/entrenamiento/controles/montarse/medidas/pata-${n}.json`));
+const montarse = (n) => JSON.parse(texto(`cuerpo/entrenamiento/controles/montarse/medidas/${n}.json`));
 pon('### Volver a montarse', tabla(['Prueba', 'Lo consigue', 'Mediana (s)', 'Peor (s)', 'Nota'], cuerpo.examen.montaje.map((m) => [m.que, `${m.bien} de ${m.total}`, m.mediana ?? '', m.max ?? '', m.nota])),
   'Y sin red, con las dos marchas que se turnan y una fórmula de 14 números para cada pata suelta. El mismo examen y sin ayudas:',
-  tabla(['Con la fórmula', 'Lo consigue', 'Mediana (s)', 'Peor (s)'], [['Desmontada entera, se vuelve a montar', 'desmontada'], ['Le arrancan una pata y la pata vuelve', 'arrancada']].map(([q, n]) => { const m = formula(n); return [q, `${m.bien} de ${m.total}`, m.mediana, m.max]; })),
+  tabla(['Con la fórmula', 'Lo consigue', 'Mediana (s)', 'Peor (s)'], [['Desmontada entera, se vuelve a montar', 'desmontada'], ['Le arrancan una pata y la pata vuelve', 'arrancada']].map(([q, n]) => { const m = montarse(`pata-${n}`); return [q, `${m.bien} de ${m.total}`, m.mediana, m.max]; })),
+  `A la red y a la fórmula se les suma el azar en los gestos que lleva la página, y la fórmula no practicó con él. Sin ese azar, desmontada entera, la fórmula tarda ${es(montarse('pata-sin-azar-desmontada').mediana)} segundos de mediana, y la red, ${es(montarse('red-sin-azar-desmontada').mediana)}.`,
   'Así que para volver a montarse tampoco hace falta una red. La nuestra tarda menos, y no usa el reloj común que la fórmula necesita. La idea de probarlo es de un juez de IA. El programa y las medidas, en [`cuerpo/entrenamiento/controles/montarse/`](../cuerpo/entrenamiento/controles/montarse/LEEME.md).');
 {
   const { raros } = cuerpo;
@@ -87,12 +88,18 @@ pon('### Volver a montarse', tabla(['Prueba', 'Lo consigue', 'Mediana (s)', 'Peo
     return [q, l.length, l.filter(anda(con, conPie)).length, l.filter(anda(mano, manoPie)).length];
   });
   const m = raros.montaje;
-  pon('### Cuerpos que nunca practicó', `Practicó con ${raros.practico}. Aquí se le ponen otros sin entrenarla más. ${raros.condiciones.replace(/^La red de la página, sin un minuto más de práctica\. /, '')}`,
+  const pocas = JSON.parse(texto('cuerpo/entrenamiento/libre/pocas-patas.json'));
+  const conAzar = JSON.parse(texto('cuerpo/entrenamiento/libre/variantes/formula-con-azar.json'));
+  const deLasQue = (r) => `${r.bien} de ${r.valores.length}`;
+  const sinRed = JSON.parse(texto('cuerpo/entrenamiento/libre/montaje/ciempies-con-formula.json'));
+  pon('### Cuerpos que nunca practicó', `Practicó con ${raros.practico}. Aquí se le ponen otros sin entrenarla más. ${raros.condiciones.replace(/^La red de la página, sin un minuto más de práctica\. /, '')} Donde hay varios centros, van unidos en una sola criatura. Una pata del revés está girada media vuelta, con la rodilla hacia abajo.`,
     tabla(['Cuerpo', 'La red anda', 'A (m/s)', 'Sin mensajes', 'La fórmula anda', 'A (m/s)'], raros.clases.map((c) => [c.que, `${c.con.bien} de ${c.casos}`, c.con.media, `${c.sin.bien} de ${c.casos}`, `${c.mano.bien} de ${c.casos}`, c.mano.media])),
     'Los sorteados, según lo raros que son:',
     tabla(['Sorteados al azar', 'Cuerpos', 'La red anda', 'La fórmula anda'], grupos),
-    `Con otro sorteo, la red anda en ${otro.con.bien} de 192, y la fórmula, en ${otro.mano.bien}. La fórmula va más deprisa en todas las clases. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.`,
-    `**${m.que}.** Se vuelve a montar ${m.bien} de ${m.total} veces, en ${es(m.mediana)} segundos de mediana (la peor, ${es(m.max)}). ${m.nota} Los programas y cada cuerpo, en [\`cuerpo/entrenamiento/libre/\`](../cuerpo/entrenamiento/libre/LEEME.md).`);
+    `Con otro sorteo, la red anda en ${otro.con.bien} de 192, y la fórmula, en ${otro.mano.bien}. La fórmula va más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en ${conAzar.azar.manoConAzar.bien} de los sorteados, pero solo en ${conAzar.reves.manoConAzar.bien} con una pata del revés y en ${conAzar.lado.manoConAzar.bien} con todas al mismo lado. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.`,
+    'El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí practicó, y aun así con tres falla mucho:',
+    tabla(['Cuerpo', 'La red anda', 'A (m/s)', 'La fórmula anda', 'A (m/s)'], [['Dos patas', 'dosPatas'], ['Tres patas', 'tresPatas'], ['Cuatro patas', 'cuatroPatas'], ['Cinco patas', 'cinco'], ['Seis patas', 'seis']].map(([q, k]) => [q, deLasQue(pocas[k].con), pocas[k].con.media, deLasQue(pocas[k].mano), pocas[k].mano.media])),
+    `**${m.que}.** Se vuelve a montar ${m.bien} de ${m.total} veces, en ${es(m.mediana)} segundos de mediana (la peor, ${es(m.max)}). ${m.nota} Es la de antes, sin volver a ajustarla y sin azar en los gestos, y la peor vez tarda ${es(sinRed.max)}. Los programas y cada cuerpo, en [\`cuerpo/entrenamiento/libre/\`](../cuerpo/entrenamiento/libre/LEEME.md).`);
 }
 fallos(cuerpo);
 
@@ -135,16 +142,22 @@ pon('## La que caza', '![Partidas ganadas según los futuros](figuras/futuros.sv
   `### ${decide.cuadro.pregunta}`, tabla(['', 'Futuros', 'Gana', 'Segundos'], decide.cuadro.casos.map((c) => [c.que, c.futuros, `${c.gana} de ${decide.cuadro.de}`, c.segundos])),
   `${decide.cuadro.nota} Está en \`decide/entrenamiento/mano.h\`, y sus partidas, una a una, en \`decide/entrenamiento/medidas/\` (\`unpaso/\` y \`mano/\`).`,
   '### Qué pone cada parte de la que caza', 'La búsqueda necesita dos cosas: qué jugadas mirar primero (las preferencias) y cuánto falta para cazar (el valor). Las dos las puede poner la red o la regla a mano. Las mismas 480 partidas:',
-  tabla(['Preferencias', 'Valor', 'Futuros', 'Gana', 'Segundos'], [
-    ['todas iguales', 'la regla', 1200, partidas('decide/entrenamiento/medidas/mano')['mano:1200:1:1']],
+  tabla(['Preferencias', 'Valor', 'Futuros', 'Gana', 'Segundos de media, si gana'], [
+    ['todas iguales', 'la regla, 1 y 1', 1200, partidas('decide/entrenamiento/medidas/mano')['mano:1200:1:1']],
+    ['todas iguales', 'la regla, 1 y 0,6', 1200, partidas('decide/entrenamiento/medidas/mano06')['mano:1200:1:.6']],
     ['todas iguales', 'la red', 1200, rivales['valora:pesos.bin:1200']],
-    ['la regla', 'la regla', 1200, rivales['mano:1200:1:.6:5']],
-    ['la red', 'la regla', 1200, rivales['prefiere:pesos.bin:1200:1:1']],
+    ['la regla, 1 y 1', 'la regla, 1 y 1', 1200, rivales['mano:1200:1:1:5']],
+    ['la regla, 1 y 0,6', 'la regla, 1 y 0,6', 1200, rivales['mano:1200:1:.6:5']],
+    ['la red', 'la regla, 1 y 1', 1200, rivales['prefiere:pesos.bin:1200:1:1']],
+    ['la red', 'la regla, 1 y 0,6', 1200, rivales['prefiere:pesos.bin:1200:1:.6']],
+    ['la regla, 1 y 1', 'la red', 1200, rivales['valora:pesos.bin:1200:1:1:5']],
+    ['la regla, 1 y 0,6', 'la red', 1200, rivales['valora:pesos.bin:1200:1:.6:5']],
     ['la red', 'la red', 1200, Object.entries(partidas('decide/entrenamiento/medidas/examen')).find(([k]) => k.endsWith(':1200'))[1]],
-    ['ninguna: compara todas las jugadas de golpe', 'la regla', 0, rivales['mano:0:1:.6']],
+    ['ninguna: compara todas las jugadas de golpe', 'la regla, 1 y 0,6', 0, rivales['mano:0:1:.6']],
     ['ninguna: compara todas las jugadas de golpe', 'la red', 0, rivales['uno:pesos.bin']],
   ].map(([p, v, f, r]) => [p, v, f, `${r.gana} de ${r.de}`, Math.round(r.segundos * 10) / 10])),
-  'Lo que más pone la red son sus preferencias. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).',
+  'Los dos números de la regla son lo que pesa cada cosa que suma: a cuántos sitios llega la presa antes que nadie y lo lejos que están las tres. Los de la que se guía a sí misma se eligieron en otros mundos, 1 y 0,6: por eso citamos la de 462.',
+  'Sin preferencias no llega ninguna de las dos. Con ellas, basta con que la red ponga una de las dos partes para quedarse muy cerca de la red entera, y la diferencia es de pocas partidas: no se puede decir cuál pone más. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).',
   decide.exacta.texto);
 comun(decide);
 fallos(decide);

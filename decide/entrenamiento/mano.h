@@ -1,8 +1,10 @@
 #pragma once
 // Un rival para la red: la misma búsqueda, con los mismos futuros, pero con un valor escrito a mano en su lugar.
 // Dice que falta más para cazarla cuantas más casillas alcanza la presa antes que nadie y cuanto más lejos están
-// las tres. No tiene preferencias: todas las jugadas empiezan igual. El peso de la regla
-// sin búsqueda se ajustó en otros mundos; los de la que busca son los mejores de dos pares probados en los del examen.
+// las tres. Si no se le pide otra cosa, no tiene preferencias: todas las jugadas empiezan igual. Con un
+// cuarto número (medir.cpp, «reparto») dice también cuáles mirar primero. El peso de la regla sin búsqueda se ajustó en
+// otros mundos, y los de la que tiene preferencias, también; los de la que no, son los mejores de tres pares probados en
+// los del examen.
 #include "cerebro.h"
 struct AMano {
   float libres = .5f, lejos = .5f;

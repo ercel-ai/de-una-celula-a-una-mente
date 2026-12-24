@@ -16,4 +16,4 @@ o.insert(i+1,'@CUENTAS = global i64 0, align 8')
 t='\n'.join(o)+'\ndefine double @cuentas() #999 {\n  %a = load i64, ptr @CUENTAS, align 8\n  store i64 0, ptr @CUENTAS, align 8\n  %b = uitofp i64 %a to double\n  ret double %b\n}\nattributes #999 = { "wasm-export-name"="cuentas" "target-features"="+simd128,+bulk-memory" }\n'
 open('cuentas/web2.ll','w').write(t);print('multiplicaciones marcadas',n)
 P
-clang --target=wasm32 -O1 -nostdlib -Wno-override-module -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,--export=cuentas -Wl,-z,stack-size=1048576 cuentas/web2.ll -o cuentas/web.wasm && node cuentas/cuenta.mjs
+clang --target=wasm32 -O1 -nostdlib -Wno-override-module -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,--export=cuentas -Wl,-z,stack-size=1048576 cuentas/web2.ll -o cuentas/web.wasm && node cuentas/cuenta.mjs; rm -f cuentas/web.ll cuentas/web2.ll cuentas/web.wasm

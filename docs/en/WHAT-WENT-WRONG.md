@@ -22,13 +22,15 @@ The search could not tell getting closer from passing through the same place aga
 
 ## "Brute force wins no games" was not true
 
-The first version of this repository said that searching without the network won nothing. What had been measured was searching with a network of random numbers, which only adds noise. With a hand-written rule in its place, the same search wins 440 of the 480 games. And that rule lacked something the network did have: saying which moves to look at first. It was already programmed and we did not report what it gave until a judge found it: 462.
+The first version of this repository said that searching without the network won nothing. What had been measured was searching with a network of random numbers, which only adds noise. With a hand-written rule in its place, the same search wins 440 of the 480 games. And that rule lacked something the network did have: saying which moves to look at first. It was already programmed and we did not report what it gave until an AI judge found it, another session that only reviewed: 462.
 
 And that was not the best rival either. A similar rule with no search, which picks in one go the joint move that takes the most ground from the prey, wins 464. Searching with it does not make it better. The network still wins more, 479, and faster. But that is the difference, not all or nothing.
 
+When we shared out the credit between the two parts of the network, we rushed again. With its preferences and the rule's value it wins 470, and with its value and no preferences, 446. We wrote that its preferences were what counted most. One mixture was missing, its value with the rule's preferences, and an AI reviewer measured it: 478. There is no telling which of the two counts for more.
+
 The lesson: before saying that something is essential, put in its place the best cheap substitute we can think of, not noise.
 
-Raw data: `decide/entrenamiento/medidas/`.
+Raw data: `decide/entrenamiento/medidas/` and `resultados/rivales/`.
 
 ## The clock fooled a comparison
 
@@ -68,7 +70,7 @@ Then we said that what it had going for it was getting up, and we were wrong twi
 
 Putting itself back together was left, and we wrote that we had not tried it with a formula. An AI judge tried it: 98 out of 100. Searching its numbers properly, it is 100 out of 100, the same as the network. It takes longer, a median of 9.6 seconds against 6.7.
 
-What is left of the network is how it does it. The formulas are given a shared clock, the heading in every leg and which ones are missing. The network walks, gets up and puts itself back together with none of that, with the same numbers in every part. That is what we say about it.
+What is left of the network is how it does it. The formulas are given a shared clock, the heading in every leg and which ones are missing. The network has neither the clock nor the list, and only the centre and the first segment of a loose leg are told the heading. The parts tell each other the rest, with the same numbers in every one. That is what we say about it.
 
 The programs and the measurements: `cuerpo/entrenamiento/controles/`.
 
@@ -133,6 +135,12 @@ The first network with the logo was trained with damage from the start. Some let
 It is one run of each. The previous network, with fewer shapes and without the logo, did start with damage from the beginning, although more slowly.
 
 Records: `entrenamiento/registros/intento-fallido/` and `entrenamiento/examen/orden_*.csv.gz`.
+
+## Practising old age did not make it last longer
+
+A wounded letter repairs itself in a hundred steps and then slowly loses its shape: by step 2,000 the mean similarity has dropped from 0.91 to 0.64. In training it hardly ever reaches that age, so we tried making it practise with much older letters, up to 2,600 steps. Four attempts, and none improves on the page's network. The one that got furthest grows worse, 0.84 instead of 0.91, and does not hold on any longer at the end either, 0.61. All four were thrown away. The network may be too small for both things; we have not checked with a larger one.
+
+Records, program and exam: `entrenamiento/registros/intento-larga-vida/`.
 
 ## The page clipped what the trainer did not
 

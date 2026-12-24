@@ -99,7 +99,7 @@ if completa(B, 'r/foto-0:1200') and completa(MANO, rival) and regla:
         {'red': 'entrenada', 'futuros': 0, 'gana': sola, 'segundos': media('s2.bin:0'), 'que': 'La red sola: cada cuerpo elige por su cuenta'},
         {'red': 'sin entrenar', 'futuros': 1200, 'gana': G('r/foto-0:1200', B), 'segundos': None, 'que': 'Imaginar con la red sin entrenar'},
         {'red': None, 'futuros': 0, 'gana': rectas, 'segundos': None, 'que': 'Directas a por ella'}],
-      'nota': 'La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos.'}
+      'nota': 'La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de tres versiones probadas en estos mismos.'}
 UNA = 'uno:pesos.bin' # la red valora cada jugada de las tres a la vez, un solo movimiento, como la regla a mano
 if completa(UNO, UNA) and datos.get('cuadro'):
     datos['cuadro']['casos'].insert(3, {'red': 'entrenada', 'futuros': 0, 'gana': G(UNA, UNO), 'segundos': media(UNA, UNO), 'que': 'La red mirando un solo paso: el mismo trato que la regla', 'paso': 1})

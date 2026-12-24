@@ -2,8 +2,8 @@
 // controles/marcha-18/busca.cpp), llevada a cuerpos con más patas y varios centros:
 // cada centro mueve las suyas con el mismo reloj, y el vecino va medio paso por detrás. Una pata
 // que cuelga de otra repite lo que hace la que la lleva.
-// Aquí se le da hecho lo que la red no tiene: un reloj común, el rumbo en cada pata, cuántas patas
-// hay y en qué ángulo está cada una.
+// Aquí se le da hecho un reloj común, el rumbo en cada pata, cuántas patas hay y en qué ángulo está
+// cada una. La red solo sabe, en cada centro, cuántas lleva, y en cada cadera, su ángulo.
 #pragma once
 #include "mundo.h"
 constexpr int NPAR = 18;

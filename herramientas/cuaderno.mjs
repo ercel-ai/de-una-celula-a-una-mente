@@ -11,7 +11,7 @@ const redondea = (x, n) => +x.toFixed(n);
 
 // Cómo se lee una línea de cada registro: [minuto, valor]. «antes» es el minuto de la última línea que lo dice.
 const LEE = {
-  crece: (l) => /^\d+ perdida/.test(l) && [+l.match(/([\d.]+)m\s*$/)[1], +l.match(/semilla ([\d.]+)/)[1]],
+  crece: (l) => /^\d+ perdida/.test(l) && [+l.match(/([\d.]+)m(?: edad.*)?\s*$/)[1], +l.match(/semilla ([\d.]+)/)[1]],
   cuerpo: (l) => / 5:/.test(l) && [+l.match(/min ([\d.]+)/)[1], Math.round(100 * l.match(/ 5:(-?[\d.]+)/)[1])],
   decide: (l) => /^[\d.]+m paso/.test(l) && [parseFloat(l), redondea(100 * l.match(/caza ([\d.]+)/)[1], 1)],
   dibujo: (l) => /^[\d.]+m paso/.test(l) && [parseFloat(l), redondea(100 * l.replace(/ nota .*/, '').match(/([\d.]+)\s*$/)[1], 1)],

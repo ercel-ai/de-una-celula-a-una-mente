@@ -424,10 +424,6 @@
 "Taken fully apart, with the page's help"
 ],
 [
-"Lo que se ve en la obra.",
-"What you see on the page."
-],
-[
 "Con las ayudas y los mensajes cortados",
 "With the help and the messages cut"
 ],
@@ -916,10 +912,6 @@
 "Blind search: no network and no rule to evaluate positions"
 ],
 [
-"La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de dos versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).",
-"The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without searching than with it. The weight of the one without search was chosen on other worlds. The one that searches weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`)."
-],
-[
 "En la animación, la salida se elige para que la caza dure poco, y empieza a imaginar cuando calcula que le falta poco. En el examen no: las tres salen al azar y la presa, donde más aguanta.",
 "In the animation, the start is chosen so that the hunt is short, and it begins to search when it works out that little is left. Not in the exam: there the three start at random and the prey where it lasts longest."
 ],
@@ -1093,7 +1085,7 @@
 ],
 [
 "Sin tocarla se conserva peor que la que no vio averías: # en el paso # frente a #. No se puede achacar a las averías: las dos repetidas desde cero, que también las vieron, se quedan en # y #. Tras la herida acaban en # o más # de #, y # en la que no vio averías, aunque de media esa queda peor, # frente a #.",
-"Untouched, it holds up worse than the one that saw no damage: # at step # against #. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at # and #. After the wound, # of # end at # or above, and # in the one that saw no damage, although on average that one does worse, # against #."
+"Untouched, it holds up worse than the one that saw no damage: # at step # against #. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at # and #. After the wound, the ones that end at # or above are # of #, and # in the one that saw no damage, although on average that one does worse, # against #."
 ],
 [
 "Con el dato ganan entre # y #; sin él, entre # y #. La de # partidas dio casi los mismos pasos por fase que la de la página. Las otras cinco repetidas se cortan por tiempo, y por eso unas practican más partidas que otras. No es eso lo que separa a los dos grupos: # partidas de práctica sin el dato dan menos que # con él. La primera vez medimos # y no valía, porque aquella red había entrenado menos (ver [Lo que salió mal](LO-QUE-SALIO-MAL.md#el-reloj-engañó-a-una-comparación)). Las partidas y los pesos, en `resultados/desde-cero/` y `decide/entrenamiento/medidas/sinterreno-igual/`.",
@@ -1128,10 +1120,6 @@
 "With the action noise they finished practising with, they all walk, and they all stop if their messages are cut. But they do not all go equally fast: the one on the page, at #, and the repeats, at #, # and #. The gap was already there at the end of the first phase. With no action noise the repeats cope much worse: #, # and # bodies out of # almost stop, and in the one on the page, #. What does come out every time is getting up: see [Who gets up if it starts tipped over](§who-gets-up-if-it-starts-tipped-over). With reversed knees and # million more decisions, the one on the page goes at # and the repeat that also practised, at #. The weights and the # bodies of each case are in `resultados/desde-cero/`."
 ],
 [
-"Una onda por pata y # números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de # grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo # números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
-"One wave per leg and # numbers searched for in the same physics, with no network and no memory. “Two taking turns” are the upright one and another that practised getting up, which is in charge while the body is tilted more than # degrees. “Practised everything” is a single gait that practised flat ground, slopes, losing a leg and starting tipped over. The last one uses only # numbers and also practised tipped over. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of # almost stop."
-],
-[
 "Dos que se turnan",
 "Two taking turns"
 ],
@@ -1149,7 +1137,7 @@
 ],
 [
 "Los mismos # cuerpos, de lado o boca abajo. Hay # segundos para levantarse y arrancar, y se miden los # siguientes. Andar es ir a medio metro por segundo o más hacia donde se le pide. Estar de pie es tener el centro a # centímetros o más del suelo y la espalda hacia arriba, nueve de cada diez instantes. # de los cuerpos empiezan inclinados solo # grados, y eso ya cuenta como estar de pie. Los otros # no: a esos hay que levantarlos, y van también aparte. Las repetidas # a # son las de [Entrenadas otra vez desde cero](#entrenadas-otra-vez-desde-cero).",
-"The same # bodies, on their side or upside down. They have # seconds to get up and start, and the next # are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre # centimetres or more off the ground and the back facing up, nine moments out of ten. # of the bodies start tilted by only # degrees, and that already counts as upright. The other # do not: those have to be got up, and they are also counted apart. Repeats # to # are the ones in [Trained again from scratch](§trained-again-from-scratch)."
+"The same # bodies, on their side or upside down. They have # seconds to get up and start, and the next # are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre # centimetres or more off the ground and the back facing up, nine out of every ten instants. # of the bodies start tilted by only # degrees, and that already counts as upright. The other # do not: those have to be got up, and they are also counted apart. Repeats # to # are the ones in [Trained again from scratch](§trained-again-from-scratch)."
 ],
 [
 "Dos marchas que se turnan",
@@ -1174,10 +1162,6 @@
 [
 "La de la página es la que mejor salió de cuatro. Entrenada otras tres veces desde cero, con las mismas órdenes, va a #, # y # m/s, y recién perdida una pata casi se paran #, # y # de #; en esta, ninguna. Lo que sale siempre: sin mensajes se paran, y volcadas se levantan #, # y # de # (esta, #).",
 "The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at #, # and # m/s, and just after losing a leg #, # and # of # almost stop; in this one, none. What comes out every time: without messages they stop, and if they start tipped over #, # and # of # get up (this one, #)."
-],
-[
-"Andar y levantarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a # m/s (esta, #) y se levantan # de # (esta, #). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.",
-"Walking and getting up do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at # m/s (this one, #) and get up # times out of # (this one, #). They do need a shared clock, though, and every leg has to know the heading and which ones are missing."
 ],
 [
 "% de dibujos que no salen flojos",
@@ -1277,7 +1261,7 @@
 ],
 [
 "Y sin red, con las dos marchas que se turnan y una fórmula de # números para cada pata suelta. El mismo examen y sin ayudas:",
-"And with no network, with the two gaits that take turns and a #-number formula for each loose leg. The same exam and with no aids:"
+"And with no network, with the two gaits that take turns and a #-number formula for each loose leg. The same exam and with no help:"
 ],
 [
 "Con la fórmula",
@@ -1308,10 +1292,6 @@
 "all equal"
 ],
 [
-"la regla",
-"the rule"
-],
-[
 "la red",
 "the network"
 ],
@@ -1320,20 +1300,12 @@
 "none: compares every joint move in one go"
 ],
 [
-"Lo que más pone la red son sus preferencias. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).",
-"What the network contributes most is its preferences. Searching does not help the rule, not even when it guides the search itself. The games, one by one, in [`resultados/rivales/`](../resultados/rivales/LEEME.md)."
-],
-[
 "Para andar no hace falta una red, y para levantarse, tampoco: las dos marchas que se turnan van más deprisa que ella en llano, sin una pata y en cuestas, y se levantan más veces, como se ve aquí debajo. La red va mejor en hielo y con las rodillas cruzadas, y en la Luna se para bastante menos. Con # números y una sola marcha no llega: la que practicó de todo se levanta, pero se atasca en las cuestas. Eso sí, a las marchas se les da un reloj común, el rumbo en todas las patas y la lista de las que faltan. A la red, el rumbo solo se le da al centro. Los programas y los # cuerpos de cada caso, en [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md).",
-"Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with # numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the # bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
+"Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with reversed knees, and on the Moon it stops far less. A single gait with # numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the # bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-#/`](../cuerpo/entrenamiento/controles/marcha-#/LEEME.md)."
 ],
 [
 "Cuerpos que nunca practicó",
 "Bodies it never practised"
-],
-[
-"Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. # cuerpos por fila, con medidas y roce del suelo sorteados y algo de azar en los gestos, como en la página. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a # metros por segundo o más y están de pie nueve de cada diez instantes. En la fila «Todo al azar» los # tienen formas distintas: de uno a cuatro centros y de cuatro a doce patas, y ninguno es de los que practicó. Cada centro nota hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de # números, sin volver a ajustarla. Juega con ventaja: reloj común, el rumbo en cada pata y cuáles faltan.",
-"It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. # bodies per row, with random sizes and ground friction and a little randomness in the movements, as on the page. They are asked for one metre per second towards one side; ten seconds are measured after six to get going. They walk if they go at # metres per second or more and are upright nine out of every ten instants. In the row \"All random\" the # have different shapes: one to four centres and four to twelve legs, and none is one it practised. Each centre senses where the light is. The formula is the same as always, two gaits of # numbers, not tuned again. It plays with an advantage: a shared clock, the heading in every leg and which ones are missing."
 ],
 [
 "Cuerpo",
@@ -1372,28 +1344,12 @@
 "Each leg a different size"
 ],
 [
-"Dos cuerpos juntos, ocho patas",
-"Two bodies joined, eight legs"
-],
-[
-"Tres cuerpos, nueve patas",
-"Three bodies, nine legs"
-],
-[
-"Cuatro cuerpos en fila, ocho patas",
-"Four bodies in a row, eight legs"
-],
-[
-"Seis cuerpos en fila, doce patas",
-"Six bodies in a row, twelve legs"
-],
-[
 "Todo al azar",
 "All random"
 ],
 [
 "Seis patas, dos del revés",
-"Six legs, two on backwards"
+"Six legs, two upside down"
 ],
 [
 "Una pata colgada de otra",
@@ -1401,7 +1357,7 @@
 ],
 [
 "Cinco patas, una del revés",
-"Five legs, one on backwards"
+"Five legs, one upside down"
 ],
 [
 "Las cinco patas al mismo lado",
@@ -1425,14 +1381,98 @@
 ],
 [
 "Con una pata del revés, colgada de otra o las dos cosas",
-"With a leg on backwards, hanging from another, or both"
+"With a leg upside down, hanging from another, or both"
 ],
 [
-"Con otro sorteo, la red anda en # de #, y la fórmula, en #. La fórmula va más deprisa en todas las clases. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.",
-"With another draw, the network walks in # out of #, and the formula, in #. The formula is faster in every class. Where the network fails most is with legs put on backwards or hanging from another. And with all of them on the same side of the body almost none walks."
+"Una onda por pata y # números buscados en la misma física, sin red ni memoria. «Dos que se turnan» son la erguida y otra que practicó levantarse, y manda esta mientras el cuerpo esté vencido más de # grados. «Practicó de todo» es una sola que practicó llano, cuestas, perder una pata y empezar volcada. La última usa solo # números y también practicó volcada. Pasan el mismo examen, con los mismos cuerpos, pero sin azar en los gestos, que a la red le ayuda y a ellas les estorba. En metros por segundo y, entre paréntesis, cuántos de # casi se paran.",
+"One wave per leg and # numbers searched for in the same physics, with no network and no memory. «Two that take turns» are the upright one and another that practised getting up, and the latter is in charge while the body is tilted more than # degrees. «Practised everything» is a single one that practised flat ground, slopes, losing a leg and starting tipped over. The last one uses only # numbers and also practised tipped over. They take the same exam, with the same bodies, but with no action noise, which helps the network and hinders them. In metres per second and, in brackets, how many of # almost stop."
 ],
 [
-"**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar # de # veces, en # segundos de mediana (la peor, #). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las # veces. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).",
-"**A centipede with six centres and twelve legs, taken apart.** It puts itself back together # times out of #, in a median of # seconds (the worst, #). With no help from the program and in under half a minute, the twelve legs attach again, though not always in the same place. With the messages cut, none of the # times. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md)."
+"Con las ayudas. En la obra, con el motor de ahora: # segundos de mediana, y la peor, #.",
+"With the help. In the piece, with the current engine: a median of # seconds, and # at worst."
+],
+[
+"A la red y a la fórmula se les suma el azar en los gestos que lleva la página, y la fórmula no practicó con él. Sin ese azar, desmontada entera, la fórmula tarda # segundos de mediana, y la red, #.",
+"Both the network and the formula get the action noise that the page carries, and the formula did not practise with it. Without that noise, taken fully apart, the formula takes a median of # seconds, and the network, #."
+],
+[
+"Dos centros unidos, ocho patas",
+"Two centres joined, eight legs"
+],
+[
+"Tres centros unidos, nueve patas",
+"Three centres joined, nine legs"
+],
+[
+"Cuatro centros en fila, ocho patas",
+"Four centres in a row, eight legs"
+],
+[
+"Seis centros en fila, doce patas",
+"Six centres in a row, twelve legs"
+],
+[
+"Con otro sorteo, la red anda en # de #, y la fórmula, en #. La fórmula va más deprisa en todas las clases. Es sin azar en los gestos: con el mismo que la red anda en # de los sorteados, pero solo en # con una pata del revés y en # con todas al mismo lado. Donde más falla la red es con patas del revés o colgadas de otra. Y con todas al mismo lado del cuerpo no anda casi ninguno.",
+"With another draw, the network walks in # out of #, and the formula, in #. The formula is faster in every class. That is with no action noise: with the same noise as the network it walks in # of the randomly drawn ones, but in only # with a leg upside down and in # with all of them on the same side. Where the network fails most is with legs that are upside down or hanging from another. And with all of them on the same side of the body hardly any walks."
+],
+[
+"El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí practicó, y aun así con tres falla mucho:",
+"The same exam, with one centre and equal legs. Three to six is what it did practise, and even so with three it fails a lot:"
+],
+[
+"Dos patas",
+"Two legs"
+],
+[
+"Tres patas",
+"Three legs"
+],
+[
+"Cuatro patas",
+"Four legs"
+],
+[
+"Cinco patas",
+"Five legs"
+],
+[
+"Seis patas",
+"Six legs"
+],
+[
+"Segundos de media, si gana",
+"Mean seconds, when it wins"
+],
+[
+"la regla, # y #",
+"the rule, # and #"
+],
+[
+"Los dos números de la regla son lo que pesa cada cosa que suma: a cuántos sitios llega la presa antes que nadie y lo lejos que están las tres. Los de la que se guía a sí misma se eligieron en otros mundos, # y #: por eso citamos la de #.",
+"The two numbers of the rule are the weight of each thing it adds up: how many sites the prey reaches before anyone else, and how far away the three are. Those of the one that guides itself were chosen in other worlds, # and #: that is why we quote the one with #."
+],
+[
+"Sin preferencias no llega ninguna de las dos. Con ellas, basta con que la red ponga una de las dos partes para quedarse muy cerca de la red entera, y la diferencia es de pocas partidas: no se puede decir cuál pone más. A la regla, imaginar no le ayuda ni guiando ella la búsqueda. Las partidas, una a una, en [`resultados/rivales/`](../resultados/rivales/LEEME.md).",
+"Without preferences neither of the two gets there. With them, it is enough for the network to supply one of the two parts to come very close to the whole network, and the difference is a few games: there is no telling which counts for more. Imagining does not help the rule, not even when the rule itself guides the search. The games, one by one, in [`resultados/rivales/`](../resultados/rivales/LEEME.md)."
+],
+[
+"La regla a mano: en cada turno, la jugada de las tres que menos sitios le deja a la presa y más cerca las pone, sin repetir situación. Gana más sin imaginar que imaginando. El peso de la que no imagina se eligió en otros mundos. La que imagina pesa distinto las distancias: es la mejor de tres versiones probadas en estos mismos. Está en `decide/entrenamiento/mano.h`, y sus partidas, una a una, en `decide/entrenamiento/medidas/` (`unpaso/` y `mano/`).",
+"The hand-written rule: each turn, the joint move of the three that leaves the prey the fewest sites and brings them closest, without repeating a situation. It wins more without imagining than imagining. The weight of the one that does not imagine was chosen in other worlds. The one that imagines weighs distances differently: it is the best of three versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`)."
+],
+[
+"Andar, levantarse y volver a montarse no piden una red. Dos marchas escritas a mano que se turnan, una de pie y otra mientras está volcada, van a # m/s (esta, #) y se levantan # de # (esta, #). Con otra fórmula para las patas sueltas se vuelven a montar # de # veces, en # segundos de mediana (esta, #). Eso sí, necesitan un reloj común y que todas las patas sepan el rumbo y cuáles faltan.",
+"Walking, getting up and putting itself back together do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at # m/s (this one, #) and get up # times out of # (this one, #). With another formula for the loose legs they put themselves back together # times out of #, in a median of # seconds (this one, #). But they need a shared clock, and every leg has to know the heading and which legs are missing."
+],
+[
+"Con las cinco patas al mismo lado no anda: # de #. Con una del revés, #. Y con tres patas, aunque las practicó, solo # van de pie y a medio metro por segundo o más; con cuatro, #.",
+"With all five legs on the same side it does not walk: # out of #. With one upside down, #. And with three legs, although it practised with them, only # go upright and at half a metre per second or more; with four, #."
+],
+[
+"Practicó con un cuerpo con un solo centro y de tres a seis patas iguales, todas del derecho. Aquí se le ponen otros sin entrenarla más. # cuerpos por fila, con medidas y roce del suelo sorteados. La red lleva algo de azar en los gestos, como en la página; la fórmula no, porque le estorba. Se les pide un metro por segundo hacia un lado; se miden diez segundos después de seis de arranque. Andan si van a # metros por segundo o más y están de pie nueve de cada diez instantes: el primer centro a # centímetros del suelo o más, por el tamaño del cuerpo, y la espalda hacia arriba. En la fila «Todo al azar» se sortea la forma de cada uno: de uno a cuatro centros y de cuatro a doce patas, y ninguna es de las que practicó. A cada centro se le dice hacia dónde está la luz. La fórmula es la misma de siempre, dos marchas de # números, sin volver a ajustarla. Juega con ventaja: un reloj común, el rumbo en cada pata y cuántas hay. Donde hay varios centros, van unidos en una sola criatura. Una pata del revés está girada media vuelta, con la rodilla hacia abajo.",
+"It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. # bodies per row, with random sizes and ground friction. The network has some action noise, as on the page; the formula does not, because it hinders it. They are asked for one metre per second in one direction; ten seconds are measured after a six-second start. They walk if they go at # metres per second or more and are upright nine out of every ten instants: the first centre # centimetres above the ground or more, times the size of the body, and its back facing up. In the «All random» row the shape of each one is drawn at random: one to four centres and four to twelve legs, and none is one of those it practised. Every centre is told where the light is. The formula is the usual one, two gaits of # numbers, not tuned again. It has an edge: a shared clock, the heading in every leg and how many there are. Where there are several centres, they are joined in a single creature. An upside-down leg is turned half a turn, with its knee downwards."
+],
+[
+"**Un ciempiés de seis centros y doce patas, desmontado.** Se vuelve a montar # de # veces, en # segundos de mediana (la peor, #). Sin ayudas del programa y en menos de medio minuto las doce patas vuelven a engancharse, aunque no siempre en el mismo sitio. Con los mensajes cortados, ninguna de las # veces. Una fórmula también lo rehace las #, en # segundos de mediana. Es la de antes, sin volver a ajustarla y sin azar en los gestos, y la peor vez tarda #. Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md).",
+"**A centipede with six centres and twelve legs, taken apart.** It puts itself back together # times out of #, in a median of # seconds (# at worst). With no help from the program and in less than half a minute the twelve legs attach again, although not always in the same place. With the messages cut, none of the # times. A formula also rebuilds it all # times, in a median of # seconds. It is the same one as before, not tuned again and with no action noise, and at worst it takes #. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../cuerpo/entrenamiento/libre/LEEME.md)."
 ]
 ]

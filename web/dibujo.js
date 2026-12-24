@@ -169,8 +169,8 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
     const pFin = prog(
       PLENO,
       `uniform sampler2D s,b;uniform vec2 res;uniform float t,velo;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
- void main(){vec2 u=gl_FragCoord.xy/res,c=u-.5;vec2 k=c*dot(c,c)*.006;vec3 x=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b)+texture(b,u).rgb*vec3(.42,.47,.58);
+ vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}vec3 halo(vec3 b){return b/(1.+1.1*max(b.r,max(b.g,b.b)))*vec3(.26,.44,.78);}
+ void main(){vec2 u=gl_FragCoord.xy/res,c=u-.5;vec2 k=c*dot(c,c)*.006;vec3 x=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b)+halo(texture(b,u).rgb);
  x*=1.-.55*smoothstep(.35,.95,length(c*vec2(1.,.9)));x=aces(x*1.12);x=pow(x,vec3(1./2.2));x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;o=vec4(x*velo,1);}`,
     );
 
@@ -1523,7 +1523,7 @@ void main(){vec2 u=gl_FragCoord.xy/res*2.-1.;vec3 r=giro*vec3(u/foco,-1.);vec3 p
         parecido = '';
       } else if (forzada >= 0)
         di(
-          `${Nombre(e.c)}, porque se lo pides tú.<br>${e.nota < 0 ? 'No es de sus mejores: prueba con otro trazo' : 'Empieza con tu trazo'}.`,
+          `${Nombre(e.c)}, porque se lo pides tú.<br>${e.nota < 0 ? 'No es de sus mejores:<br>prueba con otro trazo' : 'Empieza con tu trazo'}.`,
         );
       else if (conMando) {
         conMando = false;

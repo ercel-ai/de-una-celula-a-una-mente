@@ -14,9 +14,9 @@ Las cuatro redes no llevan dentro ningún modelo de Anthropic ni de nadie. Se en
 
 Un agente que programa deprisa también se equivoca deprisa, y lo cuenta con la misma seguridad. Estas son las reglas que nos sirvieron:
 
-1. **Ninguna cifra se copia a mano.** Las tablas y las figuras salen de los ficheros de medidas, y una prueba falla si dicen otra cosa.
+1. **Las tablas y las figuras no se escriben a mano.** Salen de los ficheros de medidas, y una prueba falla si dicen otra cosa. En los textos sí hay cifras escritas a mano. Las principales de la página las compara otra prueba con las medidas; las de estos documentos las repasaron, una a una, otras sesiones.
 2. **Quien mide no es quien construye.** Los exámenes se repitieron en otra máquina, con el código recompilado, y los entrenamientos de tres de las cuatro, desde cero y varias veces. Así se supo que la de la página que anda es la mejor de cuatro tiradas. La red nueva de los dibujos se comparó a ciegas con la primera: las condiciones las escribió antes otra sesión, y los comienzos estuvieron cifrados hasta el final ([`resultados/a-ciegas/`](../resultados/a-ciegas/LEEME.md)).
-3. **Antes de decir que algo hace falta, se pone en su lugar lo mejor que se pueda hacer sin ello, y se afina tanto como lo propio.** Así cayeron cinco frases que ya estaban escritas: que la fuerza bruta no gana ninguna partida, que los mensajes entre las piezas eran imprescindibles, que para andar, para levantarse o para volver a montarse hacía falta una red, que ponerse nota es lo que hace que a la que dibuja se la reconozca y que nuestro entrenador iba cinco veces más rápido que PyTorch.
+3. **Antes de decir que algo hace falta, se pone en su lugar lo mejor que se pueda hacer sin ello, y se afina tanto como lo propio.** Así cayeron seis frases que ya estaban escritas: que la fuerza bruta no gana ninguna partida, que los mensajes entre las piezas eran imprescindibles, que para andar hacía falta una red, que para levantarse también, que ponerse nota es lo que hace que a la que dibuja se la reconozca y que nuestro entrenador iba cinco veces más rápido que PyTorch.
 4. **Lo que sale mal se guarda.** Los entrenamientos tirados tienen su registro, y [Lo que salió mal](LO-QUE-SALIO-MAL.md) explica los que más enseñaron.
 
 ## Lo que costó

@@ -1,0 +1,21 @@
+vuelta 20: 0.577
+vuelta 40: 0.677
+vuelta 60: 0.663
+vuelta 80: 0.732
+vuelta 100: 0.757
+vuelta 120: 0.766
+vuelta 140: 0.761
+vuelta 160: 0.774
+vuelta 180: 0.766
+vuelta 200: 0.772
+vuelta 220: 0.777
+vuelta 240: 0.761
+vuelta 260: 0.773
+vuelta 280: 0.768
+vuelta 300: 0.775
+vuelta 320: 0.771
+vuelta 340: 0.778
+vuelta 360: 0.759
+vuelta 380: 0.767
+vuelta 400: 0.770
+elegida: 0.770; llegan 475 de 480 patas, en 7.2 s de media

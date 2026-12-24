@@ -14,9 +14,9 @@ The four networks have no model from Anthropic or anyone else inside. They were 
 
 An agent that programs fast also makes mistakes fast, and reports them with the same confidence. These are the rules that worked for us:
 
-1. **No figure is copied by hand.** Tables and charts come out of the measurement files, and a test fails if they say something else.
+1. **Tables and charts are not written by hand.** They come out of the measurement files, and a test fails if they say something else. The texts do contain figures written by hand. Another test compares the main ones on the page with the measurements; those in these documents were checked one by one by other sessions.
 2. **Whoever measures is not whoever builds.** The exams were repeated on another machine, with the code rebuilt, and the training of three of the four, from scratch and several times. That is how we found out that the walker on the page is the best of four runs. The new drawing network was compared blind with the first one: another session wrote the conditions beforehand, and the beginnings stayed encrypted until the end ([`resultados/a-ciegas/`](../../resultados/a-ciegas/LEEME.md)).
-3. **Before saying something is needed, put in its place the best that can be done without it, and tune it as hard as our own.** That is how five sentences already written fell: that brute force wins no games, that the messages between parts were essential, that walking, getting up or putting itself back together needed a network, that giving itself a mark is what gets the drawer recognised, and that our trainer was five times faster than PyTorch.
+3. **Before saying something is needed, put in its place the best that can be done without it, and tune it as hard as our own.** That is how six sentences already written fell: that brute force wins no games, that the messages between parts were essential, that walking needed a network, that getting up did too, that giving itself a mark is what gets the drawer recognised, and that our trainer was five times faster than PyTorch.
 4. **What goes wrong is kept.** The discarded training runs have their logs, and [What went wrong](WHAT-WENT-WRONG.md) explains the ones that taught us most.
 
 ## What it cost

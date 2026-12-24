@@ -11,7 +11,7 @@ Es el mejor sustituto barato que se nos ha ocurrido para la que anda: una onda p
 | `relevo.h` | son dos: `erguida` y otros 18 números que solo mandan mientras el cuerpo está vencido más de 60 grados, y que practicaron eso |
 | `volcada.h` | entera, con una pata recién perdida y empezando volcada. Son los 13 números de [`../marcha-a-mano/`](../marcha-a-mano/LEEME.md), con los otros cinco a cero |
 
-`examina.sh` le pasa el mismo examen que a la red: el mismo motor, los mismos 192 cuerpos por caso y el mismo `datos.mjs`. Solo cambia quién manda en los músculos. Los resultados, cuerpo a cuerpo, en `medidas/`. La tabla, en [Resultados](../../../../docs/RESULTADOS.md#la-que-anda).
+`examina.sh` le pasa el mismo examen que a la red: el mismo motor, los mismos 192 cuerpos por caso y el mismo `datos.mjs`. Cambian dos cosas: quién manda en los músculos, y que a la marcha no se le pone azar en los gestos, que a la red le ayuda y a ella le estorba. Con el de la red, en el motor de [`../../libre/`](../../libre/LEEME.md), las dos marchas que se turnan van a 0,95 metros por segundo en vez de 1,05. Los resultados, cuerpo a cuerpo, en `medidas/`. La tabla, en [Resultados](../../../../docs/RESULTADOS.md#la-que-anda).
 
 ```
 clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -Wno-everything -I../.. busca.cpp -o busca
@@ -26,7 +26,7 @@ clang++ -O3 -march=native -ffast-math -std=c++20 -pthread -Wno-everything -I../.
 
 **Lo que una sola no consigue.** Con 18 números, la que practicó de todo se levanta 171 veces, pero se atasca en las cuestas: en colinas casi se paran 167 de 192. Buscada otra vez con otra semilla, 168 y 163. Y si solo practica levantarse, 150.
 
-**Lo que no se ajustó.** Los 60 grados se fijaron antes de medir y no se han tocado. Con otra semilla, el relevo se levanta 188 veces. Turnando la erguida con marchas buscadas sin relevo (las dos semillas de `levanta` y la que solo practica levantarse), 158, 163 y 126. Los cuerpos con los que se elige cada marcha no son los del examen.
+**Lo que no se ajustó.** Los 60 grados se fijaron antes de medir y no se han tocado. Con otra semilla, el relevo se levanta 188 veces. Turnando la erguida con marchas buscadas sin relevo (las dos semillas de `levanta` y la que solo practica levantarse), 158, 163 y 126. Los cuerpos con los que se elige cada marcha no son los del examen. De todas estas otras semillas no guardamos ni los números ni las salidas.
 
 **Volver a montarse.** Tampoco pide una red: estas dos marchas y una fórmula de 14 números para las patas sueltas lo hacen 100 de 100 veces, aunque tardan más que ella ([`../montarse/`](../montarse/LEEME.md)).
 

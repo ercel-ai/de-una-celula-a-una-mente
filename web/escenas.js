@@ -2029,8 +2029,8 @@
       hecha('dibujo', {
         t: `${num(I.coste.numeros)} números para acabar tu dibujo.`,
         p: ancha()
-          ? 'Esta es la red entera: cada luz son 170 números suyos. Es la misma clase de red que mueve a ChatGPT, en pequeño y con dibujos en vez de palabras.'
-          : 'Esta es la red entera: cada luz son mil números suyos.',
+          ? 'Esta es la red entera: cada punto son 170 números suyos. Es la misma clase de red que mueve a ChatGPT, en pequeño y con dibujos en vez de palabras.'
+          : 'Esta es la red entera: cada punto son mil números suyos.',
         por: 170,
         porM: 1000,
         ola: 2.6,
@@ -2085,7 +2085,7 @@
         ia: 'dibujo',
         id: 'pared',
         t: TP(2),
-        p: `Entre ${nc} cosas posibles. Cada luz es un dibujo que nunca había visto; encendida, lo acertó. A ciegas se encenderían ${num(bits.length / nc)}.`,
+        p: `Entre ${nc} cosas posibles. Cada punto es un dibujo que nunca había visto; relleno, lo acertó. A ciegas se rellenarían ${num(bits.length / nc)}.`,
         mandos: [
           {
             rango: 'Cuánto dibujo le enseñas',
@@ -2411,7 +2411,7 @@
           ia: 'dibujo',
           id: 'antes',
           t: `De cada 100 dibujos, ${MJ.flojosAntes} salían flojos. Ahora, ${MJ.flojosAhora}.`,
-          p: `La volvimos a entrenar en una noche. ${ancha() ? 'En claro, lo que se le da empezado; en color, lo que pone ella. ' + (cu < 32 ? 'Los 22 primeros comienzos de los 32 de la prueba.' : 'Los 32 comienzos de la prueba, sin escoger ninguno.') : 'En claro, lo que se le da; en color, lo que pone ella. Los 8 primeros de los 32 de la prueba.'}`,
+          p: `La volvimos a entrenar en una noche. ${ancha() ? 'En oscuro, lo que se le da empezado; en color, lo que pone ella. ' + (cu < 32 ? 'Los 22 primeros comienzos de los 32 de la prueba.' : 'Los 32 comienzos de la prueba, sin escoger ninguno.') : 'En oscuro, lo que se le da; en color, lo que pone ella. Los 8 primeros de los 32 de la prueba.'}`,
           mandos: [
             {
               quita: ['La red de ahora', 'La red de antes'],
@@ -2671,7 +2671,7 @@
           ia: 'dibujo',
           id: 'entrenador',
           t: `Escribimos un entrenador ${num(de.con / de.sin, 1)} veces más rápido que PyTorch.`,
-          p: `PyTorch es el programa habitual para entrenar redes. Cada luz es un dibujo leído en un segundo por la primera red que hicimos, en la misma máquina. Debajo, cómo aprendió la de ahora en ${Math.floor(I.coste.minutos / 60)} h ${I.coste.minutos % 60} min.`,
+          p: `PyTorch es el programa habitual para entrenar redes. Cada punto es un dibujo leído en un segundo por la primera red que hicimos, en la misma máquina. Debajo, cómo aprendió la de ahora en ${Math.floor(I.coste.minutos / 60)} h ${I.coste.minutos % 60} min.`,
           ley: [
             ['s', 'PyTorch, a tope: ' + num(de.sin)],
             ['', 'el nuestro: ' + num(de.con)],

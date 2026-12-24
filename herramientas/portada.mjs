@@ -47,7 +47,7 @@ const quien = [
   ['La red, sin imaginar y cada cuerpo por su cuenta', 'The network, no search, each body on its own', caso('entrenada', 0)],
   ['1.200 futuros a ciegas, sin red ni regla', '1,200 blind futures, no network and no rule', caso(null, 1200)],
   ['1.200 futuros con una regla parecida, escrita a mano', '1,200 futures with a similar hand-written rule', caso('regla a mano', 1200)],
-  ['Lo mismo, y la regla dice también qué jugadas mirar primero', 'The same, with the rule also saying which moves to look at first', rivales['mano:1200:1:.6:5']],
+  ['Lo mismo, con la regla afinada y diciendo también qué jugadas mirar primero', 'The same, with the rule tuned and also saying which moves to look at first', rivales['mano:1200:1:.6:5']],
   ['La red, sin imaginar y las tres a la vez', 'The network, no search, all three at once', unPaso],
   ['Una regla escrita a mano, sin imaginar', 'A hand-written rule, no search', mano],
   ['**1.200 futuros con la red entrenada**', '**1,200 futures with the trained network**', caso('entrenada', 1200)],

@@ -50,7 +50,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 - 119 wounds out of 2,304 left no visible cell and none of those came back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
 - The logo never comes out perfect: 0.83 when just grown, and none of the 64 times does it reach 0.90. Healed, 0.76. At step 2,000, 0.70. That is why in the piece the symbol is nine plates, each with its own cell: 0.94 and 64 out of 64.
 - Learning to heal costs it drawing quality. At step 60, within what both of them practised, it scores 0.90; the one that only learned to grow, 0.94.
-- Untouched, it holds up worse than the one that saw no damage: 0.73 at step 2,000 against 0.80. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at 0.80 and 0.84. After the wound, 0.90 of 67 end at 2,304 or above, and 141 in the one that saw no damage, although on average that one does worse, 0.57 against 0.63.
+- Untouched, it holds up worse than the one that saw no damage: 0.73 at step 2,000 against 0.80. That cannot be put down to the damage: the two repeats from scratch, which also saw it, stay at 0.80 and 0.84. After the wound, the ones that end at 0.90 or above are 67 of 2,304, and 141 in the one that saw no damage, although on average that one does worse, 0.57 against 0.63.
 - The worst letters at the end: L 0.34, C 0.50, N 0.51, ¿ 0.52, D 0.53, Y 0.55.
 - A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.70; with a radius of 4 to 6, to 0.86.
 
@@ -121,7 +121,7 @@ Every figure comes from the `datos.js` files in each folder, which are also the 
 
 ### Against a hand-written gait
 
-One wave per leg and 18 numbers searched for in the same physics, with no network and no memory. “Two taking turns” are the upright one and another that practised getting up, which is in charge while the body is tilted more than 60 degrees. “Practised everything” is a single gait that practised flat ground, slopes, losing a leg and starting tipped over. The last one uses only 13 numbers and also practised tipped over. They take the same exam, with the same bodies. In metres per second and, in brackets, how many out of 192 almost stop.
+One wave per leg and 18 numbers searched for in the same physics, with no network and no memory. «Two that take turns» are the upright one and another that practised getting up, and the latter is in charge while the body is tilted more than 60 degrees. «Practised everything» is a single one that practised flat ground, slopes, losing a leg and starting tipped over. The last one uses only 13 numbers and also practised tipped over. They take the same exam, with the same bodies, but with no action noise, which helps the network and hinders them. In metres per second and, in brackets, how many of 192 almost stop.
 
 | Case | The network | Upright gait | Two taking turns | Practised everything | Not asked to stay upright | With 13 numbers |
 |---|---|---|---|---|---|---|
@@ -139,11 +139,11 @@ One wave per leg and 18 numbers searched for in the same physics, with no networ
 | Time spent fallen or dragging on the ground, with 5 legs | 0% | 0.1% | 0.1% | 1.5% | 75.3% | 27.4% |
 | Time spent fallen or dragging on the ground, if it starts tipped over | 2.5% | 85.9% | 0.7% | 5% | 97.8% | 87.6% |
 
-Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with crossed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
+Walking does not need a network, and neither does getting up: the two gaits that take turns are faster than it on flat ground, with a leg missing and on slopes, and they get up more often, as shown just below. The network does better on ice and with reversed knees, and on the Moon it stops far less. A single gait with 18 numbers is not enough: the one that practised everything gets up, but gets stuck on slopes. Mind you, the gaits are given a shared clock, the heading in every leg and the list of the missing ones. The network is only given the heading at the centre. The programs and the 192 bodies for each case are in [`cuerpo/entrenamiento/controles/marcha-18/`](../../cuerpo/entrenamiento/controles/marcha-18/LEEME.md).
 
 ### Who gets up if it starts tipped over
 
-The same 192 bodies, on their side or upside down. They have 6 seconds to get up and start, and the next 10 are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre 25 centimetres or more off the ground and the back facing up, nine moments out of ten. 28 of the bodies start tilted by only 69 degrees, and that already counts as upright. The other 164 do not: those have to be got up, and they are also counted apart. Repeats 1 to 3 are the ones in [Trained again from scratch](#trained-again-from-scratch).
+The same 192 bodies, on their side or upside down. They have 6 seconds to get up and start, and the next 10 are measured. Walking means going at half a metre per second or more towards where it is asked. Being upright means having the centre 25 centimetres or more off the ground and the back facing up, nine out of every ten instants. 28 of the bodies start tilted by only 69 degrees, and that already counts as upright. The other 164 do not: those have to be got up, and they are also counted apart. Repeats 1 to 3 are the ones in [Trained again from scratch](#trained-again-from-scratch).
 
 | Who is in charge | Upright and walking, out of 192 | Out of the 164 that have to be raised | Counting speed alone, out of 192 |
 |---|---|---|---|
@@ -172,25 +172,27 @@ The last column is misleading: the gait with 13 numbers reaches that speed almos
 | The same, with the messages cut | 33 of 100 | 25.7 | 38.2 | No help. The same network, with no messages between parts from the moment it is torn off. |
 | The same, with that leg's network switched off | 72 of 100 | 9.5 | 38.9 | No help. The leg does not move: it is the body that goes to fetch it. |
 | If the body leaves and does not wait, the leg catches up | 94 of 100 | 10.3 | 34.6 | With the page's help. The light is so far away that the body never stops walking. |
-| Taken fully apart, with the page's help | 100 of 100 | 7.1 | 11.3 | What you see on the page. |
+| Taken fully apart, with the page's help | 100 of 100 | 7.1 | 11.3 | With the help. In the piece, with the current engine: a median of 6.5 seconds, and 9.8 at worst. |
 | With the help and the messages cut | 0 of 100 |  |  |  |
 | With the help and the legs' network switched off | 12 of 100 | 28.2 | 29.9 |  |
-| A leg is torn off, with the page's help | 100 of 100 | 5.2 | 8 | What you see on the page. |
+| A leg is torn off, with the page's help | 100 of 100 | 5.2 | 8 | With the help. In the piece, with the current engine: a median of 5.6 seconds, and 9.3 at worst. |
 | One leg, with the help and the messages cut | 44 of 100 | 25 | 37.7 |  |
 | One leg, with the help and its network switched off | 100 of 100 | 9.1 | 13 |  |
 
-And with no network, with the two gaits that take turns and a 14-number formula for each loose leg. The same exam and with no aids:
+And with no network, with the two gaits that take turns and a 14-number formula for each loose leg. The same exam and with no help:
 
 | With the formula | Succeeds | Median (s) | Worst (s) |
 |---|---|---|---|
 | Taken fully apart, it reassembles itself | 100 of 100 | 9.6 | 17.5 |
 | A leg is torn off and the leg comes back | 100 of 100 | 5.9 | 11.5 |
 
+Both the network and the formula get the action noise that the page carries, and the formula did not practise with it. Without that noise, taken fully apart, the formula takes a median of 8.3 seconds, and the network, 5.8.
+
 So putting itself back together does not need a network either. Ours takes less time, and does not use the shared clock the formula needs. The idea of trying it came from an AI judge. The program and the measurements, in [`cuerpo/entrenamiento/controles/montarse/`](../../cuerpo/entrenamiento/controles/montarse/LEEME.md).
 
 ### Bodies it never practised
 
-It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. 192 bodies per row, with random sizes and ground friction and a little randomness in the movements, as on the page. They are asked for one metre per second towards one side; ten seconds are measured after six to get going. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten instants. In the row "All random" the 192 have different shapes: one to four centres and four to twelve legs, and none is one it practised. Each centre senses where the light is. The formula is the same as always, two gaits of 18 numbers, not tuned again. It plays with an advantage: a shared clock, the heading in every leg and which ones are missing.
+It practised with a body with a single centre and three to six identical legs, all the right way up. Here it is given others without training it any further. 192 bodies per row, with random sizes and ground friction. The network has some action noise, as on the page; the formula does not, because it hinders it. They are asked for one metre per second in one direction; ten seconds are measured after a six-second start. They walk if they go at 0.5 metres per second or more and are upright nine out of every ten instants: the first centre 20 centimetres above the ground or more, times the size of the body, and its back facing up. In the «All random» row the shape of each one is drawn at random: one to four centres and four to twelve legs, and none is one of those it practised. Every centre is told where the light is. The formula is the usual one, two gaits of 18 numbers, not tuned again. It has an edge: a shared clock, the heading in every leg and how many there are. Where there are several centres, they are joined in a single creature. An upside-down leg is turned half a turn, with its knee downwards.
 
 | Body | The network walks | At (m/s) | Without messages | The formula walks | At (m/s) |
 |---|---|---|---|---|---|
@@ -199,14 +201,14 @@ It practised with a body with a single centre and three to six identical legs, a
 | Ten legs | 192 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.03 |
 | Twelve legs | 192 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.03 |
 | Each leg a different size | 190 of 192 | 0.83 | 0 of 192 | 190 of 192 | 0.96 |
-| Two bodies joined, eight legs | 192 of 192 | 0.95 | 0 of 192 | 192 of 192 | 1.11 |
-| Three bodies, nine legs | 192 of 192 | 0.93 | 0 of 192 | 192 of 192 | 1.09 |
-| Four bodies in a row, eight legs | 185 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.02 |
-| Six bodies in a row, twelve legs | 189 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.08 |
+| Two centres joined, eight legs | 192 of 192 | 0.95 | 0 of 192 | 192 of 192 | 1.11 |
+| Three centres joined, nine legs | 192 of 192 | 0.93 | 0 of 192 | 192 of 192 | 1.09 |
+| Four centres in a row, eight legs | 185 of 192 | 0.78 | 0 of 192 | 192 of 192 | 1.02 |
+| Six centres in a row, twelve legs | 189 of 192 | 0.79 | 0 of 192 | 192 of 192 | 1.08 |
 | All random | 169 of 192 | 0.76 | 0 of 192 | 179 of 192 | 0.95 |
-| Six legs, two on backwards | 156 of 192 | 0.64 | 0 of 192 | 189 of 192 | 0.87 |
+| Six legs, two upside down | 156 of 192 | 0.64 | 0 of 192 | 189 of 192 | 0.87 |
 | One leg hanging from another | 141 of 192 | 0.71 | 0 of 192 | 169 of 192 | 0.83 |
-| Five legs, one on backwards | 128 of 192 | 0.56 | 0 of 192 | 161 of 192 | 0.76 |
+| Five legs, one upside down | 128 of 192 | 0.56 | 0 of 192 | 161 of 192 | 0.76 |
 | All five legs on the same side | 1 of 192 | 0.18 | 0 of 192 | 30 of 192 | 0.23 |
 
 The random ones, by how unusual they are:
@@ -215,11 +217,21 @@ The random ones, by how unusual they are:
 |---|---|---|---|
 | Only the number of legs and centres changes | 73 | 73 | 73 |
 | Each leg is a different size as well | 59 | 55 | 57 |
-| With a leg on backwards, hanging from another, or both | 60 | 41 | 49 |
+| With a leg upside down, hanging from another, or both | 60 | 41 | 49 |
 
-With another draw, the network walks in 164 out of 192, and the formula, in 178. The formula is faster in every class. Where the network fails most is with legs put on backwards or hanging from another. And with all of them on the same side of the body almost none walks.
+With another draw, the network walks in 164 out of 192, and the formula, in 178. The formula is faster in every class. That is with no action noise: with the same noise as the network it walks in 180 of the randomly drawn ones, but in only 115 with a leg upside down and in 2 with all of them on the same side. Where the network fails most is with legs that are upside down or hanging from another. And with all of them on the same side of the body hardly any walks.
 
-**A centipede with six centres and twelve legs, taken apart.** It puts itself back together 100 times out of 100, in a median of 6.4 seconds (the worst, 12.8). With no help from the program and in under half a minute, the twelve legs attach again, though not always in the same place. With the messages cut, none of the 100 times. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
+The same exam, with one centre and equal legs. Three to six is what it did practise, and even so with three it fails a lot:
+
+| Body | The network walks | At (m/s) | The formula walks | At (m/s) |
+|---|---|---|---|---|
+| Two legs | 0 of 192 | 0.13 | 0 of 192 | -0.02 |
+| Three legs | 52 of 192 | 0.62 | 170 of 192 | 0.91 |
+| Four legs | 180 of 192 | 0.8 | 192 of 192 | 1.03 |
+| Five legs | 192 of 192 | 0.89 | 192 of 192 | 1.05 |
+| Six legs | 192 of 192 | 0.89 | 192 of 192 | 1.05 |
+
+**A centipede with six centres and twelve legs, taken apart.** It puts itself back together 100 times out of 100, in a median of 6.4 seconds (12.8 at worst). With no help from the program and in less than half a minute the twelve legs attach again, although not always in the same place. With the messages cut, none of the 100 times. A formula also rebuilds it all 100 times, in a median of 7.8 seconds. It is the same one as before, not tuned again and with no action noise, and at worst it takes 27.4. The programs and every body, in [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
 
 ### Where it fails
 
@@ -228,7 +240,8 @@ With another draw, the network walks in 164 out of 192, and the formula, in 178.
 - If it loses three legs at once, 161 of 192 almost stop.
 - With no action noise it is slower: 0.70 m/s instead of 0.90. With reversed knees, after practising, 0.39 instead of 0.77, and 79 of 192 almost stop.
 - The one on the page is the best of four. Trained three more times from scratch, with the same commands, it goes at 0.68, 0.75 and 0.69 m/s, and just after losing a leg 6, 31 and 21 of 192 almost stop; in this one, none. What comes out every time: without messages they stop, and if they start tipped over 177, 160 and 159 of 192 get up (this one, 184).
-- Walking and getting up do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at 1.04 m/s (this one, 0.90) and get up 189 times out of 192 (this one, 184). They do need a shared clock, though, and every leg has to know the heading and which ones are missing.
+- Walking, getting up and putting itself back together do not call for a network. Two hand-written gaits that take turns, one while upright and the other while tipped over, go at 1.04 m/s (this one, 0.90) and get up 189 times out of 192 (this one, 184). With another formula for the loose legs they put themselves back together 100 times out of 100, in a median of 9.6 seconds (this one, 6.7). But they need a shared clock, and every leg has to know the heading and which legs are missing.
+- With all five legs on the same side it does not walk: 1 out of 192. With one upside down, 128. And with three legs, although it practised with them, only 52 go upright and at half a metre per second or more; with four, 180.
 - If the body leaves without waiting for its leg, 6 out of 100 do not catch up within 40 seconds.
 - It is not a robot: it lives in simulated physics and its centre is handed the direction of the light. The loose leg knows where its body is and attaches with a magnet that reaches further after 9 seconds. If a leg or a body gets stuck, the program gives it a push. Its senses are perfect: it knows its exact speed and height, with no error and no delay.
 
@@ -352,23 +365,30 @@ A future is one simulation of the search, as in AlphaZero: it goes a few moves a
 | Blind search: no network and no rule to evaluate positions | 1,200 | 0 of 480 |  |
 | Straight for it | 0 | 0 of 480 |  |
 
-The hand-written rule: on each turn, the joint move that leaves the prey the fewest places and brings the three closest, without repeating a situation. It wins more without searching than with it. The weight of the one without search was chosen on other worlds. The one that searches weighs distances differently: it is the better of two versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`).
+The hand-written rule: each turn, the joint move of the three that leaves the prey the fewest sites and brings them closest, without repeating a situation. It wins more without imagining than imagining. The weight of the one that does not imagine was chosen in other worlds. The one that imagines weighs distances differently: it is the best of three versions tried on these same ones. It is in `decide/entrenamiento/mano.h`, and its games, one by one, in `decide/entrenamiento/medidas/` (`unpaso/` and `mano/`).
 
 ### What each part of the hunter contributes
 
 The search needs two things: which moves to look at first (the preferences) and how long is left to catch the prey (the value). Either can come from the network or from the hand-written rule. The same 480 games:
 
-| Preferences | Value | Futures | Wins | Seconds |
+| Preferences | Value | Futures | Wins | Mean seconds, when it wins |
 |---|---|---|---|---|
-| all equal | the rule | 1,200 | 440 of 480 | 22.7 |
+| all equal | the rule, 1 and 1 | 1,200 | 440 of 480 | 22.7 |
+| all equal | the rule, 1 and 0.6 | 1,200 | 426 of 480 | 22.5 |
 | all equal | the network | 1,200 | 446 of 480 | 23.1 |
-| the rule | the rule | 1,200 | 462 of 480 | 18 |
-| the network | the rule | 1,200 | 470 of 480 | 15.8 |
+| the rule, 1 and 1 | the rule, 1 and 1 | 1,200 | 465 of 480 | 17.5 |
+| the rule, 1 and 0.6 | the rule, 1 and 0.6 | 1,200 | 462 of 480 | 18 |
+| the network | the rule, 1 and 1 | 1,200 | 470 of 480 | 15.8 |
+| the network | the rule, 1 and 0.6 | 1,200 | 474 of 480 | 15.9 |
+| the rule, 1 and 1 | the network | 1,200 | 476 of 480 | 15.4 |
+| the rule, 1 and 0.6 | the network | 1,200 | 478 of 480 | 16.3 |
 | the network | the network | 1,200 | 479 of 480 | 14.4 |
-| none: compares every joint move in one go | the rule | 0 | 464 of 480 | 17.9 |
+| none: compares every joint move in one go | the rule, 1 and 0.6 | 0 | 464 of 480 | 17.9 |
 | none: compares every joint move in one go | the network | 0 | 447 of 480 | 22.3 |
 
-What the network contributes most is its preferences. Searching does not help the rule, not even when it guides the search itself. The games, one by one, in [`resultados/rivales/`](../../resultados/rivales/LEEME.md).
+The two numbers of the rule are the weight of each thing it adds up: how many sites the prey reaches before anyone else, and how far away the three are. Those of the one that guides itself were chosen in other worlds, 1 and 0.6: that is why we quote the one with 462.
+
+Without preferences neither of the two gets there. With them, it is enough for the network to supply one of the two parts to come very close to the whole network, and the difference is a few games: there is no telling which counts for more. Imagining does not help the rule, not even when the rule itself guides the search. The games, one by one, in [`resultados/rivales/`](../../resultados/rivales/LEEME.md).
 
 To know whether it plays well, the whole game was solved in every world of the exam: 138 million situations on average. With three bodies played well the prey always falls. With two, in 29 of the 30 worlds it escapes from more than 91% of the positions if it moves first. In 1, two are enough.
 

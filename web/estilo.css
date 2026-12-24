@@ -1186,3 +1186,70 @@ table {
   color: var(--hielo);
   font-variant-numeric: tabular-nums;
 }
+
+/* el papel de «La que dibuja»: da la vuelta a la luz de todo lo que tiene debajo, sin cambiar los colores. Ninguna pieza sabe que existe */
+#papel {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  visibility: hidden;
+  -webkit-backdrop-filter: invert(0.94) hue-rotate(180deg) brightness(1.05);
+  backdrop-filter: invert(0.94) hue-rotate(180deg) brightness(1.05);
+  clip-path: circle(0px at var(--px, 50%) var(--py, 45%));
+  transition:
+    clip-path 2s cubic-bezier(0.35, 0.35, 0.3, 1),
+    visibility 0s 2s;
+}
+html[data-acto='dibujo']:not(.hoja):has(#pz-dibujo.ve) #papel {
+  visibility: visible;
+  clip-path: circle(125vmax at var(--px, 50%) var(--py, 45%));
+  transition:
+    clip-path 2.4s cubic-bezier(0.6, 0, 0.35, 1) 0.25s,
+    visibility 0s;
+}
+.hoja #papel {
+  transition-duration: 0.7s, 0s;
+  transition-delay: 0s, 0.7s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #papel,
+  html[data-acto='dibujo']:not(.hoja):has(#pz-dibujo.ve) #papel {
+    transition: none;
+  }
+}
+
+@media (min-width: 701px) {
+  html[data-acto='dibujo']:not(.hoja) #ruta::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -110px -40px -80px -56px;
+    pointer-events: none;
+    background: linear-gradient(90deg, #05021a00, #05021ae6 58%);
+    -webkit-mask: linear-gradient(#0000, #000 28% 78%, #0000);
+    mask: linear-gradient(#0000, #000 28% 78%, #0000);
+  }
+  #pz-dibujo.dibujo-raiz::after {
+    height: 168px;
+    background: linear-gradient(#05021ae6, #05021acc 62%, #05021a00);
+  }
+}
+
+.hoja #papel {
+  z-index: 7;
+}
+html.hoja[data-escena='adivina'] #papel,
+html.hoja[data-escena='antes'] #papel,
+html.hoja[data-escena='vivo-dibujo'] #papel,
+html.hoja[data-escena='hecha-dibujo'] #papel,
+html.hoja[data-escena='aprende-dibujo'] #papel,
+html.hoja[data-escena='entrenador'] #papel,
+html.hoja[data-escena='pared'] #papel,
+html.hoja[data-escena='juez'] #papel {
+  visibility: visible;
+  clip-path: circle(125vmax at var(--px, 50%) var(--py, 45%));
+  transition:
+    clip-path 1.3s cubic-bezier(0.5, 0, 0.35, 1) 0.1s,
+    visibility 0s;
+}

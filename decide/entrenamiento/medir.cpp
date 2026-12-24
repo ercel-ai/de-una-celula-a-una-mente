@@ -8,7 +8,8 @@
 //           mano2[:libres:lejos]          sin red ni búsqueda: lo mismo a un movimiento, contando con la mejor respuesta de la presa
 //           uno:pesos.bin                 la red, a un solo movimiento, igual que mano:0
 //           prefiere:pesos.bin:futuros[:libres:lejos]   la búsqueda con las preferencias de la red y el valor escrito a mano
-//           valora:pesos.bin:futuros      la búsqueda con el valor de la red y sin sus preferencias
+//           valora:pesos.bin:futuros[:libres:lejos:reparto]   la búsqueda con el valor de la red y sin sus preferencias: todas
+//                                         las jugadas iguales o, con reparto, las de la regla
 // Mismo orden de azar que examen.cpp: con s2.bin:1200 tienen que salir las mismas partidas.
 #include "arbol.h"
 #include "exacto2.h"
@@ -92,7 +93,11 @@ int main(int ac, char **av) {
     Config c;
     c.nombre = s;
     if (s.rfind("uno:", 0) == 0) c.uno = true, s = s.substr(4) + ":0";
-    if (s.rfind("valora:", 0) == 0) c.valora = true, s = s.substr(7);
+    if (s.rfind("valora:", 0) == 0) {
+      c.valora = true, s = s.substr(7);
+      sscanf(s.c_str() + s.find(':'), ":%*d:%f:%f:%f", &c.valor.libres, &c.valor.lejos, &c.reparto);
+      s = s.substr(0, s.find(':', s.find(':') + 1));
+    }
     if (s.rfind("prefiere:", 0) == 0) {
       c.prefiere = true, s = s.substr(9);
       sscanf(s.c_str() + s.find(':'), ":%*d:%f:%f", &c.valor.libres, &c.valor.lejos);
@@ -170,8 +175,8 @@ int main(int ac, char **av) {
               for (int j = 0; j < n; j++) pol[i][j] = 1.f / n;
             }
           };
-          if (K.mano &&
-              K.reparto) { // cada jugada, según lo que diga la regla si solo se mueve ese cuerpo
+          // cada jugada, según lo que diga la regla si solo se mueve ese cuerpo
+          auto segunRegla = [&] {
             for (int i = 0; i < k; i++) {
               int de = k == 3 ? s.h[i] : s.p, n = m->nv[de];
               float l[7];
@@ -184,13 +189,11 @@ int main(int ac, char **av) {
               }
               A::blando(l, pol[i], n);
             }
-          } else if (K.mano) iguales();
+          };
+          if (K.mano || K.valora) K.reparto ? segunRegla() : iguales();
           if (K.mano) return K.valor.turnos(*m, s);
           float v = adelante(*K.red, *m, s, *tr, B);
-          if (K.valora) {
-            iguales();
-            return v;
-          }
+          if (K.valora) return v;
           if (K.prefiere) v = K.valor.turnos(*m, s);
           for (int i = 0; i < k; i++) A::blando(tr->lg[i], pol[i], m->nv[k == 3 ? s.h[i] : s.p]);
           return v;

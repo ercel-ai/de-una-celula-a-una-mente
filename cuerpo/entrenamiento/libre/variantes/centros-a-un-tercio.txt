@@ -1,0 +1,5 @@
+dos         | con  0.91 parados   0 bien 192
+tres        | con  0.89 parados   0 bien 192
+ciempies    | con  0.75 parados   0 bien 190
+largo       | con  0.77 parados   0 bien 192
+azar        | con  0.73 parados   3 bien 168

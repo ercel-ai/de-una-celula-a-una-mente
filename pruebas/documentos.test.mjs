@@ -13,7 +13,7 @@ for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   });
 
 test('los enlaces de los documentos llevan a algún sitio', () => {
-  const docs = fs.globSync('{*.md,docs/*.md,docs/en/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md,resultados/*/*.md,cuerpo/entrenamiento/controles/*/*.md}', { cwd: RAIZ });
+  const docs = fs.globSync('{*.md,docs/*.md,docs/en/*.md,{entrenamiento,cuerpo,dibujo,decide}/*.md,entrenamiento/examen/*.md,resultados/*/*.md,cuerpo/entrenamiento/{controles/*,libre}/*.md}', { cwd: RAIZ });
   assert.ok(docs.length > 8);
   for (const d of docs)
     for (const [, a] of texto(d).matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g))
@@ -43,8 +43,8 @@ for (const [es, en] of PAREJAS)
 
 test('las tablas de los rivales y de la fórmula dicen lo que hay en sus partidas y en sus medidas', () => {
   const es = (x) => x.toFixed(1).replace('.', ',');
-  const r = { ...partidas('decide/entrenamiento/medidas/examen'), ...partidas('decide/entrenamiento/medidas/mano'), ...partidas('resultados/rivales') };
-  const caza = ['mano:1200:1:1', 'valora:pesos.bin:1200', 'mano:1200:1:.6:5', 'prefiere:pesos.bin:1200:1:1', 's2.bin:1200', 'mano:0:1:.6', 'uno:pesos.bin', 'mano2:1:.6'];
+  const r = { ...partidas('decide/entrenamiento/medidas/examen'), ...partidas('decide/entrenamiento/medidas/mano'), ...partidas('decide/entrenamiento/medidas/mano06'), ...partidas('resultados/rivales') };
+  const caza = ['mano:1200:1:1', 'mano:1200:1:.6', 'valora:pesos.bin:1200', 'mano:1200:1:1:5', 'mano:1200:1:.6:5', 'prefiere:pesos.bin:1200:1:1', 'prefiere:pesos.bin:1200:1:.6', 'valora:pesos.bin:1200:1:1:5', 'valora:pesos.bin:1200:1:.6:5', 's2.bin:1200', 'mano:0:1:.6', 'uno:pesos.bin', 'mano2:1:.6'];
   const filas = [...texto('resultados/rivales/LEEME.md').matchAll(/\| \**(\d+)\** \| ([\d,]+) \|$/gm)].map((m) => `${m[1]} ${m[2]}`);
   assert.deepEqual(filas, caza.map((c) => `${r[c].gana} ${es(r[c].segundos)}`));
   const leeme = texto('cuerpo/entrenamiento/controles/montarse/LEEME.md').replaceAll('*', '');
@@ -52,6 +52,20 @@ test('las tablas de los rivales y de la fórmula dicen lo que hay en sus partida
     const m = ['desmontada', 'arrancada'].map((q) => JSON.parse(texto(`cuerpo/entrenamiento/controles/montarse/medidas/${f}-${q}.json`)));
     assert.ok(leeme.includes(`| ${quien} | ${m.map((x) => `${x.bien} de ${x.total} | ${es(x.mediana)} | ${es(x.max)}`).join(' | ')} |`), quien);
   }
+});
+
+test('la tabla de cuerpos nuevos de libre/LEEME.md dice lo que hay en sus medidas', () => {
+  const [raros, otro, pocas, conAzar, unCentro, tercio] = ['raros', 'otro-sorteo', 'pocas-patas', 'variantes/formula-con-azar', 'variantes/un-centro-la-ve', 'variantes/centros-a-un-tercio'].map((f) => JSON.parse(texto(`cuerpo/entrenamiento/libre/${f}.json`)));
+  const t = texto('cuerpo/entrenamiento/libre/LEEME.md');
+  const filas = [...t.matchAll(/^\| [^|]+ \| (\d+) \| (\d+) \|$/gm)].map((m) => [+m[1], +m[2]]);
+  const deben = [raros.azar, otro.azar, raros.doce, raros.largo, raros.reves, raros.lado, pocas.seis, pocas.cinco, pocas.cuatroPatas, pocas.tresPatas, pocas.dosPatas];
+  assert.deepEqual(filas, deben.map((x) => [x.con.bien, x.mano.bien]));
+  for (const frase of [
+    `en ${conAzar.azar.manoConAzar.bien} de los sorteados, pero solo en ${conAzar.reves.manoConAzar.bien} con una pata del revés y en ${conAzar.lado.manoConAzar.bien} con todas al mismo lado`,
+    `con dos centros anda en ${unCentro.dos.con.bien} de 192, y con más, en ${Math.max(...['tres', 'ciempies', 'largo'].map((c) => unCentro[c].con.bien))} como mucho`,
+    `de los sorteados andan ${tercio.azar.con.bien} en vez de ${raros.azar.con.bien}`,
+  ])
+    assert.ok(t.includes(frase), frase);
 });
 
 test('la que caza: su datos.js sale otra vez, igual, de las partidas guardadas', () => {
