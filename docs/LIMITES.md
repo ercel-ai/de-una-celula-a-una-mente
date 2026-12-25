@@ -31,7 +31,7 @@
 
 ## Lo que no se ha probado
 
-- **La última versión de la obra.** Aquí está la 39. La publicada es la 41, que en el final también le apaga números a la que anda y lleva un enlace a ercel.ai. Esa medida y su código no están en este repositorio.
+- **La última versión de la obra.** Aquí está la 39. La publicada es la 41, que en el final también le apaga números a la que anda y lleva un enlace a ercel.ai. La medida y su código están en [`cuerpo/entrenamiento/apaga-anda/`](../cuerpo/entrenamiento/apaga-anda/LEEME.md); la pantalla, no.
 - En teléfonos ni tarjetas gráficas reales. Solo en los motores de Chrome, Firefox y Safari sin tarjeta gráfica.
 - La que caza, contra personas. Y en el mundo grande, contra una presa que no salga de estas redes y sepa huir igual de bien: las dos que practicaron solo para escaparse parten de la de siempre, y contra un programa que busca sin red cazan siempre las dos, la red y la regla. Tampoco que la red aprenda a cazar a la que se le escapa.
 - Desmontar y volver a montar cuerpos al azar. Se ha hecho con el de la página, de cinco patas iguales, y con un ciempiés de seis centros y doce patas. Las pruebas de arrancarle una pata, con cuerpos de 4, 5 o 6 de esas mismas medidas.

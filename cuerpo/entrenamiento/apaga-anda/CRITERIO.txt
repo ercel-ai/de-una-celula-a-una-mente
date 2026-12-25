@@ -1,0 +1,8 @@
+La que anda, apagándole números. Escrito antes de medir, 25-dic-2026 09:30 UTC.
+Red: la última edad de la página (la que anda por el suelo llano, 8.690 números). Motor: el de la página (MOTOR_CUERPO).
+Cuerpos: cinco patas iguales, medidas y roce sorteados como en el examen de la pieza (EXAMINADOR), pero empezando de pie. Azar en los gestos, el de la página. Se le pide 1 m/s hacia un lado.
+4 segundos de arranque y 8 de medida. ANDA si avanza a 0,5 m/s o más y está de pie el 90 % del tiempo.
+1. Uno a uno: cada uno de los 8.690 a cero, 8 cuerpos (los mismos para todos). Los 40 peores se repiten con 96 cuerpos que no se han usado.
+   Se dirá «no hay ninguno sin el que no ande» solo si, en esa repetición, ninguno baja de 48 de 96. Si alguno baja de 10 de 96, se dirá que ese hace falta.
+2. A voleo: se apaga el 2, 5, 10, 15, 20, 30, 40 y 50 % al azar, 24 sorteos de números por 8 cuerpos.
+3. Los que sobran: se ordenan por lo que mueven (|peso| por la media de lo que entra) y se apagan los que menos, sin reajustar nada. Se dice la mayor parte que se puede apagar con 90 de 96 andando.

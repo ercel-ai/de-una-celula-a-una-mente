@@ -31,7 +31,7 @@
 
 ## What has not been tested
 
-- **The latest version of the piece.** This is version 39. The published one is 41, which at the end also switches off numbers of the walker and carries a link to ercel.ai. That measurement and its code are not in this repository.
+- **The latest version of the piece.** This is version 39. The published one is 41, which at the end also switches off numbers of the walker and carries a link to ercel.ai. The measurement and its code are in [`cuerpo/entrenamiento/apaga-anda/`](../../cuerpo/entrenamiento/apaga-anda/LEEME.md); the screen is not.
 - Real phones or real graphics cards. Only the Chrome, Firefox and Safari engines without a graphics card.
 - The hunter, against people. And in the large world, against a prey that does not come from these networks and escapes just as well: the two that practised only to escape start from the usual one, and against a program that searches without a network, both the network and the rule always catch it. Nor whether the network learns to catch the one that gets away.
 - Taking apart and reassembling random bodies. It has been done with the one on the page, with five equal legs, and with a centipede of six centres and twelve legs. The runs that tear one off use 4, 5 or 6 legs of those same sizes.
