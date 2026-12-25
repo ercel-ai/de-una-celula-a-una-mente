@@ -8,6 +8,8 @@ import vm from 'node:vm';
 import zlib from 'node:zlib';
 import { ancla, carpeta, datos, hay, lanza, lee, partidas, RAIZ, ruta, texto } from './comun.mjs';
 
+const AJENO = ['node_modules/**', '.venv/**']; // programas instalados, que no son de aquí
+
 for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   test(`docs/ está al día con los datos (${f})`, () => {
     const r = spawnSync('node', [ruta('herramientas', f), '--mira'], { encoding: 'utf8' });
@@ -15,7 +17,7 @@ for (const f of ['resultados.mjs', 'figuras.mjs', 'portada.mjs', 'ingles.mjs'])
   });
 
 test('los enlaces de los documentos llevan a algún sitio', () => {
-  const docs = fs.globSync('**/*.md', { cwd: RAIZ, exclude: ['node_modules/**'] });
+  const docs = fs.globSync('**/*.md', { cwd: RAIZ, exclude: AJENO });
   assert.ok(docs.length > 40);
   for (const d of docs)
     for (const [, a, sitio] of texto(d).matchAll(
@@ -55,7 +57,7 @@ test('los resultados: el resumen es corto y a las tablas no les falta ninguna ci
 
 test('los ficheros y los nombres que cita INGENIERIA están en el código', () => {
   const todos = fs
-    .globSync('**/*', { cwd: RAIZ, exclude: ['node_modules/**'] })
+    .globSync('**/*', { cwd: RAIZ, exclude: AJENO })
     .map((p) => `/${p.split(path.sep).join('/')}`);
   const codigo = todos
     .filter((p) => /\/(entrenamiento|fuente)\/.*\.(cpp|h|c|js|mjs|cjs|py|sh)$/.test(p))
@@ -389,12 +391,90 @@ test(
   },
 );
 
-test('el cuaderno de entrenamientos de la obra sale otra vez de los registros', () => {
+const { nuevos: NUEVOS } = JSON.parse(texto('herramientas/cuaderno.json'));
+
+test('el cuaderno: los 31 entrenamientos que añade el repositorio, y las sumas, salen otra vez', () => {
+  // los demás pasan por este programa tal como están: se comprueban en la prueba siguiente
+  assert.equal(NUEVOS.length, 31);
   const salida = path.join(carpeta(), 'datos.js');
   const r = spawnSync('node', [ruta('herramientas/cuaderno.mjs'), salida], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const sale = (f) => JSON.stringify(datos('cuaderno', f));
   assert.ok(sale(path.relative(RAIZ, salida)) === sale('web/datos-cuaderno.js'));
+});
+
+// Cómo se lee en un registro cada cosa que mide el cuaderno: el valor `y` y el minuto `m`, o el
+// segundo `s`. Donde hay un número detrás, el cuaderno lo da de cada 100 y con esos decimales
+const CURVAS = [
+  [/error al dibujar/, /^\d+ perdida .*(?:semilla|creciendo) (?<y>\S+) .*? (?<m>[\d.]+)m/gm],
+  [/velocidad pedida/, / 5:(?<y>\S+) .* min (?<m>[\d.]+)/g, 0],
+  [/una pata suelta/, / suelta (?<y>\S+) .* min (?<m>[\d.]+)/g],
+  [/aciertos .* mientras practica/, /^(?<m>[\d.]+)m paso .* (?<y>[\d.]+)$/gm, 1],
+  [/dibujos aprendidos por segundo/, /^(?<m>[\d.]+)m paso .* (?<y>\d+)\/s fich/gm],
+  [/error al decir qué es/, /^(?<m>[\d.]+) min paso .* pérdida (?<y>[\d.]+)/gm],
+  // el minuto es el de la siguiente línea que lo lleve; una vuelta sin ella no está en la curva
+  [/la red que mira fotos/, /^vuelta .* foto (?<y>[\d.]+)[^]*?\n(?<m>[\d.]+)m paso/gm, 1],
+  [/se parecen sus notas/, /^.*propias: corr (?<y>[\d.]+)(?:.* (?<s>\d+)s$)?/gm],
+  [/jugadas perfectas/, /^(?<s>\d+)s paso .* NUEVOS .* ellas (?<y>\d+)%/gm],
+  [/cuánto falta para la caza/, /^(?<m>[\d.]+)m paso .* v (?<y>[\d.]+)/gm],
+  [/mundos grandes/, /^(?<m>[\d.]+)m paso .* 6G (?<y>[\d.]+)/gm, 0],
+  [/acaban en caza/, /^(?<m>[\d.]+)m paso .* caza (?<y>[\d.]+)/gm, 1],
+];
+
+/** El registro de un entrenamiento: se llama igual y lleva las líneas que cita el cuaderno. */
+function registroDe({ ia, id, registro, extracto }) {
+  assert.ok(extracto.length && extracto.every(Boolean), `${ia}, ${id}: no cita nada`);
+  const carpetas = `${ia === 'crece' ? 'entrenamiento' : ia}/**`;
+  const citas = extracto.flatMap((l) => l.split(/ +(?=propias)/)); // a maestro-5 le quita un trozo
+  const suyos = fs
+    .globSync(`${carpetas}/${path.basename(registro)}`, { cwd: RAIZ })
+    .map(texto)
+    .filter((t) => citas.every((l) => t.includes(l)));
+  assert.equal(suyos.length, 1, `${ia}, ${id}: ${suyos.length} registros llevan lo que cita`);
+  const [t] = suyos;
+  // en los .txt hay varias cosas, y los que siguen a otro llevan delante el registro de aquel
+  return registro.endsWith('.txt')
+    ? t.slice(t.indexOf(citas[0]), t.lastIndexOf(citas.at(-1)) + citas.at(-1).length)
+    : t.slice(Math.max(0, t.lastIndexOf('sigo desde')));
+}
+
+// De los otros 121, 114 se rehacen enteros. A maestro-5 le falta en el cuaderno la tercera de sus
+// cinco medidas. De maestro-6, bicis-1 y bicis-2 no se guardaron los minutos: se comparan solo los
+// valores. De ritmo-torch, fotos-2 y grande-0 no se guardó cuándo acabaron: su duración solo se
+// acota. La hora a la que empezó cada uno no está en los registros y no se comprueba.
+test('el cuaderno: las curvas de los otros 121 entrenamientos son las de sus registros', () => {
+  const { entrenamientos } = datos('cuaderno', 'web/datos-cuaderno.js');
+  const otros = entrenamientos.filter((e) => !NUEVOS.some((n) => n.ia === e.ia && n.id === e.id));
+  assert.equal(otros.length, 121);
+  const sinMinutos = [];
+  for (const e of otros) {
+    const cual = `${e.ia}, ${e.id}`;
+    const t = registroDe(e);
+    const [, linea, decimales] = CURVAS.find(([mide]) => mide.test(e.mide));
+    // las hay repetidas
+    const leidas = new Map([...t.matchAll(linea)].map((m) => [m[0], m.groups]));
+    const puntos = [...leidas.values()];
+    if (e.id === 'maestro-5') puntos.splice(2, 1);
+    // si hay más de 40, el cuaderno guarda 40 repartidos
+    const salto = Math.max(1, (puntos.length - 1) / 39);
+    const curva = puntos.slice(0, 40).map((_, i) => puntos[Math.round(i * salto)]);
+    const valor = ({ y }) => (decimales === undefined ? +y : +(100 * y).toFixed(decimales));
+    assert.deepEqual([...e.y], curva.map(valor), cual);
+
+    const minutos = curva.map(({ m, s }) => +(m ?? s / 60));
+    if (Number.isNaN(minutos[0])) {
+      sinMinutos.push(e.id);
+      continue;
+    }
+    assert.equal(e.x.length, minutos.length, cual);
+    minutos.forEach((m, i) => assert.ok(Math.abs(m - e.x[i]) < 0.08, `${cual}: ${e.x[i]} y ${m}`));
+    const ultima = [...t.matchAll(/^([\d.]+)m paso/gm)].at(-1)?.[1] ?? minutos.at(-1);
+    const deMas = e.dura - (t.match(/fichas en ([\d.]+) s/)?.[1] / 60 || ultima);
+    // de estos tres no quedó escrito el final: solo que fue después de la última línea
+    const sinFinal = ['ritmo-torch', 'fotos-2', 'grande-0'].includes(e.id);
+    assert.ok(sinFinal ? deMas > 0 && deMas < 1 : Math.abs(deMas) < 0.06, `${cual}: ${e.dura}`);
+  }
+  assert.deepEqual(sinMinutos, ['maestro-6', 'bicis-1', 'bicis-2']);
 });
 
 test('la que dibuja: lo que LIMITES dice de las seis derivadas sale de las medidas', () => {
@@ -412,7 +492,7 @@ test('la que dibuja: lo que LIMITES dice de las seis derivadas sale de las medid
   };
   const pone = (x) => String(+x.toFixed(1)).replace('.', ',');
   const comoMucho = (x) => pone(Math.ceil(x * 1000) / 10);
-  const [antes, ahora] = [mide('primera'), mide('ahora')];
+  const [antes, ahora] = [mide('primera'), mide('segunda')];
   const queda = Math.max(...antes.mal('nuestra').map((f) => Math.abs(f.exacta) / f.empujan));
   const t = texto('docs/LIMITES.md');
   for (const frase of [

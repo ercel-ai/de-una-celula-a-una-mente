@@ -1,4 +1,4 @@
-"""Pone nota con el último maestro, sin PyTorch.
+"""Pone nota con el último maestro de aquella noche, sin PyTorch.
 
     python3 puntua.py                 los 384 dibujos que valoró un jurado de IA: con esos no aprendió
     python3 puntua.py apartados       los 4.029 de las valoraciones que se guardaron para probar

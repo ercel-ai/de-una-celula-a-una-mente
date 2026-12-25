@@ -25,7 +25,10 @@ const comun = require(path.join(DIBUJO, 'fuente', 'datos', 'respaldo', 'comun.js
 const INTENTOS = 48;
 const CABEN = 159; // puntos que lee la red, contando el comienzo
 const [SIN_ACABAR, SIN_ANADIR] = [-8, -9];
-const { m: motor } = comun.abre(path.join(DIBUJO, 'pesos.js'), INTENTOS);
+const { m: motor } = comun.abre(
+  path.join(DIBUJO, 'registros', 'segunda-red', 'pesos.js'),
+  INTENTOS,
+);
 
 function leeJson(nombre) {
   const rutas = ['.', DATOS].flatMap((d) => [path.join(d, nombre), path.join(d, `${nombre}.gz`)]);

@@ -196,7 +196,7 @@ Cuanto mayor es el mundo, más se le escapa. En los de 26 por 16 y de 34 por 20 
 - Cree que juega mejor de lo que juega: antes de empezar calcula 8,7 segundos y tarda 14,4. En el 92 % de las partidas dice de menos.
 - Al calcular cuánto quedaría si los dos jugaran perfecto falla 0,8 segundos de media. Respondiendo siempre 8 se fallaría 1,2: acierta, pero no por mucho.
 - Seguir entrenando la red entera la empeoró: de 471 partidas ganadas de 480 a 344 y 426, los dos intentos que se midieron en el examen entero. Salió de ahí congelando lo que ya sabía ver y afinando solo cómo elige y cómo calcula el tiempo: en las 470 partidas que ganan las dos, tarda 14,2 segundos en vez de 17,7.
-- En el mundo grande de la película, la salida está elegida: la red la caza y la regla, en dos minutos, no. En el examen pasa en 52 salidas de 240; al revés, en 14.
+- En el mundo grande de la película, la salida está elegida: la regla, en dos minutos, no la caza, y la red sí, en menos de 25 segundos, para que quepa en la escena. En el examen, de 240 salidas, solo la red caza en 52 y solo la regla en 14, y la red tarda 44 segundos de media. En la película, el mundo grande va a más del doble de velocidad: el rótulo cuenta segundos de partida.
 - No se ha medido contra personas.
 - Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.
 - El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.

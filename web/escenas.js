@@ -568,8 +568,8 @@
         });
       escena({
         id: 'cuaderno',
-        t: `${CD.totales.total} intentos en un día y una noche. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
-        p: 'Este es el cuaderno entero: cada curva es una red aprendiendo de verdad, o un tramo de ella. Toca una y verás qué probamos y su registro.',
+        t: `${CD.totales.total} intentos en 29 horas. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
+        p: 'Este es el cuaderno: cada curva es una red aprendiendo de verdad, o un tramo de ella. Toca una y verás qué probamos y su registro.',
         ley: [
           ['', 'llegó a la obra'],
           ['h', 'para comparar'],
@@ -595,7 +595,7 @@
               const x0 = z.x0 + iz + W * (j % co),
                 y0 = y + H * Math.floor(j / co),
                 an = W - (z.grande ? 18 : 9),
-                al = H - (z.grande ? 20 : 4);
+                al = H - (z.grande ? 20 : 1);
               let a = Math.min(...e.y),
                 b = Math.max(...e.y);
               if (e.mejor === 'bajo') {
@@ -614,7 +614,7 @@
                     x0 +
                     (e.y.length > 1 ? (an * (e.x[q] - e.x[0])) / (T - e.x[0] || 1) : an / 2) +
                     3,
-                  Y = y0 + al - (al - 4) * (b > a ? (w - a) / (b - a) : 0.5);
+                  Y = y0 + al - (al - (z.grande ? 4 : 1)) * (b > a ? (w - a) / (b - a) : 0.5);
                 li.push(X.toFixed(1) + ' ' + Y.toFixed(1));
                 pon(i++, X, Y, z.grande ? 1.7 : 1.2, PA[e.papel][0]);
               });
@@ -769,7 +769,7 @@
                   num(f.seLee),
                   num(f.sinTocar, 2),
                 ]),
-              )}<p>Dormirse no lo ha aprendido la red: es una regla de pocas líneas, la misma para todas las células, y está escrita en su código. Nadie les avisa de la herida: la célula cuya luz da un salto se despierta sola. Los 90 pasos, el salto de 0,3 y el uno por célula se eligieron con otras heridas. Antes las avisábamos, y aguantaban 2.161.</p>`
+              )}<p>Dormirse no lo ha aprendido la red: es una regla de pocas líneas, la misma para todas las células, y está escrita en su código. Nadie les avisa de la herida: la célula cuya luz da un salto se despierta sola y despierta a sus vecinas. Los 90 pasos, el salto de 0,3 y el uno por célula se eligieron con otras heridas. Antes las avisábamos, y aguantaban 2.161.</p>`
             : ''
         }${
           T3
@@ -879,6 +879,7 @@
       // la palabra, tres veces
       if (L.uno) {
         const Q = L.uno,
+          US = Q.sobran - Q.deOtras,
           O1 = Q.oficial,
           by = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
           da = by(Q.dano),
@@ -897,7 +898,7 @@
           nu = (i) => 1 + (i < 8320 ? i : i + 32 * 128),
           v2 = (x) =>
             x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-          fra = ['Con todos', `Sin ${num(Q.sobran)}`, `Sin el ${num(Q.uno + 1)}`],
+          fra = ['Con todos', `Sin ${num(US)}`, `Sin el ${num(Q.uno + 1)}`],
           palabra = (f, x, y, s, i, fantasma) => {
             let X = x;
             for (const k of OR5) {
@@ -910,7 +911,7 @@
           ia: 'crece',
           id: 'uno',
           lado: 1,
-          t: `Sin ${num(Q.sobran)} de sus números aún escribe. Sin uno solo, nada.`,
+          t: `Sin ${num(US)} de los que usa, aún sale «ercel». Sin uno solo, no.`,
           p: `Apagamos, uno a uno, los ${num(Q.cuantos)} que usa para «ercel». Casi todos dan igual; ${Q.duelen} la estropean. El ${num(Q.uno + 1)} es el que le mantiene suelto el freno de la luz, y ese freno lo inventó ella.${ancha() ? ' Otras dos redes, entrenadas desde cero, inventaron el suyo.' : ''}`,
           mandos: [
             {
@@ -928,7 +929,7 @@
                 : [z.x0, z.y0, z.x1, z.y1],
               hu = g ? [30, 24, 20, 20] : [0, 17, 6, 6],
               sh = hu.reduce((a, b) => a + b, 0),
-              se = g ? 40 : 12,
+              se = g ? 40 : 24,
               sw = (Z[2] - Z[0] - 2 * se) / 3 / AN,
               alW = 33 * sw + (g ? 52 : 34),
               s = Math.min((Z[2] - Z[0]) / 128, (Z[3] - Z[1] - alW - sh) / 69),
@@ -971,10 +972,7 @@
             for (let f = 0; f < 3; f++) {
               const X = Z[0] + f * (AN * sw + se);
               st.w.push([X, Z[1] + 33 * sw, AN * sw]);
-              i =
-                f === 2
-                  ? palabra(0, X, Z[1], sw, i, [0.05, 0.07, 0.16])
-                  : palabra(f, X, Z[1], sw, i);
+              if (f < 2) i = palabra(f, X, Z[1], sw, i);
             }
             return i;
           },
@@ -1009,11 +1007,11 @@
               v = LAS(V.pesos())[nu(i) - 1];
             } catch (e) {}
             const q = Q.base * (1 - da[i] / 255);
-            return `Número ${num(nu(i))}${v != null ? `. Vale <b>${num(v, 3)}</b>` : ''}<br>${i === Q.uno ? 'Sin él no escribe <b>nada</b>' : da[i] < 4 ? 'Sin él escribe <b>igual</b>' : `Sin él, el parecido baja de ${v2(Q.base)} a <b>${v2(q)}</b>`}`;
+            return `Número ${num(nu(i))}${v != null ? `. Vale <b>${num(v, 3)}</b>` : ''}<br>${i === Q.uno ? 'Sin él no sale <b>ninguna</b> de las cuatro letras' : da[i] < 4 ? 'Sin él escribe <b>igual</b>' : `Sin él, el parecido baja de ${v2(Q.base)} a <b>${v2(q)}</b>`}`;
           },
           pie: ancha()
-            ? `Sin los ${num(Q.sobran)}, sus cuatro letras se reconocen ${O1.sin_sobrantes_ercl.se_leen} de ${O1.sin_sobrantes_ercl.de} veces. ${num(Q.deOtras)} son de otras letras y del símbolo. Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`
-            : `Apagando otros tantos al azar, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`,
+            ? `Sin esos ${num(US)}, sus cuatro letras se reconocen ${O1.sin_sobrantes_ercl.se_leen} de ${O1.sin_sobrantes_ercl.de} veces. Apagando ${num(US)} al azar de los que usa, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`
+            : `Apagando ${num(US)} al azar de los que usa, no escribe en ninguna de ${O1.al_azar.sorteos} pruebas.`,
           tabla: () =>
             `<h3>Lo que puede perder y lo que no</h3><p>Apagar un número es ponerlo a cero. Cada letra nace de una célula y se mide a los 100 pasos, ${O1.entera_ercl.de / 4} veces, con sorteos distintos de los que sirvieron para elegir.</p>${tabla(
               [
@@ -1025,15 +1023,15 @@
               ],
               [
                 ['Con todos', O1.entera_ercl],
-                [`Sin ${num(Q.sobran)}`, O1.sin_sobrantes_ercl],
+                [`Sin ${num(US)}`, O1.sin_sobrantes_ercl],
                 [`Sin el ${num(Q.uno + 1)}`, O1.sin_uno_ercl],
               ].map(([n, f]) => [n, v2(f.parecido), v2(f.peor), num(f.se_leen), num(f.en_blanco)]),
-            )}<p>De los ${num(Q.sobran)}, ${num(Q.deOtras)} son de otras letras y del símbolo, y no los usa. Los otros ${num(Q.sobran - Q.deOtras)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}. Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que diríamos «nada» de las 36 si pasaba en 99 de cada 100. Pasó en 97, así que solo lo decimos de «ercel».</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula, y lo que hace es restarle luz. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena siempre, y lo que nace se apaga. No estaba al empezar: en la vuelta 3.000 podía perder cualquiera de sus umbrales; en la 8.000, sin este ya salían en blanco 22 de 32.</p><p>Quitando la neurona entera, con su freno, vuelve a escribir, aunque peor: se reconocen 206 de 256. O sea que sin ese número no se le olvida nada: se queda con el freno echado.</p>${tabla(
+            )}<p>Para «ercel» usa ${num(Q.cuantos)} de sus ${num(Q.cuantos + Q.deOtras)} números; los otros ${num(Q.deOtras)} son de otras letras, de signos y del símbolo. Los ${num(US)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. «Estropear» es dejar el parecido por debajo de 0,74; ahí se apagaron uno a uno, con cuatro sorteos por letra. Dos de esos ${Q.duelen}, el 2.024 y el 6.248, están también entre los ${num(US)}. Son de una misma neurona: quitar uno solo la estropea; con los dos fuera a la vez, y los demás, sigue escribiendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}. Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que solo diríamos «sin este número no escribe nada» si pasaba en 99 de cada 100. Pasó en 97, así que no lo decimos. Decimos que sin él no sale «ercel», que son ${O1.sin_uno_ercl.en_blanco} de ${O1.sin_uno_ercl.de}; eso lo acotamos después de ver el resultado.</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula. Cuando se enciende le resta luz y le cambia los otros quince números. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz, y lo que nace se apaga. Se fue haciendo poco a poco: en la vuelta 3.000, cuando aún escribía mal (0,64), quitarlo casi no cambiaba nada (0,62); en la 8.000 ya salían en blanco 22 de 32. Esto y las otras dos redes se midieron con E, R, C y L mayúsculas.</p><p>Quitando la neurona entera, con su freno, ninguna se queda en blanco, pero escribe mal: el parecido es 0,63 y se reconocen 206 de 256. Las otras dos redes, sin la suya, siguen escribiendo: 0,80 y 0,77.</p>${tabla(
               [
                 'Red',
                 'Neurona',
                 'Cuánto escucha la luz',
-                'Cuánta quita',
+                'Cuánto le cambia la luz',
                 'Umbral',
                 'Sin el umbral, en blanco',
               ],
@@ -1074,7 +1072,7 @@
           p: `De una pieza se le fundían las placas: ninguna de 64 veces quedó casi idéntico. Ahora cada placa nace de su propia célula y aprendió sus 128 números en ${num(Math.round(P9.minutos))} minutos. Con una herida por medio, ${bien(nueve)} de 64. También le marcamos un borde que no puede pasar: sin él, no le sale.`,
           ley: [
             ['', 'casi idéntico al final'],
-            ['v', 'no'],
+            ['s', 'no'],
           ],
           forma(z, st) {
             if (!z.grande) {
@@ -1232,7 +1230,7 @@
         ia: 'crece',
         id: 'rota',
         t: 'Romperla le enseñó a curarse. Dormirse la hace durar.',
-        p: `La rompimos mientras aprendía: de cada 100 células arrancadas repone ${num(qu('todo').repuesto * 100)}. Pero con el tiempo se ensuciaba. Ahora, al acabar, cada célula se duerme. De la herida no le avisa nadie: la nota y se despierta.`,
+        p: `La rompimos mientras aprendía: de cada 100 células arrancadas repone ${num(qu('todo').repuesto * 100)}. Pero con el tiempo se ensuciaba. Ahora, al acabar, cada célula se duerme. Las arrancadas lo notan solas y despiertan a sus vecinas.`,
         forma(z, st) {
           const f = V3.length,
             co = V3[0].pasos.length,
@@ -1609,7 +1607,11 @@
             s +=
               txt(cx(z, 0) - 10, cy(z, y) + 5, y, { a: 'end' }) +
               (y ? raya(cx(z, 0), cy(z, y), z.x1, cy(z, y)) : '');
-          s += txt(cx(z, z.grande ? 11 : 9), cy(z, 0) - 10, '% de la velocidad que se le pide');
+          s += txt(
+            cx(z, z.grande ? 11 : 9),
+            cy(z, 0) - 10,
+            z.grande ? '% de la velocidad que se le pide' : '% de la velocidad pedida',
+          );
           mo.forEach((m, j) => {
             const ox = z.x0 + (W * (j + 0.5)) / mo.length,
               oy = z.y0 + al;
@@ -2225,7 +2227,7 @@
       }
       viva(
         'cuerpo',
-        'Solo el centro sabe adónde ir. Las patas se lo van contando.',
+        'Solo el centro sabe adónde ir. Se lo va contando a las patas.',
         'Córtales el cable y mira. Es la misma red, con los mismos números.',
       );
     }
@@ -2307,11 +2309,11 @@
           ],
           [
             'Costó',
-            `${coste(I.coste)} en cuatro núcleos, sin tarjeta gráfica, más casi dos horas de la red que le pone nota y de preparar la práctica. Pesa ${num(I.coste.kb / 1000, 1)} MB`,
+            `${coste(I.coste)} en cuatro núcleos, sin tarjeta gráfica, más unas dos horas y media de las redes que le ponen nota y de preparar la práctica. Pesa ${num(I.coste.kb / 1000, 1)} MB`,
           ],
           [
             'Le dimos hecho',
-            'el nombre de cada dibujo, que se dibujan más casas y gatos que graneros, y las notas que revisores de IA pusieron a 39.552 dibujos',
+            'el nombre de cada dibujo, que se dibujan más casas y gatos que graneros, y las notas que revisores de IA pusieron a 45.248 dibujos',
           ],
         ],
         col: (q) => {
@@ -2675,8 +2677,8 @@
         escena({
           ia: 'dibujo',
           id: 'antes',
-          t: 'De cada 100 dibujos, 57 salían flojos. Ahora, 16.',
-          p: `La volvimos a entrenar en una noche. En otra prueba a ciegas, con los 32 comienzos de aquí, bajan del ${MJ.flojosAntes} al ${MJ.flojosAhora}. En oscuro, lo que se le da${ancha() ? ' empezado' : ''}; en color, lo que pone ella.`,
+          t: `A la primera se entendían ${num(MJ.juezAntes, 0)} de cada 100. Ahora, ${num(MJ.juezAhora, 0)}.`,
+          p: `Practicó con premio: terminaba 16 veces el mismo comienzo, otras redes ponían nota y aprendía de lo mejor y de lo peor. Aquí, un solo intento. En oscuro, lo que se le da; en color, lo que pone ella.`,
           mandos: [
             {
               quita: ['La red de ahora', 'La red de antes'],
@@ -2747,9 +2749,13 @@
           },
           dice(i, st) {
             const d = st.l[Math.floor(i / st.n)]?.[2];
-            return d ? `Antes, ${esc(d.a[0])}. Ahora, <b>${esc(d.n[0])}</b>.` : '';
+            return d
+              ? `${esc(d.n[0][0].toUpperCase() + d.n[0].slice(1))}. ${d.v === 2 ? 'Los dos revisores eligen' : d.v ? 'Uno de los dos revisores elige' : 'Ningún revisor elige'} la de ahora.`
+              : '';
           },
-          pie: `${ancha() ? (cu < 32 ? 'Se ven los 22 primeros comienzos de los 32 de la prueba. ' : 'Se ven los 32 comienzos de la prueba. ') : 'Se ven 8 de los 32 de la prueba. '}Tres revisores de IA, del mismo tipo que los que la guiaron y sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Flojo: su nota no llega a la mitad. ${ancha() ? `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100, según otra IA. Lo peor, las bicicletas. En 24 de los 32 ayuda que la página tire hacia las cosas más corrientes; sin contar con eso, 314 votos.` : `No se reconocen más que antes: ${num(MJ.juezAhora)} y ${num(MJ.juezAntes)} de cada 100.`}`,
+          pie: ancha()
+            ? `Se ven ${cu} de los ${num(MJ.casos)} comienzos de la prueba, sacados a suerte. Revisores de IA, del mismo tipo que los que la guiaron y sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Lo de entenderse lo dice un juez de fotos, otra IA, con ${num(MJ.juezCasos)} comienzos apartados antes. Otros revisores, poniendo nombres a ciegas en 94 cosas, dicen de 48 a 76. Lo que empeora: dibuja menos variado, y ${MJ.bajan} cosas de ${MJ.cosas} pierden un dibujo de cuatro.`
+            : `Sacados a suerte. Lo de entenderse lo dice un juez de fotos, otra IA; revisores de IA, poniendo nombres a ciegas en 94 cosas, dicen de 48 a 76. Lo que empeora: dibuja menos variado.`,
           tabla: tabI,
         });
       }
@@ -2759,6 +2765,8 @@
       if (GO?.dibujos?.length) {
         const J = GO.juez,
           PG = GO.parejas,
+          NO = GO.nombres,
+          de100 = (l) => num(Math.round((100 * l[0]) / l[1])),
           bajaG = () => ancha() && innerHeight < 760 && innerWidth >= 1100,
           cuan = () => (bajaG() ? 3 : ancha() ? 8 : 4),
           mil = (x) => num(x / 1e6, x < 1e7 ? 1 : 0),
@@ -2805,10 +2813,10 @@
         escena({
           ia: 'dibujo',
           id: 'google',
-          t: 'A la primera gana la de Google. Eligiendo entre 48, la nuestra.',
+          t: 'Con un intento, empata con la de Google. Eligiendo entre 48, gana.',
           p: ancha()
-            ? `sketch-rnn, de Google, también termina dibujos: son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra es una sola, de ${mil(GO.numerosNuestros)}, y sabe juzgar lo que dibuja: por eso mejora al elegir.`
-            : `sketch-rnn son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra es una sola, de ${mil(GO.numerosNuestros)}, y sabe juzgar lo que dibuja.`,
+            ? `sketch-rnn, de Google, también termina dibujos: son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra es una sola, de ${mil(GO.numerosNuestros)}. Antes de practicar con premio, con un intento perdía: ${de100(NO.antes.nuestra)} a ${de100(NO.antes.suya)}.`
+            : `sketch-rnn son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra, una sola de ${mil(GO.numerosNuestros)}. Sin practicar con premio perdía: ${de100(NO.antes.nuestra)} a ${de100(NO.antes.suya)}.`,
           mandos: [
             {
               quita: LG,
@@ -2893,12 +2901,13 @@
           ejes(z, st) {
             const g = z.grande,
               m = st.s,
-              a = ent(J[m ? 'suya48' : 'suya1']),
-              b = ent(J[m ? 'nuestra48' : 'nuestra1']);
+              q = NO[m ? 'entre48' : 'uno'],
+              a = de100(q.suya),
+              b = de100(q.nuestra);
             return (
               [
-                `sketch-rnn, de Google: se reconocen ${a} de cada 100`,
-                `La nuestra: se reconocen ${b} de cada 100`,
+                `sketch-rnn, de Google: se entienden ${a} de cada 100`,
+                `La nuestra: se entienden ${b} de cada 100`,
               ]
                 .map((t, f) => txt(z.x0, st.f[f], t, { c: g ? '' : 'p' }))
                 .join('') +
@@ -2912,11 +2921,11 @@
               d = st.l[k >> 1]?.[2];
             if (!d) return '';
             const q = k & 1 ? d.r[st.s] : d.r[2 + st.s];
-            return `${esc(d.c[0].toUpperCase() + d.c.slice(1))}, ${k & 1 ? '<b>la nuestra</b>' : '<b>sketch-rnn</b>'}: el juez ${q ? 'lo reconoce' : 'no lo reconoce'}.${st.s ? ` De tres revisores de IA, ${['los tres prefieren la suya', 'uno prefiere la nuestra', 'dos prefieren la nuestra', 'los tres prefieren la nuestra'][d.v]}.` : ''}`;
+            return `${esc(d.c[0].toUpperCase() + d.c.slice(1))}, ${k & 1 ? '<b>la nuestra</b>' : '<b>sketch-rnn</b>'}: el juez de fotos ${q ? 'lo reconoce' : 'no lo reconoce'}.${st.s ? ` De tres revisores de IA, ${['los tres prefieren la suya', 'uno prefiere la nuestra', 'dos prefieren la nuestra', 'los tres prefieren la nuestra'][d.v]}.` : ''}`;
           },
           pie: ancha()
-            ? `Sacados a suerte de ${num(GO.casos)} comienzos de personas. Cuántos se reconocen lo dice otra IA. A ciegas, revisores de IA como los que guiaron a la nuestra prefieren la suya ${num(PG[1].suya)} veces de ${num(PG[1].suya + PG[1].nuestra)} con un intento, y la nuestra ${num(PG[48].nuestra)} de ${num(PG[48].nuestra + PG[48].suya)} entre 48. Su mejor marca, sin elegir, es ${ent(J.suya1)}; la nuestra, ${ent(J.nuestra48)}: un empate.`
-            : `Sacados a suerte de ${num(GO.casos)}. Los reconoce otra IA. Su mejor marca, sin elegir, es ${ent(J.suya1)}; la nuestra, ${ent(J.nuestra48)}: un empate.`,
+            ? `Sacados a suerte de ${num(GO.casos)} comienzos de personas. Cuántos se entienden lo dicen revisores de IA que les ponen nombre sin saber de quién son. Un juez de fotos nos pone mejor, ${ent(J.nuestra1)} a ${ent(J.suya1)} y ${ent(J.nuestra48)} a ${ent(J.suya48)}, pero aprendió de la misma colección de dibujos que el que daba el premio. sketch-rnn es de 2017.`
+            : `Sacados a suerte de ${num(GO.casos)}. Los nombran revisores de IA sin saber de quién son. Un juez de fotos nos pone mejor, ${ent(J.nuestra1)} a ${ent(J.suya1)}, pero se parece al que daba el premio.`,
           tabla() {
             const s = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), 1),
               D = GO.dif,
@@ -2934,7 +2943,20 @@
               ],
               N = GO.notas,
               no = (t, k) => [t, num(N[k].media, 2), num(N[k].flojos, 1) + ' %'];
-            return `<h3>Contra sketch-rnn, de Google</h3><p>Las ${num(GO.cosas)} cosas que tienen las dos, ${num(GO.casos)} dibujos de personas que la nuestra no había visto. Se enseña la primera cuarta parte del trazo y se dice qué es. Las reglas se escribieron antes de medir. De cada cosa se usó la red de Google que menos se equivocaba, con la temperatura y la forma de elegir que mejor le iban.</p><h4>Cuántos se reconocen, de cada 100</h4>${tabla(['', 'La nuestra', 'sketch-rnn', 'Diferencia'], [fila('Un intento', 'nuestra1', 'suya1', 'nuestra1 menos suya1'), fila('Un intento, la misma temperatura (0,62)', 'nuestra1', 'suya62', 'nuestra1 menos suya62'), fila('Eligiendo entre 48', 'nuestra48', 'suya48', 'nuestra48 menos suya48'), fila('La nuestra entre 48, la suya a un intento', 'nuestra48', 'suya1', 'nuestra48 menos suya1')])}<p>Si lo que va entre los dos márgenes incluye el cero, es un empate. Terminados por la persona que los empezó, se reconocen ${num(J.persona[1], 1)}.</p><h4>A ciegas: cuál está mejor</h4>${tabla(['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra'], [v('Un intento', '1'), v('Eligiendo entre 48', '48'), v('La nuestra entre 48, la suya a un intento', '48 contra 1')])}<h4>A ciegas: nota de 0 a 3</h4>${tabla(['', 'Media', 'Flojos (0 o 1)'], [no('La nuestra, entre 48', 'nuestra48'), no('La nuestra, un intento', 'nuestra1'), no('sketch-rnn, un intento', 'suya1'), no('sketch-rnn, entre 48', 'suya48'), no('La persona', 'persona')])}<h4>Lo que hay que saber</h4><ul><li>Los revisores son IA, no personas, y la nuestra aprendió con notas de revisores parecidos: eso juega a su favor. El juez que cuenta los que se reconocen no la entrenó.</li><li>sketch-rnn elige por lo probable que ve cada dibujo, y así no mejora. La nuestra aprendió a ponerse nota, y además vuelve a mirar los ocho mejores para ver si los reconoce.</li><li>Medido después: si la nuestra elige entre los 48 dibujos de la de Google, se reconocen 90 de cada 100, diez más que eligiendo entre los suyos. La de Google dibuja mejor; la nuestra sabe elegir.</li><li>Al menos ${num(GO.vistosPorEllas)} de los ${num(GO.casos)} dibujos están en la parte de entrenar de los datos que Google publicó para ella. No se nota: con los demás acierta lo mismo.</li><li>sketch-rnn es de 2017 (Ha y Eck). Es la referencia pública de esta tarea, no lo último que hay.</li></ul>`;
+            return `<h3>Contra sketch-rnn, de Google</h3><p>Las ${num(GO.cosas)} cosas que tienen las dos, ${num(GO.casos)} dibujos de personas que la nuestra no había visto. Se enseña la primera cuarta parte del trazo y se dice qué es. Las reglas se escribieron antes de medir. De cada cosa se usó la red de Google que menos se equivocaba, con la temperatura y la forma de elegir que mejor le iban.</p><h4>A ciegas: qué es cada dibujo</h4>${tabla(
+              ['Se entienden, de cada 100', 'La nuestra', 'sketch-rnn', 'Diferencia'],
+              [
+                ['Un intento', 'uno'],
+                ['Un intento, otros dibujos', 'otros'],
+                ['Eligiendo entre 48', 'entre48'],
+                ['La nuestra de antes, un intento', 'antes'],
+              ].map(([t, k]) => [
+                t,
+                num((100 * NO[k].nuestra[0]) / NO[k].nuestra[1], 1),
+                num((100 * NO[k].suya[0]) / NO[k].suya[1], 1),
+                `${s(NO[k].dif[0])}<br><small>entre ${s(NO[k].dif[1])} y ${s(NO[k].dif[2])}</small>`,
+              ]),
+            )}<p>Veinte revisores de IA, cuatro en la prueba de 48 y ocho en cada una de las otras dos, vieron los dibujos mezclados, sin saber de quién era cada uno, y dijeron qué era cada cosa entre las 256. No se les preguntó cuál preferían. Son ${num(NO.uno.nuestra[1])} dibujos de cada red en la primera fila y ${num(NO.entre48.nuestra[1])} en las demás. Con un intento, es un empate. Terminados por personas, entienden ${de100(NO.persona)}. Esta prueba la hicimos después que las otras, porque dudábamos del juez de fotos.</p><h4>Cuántos reconoce el juez de fotos, de cada 100</h4>${tabla(['', 'La nuestra', 'sketch-rnn', 'Diferencia'], [fila('Un intento', 'nuestra1', 'suya1', 'nuestra1 menos suya1'), fila('Un intento, la misma temperatura (0,62)', 'nuestra1', 'suya62', 'nuestra1 menos suya62'), fila('Eligiendo entre 48', 'nuestra48', 'suya48', 'nuestra48 menos suya48'), fila('La nuestra entre 48, la suya a un intento', 'nuestra48', 'suya1', 'nuestra48 menos suya1')])}<p>Si lo que va entre los dos márgenes incluye el cero, es un empate. Este juez aprendió de la misma colección de dibujos que el que daba el premio, y a la nuestra le pone de más. En los mismos dibujos y con un intento, 7 puntos más que los revisores de arriba, y a la de Google, 1. Con 48, 11 y 3. Terminados por la persona que los empezó, se reconocen ${num(J.persona[1], 1)}.</p><h4>A ciegas: cuál prefieren</h4>${tabla(['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra'], [v('Un intento', '1'), v('Eligiendo entre 48', '48'), v('La nuestra entre 48, la suya a un intento', '48 contra 1')])}<h4>A ciegas: nota de 0 a 3</h4>${tabla(['', 'Media', 'Flojos (0 o 1)'], [no('La nuestra, entre 48', 'nuestra48'), no('La nuestra, un intento', 'nuestra1'), no('sketch-rnn, un intento', 'suya1'), no('sketch-rnn, entre 48', 'suya48'), no('La persona', 'persona')])}<h4>Lo que hay que saber</h4><ul><li>Los revisores son IA, no personas, y la nuestra aprendió con notas de revisores parecidos: eso juega a su favor. El juez de fotos no la entrenó, pero se parece al que sí.</li><li>sketch-rnn elige por lo probable que ve cada dibujo, y así no mejora. La nuestra aprendió a ponerse nota, y además vuelve a mirar los ocho mejores para ver si los reconoce.</li><li>La nuestra practicó con premio, y la de Google no. Parte del premio lo daba otra red que mira la foto, distinta del juez pero que aprendió de la misma colección de dibujos, y otra parte, una que imita a revisores como los que votan aquí. Las dos cosas nos ayudan.</li><li>Al menos ${num(GO.vistosPorEllas)} de los ${num(GO.casos)} dibujos están en la parte de entrenar de los datos que Google publicó para ella. No se nota: con los demás acierta lo mismo.</li><li>sketch-rnn es de 2017 (Ha y Eck). Es la referencia pública de esta tarea, no lo último que hay.</li></ul>`;
           },
         });
       }
@@ -3043,13 +3065,13 @@
           jn = JU.casos,
           ob = Math.max(
             0,
-            jf.findIndex((f) => f.valor === JU.con),
+            jf.findIndex((f) => f.intentos === 48),
           );
         escena({
           ia: 'dibujo',
           id: 'juez',
           t: JU.descubrio ? 'Otra IA la examina. Nos encontró un fallo.' : 'Otra IA la examina.',
-          p: `Le decimos qué dibujar. Al primer intento se entienden ${num(JU.sin)} de cada 100; eligiendo entre 48, ${num(JU.con)}.${JU.descubrio ? ` Si elegía solo por la nota que se pone ella, ${num(JU.descubrio.antes)}: por eso ahora los vuelve a mirar.` : ''}`,
+          p: `Le decimos qué dibujar. Al primer intento se entienden ${num(JU.sin)} de cada 100; eligiendo entre 48, ${num(JU.con)}.${JU.descubrio ? ' Con la red anterior, eligiendo solo por la nota que se pone ella, se entendían 75, y no 82. Desde entonces los vuelve a mirar.' : ''}`,
           mandos: [
             {
               rango: 'Intentos',
@@ -3109,7 +3131,7 @@
             }
             return jn;
           },
-          pie: `${num(jn)} dibujos empezados por personas. Rellena, el juez reconoce lo que se pedía; se ve cuántos, no cuáles. Terminados por esas mismas personas, reconoce ${num(JU.personas)} de cada 100: ella elige lo más típico, no dibuja mejor.`,
+          pie: `${num(jn)} dibujos empezados por personas. Rellena, el juez reconoce lo que se pedía; se ve cuántos, no cuáles. Terminados por esas mismas personas, reconoce ${num(JU.personas)} de cada 100: ella hace lo más típico, que no es dibujar mejor. ${ancha() ? 'Este juez se parece al que daba el premio y le pone de más: en 94 de las cosas dice 84 y 93, con uno y con 48 intentos; revisores que ponen nombres a ciegas, 77 y 82.' : 'Se parece al del premio y le pone de más: en 94 cosas, 84 y 93; a ciegas, 77 y 82.'}`,
           tabla: tabI,
         });
       }
@@ -3169,12 +3191,13 @@
               s +=
                 txt(st.x(0) - 10, st.y(v) + 5, v, { a: 'end' }) +
                 (v ? raya(st.x(0), st.y(v), z.x1, st.y(v)) : '');
-            for (const m of [60, 120, 180])
-              s += txt(st.x(m), st.y(0) + 20, m + ' min', { a: 'middle' });
+            for (const m of [60, 120, 180, 240, 300, 360])
+              if (m < I.coste.minutos && (z.grande || m % 120 === 0))
+                s += txt(st.x(m), st.y(0) + 20, m + ' min', { a: 'middle' });
             if (z.grande && c0.marcas)
               s += txt(
                 st.x(c0.marcas[0].x),
-                st.y(60) - 2,
+                st.y(30),
                 'desde aquí practica con sus propios dibujos',
               );
             return (
@@ -3193,7 +3216,7 @@
               ? `Minuto ${c0.x[k]}<br><b>${num(c0.y[k], 1)}</b> de cada 100`
               : '';
           },
-          pie: `Mediana de tres vueltas, sin tarjeta gráfica. Con los mismos dibujos, el error que calculan los dos se separa 3 partes en 100.000. Al aprender de verdad, la red de ahora, 1,7 veces mayor, fue a ${num(Math.round(I.coste.dibujos / I.coste.minutos / 60))} por segundo.`,
+          pie: `Mediana de tres vueltas, sin tarjeta gráfica. Con los mismos dibujos, el error que calculan los dos se separa 3 partes en 100.000. La red de ahora, 1,7 veces mayor, fue a 1.401 por segundo hasta que empezó a practicar con premio.`,
           tabla: tabI,
         });
       const ME = I.decisiones.find((q) => /memoria/i.test(q.decision));
@@ -3500,7 +3523,7 @@
                       ]),
                     ),
                 );
-            return `<h3>Cuánto acierta el anillo</h3><p>El anillo es el sitio donde más de los futuros que imagina acaban en caza. Lo rehace varias veces por jugada. Lo apuntamos justo antes de cada movimiento de la presa y lo comparamos con el sitio donde la cazó.</p><h4>Contra la presa perfecta</h4>${t2('perfecta')}<h4>Contra la presa de la película, que mueve la misma red</h4>${t2('pelicula')}<p>Son las mismas ${num(AI.perfecta.partidas)} salidas del examen, con el programa de esta página a la velocidad de la película. La perfecta se le escapó en ${AI.perfecta.partidas - AI.perfecta.cazadas}, que no cuentan. Con más segundos hay menos partidas, porque algunas duraron menos. El error en el tiempo es la mediana de lo que se equivoca al decir cuánto falta.</p>`;
+            return `<h3>Cuánto acierta el anillo</h3><p>El anillo es el sitio donde más de los futuros que imagina acaban en caza. Lo rehace varias veces por jugada. Lo apuntamos justo antes de cada movimiento de la presa y lo comparamos con el sitio donde la cazó.</p><h4>Contra la presa perfecta</h4>${t2('perfecta')}<h4>Contra la presa de la película, que mueve la misma red</h4>${t2('pelicula')}<p>Son las mismas ${num(AI.perfecta.partidas)} salidas del examen, con el programa de esta página a la velocidad de la película. La perfecta se le escapó en ${AI.perfecta.partidas - AI.perfecta.cazadas}, que no cuentan. Con más segundos hay menos partidas, porque algunas duraron menos.</p><p>Todo esto mira hacia atrás, desde que la caza. En plena partida acierta menos: cuando dice que faltan dos segundos, la caza ahí 58 de cada 100 veces, porque a veces tarda más o se le escapa. El anillo de la película se cierra según esa cuenta.</p><p>El error en el tiempo es la mediana de lo que se equivoca el anillo al decir cuánto falta. Cuenta de 0,4 en 0,4 segundos.</p>`;
           },
         });
       }
@@ -4555,7 +4578,7 @@
         a.querySelector('.ideas').addEventListener('click', () =>
           R.panel({
             tabla: () =>
-              `<h3>De quién son las ideas de base</h3><ul>${f.map((x) => `<li>${esc(x)}</li>`).join('')}<li>Autómatas celulares neuronales: Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020).</li></ul><p>El entrenamiento, los programas, los exámenes y la obra son de Ercel.</p><p>Programado con Claude Code en un día y una noche.</p>`,
+              `<h3>De quién son las ideas de base</h3><ul>${f.map((x) => `<li>${esc(x)}</li>`).join('')}<li>Autómatas celulares neuronales: Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020).</li></ul><p>El entrenamiento, los programas, los exámenes y la obra son de Ercel.</p><p>Programado con Claude Code en unas 30 horas.</p>`,
           }),
         );
       },

@@ -947,13 +947,13 @@
         t: 'No se cura del todo. Tras la herida el parecido medio vuelve a 0,80, no al 0,91 de recién crecida, y solo 725 de 2.304 llegan a 0,90. Lo que no repone antes de dormirse se queda así.',
       },
       {
-        t: 'Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en 0,45. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.',
+        t: 'Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer acaba en 0,45: casi siempre se duerme, pero ya estropeada, y 313 de 2.304 veces aún se movía al final. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.',
       },
       {
         t: '119 heridas de 2.304 no dejaron ninguna célula a la vista y ninguna volvió a estar bien: como mucho, rebrotó un trozo. Todas en el acento, el punto y la tilde, que son más pequeños que la herida.',
       },
       {
-        t: 'El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64.',
+        t: 'El logotipo de una pieza nunca le sale perfecto: 0,76 recién crecido, y ninguna de las 64 veces llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: 0,93 y 64 de 64. Al símbolo, dormirse le resta: tras una herida acaban casi idénticos 42 de 64; sin dormirse, 53.',
       },
       {
         t: 'Lo que peor acaba es lo que cabe casi entero en una herida: acento 0,07, punto 0,08 y tilde 0,34. Después, logotipo 0,75, c 0,78, r 0,79, ¿ 0,79, C 0,80, e 0,81.',

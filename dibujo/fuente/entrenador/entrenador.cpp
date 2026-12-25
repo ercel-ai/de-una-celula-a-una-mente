@@ -1,41 +1,18 @@
 // Entrenador propio de la red de garabatos: lo mismo que entrena.py, a mano para AMX bf16 y
-// AVX-512, y además aprende de dibujos con nota y con puntuación.
+// AVX-512, y además aprende de dibujos con nota y con puntuación y practica con premio (premio.h).
 // Cada hilo genera sus dibujos, calcula su gradiente y se queda con una parte de la suma y del
 // optimizador.
 //
 // main va en este orden: opciones, dibujos, lotes de validación, puntuar dibujos (con --cabeza,
-// y ahí acaba) y entrenar. Cada paso está en la función `hilo`, en cinco partes numeradas
+// y ahí acaba) y entrenar. Cada paso está en la función `hilo`, en cinco partes numeradas. Con
+// --maestro, antes de un paso puede tocar una vuelta de práctica
+#include "comun.h"
 #include "datos.h"
 #include "optim.h"
+#include "premio.h"
 #include <array>
 #include <atomic>
-#include <chrono>
 #include <pthread.h>
-using Reloj = std::chrono::steady_clock;
-static double ahora() {  // en segundos
-  return std::chrono::duration<double>(Reloj::now().time_since_epoch()).count();
-}
-
-// Nadie pasa de espera() hasta que han llegado los n hilos
-struct Barrera {  // espera activa y, si se alarga, cede el núcleo
-  const int n;
-  alignas(64) std::atomic<int> llegados{0};
-  alignas(64) std::atomic<unsigned> vuelta{0};  // cuántas veces se ha abierto
-  explicit Barrera(int n) : n(n) {}
-  void espera() {
-    unsigned esta = vuelta.load();
-    if (llegados.fetch_add(1) + 1 == n) {
-      llegados = 0;
-      vuelta.store(esta + 1);
-      return;
-    }
-    for (int i = 0; vuelta.load(std::memory_order_acquire) == esta; i++)
-      if (i < 20000)
-        _mm_pause();
-      else
-        sched_yield();
-  }
-};
 // La línea de órdenes. Cada campo dice de qué opción sale. lr es el tamaño de paso
 struct Args {
   double minutos = 5;           // --min: cuánto entrena
@@ -56,102 +33,15 @@ struct Args {
   int fichas_pasada = 1024;     // --micro: fichas que un hilo pasa de una vez por la red
   bool decae = false;           // --decae: lr baja desde el principio, sin meseta
   float flojos = 1;             // --flojos: parte de los dibujos de nota 3 que se queda
-  float parte_otros = .3f;      // --parte: parte de los lotes que sale de --otros
+  float parte_otros = .3f;      // --parte: parte de los lotes que sale de --otros; practicando con
+                                // premio, parte que sale de lo practicado
   double parte_bajada = .7;     // --meseta: parte final del tiempo en la que baja lr
+  float inercia_max = .999f;    // --media: lo que conserva en cada paso la media de los pesos
   int64_t cuantos = 0;          // --cuantos: dibujos que puntúa --cabeza; 0, todos
   uint64_t semilla = 0;         // --sem: de ella salen los pesos iniciales y todos los sorteos
+  OpcionesPremio premio;        // las de practicar con premio
 };
 
-// --- pesos en disco: "DIBP", contadores y tensores con la forma de PyTorch ---
-// Escribe en ruta.tmp y al final le cambia el nombre: nunca queda un fichero a medias
-static void guarda(const std::string& ruta, const float* pesos, double vistos, double fichas,
-                   double seg, double pasos) {
-  std::string temporal = ruta + ".tmp";
-  FILE* fichero = fopen(temporal.c_str(), "wb");
-  if (!fichero) {
-    perror(temporal.c_str());
-    return;
-  }
-  double contadores[4] = {vistos, fichas, seg, pasos};
-  int n_tensores = TABLA.tensores.size();
-  fwrite("DIBP", 1, 4, fichero);
-  fwrite(contadores, 8, 4, fichero);
-  fwrite(&n_tensores, 4, 1, fichero);
-  std::vector<float> matriz;
-  for (auto& t : TABLA.tensores) {
-    int cabecera[3] = {(int)t.nombre.size(), t.filas, t.columnas};
-    fwrite(cabecera, 4, 3, fichero);
-    fwrite(t.nombre.data(), 1, cabecera[0], fichero);
-    matriz.resize((size_t)t.filas * t.columnas);
-    const float* origen = pesos + t.inicio;
-    for (int i = 0; i < t.filas; i++)
-      for (int j = 0; j < t.columnas; j++)
-        matriz[(size_t)i * t.columnas + j] =
-            t.traspuesta ? origen[(size_t)j * t.paso_mem + i] : origen[(size_t)i * t.paso_mem + j];
-    fwrite(matriz.data(), 4, matriz.size(), fichero);
-  }
-  bool mal = ferror(fichero);
-  if (fclose(fichero) || mal || rename(temporal.c_str(), ruta.c_str())) perror(ruta.c_str());
-}
-// Lee lo que escribe guarda. Pueden faltar los tensores de la nota y la puntuación (eq y hq): se
-// quedan como estaban
-static void carga(const std::string& ruta, float* pesos) {
-  FILE* fichero = fopen(ruta.c_str(), "rb");
-  if (!fichero) {
-    perror(ruta.c_str());
-    exit(1);
-  }
-  char marca[4];
-  double contadores[4];
-  int n_tensores;
-  auto lee = [&](void* destino, size_t bytes) {
-    if (fread(destino, 1, bytes, fichero) != bytes) {
-      fprintf(stderr, "%s cortado\n", ruta.c_str());
-      exit(1);
-    }
-  };
-  lee(marca, 4);
-  lee(contadores, 32);
-  lee(&n_tensores, 4);
-  const int esperados = TABLA.tensores.size();
-  if (memcmp(marca, "DIBP", 4) || n_tensores < esperados - 3 || n_tensores > esperados) {
-    fprintf(stderr, "%s no vale\n", ruta.c_str());
-    exit(1);
-  }
-  std::vector<float> matriz;
-  std::vector<char> visto(esperados);
-  for (int k = 0; k < n_tensores; k++) {
-    int cabecera[3];  // letras del nombre, filas y columnas
-    lee(cabecera, 12);
-    std::string nombre(cabecera[0], 0);
-    lee(&nombre[0], cabecera[0]);
-    const Tens* t = 0;
-    for (int i = 0; i < esperados; i++)
-      if (TABLA.tensores[i].nombre == nombre) {
-        t = &TABLA.tensores[i];
-        visto[i] = 1;
-      }
-    if (!t || t->filas != cabecera[1] || t->columnas != cabecera[2]) {
-      fprintf(stderr, "tensor inesperado %s\n", nombre.c_str());
-      exit(1);
-    }
-    matriz.resize((size_t)cabecera[1] * cabecera[2]);
-    lee(matriz.data(), matriz.size() * 4);
-    float* destino = pesos + t->inicio;
-    for (int i = 0; i < t->filas; i++)
-      for (int j = 0; j < t->columnas; j++)
-        (t->traspuesta ? destino[(size_t)j * t->paso_mem + i]
-                       : destino[(size_t)i * t->paso_mem + j]) =
-            matriz[(size_t)i * t->columnas + j];
-  }
-  for (int i = 0; i < esperados; i++)
-    if (!visto[i] && TABLA.tensores[i].nombre != "eq.weight" &&
-        TABLA.tensores[i].nombre.compare(0, 3, "hq.")) {
-      fprintf(stderr, "faltan tensores en %s\n", ruta.c_str());
-      exit(1);
-    }
-  fclose(fichero);
-}
 // Mismo arranque que red.py: uniforme ±1/raíz(entradas), incrustaciones N(0,.02) y salidas a cero
 static void inicia(float* pesos, uint64_t semilla) {
   Azar azar(semilla + 12345);
@@ -284,7 +174,9 @@ int main(int argc, char** argv) {
       args.prueba = valor();
     else if (opcion == "--vuelca")
       args.vuelca = valor();
-    else {
+    else if (opcion == "--media")
+      args.inercia_max = stof(valor());
+    else if (!args.premio.lee(opcion, valor)) {
       fprintf(stderr, "argumento desconocido %s\n", opcion.c_str());
       return 1;
     }
@@ -371,14 +263,7 @@ int main(int argc, char** argv) {
   // última ficha -> 64 -> 1), que juntas son «el maestro», y guarda un float por dibujo (NAN,
   // sin mirar)
   if (!args.cabeza.empty()) {
-    // pesos de la cabeza, seguidos: 64 filas de 2·ANCHO, 64 sesgos, 64 pesos de salida y su sesgo
-    std::vector<float> cabeza(2 * ANCHO * 64 + 64 + 64 + 1);
-    FILE* fichero = fopen(args.cabeza.c_str(), "rb");
-    if (!fichero || fread(cabeza.data(), 4, cabeza.size(), fichero) != cabeza.size()) {
-      fprintf(stderr, "cabeza no vale\n");
-      return 1;
-    }
-    fclose(fichero);
+    const Cabeza cabeza(args.cabeza);
     std::vector<float> puntuaciones(banco->n_dibujos, NAN);
     // con --cuantos, los primeros de `orden` son una muestra al azar
     std::vector<uint32_t> orden(banco->n_dibujos);
@@ -391,11 +276,7 @@ int main(int argc, char** argv) {
         args.cuantos ? std::min(args.cuantos, banco->n_dibujos) : banco->n_dibujos;
     std::atomic<int64_t> cola{0};
     double inicio = ahora();
-    Paquetes paquetes;
-    {
-      bf* tmp = reserva<bf>(ANCHO * ANCHO_DENSA + 4096);
-      for (size_t i = 0; i < TABLA.tensores.size(); i++) paquetes.arma(i, optim.pesos, tmp);
-    }
+    const Paquetes& paquetes = *empaqueta_red(optim.pesos);
     // lo que hace cada hilo: coge dibujos de 32 en 32 hasta que no quedan
     auto puntua = [&](int id) {
       cpu_set_t nucleo;
@@ -410,39 +291,10 @@ int main(int argc, char** argv) {
       for (int64_t i; (i = cola.fetch_add(32)) < total;) {
         int n = std::min<int64_t>(32, total - i);
         for (int k = 0; k < n; k++) prepara_dibujo_fijo(*banco, orden[i + k], dibujos[k]);
-        int desde = 0;
-        while (desde < n) {  // por la red pasan en puñados de hasta 1500 fichas
-          int hasta = desde, fichas = 0;
-          while (hasta < n && fichas + dibujos[hasta].n_fichas + 1 <= 1500) {
-            fichas += dibujos[hasta].n_fichas + 1;
-            hasta++;
-          }
-          red.coloca(punteros.data() + desde, hasta - desde);
-          red.entra(paquetes, optim.pesos);
-          red.capas(paquetes, optim.pesos);
-          for (int k = desde; k < hasta; k++) {
-            int primera = red.dib_inicio[k - desde], n_fichas = dibujos[k].n_fichas;
-            float entrada[2 * ANCHO];  // media de los estados del dibujo y el último
-            for (int j = 0; j < ANCHO; j++) {
-              float suma = 0;
-              for (int t = 0; t < n_fichas; t++)
-                suma += red.estado[(size_t)(primera + t) * ANCHO + j];
-              entrada[j] = suma / n_fichas;
-              entrada[ANCHO + j] = red.estado[(size_t)(primera + n_fichas - 1) * ANCHO + j];
-            }
-            const float *peso1 = cabeza.data(), *sesgo1 = peso1 + 2 * ANCHO * 64;
-            const float* peso2 = sesgo1 + 64;
-            float puntuacion = peso2[64];
-            for (int neurona = 0; neurona < 64; neurona++) {
-              float suma = sesgo1[neurona];
-              const float* fila = peso1 + neurona * 2 * ANCHO;
-              for (int j = 0; j < 2 * ANCHO; j++) suma += fila[j] * entrada[j];
-              if (suma > 0) puntuacion += suma * peso2[neurona];
-            }
-            puntuaciones[orden[i + k]] = puntuacion;
-          }
-          desde = hasta;
-        }
+        lee_en_punados(red, paquetes, optim.pesos, punteros.data(), n, 1500,
+                       [&](int k, const float* estado) {
+                         puntuaciones[orden[i + k]] = cabeza.puntua(estado, dibujos[k].n_fichas);
+                       });
         if (id == 0 && (i / 32) % 4096 < 4) printf("%.0f %ld\n", ahora() - inicio, (long)i);
       }
     };
@@ -450,7 +302,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < args.hilos; i++) hilos.emplace_back(puntua, i);
     puntua(0);
     for (auto& h : hilos) h.join();
-    fichero = fopen(args.salida.c_str(), "wb");
+    FILE* fichero = fopen(args.salida.c_str(), "wb");
     fwrite(puntuaciones.data(), 4, puntuaciones.size(), fichero);
     fclose(fichero);
     printf("%ld dibujos en %.0f s\n", (long)total, ahora() - inicio);
@@ -458,6 +310,12 @@ int main(int argc, char** argv) {
   }
 
   // --- entrenamiento
+  const bool con_premio = args.premio.hay();
+  if (con_premio && prueba) {
+    fprintf(stderr, "--maestro no va con --prueba\n");
+    return 1;
+  }
+  Practica practica(args.premio, args.semilla);
   const int n_hilos = args.hilos;
   Barrera barrera(n_hilos);
   std::vector<Hilo*> redes(n_hilos);  // la de cada hilo
@@ -480,7 +338,9 @@ int main(int argc, char** argv) {
   float lr = 0, recorte = 1, inercia = 0;        // de este paso: ver Optim::aplica
   int paso = 0;
   bool fin = false, valida = false;
-  double medias[6];  // medias móviles: pérdida de pluma + x + y, clase, pluma, x, y, aciertos
+  bool toca_vuelta = false,
+       de_practica = false;  // una vuelta de práctica; un lote de lo practicado
+  double medias[6] = {0};  // medias móviles: pérdida de pluma + x + y, clase, pluma, x, y, aciertos
   bool hay_medias = false;
   std::vector<Perdidas> perdidas_valida(lotes_valida.size());
   // de cada lote de validación: fichas, y cuántas adivinan la clase
@@ -583,15 +443,34 @@ int main(int argc, char** argv) {
                            (args.decae ? 1 - hecho : std::min(1., (1 - hecho) / args.parte_bajada));
         lr = args.lr * std::max(factor_lr, .01);
         if (prueba) lr = args.lr;
-        inercia = std::min(.999, (paso + 1.) / (paso + 20));
-        if (!fin && !prueba) {
-          const bool de_otros = grupos_otros && azar_banco.uniforme() < args.parte_otros;
-          (de_otros ? grupos_otros : grupos)->da(ids);
-          banco_paso = de_otros ? banco_otros : banco;
+        inercia = std::min((double)args.inercia_max, (paso + 1.) / (paso + 20));
+        toca_vuelta = con_premio && !fin && !practica.queda();
+        de_practica = false;
+        if (!fin && !prueba && !toca_vuelta) {
+          de_practica = con_premio && azar_banco.uniforme() < args.parte_otros;
+          if (de_practica)
+            practica.lote_siguiente();
+          else {
+            const bool de_otros = grupos_otros && azar_banco.uniforme() < args.parte_otros;
+            (de_otros ? grupos_otros : grupos)->da(ids);
+            banco_paso = de_otros ? banco_otros : banco;
+          }
         }
       }
       barrera.espera();
       if (fin) break;
+      if (toca_vuelta) {  // dibuja con la media de los pesos, que es la red que se guarda
+        if (id == 0) cola = 0;
+        barrera.espera();
+        empaqueta_todo(optim.media, paquetes_media);
+        barrera.espera();
+        practica.vuelta(id, paquetes_media, optim.media, *banco, barrera, paso);
+        if (id == 0 && practica.vueltas % args.premio.copia_cada == 0)
+          guarda(args.salida + "-" + std::to_string(practica.vueltas) + ".bin", optim.media,
+                 dibujos_vistos, fichas_vistas, ahora() - inicio, paso);
+        barrera.espera();
+        continue;
+      }
       double t_inicio = ahora();
 
       // 1. cada hilo prepara sus dibujos
@@ -599,6 +478,13 @@ int main(int argc, char** argv) {
       if (prueba) {
         auto& lote = lotes_prueba[paso];
         for (size_t i = id; i < lote.size(); i += n_hilos) dibujos.push_back(&lote[i]);
+      } else if (de_practica) {
+        size_t n = 0, caben = (practica.lote_hasta - practica.lote_desde) / n_hilos + 1;
+        if (propios.size() < caben) propios.resize(caben);
+        for (size_t i = practica.lote_desde + id; i < practica.lote_hasta; i += n_hilos) {
+          practica.prepara(i, propios[n]);
+          dibujos.push_back(&propios[n++]);
+        }
       } else {
         size_t n = 0;
         if (propios.size() < ids.size() / n_hilos + 1) propios.resize(ids.size() / n_hilos + 1);
@@ -677,6 +563,8 @@ int main(int argc, char** argv) {
               (suma.pluma + suma.x + suma.y) / total_fichas + .25 * suma.clase / total_adivinan,
               suma.pluma / total_fichas, suma.x / total_fichas, suma.y / total_fichas,
               suma.clase / total_adivinan, suma.aciertos / total_adivinan, sqrt(norma2));
+          if (suma.decisiones > 0)  // solo si el lote trae lo del premio
+            printf("frenadas %.0f de %.0f decisiones\n", suma.frenadas, suma.decisiones);
           if (!args.vuelca.empty())
             guarda(args.vuelca + std::to_string(paso) + ".grad", optim.grad, 0, 0, 0, 0);
         }
@@ -695,10 +583,14 @@ int main(int argc, char** argv) {
       // 5. el hilo 0 lleva las cuentas e informa
       if (id == 0) {
         paso++;
-        dibujos_vistos += prueba ? lotes_prueba[paso - 1].size() : ids.size();
         fichas_vistas += fichas_paso;
         Perdidas suma;
         for (auto r : redes) suma.acumula(r->perdidas);
+        if (de_practica) {
+          practica.decisiones += suma.decisiones;
+          practica.frenadas += suma.frenadas;
+        } else
+          dibujos_vistos += prueba ? lotes_prueba[paso - 1].size() : ids.size();
         if (puntuados_paso > 0)
           media_perdida_punt =
               media_perdida_punt ? media_perdida_punt * .98 + suma.puntuacion / puntuados_paso * .02
@@ -709,10 +601,14 @@ int main(int argc, char** argv) {
                                   suma.x / fichas_paso,
                                   suma.y / fichas_paso,
                                   suma.aciertos / adivinan_paso};
-        if (adivinan_paso > 0 || !hay_medias)
-          for (int i = 0; i < 6; i++)
-            medias[i] = hay_medias ? medias[i] * .98 + de_este_paso[i] * .02 : de_este_paso[i];
-        hay_medias = true;
+        // estas medias son solo de los dibujos de personas; la de la nota, más arriba, lleva también
+        // lo practicado
+        if (!de_practica) {
+          if (adivinan_paso > 0 || !hay_medias)
+            for (int i = 0; i < 6; i++)
+              medias[i] = hay_medias ? medias[i] * .98 + de_este_paso[i] * .02 : de_este_paso[i];
+          hay_medias = true;
+        }
         fase[0] += t_generado - t_inicio;
         fase[1] += t_red - t_generado;
         fase[2] += t_todos - t_red;

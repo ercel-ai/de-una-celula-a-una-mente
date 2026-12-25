@@ -116,7 +116,7 @@ Another one was trained from scratch, and the first, 24 minutes long, learned to
 
 The first attempt with PyTorch was dropped at minute 17 and a purpose-built trainer was written. It was then compared with that attempt: 2,533 drawings per second against 463, five times more. Each version ran alone on the machine and with the same batches, and it still was not fair: one had been tuned thoroughly and the other was a first draft.
 
-PyTorch was given the same as ours: four processes, compilation, 16 bits and huge pages. It went up to 813, and our own program, measured in the same rounds, gave 2,046. That is 2.5 times, and it is what we say now. All of that is with the first network. With the current one, which is larger, it has not been repeated.
+PyTorch was given the same as ours: four processes, compilation, 16 bits and huge pages. It went up to 813, and our own program, measured in the same rounds, gave 2,046. That is 2.5 times, and it is what we say now. All of that is with the first network. With the later ones, which are larger, it has not been repeated.
 
 The lesson is the same as with the hunter and the walker: the rival has to be tuned as hard as our own.
 
@@ -126,19 +126,41 @@ Records: `dibujo/registros/entrenamiento/ritmo/2/`. The programs: `dibujo/fuente
 
 From half a drawing, the first drawing network was right 54.5% of the time among 256 things, and we took that as good enough. But what people see on the page is what it draws. Looked at without saying whose they were, six out of ten of its endings came out weak: parts in the wrong place, wheels crossed. The exam measured guessing, which is the easy thing to measure.
 
-It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, marked 39,552 drawings in four batches. Another network learned to mark like them and, with the first two, scored the 20.2 million drawings used for learning. The new one was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared by another session that did not train it and before the network existed, weak drawings drop from 60% to 7%. In the comparison run by the session that trained it, with 256 beginnings by people, they drop less, from 57% to 16%, and seven of the 87 that used to come out well now come out weak.
+It had learned from every scribble alike, good and bad, and nobody had told it which was which. AI reviewers, not people, marked 39,552 drawings in four batches. Another network learned to mark like them and, with the first two, scored the 20.2 million drawings used for learning. The second network was trained from scratch knowing which ones were good, and then practised on its own endings. It guesses almost the same, 55.7%, but in a blind test, prepared by another session that did not train it and before the network existed, weak drawings drop from 60% to 7%. In the comparison run by the session that trained it, with 256 beginnings by people, they drop less, from 57% to 16%, and seven of the 87 that used to come out well went on to come out weak.
 
-Three things this does not fix. Being recognised is still a tie, 90.6% and 92.2%. Bicycles still come out badly. And those who guided it and those who judge it are AI reviewers of the same kind: they may like it because it is like them.
+Three things this did not fix. Being recognised was still a tie, 90.6% and 92.2%. Bicycles still came out badly. And those who guided it and those who judge it are AI reviewers of the same kind: they may like it because it is like them.
 
 Raw data: `resultados/a-ciegas/` and `dibujo/registros/noche/`.
 
 ## Pretty, but often hard to recognise
 
-The new network gives itself a mark. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. Sometimes it chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
+The second network gives itself a mark. At first the page simply showed the drawing with the best mark, and the network that only sees the picture recognised 75.1% of them, fewer than with the first network, 82.3%. Sometimes it chose well-made drawings that did not look like what they were meant to be. Now it looks again at the eight with the best marks, without knowing what they were, and whether it recognises them counts too: 82.1%.
 
 Later, with the rule already frozen, we ran the test that was missing: the same network, choosing like the first one, with no mark and keeping the one it recognises best out of 32. It reaches 89.6%. With the mark it is recognised less than with that rule. What improves is what the AI reviewers say: in the blind test, which has other drawings, they prefer those of the new rule 309 times out of 380. Those are two different things, and an earlier version of this repository told them as one.
 
 Logs: `dibujo/registros/noche/juez/`.
+
+## Chasing the reward, it cheated
+
+The second network chose well and drew so-so: on the first try 65 out of 100 of its drawings were recognised. To fix that it practised for a reward. It finished each beginning 16 times, other networks scored the 16, and it learned to repeat the best ones and to avoid the worst.
+
+A bug in the program broke the first run within five minutes: the average mark fell from 1.8 to 0.6. With the bug fixed, cars and dragons got better, but bicycles did not. A network chasing a reward finds whatever raises the reward, and that is not always drawing better. It gave the bicycles an empty box in the middle, which was neither handlebars nor a saddle, and the scoring network gave it a good mark. With that trick closed off, some came out with three sets of handlebars.
+
+Both were caught by looking at the drawings, not at the figures: the marks and the reward were going up. We stopped, AI reviewers marked 512 bicycles each time, with the trick among them, and the scoring network learned from those marks before going on. Four of the nine runs were thrown away. Now the picture judge recognises 36 bicycles out of 40 on the first try, and before, 17.
+
+There is still a price. Nothing in the reward asks for variety, and the endings of one beginning look more alike than before. And we have not looked for more tricks in other things.
+
+Logs: `dibujo/registros/premio/`. The programs: `dibujo/fuente/premio/`.
+
+## The judge said we beat Google
+
+With the current network, on the first try, the picture judge recognised 84 out of 100 drawings of ours and 76 of those by sketch-rnn, Google's network. The reviewers who choose between two drawings said the same. One version of the piece went as far as saying that it won on the first try too.
+
+But the network had practised for the reward of another picture judge, which learned from the same collection of drawings, and with the marks of reviewers like those. So we put a different question to new reviewers: what do you see here, without telling them whose it was or what it was meant to be. They get 77 out of 100 of ours right and 75 of theirs. It is a tie, and that is what we say. Choosing out of 48 it does win, this way too: 82 to 71.
+
+We do not know whether the edge that judge gives comes from the reward. It also gives extra to the previous network, which did not practise with it, and to people's drawings.
+
+Raw data: `resultados/primer-intento/nombres-a-ciegas/`.
 
 ## Rewarding what felt natural made the drawings worse
 

@@ -10,7 +10,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.918,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.3
+  "sin_el_segundo": 0.3,
+  "sin_el_de_la_pagina": 0.0
  },
  {
   "que": "Otra, desde cero",
@@ -23,7 +24,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.885,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.423
+  "sin_el_segundo": 0.423,
+  "sin_el_de_la_pagina": 0.861
  },
  {
   "que": "Otra más, desde cero",
@@ -36,7 +38,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.86,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.309
+  "sin_el_segundo": 0.309,
+  "sin_el_de_la_pagina": 0.861
  },
  {
   "que": "Solo practicó crecer",
@@ -49,7 +52,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.939,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.567
+  "sin_el_segundo": 0.567,
+  "sin_el_de_la_pagina": 0.0
  },
  {
   "que": "Con memoria larga y sin averías",
@@ -62,7 +66,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.874,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.497
+  "sin_el_segundo": 0.497,
+  "sin_el_de_la_pagina": 0.0
  },
  {
   "que": "La de la página, en la vuelta 200",
@@ -75,7 +80,8 @@
   "es_lo_que_mas_escucha": false,
   "entera": 0.358,
   "sin_el": 0.348,
-  "sin_el_segundo": 0.352
+  "sin_el_segundo": 0.352,
+  "sin_el_de_la_pagina": 0.354
  },
  {
   "que": "La de la página, en la vuelta 600",
@@ -88,7 +94,8 @@
   "es_lo_que_mas_escucha": false,
   "entera": 0.32,
   "sin_el": 0.308,
-  "sin_el_segundo": 0.309
+  "sin_el_segundo": 0.309,
+  "sin_el_de_la_pagina": 0.315
  },
  {
   "que": "La de la página, en la vuelta 1400",
@@ -101,7 +108,8 @@
   "es_lo_que_mas_escucha": false,
   "entera": 0.426,
   "sin_el": 0.372,
-  "sin_el_segundo": 0.394
+  "sin_el_segundo": 0.394,
+  "sin_el_de_la_pagina": 0.419
  },
  {
   "que": "La de la página, en la vuelta 3000",
@@ -114,7 +122,8 @@
   "es_lo_que_mas_escucha": false,
   "entera": 0.644,
   "sin_el": 0.573,
-  "sin_el_segundo": 0.577
+  "sin_el_segundo": 0.577,
+  "sin_el_de_la_pagina": 0.621
  },
  {
   "que": "La de la página, en la vuelta 5000",
@@ -127,7 +136,8 @@
   "es_lo_que_mas_escucha": false,
   "entera": 0.739,
   "sin_el": 0.555,
-  "sin_el_segundo": 0.56
+  "sin_el_segundo": 0.56,
+  "sin_el_de_la_pagina": 0.608
  },
  {
   "que": "La de la página, en la vuelta 8000",
@@ -140,7 +150,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.767,
   "sin_el": 0.003,
-  "sin_el_segundo": 0.693
+  "sin_el_segundo": 0.693,
+  "sin_el_de_la_pagina": 0.003
  },
  {
   "que": "La de la página, en la vuelta 17000",
@@ -153,7 +164,8 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.874,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.49
+  "sin_el_segundo": 0.49,
+  "sin_el_de_la_pagina": 0.0
  },
  {
   "que": "La de la página, en la vuelta 30000",
@@ -166,6 +178,7 @@
   "es_lo_que_mas_escucha": true,
   "entera": 0.873,
   "sin_el": 0.0,
-  "sin_el_segundo": 0.391
+  "sin_el_segundo": 0.391,
+  "sin_el_de_la_pagina": 0.0
  }
 ]

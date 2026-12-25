@@ -2,8 +2,8 @@
 
     python3 para_la_pagina.py ../../web
 
-uno.js son los números que se pueden apagar a la vez, un bit por número, y el que basta para que no
-escriba nada: con eso se apagan de verdad en la obra. datos-uno.js es la pantalla de «Los datos»:
+uno.js son los números de «ercel» que se pueden apagar a la vez, un bit por número, y el que basta
+para que no escriba nada: con eso se apagan de verdad en la obra. datos-uno.js es la pantalla de «Los datos»:
 cuánto baja el parecido sin cada número, el examen, los frenos de las otras redes y lo que queda escrito.
 """
 
@@ -24,8 +24,8 @@ from mira import CANALES, LADO, PLACAS, PRIMERA_PLACA, formas_en_uso
 
 CABECERA_UNO = (
     "// Lo escribe poda/para_la_pagina.py. Los números de «La que escribe» que se pueden apagar a "
-    "la vez\n// sin que deje de escribir «ercel», un bit por número, y el que basta para que no "
-    "escriba nada.\nwindow.UNO="
+    "la vez\n// sin que deje de escribir «ercel», un bit por número (solo los que usa para esa "
+    "palabra), y el\n// que basta para que no escriba nada.\nwindow.UNO="
 )
 CABECERA_DATOS = (
     "// Lo escribe poda/para_la_pagina.py a partir de lo medido.\n"
@@ -40,11 +40,10 @@ def en_json(cosa):
 
 def en_la_pagina(sobran):
     """Los que sobran, contados como los guarda la página: los números comunes y, seguidos, los
-    genes de las formas en uso y los de las nueve placas. Todo lo que no es de «ercel» sobra."""
+    genes de las formas en uso y los de las nueve placas. Los que no son de «ercel» no se tocan."""
     formas = [*formas_en_uso(), *range(PRIMERA_PLACA, PRIMERA_PLACA + PLACAS)]
     son = [*range(COMUNES), *(numero for forma in formas for numero in genes(forma))]
-    hacen_falta = set(INTERVIENEN) - set(sobran)
-    return np.array([numero not in hacen_falta for numero in son])
+    return np.isin(son, sobran)
 
 
 def lee_uno_a_uno():
@@ -77,8 +76,8 @@ def main():
     dano = np.clip(np.round((entera - sin_cada_uno) / entera * 255), 0, 255).astype("u1")
     assert INTERVIENEN[dano.argmax()] == BASTA_UNO
 
-    todos = en_la_pagina(sobran)
-    uno = dict(uno=BASTA_UNO, sobran=en_base64(np.packbits(todos).tobytes()))
+    se_apagan = en_la_pagina(sobran)
+    uno = dict(uno=BASTA_UNO, sobran=en_base64(np.packbits(se_apagan).tobytes()))
     (web / "uno.js").write_text(CABECERA_UNO + en_json(uno) + ";\n", encoding="utf8")
 
     frenos = json.loads((AQUI / "frenos.json").read_text(encoding="utf8"))
@@ -86,7 +85,7 @@ def main():
         uno=BASTA_UNO,
         base=round(float(entera), 2),
         cuantos=len(INTERVIENEN),
-        sobran=int(todos.sum()),
+        sobran=len(sobran) + DE_OTRAS,
         deOtras=DE_OTRAS,
         duelen=int((sin_cada_uno < SIGUE_ESCRIBIENDO).sum()),
         dano=en_base64(dano.tobytes()),
@@ -95,7 +94,7 @@ def main():
         oficial=json.loads((AQUI / "examen.json").read_text(encoding="utf8")),
         otras=[{dato: freno[dato] for dato in DEL_FRENO} for freno in frenos[:3]],
     )
-    assert datos["sobran"] == len(sobran) + DE_OTRAS
+    assert se_apagan.sum() == len(sobran)
     (web / "datos-uno.js").write_text(
         CABECERA_DATOS + en_json(dict(uno=datos)) + ");\n", encoding="utf8"
     )

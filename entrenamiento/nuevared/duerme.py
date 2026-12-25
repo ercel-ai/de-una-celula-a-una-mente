@@ -26,6 +26,7 @@ from datos_hitos import vida
 from examen.frases import PREGUNTA, cifra_de_lo_que_repone, cifra_de_los_numeros
 from examen.frases import frase_arrasadas, frase_herida_grande, frase_peores
 from examen.resume import HERIDA, SIN_ACTUAR, SIN_HERIDA, lee_casos, mismas_heridas, resume_red
+from examen.resume import en_el_paso
 from examen.tablas import PASOS_CON_HERIDA, caso_a_caso, cifras_en, con_puntos
 from examen.tablas import cuantas_se_reconocen, en_espanol, ensayos, fila, por_forma, trayectoria
 from exporta import separa_json
@@ -36,6 +37,7 @@ from registro import VUELTAS_POR_LINEA, lee_registro, minutos_de_reloj
 OFICIAL = AQUI.parent / "sueno/oficial"
 CASOS = 2304
 HERIDA_DEL_DIBUJO = (20, 12, 9)  # fila, columna y radio
+LO_QUE_CAMBIA = ("parecido", "perdida", "visibles", "repuesto")
 CABECERA_PLACAS = (
     "// El símbolo de Ercel en nueve placas. Lo escribe entrenamiento/ercel/marca/duerme.py desde "
     "mide_placas.cpp.\n"
@@ -107,6 +109,15 @@ def condiciones(repeticiones):
     )
 
 
+def aun_se_movian(casos):
+    """Cuántas letras heridas cambiaron algo entre las dos últimas medidas, la 1.500 y la 2.000."""
+    antes, final = (
+        np.column_stack([casos[que][en_el_paso(casos, "A", paso)] for que in LO_QUE_CAMBIA])
+        for paso in (1500, 2000)
+    )
+    return int((antes != final).any(axis=1).sum())
+
+
 def filas_del_examen(examenes):
     con = examenes["con_duerme"].resumen
     filas = [
@@ -169,9 +180,10 @@ def donde_falla(examenes, placas, repeticiones):
             "Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin "
             f"la regla, a los 1.900 pasos de la herida baja a {media(despierta, HERIDA, 2000)}; sin "
             f"tocarla, a {media(despierta, SIN_HERIDA, 2000)}. Y la regla sola no basta: con ella, "
-            "la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en "
-            f"{media(sin_duerme, HERIDA, 2000)}. Se intentó cuatro veces que aprendiera a durar sin "
-            "la regla, y no salió."
+            f"la que solo practicó crecer acaba en {media(sin_duerme, HERIDA, 2000)}: casi siempre "
+            f"se duerme, pero ya estropeada, y {aun_se_movian(sin_duerme.casos)} de "
+            f"{con_puntos(CASOS)} veces aún se movía al final. Se intentó cuatro veces que "
+            "aprendiera a durar sin la regla, y no salió."
         ),
         frase_arrasadas(con.resumen),
         (
@@ -179,7 +191,10 @@ def donde_falla(examenes, placas, repeticiones):
             f"recién crecido, y {logotipo['bien_curada'] or 'ninguna'} de las {repeticiones} veces "
             "llega a 0,90. Por eso en la obra el símbolo son nueve placas, cada una con su célula: "
             f"{en_espanol(np.mean(placas['con']['p100']))} y {cuantas_bien(placas['con'], 'p100')} "
-            f"de {len(placas['con']['p100'])}."
+            f"de {len(placas['con']['p100'])}. Al símbolo, dormirse le resta: tras una herida "
+            f"acaban casi idénticos {cuantas_bien(placas['con'], 'p2000')} de "
+            f"{len(placas['con']['p2000'])}; sin dormirse, "
+            f"{cuantas_bien(placas['con_despiertas'], 'p2000')}."
         ),
         frase_peores(con.resumen),
         frase_herida_grande(con.resumen),

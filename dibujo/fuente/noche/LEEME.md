@@ -1,6 +1,6 @@
 # La noche del 23 al 24: programas y órdenes
 
-Cómo se pasó de la primera red a la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). `mejora` es esta carpeta; `datosweb` y `datosweb2`, `fuente/datos/respaldo` (`datosweb` llevaba el motor de la primera red: ahora hay que dárselo con `MOTOR=`, o dibuja mal sin avisar); `motor2`, `fuente/motor`; `motor_ok`, el motor de la primera red (el de `registros/primera-red/motor.js`); `ab`, donde se guardaban los comienzos y los finales de las comparaciones. Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
+Cómo se pasó de la primera red a la segunda, la que después practicó con premio ([`../premio/`](../premio/LEEME.md)) y es la de ahora. Las rutas son las de la máquina donde se hizo (`trabajo/mejora`, con el entrenador en `../cpp2` y los puntos guardados en `../corre`). `mejora` es esta carpeta; `datosweb` y `datosweb2`, `fuente/datos/respaldo` (`datosweb` llevaba el motor de la primera red: ahora hay que dárselo con `MOTOR=`, o dibuja mal sin avisar); `motor2`, `fuente/motor`; `motor_ok`, el motor de la primera red (el de `registros/primera-red/motor.js`); `ab`, donde se guardaban los comienzos y los finales de las comparaciones. Los registros, con la hora de cada entrenamiento, en `registros/noche/entrenamiento/`.
 
 Aquella noche el entrenador tomaba su semilla del reloj, así que repetirlo da una red parecida, no la misma. Ahora la semilla es siempre 0 si no se pide otra: en la segunda y la tercera etapa conviene cambiarla (`--sem 2`, `--sem 3`) para no volver a ver los mismos dibujos. Las semillas de los comienzos y de las hojas son fijas y van en cada orden.
 
@@ -49,7 +49,7 @@ python3 haz_notas.py        # por clase: 25 % bueno, 35 % regular, el resto floj
 
 ## 4. Entrenar y practicar
 
-Los dos se compilan con `./compila.sh nombre 256 6`. `e256x6b` es `fuente/entrenador/` tal cual está. `e256x6` es la versión de antes de la práctica: la misma, deshaciendo `practica.diff` (`patch -R -p1 < practica.diff` en una copia de esa carpeta). Los cambios: de lo practicado solo cuenta lo que añadió la red, y seis cosas que llevan letras o números, como el reloj, ya no se ponen del revés.
+Los dos se compilan con `./compila.sh nombre 256 6`. `e256x6b` es `fuente/entrenador/`, que ahora sabe además practicar con premio; sin esas opciones hace lo mismo que entonces. `e256x6` es la versión de antes de la práctica: la misma, deshaciendo `practica.diff` en una copia hecha a su lado (la orden está en el propio fichero). Los cambios: de lo practicado solo cuenta lo que añadió la red, y seis cosas que llevan letras o números, como el reloj, ya no se ponen del revés.
 
 ```
 ../cpp2/e256x6 --min 300 --notas notas.u8 --puntos puntos.u8 --flojos .5 --sal ../corre/n1        # parado a mano; vale el minuto 80
@@ -61,7 +61,7 @@ python3 banca.py elige r2.bin r2.f32 1.319 .721
 ../cpp2/e256x6b --de ../corre/n2-fin.bin --min 65 --lr .012 --decae --notas notas.u8 --puntos puntos.u8 --flojos .5 --otros r2.bin --parte .4 --sal ../corre/n3
 ```
 
-`n1-fin.bin` es `n1.bin` copiado en el minuto 80; `n2-fin.bin` y `n3-fin.bin`, los finales de su etapa. `n3-fin.bin` es `fuente/pesos-completos.bin`.
+`n1-fin.bin` es `n1.bin` copiado en el minuto 80; `n2-fin.bin` y `n3-fin.bin`, los finales de su etapa. `n3-fin.bin` es `registros/segunda-red/pesos-completos.bin`.
 
 ## 5. Fijar la regla de elegir
 
@@ -72,7 +72,7 @@ python3 banca.py elige r2.bin r2.f32 1.319 .721
 ```
 python3 arranques_ab.py                                               # los 256 con los que se fijó la regla, para apartarlos
 python3 arranques_ab2.py                                              # otros 256, semilla 2412240400
-node visitante.js <carpeta de la primera> arr2.json vieja2.json 1 ; node visitante.js <carpeta de la de ahora> arr2.json n3b.json 1
+node visitante.js <carpeta de la primera> arr2.json vieja2.json 1 ; node visitante.js <carpeta de la segunda> arr2.json n3b.json 1
 python3 hojas_ab.py final vieja2.json n3b.json ; python3 cuenta.py final votos.json arr2.json
 ```
 

@@ -58,8 +58,16 @@ const tiradas = {
 const lasOtras = [Math.min(...andaRepetida), Math.max(...andaRepetida)];
 
 // ---------- La que dibuja ----------
-const contraGoogle = json('resultados/sketch-rnn/juez.json');
-const google = contraGoogle.reconoce; // de cada una, [cuántos, de cada 100]
+// revisores que dicen qué ven, sin saber de quién es
+const nombran = json('resultados/primer-intento/nombres-a-ciegas/cuenta.json');
+const [aUno, a48] = ['un intento', 'entre 48'].map((k) => {
+  const { nueva, google } = nombran[k].quienes;
+  const [, desde, hasta] = nombran[k].diferencias['nueva menos google'];
+  const empate = desde <= 0 && hasta >= 0;
+  return { nuestra: nueva.reconocen, suya: google.reconocen, casos: nueva.dibujos, empate };
+});
+if (!aUno.empate || a48.empate)
+  throw new Error('ya no empatan con un intento, o ya no gana con 48');
 const [notas, revisa] = dibujo.decisiones;
 const entrenador = dibujo.decisiones.find((d) =>
   d.decision.startsWith('Un programa de entrenamiento propio'),
@@ -114,8 +122,8 @@ const portada = {
         '[Dibuja](dibujo/FICHA.md)',
         'Termina de cientos de maneras lo que empiezas',
         `4.427.020 números, ${dibujo.coste.minutos} minutos`,
-        `hace 48 y enseña uno: otra red, que solo ve la foto, reconoce el ${num(google.nuestra48[1], 'es')} % (${contraGoogle.casos} comienzos de personas)`,
-        `sketch-rnn, de Google, también con 48: ${num(google.suya48[1], 'es')} %. Con un solo intento gana la suya, ${num(google.suya1[1], 'es')} % contra ${num(google.nuestra1[1], 'es')} %. La nuestra gana por elegir, no por dibujar`,
+        `hace 48 y enseña uno: revisores de IA que solo dicen qué ven reconocen el ${num(a48.nuestra, 'es')} % (${a48.casos} comienzos de personas)`,
+        `sketch-rnn, de Google, también con 48: ${num(a48.suya, 'es')} %. Con un solo intento, y ${num(aUno.casos, 'es')} comienzos, empatan: ${num(aUno.nuestra, 'es')} % y ${num(aUno.suya, 'es')} %`,
       ],
       [
         '[Caza](decide/FICHA.md)',
@@ -147,8 +155,8 @@ const portada = {
         '[Draws](docs/en/MODEL-CARDS.md#the-drawer)',
         'Finishes what you start drawing, hundreds of ways at once',
         `4,427,020 parameters, ${dibujo.coste.minutos} minutes`,
-        `it makes 48 and shows one: another network, which only sees the picture, recognises ${num(google.nuestra48[1], 'en')}% (${contraGoogle.casos} beginnings by people)`,
-        `Google's sketch-rnn, also with 48: ${num(google.suya48[1], 'en')}%. With a single try theirs wins, ${num(google.suya1[1], 'en')}% against ${num(google.nuestra1[1], 'en')}%. Ours wins by choosing, not by drawing`,
+        `it makes 48 and shows one: AI reviewers who just say what they see recognise ${num(a48.nuestra, 'en')}% (${a48.casos} beginnings by people)`,
+        `Google's sketch-rnn, also with 48: ${num(a48.suya, 'en')}%. With a single try, on ${num(aUno.casos, 'en')} beginnings, it is a tie: ${num(aUno.nuestra, 'en')}% and ${num(aUno.suya, 'en')}%`,
       ],
       [
         '[Hunts](docs/en/MODEL-CARDS.md#the-hunter)',

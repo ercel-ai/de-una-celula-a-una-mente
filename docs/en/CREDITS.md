@@ -4,7 +4,7 @@
 
 **The Quick, Draw! Dataset**, published by Google, Inc. under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence. <https://github.com/googlecreativelab/quickdraw-dataset>
 
-The drawer was trained on those drawings. This repository holds about 42,000 of them, converted to another format: the 25,600 in the exam and 5,120 that Google discarded, in `dibujo/registros/examen/`; 10,781 that the reviewers marked, in `dibujo/registros/noche/valoraciones.json.gz`, along with the beginnings of others; about 500 examples in `dibujo/datos.js` and its copy `web/datos-dibujo.js`; and the 1,128 of the comparison with sketch-rnn, in `resultados/sketch-rnn/comienzos.json.gz`.
+The drawer was trained on those drawings. This repository holds about 46,000 of them, converted to another format: the 25,600 in the exam and 5,120 that Google discarded, in `dibujo/registros/examen/`; 10,781 that the reviewers marked, in `dibujo/registros/noche/valoraciones.json.gz`, along with the beginnings of others, and 1,150 more in `dibujo/registros/premio/valoraciones/`; the 2,544 set aside for the current network, 1,024 to watch it while it practised and 1,520 for the test, in `resultados/primer-intento/`; about 500 examples in `dibujo/datos.js` and its copy `web/datos-dibujo.js`; and the 1,128 of the comparison with sketch-rnn, which come from the exam, in `resultados/sketch-rnn/comienzos.json.gz`.
 
 ## A figure by others
 
@@ -27,7 +27,7 @@ The letter shapes the writer learns are drawn with it. The file, with its licenc
 | Writer | A. Mordvintsev, E. Randazzo, E. Niklasson and M. Levin. *Growing Neural Cellular Automata*. Distill, 2020 |
 | Walker | D. Pathak, C. Lu, T. Darrell, P. Isola and A. Efros. *Learning to Control Self-Assembling Morphologies*. NeurIPS 2019 |
 | Walker | W. Huang, I. Mordatch and D. Pathak. *One Policy to Control Them All*. ICML 2020 |
-| Walker | J. Schulman et al. *Proximal Policy Optimization Algorithms*. 2017 |
+| Walker, Drawer | J. Schulman et al. *Proximal Policy Optimization Algorithms*. 2017 |
 | Walker | N. Rudin et al. *Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning*. CoRL 2021 |
 | Walker | M. Yim et al. *Towards robotic self-reassembly after explosion*. IROS 2007 |
 | Walker | M. Macklin et al. *Small Steps in Physics Simulation*. SCA 2019 |
@@ -36,6 +36,7 @@ The letter shapes the writer learns are drawn with it. The file, with its licenc
 | Drawer | A. Vaswani et al. *Attention Is All You Need*. 2017 |
 | Drawer | J. Su et al. *RoFormer* (rotary positions). 2021 |
 | Drawer | E. Frantar et al. *GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*. 2022 (the rounding to 6 bits) |
+| Drawer | Z. Shao et al. *DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models*. 2024 (comparing each try with the others from the same beginning) |
 | Drawer | K. Jordan et al. *Muon*. 2024. I. Loshchilov and F. Hutter. *AdamW*. 2019 |
 | Hunter | D. Silver et al. *A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play* (AlphaZero). Science, 2018 |
 | Hunter | I. Danihelka et al. *Policy improvement by planning with Gumbel*. ICLR 2022 |
@@ -43,9 +44,9 @@ The letter shapes the writer learns are drawn with it. The file, with its licenc
 | Hunter | F. V. Fomin, P. A. Golovach, J. Kratochvíl, N. Nisse and K. Suchan. *Pursuing a fast robber on a graph*. Theoretical Computer Science, 2010 |
 | Hunter | M. Wattenberg and M. Walczak. *Thinking Machine*. 2004 |
 
-The code copies none of these works.
+None of these works' code is copied here.
 
-### Close work
+### Related work
 
 These do things similar to ours, and all of them did so before us. We did not start from them, but anyone who wants to place this repository should know them.
 
@@ -68,7 +69,7 @@ These do things similar to ours, and all of them did so before us. We did not st
 
 ## Tools
 
-GCC, Clang and LLVM, Zig, Node, Playwright, numpy, Pillow, orjson, PyTorch and JAX, only for compiling, preparing data, training the network that gives marks and the picture judge, rounding the drawer's weights and checking. None of them ships with the page.
+GCC, Clang and LLVM, Zig, Node, Playwright, numpy, Pillow, orjson, PyTorch and JAX, only for compiling, preparing data, training the network that gives marks and the picture judges, rounding the drawer's weights and checking. None of them ships with the page.
 
 ## Brand
 

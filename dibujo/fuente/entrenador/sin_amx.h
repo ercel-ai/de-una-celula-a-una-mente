@@ -1,7 +1,7 @@
 // Las instrucciones de matrices AMX y las de números de 16 bits (bf16), imitadas con AVX-512.
 // Sirve para comprobar el entrenador en un procesador que no las tiene: hace las mismas cuentas, con el mismo
 // redondeo, mucho más despacio. Se pone delante al compilar: g++ -march=cascadelake -include sin_amx.h …
-// La cuenta de cada instrucción es la del manual de Intel (TDPBF16PS y VCVTNE2PS2BF16).
+// La cuenta de cada instrucción es la del manual de Intel (TDPBF16PS, VCVTNE2PS2BF16 y VDPBF16PS).
 #pragma once
 #include <immintrin.h>
 #include <sys/syscall.h>
@@ -62,6 +62,16 @@ static inline __m256i a_16(__m512 x) {
 static inline __m512i dos_a_16(__m512 altos, __m512 bajos) {
   return _mm512_inserti64x4(_mm512_castsi256_si512(a_16(bajos)), a_16(altos), 1);
 }
+/** suma[i] += a[2i+1]·b[2i+1] y luego += a[2i]·b[2i], cada uno con un solo redondeo. */
+static inline __m512 suma_pares(__m512 suma, __m512i a, __m512i b) {
+  const __m512i alta = _mm512_set1_epi32(0xffff0000);
+  const __m512 a0 = sin_diminutos(_mm512_castsi512_ps(_mm512_slli_epi32(a, 16)));
+  const __m512 a1 = sin_diminutos(_mm512_castsi512_ps(_mm512_and_si512(a, alta)));
+  const __m512 b0 = sin_diminutos(_mm512_castsi512_ps(_mm512_slli_epi32(b, 16)));
+  const __m512 b1 = sin_diminutos(_mm512_castsi512_ps(_mm512_and_si512(b, alta)));
+  suma = sin_diminutos(_mm512_fmadd_ps(a1, b1, sin_diminutos(suma)));
+  return sin_diminutos(_mm512_fmadd_ps(a0, b0, suma));
+}
 }  // namespace sin_amx
 
 #undef _tile_loadd
@@ -75,4 +85,5 @@ static inline __m512i dos_a_16(__m512 altos, __m512 bajos) {
 #define _tile_zero(t) memset(&sin_amx::ficha[t], 0, sizeof(sin_amx::Ficha))
 #define _tile_dpbf16ps(suma, a, b) sin_amx::multiplica(suma, a, b)
 #define _mm512_cvtne2ps_pbh(altos, bajos) sin_amx::dos_a_16(altos, bajos)
+#define _mm512_dpbf16_ps(suma, a, b) sin_amx::suma_pares(suma, (__m512i)(a), (__m512i)(b))
 #define syscall(...) 0L  // el permiso de AMX que se le pide al núcleo

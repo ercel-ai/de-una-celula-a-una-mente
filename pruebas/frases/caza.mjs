@@ -56,6 +56,8 @@ const dosAntes = conAnillo.flatMap((turnos) =>
   turnos.filter((t) => t.caza && t.k === t.caza - 2 / TURNO),
 );
 const acierta = media(dosAntes.map((t) => +(t.anillo >= 0 && t.dista <= 1)));
+/** Y, en plena partida, cuando el anillo dice que faltan dos segundos. */
+const segunDice = json(`${DIR}/anillo/segun-dice.json`).perfecta.find((d) => d.dice === 2);
 const sinAdelantarse = media(dosAntes.map((t) => +(t.lejos <= 1)));
 
 // ---------- el mundo pequeño ----------
@@ -150,6 +152,11 @@ const grande = cazaGrande('x');
 const [redG, reglaG] = [grande[GRANDE.red], grande[GRANDE.regla]];
 const solaG = grande['g:r/qg.bin:0'];
 const caza = (x) => x > 0 && x <= 600; // dos minutos
+// lo que tarda la red en las dos salidas de la película, con la pantalla de pie y tumbada
+const deLaPelicula = Object.values(json(`${DIR}/grande/peli.json`)).flat();
+const topeDeEscena = 25;
+if (deLaPelicula.some(({ t }) => t * TURNO >= topeDeEscena))
+  throw new Error(`una salida de la película pasa de ${topeDeEscena} segundos`);
 const juntas = { red: 0, regla: 0, dos: 0, ninguna: 0 };
 redG.turnos.forEach((x, i) => {
   const [a, b] = [caza(x), caza(reglaG.turnos[i])];
@@ -218,12 +225,20 @@ export default [
     CASO,
   ],
   [
+    'El error en el tiempo es la mediana de lo que se equivoca el anillo al decir cuánto falta. Cuenta de # en # segundos.',
+    [2 * TURNO, 2 * TURNO], // la jugada de ellas, que es una por cada dos de la presa
+  ],
+  [
     'Son las mismas # salidas del examen, con el programa de esta página a la velocidad de la película.',
     [conAnillo.length],
   ],
   [
     'La perfecta se le escapó en #, que no cuentan.',
     [conAnillo.filter(([turno]) => !turno.caza).length],
+  ],
+  [
+    'En plena partida acierta menos: cuando dice que faltan # segundos, la caza ahí # de cada 100 veces, porque a veces tarda más o se le escapa.',
+    [segunDice.dice, (100 * segunDice.acierta) / segunDice.turnos],
   ],
   [
     'Antes de mover, busca: elige una jugada, imagina la respuesta, la valora y vuelve a empezar, hasta # veces, gastando el tiempo en lo que promete.',
@@ -328,7 +343,6 @@ export default [
   ['La luz naranja corre el #.', [2], CASO],
   ['Una IA mueve las # azules.', [K]],
   ['En cada paso imagina # futuros.', [FUTUROS]],
-  ['# futuros imaginados. Hebra entera, lo busca. A trazos, lo supone.', [null], AHORA],
   ['A trazos va el resto: cómo cree la red que seguiríais los #.', [2], DISENO],
   [
     'En su examen la presa juega perfecto. La caza # de # veces.',
@@ -643,19 +657,36 @@ export default [
   ],
   ['Se ve a # veces su velocidad.', [4], DISENO],
   ['Es otra red, con # cuerpos y # minutos por partida.', [KG, 2]],
-  ['En el examen eso pasa # veces; al revés, #.', [juntas.red, juntas.regla]],
   ['En # minutos no la coge.', [2], CASO],
-  ['Mueve a las # y a la presa.', [KG]],
+  ['Ella mueve a la presa las # veces.', [2], CASO],
   ['La red caza # de #. La regla, #.', [redG.gana, redG.de, reglaG.gana]],
   ['${(s / 60) | 0} min${…}', [], AHORA],
   ['cazada en ${l}', [], AHORA],
   ['huye ${l}', [], AHORA],
   [
-    'En el mundo grande de la película, la salida está elegida: la red la caza y la regla, en # minutos, no.',
-    [2],
-    CASO,
+    'En el mundo grande de la película, la salida está elegida: la regla, en # minutos, no la caza, y la red sí, en menos de # segundos, para que quepa en la escena.',
+    [2, topeDeEscena],
+    'es el tope; que lo cumplen las salidas de la película se comprueba arriba, con peli.json',
   ],
-  ['En el examen pasa en # salidas de #; al revés, en #.', [juntas.red, redG.de, juntas.regla]],
+  [
+    'La salida que ves está elegida: la regla no la caza y la red sí, en menos de # segundos, para que quepa en la escena.',
+    [topeDeEscena],
+    'es el tope; que lo cumplen las salidas de la película se comprueba arriba, con peli.json',
+  ],
+  [
+    'En el examen, de # salidas, solo la red caza en # y solo la regla en #, y la red tarda # segundos de media.',
+    [redG.de, juntas.red, juntas.regla, redG.segundos],
+  ],
+  [
+    'En el examen, solo la red caza en # salidas y solo la regla en #, y la red tarda # segundos de media.',
+    [juntas.red, juntas.regla, redG.segundos],
+  ],
+  ['Aquí todo va a más del # de velocidad: el rótulo cuenta segundos de partida.', [2], DISENO],
+  [
+    'En la película, el mundo grande va a más del # de velocidad: el rótulo cuenta segundos de partida.',
+    [2],
+    DISENO,
+  ],
   ['La presa corre el # y la mueve la misma red: no hay solución con la que comparar.', [VG]],
   ['Esta es # de las # partidas que solo gana la red.', [1, juntas.red]],
   ['Otra red: mueve a las # y a la presa.', [KG]],

@@ -196,7 +196,7 @@ The larger the world, the more often the prey escapes it. In the 26 by 16 and 34
 - It thinks it plays better than it does: before starting it estimates 8.7 seconds, and it takes 14.4. In 92% of the games it guesses too low.
 - When estimating how long is left if both played perfectly it is off by 0.8 seconds on average. Always answering 8 would be off by 1.2: it is right, but not by much.
 - Training the whole network further made it worse: from 471 games won out of 480 to 344 and 426, the two attempts that were measured on the full exam. What worked was freezing the part that already knew how to see and tuning only how it chooses and how it works out the time: over the 470 games both of them win, it takes 14.2 seconds instead of 17.7.
-- In the large world of the film, the start is a chosen one: the network catches the prey and the rule, in two minutes, does not. In the exam that happens in 52 starts of 240; the other way round, in 14.
+- In the big world of the film, the start is chosen: in two minutes the rule does not catch it, and the network does, in under 25 seconds, so that it fits in the scene. In the exam, out of 240 starts, only the network catches it in 52 and only the rule in 14, and the network takes 44 seconds on average. In the film, the big world runs at more than twice the speed: the label counts game seconds.
 - It has not been measured against people.
 - The figures come from the measuring program. As it runs on the page, with numbers rounded to 16 bits, it wins 476 of 480.
 - The result moves by a few games depending on how the processor rounds: 479 here, 474 when compiled another way.

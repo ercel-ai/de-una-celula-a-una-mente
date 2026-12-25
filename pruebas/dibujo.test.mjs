@@ -7,13 +7,14 @@ import zlib from 'node:zlib';
 import { datos, hay, lanza, lee, ruta, texto } from './comun.mjs';
 
 const D = datos('dibujo');
-const DE = 'dibujo/registros/noche';
+const DE = 'dibujo/registros/noche'; // la segunda red
+const PRUEBA = 'resultados/primer-intento'; // la de ahora
 const json = (f) => JSON.parse(texto(f));
 const pct = (n, de) => Math.round((1000 * n) / de) / 10;
 const cortes = [0, 1, 2, 3, 4];
 // De cada dibujo: número, clase y, en cada corte, el puesto de la respuesta buena, lo que dijo y
 // con cuánta seguridad
-const respuestas = (f) => [0, 1, 2, 3].flatMap((i) => json(`${DE}/examen/${f}${i}.json`));
+const respuestas = (f) => [0, 1, 2, 3].flatMap((i) => json(`${PRUEBA}/examen/${f}${i}.json`));
 const acierta = (r, k, puestos) => pct(r.filter((x) => x[2 + 3 * k] < puestos).length, r.length);
 const igual = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b);
 
@@ -48,48 +49,70 @@ const sinJuez = !hay('python3', '-c', 'import numpy')
     ? 'hace falta un compilador de C'
     : false;
 test(
-  'la que dibuja: el juez de fotos reconoce lo que se dice, contado otra vez sin PyTorch',
+  'la que dibuja: el juez de fotos reconoce lo que se dice de la segunda red, contado otra vez sin PyTorch',
   { skip: sinJuez },
   () => {
+    // cada cuenta y cada tanto por ciento, con lo que puede moverse: de un procesador a otro cambia
+    // algún dibujo dudoso, y en las cuentas de 64 uno solo ya es punto y medio
     const cuentas = (t) =>
-      [...t.matchAll(/intentos: (\d+) de 1024|: ([\d,]+) %(?: \(|$)/gm)].map((m) =>
-        m[1] ? +m[1] : +m[2].replace(',', '.'),
+      [...t.matchAll(/(\d+) de 1024|(\d+,\d) %|solo (?:la|releer)[^,\n]*? (\d+)/g)].map((m) =>
+        m[2] ? { n: +m[2].replace(',', '.'), tope: 2 } : { n: +(m[1] ?? m[3]), tope: 3 },
       );
     const guardado = texto('dibujo/registros/juez/juez_np.txt').replace(
       /^Los 25600 del examen.*\n/m,
       '',
     );
-    const ahora = cuentas(lanza('python3', [ruta('dibujo/fuente/datos/respaldo/juez_np.py')]));
+    const sale = lanza('python3', [ruta('dibujo/fuente/datos/respaldo/juez_np.py')]);
+    const ahora = cuentas(sale);
+    // y que cada cifra sea de quien dice: sin ellas, el texto es el mismo
+    const sinCifras = (t) =>
+      t.replace(/\d+ de 1024|\d+,\d %|(solo (?:la|releer)[^,\n]*?) \d+/g, '$1 #');
+    assert.equal(sinCifras(sale), sinCifras(guardado));
+    for (const [, n, parte] of guardado.matchAll(/(\d+) de 1024, (\d+,\d) %/g))
+      assert.equal(parte, ((100 * n) / 1024).toFixed(1).replace('.', ','));
     assert.equal(ahora.length, cuentas(guardado).length);
-    // de un procesador a otro puede cambiar algún dibujo dudoso
-    cuentas(guardado).forEach((n, i) =>
-      assert.ok(Math.abs(n - ahora[i]) <= 3, `${n} y ${ahora[i]}`),
+    cuentas(guardado).forEach(({ n, tope }, i) =>
+      assert.ok(Math.abs(n - ahora[i].n) <= tope, `${n} y ${ahora[i].n}`),
     );
-    for (const f of D.decisiones[1].filas)
-      assert.match(guardado, new RegExp(`${f.intentos} intentos`));
     assert.match(guardado, /32 intentos: 918 de 1024, 89,6 %/);
-    assert.ok(D.decisiones[1].nota.includes('89,6'));
+    assert.match(texto('dibujo/registros/ORDENES.md'), /\*\*89,6 % con 32\*\*/);
   },
 );
 
 test('la que dibuja: la memoria, el juez de fotos y las notas salen de sus registros', () => {
-  const [memoria, nota, bueno] = D.decisiones;
+  const [memoria, nota, bueno, premio] = D.decisiones;
   const mediana = (que) =>
     +texto(`${DE}/motor/memoria5.txt`).match(new RegExp(`${que} dibujos/s.*?mediana ([\\d.]+)`))[1];
   assert.deepEqual([memoria.con, memoria.sin], [Math.round(mediana('con')), mediana('sin')]);
-  const juez = json(`${DE}/juez/juez_crudo.json`);
+  // esa es la segunda red. La de ahora y la segunda, por turnos y en otra máquina
+  const medianas = [
+    ...texto('dibujo/registros/premio/memoria.txt').matchAll(
+      /^(\S+) dibujos\/s.*?mediana ([\d.]+)/gm,
+    ),
+  ].map(([, que, cuantos]) => (que === 'con' ? Math.round(cuantos) : +cuantos));
+  const { con, sin, segunda_con, segunda_sin } = json(`resultados/segunda-medida.json`).dibujo
+    .memoria;
+  assert.deepEqual([con, sin, segunda_con, segunda_sin], medianas);
+  const coma = medianas.map((x) => String(x).replace('.', ','));
+  assert.ok(
+    texto('docs/QUE-DEMUESTRA.md').includes(
+      `en otra máquina, ${coma[0]} y ${coma[1]}, donde la segunda hace ${coma[2]} y ${coma[3]}.`,
+    ),
+  );
+  const intentos = json(`${PRUEBA}/intentos.json`);
   igual(
     nota.filas,
-    juez.filas.map((f) => ({ intentos: f.intentos, valor: f.valor })),
+    [1, 4, 16, 32, 48, 64].map((n) => ({ intentos: n, valor: intentos[n][1] })),
   );
+  const { reconoce, diferencias } = json(`${PRUEBA}/juez.json`)['las 256 cosas'];
+  const deCada100 = (quien) => reconoce[quien][1];
   assert.deepEqual(
     [nota.con, nota.sin, nota.personas],
-    [juez.filas.find((f) => f.intentos === 48).valor, juez.filas[0].valor, juez.personas],
+    ['nueva48', 'nueva1', 'persona'].map(deCada100),
   );
-  assert.equal(
-    nota.descubrio.antes,
-    json(`${DE}/juez/sin-mirar.json`).filas.find((f) => f.intentos === 48).valor,
-  );
+  assert.equal(nota.descubrio.antes, intentos.sola[1]);
+  assert.deepEqual([premio.con, premio.sin], ['nueva1', 'ahora1'].map(deCada100));
+  assert.ok(diferencias['nueva1 menos ahora1'][1] > 5); // la condición que se escribió antes
   const [, viejos, nuevos] = texto('resultados/a-ciegas/resultado/resultado.txt').match(
     /todos: .*flojos (\d+)% -> (\d+)%/,
   );

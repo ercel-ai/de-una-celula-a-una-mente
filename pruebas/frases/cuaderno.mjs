@@ -1,5 +1,7 @@
-// Las frases del cuaderno: lo que se dice de cada entrenamiento, contra su curva. Las curvas salen
-// de los registros, y eso lo comprueba documentos.test.mjs.
+// Las frases del cuaderno: lo que se dice de cada entrenamiento, contra su curva. Aquí las curvas
+// se dan por buenas: las compara con los registros documentos.test.mjs. De los 152 entrenamientos
+// rehace enteros 145; de tres no quedaron los minutos, de otros tres, cuándo acabaron, y a la curva
+// de otro le falta una medida. La hora a la que empezó cada uno no se comprueba en ningún sitio.
 import fs from 'node:fs';
 import { datos, ruta, texto } from '../comun.mjs';
 import { cadena, CASOS, enRaros, otras, red as anda } from './anda.mjs';
@@ -63,6 +65,18 @@ const TANDAS = texto('dibujo/registros/ORDENES.md')
   .match(/Cuatro tandas: ([\d., y]+), en total/)[1]
   .match(/[\d.]+\d/g)
   .map((x) => +x.replace('.', ''));
+// de cuántos dibujos dice su registro que aprendió; detrás van los apartados y los del jurado
+const delMaestro5 = +texto('dibujo/registros/premio/entrenamiento/16-maestro-5.log').match(
+  /^(\d+) \d+ \d+$/m,
+)[1];
+/** Los de la práctica con premio: la quinta tanda, que se parte en dos, y las dos de bicicletas. */
+const [, ...deBicicletas] = ['lab5', 'lab-b1', 'lab-b2'].map(
+  (f) => json(`dibujo/registros/premio/valoraciones/${f}.json.gz`).length,
+);
+// las órdenes de la práctica: los intentos por comienzo y el peso de la última en la media
+const ordenes = texto('dibujo/fuente/premio/LEEME.md');
+const INTENTOS_CON_PREMIO = +ordenes.match(/--grupos 4000 --veces (\d+)/)[1];
+const DE_LA_ULTIMA = +ordenes.match(/media\.py corre\/g4\.bin corre\/g7\.bin ([\d.]+)/)[1];
 const lotesSuyos = [
   / y (\d+) con sus propios finales/,
   /con (\d+) de cada 100 lotes de los suyos/,
@@ -348,7 +362,7 @@ export default [
   ['Contra PyTorch ya afinado, # veces más deprisa.', [mediana(propio) / mediana(aMano)]],
   ['A los # minutos se para: hacía falta la máquina.', [de('dibujo.prueba-192').dura]],
   ['Aprende de # que valoraron revisores de IA. La sustituye la siguiente.', [valorados(1)]],
-  ['La que pone nota, con # valorados.', [valorados(2)]],
+  ['La que pone nota, con # valorados.', [delMaestro5]],
   ['Puntuó los # de dibujos con los que aprende la de la obra.', [coleccion]],
   [
     'La red mayor, desde cero, sabiendo qué dibujos son buenos. Valen sus primeros # minutos.',
@@ -361,6 +375,49 @@ export default [
   ['La red mayor practica con finales suyos, ya puntuados: # de cada 100 lotes.', [lotesSuyos[0]]],
   ['La que pone nota, con # valorados. Puntuó la segunda práctica.', [valorados(4)]],
   ['Segunda vuelta de práctica, con # de cada 100 lotes suyos.', [lotesSuyos[1]]],
+  [
+    'Practicar con premio: termina # veces cada comienzo y aprende de lo que sale mejor y peor.',
+    [INTENTOS_CON_PREMIO],
+  ],
+  ['Un fallo del programa la rompió en # minutos.', [de('dibujo.premio-1').dura]],
+  [
+    'En # minutos, sus primeros intentos ya se entienden mucho más.',
+    [de('dibujo.premio-2').entero],
+  ],
+  ['# hora de práctica con pasos más pequeños.', [de('dibujo.premio-4').dura / 60]],
+  [
+    'Otra hora igual, parada a los # minutos: la red que pone nota no distinguía una bicicleta buena de una mala.',
+    [de('dibujo.premio-5').dura],
+  ],
+  ['La que pone nota, con # valorados.', [valorados(2)]],
+  [
+    'La misma, repasando # veces las bicicletas.',
+    [6],
+    'lo apuntó quien la entrenó; de ese entrenamiento solo quedan dos líneas de registro',
+  ],
+  ['Promediada con la #, pone nota en la última práctica.', [TANDAS.length], REGISTROS],
+  [
+    'Encontró un truco: una caja vacía en medio de la bicicleta le daba buena nota. Se paró a los # minutos.',
+    [de('dibujo.premio-6').dura],
+  ],
+  [
+    'Una red que solo pone nota a bicicletas, con # más valoradas, la caja vacía entre ellas.',
+    [deBicicletas[0]],
+  ],
+  ['# minutos practicando solo bicicletas.', [de('dibujo.solo-bicis-1').dura]],
+  ['Aprende a poner manillar y sillín; a veces pone #.', [3], REGISTROS],
+  [
+    'La que pone nota a las bicicletas, con otras # valoradas: las de # manillares, también.',
+    [deBicicletas[1], 3],
+    REGISTROS,
+  ],
+  ['Otros # minutos de bicicletas.', [de('dibujo.solo-bicis-2').dura]],
+  ['Ya salen con # ruedas, cuadro, manillar y sillín.', [2], REGISTROS],
+  ['La última: practica con las # cosas a la vez.', [256], CASO],
+  [
+    'La de la obra es # de esta y # de la # práctica con premio.',
+    [DE_LA_ULTIMA, 1 - DE_LA_ULTIMA, 4],
+  ],
 
   // la que caza
   ['# intento de seguir.', [INTENTOS.indexOf('j.log') + 1]],

@@ -20,8 +20,7 @@ EN_LA_PAGINA = dict(
     pegado="ok",
     dos="dos",
     ingenuo="aqui",
-    tiempo_mediana="error",
-    tiempo_90="error90",
+    anillo_tiempo_mediana="error",
 )
 
 

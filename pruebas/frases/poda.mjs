@@ -2,7 +2,7 @@
 // apagar. Salen de entrenamiento/poda/.
 import { texto } from '../comun.mjs';
 import { FORMAS, GENES } from './escribe.mjs';
-import { CASO, DATOS, filas, json, media } from './medidas.mjs';
+import { CASO, DATOS, filas, json, media, suma } from './medidas.mjs';
 
 const DIR = 'entrenamiento/poda';
 const examen = json(`${DIR}/examen.json`);
@@ -25,8 +25,18 @@ export const deErcel = unoAUno.length;
 // los que se buscaron, y con ellos los genes de las demás formas y de las placas
 export const buscados = texto(`${DIR}/sobran.txt`).trim().split('\n').length;
 const DE_LA_PAGINA = 14080;
+const CANALES = 16;
+// los que la estropean solos y están también entre los que se pueden quitar a la vez
+const lista = new Set(
+  texto(`${DIR}/sobran.txt`)
+    .trim()
+    .split('\n')
+    .map((n) => +n + 1),
+);
+const enLasDos = unoAUno
+  .filter((x) => x.parecido < SIGUE_ESCRIBIENDO && lista.has(x.numero))
+  .map((x) => x.numero);
 export const deOtras = DE_LA_PAGINA - deErcel;
-export const sobran = buscados + deOtras;
 
 /** El umbral que más duele, en cada red. */
 const frenos = json(`${DIR}/frenos.json`);
@@ -37,19 +47,30 @@ const nace = enLaVuelta(NACE);
 if (nace.neurona !== frenos[0].neurona) throw new Error('el freno de la vuelta 8.000 es otro');
 const ANTES = 3000;
 const antes = enLaVuelta(ANTES);
-if (antes.blanco || antes.sin_el < 0.85 * antes.entera)
-  throw new Error('en la vuelta 3.000 ya le hace falta alguno');
+// los dibujos de cada letra con los que se apagaron los números de uno en uno
+const sorteosUnoAUno = +texto(`${DIR}/LEEME.md`).match(/--veces (\d+) --semilla 7 --uno-a-uno/)[1];
 
-const { entera: sinLaNeurona } = json(`${DIR}/neurona.json`)[0].sin;
+const [sinLaNeurona, ...sinLaSuya] = json(`${DIR}/neurona.json`).map((red) => red.sin.entera);
 
 export default [
   [
-    'Quitando la neurona entera, con su freno, vuelve a escribir, aunque peor: se reconocen # de #.',
-    [sinLaNeurona.se_leen, sinLaNeurona.de],
+    'Quitando la neurona entera, con su freno, # se queda en blanco, pero escribe mal: el parecido es # y se reconocen # de #.',
+    [sinLaNeurona.en_blanco, sinLaNeurona.parecido, sinLaNeurona.se_leen, sinLaNeurona.de],
   ],
-  ['Sin # solo, este, no escribe nada.', [1], CASO],
-  ['${…} # solo: el ${num(UNO + 1)}.', [1], DATOS],
-  ['Sin # de sus números aún escribe. Sin # solo, nada.', [sobran, 1]],
+  [
+    'Las otras # redes, sin la suya, siguen escribiendo: # y #.',
+    [sinLaSuya.length, ...sinLaSuya.map((x) => x.parecido)],
+  ],
+  [
+    'Cuando se enciende le resta luz y le cambia los otros # números.',
+    [CANALES - 1],
+    'los canales de una célula, menos el de su luz',
+  ],
+  ['Sin # solo, este, no sale «ercel».', [1], CASO],
+  ['Ahora # solo: el ${num(UNO + 1)}.', [1], DATOS],
+  ['Ahora apágale # solo: el ${num(UNO + 1)}.', [1], DATOS],
+  ['Sin # de los que usa, aún sale «ercel». Sin # solo, no.', [buscados, 1]],
+  ['Sin él no sale # de las # letras', [sinUno.se_leen, LETRAS]],
   ['Apagamos, uno a uno, los # que usa para «ercel».', [deErcel]],
   ['Casi todos dan igual; # la estropean.', [duelen]],
   [
@@ -61,11 +82,13 @@ export default [
   ['. Vale ${num(v, 3)}', [], DATOS],
   ['Sin él, el parecido baja de ${v2(Q.base)} a ${v2(q)}', [], DATOS],
   [
-    'Sin los #, sus # letras se reconocen # de # veces.',
-    [sobran, LETRAS, sinSobrantes.se_leen, sinSobrantes.de],
+    'Sin esos #, sus # letras se reconocen # de # veces.',
+    [buscados, LETRAS, sinSobrantes.se_leen, sinSobrantes.de],
   ],
-  ['# son de otras letras y del símbolo.', [deOtras]],
-  ['Apagando otros tantos al azar, no escribe en # de # pruebas.', [azar.escriben, azar.sorteos]],
+  [
+    'Apagando # al azar de los que usa, no escribe en # de # pruebas.',
+    [suma(azar.por_partes), azar.escriben, azar.sorteos],
+  ],
   ['Apagar un número es ponerlo a #.', [0], CASO],
   [
     'Cada letra nace de una célula y se mide a los # pasos, # veces, con sorteos distintos de los que sirvieron para elegir.',
@@ -79,7 +102,7 @@ export default [
   [
     'Sin # | # | # | # | #',
     [
-      sobran,
+      buscados,
       sinSobrantes.parecido,
       sinSobrantes.peor,
       sinSobrantes.se_leen,
@@ -90,9 +113,12 @@ export default [
     'Sin el # | # | # | # | #',
     [peor.numero, sinUno.parecido, sinUno.peor, sinUno.se_leen, sinUno.en_blanco],
   ],
-  ['De los #, # son de otras letras y del símbolo, y no los usa.', [sobran, deOtras]],
   [
-    'Los otros # los buscamos quitándolos por tandas y quedándonos con la tanda si las # letras seguían saliendo.',
+    'Para «ercel» usa # de sus # números; los otros # son de otras letras, de signos y del símbolo.',
+    [deErcel, DE_LA_PAGINA, deOtras],
+  ],
+  [
+    'Los # los buscamos quitándolos por tandas y quedándonos con la tanda si las # letras seguían saliendo.',
     [buscados, LETRAS],
   ],
   [
@@ -106,17 +132,34 @@ export default [
     [peor.numero, examen.sin_uno_36.en_blanco, examen.sin_uno_36.de - examen.sin_uno_36.en_blanco],
   ],
   [
-    'Antes de medir escribimos que diríamos «nada» de las # si pasaba en # de cada 100.',
-    [FORMAS, +texto(`${DIR}/ANTES_DE_MEDIR.md`).match(/en (\d+) de cada 100 no queda/)[1]],
+    'Antes de medir escribimos que solo diríamos «sin este número no escribe nada» si pasaba en # de cada 100.',
+    [+texto(`${DIR}/ANTES_DE_MEDIR.md`).match(/en (\d+) de cada 100 no queda/)[1]],
   ],
   [
-    'Pasó en #, así que solo lo decimos de «ercel».',
+    'Pasó en #, así que no lo decimos.',
     [(100 * examen.sin_uno_36.en_blanco) / examen.sin_uno_36.de],
+  ],
+  [
+    'Decimos que sin él no sale «ercel», que son # de #; eso lo acotamos después de ver el resultado.',
+    [sinUno.en_blanco, sinUno.de],
   ],
   ['Ese número es el umbral de una de sus # neuronas.', [GENES]],
   [
-    'No estaba al empezar: en la vuelta # podía perder cualquiera de sus umbrales; en la #, sin este ya salían en blanco # de #.',
-    [ANTES, NACE, nace.blanco, nace.de],
+    'Se fue haciendo poco a poco: en la vuelta #, cuando aún escribía mal (#), quitarlo casi no cambiaba nada (#); en la # ya salían en blanco # de #.',
+    [ANTES, antes.entera, antes.sin_el_de_la_pagina, NACE, nace.blanco, nace.de],
+  ],
+  ['Esto y las otras # redes se midieron con E, R, C y L mayúsculas.', [otrasDesdeCero.length]],
+  [
+    '«Estropear» es dejar el parecido por debajo de #; ahí se apagaron uno a uno, con # sorteos por letra.',
+    [SIGUE_ESCRIBIENDO, sorteosUnoAUno],
+  ],
+  [
+    '# de esos #, el # y el #, están también entre los #.',
+    [enLasDos.length, duelen, ...enLasDos, buscados],
+  ],
+  [
+    'Son de una misma neurona: quitar # solo la estropea; con los # fuera a la vez, y los demás, sigue escribiendo.',
+    [1, enLasDos.length],
   ],
   ['parecido #', [entera.parecido]],
   ['parecido #', [sinSobrantes.parecido]],

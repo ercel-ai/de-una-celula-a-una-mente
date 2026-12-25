@@ -103,6 +103,12 @@ test('la obra (web/) lleva los mismos motores, los mismos pesos y los mismos dat
     'el motor de la que anda no es el de web/',
   );
   const plano = (d) => JSON.parse(JSON.stringify(d)); // cada fichero se lee en su propio contexto
+  const deSi = (f) => plano(constante(f, 'RED_DIBUJO').info);
+  assert.deepEqual(
+    deSi('dibujo/pesos.js'),
+    deSi('web/pesos.js'),
+    'lo que la que dibuja cuenta de sí misma no es lo de web/',
+  );
   for (const p of ['cuerpo', 'dibujo', 'decide'])
     assert.deepEqual(
       plano(datos(p, `web/datos-${p}.js`)),

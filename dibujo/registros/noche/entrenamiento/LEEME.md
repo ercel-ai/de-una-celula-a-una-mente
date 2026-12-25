@@ -11,7 +11,7 @@ Horas en UTC. Todo en la misma máquina de cuatro núcleos de servidor, sin tarj
 | `5-maestro-3.log` | 24 dic, 0:43:09 | 18 min | la que pone nota, desde los pesos de la red mayor y con tres tandas (28.352) | sirvió: puntuó la primera práctica |
 | `6-practica-1.log` | 24 dic, 1:23:25 | 62 min | la red que dibuja, desde el minuto 80, con 35 de cada 100 lotes de sus propios finales | en la obra (segunda parte) |
 | `7-maestro-4.log` | 24 dic, 2:25:30 | 11,5 min | la que pone nota, con las cuatro tandas (39.552) | sirvió: puntuó la segunda práctica |
-| `8-practica-2.log` | 24 dic, 2:54:39 | 65 min | la red que dibuja, con 40 de cada 100 lotes de sus propios finales | en la obra: es la red de ahora |
+| `8-practica-2.log` | 24 dic, 2:54:39 | 65 min | la red que dibuja, con 40 de cada 100 lotes de sus propios finales | es la segunda red, la que después practicó con premio |
 | `9-repeticion-fotos.log` | 24 dic, 4:28:26 | 4 min | repetir el principio de la 4, con las mismas órdenes, para guardar fotos de los primeros momentos | sirvió para la pantalla «Así aprendió a dibujar» |
 
 No son entrenamientos, pero van aquí: `puntuar-20M.log` (la nota de los 20,2 millones, 23 dic, 22:48:54 a 23:18), `haz_notas.log` (de nota a bueno, regular y flojo), `practica-1-dibujos.log` (641.132 finales, 1:01 a 1:22) y `practica-2-dibujos.log` (611.229 finales, 2:37 a 2:54).

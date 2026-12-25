@@ -865,7 +865,7 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
 <h3>Qué estás viendo</h3>
 <p>El tejido es el mundo. Donde brilla más de lo que brilla tu sitio, la red cree que aguantarías más.</p>
 <p>En la película, la luz la mueve la misma red. En el examen no: ahí la presa juega perfecto.</p>
-<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. Lo entero de cada una, más o menos el primer segundo, lo ha buscado jugada a jugada. A trazos va el resto: cómo cree la red que seguiríais los dos. El anillo es el sitio donde más de esos futuros acaban en caza. Lo rehace en cada jugada, y está más cerrado cuanto más suele acertar a esa distancia. Las cuatro líneas gruesas son uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
+<p>Hacia arriba va el tiempo. Cada hebra es el camino de un cuerpo en un futuro que acaba de imaginar: en hielo los suyos, en naranja lo que ella haría en tu lugar. Si haces otra cosa, esas hebras mueren. El principio de cada una, en línea continua, lo ha buscado jugada a jugada: más o menos el primer segundo, o menos si tu aparato va lento. A trazos va el resto: cómo cree la red que seguiríais los dos. El anillo es el sitio donde más de esos futuros acaban en caza. Lo rehace en cada jugada, y está más cerrado cuanto más suele acertar a esa distancia. Las cuatro líneas gruesas son uno de los que acaban ahí. Se dibuja solo una parte de los que imagina.</p>
 <p>Antes de mover, busca: elige una jugada, imagina la respuesta, la valora y vuelve a empezar, hasta 1.200 veces, gastando el tiempo en lo que promete. Es el método de AlphaZero, con tres cuerpos que mueven a la vez.</p>
 <h3>Por qué tres cuerpos</h3>
 <p>Corres el doble que ella. Hemos resuelto el duelo entero en los ${MEDIDO.mundos} mundos del examen, unos ${MEDIDO.millones} millones de situaciones de media. Tres cuerpos que jueguen perfecto te cogen siempre. Con dos, en ${MEDIDO.dos} de los ${MEDIDO.mundos} te escapas desde más del ${MEDIDO.sitios} % de las posiciones, si mueves tú primero. Quítale uno y lo verás.</p>
@@ -875,7 +875,7 @@ ${X.filas ? `<h3>El examen, en mundos que no conocía</h3><dl>${X.filas.map(([a,
 ${
   GRANDE
     ? `<h3>El mundo grande</h3>
-<p>Ahí juega otra red, de 79.378 números, entrenada desde cero en unas cuatro horas de cuatro núcleos. Mueve a los seis cuerpos y también a la luz, que corre el triple. No hay solución exacta con la que compararla. En ${GRANDE.de} partidas de dos minutos caza ${GRANDE.gana}; nuestra mejor regla, contra la misma luz, ${GRANDE.regla}. La salida que ves está elegida: la red la caza y la regla no. En el examen eso pasa 52 veces; al revés, 14. La partida de la regla va grabada; la de la red se juega ahora, en tu aparato.</p>
+<p>Ahí juega otra red, de 79.378 números, entrenada desde cero en unas cuatro horas de cuatro núcleos. Mueve a los seis cuerpos y también a la luz, que corre el triple. No hay solución exacta con la que compararla. En ${GRANDE.de} partidas de dos minutos caza ${GRANDE.gana}; nuestra mejor regla, contra la misma luz, ${GRANDE.regla}. La salida que ves está elegida: la regla no la caza y la red sí, en menos de 25 segundos, para que quepa en la escena. En el examen, solo la red caza en 52 salidas y solo la regla en 14, y la red tarda 44 segundos de media. Aquí todo va a más del doble de velocidad: el rótulo cuenta segundos de partida. La partida de la regla va grabada; la de la red se juega ahora, en tu aparato.</p>
 `
     : ''
 }<h3>Qué se le da hecho</h3>
@@ -919,7 +919,7 @@ ${
 <p data-de="grande1">Otra red, con seis cuerpos.<br>Aquí la presa corre el triple.</p>
 <p data-de="regla1">Este mundo no sabemos resolverlo.${matchMedia('(max-width:700px)').matches ? ' ' : '<br>'}Primero juega una regla escrita a mano.</p>
 <p data-de="regla2">En dos minutos no la coge.<br>Elegimos una salida en la que falla.</p>
-<p data-de="red1">Misma salida, ahora otra red.<br>Mueve a las seis y a la presa.</p>
+<p data-de="red1">Misma salida, ahora otra red.<br>Ella mueve a la presa las dos veces.</p>
 <p data-de="red2">${GRANDE ? `La red caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>La regla, <b>${GRANDE.regla}</b>.` : ''}</p>
 <p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>
 <p data-de="grande3">${GRANDE ? `La red también mueve la presa.<br>Caza <b>${GRANDE.gana}</b> de ${GRANDE.de}; nuestra regla, <b>${GRANDE.regla}</b>.` : ''}</p>
@@ -927,7 +927,7 @@ ${
 <p data-de="ahora">Ahora huye tú.<br>¿Cuántos segundos aguantas?</p>
 <p data-de="llevas">Llevas <b class="decide-b decide-llevas">0</b> segundo<i style="font-style:normal">s</i>.<br><i class="decide-esp" style="font-style:normal">La IA te espera en el anillo.</i></p>
 <p data-de="otra">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
-<p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>Hebra entera, lo busca. A trazos, lo supone.</p>
+<p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>A trazos, lo que ya solo supone.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
 <p data-de="preve">El anillo: donde cree que la cogerá.<br>Cuanto más cerrado, más suele acertar.</p>
 <p data-de="juego">La luz naranja eres tú. Huye.<br>El anillo es donde ahora cree que te cogerá.</p>
@@ -1645,6 +1645,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             tipo: d.principal.tipo,
             n: d.principal.n,
             fin: d.principal.fin,
+            busca: d.principal.busca,
             c: d.principal.c,
             P: [0, 1, 2, 3].map((b) => curva(camino(d.principal, b), b)),
             m: 1,
@@ -2038,7 +2039,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       }
       if (ensayo === 2) fija(1200);
       const guiada = auto && fut === 1200 && medida();
-      ensayo = guiada && !suerte ? 2 : 0;
+      ensayo = guiada && !suerte && !document.documentElement.classList.contains('hoja') ? 2 : 0;
       tCon = tSin = -1;
       limpio = fut === 1200 && medida();
       penso = false;
@@ -2048,7 +2049,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         fija(0);
       }
       empieza();
-      acto = guiada ? 1 : 0;
+      acto = ensayo || (guiada && suerte) ? 1 : 0;
+      if (pelicula && !acto) preparaG();
       tActo = 0;
       if (apagada) {
         h[2] = h[1];
@@ -2962,9 +2964,10 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       sat = [[], [], [], []],
       cola = [[], [], [], []];
     let tCola = 0;
-    // de cada cien veces que el anillo dice que faltan 1, 2… 8 segundos, cuántas acierta: medido
-    // contra la presa perfecta. Esa parte de él se dibuja cerrada; cuando ya la tiene, entero
-    const ACIERTA = [1, 0.81, 0.69, 0.56, 0.43, 0.36, 0.27, 0.22, 0.19],
+    // de cada cien veces que el anillo dice que faltan 0, 1, 2… 8 segundos, cuántas acierta: medido
+    // contra la presa perfecta, contando también las que se le escapan. Esa parte de él se dibuja
+    // cerrada; cuando ya la tiene, entero
+    const ACIERTA = [0.9, 0.79, 0.58, 0.41, 0.27, 0.23, 0.18, 0.16, 0.16],
       firme = (s) => {
         const q = lim(s, 0, 7.999),
           i = q | 0;
@@ -3499,23 +3502,24 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
               s0 = Math.max(a[2], t) - t,
               s1 = mez(a[2], d[2], h) - t,
               on = Math.exp(-((((((s0 * 0.09 - T * 0.9) % 1) + 1) % 1) - 0.5) ** 2) * 26);
-            hilo(
-              mez(a[0], d[0], f),
-              mez(a[1], d[1], f),
-              0.42 + altura(s0),
-              mez(a[0], d[0], h),
-              mez(a[1], d[1], h),
-              0.42 + altura(s1),
-              e ? 0.12 : 0.1,
-              cerquita *
-                g.v *
-                (0.45 + 0.75 * on) *
-                Math.min(1, 0.25 + s0 * 0.25) *
-                Math.exp(-s0 / (cam.vista * 1.7)),
-              e ? 1 : 0.42,
-              e ? 0.45 : 0.8,
-              e ? 0.18 : 1,
-            );
+            if (j % 2 === 0 || a[2] < g.k + (g.busca || 0) + 0.5)
+              hilo(
+                mez(a[0], d[0], f),
+                mez(a[1], d[1], f),
+                0.42 + altura(s0),
+                mez(a[0], d[0], h),
+                mez(a[1], d[1], h),
+                0.42 + altura(s1),
+                e ? 0.12 : 0.1,
+                cerquita *
+                  g.v *
+                  (0.45 + 0.75 * on) *
+                  Math.min(1, 0.25 + s0 * 0.25) *
+                  Math.exp(-s0 / (cam.vista * 1.7)),
+                e ? 1 : 0.42,
+                e ? 0.45 : 0.8,
+                e ? 0.18 : 1,
+              );
             if (h < 1 || (hasta < 1e8 && j + 2 === c.length)) {
               const x = mez(a[0], d[0], h),
                 y = mez(a[1], d[1], h),
@@ -3537,7 +3541,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             }
           }
         }
-        if (g.fin && hasta > 1e8) {
+        if (g.fin && hasta > 1e8 && turno !== 1 && (turno || tTurno < 6.9)) {
           const s = g.k + g.n - t,
             x = px[g.c[g.n * 4 + 3]],
             y = py[g.c[g.n * 4 + 3]];
@@ -4037,12 +4041,13 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           boton();
           return;
         }
+        const hoja = document.documentElement.classList.contains('hoja');
         auto = true;
-        solo = pelicula;
+        if (!hoja) solo = pelicula;
         desde = T;
         real = 0;
         guion = 0;
-        if (!fut && ensayo !== 2) imagina(1200);
+        if (!fut && ensayo !== 2 && !hoja) imagina(1200);
         boton();
       }
       if (solo && corre && modo === 'juego' && (T - desde > 34 || real > 48)) {
@@ -4367,7 +4372,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       if (o.caza) o.tCaza += dt;
       if (o.dos) {
         if (o.t > (calmado ? 6 : 4.4) && ((o.caza && o.tCaza > 0.9) || o.t > 13)) {
-          di('red2', 1e9);
+          di(fut ? 'red2' : 'grande4', 1e9);
           o.tr = (o.tr || 0) + dt;
           if (o.tr > (calmado ? 7 : 5.2) && $('.decide-dentro').hidden) salG();
         }
@@ -4937,7 +4942,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         real = 0;
         if (oido) ac.resume();
         ta = performance.now();
-        turno = 0;
+        turno = tTurno = 0;
         luego = null;
         solo = pelicula = o.solo && o.alAcabar ? o.alAcabar : null;
         guion = 0;

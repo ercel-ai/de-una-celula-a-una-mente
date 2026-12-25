@@ -130,9 +130,11 @@ Here falling asleep costs something: 42 instead of 53. Without the outer edge of
 ## Where it fails
 
 - It does not heal completely. After the wound the average match comes back to 0.80, not to the 0.91 of a letter just grown, and only 725 of 2,304 reach 0.90. Whatever it has not put back before falling asleep remains as it is.
-- Lasting is not something it learned: it takes the sleep rule, written by hand. Without the rule, 1,900 steps after the wound it falls to 0.65; untouched, to 0.73. And the rule alone is not enough: with it, the network that only practised growing almost always falls asleep, but already spoiled, and ends at 0.45. We tried four times to have it learn to last without the rule, and it did not work.
+- It did not learn to last by itself: it needs the sleep rule, written by hand. Without the rule, 1,900 steps after the wound it drops to 0.65; untouched, to 0.73. And the rule alone is not enough: with it, the one that only practised growing ends at 0.45: it nearly always falls asleep, but already damaged, and 313 out of 2,304 times it was still moving at the end. We tried four times to make it learn to last without the rule, and it did not work.
 - 119 wounds out of 2,304 left no cell in sight and none was in good shape again: at most, a piece grew back. All of them on the accent, the dot and the tilde, which are smaller than the wound.
-- The logo in one piece never comes out perfect: 0.76 when just grown, and none of the 64 times does it reach 0.90. That is why in the piece the symbol is nine plates, each with its own cell: 0.93 and 64 out of 64.
+- The one-piece logo never comes out perfect: 0.76 when just grown, and not one of the 64 times reaches 0.90.
+  - That is why in the piece the symbol is nine plates, each with its own cell: 0.93 and 64 out of 64.
+  - For the symbol, sleeping costs something: after a wound 42 out of 64 end almost identical; without sleeping, 53.
 - What ends worst is what fits almost whole inside a wound: accent 0.07, dot 0.08 and tilde 0.34.
   - After those, logo 0.75, c 0.78, r 0.79, ¿ 0.79, C 0.80, e 0.81.
 - A large wound can take a whole piece away, and then it sometimes closes the edge without rebuilding it. With a radius of 10 to 12 cells the match goes back up to 0.73; with a radius of 4 to 6, to 0.86.

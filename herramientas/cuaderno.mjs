@@ -144,7 +144,7 @@ for (const ia of Object.keys(C.totales.porIA)) {
   for (const p of papeles) C.totales.porIA[ia][p] = l.filter((e) => e.papel === p).length;
 }
 for (const p of papeles) C.totales.porPapel[p] = { total: de(p).length, minutos: suma(de(p)) };
-C.texto = `${C.totales.total} entrenamientos en un día y una noche. ${de('obra').length} llegaron a la obra, ${de('control').length} se hicieron para comparar y ${de('tirado').length} se tiraron.`;
+C.texto = `${C.totales.total} entrenamientos, del 23 al 24 de diciembre. ${de('obra').length} llegaron a la obra, ${de('control').length} se hicieron para comparar y ${de('tirado').length} se tiraron.`;
 
 const salida = process.argv[2] ?? ruta('web/datos-cuaderno.js');
 fs.writeFileSync(

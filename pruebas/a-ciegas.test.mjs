@@ -28,9 +28,12 @@ test('prueba a ciegas: la red y el motor tienen la huella que se apuntó entonce
   );
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
   assert.equal(sha(lee('dibujo/motor.js')), huellas['pagina/motor.js']);
-  // Después se corrigió una cifra de la información: los números de la página, y no los que tenía
-  // al entrenar
-  const pesos = texto('dibujo/pesos.js').replace('"numeros":4427020', '"numeros":4428044');
+  // Es la segunda red. Después se corrigió una cifra de la información: los números de la página, y
+  // no los que tenía al entrenar
+  const pesos = texto('dibujo/registros/segunda-red/pesos.js').replace(
+    '"numeros":4427020',
+    '"numeros":4428044',
+  );
   assert.equal(sha(pesos), huellas['pagina/pesos.js']);
 });
 
@@ -46,7 +49,7 @@ test('prueba a ciegas: contados otra vez, los votos dan lo mismo', () => {
 });
 
 for (const [red, que, dir] of [
-  ['nn', 'de ahora', 'dibujo'],
+  ['nn', 'segunda', 'dibujo/registros/segunda-red'],
   ['vv', 'primera', 'dibujo/registros/primera-red'],
 ])
   test(`prueba a ciegas: la red ${que} dibuja otra vez los mismos finales`, () => {

@@ -63,6 +63,11 @@ const HERIDA = Math.min(
 );
 const FIN = 2000;
 const TRAS = FIN - HERIDA; // pasos después de la herida
+// de las que solo practicaron crecer, cuántas cambian algo entre las dos últimas medidas
+const alAcabar = [1500, FIN].map((paso) =>
+  soloCrecerDuerme(paso).son.map((x) => [x.parecido, x.perdida, x.visibles, x.repuesto].join()),
+);
+const seMovian = alAcabar[0].filter((x, i) => x !== alAcabar[1][i]).length;
 const recien = filas(`${DIR}/sueno/oficial/recien_con_duerme.csv.gz`);
 const recienHerida = media(recien.map((x) => x.base_parecido));
 export const FORMAS = new Set(recien.map((x) => x.forma)).size;
@@ -121,7 +126,9 @@ const corrida = (() => {
 })();
 
 // ---------- las placas del símbolo ----------
-const [placas, placasSolo] = ['con', 'sin'].map((f) => json(`${DIR}/nuevared/placas/${f}.json`));
+const [placas, placasSolo, despiertas] = ['con', 'sin', 'con_despiertas'].map((f) =>
+  json(`${DIR}/nuevared/placas/${f}.json`),
+);
 const llegan = (l) => l.filter((x) => x >= UMBRAL).length;
 
 // ---------- los números y lo que costó ----------
@@ -300,8 +307,8 @@ export default [
     [TRAS, despierta(FIN).parecido, despierta(FIN, 'B').parecido],
   ],
   [
-    'Y la regla sola no basta: con ella, la que solo practicó crecer casi siempre se duerme, pero ya estropeada, y acaba en #.',
-    [soloCrecerDuerme(FIN).parecido],
+    'Y la regla sola no basta: con ella, la que solo practicó crecer acaba en #: casi siempre se duerme, pero ya estropeada, y # de # veces aún se movía al final.',
+    [soloCrecerDuerme(FIN).parecido, seMovian, casos],
   ],
   ['Se intentó # veces que aprendiera a durar sin la regla, y no salió.', [intentosDeDurar]],
   [
@@ -315,6 +322,10 @@ export default [
   [
     'Por eso en la obra el símbolo son # placas, cada una con su célula: # y # de #.',
     [PLACAS, media(placas.p100), llegan(placas.p100), placas.p100.length],
+  ],
+  [
+    'Al símbolo, dormirse le resta: tras una herida acaban casi idénticos # de #; sin dormirse, #.',
+    [llegan(placas.p2000), placas.p2000.length, llegan(despiertas.p2000)],
   ],
   [
     'Lo que peor acaba es lo que cabe casi entero en una herida: acento #, punto # y tilde #. Después, logotipo #, c #, r #, ¿ #, C #, e #.',

@@ -1,0 +1,138 @@
+[
+ {
+  "vuelta": 200,
+  "con": {
+   "parecido": 0.3525,
+   "peor": 0.14,
+   "se_leen": 67,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.3487,
+   "peor": 0.1393,
+   "se_leen": 63,
+   "en_blanco": 0,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 600,
+  "con": {
+   "parecido": 0.3171,
+   "peor": 0.1725,
+   "se_leen": 7,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.3166,
+   "peor": 0.1658,
+   "se_leen": 8,
+   "en_blanco": 0,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 1400,
+  "con": {
+   "parecido": 0.4252,
+   "peor": 0.2685,
+   "se_leen": 206,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.4213,
+   "peor": 0.2692,
+   "se_leen": 200,
+   "en_blanco": 0,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 3000,
+  "con": {
+   "parecido": 0.6479,
+   "peor": 0.4106,
+   "se_leen": 195,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.6236,
+   "peor": 0.4056,
+   "se_leen": 196,
+   "en_blanco": 0,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 5000,
+  "con": {
+   "parecido": 0.7387,
+   "peor": 0.5709,
+   "se_leen": 201,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.6106,
+   "peor": 0.477,
+   "se_leen": 202,
+   "en_blanco": 0,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 8000,
+  "con": {
+   "parecido": 0.7795,
+   "peor": 0.6639,
+   "se_leen": 252,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.0029,
+   "peor": 0.0001,
+   "se_leen": 1,
+   "en_blanco": 164,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 17000,
+  "con": {
+   "parecido": 0.8601,
+   "peor": 0.7529,
+   "se_leen": 255,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.0001,
+   "peor": 0.0,
+   "se_leen": 1,
+   "en_blanco": 236,
+   "de": 256
+  }
+ },
+ {
+  "vuelta": 30000,
+  "con": {
+   "parecido": 0.8766,
+   "peor": 0.7803,
+   "se_leen": 254,
+   "en_blanco": 0,
+   "de": 256
+  },
+  "sin": {
+   "parecido": 0.0001,
+   "peor": 0.0,
+   "se_leen": 0,
+   "en_blanco": 244,
+   "de": 256
+  }
+ }
+]

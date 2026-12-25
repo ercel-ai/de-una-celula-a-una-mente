@@ -26,6 +26,9 @@ version 1 mul16 &
 version 3 dot16 &
 if [ -n "$1" ]; then version 0 float & fi
 wait
+for v in relajado madd dot16 mul16; do
+  [ -s "sal/$v.wasm" ] || { echo "falta sal/$v.wasm: wasm.js se queda como estaba" >&2; exit 1; }
+done
 
 cp sal/mul16.wasm motor.wasm
 en_base64() { base64 -w0 "sal/$1.wasm"; }

@@ -2,11 +2,18 @@
 // alternadas, un hilo y la máquina sola. Se queda con la mediana.
 //
 //   node mide_memoria.js > memoria5.txt
+// node mide_memoria.js pesos.js otros.js compara redes: en cada tanda las mide a todas, por turno
 //
-// PESOS (variable de entorno): sin decirlo, los de la página. Lo que escribe lo lee hazde.py.
+// Sin decir pesos, los de la variable PESOS y, si no, los de la página. Lo que escribe con una
+// sola red lo lee hazde.py.
 const C = require('./comun.js');
 
-const { m } = C.abre(process.env.PESOS || __dirname + '/../../../pesos.js', 24);
+const ficheros = process.argv.slice(2);
+if (!ficheros.length) ficheros.push(process.env.PESOS || __dirname + '/../../../pesos.js');
+const redes = ficheros.map((fichero) => {
+  const { m } = C.abre(fichero, 24);
+  return { fichero, m, con: [], sin: [] };
+});
 // un dibujo empezado, de dos trazos, como los da comun.js
 const COMIENZO = [
   [44, 158, 1],
@@ -18,11 +25,11 @@ const COMIENZO = [
   [80, 62, 0],
   [104, 93, 0],
 ];
-m.prefijo(Float32Array.from(COMIENZO.flat()));
+for (const { m } of redes) m.prefijo(Float32Array.from(COMIENZO.flat()));
 
 // Termina el comienzo tantas veces. Lee lo que deja el motor sin comun.js, para medir solo la red.
 // dib: dibujos por segundo; ops: miles de millones de multiplicaciones por segundo
-const corre = (cuantos) => {
+const corre = (m, cuantos) => {
   let empezados = 0;
   let acabados = 0;
   const antes = performance.now();
@@ -42,26 +49,29 @@ const corre = (cuantos) => {
   return { dib: acabados / segundos, ops: m.e.multiplicaciones() / segundos / 1e9 };
 };
 
-const medidas = { con: [], sin: [] };
-corre(500); // para que el motor esté ya compilado
-for (let i = 0; i < 5; i++) {
-  m.e.recuerda(1);
-  medidas.con.push(corre(3000));
-  m.e.recuerda(0);
-  medidas.sin.push(corre(96));
-  m.e.recuerda(1);
-}
+for (const { m } of redes) corre(m, 500); // para que el motor esté ya compilado
+for (let i = 0; i < 5; i++)
+  for (const { m, con, sin } of redes) {
+    m.e.recuerda(1);
+    con.push(corre(m, 3000));
+    m.e.recuerda(0);
+    sin.push(corre(m, 96));
+    m.e.recuerda(1);
+  }
 
 const mediana = (lista, clave) => lista.map((medida) => medida[clave]).sort((a, b) => a - b)[2];
-for (const [nombre, lista] of Object.entries(medidas))
-  console.log(
-    nombre,
-    'dibujos/s',
-    lista.map((medida) => medida.dib.toFixed(1)).join(' '),
-    'mediana',
-    mediana(lista, 'dib').toFixed(1),
-    '| miles de millones de multiplicaciones/s, mediana',
-    mediana(lista, 'ops').toFixed(1),
-    '|',
-    m.version,
-  );
+for (const { fichero, m, con, sin } of redes) {
+  if (redes.length > 1) console.log(fichero);
+  for (const [nombre, lista] of Object.entries({ con, sin }))
+    console.log(
+      nombre,
+      'dibujos/s',
+      lista.map((medida) => medida.dib.toFixed(1)).join(' '),
+      'mediana',
+      mediana(lista, 'dib').toFixed(1),
+      '| miles de millones de multiplicaciones/s, mediana',
+      mediana(lista, 'ops').toFixed(1),
+      '|',
+      m.version,
+    );
+}

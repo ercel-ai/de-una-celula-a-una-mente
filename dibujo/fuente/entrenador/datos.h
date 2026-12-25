@@ -260,6 +260,8 @@ static void prepara_dibujo(const Banco& banco, uint32_t id, Azar& azar, Modo mod
   d.cuenta_desde = 0;
   if (ajenos)  // lo practicado: solo se aprende de lo que añadió la red
     d.sabe_desde = d.cuenta_desde = std::min(ajenos, n - 1);
+  d.peso = d.inv_temperatura = 1;  // el sitio pudo llevar antes algo practicado con premio
+  d.log_prob_antes = nullptr;
 }
 // Sin deformar, centrado y a 170 de lado, con la cosa dicha desde el principio: para puntuarlo. No
 // pone los objetivos
@@ -312,7 +314,8 @@ static std::vector<std::vector<Dibujo>> lee_lotes(const std::string& ruta) {
     lotes.emplace_back(n);
     for (auto& dibujo : lotes.back()) {
       // c es la cabecera del dibujo: fichas, clase y, juntos en c[2], sabe_desde (16 bits), la nota
-      // (2 bits), la puntuación como la de Banco (8 bits; 0, sin ella) y si es de los practicados (1)
+      // (2 bits), la puntuación como la de Banco (8 bits; 0, sin ella), si es de los practicados (1)
+      // y si detrás viene lo del premio (1): Dibujo::peso, inv_temperatura y log_prob_antes
       int c[3];
       lee(c, 12);
       dibujo.n_fichas = c[0];
@@ -326,6 +329,13 @@ static std::vector<std::vector<Dibujo>> lee_lotes(const std::string& ruta) {
       lee(dibujo.pluma, dibujo.n_fichas);
       lee(dibujo.obj_pluma, dibujo.n_fichas);
       lee(dibujo.obj_xy, 2 * dibujo.n_fichas);
+      if (c[2] >> 27 & 1) {
+        lee(&dibujo.peso, 4);
+        lee(&dibujo.inv_temperatura, 4);
+        auto* antes = new float[dibujo.n_fichas][3];  // para lo que dure el programa
+        lee(antes, 12 * dibujo.n_fichas);
+        dibujo.log_prob_antes = antes;
+      }
     }
   }
   fclose(fichero);

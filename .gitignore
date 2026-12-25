@@ -2,6 +2,7 @@ __pycache__/
 *.o
 *.tmp
 node_modules/
+.venv/
 # lo que producen los entrenamientos y las medidas
 nueva/
 salida/
@@ -28,6 +29,7 @@ decide/entrenamiento/web/
 decide/entrenamiento/anillo/anillo.wasm
 decide/entrenamiento/anillo/otra.csv.gz
 dibujo/fuente/entrenador/entrenador
+dibujo/fuente/entrenador/e[0-9]*x[0-9]
 dibujo/fuente/entrenador/*.bin
 entrenamiento/placas/P/
 entrenamiento/placas/*.png

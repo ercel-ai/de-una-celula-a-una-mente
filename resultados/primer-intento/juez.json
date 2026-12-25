@@ -1,0 +1,224 @@
+{
+ "las 256 cosas": {
+  "casos": 1024,
+  "cosas": 256,
+  "reconoce": {
+   "nueva1": [
+    886,
+    86.5
+   ],
+   "ahora1": [
+    661,
+    64.6
+   ],
+   "nueva48": [
+    949,
+    92.7
+   ],
+   "ahora48": [
+    866,
+    84.6
+   ],
+   "persona": [
+    817,
+    79.8
+   ]
+  },
+  "diferencias": {
+   "nueva1 menos ahora1": [
+    22.0,
+    18.7,
+    25.3
+   ],
+   "nueva48 menos ahora48": [
+    8.1,
+    5.9,
+    10.4
+   ],
+   "nueva1 menos persona": [
+    6.7,
+    3.6,
+    10.0
+   ],
+   "nueva1 menos ahora48": [
+    2.0,
+    -0.8,
+    4.7
+   ]
+  },
+  "cosas a 1": {
+   "suben": 143,
+   "igual": 100,
+   "bajan": 13,
+   "peores": [
+    "cactus -1",
+    "uvas -1",
+    "hamburguesa -1",
+    "casa -1",
+    "cerdo -1",
+    "piña -1",
+    "tiburón -1",
+    "osito -1",
+    "árbol -1",
+    "sándwich -1"
+   ]
+  },
+  "dibujos a 1": {
+   "gana": 268,
+   "pierde": 43
+  },
+  "cosas a 48": {
+   "suben": 75,
+   "igual": 168,
+   "bajan": 13,
+   "peores": [
+    "violín -2",
+    "perro -1",
+    "casa -1",
+    "mono -1",
+    "cebra -1",
+    "escoba -1",
+    "taladro -1",
+    "batería -1",
+    "pluma -1",
+    "sartén -1"
+   ]
+  },
+  "dibujos a 48": {
+   "gana": 111,
+   "pierde": 28
+  }
+ },
+ "las 94 comunes": {
+  "casos": 752,
+  "cosas": 94,
+  "reconoce": {
+   "nueva1": [
+    633,
+    84.2
+   ],
+   "ahora1": [
+    429,
+    57.0
+   ],
+   "google1": [
+    575,
+    76.5
+   ],
+   "nueva48": [
+    699,
+    93.0
+   ],
+   "ahora48": [
+    605,
+    80.5
+   ],
+   "google48": [
+    560,
+    74.5
+   ],
+   "persona": [
+    591,
+    78.6
+   ],
+   "google62": [
+    518,
+    68.9
+   ]
+  },
+  "diferencias": {
+   "nueva1 menos google1": [
+    7.7,
+    2.8,
+    12.8
+   ],
+   "nueva1 menos google62": [
+    15.3,
+    10.8,
+    19.9
+   ],
+   "ahora1 menos google1": [
+    -19.4,
+    -24.3,
+    -14.4
+   ],
+   "nueva48 menos google48": [
+    18.5,
+    14.1,
+    23.0
+   ],
+   "nueva48 menos google1": [
+    16.5,
+    11.6,
+    21.5
+   ],
+   "nueva1 menos google48": [
+    9.7,
+    5.5,
+    14.2
+   ],
+   "google48 menos persona": [
+    -4.1,
+    -9.0,
+    0.9
+   ],
+   "nueva1 menos persona": [
+    5.6,
+    0.8,
+    10.4
+   ],
+   "nueva48 menos persona": [
+    14.4,
+    10.5,
+    18.4
+   ],
+   "ahora48 menos google48": [
+    6.0,
+    1.2,
+    10.9
+   ],
+   "nueva1 menos ahora1": [
+    27.1,
+    22.9,
+    31.5
+   ],
+   "nueva48 menos ahora48": [
+    12.5,
+    9.4,
+    15.8
+   ]
+  }
+ },
+ "bicicleta": {
+  "casos": 40,
+  "reconoce": {
+   "nueva1": 36,
+   "ahora1": 17,
+   "google1": 31,
+   "nueva48": 39,
+   "ahora48": 29,
+   "google48": 30,
+   "persona": 31
+  }
+ },
+ "coche": {
+  "casos": 40,
+  "reconoce": {
+   "nueva1": 39,
+   "ahora1": 28,
+   "nueva48": 39,
+   "ahora48": 39,
+   "persona": 35
+  }
+ },
+ "dragón": {
+  "casos": 40,
+  "reconoce": {
+   "nueva1": 30,
+   "ahora1": 3,
+   "nueva48": 33,
+   "ahora48": 12,
+   "persona": 20
+  }
+ }
+}

@@ -1,6 +1,7 @@
 // Lo que vería un visitante: carga motor.js y pesos.js de una carpeta de la pieza y repite, con
 // varias semillas, lo que hace la página para terminar un dibujo (dibujo.js: trabajos, intenta,
-// releido, elige y «gana»). Vale para la primera red y para la de ahora.
+// releido, elige y «gana»). Vale para las tres redes. La primera trae su motor, porque es de otro
+// tamaño; si en la carpeta no hay ninguno, se usa el de la pieza.
 //
 //   node visitante.js <carpeta de la pieza> <comienzos.json> <salida.json> [semillas=8] [parte/de]
 //                     [regla.js]
@@ -38,7 +39,9 @@ const MAX_PUNTOS = 150;
 
 function abrePieza() {
   const lee = (nombre) => fs.readFileSync(path.join(carpeta, nombre), 'utf8');
-  const codigo = lee('motor.js');
+  const suMotor = path.join(carpeta, 'motor.js');
+  const elDeLaPieza = path.join(__dirname, '..', '..', 'motor.js');
+  const codigo = fs.readFileSync(fs.existsSync(suMotor) ? suMotor : elDeLaPieza, 'utf8');
   vm.runInThisContext(lee('pesos.js').replace('const RED_DIBUJO=', 'globalThis.RED_DIBUJO='));
   vm.runInThisContext(codigo.match(/^const WASM_DIBUJO=.*$/m)[0].replace('const ', 'globalThis.'));
   const clases = codigo.slice(

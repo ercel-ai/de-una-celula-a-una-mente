@@ -6,7 +6,10 @@ diminuto y el redondeo de 16 bits, el mismo de siempre, parece enorme a su lado.
 lote guarda la derivada exacta (PyTorch, 32 bits), la nuestra, la de PyTorch con 16 bits y cuánto empuja cada dibujo.
 
     python3 comprobar_escalares.py primera 30 salida.json     # la primera red, 192 de ancho
-    python3 comprobar_escalares.py ahora 30 salida.json       # la de ahora, 256
+    python3 comprobar_escalares.py segunda 30 salida.json     # la segunda, 256
+    python3 comprobar_escalares.py ahora 30 salida.json       # la de la página, 256
+
+Lo que salió con las dos primeras: registros/entrenamiento/escalares-primera.json y escalares-segunda.json.
 
 Guarda lo medido después de cada lote. Si se corta, la misma orden sigue por donde iba.
 
@@ -34,6 +37,7 @@ from vuelca import escribe
 DIBUJO = os.path.join(AQUI, "..", "..")
 REDES = {
     "primera": (192, os.path.join(DIBUJO, "registros", "primera-red", "pesos-completos.bin")),
+    "segunda": (256, os.path.join(DIBUJO, "registros", "segunda-red", "pesos-completos.bin")),
     "ahora": (256, os.path.join(DIBUJO, "fuente", "pesos-completos.bin")),
 }
 CAPAS = 6
@@ -64,7 +68,7 @@ def dibujos_del_examen():
 
 
 def pon_notas(lote, azar):
-    """Sortea la marca de nota que se le pide a cada dibujo y la nota que tiene, como al entrenar la red de ahora."""
+    """Sortea la marca de nota que se le pide a cada dibujo y la nota que tiene, como al entrenar la segunda red."""
     n = len(lote["c"])
     marca, nota = azar.integers(0, 4, n), azar.integers(0, 256, n)
     lote["q"], lote["nota"] = torch.from_numpy(marca), torch.from_numpy(nota)
@@ -80,7 +84,7 @@ def pon_notas(lote, azar):
 
 
 def perdida(red, lote):
-    """Lo que el entrenador hace bajar: dibujar, adivinar y, en la red de ahora, saber qué nota tiene."""
+    """Lo que el entrenador hace bajar: dibujar, adivinar y, desde la segunda red, saber qué nota tiene."""
     dibujar, adivinar, _ = red.perdida(lote)
     total = dibujar + 0.25 * adivinar
     if "nota" not in lote:
@@ -129,7 +133,7 @@ def main():
         programa = compila(ancho, carpeta)
         for n in range(cuantos):
             lote = banco.lote(next(grupos), azar)
-            if cual == "ahora":
+            if cual != "primera":
                 crudo = pon_notas(lote, azar)
             else:
                 f = io.BytesIO()

@@ -14,7 +14,7 @@ La e, la r, la c y la l, 64 veces cada una, con sorteos distintos de los que sir
 | Sin los 3.095 de `sobran.txt` | 0,81 | 0,68 | 256 | 0 |
 | Sin el 6.204 | 0,00 | 0,00 | 0 | 256 |
 
-- **Sobran muchos, pero no cualquiera.** Eligiéndolos al azar, tantos en cada parte de la red como en la lista, 64 veces, el parecido se queda en 0,13 y no escribe con ninguna. La página dice que se le quitan 8.343 porque cuenta también los 5.248 de otras letras y de las nueve placas del símbolo, que en «ercel» no hacen nada.
+- **Sobran muchos, pero no cualquiera.** Eligiéndolos al azar, tantos en cada parte de la red como en la lista, 64 veces, el parecido se queda en 0,13 y no escribe con ninguna. Los otros 5.248 números de la red, de otras letras, de los signos y de las nueve placas del símbolo, en «ercel» no hacen nada y no se cuentan.
 - **Uno solo la deja en blanco.** De los 8.832, apagados de uno en uno, 32 bajan el parecido de 0,74 (`uno-a-uno.csv.gz`). El que más, el 6.204, contando desde uno. Dos de los 32, el 2.024 y el 6.248, están también entre los que sobran: son una entrada y el sesgo de la neurona 104. Quitar solo su sesgo la deja suelta y se reconocen 72 letras de 256; la lista apaga la neurona entera, y entonces da casi igual.
 - **De «ercel», no de todas.** Con las 36 formas, sin ese número se quedan en blanco 2.240 de 2.304, un 97 %. Habíamos escrito que hacía falta un 99 % para decir que sin él no escribe nada, y no se cumple: en las otras 64, repartidas entre diez mayúsculas, queda alguna célula suelta. Que lo diríamos solo de «ercel» se decidió después de ver el resultado.
 
@@ -59,7 +59,20 @@ O sea que no es que ahí esté lo que la red sabe. Quitando la neurona entera, c
 
 Las dos entrenadas otra vez desde cero acabaron con uno parecido, en otra neurona. El de la segunda es menos limpio: quita menos luz, escucha también lo que cambia alrededor y salta antes. En esas dos también se han apagado uno a uno los 8.832, con una vez cada letra (`uno-a-uno-escribe-1.csv.gz` y `uno-a-uno-escribe-2.csv.gz`), y ese sesgo es el único que las deja en blanco.
 
-Mientras aprendía, en la vuelta 5.000 podía perder cualquiera de sus sesgos sin quedarse en blanco. En la 8.000, sin este ya no sale casi ninguna. En esos momentos solo se han mirado los sesgos, no los demás números. Las que solo practicaron crecer, o vivieron sin averías, comparten con la de la página las 5.000 primeras vueltas, y seguramente por eso acaban usando la misma neurona.
+Le empezó a hacer falta poco a poco. Mientras aprendía, en la vuelta 5.000 podía perder cualquiera de sus sesgos sin quedarse en blanco. En la 8.000, sin este ya no sale casi ninguna. Es lo que da apagar solo ese, 64 veces cada letra, E, R, C y L (`poco_a_poco.py`, medido después del examen):
+
+| Vuelta | Parecido con todos | Sin el 6.204 | Sin él, en blanco |
+|---|---|---|---|
+| 200 | 0,35 | 0,35 | 0 de 256 |
+| 600 | 0,32 | 0,32 | 0 de 256 |
+| 1.400 | 0,43 | 0,42 | 0 de 256 |
+| 3.000 | 0,65 | 0,62 | 0 de 256 |
+| 5.000 | 0,74 | 0,61 | 0 de 256 |
+| 8.000 | 0,78 | 0,00 | 164 de 256 |
+| 17.000 | 0,86 | 0,00 | 236 de 256 |
+| 30.000 | 0,88 | 0,00 | 244 de 256 |
+
+En esos momentos solo se han mirado los sesgos, no los demás números. Las que solo practicaron crecer, o vivieron sin averías, comparten con la de la página las 5.000 primeras vueltas, y seguramente por eso acaban usando la misma neurona.
 
 ## Cómo se buscaron los que sobran
 
@@ -78,6 +91,7 @@ export MAQUINA=sapphirerapids   # si tu procesador lo entiende; si no, quítalo
 python3 examina.py otro.json && cmp otro.json examen.json   # dos minutos con cuatro núcleos
 python3 frenos.py otro.json && cmp otro.json frenos.json    # unos ocho minutos
 python3 neurona.py otro.json && cmp otro.json neurona.json  # medio minuto
+python3 poco_a_poco.py otro.json && cmp otro.json poco-a-poco.json   # dos minutos; se pasó con -march=native
 python3 despues.py otro.json && cmp otro.json despues.json  # un minuto
 python3 poda.py otros.txt       # otra búsqueda de los que sobran. Dos minutos
 

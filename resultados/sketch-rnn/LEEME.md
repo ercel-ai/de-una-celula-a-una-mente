@@ -1,5 +1,7 @@
 # «La que dibuja» contra sketch-rnn, la red de Google
 
+> Se midió con la segunda red, la que había en la página hasta la tarde del 24 de diciembre ([`dibujo/registros/segunda-red/`](../../dibujo/registros/segunda-red/LEEME.md)). «La nuestra» es siempre esa. La de ahora se midió después con otros comienzos: con un intento empata con la de Google, y eligiendo entre 48 gana ([`resultados/primer-intento/`](../primer-intento/LEEME.md#contra-sketch-rnn-la-red-de-google)).
+
 sketch-rnn (Ha y Eck, 2017) es la red pública de referencia para terminar dibujos. Google publicó los pesos: una red por cosa. Las reglas de la comparación se escribieron antes de terminar un solo dibujo con ella: [`PROTOCOLO.md`](PROTOCOLO.md). Cada cambio lleva su hora y es anterior a la prueba.
 
 **Lo que salió.** Con un solo intento gana la de Google, y por mucho. Eligiendo entre 48, como trabaja la página, gana la nuestra. Contra el mejor modo de la suya, que es no elegir, empate.

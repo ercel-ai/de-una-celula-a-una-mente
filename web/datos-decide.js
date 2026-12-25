@@ -3377,7 +3377,7 @@
     'Los mundos, las partidas y la solución exacta se han generado aquí. No hay datos de nadie.',
   ],
   limites: [
-    'En el mundo grande de la película, la salida está elegida: la red la caza y la regla, en dos minutos, no. En el examen pasa en 52 salidas de 240; al revés, en 14.',
+    'En el mundo grande de la película, la salida está elegida: la regla, en dos minutos, no la caza, y la red sí, en menos de 25 segundos, para que quepa en la escena. En el examen, de 240 salidas, solo la red caza en 52 y solo la regla en 14, y la red tarda 44 segundos de media. En la película, el mundo grande va a más del doble de velocidad: el rótulo cuenta segundos de partida.',
     'No se ha medido contra personas.',
     'Las cifras son del programa de medir. Tal como corre en la página, con los números redondeados a 16 bits, gana 476 de 480.',
     'El resultado se mueve unas pocas partidas según cómo redondee el procesador: 479 aquí, 474 compilado de otra forma.',

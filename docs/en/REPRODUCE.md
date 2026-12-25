@@ -78,10 +78,12 @@ for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.c
 # The drawer: 25,600 drawings (around a minute on four cores)
 mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
-for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # says nothing: they are identical
+for i in 0 1 2 3; do cmp ex$i.json ../resultados/primer-intento/examen/ex$i.json; done   # says nothing: they are identical
 
-# The picture judge, another network that only sees the finished drawing: how many it recognises, whichever way one is chosen (half a minute, needs numpy and a C compiler).
-# docs/en/results/the-drawer.md was measured with PyTorch in 16 bits; here, in 32, one or two pictures per row change: 82.2 instead of 82 with 32 attempts, 80.0 instead of 80.1 for the ones by people.
+# The test that decided the change of network: the counts, the votes and the margins, from what is stored. With --juez numpy, the picture judge looks at every drawing again (needs numpy and a C compiler)
+python3 ../resultados/primer-intento/programas/prueba.py --juez numpy
+
+# How many drawings by the second network that same judge recognises, whichever way one is chosen (half a minute)
 python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 ```
 
@@ -113,6 +115,6 @@ cd entrenamiento/nuevared && tren/corre.sh && junta/corre.sh && ./todo.sh   # an
 
 The third network of the ablation, with long memory and no damage, goes on from where the first two part: `./corre_m.sh` writes `m.bin`.
 
-**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh e256x6 256 6`; the first network's trainer, with `192 6`) and train: 3 hours and 27 minutes in three stages, with another network that gives marks in between. `motor/exporta.py` rounds the weights for the page. The commands, one by one and with their seeds, are in [`dibujo/fuente/noche/LEEME.md`](../../dibujo/fuente/noche/LEEME.md). The 39,552 drawings with the reviewers' marks are in `dibujo/registros/noche/valoraciones.json.gz`, so there is no need to ask for them again. Of the network that gives the marks, the last version is included (`noche/m4.bin`, and `noche/puntua.py` to try it in a minute); the earlier ones have to be trained again.
+**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh e256x6 256 6`; the first network's trainer, with `192 6`) and train the second network: 3 hours and 27 minutes in three stages, with another network that gives marks in between. `motor/exporta.py` rounds the weights for the page. The commands, one by one and with their seeds, are in [`dibujo/fuente/noche/LEEME.md`](../../dibujo/fuente/noche/LEEME.md). The 39,552 drawings with the reviewers' marks are in `dibujo/registros/noche/valoraciones.json.gz`, so there is no need to ask for them again. The current network comes from the second one, after two and a half more hours of practising for a reward: the commands, and what cannot be repeated from here, are in [`dibujo/fuente/premio/LEEME.md`](../../dibujo/fuente/premio/LEEME.md). Of the network that gives the marks, that night's last version is included (`noche/m4.bin`, and `noche/puntua.py` to try it in a minute). The earlier ones have to be trained again, and so do the ones that gave the marks at the end of the practice for a reward.
 
-The blind test against the first network can be counted again, and drawn again, with the commands in [`resultados/a-ciegas/`](../../resultados/a-ciegas/LEEME.md). The first network's exam also comes out the same, with its own engine: [`dibujo/registros/primera-red/`](../../dibujo/registros/primera-red/LEEME.md).
+The test that decided the change of network can be repeated in full, except for the votes, with the commands in [`resultados/primer-intento/`](../../resultados/primer-intento/programas/ORDENES.md). The blind test of the second network against the first can be counted again, and drawn again, with the commands in [`resultados/a-ciegas/`](../../resultados/a-ciegas/LEEME.md). The exams of the two earlier networks also come out the same: [`dibujo/registros/primera-red/`](../../dibujo/registros/primera-red/LEEME.md), with its own engine, and [`dibujo/registros/segunda-red/`](../../dibujo/registros/segunda-red/LEEME.md).

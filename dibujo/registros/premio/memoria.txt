@@ -1,0 +1,6 @@
+pesos.js
+con dibujos/s 145.5 203.4 165.4 162.6 172.4 mediana 165.4 | miles de millones de multiplicaciones/s, mediana 24.8 | madd
+sin dibujos/s 5.5 7.2 5.3 6.9 6.1 mediana 6.1 | miles de millones de multiplicaciones/s, mediana 28.1 | madd
+registros/segunda-red/pesos.js
+con dibujos/s 116.5 98.3 80.7 96.9 91.8 mediana 96.9 | miles de millones de multiplicaciones/s, mediana 23.7 | madd
+sin dibujos/s 3.2 2.9 2.2 2.8 2.7 mediana 2.8 | miles de millones de multiplicaciones/s, mediana 28.4 | madd

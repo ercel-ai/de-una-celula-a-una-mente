@@ -9,4 +9,4 @@ persona: votos nueva 443 vieja 68 empate 1 -> nueva 86.7 % | por mayoría 219 a 
    nueva: flojos 40 de 256, 15.6 %
    nueva: media 2.152, con 0 o 1 18.6 %, con 0 0.4 %, con 3 34.2 % (512 notas)
 figura: votos nueva 0 vieja 0 empate 0 -> nueva 0.0 % | por mayoría 0 a 0, 0 iguales
-de los 87 que con la primera salían bien (media de 2 o más), con la de ahora salen flojos 7
+de los 87 que con la primera salían bien (media de 2 o más), con la segunda salen flojos 7

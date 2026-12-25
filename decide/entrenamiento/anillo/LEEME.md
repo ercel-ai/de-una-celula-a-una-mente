@@ -29,9 +29,9 @@ Contra la presa perfecta, 477 partidas cazadas de 480 (`resultado.json` y `segun
 
 Contra la presa de la película, las 480 cazadas: de uno a ocho segundos antes acierta el 87, 71, 58, 48, 40, 27, 27 y 17 % de las veces.
 
-**Las dos maneras de mirarlo no dan lo mismo.** La primera, que es la que se escribió antes de medir, mira hacia atrás desde la caza, y así solo entran las partidas en que la caza. Quien está mirando no sabe cuánto falta: solo ve lo que dice el anillo, y muchas veces falta más. `segun_dice.py` cuenta eso, con las mismas partidas, y se hizo después. Cuando dice que faltan cinco segundos, la mitad de las veces faltan más de 7,6.
+**Las dos maneras de mirarlo no dan lo mismo.** La primera, que es la que se escribió antes de medir, mira hacia atrás desde la caza, y así solo entran las partidas en que la caza. Quien está mirando no sabe cuánto falta: solo ve lo que dice el anillo, y muchas veces falta más. `segun_dice.py` cuenta eso, con las mismas partidas, y se hizo después. Cuando dice que faltan cinco segundos, la mitad de las veces faltan más de 7,6. Desde la versión 31 de la obra, el anillo de la película se cierra según esta cuenta: a dos segundos, un 58 %.
 
-**Cuánto falta.** La columna `tiempo_mediana` de `resultado.json` es lo que se equivoca la red al calcular los segundos que quedan, que es el número que se ve cuando huye quien mira: medio segundo de mediana, de dos a seis segundos antes. En la película, el número que va con el anillo es el del futuro que marca (`anillo_tiempo_mediana`).
+**Cuánto falta.** La columna `tiempo_mediana` de `resultado.json` es lo que se equivoca la red al calcular los segundos que quedan, que es el número que se ve cuando huye quien mira: medio segundo de mediana, de dos a seis segundos antes. En la película, el número que va con el anillo es el del futuro que marca, y falla más de lejos: contra la perfecta, 0,4 segundos de mediana a tres y a cuatro, 0,8 a cinco y 2,0 a ocho (`anillo_tiempo_mediana`, que cuenta de 0,4 en 0,4). Es el que da la página desde la versión 34; hasta entonces daba el otro sin decirlo.
 
 ## Qué no se puede decir
 
@@ -42,7 +42,7 @@ Contra la presa de la película, las 480 cazadas: de uno a ocho segundos antes a
 
 ## Repetido
 
-La medida se hizo para la versión 30 de la obra. Para este repositorio se escribieron otra vez los programas, más claros. `anillo.wasm` sale igual byte a byte que el de entonces, y de las mismas partidas salen los mismos `resultado.json` y `datos-anillo.js`. Con el programa reescrito se han vuelto a jugar enteros dos de los treinta mundos, 64 partidas, y sus ficheros salen iguales byte a byte.
+La medida se hizo para la versión 30 de la obra. Para este repositorio se escribieron otra vez los programas, más claros. `anillo.wasm` sale igual byte a byte que el de entonces, y de las mismas partidas salen los mismos `resultado.json` y `datos-anillo.js`, que en la versión 34 cambió la columna del tiempo. Con el programa reescrito se han vuelto a jugar enteros dos de los treinta mundos, 64 partidas, y sus ficheros salen iguales byte a byte.
 
 ```bash
 bash compila.sh                      # anillo.wasm, con clang 18

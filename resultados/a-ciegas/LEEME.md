@@ -1,6 +1,6 @@
 # La prueba a ciegas de «La que dibuja»
 
-La red de ahora contra la primera, preparada por quien no la entrenó. Las condiciones se escribieron antes de que la red existiera ([`PROTOCOLO.md`](PROTOCOLO.md)) y los 32 comienzos estuvieron cifrados hasta el final; de las horas hay que fiarse, porque aquí se subió todo junto. El resultado, con lo que no prueba, en [`RESULTADO.md`](RESULTADO.md).
+La segunda red contra la primera, preparada por quien no la entrenó. La de ahora es la segunda después de practicar con premio, y tiene su propia prueba: [`resultados/primer-intento/`](../primer-intento/LEEME.md). Las condiciones se escribieron antes de que la red existiera ([`PROTOCOLO.md`](PROTOCOLO.md)) y los 32 comienzos estuvieron cifrados hasta el final; de las horas hay que fiarse, porque aquí se subió todo junto. El resultado, con lo que no prueba, en [`RESULTADO.md`](RESULTADO.md).
 
 Quienes miran y votan son revisores de IA, no personas.
 
@@ -20,10 +20,10 @@ Cada red dibuja otra vez los mismos 128, punto por punto:
 ```
 cd resultados/a-ciegas
 SEM0=100 node ../../dibujo/fuente/noche/visitante.js ../../dibujo/registros/primera-red resultado/reservados.json antes.json 4
-SEM0=100 node ../../dibujo/fuente/noche/visitante.js ../../dibujo resultado/reservados.json ahora.json 4
+SEM0=100 node ../../dibujo/fuente/noche/visitante.js ../../dibujo/registros/segunda-red resultado/reservados.json segunda.json 4
 ```
 
-`antes.json` trae lo mismo que `resultado/vv.json`, y `ahora.json`, lo mismo que `resultado/nn.json`, en otro orden de escritura. La red de ahora con la regla de antes (`resultado/nv.json`) sale con el `visitante.js` de esta carpeta. Con `FAVORITOS=no` delante de la segunda orden no se multiplica nada a mano, y sale lo que dibujaría cada vez en `resultado/sin-favoritos.json`.
+`antes.json` trae lo mismo que `resultado/vv.json`, y `segunda.json`, lo mismo que `resultado/nn.json`, en otro orden de escritura. La segunda red con la regla de antes (`resultado/nv.json`) sale con el `visitante.js` de esta carpeta. Con `FAVORITOS=no` delante de la segunda orden no se multiplica nada a mano, y sale lo que dibujaría cada vez en `resultado/sin-favoritos.json`.
 
 ## Rehacer las hojas que vieron los revisores
 

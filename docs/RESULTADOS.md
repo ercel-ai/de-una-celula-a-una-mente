@@ -6,9 +6,9 @@ Cuatro redes pequeñas, cada una contra lo mejor que supimos hacer sin ella, o s
 
 |  | Qué hace | ¿Funciona? | ¿Gana a su rival? |
 |---|---|---|---|
-| Escribe | Hace crecer una letra y la recompone | Se cura en parte | Solo se compara con ella misma, sin alguna de sus partes |
+| Escribe | Hace crecer una letra y la recompone | Se cura en parte | Solo se compara con ella misma, sin alguna parte |
 | Anda | Mueve un cuerpo hecho de piezas | En llano, sí. En colinas casi se para uno de cada tres; en escalones, dos de cada cinco | No: dos marchas escritas a mano andan más deprisa |
-| Dibuja | Termina lo que empiezas | Sí | A la red de Google, si las dos eligen entre 48. A su mejor modo, empata |
+| Dibuja | Termina lo que empiezas | Sí | A la red de Google, si las dos eligen entre 48. Con un intento, empatan |
 | Caza | Rodea con tres cuerpos a una presa más rápida | Sí | A una buena regla a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana; si crece un poco más, empata, y en el más grande pierde |
 
 «Empate» es que la diferencia puede ser azar: por la prueba de los signos o, en la que dibuja, por el margen del 95 %.
@@ -32,19 +32,19 @@ Que la letra dure lo hace una regla que duerme las células, no la red. No se ha
 | Volver a montarse, desmontada entera | 100 | 100, en 6,7 s | una fórmula, 100, en 9,6 s | la red, por rápida |
 | Andar con otros cuerpos, sorteados | 192 | 167 | las marchas, 183 | las marchas |
 
-No demuestra que para esto haga falta una red. Las marchas llevan aquí el mismo azar en los gestos que ella, pero tienen un reloj común y más pistas. Con solo tres patas, que sí practicó, la red anda 52 de 192. Y es una física simulada, no un robot. [Todo lo medido](resultados/la-que-anda.md).
+No demuestra que para esto haga falta una red. Las marchas llevan aquí el mismo azar en los gestos que ella, pero tienen un reloj común y más pistas. Con solo tres patas, que sí practicó, la red anda 52 de 192. Es una física simulada, no un robot. [Todo lo medido](resultados/la-que-anda.md).
 
 ## La que dibuja
 
 | Qué se midió | Casos | Sale | Con qué se compara | Gana |
 |---|---|---|---|---|
-| Adivinar qué es, a medio dibujo | 5.120 | 54,9 % | buscar el más parecido entre un millón, 29,2 % | la red |
-| Que se reconozca lo que termina, eligiendo entre 48 las dos | 752 | 80,3 % | sketch-rnn, 74,5 % | la nuestra |
-| Lo mismo, con un intento cada una | 752 | 55,3 % | sketch-rnn, 77,3 % | sketch-rnn |
-| Nuestros 48 contra su único intento | 752 | 80,3 % | sketch-rnn, 77,3 % | empate |
-| Dibujar mejor que nuestra primera red, a ciegas | 128 parejas, de 32 comienzos | 359 de 384 votos | la primera, 25 | la de ahora, según otras IA |
+| Adivinar qué es, a medio dibujo | 5.120 | 55,1 % | buscar el más parecido entre un millón, 29,2 % | la red |
+| Que se reconozca lo que termina, eligiendo entre 48 las dos | 376 | 81,6 % | sketch-rnn, 70,7 % | la nuestra |
+| Lo mismo, con un intento cada una | 752 | 77 % | sketch-rnn, 75,1 % | empate |
+| Lo mismo, con un intento, según el juez de fotos | 752 | 84,2 % | sketch-rnn, 76,5 % | la nuestra |
+| Practicar con premio: con un intento, según el juez de fotos | 1.024 | 86,5 % | antes de practicar, 64,6 % | la de ahora |
 
-Los reconoce otra red nuestra, que solo ve la foto y acierta el 79,8 % de los de personas. Contra las 40 redes de Google que son grandes, como la nuestra, eligiendo las dos entre 48, es un empate. Trazo a trazo dibujan mejor las suyas: si la nuestra elige entre los 48 de Google, se reconoce el 90,2 %. A medio dibujo, de los que el juego de Google descartó solo acierta el 20 %. Y a ciegas votan otras IA, no personas. [Todo lo medido](resultados/la-que-dibuja.md).
+En las filas segunda y tercera, revisores de IA dicen qué ven sin saber de quién es. El juez de fotos es otra red nuestra, que acierta el 79,8 % de los dibujos de personas; con un intento la da por mejor, pero le pone notas más altas que los revisores, y nos quedamos con el empate. Practicando con premio perdió variedad: los finales de un mismo comienzo se parecen más. A medio dibujo, de los que el juego de Google descartó solo acierta el 19,8 %. Ninguna persona ha votado. [Todo lo medido](resultados/la-que-dibuja.md).
 
 ## La que caza
 
@@ -57,10 +57,10 @@ Los reconoce otra red nuestra, que solo ve la foto y acierta el 79,8 % de los de
 | Otra red, en un mundo que no podemos resolver | 240 | 211 | nuestra mejor regla, 173 | la red |
 | Lo mismo, en uno todavía mayor | 32 | 1 | la misma regla, 9 | la regla |
 
-La red no se basta: necesita imaginar 1.200 futuros por jugada (en la página, con sus números redondeados para que pese menos, gana 476), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana 38. Además se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre 398 y 415, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).
+La red no se basta: necesita imaginar 1.200 futuros por jugada (en la página, con los números redondeados, gana 476), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana 38. Además se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre 398 y 415, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).
 
 ## Repetido
 
 **Entrenadas otra vez desde cero.** La que caza gana 473, 480 y 480 de 480. La que anda sale siempre peor, a 0,68, 0,75 y 0,69 m/s: la de la página es la mejor de cuatro. La que escribe, repetida hasta la vuelta 30.000, se cura parecido de media, pero a los 100 pasos llegan al 90 % menos letras: 432 y 406, y con la nuestra, en esa vuelta, 714. La que dibuja y la red del mundo mayor no se han repetido.
 
-**Examinadas en otra máquina.** La que caza gana 477 en mundos nuevos; la que anda y la que dibuja salen iguales, byte a byte. [Todo lo repetido](resultados/repetido.md).
+**Examinadas en otra máquina.** La que caza gana 477 en mundos nuevos; la que anda sale idéntica; la que dibuja da las mismas cifras. [Todo lo repetido](resultados/repetido.md).

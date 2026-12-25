@@ -79,7 +79,7 @@ def di_estropeados(sueltos, notas):
     estropeados = sum(media["nueva", a] < FLOJO for a in bien)
     print(
         f"de los {len(bien)} que con la primera salían bien (media de 2 o más),"
-        f" con la de ahora salen flojos {estropeados}"
+        f" con la segunda salen flojos {estropeados}"
     )
 
 

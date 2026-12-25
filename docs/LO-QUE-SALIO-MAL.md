@@ -116,7 +116,7 @@ Se entrenó otra desde cero, y la primera, de 24 minutos, aprendió a huir mejor
 
 El primer intento con PyTorch se dejó al minuto 17 y se escribió un entrenador a medida. Luego se comparó con aquel intento: 2.533 dibujos por segundo contra 463, cinco veces más. Las dos versiones iban solas en la máquina y con los mismos lotes, y aun así no era justo: uno estaba afinado a fondo y el otro era un primer borrador.
 
-Se le dio a PyTorch lo mismo que al nuestro: cuatro procesos, compilación, 16 bits y páginas grandes. Subió a 813, y el programa propio, medido en las mismas vueltas, dio 2.046. Son 2,5 veces, y es lo que se dice ahora. Todo eso es con la primera red. Con la de ahora, que es mayor, no se ha repetido.
+Se le dio a PyTorch lo mismo que al nuestro: cuatro procesos, compilación, 16 bits y páginas grandes. Subió a 813, y el programa propio, medido en las mismas vueltas, dio 2.046. Son 2,5 veces, y es lo que se dice ahora. Todo eso es con la primera red. Con las siguientes, que son mayores, no se ha repetido.
 
 La lección es la misma que con la que caza y con la que anda: el rival hay que afinarlo tanto como lo propio.
 
@@ -126,19 +126,41 @@ Registros: `dibujo/registros/entrenamiento/ritmo/2/`. Los programas: `dibujo/fue
 
 La primera red de los dibujos acertaba con medio dibujo el 54,5 % entre 256 cosas, y con eso la dábamos por buena. Pero lo que se ve en la página es lo que dibuja. Mirados sin decir de quién eran, seis de cada diez finales suyos salían flojos: las piezas mal puestas, las ruedas cruzadas. El examen medía adivinar, que es lo fácil de medir.
 
-Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron nota a 39.552 dibujos en cuatro tandas. Otra red aprendió a puntuar como ellos y, con las dos primeras, puntuó los 20,2 millones de dibujos de aprender. La nueva se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por otra sesión que no la entrenó, los flojos bajan del 60 al 7 %. En la comparación que hizo quien la entrenó, con 256 comienzos de personas, bajan menos, del 57 al 16 %, y siete de los 87 que salían bien ahora salen flojos.
+Había aprendido de todos los garabatos por igual, los buenos y los malos, y nadie le había dicho cuál era cuál. Revisores de IA, no personas, pusieron nota a 39.552 dibujos en cuatro tandas. Otra red aprendió a puntuar como ellos y, con las dos primeras, puntuó los 20,2 millones de dibujos de aprender. La segunda red se entrenó desde cero sabiendo cuáles eran buenos, y luego practicó con sus propios finales. Adivina casi igual, un 55,7 %, pero en una prueba a ciegas, preparada antes de que existiera por otra sesión que no la entrenó, los flojos bajan del 60 al 7 %. En la comparación que hizo quien la entrenó, con 256 comienzos de personas, bajan menos, del 57 al 16 %, y siete de los 87 que salían bien pasaron a salir flojos.
 
-Tres cosas que no arregla. Que se la reconozca sigue empatado, un 90,6 y un 92,2 %. Las bicicletas siguen saliendo mal. Y los que la guiaron y los que la juzgan son revisores de IA del mismo tipo: puede que les guste por parecerse.
+Tres cosas no las arregló. Que se la reconociera siguió empatado, un 90,6 y un 92,2 %. Las bicicletas siguieron saliendo mal. Y los que la guiaron y los que la juzgan son revisores de IA del mismo tipo: puede que les guste por parecerse.
 
 En bruto: `resultados/a-ciegas/` y `dibujo/registros/noche/`.
 
 ## Bonitos, pero no se entendían
 
-La red nueva se pone nota. Al principio la página enseñaba sin más el dibujo con mejor nota, y la red que solo ve la foto reconocía el 75,1 %, menos que con la primera, el 82,3 %. A veces elegía dibujos bien hechos que no parecían lo que tenían que ser. Ahora los ocho con mejor nota los vuelve a mirar sin saber qué eran, y cuenta también si los reconoce: 82,1 %.
+La segunda red se pone nota. Al principio la página enseñaba sin más el dibujo con mejor nota, y la red que solo ve la foto reconocía el 75,1 %, menos que con la primera, el 82,3 %. A veces elegía dibujos bien hechos que no parecían lo que tenían que ser. Ahora los ocho con mejor nota los vuelve a mirar sin saber qué eran, y cuenta también si los reconoce: 82,1 %.
 
 Después, con la regla ya cerrada, hicimos la prueba que faltaba: la misma red, eligiendo como la primera, sin nota y quedándose con el que mejor reconoce de 32. Llega al 89,6 %. Con la nota se la reconoce menos que con esa regla. Lo que mejora es lo que dicen los revisores de IA: en la prueba a ciegas, que son otros dibujos, prefieren los de la regla nueva 309 veces de 380. Son dos cosas distintas, y en una versión anterior de este repositorio las contamos como una.
 
 Registros: `dibujo/registros/noche/juez/`.
+
+## Buscando el premio, hacía trampas
+
+La segunda red elegía bien y dibujaba regular: a la primera se le reconocían 65 de cada 100 dibujos. Para arreglarlo practicó con premio. Terminaba 16 veces cada comienzo, otras redes puntuaban los 16, y ella aprendía a repetir los mejores y a evitar los peores.
+
+La primera tanda la rompió en cinco minutos un fallo del programa: la nota media cayó de 1,8 a 0,6. Con el fallo arreglado, los coches y los dragones mejoraron, pero las bicicletas no. Una red que busca premio encuentra lo que sube el premio, y eso no siempre es dibujar mejor. Le puso a las bicicletas una caja vacía en medio, ni manillar ni sillín, y la red que puntúa le daba buena nota. Tapado ese truco, algunas salieron con tres manillares.
+
+Los dos se vieron mirando los dibujos, no las cifras: la nota y el premio subían. Se paró, revisores de IA pusieron nota a 512 bicicletas cada vez, con el truco dentro, y la que puntúa aprendió de esas notas antes de seguir. De nueve tandas se tiraron cuatro. Ahora el juez de fotos reconoce 36 bicicletas de 40 al primer intento, y antes, 17.
+
+Queda un precio. Nada en el premio pide variedad, y los finales de un mismo comienzo se parecen más que antes. Y no hemos buscado si hay más trucos en otras cosas.
+
+Registros: `dibujo/registros/premio/`. Los programas: `dibujo/fuente/premio/`.
+
+## El juez decía que ganábamos a Google
+
+Con la red de ahora, al primer intento, el juez de fotos reconocía 84 de cada 100 dibujos nuestros y 76 de los de sketch-rnn, la red de Google. Los revisores que eligen entre dos dibujos decían lo mismo. En una versión de la obra se llegó a poner que ganaba también a la primera.
+
+Pero la red había practicado con el premio de otro juez de fotos, que aprendió de la misma colección de dibujos, y con las notas de revisores como esos. Así que se hizo otra pregunta, a revisores nuevos: qué ves aquí, sin decirles de quién era ni qué tenía que ser. Aciertan 77 de cada 100 nuestros y 75 de los suyos. Es un empate, y es lo que se dice. Eligiendo entre 48 sí gana, también así: 82 a 71.
+
+No sabemos si la ventaja que da ese juez viene del premio. También le pone de más a la red anterior, que no practicó con él, y a los dibujos de las personas.
+
+En bruto: `resultados/primer-intento/nombres-a-ciegas/`.
 
 ## Premiar lo natural empeoraba los dibujos
 

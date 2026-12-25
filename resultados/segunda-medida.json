@@ -65,10 +65,12 @@
   "que": "192 cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte"
  },
  "dibujo": {
-  "que": "Con la red de ahora y desde este repositorio, el 24 de diciembre: el examen de 25.600 dibujos da los cuatro ficheros iguales byte a byte, y las dos redes de la prueba a ciegas dibujan otra vez los mismos 256 finales, punto por punto. Con memoria hace aquí 118,5 dibujos por segundo, y sin ella, 3,2. De la primera red se repitieron el examen de 5.120, desde los datos de Google descargados de nuevo, y el de 25.600: también iguales.",
+  "que": "Con la red de ahora y desde este repositorio, el 24 de diciembre: los 6.080 dibujos de la prueba que decidió el cambio salen iguales punto por punto, y el examen de 25.600 da las mismas cifras. Con la segunda red, también el 24 de diciembre, el examen da los cuatro ficheros iguales byte a byte, y las dos redes de la prueba a ciegas dibujan otra vez los mismos 256 finales. Con memoria, la red de ahora hace aquí 165 dibujos por segundo, y sin ella, 6,1. La segunda, 97 y 2,8. De la primera red se repitieron el examen de 5.120, desde los datos de Google descargados de nuevo, y el de 25.600: también iguales.",
   "memoria": {
-   "con": 118.5,
-   "sin": 3.2,
+   "con": 165,
+   "sin": 6.1,
+   "segunda_con": 97,
+   "segunda_sin": 2.8,
    "unidad": "dibujos por segundo"
   },
   "primera_red": {

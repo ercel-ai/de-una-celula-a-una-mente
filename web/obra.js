@@ -630,7 +630,7 @@
         if (this.paso === n) {
           const w = u * u * (3 - 2 * u);
           return {
-            z: Math.max(this.largo * (v ? 1.7 : 1.6), this.anchura * (v ? 2.2 : 1.0)),
+            z: Math.max(this.largo * (v ? 1.7 : 1.6), this.anchura * (v ? 2.9 : 1.0)),
             x: v ? 0 : -this.anchura * 0.2,
             y: this.medio - this.largo * (v ? 0.21 : 0.13),
             cz: 0,
@@ -733,7 +733,7 @@
         return { n, xyr, tono };
       },
       limpia() {
-        this.fase = this.hechos = 0;
+        this.fase = this.hechos = this.prueba = 0;
         this.uno = null;
         this.lupa = this.pide = this.freno = this.nace = this.enLupa = false;
         this.espera = 0;
@@ -808,7 +808,7 @@
       diceSin() {
         const e = $('fin-voz'),
           l = [
-            '',
+            this.prueba === 1 ? 'a ver qué escribe.' : '',
             this.fase ? 'aún escribe.' : 'aún escribe. Apágale más.',
             'ya escribe mal.',
             'se le olvida escribir.',
@@ -818,7 +818,9 @@
           this.dice(
             'Sin <b><span class="cu">' +
               n +
-              '</span></b> de sus números,<br><span class="l2">&nbsp;</span>',
+              '</span></b> de ' +
+              (this.fase ? 'los que usa' : 'sus números') +
+              ',<br><span class="l2">&nbsp;</span>',
           );
           e.dataset.sin = '-';
           setTimeout(() => {
@@ -846,13 +848,19 @@
         if (s) s.textContent = this.paso === r.length + 2 ? 'Otra vez' : 'Seguir';
         if (this.elegido) return;
         if (!this.paso && V.mini) {
-          if (this.uno !== null) return this.dice('Sin uno solo, este,<br>no escribe nada.');
-          if (this.freno)
-            return this.dice('Sin él se queda frenada.<br>Ese freno lo inventó ella.');
+          if (this.uno !== null)
+            return this.dice(
+              this.uno < 2.9
+                ? 'Sin uno solo, este,<br>no sale «ercel».'
+                : 'Sin él se queda frenada.<br>Ese freno lo inventó ella.',
+            );
+          if (this.freno) return this.dice('Se lo devolvemos<br>y vuelve a escribir.');
           if (this.sin) return this.diceSin();
           if (this.pide)
             return this.dice(
-              `${this.solo ? 'Ahora' : 'Ahora apágale'} uno solo:<br>el <b>${num(UNO + 1)}</b>.`,
+              this.solo
+                ? `Se los devolvemos.<br>Ahora uno solo: el <b>${num(UNO + 1)}</b>.`
+                : `Ahora apágale uno solo:<br>el <b>${num(UNO + 1)}</b>.`,
             );
         }
         if (this.paso < r.length) {
@@ -928,7 +936,7 @@
             : this.paso
               ? 2.7
               : V.mini
-                ? 17.8
+                ? 20.2
                 : 6.2
           : this.paso === n
             ? 5
@@ -1169,6 +1177,7 @@
         for (const q of l) this.off.add(q);
         V.mini.apaga(l);
         this.sin = this.off.size;
+        this.prueba = 0;
         if (this.olvida === 1) this.olvida = 0;
         this.vuelve = false;
         this.elegido = null;
@@ -1191,7 +1200,7 @@
         }
         this.off = new Set();
         this.cola = new Set();
-        this.sin = this.olvida = 0;
+        this.sin = this.olvida = this.prueba = 0;
         V.mini?.devuelve();
       },
       // la película: 1, se apagan los que sobran y la palabra vuelve a empezar desde sus primeras
@@ -1241,7 +1250,8 @@
           const a = this.uno;
           this.uno += dt;
           if (a < 1.3 && this.uno >= 1.3) V.mini.siembra();
-          if (this.uno > (this.solo ? 3.3 : 3.8)) {
+          if (a < 2.9 && this.uno >= 2.9) this.texto();
+          if (this.uno > (this.solo ? 5.4 : 5.9)) {
             this.enciende();
             V.mini.siembra();
             this.freno = true;
@@ -1251,20 +1261,27 @@
         const q = V.mini.queda();
         if (this.off.size && this.uno === null && !this.fase) {
           this.quieto0 = (this.quieto0 || 0) + dt;
-          const k = this.olvida || 0,
-            j =
-              q == null
-                ? k
-                : q < 0.5
-                  ? 3
-                  : q < 0.74
-                    ? Math.max(k, 2)
-                    : k || (this.quieto0 > 0.9 ? 1 : 0);
-          if (j !== k) {
-            this.olvida = j;
+          const k = this.olvida || 0;
+          let j = k;
+          // la palabra ya hecha no prueba nada, porque sin red se queda como estaba: si no se rompe
+          // sola, se siembra otra vez y se juzga lo que nace
+          if (this.prueba === 1) {
+            if (q != null && V.mini.paso >= 100) {
+              j = q < 0.45 ? 3 : q < 0.62 ? 2 : 1;
+              this.prueba = 2;
+            }
+          } else if (q != null && q < 0.62) j = q < 0.45 ? 3 : Math.max(k, 2);
+          else if (!k && !this.prueba && this.quieto0 > 0.9) {
+            this.prueba = 1;
+            V.mini.siembra();
             this.texto();
           }
-          if (this.quieto0 > (j > 1 ? 3.2 : 6)) {
+          if (j !== k) {
+            this.olvida = j;
+            this.quieto0 = 0;
+            this.texto();
+          }
+          if (j && this.quieto0 > (j > 1 ? 3.2 : 6)) {
             this.enciende();
             if (j > 1) {
               V.mini.siembra();
@@ -1484,7 +1501,7 @@
       // turno: 1, se le invita a romperla; 2, la ha roto quien mira, y la película sigue sola
       // cuando se cura
       suya(e) {
-        if (!this.turno || this.hecho > 1 || e.type !== 'pointerdown' || !V.toca(e)) return false;
+        if (!V.listo() || this.hecho > 1 || e.type !== 'pointerdown' || !V.toca(e)) return false;
         this.turno = 2;
         return true;
       },
@@ -1509,8 +1526,8 @@
           C = B + 3.8,
           F = C + 7.4;
         if (this.hecho === 0) {
-          if (!this.turno && this.t > 3.7) {
-            this.turno = 1;
+          if (antes <= 3.7 && this.t > 3.7 && !V.curando()) {
+            this.turno ||= 1;
             V.invita();
           }
           if (this.turno === 2 && this.t < A && V.curando()) {
@@ -2153,6 +2170,7 @@
         solo = crece.solo = fin.solo = !quieto && !fijo;
         if (n === 'crece') {
           crece.arranca({ solo: false, alAcabar: pasa });
+          solo = fin.solo = false;
         } else {
           solo = crece.solo = fin.solo = false;
           adelanta(n);
@@ -2194,6 +2212,7 @@
         if (n === 'crece') {
           V.turno = null;
           crece.arranca({ solo: false, alAcabar: pasa });
+          solo = fin.solo = false;
           return;
         }
         secs[n].classList.add('ve');

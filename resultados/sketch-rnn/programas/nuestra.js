@@ -1,5 +1,5 @@
-// La parte de «La que dibuja»: termina los comienzos con el motor, los pesos y la búsqueda de la
-// página, tal cual.
+// La parte de «La que dibuja»: termina los comienzos con el motor y la búsqueda de la página, y los
+// pesos de la segunda red, que es la que había entonces.
 //
 // node nuestra.js parte de salida.json
 //   los comienzos de la prueba, con un intento y con una búsqueda de 48, a la temperatura de la
@@ -24,7 +24,10 @@ const INTENTOS = 48;
 const RAMAS = 64; // dibujos que el motor puede llevar a la vez
 const SUELTOS = 4; // intentos de uno en uno a cada temperatura
 
-const { m: motor, Motor } = comun.abre(path.join(DIBUJO, 'pesos.js'), RAMAS);
+const { m: motor, Motor } = comun.abre(
+  path.join(DIBUJO, 'registros', 'segunda-red', 'pesos.js'),
+  RAMAS,
+);
 
 // Un fichero de datos, comprimido o no: de aquí o, si no está, de los guardados
 function leeJson(nombre) {

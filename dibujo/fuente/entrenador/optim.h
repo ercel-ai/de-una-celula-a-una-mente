@@ -35,20 +35,18 @@ struct Optim {
   }
   // Espacio de trabajo de cada hilo
   struct Mesa {
-    bf* O;                    // la matriz que se va haciendo ortogonal, ANCHO × columnas
-    bf *gram, *cambio;        // O·Oᵀ y el polinomio que la multiplica, ANCHO × ANCHO
-    bf *paneles, *paneles2;   // paneles2 no se usa
-    bf* tmp;                  // para Paquetes::arma
-    float *floats, *floats2;  // floats2 no se usa
+    bf* O;              // la matriz que se va haciendo ortogonal, ANCHO × columnas
+    bf *gram, *cambio;  // O·Oᵀ y el polinomio que la multiplica, ANCHO × ANCHO
+    bf* paneles;
+    bf* tmp;  // para Paquetes::arma
+    float* floats;
     Mesa() {
       O = reserva<bf>(ANCHO * ANCHO_DENSA);
       gram = reserva<bf>(ANCHO * ANCHO);
       cambio = reserva<bf>(ANCHO * ANCHO);
       paneles = reserva<bf>(ANCHO * ANCHO_DENSA);
-      paneles2 = reserva<bf>(ANCHO * ANCHO_DENSA);
       tmp = reserva<bf>(ANCHO * ANCHO_DENSA + 4096);
       floats = reserva<float>(ANCHO * ANCHO_DENSA);
-      floats2 = reserva<float>(ANCHO * ANCHO_DENSA);
     }
   };
   // Newton-Schulz de 5 pasos en bf16, con los mismos redondeos que torch.optim.Muon. Entra en

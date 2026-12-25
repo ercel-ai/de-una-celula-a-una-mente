@@ -12,7 +12,10 @@ const deLa = (ia) => entrenamientos.filter((e) => e.ia === ia).length;
 const tirados = entrenamientos.filter((e) => e.papel === 'tirado').length;
 const horasEnTotal = suma(entrenamientos.map((e) => e.dura)) / 60;
 // lo que va de la hora del primero a la del último
-const HORAS = 'el cuaderno va de las 16:20 de un día a las 13:21 del siguiente';
+const conHora = entrenamientos.filter((e) => e.ini !== null);
+const horas =
+  (Math.max(...conHora.map((e) => e.fin)) - Math.min(...conHora.map((e) => e.ini))) / 60;
+const HORAS = 'el cuaderno va de la tarde de un día a la noche del siguiente';
 const enLaPagina = pagina['pagina:1200'];
 
 export default [
@@ -65,11 +68,7 @@ export default [
   // el cuaderno: cuántos entrenamientos hubo
   ['${NI[e.ia]}. ${PA[e.papel][1]}. ${…}Duró ${num(e.dura, 1)} minutos.', [], DATOS],
   ['Empezó a las ${hora(e.ini)}.', [], DATOS],
-  [
-    '# intentos en # día y # noche. # acabaron en la basura.',
-    [entrenamientos.length, 1, 1, tirados],
-    HORAS,
-  ],
+  ['# intentos en # horas. # acabaron en la basura.', [entrenamientos.length, horas, tirados]],
   ['Escribe, # intentos', [deLa('crece')]],
   ['Anda, # intentos', [deLa('cuerpo')]],
   ['Dibuja, # intentos', [deLa('dibujo')]],
@@ -101,5 +100,5 @@ export default [
     [2020],
     AJENO,
   ],
-  ['Programado con Claude Code en # día y # noche.', [1, 1], HORAS],
+  ['Programado con Claude Code en unas # horas.', [Math.round(horas / 10) * 10], HORAS],
 ];

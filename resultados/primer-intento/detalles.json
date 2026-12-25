@@ -1,0 +1,135 @@
+{
+ "cosas que bajan": {
+  "1": {
+   "cactus": -1,
+   "uvas": -1,
+   "hamburguesa": -1,
+   "casa": -1,
+   "cerdo": -1,
+   "piña": -1,
+   "tiburón": -1,
+   "osito": -1,
+   "árbol": -1,
+   "sándwich": -1,
+   "jersey": -1,
+   "jeringuilla": -1,
+   "jarrón": -1
+  },
+  "48": {
+   "perro": -1,
+   "casa": -1,
+   "mono": -1,
+   "cebra": -1,
+   "escoba": -1,
+   "taladro": -1,
+   "batería": -1,
+   "pluma": -1,
+   "sartén": -1,
+   "casco": -1,
+   "rastrillo": -1,
+   "monopatín": -1,
+   "violín": -2
+  }
+ },
+ "las 94 y las demás": {
+  "las 94": {
+   "nueva1": 83.8,
+   "ahora1": 56.6,
+   "nueva48": 92.0,
+   "ahora48": 81.6,
+   "persona": 79.0
+  },
+  "las otras 162": {
+   "nueva1": 88.1,
+   "ahora1": 69.1,
+   "nueva48": 93.1,
+   "ahora48": 86.3,
+   "persona": 80.2
+  }
+ },
+ "redes de Google": {
+  "grandes": {
+   "comienzos": 320,
+   "reconoce": {
+    "nueva1": 85.9,
+    "ahora1": 60.6,
+    "google1": 76.6,
+    "nueva48": 95.6,
+    "ahora48": 84.1,
+    "google48": 75.9,
+    "persona": 80.6,
+    "google62": 72.8
+   },
+   "diferencias": {
+    "nueva1 menos google1": [
+     9.4,
+     1.9,
+     17.2
+    ],
+    "nueva48 menos google48": [
+     19.7,
+     13.8,
+     25.9
+    ]
+   }
+  },
+  "pequeñas": {
+   "comienzos": 432,
+   "reconoce": {
+    "nueva1": 82.9,
+    "ahora1": 54.4,
+    "google1": 76.4,
+    "nueva48": 91.0,
+    "ahora48": 77.8,
+    "google48": 73.4,
+    "persona": 77.1,
+    "google62": 66.0
+   },
+   "diferencias": {
+    "nueva1 menos google1": [
+     6.5,
+     0.0,
+     13.0
+    ],
+    "nueva48 menos google48": [
+     17.6,
+     11.6,
+     23.6
+    ]
+   }
+  }
+ },
+ "en las dos tablas": 376,
+ "votos por cosa": {
+  "bicicleta": {
+   "1": [
+    80,
+    0
+   ],
+   "48": [
+    74,
+    6
+   ]
+  },
+  "coche": {
+   "1": [
+    74,
+    6
+   ],
+   "48": [
+    70,
+    10
+   ]
+  },
+  "dragón": {
+   "1": [
+    69,
+    11
+   ],
+   "48": [
+    77,
+    3
+   ]
+  }
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "casos": 25600,
+ "con el 15 %": {
+  "a la primera": {
+   "nueva": 20.2,
+   "ahora": 20.0,
+   "diferencia": [
+    0.2,
+    -0.1,
+    0.6
+   ]
+  },
+  "entre tres": {
+   "nueva": 37.9,
+   "ahora": 37.8,
+   "diferencia": [
+    0.1,
+    -0.3,
+    0.6
+   ]
+  }
+ },
+ "con el 25 %": {
+  "a la primera": {
+   "nueva": 31.5,
+   "ahora": 31.2,
+   "diferencia": [
+    0.3,
+    -0.1,
+    0.7
+   ]
+  },
+  "entre tres": {
+   "nueva": 53.0,
+   "ahora": 53.0,
+   "diferencia": [
+    -0.0,
+    -0.5,
+    0.5
+   ]
+  }
+ },
+ "con el 50 %": {
+  "a la primera": {
+   "nueva": 55.9,
+   "ahora": 55.7,
+   "diferencia": [
+    0.2,
+    -0.2,
+    0.6
+   ]
+  },
+  "entre tres": {
+   "nueva": 77.7,
+   "ahora": 77.5,
+   "diferencia": [
+    0.3,
+    -0.1,
+    0.6
+   ]
+  }
+ },
+ "con el 75 %": {
+  "a la primera": {
+   "nueva": 76.2,
+   "ahora": 75.8,
+   "diferencia": [
+    0.4,
+    0.0,
+    0.8
+   ]
+  },
+  "entre tres": {
+   "nueva": 91.5,
+   "ahora": 91.3,
+   "diferencia": [
+    0.2,
+    -0.0,
+    0.4
+   ]
+  }
+ },
+ "con el 100 %": {
+  "a la primera": {
+   "nueva": 82.9,
+   "ahora": 82.2,
+   "diferencia": [
+    0.6,
+    0.3,
+    1.0
+   ]
+  },
+  "entre tres": {
+   "nueva": 94.9,
+   "ahora": 94.7,
+   "diferencia": [
+    0.2,
+    0.0,
+    0.4
+   ]
+  }
+ }
+}

@@ -42,6 +42,12 @@ test('el anillo: la nota dice lo medido', () => {
     const fila = [...aciertan, cien(d.acierta, d.turnos)].map((c) => `${c} %`).join(' | ');
     assert.ok(nota.includes(`| ${x.seg} | ${fila} |`), `falta: ${x.seg} | ${fila}`);
   }
+  // y el anillo de la película se cierra según lo que acierta cuando lo dice
+  const cierra = texto('web/decide.js').match(/const ACIERTA = \[([^\]]+)\]/)[1];
+  assert.deepEqual(
+    cierra.split(',').map(Number),
+    dice.perfecta.map((d) => cien(d.acierta, d.turnos) / 100),
+  );
   const otras = deCerca(pelicula).map((x) => cien(x.pegado, x.de));
   assert.ok(nota.includes(`${otras.slice(0, -1).join(', ')} y ${otras.at(-1)} %`));
 });

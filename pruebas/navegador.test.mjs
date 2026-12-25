@@ -228,7 +228,7 @@ function enTarjeta({ glsl, inicio, letra, azares, S, H, W1, sesgo, W2 }) {
 test(
   'la que escribe: el programa de la tarjeta gráfica hace lo mismo que la red',
   { skip: chromium ? false : 'hace falta Playwright' },
-  async () => {
+  async (t) => {
     const nav = await chromium.launch({
       args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     });
@@ -248,7 +248,7 @@ test(
         // un paso, partiendo de una letra ya hecha
         for (const azar of azares) x = paso(x, letra, azar);
         const uno = await pag.evaluate(enTarjeta, { ...entra, inicio: [...x], azares: [12345] });
-        if (!uno) return;
+        if (!uno) return t.skip('este navegador no tiene WebGL2 con texturas de 16 bits');
         const bien = paso(x, letra, 12345);
         const peor = Math.max(...uno.map((v, i) => Math.abs(v - bien[i])));
         assert.ok(peor < 0.01, `${nombre}: en un paso se separan ${peor}`);

@@ -1,6 +1,6 @@
 // docs/resultados/la-que-dibuja.md
 import { datos, texto } from '../../pruebas/comun.mjs';
-import { corta, decisiones, es, fallos, json, lista, tabla } from './comun.mjs';
+import { corta, decisiones, dos, es, fallos, json, lista, tabla } from './comun.mjs';
 
 const dibujo = datos('dibujo');
 const { rival, descartados } = dibujo.examen;
@@ -38,19 +38,21 @@ const examen = [
   ),
 ];
 
-// La de las notas compara dos redes enteras, y así se llama
-const loQueSeQuita = dibujo.decisiones.map((x) =>
-  /, entera, contra la primera, entera/.test(x.que)
-    ? { ...x, nombre: 'La red de ahora, entera, contra la primera.' }
-    : x,
-);
+// Las dos que comparan redes enteras, y así se llaman
+const loQueSeQuita = dibujo.decisiones.map((x) => {
+  if (/entera, contra la primera, entera/.test(x.que))
+    return { ...x, nombre: 'La segunda red, entera, contra la primera.' };
+  if (/^Practicar con premio/.test(x.decision)) return { ...x, nombre: 'Practicar con premio.' };
+  return x;
+});
 const cortes = [
-  ['Medido en un núcleo'],
+  ['Medido con la segunda red'],
   [
-    'Lo que sube es',
-    'Lo que mejora',
-    'Los 1.024 dibujos, terminados',
+    'Son comienzos nuevos',
+    'Con cuatro intentos',
+    'Los mismos dibujos, terminados',
     'El juez no ha entrenado',
+    'Con la red anterior',
     'La página empieza',
   ],
   [
@@ -62,46 +64,99 @@ const cortes = [
     'Lo que peor',
     'Son revisores',
   ],
+  [
+    'El juez que examina',
+    'A ciegas, revisores',
+    'Ocho revisores',
+    'Practicó 2 h',
+    'Por el camino',
+    'De 40 bicicletas',
+    'Lo que empeora',
+    'Son revisores',
+  ],
   ['A PyTorch le dimos', 'El primer entrenador', 'Las derivadas de'],
 ];
 
+const PRUEBA = 'resultados/primer-intento';
 const revisa = dibujo.decisiones.find((d) => d.juez);
-// La misma red, eligiendo como elegía la primera: lo cuenta juez_np.py desde los dibujos guardados
-const releer = new Map(
-  [
-    ...texto('dibujo/registros/juez/juez_np.txt')
-      .split('como elegía la primera')[1]
-      .split('caso a caso')[0]
-      .matchAll(/^ +(\d+) intentos: \d+ de 1024, ([\d,]+) %$/gm),
-  ].map((m) => [+m[1], +m[2].replace(',', '.')]),
-);
 const intentos = [
   '## Cuántos hace y con cuál se queda',
   tabla(
+    ['Intentos', 'Se reconocen, de cada 100'],
     [
-      'Intentos',
-      'Eligiendo como la página: con su nota (%)',
-      'Quedándose con el que mejor reconoce al releer (%)',
-    ],
-    [
-      ...revisa.filas.map((f) => [f.intentos, f.valor, releer.get(f.intentos)]),
-      ['los de las personas', revisa.personas, ''],
+      ...revisa.filas.map((f) => [f.intentos, f.valor]),
+      ['48, eligiendo solo por la nota', revisa.descubrio.antes],
+      ['los de las personas', revisa.personas],
     ],
   ),
   lista([
     `El juez es otra red, de ${es(revisa.juez.numeros)} números, entrenada aparte. Solo ve la foto del dibujo acabado, y acierta el ${es(revisa.juez.acierta)} % de ${es(revisa.juez.casos)} dibujos de personas.`,
+    'De cuatro intentos en adelante, este juez ya no ve ninguna mejora. La página sigue haciendo 32 o 48.',
     revisa.descubrio.t,
-    'Con un solo intento no hay nada que elegir: ahí las dos columnas solo se diferencian en el azar.',
+  ]),
+];
+
+// ---------- contra las dos redes de antes ----------
+const saca = (t, patron) => t.match(patron).slice(1).map(Number);
+const juez = json(`${PRUEBA}/juez.json`);
+const { reconoce, diferencias } = juez['las 256 cosas'];
+const deLosRevisores = json(`${PRUEBA}/a-ciegas/votos/final.json`).cuenta;
+const margen = ([d, desde, hasta]) => `${d > 0 ? '+' : ''}${es(d)} (${es(desde)} a ${es(hasta)})`;
+const parte = (v) => `${es(v.parte)} % (${es(v.margen[0])} a ${es(v.margen[1])})`;
+/** La de ahora contra la anterior: lo que reconoce el juez y lo que eligen los revisores. */
+export const contraLaDeAntes = Object.fromEntries(
+  [1, 48].map((n) => {
+    const {
+      A,
+      B,
+      igual,
+      parte_A: suParte,
+      margen: suMargen,
+    } = deLosRevisores[`nueva${n}-ahora${n}`];
+    return [
+      n,
+      {
+        ahora: reconoce[`nueva${n}`][1],
+        antes: reconoce[`ahora${n}`][1],
+        dif: diferencias[`nueva${n} menos ahora${n}`],
+        votos: { ahora: A, antes: B, de: A + B + igual, parte: suParte, margen: suMargen },
+      },
+    ];
+  }),
+);
+const variedad = json(`${PRUEBA}/variedad.json`);
+const distintos = json(`${PRUEBA}/variedad-distintos.json`);
+const contraLaSegunda = [
+  '### La de ahora contra la segunda',
+  'Es la misma red antes y después de practicar con premio, con 1.024 comienzos que ninguna había visto. Los revisores votaron en 256 de ellos, uno por cosa, dos veces en cada caso. Entre paréntesis, el margen del 95 %:',
+  tabla(
+    ['', 'La segunda', 'La de ahora', 'Diferencia'],
+    [1, 48].flatMap((n) => {
+      const x = contraLaDeAntes[n];
+      const como = n === 1 ? 'Con un intento' : 'Eligiendo entre 48';
+      return [
+        [`${como}, se reconocen de cada 100`, x.antes, x.ahora, margen(x.dif)],
+        [
+          `${como}, votos de los revisores`,
+          x.votos.antes,
+          x.votos.ahora,
+          `${parte(x.votos)} para la de ahora`,
+        ],
+      ];
+    }),
+    { mezcla: true },
+  ),
+  lista([
+    `Dibuja menos variado: la distancia media entre 16 finales del mismo comienzo baja de ${dos(variedad.ahora[0])} a ${dos(variedad.nueva[0])}. Partiendo de comienzos distintos de la misma cosa, sus dibujos se distinguen ${dos(distintos.nueva1[0])}; los de la anterior, ${dos(distintos.ahora1[0])}, y los de personas, ${dos(distintos.persona[0])}.`,
+    `Con un intento, ${juez['las 256 cosas']['cosas a 1'].suben} de las 256 cosas suben y ${juez['las 256 cosas']['cosas a 1'].bajan} bajan.`,
+    'Las cinco condiciones para cambiar de red, escritas antes, los votos y los dibujos, en [`resultados/primer-intento/`](../../resultados/primer-intento/LEEME.md).',
   ]),
 ];
 
 const jurado = texto('resultados/a-ciegas/resultado/resultado.txt');
 const propia = texto('dibujo/registros/noche/a-ciegas/cuenta.txt');
-const saca = (t, patron) => t.match(patron).slice(1).map(Number);
-const [nueva, vieja] = saca(jurado, /todos: parejas \{'nueva': (\d+), 'vieja': (\d+)\}/);
-/** Cuántas veces la prefieren a la primera, a ciegas. */
-export const aCiegas = { nueva, de: nueva + vieja };
-const comienzos = (() => {
+const [segunda, primera] = saca(jurado, /todos: parejas \{'nueva': (\d+), 'vieja': (\d+)\}/);
+const segundaContraPrimera = (() => {
   const [notaVieja, notaNueva, flojosVieja, flojosNueva] = saca(
     jurado,
     /== todos:.* nota ([\d.]+) -> ([\d.]+) \| flojos (\d+)% -> (\d+)%/,
@@ -111,102 +166,109 @@ const comienzos = (() => {
     saca(propia, new RegExp(`${q}: flojos \\d+ de 256, ([\\d.]+) %\\n +${q}: media ([\\d.]+)`)),
   );
   const r = (x) => es(Math.round(x));
-  return tabla(
-    [
-      '',
-      '32 comienzos cifrados, de cosas muy corrientes',
-      '256 comienzos de personas, de 161 cosas',
-    ],
-    [
+  return [
+    '### La segunda contra la primera',
+    'La segunda es la que aprendió de las notas de los revisores y practicó sin premio. Son dos pruebas a ciegas con comienzos distintos.',
+    tabla(
       [
-        'Quién la preparó',
-        'otra sesión, que no la entrenó',
-        'quien la entrenó, con la red ya cerrada',
+        '',
+        '32 comienzos cifrados, de cosas muy corrientes',
+        '256 comienzos de personas, de 161 cosas',
       ],
       [
-        'Eligen la de ahora, lado a lado',
-        `${es(nueva)} de ${es(aCiegas.de)}`,
-        `${es(votos[0])} de ${es(votos.reduce((a, b) => a + b))}`,
+        [
+          'Quién la preparó',
+          'otra sesión, que no la entrenó',
+          'quien la entrenó, con la red ya cerrada',
+        ],
+        [
+          'Eligen la segunda, lado a lado',
+          `${es(segunda)} de ${es(segunda + primera)}`,
+          `${es(votos[0])} de ${es(votos.reduce((a, b) => a + b))}`,
+        ],
+        [
+          'Dibujos flojos (nota media por debajo de 1,5)',
+          `del ${r(flojosVieja)} al ${r(flojosNueva)} %`,
+          `del ${r(malos0)} al ${r(malos1)} %`,
+        ],
+        [
+          'Nota media, de 0 a 3',
+          `de ${es(notaVieja)} a ${es(notaNueva)}`,
+          `de ${es(media0)} a ${es(media1)}`,
+        ],
       ],
-      [
-        'Dibujos flojos (nota media por debajo de 1,5)',
-        `del ${r(flojosVieja)} al ${r(flojosNueva)} %`,
-        `del ${r(malos0)} al ${r(malos1)} %`,
-      ],
-      [
-        'Nota media, de 0 a 3',
-        `de ${es(notaVieja)} a ${es(notaNueva)}`,
-        `de ${es(media0)} a ${es(media1)}`,
-      ],
-    ],
-  );
+    ),
+    'Las condiciones, los votos y lo que esta prueba no demuestra, en [`resultados/a-ciegas/`](../../resultados/a-ciegas/RESULTADO.md).',
+  ];
 })();
-const contraLaPrimera = [
-  '## ¿Dibuja mejor que la primera?',
-  'Según revisores de IA, sí. Son dos pruebas a ciegas con comienzos distintos.',
-  comienzos,
-  'Los revisores son IA, como los que la guiaron. Las condiciones, los votos y lo que esta prueba no demuestra, en [`resultados/a-ciegas/`](../../resultados/a-ciegas/RESULTADO.md).',
+const contraLasDeAntes = [
+  '## ¿Dibuja mejor que las dos de antes?',
+  'Mejor que la segunda, sí, según el juez de fotos y según revisores de IA. Con la primera no se ha comparado. A la segunda sí se la midió con ella: los revisores la prefieren, pero el juez de fotos las reconoce casi igual, un empate. Los revisores son del mismo tipo que los que la guiaron: ninguna persona ha votado.',
+  ...contraLaSegunda,
+  ...segundaContraPrimera,
 ];
 
-// las reglas se escribieron antes: resultados/sketch-rnn/PROTOCOLO.md
-const [juez, votos, elegidas] = ['juez', 'revisores', 'elegidas'].map((f) =>
-  json(`resultados/sketch-rnn/${f}.json`),
-);
-const redes = Object.values(elegidas);
-/** Cuántas redes de Google hay, cuántas son de las grandes, como la nuestra, y cuánto acierta quien juzga. */
-export const susRedes = {
-  todas: redes.length,
-  grandes: redes.filter((r) => r.numeros > 2e6).length,
-  juez: es(revisa.juez.acierta),
-};
-const quien = ([d, desde, hasta], medio = 0) =>
+// ---------- contra la red de Google ----------
+const comunes = juez['las 94 comunes'];
+const votos = json(`${PRUEBA}/contra-google/revisores.json`);
+const nombran = json(`${PRUEBA}/nombres-a-ciegas/cuenta.json`);
+const redes = Object.values(json('resultados/sketch-rnn/elegidas.json'));
+/** Cuánto acierta el juez de fotos con dibujos de personas. */
+export const { acierta: juezAcierta } = revisa.juez;
+const quien = ([, desde, hasta], medio = 0) =>
   desde > medio ? 'la nuestra' : hasta < medio ? 'sketch-rnn' : 'empate';
 /** Cuántos de cada 100 dibujos reconoce el juez, de la nuestra y de la de Google, y quién gana. */
 export const contra = (nuestra, suya) => {
-  const dif = juez.diferencias[`${nuestra} menos ${suya}`];
-  const [n, s] = [nuestra, suya].map((q) => juez.reconoce[q][1]);
-  return { n, s, dif, gana: quien(dif), casos: juez.casos };
+  const dif = comunes.diferencias[`${nuestra} menos ${suya}`];
+  const [n, s] = [nuestra, suya].map((q) => comunes.reconoce[q][1]);
+  return { n, s, dif, gana: quien(dif), casos: comunes.casos };
 };
-const elegida = contra('nuestra48', 'suya48');
-// el control de quién dibuja y quién elige
-const quienElige = json('resultados/sketch-rnn/quien_elige.json');
-const cruzado = quienElige.reconoce;
-/** Los 48 de Google, elegidos por la nuestra como en la página: cuántos se reconocen de cada 100. */
-export const suyosElegidos = cruzado['la nota y si lo reconoce, como la página'].suya[1];
-const cruce = (manera) => [cruzado[manera].nuestra[1], cruzado[manera].suya[1]];
-const masQuePagina = quienElige.diferencias['sus 48 elegidos por la nuestra menos la de la página'];
+/** Lo mismo, según revisores que dicen qué ven: «un intento» o «entre 48». */
+export const segunLosQueNombran = (cual) => {
+  const { nueva, google } = nombran[cual].quienes;
+  const dif = nombran[cual].diferencias['nueva menos google'];
+  return { n: nueva.reconocen, s: google.reconocen, dif, gana: quien(dif), casos: nueva.dibujos };
+};
+const antes = json('resultados/sketch-rnn/juez.json');
+const cruzado = json('resultados/sketch-rnn/quien_elige.json').reconoce;
+const [aUno, a48] = [segunLosQueNombran('un intento'), segunLosQueNombran('entre 48')];
 const contraGoogle = (() => {
   const suma = redes.reduce((n, r) => n + r.numeros, 0);
-  const { grandes } = susRedes;
-  const ahi = juez['donde la suya es de 4,3 millones'];
-  const difAhi = juez['y ahí, la diferencia']['nuestra48 menos suya48'];
+  const grandes = redes.filter((r) => r.numeros > 2e6).length;
   const nota = (q) => votos.notas[q].media.toFixed(2).replace('.', ',');
-  const fila = (que, nuestra, suya) => {
-    const { n, s, dif, gana } = contra(nuestra, suya);
-    return [que, n, s, `${es(dif[0])} (${es(dif[1])} a ${es(dif[2])})`, gana];
-  };
+  const fila = (que, { n, s, dif, gana }) => [que, n, s, margen(dif), gana];
   const pareja = (que, q) => {
     const v = votos[`parejas ${q}`];
-    const parte = `${es(v.parte)} % (${es(v.margen[0])} a ${es(v.margen[1])})`;
-    return [que, v.nuestra, v.suya, parte, quien([v.parte, ...v.margen], 50)];
+    return [que, v.nuestra, v.suya, parte(v), quien([v.parte, ...v.margen], 50)];
   };
+  const pone = (q) => margen(nombran['otro azar'].quienes[q]['el juez pone de más']);
+  const como = 'la nota y si lo reconoce, como la página';
   return [
     '## Contra sketch-rnn, la red de Google',
     lista([
       'Es la red pública de referencia para terminar dibujos (Ha y Eck, 2017).',
-      `Google publicó una por cosa: las ${redes.length} que hay en común suman ${es(suma)} números. La nuestra es una sola para 256 cosas, con 4.427.020.`,
-      `A las dos se les dan los mismos ${es(juez.casos)} comienzos de personas, la primera cuarta parte del trazo, y se les dice qué cosa es.`,
+      `Google publicó una por cosa: las ${redes.length} que hay en común suman ${es(suma)} números. ${grandes} son grandes, de 4,3 millones, y ${redes.length - grandes}, pequeñas, de 1,1. La nuestra es una sola para 256 cosas, con 4.427.020.`,
+      `A las dos se les dan los mismos ${es(comunes.casos)} comienzos de personas, la primera cuarta parte del trazo, y se les dice qué cosa es. El juez de fotos los mira todos. Los revisores que dicen qué ven, los ${es(aUno.casos)} con un intento y ${es(a48.casos)} entre 48.`,
     ]),
-    'Cuántos dibujos acabados reconoce el juez de fotos, de cada 100, con el margen del 95 % de la diferencia:',
+    '**Eligiendo entre 48 gana la nuestra, se mida como se mida. Con un intento, empatan:** el juez de fotos y los votos la dan por mejor, pero cuando los revisores tienen que decir qué ven, las reconocen casi igual.',
+    '### Que se reconozca lo que terminan',
+    'De cada 100, con el margen del 95 % de la diferencia:',
     tabla(
       ['', 'La nuestra', 'sketch-rnn', 'Diferencia', 'Gana'],
       [
-        fila('Un intento', 'nuestra1', 'suya1'),
-        fila('Eligiendo entre 48, las dos', 'nuestra48', 'suya48'),
-        fila('La nuestra entre 48, la suya en su mejor modo: un intento', 'nuestra48', 'suya1'),
+        fila('Un intento, según revisores que dicen qué ven', segunLosQueNombran('un intento')),
+        fila('Un intento, según el juez de fotos', contra('nueva1', 'google1')),
+        fila('Entre 48 las dos, según revisores que dicen qué ven', segunLosQueNombran('entre 48')),
+        fila('Entre 48 las dos, según el juez de fotos', contra('nueva48', 'google48')),
+        fila(
+          'Entre 48 la nuestra, la suya en su mejor modo, según el juez',
+          contra('nueva48', 'google1'),
+        ),
       ],
     ),
-    'Y lo que prefieren ocho revisores de IA, a ciegas:',
+    `El juez de fotos aprendió de la misma colección de dibujos que el que daba parte del premio. A la nuestra le reconoce más dibujos que los revisores: ${margen(nombran['un intento'].quienes.nueva['el juez pone de más'])} de cada 100. Pero también a la anterior, que no practicó con él, ${pone('anterior')}, y a las personas, ${pone('persona')}. Por eso, con un intento, vale lo que dicen los revisores. Los encargos y las respuestas, en [\`nombres-a-ciegas/\`](../../resultados/primer-intento/nombres-a-ciegas/LEEME.md).`,
+    '### Cuál prefieren',
+    `Tres revisores de IA, a ciegas, con los dos finales lado a lado. Son ${votos['parejas 1'].parejas} parejas con un intento, ${votos['parejas 48'].parejas} entre 48 y ${votos['parejas 48 contra 1'].parejas} en el mejor modo de la suya:`,
     tabla(
       ['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra', 'Gana'],
       [
@@ -224,51 +286,25 @@ const contraGoogle = (() => {
         ['La persona que lo empezó', nota('persona'), ''],
       ],
     ),
-    `Un ${Math.round(votos.notas.nuestra48.flojos)} % de las notas de los que enseña la nuestra son flojas, un 0 o un 1.`,
+    'Estos revisores son del mismo tipo que los que pusieron las notas con las que practicó: puede que premien lo que ella aprendió a hacer.',
+    '### Con la red anterior',
     lista([
-      `De las ${redes.length} redes suyas, ${grandes} son grandes, de 4,3 millones de números, y ${redes.length - grandes} pequeñas, de 1,1.`,
-      `Donde es de las grandes, eligiendo las dos entre 48 se reconocen ${es(ahi.nuestra48)} de la nuestra y ${es(ahi.suya48)} de la suya: ${es(difAhi[0])} más, de ${es(difAhi[1])} a ${es(difAhi[2])}, que ya es un empate.`,
-      'Las reglas se escribieron antes de medir, y los ajustes de sketch-rnn se buscaron a su favor, con el mismo juez que decide.',
+      `Con un intento ganaba la de Google, ${es(antes.reconoce.suya1[1])} a ${es(antes.reconoce.nuestra1[1])}. Con 48 ganaba la nuestra, ${es(antes.reconoce.nuestra48[1])} a ${es(antes.reconoce.suya48[1])}, por saber elegir.`,
+      `Si nuestra red elegía entre los 48 dibujos de Google, se reconocían ${es(cruzado[como].suya[1])} de cada 100. Con la de ahora no se ha medido.`,
+      'Son otros 752 comienzos. Todo, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md).',
     ]),
-    '### Quién dibuja y quién elige',
-    `Medido después, porque lo pidió quien revisó la prueba. Los 48 finales de cada red, elegidos de varias maneras; cuántos se reconocen, de cada 100:`,
-    tabla(
-      ['Quién elige, entre 48', 'Dibuja la nuestra', 'Dibuja sketch-rnn'],
-      [
-        ['Nadie: uno cualquiera', ...cruce('nadie: uno cualquiera')],
-        [
-          'La probabilidad que daba a cada punto, como sketch-rnn',
-          cruzado['el más probable: suma'].nuestra[1],
-          cruzado['el más probable: media por punto'].suya[1],
-        ],
-        ['La nota que pone la nuestra', ...cruce('el de mejor nota')],
-        [
-          'La nota de la nuestra y si lo reconoce, como la página',
-          ...cruce('la nota y si lo reconoce, como la página'),
-        ],
-        ['La nuestra, solo por si lo reconoce', ...cruce('el que mejor reconoce')],
-      ],
-    ),
-    lista([
-      `Trazo a trazo dibujan mejor las suyas: cada una aprendió una sola cosa. La nuestra gana al elegir. Solo con la nota no le bastaría: ${es(cruce('el de mejor nota')[0])}, y la de Google, ${es(cruzado['el más probable: media por punto'].suya[1])}. Lo que la pone por delante es volver a mirar los dibujos y ver si los reconoce.`,
-      `Aquí la nuestra acaba sus 48 dibujos; en la página abandona a medias los que prometen menos, y por eso son ${es(cruce('la nota y si lo reconoce, como la página')[0])} y no ${es(elegida.n)}. Y sketch-rnn dibuja los 48 con más azar que su intento suelto: por eso uno cualquiera da ${es(cruce('nadie: uno cualquiera')[1])} y no ${es(contra('nuestra1', 'suya1').s)}.`,
-      `Con los dibujos de Google elegidos por la nuestra se reconocen ${es(masQuePagina[0])} más de cada 100 (de ${es(masQuePagina[1])} a ${es(masQuePagina[2])}) que en la página, donde son ${es(elegida.n)}.`,
-      'La cuenta de probabilidad es, en cada red, la que mejor le va de las tres que se probaron.',
-      'Lo dice solo el juez de fotos. Estos dibujos no los han visto los revisores.',
-    ]),
-    'Todo lo que puede inclinar la balanza a un lado o a otro, y los dibujos, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md).',
   ];
 })();
 
 export default {
   titulo: 'La que dibuja, medida entera',
-  resumen: `A medio dibujo adivina qué es el ${es(aMedias.red)} % de las veces; buscando el más parecido entre un millón, el ${es(aMedias.rival)} %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen 48 y eligen uno: se reconocen ${es(elegida.n)} de cada 100, y de la otra, ${es(elegida.s)}. Con un solo intento gana la de Google, que dibuja mejor; la nuestra gana por saber elegir. Quien dice que dibuja mejor que nuestra primera red son otras IA, no personas.`,
+  resumen: `A medio dibujo adivina qué es el ${es(aMedias.red)} % de las veces; buscando el más parecido entre un millón, el ${es(aMedias.rival)} %. Terminando dibujos gana a sketch-rnn, la red de Google, si las dos hacen 48 y eligen uno: unos revisores que solo dicen qué ven aciertan ${es(a48.n)} de cada 100 de la nuestra y ${es(a48.s)} de la suya. Con un solo intento empatan, ${es(aUno.n)} y ${es(aUno.s)}. Quien dice que dibuja mejor que nuestras redes de antes son otras IA, no personas.`,
   cuerpo: [
     '![Aciertos según lo visto](../figuras/adivina.svg)',
     ...examen,
     ...decisiones(loQueSeQuita, cortes),
     ...intentos,
-    ...contraLaPrimera,
+    ...contraLasDeAntes,
     ...contraGoogle,
     ...fallos(dibujo),
   ],

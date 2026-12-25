@@ -210,6 +210,11 @@ struct Dibujo {
   int cuenta_desde = 0;    // desde qué ficha cuenta; lo de antes no lo puso la red
   int nota = 0;            // 0 sin nota, 1 bueno, 2 regular, 3 flojo
   float puntuacion = NAN;  // la del maestro (Args::cabeza), si la hay, en desviaciones típicas
+  // De lo practicado con premio (premio.h): cuánto cuenta, y si es negativo hay que alejarse de él;
+  // uno partido por la temperatura con la que se hizo; y la log-probabilidad que tenía cada
+  // decisión (pluma, x, y) de cada ficha cuando se tomó. Sin esta última, no hay freno
+  float peso = 1, inv_temperatura = 1;
+  const float (*log_prob_antes)[3] = nullptr;
   float xy[MAX_FICHAS][2], inicio_trazo[MAX_FICHAS][2];  // el punto y el primero de su trazo
   uint8_t pluma[MAX_FICHAS];
   int8_t obj_pluma[MAX_FICHAS];  // obj_: lo que hay que adivinar
@@ -221,7 +226,10 @@ struct Perdidas {
   double pluma = 0, x = 0, y = 0, clase = 0;
   double aciertos = 0;  // fichas cuya clase más probable es la buena
   double puntuacion = 0;
+  double decisiones = 0, frenadas = 0;  // las practicadas con premio, y cuántas paró Hilo::frena
   void acumula(const Perdidas& otra) {
+    decisiones += otra.decisiones;
+    frenadas += otra.frenadas;
     puntuacion += otra.puntuacion;
     pluma += otra.pluma;
     x += otra.x;
@@ -271,6 +279,34 @@ EN_LINEA void norma_vuelta(const bf* normal, float escala, const float* ganancia
   for (int j = 0; j < ANCHO / 16; j += 2)
     escribe32_bf(salida + j * 16, _mm512_mul_ps(n[j], lee16(ganancia + j * 16)),
                  _mm512_mul_ps(n[j + 1], lee16(ganancia + j * 16 + 16)));
+}
+// Los NUM_RASGOS números de una ficha: de cada una de sus 6 medidas, 8 senos y 8 cosenos.
+// Se hacen de dos en dos medidas
+EN_LINEA void rasgos_ficha(const float* medidas, bf* rasgos) {
+  const v16 frecuencias = _mm512_load_ps(FIJOS.frecuencias), escala = repite16(ESCALA_ENTRADA);
+  for (int g = 0; g < 3; g++) {
+    v16 dos_medidas =
+        _mm512_insertf32x8(repite16(medidas[2 * g]), _mm256_set1_ps(medidas[2 * g + 1]), 1);
+    v16 seno, coseno;
+    seno_coseno(_mm512_mul_ps(frecuencias, dos_medidas), seno, coseno);
+    seno = _mm512_mul_ps(seno, escala);
+    coseno = _mm512_mul_ps(coseno, escala);
+    escribe32_bf(rasgos + 32 * g, _mm512_shuffle_f32x4(seno, coseno, 0x44),
+                 _mm512_shuffle_f32x4(seno, coseno, 0xee));
+  }
+}
+// Normaliza la consulta o la clave de una cabeza y la gira según su posición (RoPE). Devuelve 1/rms
+EN_LINEA float normaliza_y_gira(const float* vec, v16 giro_c, v16 giro_s, bf* salida) {
+  v16 vec0 = lee16(vec), vec1 = lee16(vec + 16);  // las dos mitades del vector
+  float inv_rms = 1.f / sqrtf(suma16(_mm512_fmadd_ps(vec0, vec0, _mm512_mul_ps(vec1, vec1))) *
+                                  (1.f / ANCHO_CABEZA) +
+                              1e-6f);
+  v16 inv_rms_v = repite16(inv_rms);
+  vec0 = _mm512_mul_ps(vec0, inv_rms_v);
+  vec1 = _mm512_mul_ps(vec1, inv_rms_v);
+  escribe32_bf(salida, _mm512_fmsub_ps(vec0, giro_c, _mm512_mul_ps(vec1, giro_s)),
+               _mm512_fmadd_ps(vec0, giro_s, _mm512_mul_ps(vec1, giro_c)));
+  return inv_rms;
 }
 // Trenza filas de dos en dos sin paneles: X[n×ANCHO] -> [n/2 × ANCHO pares]. Hace dos filas
 EN_LINEA void trenza_dos_filas(const bf* filas, bf* salida) {
@@ -654,7 +690,6 @@ struct Hilo {
         pesos + TABLA.tensores[TABLA.entrada].inicio + (size_t)NUM_RASGOS * ANCHO;
     const float* emb_clase = pesos + TABLA.tensores[TABLA.emb_clase].inicio;
     const float* emb_nota = pesos + TABLA.tensores[TABLA.emb_nota].inicio;
-    const v16 frecuencias = _mm512_load_ps(FIJOS.frecuencias);
     int siguiente = 0;  // primera ficha sin rellenar
     auto vacia = [&](int ficha) {
       memset(rasgos + (size_t)ficha * NUM_RASGOS, 0, NUM_RASGOS * 2);
@@ -681,18 +716,7 @@ struct Hilo {
                             (y - y_ant) * 4,
                             x - d.inicio_trazo[k][0],
                             y - d.inicio_trazo[k][1]};
-        // de cada medida, 8 senos y 8 cosenos; se hacen de dos en dos medidas
-        for (int g = 0; g < 3; g++) {
-          v16 dos_medidas =
-              _mm512_insertf32x8(repite16(medidas[2 * g]), _mm256_set1_ps(medidas[2 * g + 1]), 1);
-          v16 angulos = _mm512_mul_ps(frecuencias, dos_medidas), seno, coseno;
-          seno_coseno(angulos, seno, coseno);
-          const v16 escala = repite16(ESCALA_ENTRADA);
-          seno = _mm512_mul_ps(seno, escala);
-          coseno = _mm512_mul_ps(coseno, escala);
-          escribe32_bf(fila + 32 * g, _mm512_shuffle_f32x4(seno, coseno, 0x44),
-                       _mm512_shuffle_f32x4(seno, coseno, 0xee));
-        }
+        rasgos_ficha(medidas, fila);
       }
       siguiente += d.n_fichas;
       if (d.n_fichas & 1) vacia(siguiente++);
@@ -746,18 +770,9 @@ struct Hilo {
           for (int es_clave = 0; es_clave < 2; es_clave++)
             for (int cabeza = 0; cabeza < NUM_CABEZAS; cabeza++) {
               const float* vec = fila_qkv + es_clave * ANCHO + 32 * cabeza;
-              v16 vec0 = lee16(vec), vec1 = lee16(vec + 16);  // las dos mitades del vector
-              float inv_rms =
-                  1.f / sqrtf(suma16(_mm512_fmadd_ps(vec0, vec0, _mm512_mul_ps(vec1, vec1))) *
-                                  (1.f / ANCHO_CABEZA) +
-                              1e-6f);
-              escala[es_clave * NUM_CABEZAS + cabeza] = inv_rms;
-              v16 inv_rms_v = repite16(inv_rms);
-              vec0 = _mm512_mul_ps(vec0, inv_rms_v);
-              vec1 = _mm512_mul_ps(vec1, inv_rms_v);
-              escribe32_bf((es_clave ? clave[capa] : consulta[capa]) + ficha * ANCHO + 32 * cabeza,
-                           _mm512_fmsub_ps(vec0, giro_c, _mm512_mul_ps(vec1, giro_s)),
-                           _mm512_fmadd_ps(vec0, giro_s, _mm512_mul_ps(vec1, giro_c)));
+              bf* salida = (es_clave ? clave[capa] : consulta[capa]) + ficha * ANCHO + 32 * cabeza;
+              escala[es_clave * NUM_CABEZAS + cabeza] =
+                  normaliza_y_gira(vec, giro_c, giro_s, salida);
             }
           floats_a_bf(fila_qkv + 2 * ANCHO, valor[capa] + ficha * ANCHO, ANCHO);
         }
@@ -826,10 +841,30 @@ struct Hilo {
   }
 
   // ===== cabezas y pérdida =====
+  // Freno de lo practicado con premio: una decisión deja de empujar en cuanto ya es un 25 % más
+  // probable que cuando se tomó, si era de las que hay que repetir, o un 25 % menos, si era de las
+  // que hay que evitar. Sin él, el castigo no tiene fondo. Las demás empujan, como en PPO, por lo
+  // que se ha multiplicado su probabilidad, aquí con 2 de tope. Devuelve el peso ya cambiado
+  static constexpr float MARGEN_FRENO = .25f;
+  static float frena(float peso, float log_prob, float log_prob_antes, Perdidas& cuentas) {
+    const float razon = expf(std::min(log_prob - log_prob_antes, 1.f));
+    cuentas.decisiones++;
+    if ((peso > 0 && razon > 1 + MARGEN_FRENO) || (peso < 0 && razon < 1 - MARGEN_FRENO)) {
+      cuentas.frenadas++;
+      return 0;
+    }
+    return peso * std::min(razon, 2.f);
+  }
   // Entropía cruzada de 256 opciones; logits pasa a ser escala·(p - objetivo). En `acierta`, si
-  // se pide, dice si la opción más probable era la buena
+  // se pide, dice si la opción más probable era la buena. Lo practicado trae además su temperatura
+  // y, si hay freno, la log-probabilidad de antes y dónde llevar la cuenta
   EN_LINEA float entropia_cruzada(float* logits, int objetivo, float escala,
-                                  bool* acierta = nullptr) {
+                                  bool* acierta = nullptr, float inv_temperatura = 1,
+                                  const float* log_prob_antes = nullptr,
+                                  Perdidas* cuentas = nullptr) {
+    if (inv_temperatura != 1)
+      for (int j = 0; j < 256; j += 16)
+        escribe16(logits + j, _mm512_mul_ps(lee16(logits + j), repite16(inv_temperatura)));
     v16 maximo_v = lee16(logits);
     for (int j = 16; j < 256; j += 16) maximo_v = _mm512_max_ps(maximo_v, lee16(logits + j));
     const float maximo = _mm512_reduce_max_ps(maximo_v);
@@ -852,6 +887,8 @@ struct Hilo {
       escribe16(logits + j, e);
     }
     const float suma = suma16(suma_v);
+    if (log_prob_antes)
+      escala = frena(escala, logit_objetivo - maximo - logf(suma), *log_prob_antes, *cuentas);
     v16 factor = repite16(escala / suma);
     for (int j = 0; j < 256; j += 16)
       escribe16(logits + j, _mm512_mul_ps(lee16(logits + j), factor));
@@ -930,17 +967,21 @@ struct Hilo {
           v16 suma = cero16();
           for (int j = 0; j < ANCHO; j += 16)
             suma = _mm512_fmadd_ps(lee16(est + j), lee16(peso_pluma + opcion * ANCHO + j), suma);
-          logits[opcion] = suma16(suma) + sesgo_pluma[opcion];
+          logits[opcion] = (suma16(suma) + sesgo_pluma[opcion]) * d.inv_temperatura;
         }
         float maximo = std::max(logits[0], std::max(logits[1], logits[2])), expo[3], suma_e = 0;
         for (int opcion = 0; opcion < 3; opcion++)
           suma_e += expo[opcion] = expf(logits[opcion] - maximo);
         int objetivo = d.obj_pluma[k];
-        perdidas.pluma += logf(suma_e) + maximo - logits[objetivo];
+        const float perdida = logf(suma_e) + maximo - logits[objetivo];
+        const float peso_ficha =
+            d.log_prob_antes ? frena(d.peso, -perdida, d.log_prob_antes[k][0], perdidas) : d.peso;
+        perdidas.pluma += perdida;
         if (atras) {
           float* d_est = d_flujo + (size_t)ficha * ANCHO;
           for (int opcion = 0; opcion < 3; opcion++) {
-            float d_logit = (expo[opcion] / suma_e - (opcion == objetivo)) * escala;
+            float d_logit = (expo[opcion] / suma_e - (opcion == objetivo)) * escala * peso_ficha *
+                            d.inv_temperatura;
             g_sesgo_pluma[opcion] += d_logit;
             v16 d_logit_v = repite16(d_logit);
             for (int j = 0; j < ANCHO; j += 16) {
@@ -1057,6 +1098,9 @@ struct Hilo {
     alignas(64) float d_rel[ANCHO_RELATIVA + 16];
     // de cada ficha del bloque: el punto que hay que adivinar, el actual y qué hará la pluma
     int obj_x[32], obj_y[32], actual_x[32], actual_y[32], obj_pluma[32];
+    // y de su dibujo: cuánto empuja, a qué temperatura y lo probable que era cada decisión
+    float escala_xy[32], inv_temperatura[32];
+    const float* log_prob_antes[32];
     for (int tanda = 0; tanda < n_xy; tanda += TANDA) {
       int en_tanda = std::min(TANDA, n_xy - tanda), filas_tanda = (en_tanda + 31) & ~31;
       for (int bloque = 0; bloque < filas_tanda; bloque += 32) {
@@ -1081,15 +1125,19 @@ struct Hilo {
           obj_y[r] = d.obj_xy[k][1];
           actual_x[r] = std::clamp((int)d.xy[k][0], 0, 255);
           actual_y[r] = std::clamp((int)d.xy[k][1], 0, 255);
+          escala_xy[r] = escala * d.peso * d.inv_temperatura;
+          inv_temperatura[r] = d.inv_temperatura;
+          log_prob_antes[r] = d.log_prob_antes ? d.log_prob_antes[k] : nullptr;
           const float* est = estado + (size_t)ficha * ANCHO;
           const float* de_pluma = emb_pluma + obj_pluma[r] * ANCHO;
           for (int j = 0; j < ANCHO; j += 16)
             escribe16(estado_x + r * ANCHO + j, _mm512_add_ps(lee16(est + j), lee16(de_pluma + j)));
         }
         // Una coordenada del bloque: logits absolutos más relativos y, de vuelta, sus derivadas en
-        // bf16 (d_abs y d_relativa) y los gradientes de los sesgos. Los índices son de TABLA
+        // bf16 (d_abs y d_relativa) y los gradientes de los sesgos. Los índices son de TABLA.
+        // decision: 1 para x y 2 para y, su puesto en Dibujo::log_prob_antes
         auto coordenada = [&](const bf* estado_bf, int abs_peso, int abs_sesgo, int rel_peso,
-                              int rel_sesgo, const int* objetivo, const int* actual,
+                              int rel_sesgo, int decision, const int* objetivo, const int* actual,
                               double& perdida, bf* d_abs, bf* d_relativa) {
           mm(estado_bf, ANCHO, paquetes.matriz[abs_peso].ida, ANCHO * 16, tmp0, NUM_PIXELES, 32,
              ANCHO, NUM_PIXELES, false);
@@ -1106,7 +1154,9 @@ struct Hilo {
             float* logits = tmp0 + r * NUM_PIXELES;
             suma_relativa(logits, peso(abs_sesgo), logits_rel + r * ANCHO_RELATIVA, peso(rel_sesgo),
                           actual[r]);
-            perdida += entropia_cruzada(logits, objetivo[r], escala);
+            perdida += entropia_cruzada(
+                logits, objetivo[r], escala_xy[r], nullptr, inv_temperatura[r],
+                log_prob_antes[r] ? log_prob_antes[r] + decision : nullptr, &perdidas);
             if (atras) {
               reparte_relativa(logits, grad_de(abs_sesgo), d_rel, grad_de(rel_sesgo), actual[r]);
               floats_a_bf(logits, d_abs + r * NUM_PIXELES, NUM_PIXELES);
@@ -1116,7 +1166,7 @@ struct Hilo {
         };
         floats_a_bf(estado_x, estado_x_bf, 32 * ANCHO);
         coordenada(estado_x_bf, TABLA.x_abs_peso, TABLA.x_abs_sesgo, TABLA.x_rel_peso,
-                   TABLA.x_rel_sesgo, obj_x, actual_x, perdidas.x, d_abs_x, d_rel_x);
+                   TABLA.x_rel_sesgo, 1, obj_x, actual_x, perdidas.x, d_abs_x, d_rel_x);
         for (int r = 0; r < 32; r++) {
           if (r >= en_bloque) {
             memset(interior + r * ANCHO, 0, ANCHO * 2);
@@ -1135,7 +1185,7 @@ struct Hilo {
            ANCHO, ANCHO, true);
         floats_a_bf(estado_y, estado_y_bf, 32 * ANCHO);
         coordenada(estado_y_bf, TABLA.y_abs_peso, TABLA.y_abs_sesgo, TABLA.y_rel_peso,
-                   TABLA.y_rel_sesgo, obj_y, actual_y, perdidas.y, d_abs_y, d_rel_y);
+                   TABLA.y_rel_sesgo, 2, obj_y, actual_y, perdidas.y, d_abs_y, d_rel_y);
         if (!atras) continue;
         // vuelta: d_estado empieza siendo la de estado_y y acaba siendo la de estado_x
         mm(d_abs_y, NUM_PIXELES, paquetes.matriz[TABLA.y_abs_peso].vuelta, NUM_PIXELES * 16,

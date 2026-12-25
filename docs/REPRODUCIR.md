@@ -78,10 +78,12 @@ for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.c
 # La que dibuja: 25.600 dibujos (alrededor de un minuto con cuatro núcleos)
 mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
-for i in 0 1 2 3; do cmp ex$i.json ../dibujo/registros/noche/examen/ex$i.json; done   # no dice nada: son iguales
+for i in 0 1 2 3; do cmp ex$i.json ../resultados/primer-intento/examen/ex$i.json; done   # no dice nada: son iguales
 
-# El juez de fotos, otra red que solo ve el dibujo acabado: cuántos reconoce, elija como elija (medio minuto, con numpy y un compilador de C).
-# docs/resultados/la-que-dibuja.md se midió con PyTorch en 16 bits; aquí, con 32, cambian una o dos fotos por fila: 82,2 en vez de 82 con 32 intentos, 80,0 en vez de 80,1 en los de las personas.
+# La prueba con la que se cambió de red: las cuentas, los votos y los márgenes, desde lo guardado. Con --juez numpy, el juez de fotos vuelve a mirar cada dibujo (hacen falta numpy y un compilador de C)
+python3 ../resultados/primer-intento/programas/prueba.py --juez numpy
+
+# Cuántos dibujos de la segunda red reconoce ese mismo juez, elija como elija (medio minuto)
 python3 ../dibujo/fuente/datos/respaldo/juez_np.py
 ```
 
@@ -113,6 +115,6 @@ cd entrenamiento/nuevared && tren/corre.sh && junta/corre.sh && ./todo.sh   # y 
 
 La tercera red del ensayo, con memoria larga y sin averías, sigue desde donde se separan las dos primeras: `./corre_m.sh` escribe `m.bin`.
 
-**La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh e256x6 256 6`; el de la primera red, con `192 6`) y entrenar: 3 horas y 27 minutos en tres etapas, con otra red que pone nota entre medias. `motor/exporta.py` redondea los pesos para la página. Las órdenes, una a una y con sus semillas, en [`dibujo/fuente/noche/LEEME.md`](../dibujo/fuente/noche/LEEME.md). Los 39.552 dibujos con las notas de los revisores están en `dibujo/registros/noche/valoraciones.json.gz`, así que no hay que volver a pedirlas. De la red que pone nota se incluye la última versión (`noche/m4.bin`, y `noche/puntua.py` para probarla en un minuto); las de antes hay que volver a entrenarlas.
+**La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh e256x6 256 6`; el de la primera red, con `192 6`) y entrenar la segunda red: 3 horas y 27 minutos en tres etapas, con otra red que pone nota entre medias. `motor/exporta.py` redondea los pesos para la página. Las órdenes, una a una y con sus semillas, en [`dibujo/fuente/noche/LEEME.md`](../dibujo/fuente/noche/LEEME.md). Los 39.552 dibujos con las notas de los revisores están en `dibujo/registros/noche/valoraciones.json.gz`, así que no hay que volver a pedirlas. La de ahora sale de la segunda, practicando con premio dos horas y media más: las órdenes y lo que no se puede repetir desde aquí, en [`dibujo/fuente/premio/LEEME.md`](../dibujo/fuente/premio/LEEME.md). De la red que pone nota se incluye la última de aquella noche (`noche/m4.bin`, y `noche/puntua.py` para probarla en un minuto). Las de antes hay que volver a entrenarlas, y también las que pusieron nota al final de la práctica con premio.
 
-La prueba a ciegas contra la primera red se cuenta otra vez, y se dibuja otra vez, con las órdenes de [`resultados/a-ciegas/`](../resultados/a-ciegas/LEEME.md). El examen de la primera red también sale igual, con su propio motor: [`dibujo/registros/primera-red/`](../dibujo/registros/primera-red/LEEME.md).
+La prueba con la que se cambió de red se repite entera, menos los votos, con las órdenes de [`resultados/primer-intento/`](../resultados/primer-intento/programas/ORDENES.md). La prueba a ciegas de la segunda red contra la primera se cuenta otra vez, y se dibuja otra vez, con las órdenes de [`resultados/a-ciegas/`](../resultados/a-ciegas/LEEME.md). Los exámenes de las dos redes de antes también salen iguales: [`dibujo/registros/primera-red/`](../dibujo/registros/primera-red/LEEME.md), con su propio motor, y [`dibujo/registros/segunda-red/`](../dibujo/registros/segunda-red/LEEME.md).

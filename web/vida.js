@@ -143,9 +143,10 @@
       uint v = max(mio, vecina > 0u ? vecina - 1u : 0u);
       // y en cada paso le queda uno menos. A cero, duerme
       o = uvec4(v > 0u ? v - 1u : 0u);`;
-    const RELOJ_GLSL = `uniform sampler2D x0,a0;uniform highp usampler2D gen,reloj;uniform int paso;uniform uint vigilia;out uvec4 o;
+    const RELOJ_GLSL = `uniform sampler2D x0,a0;uniform highp usampler2D gen,reloj;uniform int paso;uniform uint vigilia;uniform bool golpe;out uvec4 o;
 void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(reloj,0);uvec4 ge=texelFetch(gen,c,0);bool nace=int(ge.g)>0&&int(ge.g)==paso;float luz=texelFetch(x0,c,0).r,antes=texelFetch(a0,c,0).r;uint vecina=0u;
  for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ivec2 q=c+ivec2(i,j);if(q.x<0||q.y<0||q.x>=t.x||q.y>=t.y||texelFetch(gen,q,0).b!=ge.b)continue;vecina=max(vecina,texelFetch(reloj,q,0).r);}
+if(golpe&&abs(luz-antes)<=${SALTO}){o=uvec4(texelFetch(reloj,c,0).r);return;}
 ${RELOJ}
 }`;
     const PASO_GLSL = `${ENTRA}uniform sampler2D sesgo;uniform highp usampler2D gen,reloj;uniform uint vigilia;uniform int paso;uniform uint azar;uniform float corte;${SALIDA}
@@ -969,8 +970,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       nota(ib, ia);
     };
     // el reloj de cada célula: compara la luz que tiene con la que tenía
-    const nota = (ahora, antes) => {
+    const nota = (ahora, antes, golpe = 0) => {
       gl.useProgram(pReloj.p);
+      gl.uniform1i(pReloj.u.golpe, golpe);
       liga(pReloj, 'x0', 0, est[ahora].t[0]);
       liga(pReloj, 'a0', 1, est[antes].t[0]);
       liga(pReloj, 'gen', 5, tGen);
@@ -1013,7 +1015,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           if (k === 'a') ia = u;
           else ib = u;
         }
-        nota(ib, sana);
+        nota(ib, sana, 1);
         desde = -1;
         tanda++;
       }
@@ -2396,7 +2398,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
               if (v || SANA[i]) u++;
             }
             const q = n / u;
-            if (q > 0.8 || m[1] > 140) this.sabe = true;
+            if (q > 0.8 || m[1] > 96) this.sabe = true;
             return this.sabe ? q : null;
           },
           t: null,

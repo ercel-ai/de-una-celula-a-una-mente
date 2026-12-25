@@ -13,7 +13,7 @@ import sys
 
 import numpy as np
 
-from comun import AQUI, ENTRENAMIENTO, RED, UMBRALES, Apaga
+from comun import AQUI, BASTA_UNO, ENTRENAMIENTO, RED, UMBRALES, Apaga
 from mira import carga_pesos
 
 OTRA_VEZ = ENTRENAMIENTO.parent / "resultados" / "desde-cero"
@@ -50,6 +50,8 @@ def busca_el_freno(red, formas):
         entera=round(float(entera[:, 0].mean()), 3),
         sin_el=round(float(parecidos[peor]), 3),
         sin_el_segundo=round(float(np.sort(parecidos)[1]), 3),
+        # sin el que deja en blanco a la de la página, el 6.204, esté donde esté el peor de esta
+        sin_el_de_la_pagina=round(float(parecidos[UMBRALES.index(BASTA_UNO)]), 3),
     )
 
 

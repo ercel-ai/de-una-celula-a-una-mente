@@ -25,7 +25,10 @@ const segundaMedida = [
     ],
     `La que caza, sin la regla de no repetir situación: ${sinNoRepetir.sin} de 160 en vez de ${sinNoRepetir.con}. ${sinNoRepetir.nota}`,
     `La que anda, ${otra.cuerpo.que}.`,
-    ['La que dibuja.', ...corta(otra.dibujo.que, 'Con memoria', 'De la primera red')],
+    [
+      'La que dibuja.',
+      ...corta(otra.dibujo.que, 'Con la segunda red', 'Con memoria', 'De la primera red'),
+    ],
   ]),
   `La que caza, ${futuros.que.toLowerCase()}:`,
   tabla(

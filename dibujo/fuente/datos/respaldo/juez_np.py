@@ -188,13 +188,13 @@ def cuenta_terminar(dibujos_del_examen):
         print(f"  {intentos:2} intentos: {aciertos.sum()} de {len(clases)}, {tanto(aciertos)}")
 
     print("TERMINAR. 1.024 dibujos de personas a los que se les deja la primera cuarta parte.")
-    print("La red de ahora, como elige la página: con su nota y su búsqueda.")
+    print("La segunda red, como elige la página: con su nota y su búsqueda.")
     con_nota = {}
     for cual, intentos in enumerate(INTENTOS):
         con_nota[intentos] = reconoce([caso["b"] + caso["o"][cual][2] for caso in pagina], clases)
         dice(intentos, con_nota[intentos])
     print(
-        "La red de ahora, como elegía la primera: "
+        "La segunda red, como elegía la primera: "
         "intentos enteros y el que mejor reconoce al releerlo."
     )
     releidos = {}
@@ -215,9 +215,9 @@ def cuenta_a_ciegas():
     nombres = nombres_de_las_clases()
     aciertos = {}
     for prueba, que in (
-        ("vv", "red y regla de antes"),
-        ("nv", "red de ahora, regla de antes"),
-        ("nn", "red y regla de ahora"),
+        ("vv", "primera red y su regla"),
+        ("nv", "segunda red, regla de antes"),
+        ("nn", "segunda red y su regla"),
     ):
         casos = abre(RAIZ, "resultados", "a-ciegas", "resultado", f"{prueba}.json")
         clases = np.array([nombres.index(caso["c"]) for caso in casos])
@@ -232,8 +232,8 @@ def cuenta_a_ciegas():
         )
     ahora, antes = aciertos["nn"], aciertos["vv"]
     print(
-        f"  emparejados: solo la de ahora {(ahora & ~antes).sum()}, "
-        f"solo la de antes {(antes & ~ahora).sum()}"
+        f"  emparejados: solo la segunda {(ahora & ~antes).sum()}, "
+        f"solo la primera {(antes & ~ahora).sum()}"
     )
 
 

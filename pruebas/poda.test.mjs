@@ -19,6 +19,7 @@ const SIGUE_ESCRIBIENDO = 0.74;
 const examen = json(`${DIR}/examen.json`);
 const frenos = json(`${DIR}/frenos.json`);
 const neuronas = json(`${DIR}/neurona.json`);
+const pocoAPoco = json(`${DIR}/poco-a-poco.json`);
 const despues = json(`${DIR}/despues.json`);
 const nota = texto(`${DIR}/LEEME.md`);
 const es = (x, n = 2) => x.toFixed(n).replace('.', ',').replace('-', '−');
@@ -66,7 +67,7 @@ test('poda: cada uno de los 8.832 números de «ercel» se apagó una vez, y baj
     );
 });
 
-test('poda: los que se apagan a la vez en la obra son los de la lista y los de otras formas', () => {
+test('poda: los que se apagan a la vez en la obra son los de la lista, y ninguno de otras formas', () => {
   const ventana = {};
   vm.runInNewContext(texto('web/uno.js'), { window: ventana });
   assert.equal(ventana.UNO.uno, uno.uno);
@@ -88,13 +89,13 @@ test('poda: los que se apagan a la vez en la obra son los de la lista y los de o
     ...formas.flatMap((f) =>
       Array.from(
         { length: GENES },
-        (_, i) => +(!ERCL.includes(f) || enLista.has(COMUNES + f * GENES + i)),
+        (_, i) => +(ERCL.includes(f) && enLista.has(COMUNES + f * GENES + i)),
       ),
     ),
   ]);
   assert.equal(
     seApagan.reduce((a, b) => a + b),
-    uno.sobran,
+    sobran.length,
   );
   assert.equal(uno.deOtras, DE_LA_PAGINA - unoAUno.length);
   assert.equal(uno.sobran, sobran.length + uno.deOtras);
@@ -105,11 +106,17 @@ test('poda: la página y la nota llevan el examen y los frenos medidos', () => {
   for (const [i, freno] of plano(uno.otras).entries())
     for (const [dato, valor] of Object.entries(freno))
       assert.equal(valor, frenos[i][dato], `${freno.que}: ${dato}`);
-  for (const x of [examen.entera_ercl, examen.sin_sobrantes_ercl, examen.sin_uno_ercl])
-    assert.match(
-      nota,
-      new RegExp(`\\| ${es(x.parecido)} \\| ${es(x.peor)} \\| ${x.se_leen} \\| ${x.en_blanco} \\|`),
-    );
+  assert.ok(
+    nota.includes('\n| | Parecido medio | La peor letra | Se reconocen, de 256 | En blanco |\n'),
+  );
+  for (const [fila, x] of [
+    ['Con todos', examen.entera_ercl],
+    ['Sin los 3.095 de `sobran.txt`', examen.sin_sobrantes_ercl],
+    ['Sin el 6.204', examen.sin_uno_ercl],
+  ]) {
+    const cifras = `${es(x.parecido)} | ${es(x.peor)} | ${x.se_leen} | ${x.en_blanco}`;
+    assert.ok(nota.includes(`| ${fila} | ${cifras} |`), `falta en la nota: ${fila}`);
+  }
   for (const x of [
     `se queda en ${es(examen.al_azar.parecido)}`,
     `${uno.duelen} bajan el parecido`,
@@ -141,6 +148,21 @@ test('poda: la página y la nota llevan el examen y los frenos medidos', () => {
     ];
     assert.ok(nota.includes(`| ${fila.join(' | ')} |`), `falta en la nota: ${fila.join(' | ')}`);
   }
+});
+
+test('poda: ese número le empezó a hacer falta poco a poco, y la nota lleva cada momento', () => {
+  for (const { vuelta, con, sin } of pocoAPoco) {
+    const fila = `| ${miles(vuelta)} | ${es(con.parecido)} | ${es(sin.parecido)} | ${sin.en_blanco} de ${sin.de} |`;
+    assert.ok(nota.includes(fila), `falta en la nota: ${fila}`);
+    // con ocho veces cada letra, en frenos.json, sale lo mismo o casi
+    const freno = frenos.find((f) => f.que.endsWith(`en la vuelta ${vuelta}`));
+    assert.ok(Math.abs(freno.entera - con.parecido) < 0.02);
+  }
+  const pierde = pocoAPoco.map(({ con, sin }) => 1 - sin.parecido / con.parecido);
+  const [en3000, en5000, en8000] = [3000, 5000, 8000].map(
+    (vuelta) => pierde[pocoAPoco.findIndex((x) => x.vuelta === vuelta)],
+  );
+  assert.ok(en3000 < 0.05 && en5000 > 0.1 && en5000 < 0.25 && en8000 > 0.95);
 });
 
 test('poda: lo que se midió después dice lo que cuenta la nota', () => {

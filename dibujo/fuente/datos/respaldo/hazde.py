@@ -11,8 +11,9 @@ Lee y deja, donde se lance:
     aprende.json       de aprende_crudo.json, de aprende.js, y elige48.json, de elige48.js, si están
 Las cifras salen de los resultados, menos tres escritas a mano en el texto del juez: 89,6
 (registros/juez/juez_np.txt) y 309 de 380 (resultados/a-ciegas/resultado/despues.txt).
-d_practica.json no sale de aquí: está escrito a mano con las cifras de resultados/a-ciegas y de
-registros/noche/a-ciegas; las cuenta otra vez pruebas/dibujo.test.mjs.
+d_practica.json y d_premio.json no salen de aquí: están escritos a mano con las cifras de
+resultados/a-ciegas y registros/noche/a-ciegas, el primero, y de resultados/primer-intento, el otro.
+Las cuentan otra vez las pruebas del repositorio.
 """
 
 import json
@@ -70,8 +71,8 @@ def memoria():
             unidad="millones de multiplicaciones por dibujo",
         ),
         nota="El procesador hace en los dos casos parecidas multiplicaciones por segundo; sin la memoria, cada dibujo necesita muchas más. Los dibujos salen idénticos, bit a "
-        "bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido en un núcleo de "
-        "servidor a 2,1 GHz con el mismo motor que usa esta página, 24 dibujos a la vez.",
+        "bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido con la segunda red, en un "
+        "núcleo de servidor a 2,1 GHz y con el mismo motor que usa esta página, 24 dibujos a la vez.",
     )
 
 
