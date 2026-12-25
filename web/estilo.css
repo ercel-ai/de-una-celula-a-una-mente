@@ -125,6 +125,8 @@ main {
 [data-fase='curada'] #voz [data-de='curada'],
 [data-fase='casi'] #voz [data-de='casi'],
 [data-fase='parte'] #voz [data-de='parte'],
+[data-fase='gastada'] #voz [data-de='gastada'],
+[data-fase='otra'] #voz [data-de='otra'],
 [data-fase='sin'] #voz [data-de='sin'],
 [data-fase='con'] #voz [data-de='con'],
 [data-fase='duo'] #voz [data-de='duo'],
@@ -595,6 +597,8 @@ html:not([data-acto='crece']) header {
 [data-fase='curada'] #voz [data-de='curada'] .pal > *,
 [data-fase='casi'] #voz [data-de='casi'] .pal > *,
 [data-fase='parte'] #voz [data-de='parte'] .pal > *,
+[data-fase='gastada'] #voz [data-de='gastada'] .pal > *,
+[data-fase='otra'] #voz [data-de='otra'] .pal > *,
 [data-fase='sin'] #voz [data-de='sin'] .pal > *,
 [data-fase='con'] #voz [data-de='con'] .pal > *,
 [data-fase='duo'] #voz [data-de='duo'] .pal > *,
@@ -1053,6 +1057,10 @@ h1 .rot {
     left: 21px;
   }
 }
+.en-carrera[data-acto='cuerpo']:not(.hoja) #quita {
+  opacity: 0;
+  pointer-events: none;
+}
 .con-panel #quita,
 .juega-regla[data-acto='decide'] #quita {
   visibility: hidden;
@@ -1282,6 +1290,7 @@ html[data-acto='dibujo']:not(.hoja):has(#pz-dibujo.ve) #papel {
 }
 html.hoja[data-escena='adivina'] #papel,
 html.hoja[data-escena='antes'] #papel,
+html.hoja[data-escena='repite'] #papel,
 html.hoja[data-escena='google'] #papel,
 html.hoja[data-escena='vivo-dibujo'] #papel,
 html.hoja[data-escena='hecha-dibujo'] #papel,
@@ -1326,6 +1335,31 @@ html.hoja[data-escena='juez'] #papel {
   color: #f0935f;
 }
 
+#fin-con {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  white-space: nowrap;
+  font-size: clamp(13px, 1.2vw, 20px);
+  line-height: 1.2;
+  font-weight: 500;
+  color: #c9e6ff;
+  text-shadow:
+    0 0 10px #05030f,
+    0 0 3px #05030f;
+}
+#fin-con.ve {
+  opacity: 1;
+}
+:root:not([data-acto='final']) #fin-con,
+.hoja #fin-con {
+  display: none;
+}
 #fin-uno {
   position: fixed;
   left: 0;

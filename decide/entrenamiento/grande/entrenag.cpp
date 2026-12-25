@@ -33,8 +33,7 @@
 // Cada vuelta: 256 partidas avanzan 16 movimientos, con la media móvil de la red; cada situación
 // jugada se guarda como ejemplo, y la red aprende de ejemplos recientes al azar. Hasta tener 15.000
 // solo juega; si los minutos se acaban antes, sigue hasta tenerlos y aprende una vuelta.
-#define ENTRENA
-#include "arbolg.h"
+#include "practica.h"
 #include "mundosg.h"
 #include <cmath>
 #include <chrono>
@@ -45,18 +44,6 @@
 #include <random>
 #include <vector>
 using namespace std;
-// red: la que aprende. media: su media móvil, la que juega y se guarda
-static RedG red, momento_1, momento_2, media;
-typedef ArbolG<40000, 1200> Busqueda;
-// Una posición jugada, de la que se aprende
-struct Pos {
-  int mapa, version;  // el mapa, y cuántas veces se había cambiado por otro
-  EstadoG s;
-  float politica[MAX_CAZADORAS * 7];  // la que se quiere, [cuerpo * 7 + jugada]
-  float confianza[MAX_CAZADORAS];     // cuánto fiarse de ella, por cuerpo
-  float queda;   // mientras se juega, el valor que le da el árbol; al acabar, turnos
-  bool exploro;  // se jugó algo que el árbol no prefería: lo que pasó después no cuenta
-};
 // Uno de los mundos en que se practica, con todo lo suyo
 struct Mundos {
   MundoG m;
@@ -88,8 +75,6 @@ int main(int argc, char** argv) {
   // ---------- pesos al azar ----------
   mt19937 generador(getenv("SEMILLA") ? atoi(getenv("SEMILLA")) : 1);
   normal_distribution<float> normal;
-  float *pesos = (float*)&red, *m1 = (float*)&momento_1, *m2 = (float*)&momento_2,
-        *pesos_media = (float*)&media;
   auto sortea = [&](float* donde, int n, float desviacion) {
     for (int i = 0; i < n; i++) donde[i] = normal(generador) * desviacion;
   };
@@ -163,18 +148,14 @@ int main(int argc, char** argv) {
     }
   } else if (strcmp(fichero_entrada, "-"))
     return fprintf(stderr, "no se puede abrir %s\n", fichero_entrada), 1;
-  // qué números de la red son los tirones: las tablas de la política, de W_tiron a tiron_propio
-  const int primer_tiron = (float*)&red.W_tiron - (float*)&red,
-            fin_tirones = (float*)&red.W_destino - (float*)&red;
 
   // ---------- mapas, partidas y ejemplos ----------
   const int N_MAPAS = del_entorno("NM", 900);
-  constexpr int MAX_EJEMPLOS = 1 << 19, N_PARTIDAS = 256;
+  constexpr int N_PARTIDAS = 256;
   vector<unique_ptr<Mundos>> mapas(N_MAPAS);
   vector<int> version(N_MAPAS, 0);  // sube cada vez que un mapa se cambia por otro
   vector<int> en_uso(N_MAPAS, 0);
-  vector<Pos> ejemplos(MAX_EJEMPLOS);  // al llenarse, los nuevos pisan los más viejos
-  size_t siguiente_ejemplo = 0, n_ejemplos = 0;
+  Ejemplos ejemplos;
   struct Partida {
     int mapa, turnos, tope;  // los turnos que lleva y a los que se deja
     EstadoG s;
@@ -262,7 +243,7 @@ int main(int argc, char** argv) {
   const char* fotos = getenv("FOTOS");
   double siguiente_foto = del_entorno("CADA", 10);  // en minutos
 
-  while (segundos() < minutos * 60 || n_ejemplos < 15000) {
+  while (segundos() < minutos * 60 || ejemplos.cuantos < 15000) {
     double empieza_a_jugar = cronometro();
     // ---------- jugar ----------
     // mapas nuevos, en lugar de los que no se usan
@@ -392,34 +373,9 @@ int main(int argc, char** argv) {
             partida.s.cazadora[i] = arbol.a[x.h0 + elegida].cazadora[i];
         } else
           for (int i = 0; i < cuerpos; i++) {  // de una en una, bajando por el árbol
-            int desde = cuerpos > 1 ? partida.s.cazadora[i] : partida.s.presa, elegida = -1;
-            float peso[7], suma = 0;
-            if (k >= 0 && arbol.a[k].h0 >= 0)
-              for (int c = 0; c < arbol.a[k].n_hijos; c++) {
-                float visitas = arbol.a[arbol.a[k].h0 + c].n;
-                suma += peso[c] = visitas > 0 ? powf(visitas, 1 / temperatura) : 0;
-              }
-            if (suma <= 0) {  // hasta aquí no llegó la búsqueda: lo que prefiere la red
-              float resto = azar.uniforme();
-              for (elegida = 0; elegida < m.n_vecinos[desde] - 1; elegida++) {
-                resto -= de_la_red[i][elegida];
-                if (resto < 0) break;
-              }
-              k = -1;
-            } else {
-              const NodoG& x = arbol.a[k];
-              float resto = azar.uniforme() * suma;
-              for (elegida = 0; elegida < x.n_hijos - 1; elegida++) {
-                resto -= peso[elegida];
-                if (resto < 0) break;
-              }
-              float mas_visitas = 0;
-              for (int c = 0; c < x.n_hijos; c++)
-                mas_visitas = max(mas_visitas, (float)arbol.a[x.h0 + c].n);
-              k = x.h0 + elegida;
-              if (arbol.a[k].n < .6f * mas_visitas && mas_visitas >= 8)
-                partida.jugado.back().exploro = true;
-            }
+            int desde = cuerpos > 1 ? partida.s.cazadora[i] : partida.s.presa;
+            int elegida = sortea_jugada(arbol, k, de_la_red[i], m.n_vecinos[desde], temperatura, 1,
+                                        azar, partida.jugado.back().exploro);
             if (cuerpos > 1)
               partida.s.cazadora[i] = m.vecinos[desde][elegida];
             else
@@ -430,26 +386,11 @@ int main(int argc, char** argv) {
         partida.s.tipo = tipo_siguiente(partida.s.tipo);
         partida.historia.mete(partida.s, n_cazadoras);
         // ---- si se acaba, cuánto quedaba en cada situación ----
-        // una mezcla de cómo acabó de verdad y de lo que pensó el árbol, hacia atrás
         bool con_caza = cazada(partida.s, n_cazadoras);
         bool se_acaba = con_caza || partida.turnos >= partida.tope;
         if (se_acaba) {
-          float valor = 1;
-          const float gam = LARGO.gam;
-          if (!con_caza) {
-            valor = partida.jugado.back().queda;
-            if (partida.jugado.back().s.tipo != 1) valor /= gam;
-          }
-          for (int i = (int)partida.jugado.size() - 1; i >= 0; i--) {
-            Pos& este = partida.jugado[i];
-            if (este.s.tipo != 1) valor *= gam;
-            if (este.exploro && !(con_caza && i == (int)partida.jugado.size() - 1))
-              valor = este.queda;
-            else
-              valor = .9f * valor + .1f * este.queda;
-            este.queda = arbol.turnos_de_valor(valor);
-            nuevos[hilo].push_back(este);
-          }
+          cuanto_quedaba(partida.jugado, con_caza, true, arbol);
+          nuevos[hilo].insert(nuevos[hilo].end(), partida.jugado.rbegin(), partida.jugado.rend());
           n_partidas++;
           if (partida.tope > 150) {
             int grande = m.N > 250;
@@ -473,32 +414,18 @@ int main(int argc, char** argv) {
       }
     }
     for (auto& de_un_hilo : nuevos)
-      for (auto& ejemplo : de_un_hilo) {
-        ejemplos[siguiente_ejemplo] = ejemplo;
-        siguiente_ejemplo = (siguiente_ejemplo + 1) % MAX_EJEMPLOS;
-        n_ejemplos = min(n_ejemplos + 1, (size_t)MAX_EJEMPLOS);
-      }
+      for (auto& ejemplo : de_un_hilo) ejemplos.mete(ejemplo);
     partidas += n_partidas;
     jugadas += n_jugadas;
     evaluaciones += n_evaluaciones;
     segundos_jugando += cronometro() - empieza_a_jugar;
     double empieza_a_aprender = cronometro();
-    if (n_ejemplos < 15000) continue;
+    if (ejemplos.cuantos < 15000) continue;
 
     // ---------- aprender ----------
-    // se eligen entre los últimos: al principio se olvida pronto, y luego cada vez menos
-    size_t ventana = min(n_ejemplos, (size_t)(120000 + .25 * jugadas));
     const int LOTE = 1024;
     for (int vez = 0; vez < PASOSV; vez++) {
-      vector<int> elegidos(LOTE);
-      for (auto& i : elegidos) {  // sin los de mapas que ya se han cambiado; -1, no lo encuentra
-        int intentos = 0;
-        do
-          i = (siguiente_ejemplo + MAX_EJEMPLOS - 1 - (((u64)generador() * ventana) >> 32)) %
-              MAX_EJEMPLOS;
-        while (ejemplos[i].version != version[ejemplos[i].mapa] && ++intentos < 1000);
-        if (ejemplos[i].version != version[ejemplos[i].mapa]) i = -1;
-      }
+      vector<int> elegidos = ejemplos.sortea(LOTE, jugadas, version, generador);
       double perdida_valor = 0, perdida_politica = 0, entropia = 0;
 #pragma omp parallel reduction(+ : perdida_valor, perdida_politica, entropia)
       {
@@ -508,7 +435,7 @@ int main(int argc, char** argv) {
         for (int i = 0; i < LOTE; i++) {
           if (elegidos[i] < 0) continue;
           Perdida perdida;
-          const Pos& ejemplo = ejemplos[elegidos[i]];
+          const Pos& ejemplo = ejemplos.todos[elegidos[i]];
           const Mundos& mapa = *mapas[ejemplo.mapa];
           aprendeR(red, mapa.m, mapa.repartidos, mapa.n_cazadoras, ejemplo.s, ejemplo.politica,
                    ejemplo.confianza, ejemplo.queda, .3f / LOTE,
@@ -524,45 +451,8 @@ int main(int argc, char** argv) {
       suma_perdida.entropia += entropia / LOTE;
       pasos_registro++;
       paso++;
-      // el ritmo sube en los 300 primeros pasos y luego baja, en forma de coseno, hasta el 6%
-      float ritmo = ritmo_inicial * min(1., paso / 300.) *
-                    (.06 + .94 * .5 * (1 + cos(3.14159 * min(1., segundos() / (minutos * 60)))));
-      // el gradiente de todos los hilos, sumado en el primero
-      double norma2 = 0;
-      float* suma_gradiente = (float*)gradientes[0];
-#pragma omp parallel for reduction(+ : norma2)
-      for (int i = 0; i < NPAR_G; i++) {
-        float suma = 0;
-        for (auto gradiente : gradientes) suma += ((float*)gradiente)[i];
-        suma_gradiente[i] = suma;
-        norma2 += (double)suma * suma;
-      }
-      // se recorta si es mayor que 1 o que el doble de lo que suele
-      static double norma_habitual = 0;
-      double norma = sqrt(norma2);
-      if (!isfinite(norma2)) {
-        puts("NaN");
-        return 1;
-      }
-      if (norma_habitual == 0) norma_habitual = norma;
-      float recorte = min({1., 1. / (norma + 1e-9), 2 * norma_habitual / (norma + 1e-9)});
-      norma_habitual += .02 * (min(norma, 3 * norma_habitual) - norma_habitual);
-      // Adam. Los momentos empiezan en cero: arranque_1 y _2 dicen qué parte llevan ya llena.
-      // memoria: cuánto conserva la media móvil de la red en cada paso
-      float arranque_1 = 1 - pow(.9, paso), arranque_2 = 1 - pow(.999, paso),
-            memoria = min(.998, (paso + 1.) / (paso + 10.));
-#pragma omp parallel for simd
-      for (int i = 0; i < NPAR_G; i++) {
-        float g = suma_gradiente[i] * recorte;
-        m1[i] = .9f * m1[i] + .1f * g;
-        m2[i] = .999f * m2[i] + .001f * g * g;
-        float cambio = m1[i] / arranque_1 / (sqrtf(m2[i] / arranque_2) + 1e-6f);
-        cambio = cambio > 2.f ? 2.f : cambio < -2.f ? -2.f : cambio;
-        // los tirones van casi siete veces más despacio
-        pesos[i] -= ritmo * (i >= primer_tiron && i < fin_tirones ? .15f : 1.f) *
-                    (cambio + 3e-4f * pesos[i]);
-        pesos_media[i] = memoria * pesos_media[i] + (1 - memoria) * pesos[i];
-      }
+      float ritmo = ritmo_del_paso(ritmo_inicial, paso, segundos() / (minutos * 60));
+      if (!da_un_paso(gradientes, paso, ritmo)) return 1;
     }
     segundos_aprendiendo += cronometro() - empieza_a_aprender;
 

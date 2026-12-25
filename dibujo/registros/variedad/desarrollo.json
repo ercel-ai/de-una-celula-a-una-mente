@@ -1,0 +1,47 @@
+{
+ "que": "1.024 comienzos de desarrollo, 16 intentos de cada uno; se calcula con fuente/practica/porcosa.py sobre lo que saca tanda.sh",
+ "redes": {
+  "la de antes": {
+   "variedad": 0.466,
+   "juez_de_practicar": 0.571,
+   "nota": 1.718,
+   "bicicleta_variedad": 0.5
+  },
+  "la de ahora": {
+   "variedad": 0.354,
+   "juez_de_practicar": 0.813,
+   "nota": 2.507,
+   "bicicleta_variedad": 0.26
+  },
+  "la de ahora a temperatura 1": {
+   "variedad": 0.431,
+   "juez_de_practicar": 0.747,
+   "nota": 2.28,
+   "bicicleta_variedad": 0.36
+  },
+  "variedad-1": {
+   "variedad": 0.409,
+   "juez_de_practicar": 0.783,
+   "nota": 2.375,
+   "bicicleta_variedad": 0.29
+  },
+  "variedad-2": {
+   "variedad": 0.418,
+   "juez_de_practicar": 0.789,
+   "nota": 2.3,
+   "bicicleta_variedad": 0.36
+  },
+  "variedad-3": {
+   "variedad": 0.425,
+   "juez_de_practicar": 0.818,
+   "nota": 2.369,
+   "bicicleta_variedad": 0.48
+  },
+  "variedad-4": {
+   "variedad": 0.427,
+   "juez_de_practicar": 0.826,
+   "nota": 2.408,
+   "bicicleta_variedad": 0.53
+  }
+ }
+}

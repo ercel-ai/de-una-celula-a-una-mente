@@ -11,9 +11,10 @@ import {
 } from './anda.mjs';
 import { caza } from './caza.mjs';
 import { AVISO, dos, entero, enumera, es, ganador, tabla } from './comun.mjs';
-import { aMedias, contra, contraLaDeAntes, juezAcierta, segunLosQueNombran } from './dibuja.mjs';
+import { aMedias, cosasComunes, recupera, segunLosQueNombran } from './dibuja.mjs';
 import { letras } from './escribe.mjs';
 import { cazan, letrasDeNuevo, otra, van } from './repetido.mjs';
+import { sueloRoto } from './suelo-roto.mjs';
 
 /**
  * Quién gana, según las dos cifras de la fila. Solo donde hay miles de casos y la distancia es
@@ -54,6 +55,7 @@ const escribe = medidas([
 ]);
 
 const { desmontada } = anda5;
+const { carrera, todoALaVez, enTres } = sueloRoto;
 const formula = montarse('pata-desmontada');
 const anda = medidas([
   [
@@ -85,34 +87,46 @@ const anda = medidas([
     `las marchas, ${sorteados.formulaConAzar}`,
     ganador(...sorteados.cuales, 'las marchas'),
   ],
+  [
+    'Llegar por suelo roto, en tres patas',
+    carrera.casos,
+    carrera.red,
+    `otra fórmula, ${carrera.formula}`,
+    ganador(...carrera.cual, 'la fórmula'),
+  ],
+  [
+    'Uno más difícil, con todas las patas',
+    todoALaVez.casos,
+    todoALaVez.red,
+    `la misma, ${todoALaVez.formula}`,
+    'la fórmula; con la regla escrita antes, empate',
+  ],
 ]);
 
+// lo dice el texto de abajo
+if (recupera[0] < 60 || recupera[0] > 66) throw new Error('ya no recupera casi dos tercios');
 const conGoogle = (que, x) => [que, x.casos, con(x.n, '%'), `sketch-rnn, ${con(x.s, '%')}`, x.gana];
-const { dif, ahora, antes } = contraLaDeAntes[1];
 const dibuja = medidas([
   [
     'Adivinar qué es, a medio dibujo',
     aMedias.casos,
     con(aMedias.red, '%'),
-    `buscar el más parecido entre un millón, ${con(aMedias.rival, '%')}`,
+    `buscar el más parecido, ${con(aMedias.rival, '%')}`,
     gana(aMedias.red, aMedias.rival, 'la búsqueda'),
   ],
   conGoogle(
     'Que se reconozca lo que termina, eligiendo entre 48 las dos',
     segunLosQueNombran('entre 48'),
   ),
+  conGoogle(
+    'Lo mismo, contra un solo intento suyo, su mejor modo',
+    segunLosQueNombran('contra su mejor modo'),
+  ),
+  conGoogle('Lo mismo, si elige la nuestra en las dos', segunLosQueNombran('elige la nuestra')),
   conGoogle('Lo mismo, con un intento cada una', segunLosQueNombran('un intento')),
-  conGoogle('Lo mismo, con un intento, según el juez de fotos', contra('nueva1', 'google1')),
-  [
-    'Practicar con premio: con un intento, según el juez de fotos',
-    1024,
-    con(ahora, '%'),
-    `antes de practicar, ${con(antes, '%')}`,
-    dif[1] > 0 ? 'la de ahora' : 'empate',
-  ],
 ]);
 
-const { red, regla, lista, enOtros, unPaso, enPagina, sola, grande, elMayor } = caza;
+const { red, regla, lista, enOtros, unPaso, enPagina, sola, grande, elMayor, presas } = caza;
 const cazar = medidas([
   [
     'Cazar a una presa perfecta, el doble de rápida',
@@ -150,7 +164,14 @@ const cazar = medidas([
     ganador(grande.red.cual, grande.regla.cual, 'la regla'),
   ],
   [
-    'Lo mismo, en uno todavía mayor',
+    'Allí, contra una presa entrenada para escaparse',
+    presas.red.de,
+    presas.red.gana,
+    `la regla, contra la suya, ${presas.regla.gana}`,
+    ganador(presas.red.cual, presas.regla.cual, 'la regla', caza.limitePresas),
+  ],
+  [
+    'La presa de siempre, en uno todavía mayor',
     elMayor.red.de,
     elMayor.red.gana,
     `la misma regla, ${elMayor.regla.gana}`,
@@ -161,7 +182,7 @@ const cazar = medidas([
 export default [
   '# Resultados',
   AVISO,
-  'Cuatro redes pequeñas, cada una contra lo mejor que supimos hacer sin ella, o sin alguna de sus partes. Las cifras salen de las medidas guardadas; lo demás, en los anexos.',
+  'Cuatro redes pequeñas, cada una contra lo mejor que supimos hacer sin ella, o sin alguna de sus partes.',
   tabla(
     ['', 'Qué hace', '¿Funciona?', '¿Gana a su rival?'],
     [
@@ -174,8 +195,8 @@ export default [
       [
         'Anda',
         'Mueve un cuerpo hecho de piezas',
-        'En llano, sí. En colinas casi se para uno de cada tres; en escalones, dos de cada cinco',
-        'No: dos marchas escritas a mano andan más deprisa',
+        'En llano, sí. En colinas casi se para uno de cada tres',
+        'No: dos marchas escritas a mano andan más deprisa. Por suelo roto y en tres patas, sí',
       ],
       [
         'Dibuja',
@@ -187,29 +208,29 @@ export default [
         'Caza',
         'Rodea con tres cuerpos a una presa más rápida',
         'Sí',
-        'A una buena regla a mano, sí. Con otra más lista empata en el examen y gana en otros mundos. Otra red, en un mundo mayor, gana; si crece un poco más, empata, y en el más grande pierde',
+        'A una buena regla a mano, sí. Con otra más lista empata. Otra red, en un mundo mayor, gana, y en el más grande pierde',
       ],
     ],
   ),
-  '«Empate» es que la diferencia puede ser azar: por la prueba de los signos o, en la que dibuja, por el margen del 95 %.',
+  '«Empate»: la diferencia puede ser azar, por la prueba de los signos o, en la que dibuja, por el margen del 95 %.',
 
   '## La que escribe',
   escribe,
-  'Que la letra dure lo hace una regla que duerme las células, no la red. No se ha medido contra redes de otros. [Todo lo medido](resultados/la-que-escribe.md).',
+  'Que la letra dure lo hace una regla, no la red. No se ha medido contra redes de otros. [Todo lo medido](resultados/la-que-escribe.md).',
 
   '## La que anda',
   anda,
-  `No demuestra que para esto haga falta una red. Las marchas llevan aquí el mismo azar en los gestos que ella, pero tienen un reloj común y más pistas. Con solo tres patas, que sí practicó, la red anda ${conTresPatas}. Es una física simulada, no un robot. [Todo lo medido](resultados/la-que-anda.md).`,
+  `Para andar no hace falta una red. Nacida con tres patas, la red anda ${conTresPatas}. La del suelo roto es otra versión, y ese es el suelo donde más se separan: en la prueba escrita antes, ${enTres.red} y ${enTres.formula} de ${enTres.casos}, y con las tres patas a un lado, empate. Todo es simulado. [Todo lo medido](resultados/la-que-anda.md).`,
 
   '## La que dibuja',
   dibuja,
-  `En las filas segunda y tercera, revisores de IA dicen qué ven sin saber de quién es. El juez de fotos es otra red nuestra, que acierta el ${es(juezAcierta)} % de los dibujos de personas; con un intento la da por mejor, pero le pone notas más altas que los revisores, y nos quedamos con el empate. Practicando con premio perdió variedad: los finales de un mismo comienzo se parecen más. A medio dibujo, de los que el juego de Google descartó solo acierta el ${es(aMedias.descartados)} %. Ninguna persona ha votado. [Todo lo medido](resultados/la-que-dibuja.md).`,
+  `Contra sketch-rnn son las ${cosasComunes} cosas que tienen las dos. Revisores de IA dicen a ciegas qué ven. Gana por elegir mejor: en cuánto se reconoce lo que dibujan, según ellos, no se ve diferencia. De la variedad perdida practicando con premio ha recuperado casi dos tercios, con un intento. Ninguna persona ha votado. [Todo lo medido](resultados/la-que-dibuja.md).`,
 
   '## La que caza',
   cazar,
-  `La red no se basta: necesita imaginar 1.200 futuros por jugada (en la página, con los números redondeados, gana ${enPagina}), y si cada cuerpo elige por su cuenta, sin mirar ni un paso, gana ${sola.gana}. Además se le da calculado el terreno que le queda a la presa. Sin ese dato gana entre ${Math.min(...cazan.sin)} y ${Math.max(...cazan.sin)}, menos que la regla. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).`,
+  `La red no se basta: necesita imaginar 1.200 futuros por jugada (en la página, con los números redondeados, gana ${enPagina}); si cada cuerpo elige sin mirar ni un paso, gana ${sola.gana}. Se le da calculado el terreno que le queda a la presa; sin ese dato gana entre ${Math.min(...cazan.sin)} y ${Math.max(...cazan.sin)}, menos que la regla. Contra una misma presa que practicó con la red, las dos empatan. No ha jugado contra personas. [Todo lo medido](resultados/la-que-caza.md).`,
 
   '## Repetido',
-  `**Entrenadas otra vez desde cero.** La que caza gana ${enumera(cazan.con)} de ${red.de}. La que anda sale siempre peor, a ${enumera(van)} m/s: la de la página es la mejor de ${['dos', 'tres', 'cuatro', 'cinco'][van.length - 1]}. La que escribe, repetida hasta la vuelta 30.000, se cura parecido de media, pero a los 100 pasos llegan al 90 % menos letras: ${enumera(letrasDeNuevo.otras)}, y con la nuestra, en esa vuelta, ${letrasDeNuevo.nuestra}. La que dibuja y la red del mundo mayor no se han repetido.`,
+  `**Entrenadas otra vez desde cero.** La que caza gana ${enumera(cazan.con)} de ${red.de}. La que anda sale siempre peor, a ${enumera(van)} m/s: la de la página es la mejor de ${['dos', 'tres', 'cuatro', 'cinco'][van.length - 1]}. La que escribe, hasta la vuelta 30.000, se cura parecido de media, pero a los 100 pasos llegan al 90 % menos letras: ${enumera(letrasDeNuevo.otras)}; la nuestra, en esa vuelta, ${letrasDeNuevo.nuestra}. La que dibuja, la del suelo roto y la del mundo mayor no se han repetido.`,
   `**Examinadas en otra máquina.** La que caza gana ${otra.decide.examen.gana} en mundos nuevos; la que anda sale idéntica; la que dibuja da las mismas cifras. [Todo lo repetido](resultados/repetido.md).`,
 ].join('\n\n') + '\n';

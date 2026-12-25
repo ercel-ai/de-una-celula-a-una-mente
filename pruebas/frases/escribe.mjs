@@ -8,6 +8,7 @@ import {
   AHORA,
   AJENO,
   cada,
+  CASO,
   DATOS,
   DISENO,
   filas,
@@ -91,6 +92,21 @@ const peores = [
   ...dePeorAMejor([...pequenas]),
   ...dePeorAMejor(formas.filter((f) => !pequenas.has(f))).slice(0, 6),
 ];
+
+// ---------- doce heridas seguidas: la pasada de la que salen las cifras de la página ----------
+const seguidas = filas(`${DIR}/sueno/seguidas/de-la-pagina/salida.csv`).map((x) => ({
+  parecido: x.parecido,
+  seReconocen: x.se_reconocen_de_cada_100,
+}));
+const LAS_DE_LA_FRASE = [1, 3, 5, 12];
+const DOCE = seguidas.length - 1; // la primera fila es de antes de la primera herida
+const seReconocenTrasDoce = seguidas[DOCE].seReconocen;
+
+// ---------- el marcador ----------
+// contra otra nuestra que solo practicó crecer. Las dos se duermen: con la misma regla se examinan
+const rival = soloCrecerDuerme(FIN);
+const cien = ({ seLee, casos: de }) => (100 * seLee) / de;
+const recienHeridas = (100 * yaSeReconocian) / recien.length;
 
 // ---------- las tres redes del ensayo, en la vuelta 30.000 ----------
 export const [ensayo, soloMemoria, soloNacer] = ['con', 'memoria', 'sin'].map((f) =>
@@ -357,6 +373,30 @@ export default [
     [TRAS],
     DATOS,
   ],
+  [
+    'Con heridas seguidas como la del examen, el parecido medio va de # a # tras #, # tras #, # tras # y # tras #. Se reconocen #, #, # y # de cada 100.',
+    [
+      seguidas[0].parecido,
+      ...LAS_DE_LA_FRASE.flatMap((heridas) => [seguidas[heridas].parecido, heridas]),
+      ...LAS_DE_LA_FRASE.map((heridas) => seguidas[heridas].seReconocen),
+    ],
+  ],
+
+  // en el marcador
+  ['se parece más. Y tras #', [DOCE]],
+  ['Recién herida ya son #. Y tras # seguidas, #.', [recienHeridas, DOCE, seReconocenTrasDoce]],
+  ['Recién herida ya son #: luego se parece más.', [recienHeridas]],
+  ['Y tras # heridas seguidas, son #.', [DOCE, seReconocenTrasDoce]],
+  [
+    'Escribe. Se la reconoce tras una herida | # # de # | # # de #, otra nuestra: solo creció',
+    [final, rival].flatMap((x) => [cien(x), x.seLee, x.casos]),
+  ],
+  [
+    '«Escribe»: las # llevan la regla de dormirse; la única diferencia es que la rival no practicó durar ni curarse.',
+    [2],
+    CASO,
+  ],
+
   // la entrada: la de la página, y la que solo sabe crecer
   ['# de # heridas y aún se reconocen', [final.seLee, casos]],
   ['# de # heridas y aún se reconocen', [soloCrecer(FIN).seLee, casos]],
@@ -505,8 +545,16 @@ export default [
 
   // curarse y dormirse
   ['La rompimos mientras aprendía: de cada 100 células arrancadas repone #.', [curada.repone]],
-  ['Solo practicó crecer: al final, #', [soloCrecer(FIN).parecido]],
-  ['Practicó crecer y curarse: al final, #', [despierta(FIN).parecido]],
+  ['Así se la reconoce # de cada 100 veces tras una herida.', [cien(final)]],
+  ['A la que solo practicó crecer, aunque se duerma, #.', [cien(rival)]],
+  [
+    'Así se la reconoce # de cada 100 veces; a la que solo practicó crecer, aunque también se duerma, #.',
+    [cien(final), cien(rival)],
+  ],
+  ['se la reconoce # de cada 100', [cien(soloCrecer(FIN))]],
+  ['se la reconoce # de cada 100', [cien(despierta(FIN))]],
+  ['Solo crecer, sin dormirse: al final, #', [soloCrecer(FIN).parecido]],
+  ['Crecer y curarse, sin dormirse: al final, #', [despierta(FIN).parecido]],
   ['Crecer, curarse y dormirse: al final, #', [final.parecido]],
   ['Un ejemplo elegido: la «e» de ercel, con la misma herida en las #.', [3], DISENO],
   [

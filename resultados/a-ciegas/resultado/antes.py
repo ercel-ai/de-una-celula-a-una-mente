@@ -1,10 +1,10 @@
-"""Los comienzos reservados terminados por la red de antes y por la de ahora, uno al lado del otro y
-sin elegir ninguno: así se hizo antes-y-ahora.png.
+"""Los comienzos reservados terminados por la primera red y por la segunda, uno al lado del otro y sin
+elegir ninguno: así se hizo antes-y-ahora.png.
 
     python3 antes.py semilla salida.png [comienzo,comienzo...]
 
-semilla: cuál de las cuatro, de 0 a 3. Sin decir comienzos, todos. Lee sal/vv.json (la red de antes
-con su regla) y sal/nn.json (la de ahora con la suya), lo que deja ../corre.sh con sal de carpeta.
+semilla: cuál de las cuatro, de 0 a 3. Sin decir comienzos, todos. Lee sal/vv.json (la primera
+con su regla) y sal/nn.json (la segunda con la suya), lo que deja ../corre.sh con sal de carpeta.
 Hacen falta Pillow y la letra DejaVu.
 """
 

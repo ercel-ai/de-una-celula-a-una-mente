@@ -29,6 +29,7 @@ The letter shapes the writer learns are drawn with it. The file, with its licenc
 | Walker | W. Huang, I. Mordatch and D. Pathak. *One Policy to Control Them All*. ICML 2020 |
 | Walker, Drawer | J. Schulman et al. *Proximal Policy Optimization Algorithms*. 2017 |
 | Walker | N. Rudin et al. *Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning*. CoRL 2021 |
+| Walker | N. Hansen and A. Ostermeier. *Completely Derandomized Self-Adaptation in Evolution Strategies*. Evolutionary Computation, 2001 (CMA-ES, used to search the numbers of the broken-ground formula) |
 | Walker | M. Yim et al. *Towards robotic self-reassembly after explosion*. IROS 2007 |
 | Walker | M. Macklin et al. *Small Steps in Physics Simulation*. SCA 2019 |
 | Walker | E. Catto. *Solver2D*. 2024 |
@@ -42,6 +43,8 @@ The letter shapes the writer learns are drawn with it. The file, with its licenc
 | Hunter | I. Danihelka et al. *Policy improvement by planning with Gumbel*. ICLR 2022 |
 | Hunter | R. Nowakowski and P. Winkler, 1983. A. Quilliot, 1978. M. Aigner and M. Fromme, 1984. The game of cops and robbers |
 | Hunter | F. V. Fomin, P. A. Golovach, J. Kratochvíl, N. Nisse and K. Suchan. *Pursuing a fast robber on a graph*. Theoretical Computer Science, 2010 |
+| Hunter | A. Gleave, M. Dennis, C. Wild, N. Kant, S. Levine and S. Russell. [*Adversarial Policies: Attacking Deep Reinforcement Learning*](https://arxiv.org/abs/1905.10615). ICLR 2020 (training a rival against a network that does not change, like the prey that only practises escaping) |
+| Hunter | T. T. Wang, A. Gleave et al. [*Adversarial Policies Beat Superhuman Go AIs*](https://arxiv.org/abs/2211.00241). ICML 2023 (the same, against Go programs) |
 | Hunter | M. Wattenberg and M. Walczak. *Thinking Machine*. 2004 |
 
 None of these works' code is copied here.
@@ -59,6 +62,7 @@ These do things similar to ours, and all of them did so before us. We did not st
 | Writer | E. Pajouheshgar et al. [*Neural Cellular Automata: From Cells to Pixels*](https://arxiv.org/abs/2506.22899). 2025 | automata with a much higher resolution than ours |
 | Writer | A. Sakour. [*Conditional Morphogenesis: Emergent Generation of Structural Digits via Neural Cellular Automata*](https://arxiv.org/abs/2512.08360). 2025 | one network grows the ten digits from the same cell. At every step, all the cells are told which one. It also takes away half of the pixels and looks at how they grow back |
 | Writer | M. Spitznagel and J. Keuper. [*A New Kind of Network? Review and Reference Implementation of Neural Cellular Automata*](https://arxiv.org/abs/2604.24990). 2026 | reviews the work on neural cellular automata and proposes a formula to measure how much they recover from damage. We have measured ours with it ([how much](../../entrenamiento/sueno/LEEME.md#con-la-fórmula-de-otros), in Spanish) |
+| Writer | M. Yu, D. Wang, Q. Shan, C. Reed and A. Wan. [*The Super Weight in Large Language Models*](https://arxiv.org/abs/2411.07191). 2024 | removing a single number can leave a language model unable to write. It is the precedent of our 6,204. Here we also tell what that number does in this network, and that two others, trained from scratch, ended up with a similar one |
 | Walker | A. Gupta, L. Fan, S. Ganguli and L. Fei-Fei. [*MetaMorph: Learning Universal Controllers with Transformers*](https://arxiv.org/abs/2203.11931). ICLR 2022 | one network moves many different bodies |
 | Walker | C. Yu, D. Matthews, J. Wang, J. Gu, D. Blackiston, M. Rubenstein and S. Kriegman. [*Agile legged locomotion in reconfigurable modular robots*](https://arxiv.org/abs/2505.00784). On arXiv, 2025; in PNAS, 2026 | real robots made of identical legs, each with its own motor, that can be put together in many ways and, according to their authors, keep working with serious damage. Ours only exist in simulation |
 | Walker | A. Mishra et al. [*Multi-Modal Decentralized Reinforcement Learning for Modular Reconfigurable Lunar Robots*](https://arxiv.org/abs/2510.20347). 2025 | robots made of parts, each of which learns and decides on its own, tried out on ground that imitates the Moon. There, wheels and arms have different networks; here, every part has the same one |

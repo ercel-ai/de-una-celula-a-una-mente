@@ -14,6 +14,7 @@ import {
   ruta,
   texto,
 } from '../pruebas/comun.mjs';
+import { buscadasParaEsto, sueloRoto } from './resultados/suelo-roto.mjs';
 
 const mira = process.argv.includes('--mira');
 const [cuerpo, dibujo, caza] = ['cuerpo', 'dibujo', 'decide'].map((pieza) => datos(pieza));
@@ -56,19 +57,35 @@ const tiradas = {
   en: ['', '', 'two', 'three', 'four', 'five'][andaRepetida.length + 1],
 };
 const lasOtras = [Math.min(...andaRepetida), Math.max(...andaRepetida)];
+// en tres patas y por suelo roto, otra versión de la misma red contra la fórmula de la página
+const { carrera, enTres } = sueloRoto;
+if (carrera.p > 0.01 || carrera.red < carrera.formula)
+  throw new Error('la red ya no gana la carrera por suelo roto');
 
 // ---------- La que dibuja ----------
-// revisores que dicen qué ven, sin saber de quién es
-const nombran = json('resultados/primer-intento/nombres-a-ciegas/cuenta.json');
-const [aUno, a48] = ['un intento', 'entre 48'].map((k) => {
-  const { nueva, google } = nombran[k].quienes;
-  const [, desde, hasta] = nombran[k].diferencias['nueva menos google'];
-  const empate = desde <= 0 && hasta >= 0;
-  return { nuestra: nueva.reconocen, suya: google.reconocen, casos: nueva.dibujos, empate };
-});
-if (!aUno.empate || a48.empate)
-  throw new Error('ya no empatan con un intento, o ya no gana con 48');
-const [notas, revisa] = dibujo.decisiones;
+// Contra la de Google, según revisores que dicen qué ven sin saber de quién es: de cada 100
+// dibujos, los que reconocen de cada una. «nueva» es la red de la página
+const { diferencias } = json('resultados/variedad/nombres.json')['contra Google'];
+const contraGoogle = (nuestra, suya) => {
+  const { dibujos, reconocen, diferencia } = diferencias[`${nuestra} menos ${suya}`];
+  const [, desde, hasta] = diferencia;
+  const gana = desde > 0 ? 'la nuestra' : hasta < 0 ? 'la suya' : 'empate';
+  return { nuestra: reconocen[0], suya: reconocen[1], casos: dibujos, gana };
+};
+const aUno = contraGoogle('nueva1', 'google1');
+const a48 = contraGoogle('nueva48', 'google48');
+const suMejorModo = contraGoogle('nueva48', 'google1');
+const alElegir = contraGoogle('nuestros48', 'suyos48'); // la nuestra elige entre los 48 de las dos
+if ([aUno, alElegir].some((x) => x.gana !== 'empate'))
+  throw new Error('ya no empatan con un intento, o con el mismo elector');
+if ([a48, suMejorModo].some((x) => x.gana !== 'la nuestra'))
+  throw new Error('eligiendo entre 48 ya no gana la nuestra');
+// contra nuestras redes de antes: la segunda, la tercera y la de ahora, sin elegir
+const deLasTres = json('resultados/variedad/nombres.json')['las 256 cosas'].quienes;
+const seReconocen = ['antes1', 'ahora1', 'nueva1'].map((quien) => deLasTres[quien].reconocen);
+const variedad = Object.values(json('resultados/variedad/variedad.json')['un intento'].media);
+const masVariada = json('resultados/variedad/a-ciegas/votos/variedad.json').cuenta;
+const [memoria] = dibujo.decisiones;
 const entrenador = dibujo.decisiones.find((d) =>
   d.decision.startsWith('Un programa de entrenamiento propio'),
 );
@@ -115,21 +132,21 @@ const portada = {
         '[Anda](cuerpo/FICHA.md)',
         'Un cuerpo que aprende a andar y se vuelve a montar',
         `8.690 números, ${cuerpo.coste.minutos} minutos`,
-        `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos). Es la mejor de ${tiradas.es}: las otras, de ${num(lasOtras[0], 'es')} a ${num(lasOtras[1], 'es')}`,
-        `una regla escrita a mano, con reloj común: ${num(marchaConAzar, 'es')} m/s. Gana la regla`,
+        `va a ${num(anda.valor, 'es')} m/s si se le pide 1 (${anda.casos} cuerpos). Es la mejor de ${tiradas.es}: las otras, de ${num(lasOtras[0], 'es')} a ${num(lasOtras[1], 'es')}. Otra versión, en tres patas y por suelo roto, llega ${carrera.red} de ${carrera.casos} veces a la meta. Es el suelo donde más se separan: en la prueba escrita antes, cruzan ${enTres.red} y ${enTres.formula} de ${enTres.casos}`,
+        `una regla escrita a mano, con reloj común: ${num(marchaConAzar, 'es')} m/s. Gana la regla. En tres patas y por suelo roto, la fórmula que corre a su lado llega ${carrera.formula}, y la mejor de otras dos buscadas solo para esa carrera, ${Math.max(...buscadasParaEsto)}: gana la red`,
       ],
       [
         '[Dibuja](dibujo/FICHA.md)',
         'Termina de cientos de maneras lo que empiezas',
         `4.427.020 números, ${dibujo.coste.minutos} minutos`,
-        `hace 48 y enseña uno: revisores de IA que solo dicen qué ven reconocen el ${num(a48.nuestra, 'es')} % (${a48.casos} comienzos de personas)`,
-        `sketch-rnn, de Google, también con 48: ${num(a48.suya, 'es')} %. Con un solo intento, y ${num(aUno.casos, 'es')} comienzos, empatan: ${num(aUno.nuestra, 'es')} % y ${num(aUno.suya, 'es')} %`,
+        `hace 48 y enseña uno: revisores de IA que solo dicen qué ven reconocen el ${num(a48.nuestra, 'es')} % (${a48.casos} comienzos de personas, de las 94 cosas que tienen las dos)`,
+        `sketch-rnn, de Google, también con 48: ${num(a48.suya, 'es')} %; con un solo intento, su mejor modo, ${num(suMejorModo.suya, 'es')} %. Con un intento cada una, y ${num(aUno.casos, 'es')} comienzos, empatan: ${num(aUno.nuestra, 'es')} % y ${num(aUno.suya, 'es')} %. Y también si la nuestra elige entre los 48 de las dos: ${num(alElegir.nuestra, 'es')} % y ${num(alElegir.suya, 'es')} %`,
       ],
       [
         '[Caza](decide/FICHA.md)',
         'Tres cuerpos a la mitad de velocidad que su presa la rodean',
         `48.800 números, ${caza.coste.minutos} minutos`,
-        `${imagina.con} de ${imagina.casos} contra una presa perfecta. Otra red, en un mundo que no podemos resolver, ${redGrande.gana} de ${redGrande.de}`,
+        `${imagina.con} de ${imagina.casos} contra una presa perfecta. Otra red, en un mundo que no podemos resolver y contra una presa que mueve ella misma, ${redGrande.gana} de ${redGrande.de}`,
         `una buena regla escrita a mano, ${regla.gana}; otra más lista, hasta ${mejorRegla}. En el otro mundo, la mejor que tenemos: ${reglaGrande.gana}`,
       ],
     ],
@@ -148,21 +165,21 @@ const portada = {
         '[Walks](docs/en/MODEL-CARDS.md#the-walker)',
         'A body that learns to walk and puts itself back together',
         `8,690 parameters, ${cuerpo.coste.minutos} minutes`,
-        `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies). It is the best of ${tiradas.en} runs: the others, ${num(lasOtras[0], 'en')} to ${num(lasOtras[1], 'en')}`,
-        `a hand-written rule with a shared clock: ${num(marchaConAzar, 'en')} m/s. The rule wins`,
+        `${num(anda.valor, 'en')} m/s when asked for 1 (${anda.casos} bodies). It is the best of ${tiradas.en} runs: the others, ${num(lasOtras[0], 'en')} to ${num(lasOtras[1], 'en')}. Another version, on three legs over broken ground, reaches the finish ${carrera.red} times out of ${carrera.casos}. It is the ground where they are furthest apart: in the test written beforehand, ${enTres.red} and ${enTres.formula} out of ${enTres.casos} cross`,
+        `a hand-written rule with a shared clock: ${num(marchaConAzar, 'en')} m/s. The rule wins. On three legs over broken ground, the formula that races beside it gets there ${carrera.formula} times, and the better of two more searched just for that race, ${Math.max(...buscadasParaEsto)}: the network wins`,
       ],
       [
         '[Draws](docs/en/MODEL-CARDS.md#the-drawer)',
         'Finishes what you start drawing, hundreds of ways at once',
         `4,427,020 parameters, ${dibujo.coste.minutos} minutes`,
-        `it makes 48 and shows one: AI reviewers who just say what they see recognise ${num(a48.nuestra, 'en')}% (${a48.casos} beginnings by people)`,
-        `Google's sketch-rnn, also with 48: ${num(a48.suya, 'en')}%. With a single try, on ${num(aUno.casos, 'en')} beginnings, it is a tie: ${num(aUno.nuestra, 'en')}% and ${num(aUno.suya, 'en')}%`,
+        `it makes 48 and shows one: AI reviewers who just say what they see recognise ${num(a48.nuestra, 'en')}% (${a48.casos} beginnings by people, of the 94 things both know)`,
+        `Google's sketch-rnn, also with 48: ${num(a48.suya, 'en')}%; with a single try, which is its best mode, ${num(suMejorModo.suya, 'en')}%. With one try each, on ${num(aUno.casos, 'en')} beginnings, it is a tie: ${num(aUno.nuestra, 'en')}% and ${num(aUno.suya, 'en')}%. So is it when ours chooses among the 48 of each: ${num(alElegir.nuestra, 'en')}% and ${num(alElegir.suya, 'en')}%`,
       ],
       [
         '[Hunts](docs/en/MODEL-CARDS.md#the-hunter)',
         'Three bodies at half the speed of their prey surround it',
         `48,800 parameters, ${caza.coste.minutos} minutes`,
-        `${imagina.con} of ${imagina.casos} against a perfect prey. Another network, in a world we cannot solve, ${redGrande.gana} of ${redGrande.de}`,
+        `${imagina.con} of ${imagina.casos} against a perfect prey. Another network, in a world we cannot solve and against a prey it moves itself, ${redGrande.gana} of ${redGrande.de}`,
         `a good hand-written rule, ${regla.gana}; a smarter one, up to ${mejorRegla}. In the other world, the best one we have: ${reglaGrande.gana}`,
       ],
     ],
@@ -253,10 +270,15 @@ const sueltas = (idioma) => [
   num(anda.valor, idioma),
   num(marchaConAzar, idioma),
   num(Math.round((10 * entrenador.con) / entrenador.sin) / 10, idioma),
-  notas.con,
-  num(notas.sin, idioma),
-  Math.round(revisa.con),
-  Math.round(revisa.sin),
+  memoria.con,
+  num(memoria.sin, idioma),
+  ...seReconocen.map(Math.round),
+  ...variedad.map((x) => num(x, idioma)),
+  masVariada.nueva,
+  num(suMejorModo.nuestra, idioma),
+  num(suMejorModo.suya, idioma),
+  num(alElegir.nuestra, idioma),
+  num(alElegir.suya, idioma),
   ...aCiegas,
   imagina.con,
   imagina.sin,

@@ -1,0 +1,15 @@
+red    contra N        177 de 240; en un minuto 138; 45 s si la caza
+red    contra R        210 de 240; en un minuto 176; 39 s si la caza
+red    contra siempre  211 de 240; en un minuto 174; 44 s si la caza
+regla  contra N        157 de 240; en un minuto 104; 51 s si la caza
+regla  contra R        132 de 240; en un minuto 80; 55 s si la caza
+regla  contra siempre  173 de 240; en un minuto 112; 51 s si la caza
+red/siempre frente a red/N, 240 salidas: solo la primera 40, solo la segunda 6, p 3.1e-07; por mundos, 21 y 0, p 9.5e-07
+regla/siempre frente a regla/R, 240 salidas: solo la primera 67, solo la segunda 26, p 2.5e-05; por mundos, 27 y 7, p 0.00082
+red/N frente a regla/R, 240 salidas: solo la primera 64, solo la segunda 19, p 7.4e-07; por mundos, 27 y 8, p 0.0019
+red/siempre frente a red/R, 240 salidas: solo la primera 10, solo la segunda 9, p 1 EMPATE; por mundos, 7 y 6, p 1
+regla/siempre frente a regla/N, 240 salidas: solo la primera 45, solo la segunda 29, p 0.081 EMPATE; por mundos, 21 y 10, p 0.071
+red/N frente a regla/N, 240 salidas: solo la primera 50, solo la segunda 30, p 0.033 EMPATE; por mundos, 25 y 13, p 0.073
+regla/N frente a regla/R, 240 salidas: solo la primera 58, solo la segunda 33, p 0.011 EMPATE; por mundos, 23 y 14, p 0.19
+red/R frente a regla/R, 240 salidas: solo la primera 84, solo la segunda 6, p 1.1e-18; por mundos, 38 y 2, p 1.5e-09
+red/siempre frente a regla/siempre, 240 salidas: solo la primera 52, solo la segunda 14, p 2.8e-06; por mundos, 29 y 6, p 0.00012

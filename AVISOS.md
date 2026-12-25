@@ -29,6 +29,7 @@ Las formas de las letras que aprende la que escribe se dibujan con ella. El fich
 | Anda | W. Huang, I. Mordatch y D. Pathak. *One Policy to Control Them All*. ICML 2020 |
 | Anda, Dibuja | J. Schulman y otros. *Proximal Policy Optimization Algorithms*. 2017 |
 | Anda | N. Rudin y otros. *Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning*. CoRL 2021 |
+| Anda | N. Hansen y A. Ostermeier. *Completely Derandomized Self-Adaptation in Evolution Strategies*. Evolutionary Computation, 2001 (CMA-ES, con lo que se buscaron los números de la fórmula del suelo roto) |
 | Anda | M. Yim y otros. *Towards robotic self-reassembly after explosion*. IROS 2007 |
 | Anda | M. Macklin y otros. *Small Steps in Physics Simulation*. SCA 2019 |
 | Anda | E. Catto. *Solver2D*. 2024 |
@@ -42,6 +43,8 @@ Las formas de las letras que aprende la que escribe se dibujan con ella. El fich
 | Caza | I. Danihelka y otros. *Policy improvement by planning with Gumbel*. ICLR 2022 |
 | Caza | R. Nowakowski y P. Winkler, 1983. A. Quilliot, 1978. M. Aigner y M. Fromme, 1984. El juego de policías y ladrones |
 | Caza | F. V. Fomin, P. A. Golovach, J. Kratochvíl, N. Nisse y K. Suchan. *Pursuing a fast robber on a graph*. Theoretical Computer Science, 2010 |
+| Caza | A. Gleave, M. Dennis, C. Wild, N. Kant, S. Levine y S. Russell. [*Adversarial Policies: Attacking Deep Reinforcement Learning*](https://arxiv.org/abs/1905.10615). ICLR 2020 (entrenar a un rival contra una red que no cambia, como la presa que solo practica escaparse) |
+| Caza | T. T. Wang, A. Gleave y otros. [*Adversarial Policies Beat Superhuman Go AIs*](https://arxiv.org/abs/2211.00241). ICML 2023 (lo mismo, contra programas de go) |
 | Caza | M. Wattenberg y M. Walczak. *Thinking Machine*. 2004 |
 
 El código no copia el de ninguno de estos trabajos.
@@ -59,6 +62,7 @@ Hacen cosas parecidas a las nuestras, y todos antes. No partimos de ellos, pero 
 | Escribe | E. Pajouheshgar y otros. [*Neural Cellular Automata: From Cells to Pixels*](https://arxiv.org/abs/2506.22899). 2025 | autómatas con mucha más resolución que el nuestro |
 | Escribe | A. Sakour. [*Conditional Morphogenesis: Emergent Generation of Structural Digits via Neural Cellular Automata*](https://arxiv.org/abs/2512.08360). 2025 | una sola red hace crecer las diez cifras desde la misma célula. A todas las células se les dice en cada paso cuál toca. También les quita la mitad de los píxeles y mira cómo se rehacen |
 | Escribe | M. Spitznagel y J. Keuper. [*A New Kind of Network? Review and Reference Implementation of Neural Cellular Automata*](https://arxiv.org/abs/2604.24990). 2026 | repasa lo hecho con autómatas neuronales y propone una fórmula para medir cuánto se recuperan de un daño. Con ella hemos medido el nuestro ([cuánto](entrenamiento/sueno/LEEME.md#con-la-fórmula-de-otros)) |
+| Escribe | M. Yu, D. Wang, Q. Shan, C. Reed y A. Wan. [*The Super Weight in Large Language Models*](https://arxiv.org/abs/2411.07191). 2024 | quitar un solo número puede dejar a un modelo de lenguaje sin saber escribir. Es el antecedente de nuestro 6.204. Aquí se cuenta además qué hace ese número en esta red, y que otras dos, entrenadas desde cero, acabaron con uno parecido |
 | Anda | A. Gupta, L. Fan, S. Ganguli y L. Fei-Fei. [*MetaMorph: Learning Universal Controllers with Transformers*](https://arxiv.org/abs/2203.11931). ICLR 2022 | una sola red mueve muchos cuerpos distintos |
 | Anda | C. Yu, D. Matthews, J. Wang, J. Gu, D. Blackiston, M. Rubenstein y S. Kriegman. [*Agile legged locomotion in reconfigurable modular robots*](https://arxiv.org/abs/2505.00784). En arXiv, 2025; en PNAS, 2026 | robots de verdad hechos de patas iguales, cada una con su motor, que se montan de muchas maneras y, según sus autores, siguen funcionando con daños graves. Los nuestros solo existen simulados |
 | Anda | A. Mishra y otros. [*Multi-Modal Decentralized Reinforcement Learning for Modular Reconfigurable Lunar Robots*](https://arxiv.org/abs/2510.20347). 2025 | robots de piezas en los que cada una aprende y decide por su cuenta, con pruebas en un terreno que imita la Luna. Allí hay redes distintas para las ruedas y para los brazos; aquí, la misma en todas las piezas |

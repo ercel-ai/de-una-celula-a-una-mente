@@ -3,7 +3,10 @@
     python3 hazde.py
 
 Lee y deja, donde se lance:
-    d_memoria.json     de memoria5.txt, de mide_memoria.js
+    d_memoria.json     de memoria.txt, de mide_memoria.js con la tercera red y la segunda
+                       (registros/premio/). Vale la primera que sale, que es la tercera: era la de
+                       la página, y por eso el texto dice «la red de ahora». La noche de la segunda
+                       red se midió ella sola, en memoria5.txt
     d_juez.json        de juez_crudo.json, de juzga.py, y sin_mirar/juez_crudo.json, lo mismo sin
                        releer los dibujos
     descartados.json   de desc/exd0.json a exd3.json, de exdesc.js, y junta.npz, de junta.py
@@ -11,8 +14,9 @@ Lee y deja, donde se lance:
     aprende.json       de aprende_crudo.json, de aprende.js, y elige48.json, de elige48.js, si están
 Las cifras salen de los resultados, menos tres escritas a mano en el texto del juez: 89,6
 (registros/juez/juez_np.txt) y 309 de 380 (resultados/a-ciegas/resultado/despues.txt).
-d_practica.json y d_premio.json no salen de aquí: están escritos a mano con las cifras de
-resultados/a-ciegas y registros/noche/a-ciegas, el primero, y de resultados/primer-intento, el otro.
+d_practica.json, d_premio.json y d_variedad.json no salen de aquí: están escritos a mano con las
+cifras de resultados/a-ciegas y registros/noche/a-ciegas, el primero, de resultados/primer-intento, el
+segundo, y de resultados/variedad, el tercero.
 Las cuentan otra vez las pruebas del repositorio.
 """
 
@@ -39,12 +43,17 @@ def en_cien(parte):
     return round(100 * float(parte), 1)
 
 
+def dos_cifras(numero):
+    """Redondea a dos cifras: 4.607 son 4.600. Lo medido no tiene más."""
+    return int(float(f"{numero:.1e}"))
+
+
 def con_coma(cifra):
     return str(cifra).replace(".", ",")
 
 
 def memoria():
-    texto = open("memoria5.txt").read()
+    texto = open("memoria.txt").read()
 
     def medianas(cual):
         """Dibujos por segundo y miles de millones de multiplicaciones por segundo."""
@@ -66,13 +75,13 @@ def memoria():
             con=con[1], sin=sin[1], unidad="miles de millones de multiplicaciones por segundo"
         ),
         porDibujo=dict(
-            con=round(con[1] * 1000 / con[0]),
-            sin=round(sin[1] * 1000 / sin[0]),
+            con=dos_cifras(con[1] * 1000 / con[0]),
+            sin=dos_cifras(sin[1] * 1000 / sin[0]),
             unidad="millones de multiplicaciones por dibujo",
         ),
         nota="El procesador hace en los dos casos parecidas multiplicaciones por segundo; sin la memoria, cada dibujo necesita muchas más. Los dibujos salen idénticos, bit a "
-        "bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido con la segunda red, en un "
-        "núcleo de servidor a 2,1 GHz y con el mismo motor que usa esta página, 24 dibujos a la vez.",
+        "bit: la memoria no cambia lo que dibuja, solo lo que cuesta. Medido con la red de ahora, en "
+        "un núcleo de servidor y con el mismo motor que usa esta página, 24 dibujos a la vez.",
     )
 
 

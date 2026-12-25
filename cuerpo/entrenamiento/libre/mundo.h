@@ -1,12 +1,16 @@
 // El mundo en el que aprende: cuerpos al azar, suelos, empujones, patas que se pierden y se
 // recuperan. Es el de ../mundo.h, con cuerpos de uno o de varios centros. Con varios, casi siempre
 // ve la luz (hacia dónde hay que ir) uno solo, 'centro_que_ve'; a los demás les tiene que llegar
-// por los mensajes.
+// por los mensajes. Si se le pide, los suelos están rotos (../terreno/terreno.h) y las patas se
+// pierden de otra manera: es como practicó la que cruza el suelo roto.
 //
 // Cada Mundo lleva W mundos a la vez, con una criatura en cada uno. El índice 'mundo' dice cuál,
 // e i, la pata. Cada pieza pide dos ángulos: el 0, en vertical (y); el 1, en horizontal (z).
 #pragma once
 #include "red.h"
+#ifndef SIN_TERRENO  // el motor de antes del suelo roto: ver cuerpo.h
+#  include "../terreno/terreno.h"
+#endif
 #ifndef __wasm__
 #  include <vector>
 #endif
@@ -15,9 +19,50 @@ constexpr int SUBPASOS = 8;           // de la física en cada tic
 constexpr float VUELTA = 6.2831853f;  // en radianes
 
 #ifndef __wasm__
+#  ifndef SIN_TERRENO
+// Los suelos rotos en los que se practica: de cada clase, once durezas y cuatro sitios. Hay una
+// clase que no sale en el examen, PROFUNDAS: grietas anchas entre losas grandes que, según sube la
+// dureza, se van haciendo más hondas y las losas más pequeñas
+enum { DUREZAS = 11, SITIOS = 4, PROFUNDAS = 5, CLASES = 5 };
+#  endif
 // Los relieves en los que practica: mapas de alturas, en metros, de CASILLAS_SUELO de lado
 struct Suelos {
   std::vector<std::vector<float>> relieves;
+#  ifndef SIN_TERRENO
+  // los rotos, y los mismos como los nota un centro. Cuál es cuál: ver cual_roto
+  std::vector<std::vector<float>> rotos, rotos_de_bola;
+  static int cual_roto(int clase, int dureza, int sitio) {
+    return ((clase - 1) * DUREZAS + dureza) * SITIOS + sitio;
+  }
+  void crea_rotos(uint64_t semilla) {
+    rotos.assign(CLASES * DUREZAS * SITIOS, std::vector<float>(CASILLAS_SUELO * CASILLAS_SUELO));
+    rotos_de_bola = rotos;
+    for (int clase = 1; clase <= CLASES; clase++)
+      for (int d = 0; d < DUREZAS; d++)
+        for (int sitio = 0; sitio < SITIOS; sitio++) {
+          const int c = clase - 1, i = cual_roto(clase, d, sitio);
+          const float dureza = .05f + .1f * d;
+          Azar azar{semilla * 31 + c * 100 + d * 7 + sitio};
+          // de más anchas y más o menos hondas que en el examen
+          Grietas grietas;
+          grietas.ancho = azar.entre(.15f, .5f);
+          grietas.hondo = .08f + .6f * dureza;
+          grietas.losas = azar.entre(1, 1.3f);
+          if (clase == PROFUNDAS) {
+            grietas.ancho = azar.entre(.26f, .45f);
+            grietas.hondo = .26f + .44f * fminf(dureza, 1);
+            grietas.losas = 1 + 2.2f * (1 - fminf(dureza, 1));
+          }
+          if (clase == ROTO) grietas.ancho *= .8f;
+          // con todo a la vez, la mitad de los sitios son como los del examen
+          const bool a_medida =
+              clase == GRIETAS || clase == PROFUNDAS || (clase == ROTO && sitio % 2);
+          pinta_terreno(rotos[i].data(), clase == PROFUNDAS ? GRIETAS : clase, dureza,
+                        semilla + c * 1000 + d * 10 + sitio, a_medida ? &grietas : nullptr);
+          engorda(rotos[i].data(), rotos_de_bola[i].data());
+        }
+  }
+#  endif
   void crea(int cuantos, uint64_t semilla) {
     Azar azar{semilla};
     relieves.assign(cuantos, std::vector<float>(CASILLAS_SUELO * CASILLAS_SUELO));
@@ -99,6 +144,30 @@ struct Mando {
   float empuje = 0;  // empujones
   float cable = 0;   // rodillas con los cables cruzados
 };
+// Lo que se ajusta en cada entrenamiento del suelo roto: qué practica y cuánto vale o cuesta cada
+// cosa. Aquí están los valores de siempre, con los que no cambia nada; los de cada uno, en su orden
+// (../terreno/ordenes). En el motor de antes no se pueden mover
+#ifdef SIN_TERRENO
+#  define AJUSTE static constexpr
+#else
+#  define AJUSTE static
+#endif
+// qué suelos. 1: tantas grietas como bloques. 2: con todas las patas, sobre todo grietas; perdiendo
+// patas, sobre todo bloques y piedras
+AJUSTE int MEZCLA = 0;
+AJUSTE float YASABE = 0;               // 1: empieza por durezas más altas
+AJUSTE float PIERDE = 0, JUNTAS = 0;   // en qué parte de los mundos pierde patas, y si se queda en
+                                       // tres, en cuántos de esos son vecinas
+AJUSTE float VMIN = 0, VMAX = 1.2f;    // entre qué velocidades se le pide (m/s)
+AJUSTE float CORTE = 0;                // si se atasca, probabilidad de cambiarla por otra
+AJUSTE float ARRASTRA = .12f;          // lo que cuesta arrastrar un pie apoyado, por m/s
+AJUSTE float ALZA = 0, ALTO = .24f;    // lo que gana al posarlo por cada metro que lo levantó, y
+                                       // cuántos metros se le cuentan como mucho
+AJUSTE float HOYO = 0;                 // lo que cuesta tenerlo metido en una grieta, por metro
+AJUSTE float VALLE = 0;                // mayor que 0: pasarse de rápida no sale peor que pararse
+AJUSTE float COSTE = 1, AVANCE = 1;    // en suelo roto, por cuánto se multiplica lo que cuesta
+                                       // moverse y lo que vale avanzar
+AJUSTE float COSTEL = 1, AVANCEL = 1;  // lo mismo, en los mundos de siempre
 // RUMBO 1: todas las piezas saben hacia dónde ir; 0: solo el centro. CIEGAS: al practicar, en
 // qué parte de los mundos solo lo sabe el centro
 static float RUMBO = RUMBO0, CIEGAS = 0.f;
@@ -121,8 +190,28 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
   const Suelos* suelos;
   Mando* mando;
   vf tiempo_aire[PIEZAS];  // segundos que lleva cada pie sin tocar el suelo
+#ifndef SIN_TERRENO
+  vf altura_paso[PIEZAS];  // y lo más alto que ha pasado en ese tiempo, en metros
+#endif
   // -1: los cables de esa rodilla están cruzados y dobla al revés de lo que se le pide
   vf sentido_rodilla[PIEZAS];
+#ifndef SIN_TERRENO
+  // Lo que lleva cada mundo cuando se practica en suelo roto. Las durezas van por caso: ver caso()
+  struct {
+    bool activo = false;  // ¿se practica en suelo roto? Vale para todo el lote
+    vf roto;              // 1 en los mundos que lo tienen roto; sin activar, ninguno
+    vf dureza_critico;    // lo que se le dice al crítico: de 0,5 a 1,5
+    int clase[W];         // de suelo: ver terreno.h y PROFUNDAS
+    float dureza[W][16];  // de 0 a 1,08. Sube si avanza y baja si se atasca
+    // metros que ha avanzado y que se le han pedido, y segundos que lleva atascada
+    float avanzado[W], pedido[W], atascada[W];
+    bool se_cambia[W];                     // está atascada y le toca cambiarse por otra
+    double suma_dureza[16], n_dureza[16];  // medidas para el cuaderno
+    int pierde[W], por_soltar[W];          // cuántas patas pierde, y cuántas le quedan por soltar
+    int vecinas[W];                        // desde qué pata van las tres que quedan; -1, da igual
+    float cuando_suelta[W];                // la siguiente, en segundos de vida
+  } terreno;
+#endif
   vf premio[PIEZAS];
   vf sin_uso_1[PIEZAS];  // nadie lo lee ni lo escribe
   // del conjunto de piezas unidas al que pertenece cada una: velocidad, masa y altura
@@ -153,11 +242,13 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
   // meta nueva para una parte: 0, el cuerpo; 1+i, la pata i si va suelta. A veces, quedarse quieta
   void meta1(int mundo, int parte) {
     float angulo = azar.entre(0, 6.2832f), suerte = azar.uniforme();
-    float metros_por_segundo =
-        suerte < .12f ? 0 : (parte ? azar.entre(.15f, .6f) : azar.entre(.3f, 1.35f));
+    float metros_por_segundo = suerte < (en_roto() ? .04f : .12f) ? 0
+                               : parte                            ? azar.entre(.15f, .6f)
+                               : en_roto() ? azar.entre(VMIN > 0 ? VMIN : VMAX * .5f, VMAX)
+                                           : azar.entre(.3f, 1.35f);
     pon(meta[parte], mundo, cosf(angulo), sinf(angulo), 0);
     rapidez[parte][mundo] = metros_por_segundo;
-    falta_meta[mundo][parte] = azar.entre(2.5f, 8);
+    falta_meta[mundo][parte] = en_roto() ? azar.entre(4, 14) : azar.entre(2.5f, 8);
   }
   void suelta(int mundo, int pieza) { cuerpo.unida[pieza][mundo] = 0; }
   // vuelve a unir una pieza a su padre, y a ella todas las que van detrás en esa pata
@@ -169,6 +260,178 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
     for (int otro = tramo + 1; otro < SEG; otro++)
       cuerpo.unida[cuerpo.arbol.cadera[pata] + otro][mundo] = 1;
   }
+
+  // ---------- practicar en suelo roto ----------
+#ifdef SIN_TERRENO
+  // en el motor de antes no hay nada de esto
+  static constexpr bool en_roto() { return false; }
+  static vf suelo_roto() { return F(0); }
+  static vf dureza_critico() { return F(0); }
+  static vf desvio_de(vf referencia) { return referencia; }
+  static void premia_levantar(vf*) {}
+  void prepara_terreno(bool, uint64_t) {}
+  void sortea_terreno(int) {}
+  void pon_terreno(int) {}
+  void sortea_perdidas(int) {}
+  void pierde_patas(int) {}
+  bool apunta_avance(int, float, float) { return false; }
+  bool se_cambia(int) const { return false; }
+#else
+  bool en_roto() const { return terreno.activo; }
+  vf suelo_roto() const { return terreno.roto; }
+  vf dureza_critico() const { return terreno.dureza_critico; }
+  static vf desvio_de(vf referencia) { return maximo(referencia, F(VALLE)); }
+  // a cada pata: lo que gana cuando posa el pie, por lo que lo levantó sobre el suelo de debajo, y
+  // lo que pierde por tenerlo metido en una grieta
+  void premia_levantar(vf* por_pata) {
+    for (int i = 0; i < cuerpo.n_patas; i++) {
+      int pie = cuerpo.arbol.cadera[i] + SEG - 1;
+      vf suelo;
+      Vec3 normal, punta = cuerpo.pos[pie] + cuerpo.eje[pie] * cuerpo.medio_largo[pie];
+      cuerpo.mide_suelo(punta, suelo, normal, true);
+      vf levantado = punta.z - suelo - cuerpo.radio[pie];
+      vi toca = cuerpo.apoyo[pie][0] > F(1);
+      por_pata[i] = elige(toca & (tiempo_aire[pie] > F(.09f)),
+                          acota(altura_paso[pie], 0, ALTO) * F(ALZA), F(0)) *
+                    enlazada[pie] * elige(rapidez[0] < F(.05f), F(0), F(1));
+      altura_paso[pie] = elige(toca, F(0), maximo(altura_paso[pie], levantado));
+      por_pata[i] -= acota(-levantado - F(.05f), 0, .35f) * F(HOYO) * enlazada[pie];
+    }
+  }
+
+  // al crear el lote: desde qué durezas empieza cada mundo
+  void prepara_terreno(bool activo, uint64_t semilla) {
+    terreno.activo = cuerpo.suelo_roto = activo;
+    for (int mundo = 0; mundo < W; mundo++)
+      for (int c = 0; c < 16; c++) {
+        const float reparto = (float)((mundo * 7 + c * 3 + (int)(semilla % 13)) % 16) / 16;
+        const int clase = c ? (c - 1) % 5 : 0;  // 0, bloques; 2, piedras
+        const bool faciles = clase == 0 || clase == 2;
+        float& dureza = terreno.dureza[mundo][c];
+        if (!activo)
+          dureza = 0;
+        else if (YASABE)
+          dureza = (faciles ? .3f + .7f * reparto : .1f + .4f * reparto) * (c > 5 ? .85f : 1.f);
+        else
+          dureza = .02f + .35f * reparto;
+      }
+  }
+  // la dureza se lleva por separado según la clase de suelo y si no pierde patas, pierde alguna o
+  // se queda en tres
+  int caso(int mundo) const {
+    const Arbol& arbol = cuerpo.arbol;
+    const int pierde = terreno.pierde[mundo];
+    const bool en_tres = arbol.n_patas - pierde <= 3 * arbol.n_centros;
+    return terreno.clase[mundo] + 5 * (pierde <= 0 ? 0 : en_tres ? 2 : 1);
+  }
+  // al acabar una vida: si ha avanzado bastante de lo que se le pidió, la próxima será más dura
+  void ajusta_dureza(int mundo) {
+    if (!terreno.activo || !terreno.clase[mundo] || terreno.pedido[mundo] < 2.5f) return;
+    const int c = caso(mundo);
+    float parte = terreno.avanzado[mundo] / terreno.pedido[mundo];
+    float& dureza = terreno.dureza[mundo][c];
+    if (parte > .62f)
+      dureza += .13f;
+    else if (parte > .5f)
+      dureza += .04f;
+    else if (parte < .33f)
+      dureza -= .06f;
+    if (dureza < 0) dureza = 0;
+    if (dureza > 1.08f) dureza = azar.entre(.2f, 1.08f);  // ya puede con todo: otra vez, cualquiera
+    terreno.suma_dureza[c] += dureza;
+    terreno.n_dureza[c]++;
+  }
+  // al nacer: qué clase de suelo le toca y cuántas patas va a perder
+  void sortea_terreno(int mundo) {
+    ajusta_dureza(mundo);
+    const bool activo = terreno.activo;
+    int& clase = terreno.clase[mundo];
+    int& pierde = terreno.pierde[mundo];
+    static const int REPARTO[2][8] = {
+        {BLOQUES, PIEDRAS, GRIETAS, ROTO, BLOQUES, PIEDRAS, BLOQUES, PIEDRAS},
+        {BLOQUES, PIEDRAS, GRIETAS, ROTO, GRIETAS, ROTO, BLOQUES, PIEDRAS}};
+    clase = activo ? REPARTO[MEZCLA > 0][azar.entero() % 8] : LLANO;
+    pierde = 0;
+    if (activo && azar.uniforme() < PIERDE) {
+      pierde = azar.uniforme() < .35f ? 1 : 9;  // una, o hasta quedarse en tres por centro
+      int sobran = cuerpo.arbol.n_patas - 3 * cuerpo.arbol.n_centros;
+      pierde = pierde > sobran ? (sobran < 0 ? 0 : sobran) : pierde;
+    }
+    if (activo && MEZCLA > 1) {
+      static const int SEGUN_PIERDA[2][8] = {
+          {BLOQUES, PIEDRAS, GRIETAS, ROTO, GRIETAS, ROTO, GRIETAS, ROTO},
+          {BLOQUES, PIEDRAS, BLOQUES, PIEDRAS, BLOQUES, PIEDRAS, BLOQUES, PIEDRAS}};
+      clase = SEGUN_PIERDA[pierde > 0][azar.entero() % 8];
+      if (pierde > 0 && azar.uniforme() < .15f) clase = azar.uniforme() < .5f ? GRIETAS : ROTO;
+    }
+    terreno.avanzado[mundo] = terreno.pedido[mundo] = terreno.atascada[mundo] = 0;
+    terreno.se_cambia[mundo] = false;
+    terreno.roto[mundo] = clase > 0;
+    terreno.dureza_critico[mundo] = 0;
+    for (int pieza = 0; pieza < PIEZAS; pieza++) altura_paso[pieza][mundo] = 0;
+  }
+  // y uno de los suelos de esa clase, de la dureza por la que va
+  void pon_terreno(int mundo) {
+#  ifndef __wasm__
+    const int clase = terreno.clase[mundo];
+    if (!clase) return;
+    int d = (int)(terreno.dureza[mundo][caso(mundo)] * 10 + azar.uniforme() * .8f);
+    d = d < 0 ? 0 : d >= DUREZAS ? DUREZAS - 1 : d;
+    int i = Suelos::cual_roto(clase, d, azar.entero() % SITIOS);
+    cuerpo.alturas_suelo[mundo] = suelos->rotos[i].data();
+    cuerpo.alturas_de_bola[mundo] = suelos->rotos_de_bola[i].data();
+    cuerpo.escala_suelo[mundo] = 1;
+    terreno.dureza_critico[mundo] = .5f + .1f * d;
+#  endif
+  }
+  // cuándo las pierde. A veces, si se queda en tres, las tres son vecinas: es el equilibrio más
+  // difícil
+  void sortea_perdidas(int mundo) {
+    const int n_patas = cuerpo.n_patas;
+    terreno.por_soltar[mundo] = terreno.pierde[mundo];
+    terreno.vecinas[mundo] = JUNTAS > 0 && cuerpo.arbol.n_centros == 1 &&
+                                     terreno.pierde[mundo] == cuerpo.arbol.n_patas - 3 &&
+                                     azar.uniforme() < JUNTAS
+                                 ? (int)(azar.entero() % n_patas)
+                                 : -1;
+    terreno.cuando_suelta[mundo] = azar.uniforme() < .35f ? 0 : azar.entre(.5f, 5);
+  }
+  // en cada tic: suelta la que toque, entera
+  void pierde_patas(int mundo) {
+    if (terreno.por_soltar[mundo] <= 0 || vida[mundo] < terreno.cuando_suelta[mundo]) return;
+    const int n_patas = cuerpo.n_patas, i = azar.entero() % n_patas;
+    const int cadera = cuerpo.arbol.cadera[i], vecinas = terreno.vecinas[mundo];
+    const bool se_queda = vecinas >= 0 && (i - vecinas + n_patas) % n_patas < 3;
+    if (cuerpo.unida[cadera][mundo] > .5f && !se_queda) {
+      suelta(mundo, cadera);
+      terreno.por_soltar[mundo]--;
+      terreno.cuando_suelta[mundo] += azar.entre(0, 3);
+    }
+  }
+  // Apunta lo que avanza el cuerpo en este tic y si se ha quedado atascada. Devuelve si el suelo de
+  // ese mundo está roto. avanza y pedida, en m/s
+  bool apunta_avance(int mundo, float avanza, float pedida) {
+    if (!terreno.clase[mundo]) return false;
+    terreno.avanzado[mundo] += avanza * DT;
+    terreno.pedido[mundo] += fminf(pedida, .8f) * DT;
+    float& atascada = terreno.atascada[mundo];
+    if (avanza < .12f)
+      atascada += DT;
+    else
+      atascada = fmaxf(0, atascada - 2 * DT);
+    if (atascada > 2.5f) {
+      if (azar.uniforme() < CORTE) {
+        // se cambia por otra, y cuenta como si hubiera seguido parada hasta los ocho segundos
+        terreno.se_cambia[mundo] = true;
+        if (vida[mundo] < 8) terreno.pedido[mundo] += .7f * (8 - vida[mundo]);
+      } else
+        atascada = -3;
+    }
+    return true;
+  }
+  bool se_cambia(int mundo) const { return terreno.se_cambia[mundo]; }
+#endif
+
   // ---------- cuerpos de varios centros ----------
   static float a_media_vuelta(float angulo) { return atan2f(sinf(angulo), cosf(angulo)); }
   // Un cuerpo de varios centros, con las patas iguales y del derecho: los mismos sorteos que
@@ -307,6 +570,7 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
   void nace(int mundo) {
     const Arbol& arbol = cuerpo.arbol;
     const bool varios = arbol.n_centros > 1;
+    sortea_terreno(mundo);
     // en uno de cada diez cuerpos de varios centros, la luz la ven todos
     centro_que_ve[mundo] =
         varios && azar.uniforme() >= .1f ? (int)(azar.entero() % arbol.n_centros) : -1;
@@ -335,10 +599,11 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
     // el sitio
     cuerpo.alturas_suelo[mundo] = suelos->relieves[azar.entero() % suelos->relieves.size()].data();
     cuerpo.escala_suelo[mundo] = azar.uniforme() < .35f ? 0 : azar.entre(0, 1) * mando->suelo;
+    pon_terreno(mundo);
     cuerpo.roce[mundo] = azar.uniforme() < .2f ? azar.entre(.15f, .4f) : azar.entre(.5f, 1.2f);
     cuerpo.gravedad[mundo] = azar.uniforme() < .15f ? azar.entre(3, 7) : 9.81f;
     // la postura: de pie, o en cualquier otra y desde más alto
-    bool de_pie = azar.uniforme() < (varios ? .8f : .55f);
+    bool de_pie = azar.uniforme() < (en_roto() ? .93f : varios ? .8f : .55f);
     Cuaternion1 giro;
     if (de_pie)
       giro = {0, 0, 0, 1};
@@ -349,14 +614,18 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
       giro = {giro.x * inv_norma, giro.y * inv_norma, giro.z * inv_norma, giro.w * inv_norma};
     }
     vf x = F(0), y = x;
-    x[mundo] = azar.entre(-10, 10);
-    y[mundo] = azar.entre(-10, 10);
     vf altura;
     Vec3 normal;
-    cuerpo.mide_suelo(vec3(x, y, F(0)), altura, normal);
+    for (int intento = 0; intento < 12; intento++) {
+      x[mundo] = azar.entre(-10, 10);
+      y[mundo] = azar.entre(-10, 10);
+      cuerpo.mide_suelo(vec3(x, y, F(0)), altura, normal, true);
+      if (altura[mundo] > -.35f || !en_roto()) break;  // que no nazca dentro de una grieta
+    }
     pon(cuerpo.orientacion[0], mundo, giro);
-    pon(cuerpo.pos[0], mundo, x[mundo], y[mundo],
-        altura[mundo] + (de_pie ? .45f * escala : (.85f + .3f * (arbol.n_centros - 1)) * escala));
+    const float desde =
+        de_pie ? (en_roto() ? .6f : .45f) * escala : (.85f + .3f * (arbol.n_centros - 1)) * escala;
+    pon(cuerpo.pos[0], mundo, x[mundo], y[mundo], altura[mundo] + desde);
     pon(cuerpo.vel[0], mundo, azar.entre(-.3f, .3f), azar.entre(-.3f, .3f), 0);
     pon(cuerpo.vel_giro[0], mundo, 0, 0, 0);
     cuerpo.impulso_normal[0][0][mundo] = cuerpo.impulso_roce1[0][0][mundo] =
@@ -387,24 +656,28 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
       tiempo_aire[pieza][mundo] = 0;
     }
     // a algunas se les suelta una pata al nacer: tres de cada cuatro veces, entera; si no, desde
-    // su segundo o su tercer tramo
-    if (azar.uniforme() < .35f * mando->rotura) {
+    // su segundo o su tercer tramo. En suelo roto se pierden de otra manera
+    if (en_roto())
+      sortea_perdidas(mundo);
+    else if (azar.uniforme() < .35f * mando->rotura) {
       int i = azar.entero() % n_patas;
       suelta(mundo, arbol.cadera[i] + (azar.uniforme() < .75f ? 0 : 1 + azar.entero() % 2));
     }
-    if (azar.uniforme() < (varios ? .1f : SUELTAS))
+    if (azar.uniforme() < (en_roto() ? 0.f : varios ? .1f : SUELTAS))
       for (int i = 0; i < n_patas; i++)
         suelta(mundo, arbol.cadera[i]);  // y en algunos mundos solo hay patas sueltas
     for (int i = 0; i < arbol.n_patas; i++) sentido_rodilla[arbol.cadera[i] + 1][mundo] = ROD0;
     if (azar.uniforme() < mando->cable) cables(mundo);
     vida[mundo] = 0;
-    vida_maxima[mundo] = azar.entre(10, 20);
+    vida_maxima[mundo] = en_roto() ? azar.entre(8, 14) : azar.entre(10, 20);
   }
   // Las patas se reparten por turno entre los centros. arbol_centros: con cuatro centros o más, de
-  // cuál cuelga el cuarto (y los siguientes): los tres primeros van siempre en cadena
+  // cuál cuelga el cuarto (y los siguientes): los tres primeros van siempre en cadena. suelo_roto:
+  // si se practica en él; 'suelos' tiene que traer los rotos
   void crea(int n_patas, uint64_t semilla, const Suelos* suelos, Mando* mando, int n_centros = 1,
-            int arbol_centros = 0) {
+            int arbol_centros = 0, bool suelo_roto = false) {
     memset(this, 0, sizeof *this);
+    prepara_terreno(suelo_roto, semilla);
     for (auto& r : sentido_rodilla) r = F(ROD0);
     cuerpo.n_patas = n_patas;
     Arbol& arbol = cuerpo.arbol;
@@ -443,11 +716,13 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
         cuerpo.vel[pieza].y[mundo] += golpe * sinf(angulo);
         cuerpo.vel[pieza].z[mundo] += azar.entre(-.3f, .8f) * golpe;
       }
-      if (azar.uniforme() < DT * .10f * mando->rotura) {
+      if (en_roto())
+        pierde_patas(mundo);
+      else if (azar.uniforme() < DT * .10f * mando->rotura) {
         int tramo = azar.uniforme() < .75f ? 0 : 1 + azar.entero() % 2;
         suelta(mundo, cuerpo.arbol.cadera[azar.entero() % cuerpo.n_patas] + tramo);
       }
-      if (azar.uniforme() < DT * .16f * mando->rotura) {
+      if (!en_roto() && azar.uniforme() < DT * .16f * mando->rotura) {
         int i = azar.entero() % cuerpo.n_patas;
         for (int tramo = 0; tramo < SEG; tramo++)
           if (cuerpo.unida[cuerpo.arbol.cadera[i] + tramo][mundo] < .5f) {
@@ -562,7 +837,7 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
       utiles_de[cuerpo.padre(cadera)] += ayuda;
     }
     Vec3 arriba = gira(cuerpo.orientacion[0], vec3(F(0), F(0), F(1)));  // la espalda del primero
-    cuerpo.mide_alturas();
+    cuerpo.planos_alt();
     for (int pieza = 0; pieza < n; pieza++) {
       Cuaternion giro = cuerpo.orientacion[pieza];
       vf* s = sentidos[pieza];
@@ -669,13 +944,34 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
       c[7] = utiles * con_centro * .25f;
       c[8] = cuerpo.roce;
       c[9] = cuerpo.gravedad * .1f;
-      c[10] = cuerpo.escala_suelo;
+      c[10] = cuerpo.escala_suelo + dureza_critico();
       c[11] = masa_conjunto[pieza] * .15f;
       c[12] = acota(raiz(prod_escalar(cuerpo.vel_giro[0], cuerpo.vel_giro[0])) * .2f, 0, 3) *
               con_centro;
       c[13] = accion[pieza][0] - accion_previa[pieza][0];
       c[14] = accion[pieza][1] - accion_previa[pieza][1];
       c[15] = nivel ? sentido_rodilla[pieza] : F(1);
+#if !defined(__wasm__) && !defined(SIN_TERRENO)
+      // 16-24: el suelo que hay delante, respecto al que hay debajo. Tres filas de tres, a 30, 63 y
+      // 96 centímetros del centro, cruzadas a la marcha
+      if (!pieza) {
+        vf altura_aqui;
+        Vec3 normal;
+        cuerpo.mide_suelo(cuerpo.pos[0], altura_aqui, normal, true);
+        int j = 16;
+        for (int fila = 0; fila < 3; fila++)
+          for (int columna = -1; columna < 2; columna++) {
+            float delante = .3f + .33f * fila, al_lado = .36f * columna;
+            Vec3 punto = cuerpo.pos[0] + vec3(hacia.x * delante - hacia.y * al_lado,
+                                              hacia.y * delante + hacia.x * al_lado, F(0));
+            vf altura;
+            cuerpo.mide_suelo(punto, altura, normal);
+            c[j++] =
+                acota(altura - altura_aqui, -.6f, .6f) * 2.f * elige(pedida < F(.05f), F(0), F(1));
+          }
+      } else
+        for (int j = 16; j < SENT_CRITICO; j++) c[j] = sentidos_critico[0][j] * con_centro;
+#endif
     }
 
     // ---------- los premios ----------
@@ -689,6 +985,10 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
     vf utiles = F(0);
     Vec3 arriba = vec3(F(0), F(0), F(1));
 #endif
+    const float coste = en_roto() ? COSTE : COSTEL;
+    const float por_avanzar = en_roto() ? AVANCE : AVANCEL;
+    vf por_levantar[PATAS];
+    if (ALZA > 0) premia_levantar(por_levantar);
     for (int pieza = 0; pieza < n; pieza++) {
       Vec3 hacia;
       vf pedida;  // m/s
@@ -703,27 +1003,40 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
       vi quieto = pedida < F(.05f);
       vf referencia = maximo(exigida, F(.12f));
       // lo mismo para todo el conjunto. Montada: avanzar lo exigido, sin desviarse ni pasarse
+      vf de_mas = VALLE > 0
+                      ? acota((avanza - referencia * 1.15f) / maximo(referencia, F(.8f)), 0, 1)
+                      : maximo(avanza / referencia - F(1.15f), F(0));
       vf por_ir = minimo(avanza / referencia, F(1)) -
-                  F(.35f) * minimo(valor_absoluto(se_desvia) / referencia, F(2)) -
-                  F(.35f) * maximo(avanza / referencia - F(1.15f), F(0)) * con_centro;
+                  F(.35f) * minimo(valor_absoluto(se_desvia) / desvio_de(referencia), F(2)) -
+                  F(.35f) * de_mas * con_centro;
+#ifdef SIN_TERRENO
       // una pata suelta: cuanto más deprisa mejor, aunque se desvíe un poco
       vf por_ir_suelta = acota(avanza * F(1 / TOPE_SUELTA), -1, 2) -
                          F(.12f) * minimo(valor_absoluto(se_desvia) * F(1 / TOPE_SUELTA), F(2));
       por_ir = elige(con_centro > F(.5f), por_ir, por_ir_suelta);
+#endif
+      // OJO: al añadir el suelo roto, esas tres líneas se quedaron por error dentro de un
+      // comentario: una pata suelta se premió como si siguiera montada, menos por pasarse de
+      // rápida. Así están en el último programa, el único que se guardó. Se deja como se entrenó
       vf por_quedarse =
           F(.8f) - F(2.2f) * minimo(raiz(avanza * avanza + se_desvia * se_desvia), F(1));
-      vf comun = elige(quieto, por_quedarse, por_ir);
+      vf comun = elige(quieto, por_quedarse, por_ir * por_avanzar);
       // si le quedan patas para estar de pie: alta, derecha, sin balancearse y sin botar
       vf altura = acota((cuerpo.altura_extremo[0][0] / escalas() - F(.02f)) * (1 / .16f), 0, 1);
       vf puede_estar_de_pie = acota(utiles - F(1.5f), 0, 1);
-      comun += con_centro * puede_estar_de_pie *
+      vf avanzando = VALLE > 0
+                         ? elige(quieto, F(1), F(.4f) + F(.6f) * acota(avanza / referencia, 0, 1))
+                         : F(1);
+      comun += F(sqrtf(coste)) * con_centro * puede_estar_de_pie * avanzando *
                (F(.55f) * altura + F(.45f) * arriba.z -
                 F(.05f) * minimo(cuerpo.vel_giro[0].x * cuerpo.vel_giro[0].x +
                                      cuerpo.vel_giro[0].y * cuerpo.vel_giro[0].y,
                                  F(8)) -
-                F(.25f) * minimo(cuerpo.vel[0].z * cuerpo.vel[0].z, F(4)));
+                F(.25f) * (F(1) - F(.8f) * suelo_roto()) *
+                    minimo(cuerpo.vel[0].z * cuerpo.vel[0].z, F(4)));
       // lo de cada pieza
       vf propio = F(0);
+      if (ALZA > 0 && cuerpo.nivel(pieza)) propio += por_levantar[cuerpo.arbol.pata[pieza]];
       if (cuerpo.nivel(pieza)) {
         vf unida = cuerpo.unida[pieza];
         vf cambio_y = accion[pieza][0] - accion_previa[pieza][0];
@@ -731,11 +1044,11 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
         vf esfuerzo = cuerpo.esfuerzo[pieza] / cuerpo.par_maximo[pieza];
         Vec3 vel_union = cuerpo.vel_giro[pieza] - cuerpo.vel_giro[cuerpo.padre(pieza)];
         // cuesta apartarse de la postura de reposo
-        propio -= unida * con_centro * puede_estar_de_pie *
+        propio -= coste * unida * con_centro * puede_estar_de_pie * (F(1) - F(.6f) * suelo_roto()) *
                   (F(.045f) * cuerpo.angulo_y[pieza] * cuerpo.angulo_y[pieza] +
                    F(.07f) * cuerpo.angulo_z[pieza] * cuerpo.angulo_z[pieza]);
         // y los gestos bruscos, el esfuerzo y mover deprisa la unión
-        propio -= unida * (F(.35f) + F(.65f) * con_centro) *
+        propio -= coste * unida * (F(.35f) + F(.65f) * con_centro) *
                   (F(.012f) * (cambio_y * cambio_y + cambio_z * cambio_z) +
                    F(.10f) * esfuerzo * esfuerzo +
                    F(.0016f) * minimo(prod_escalar(vel_union, vel_union), F(300)));
@@ -746,7 +1059,7 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
               prod_vectorial(cuerpo.vel_giro[pieza], cuerpo.eje[pieza] * cuerpo.medio_largo[pieza]);
           vf resbala = raiz(vel_pie.x * vel_pie.x + vel_pie.y * vel_pie.y) *
                        elige(cuerpo.apoyo[pieza][0] > F(2), F(1), F(0));
-          propio -= F(.12f) * minimo(resbala, F(3)) * con_centro;
+          propio -= F(ARRASTRA) * minimo(resbala, F(3)) * con_centro;
           vi toca = cuerpo.apoyo[pieza][0] > F(1);
           vf paso = elige(toca & (tiempo_aire[pieza] > F(0)),
                           minimo(tiempo_aire[pieza], F(.4f)) - F(.16f), F(0)) *
@@ -763,6 +1076,7 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
       for (int mundo = 0; mundo < W; mundo++)
         if (pedida[mundo] > .05f) {
           if (pieza == 0) {
+            if (apunta_avance(mundo, avanza[mundo], pedida[mundo])) continue;
             int quedan = 0;
             for (int i = 0; i < n_patas; i++)
               quedan += cuerpo.unida[cuerpo.arbol.cadera[i]][mundo] > .5f;
@@ -806,7 +1120,7 @@ struct Mundo {  // W mundos con el mismo árbol de piezas
                        fabsf(cuerpo.vel_giro[pieza].x[mundo]) * .1f;
       bool roto = !(velocidades < 400) || !(fabsf(cuerpo.pos[0].z[mundo]) < 50);
       if (roto) rotos[mundo] = -1;
-      if (roto || vida[mundo] > vida_maxima[mundo]) acabados[mundo] = -1;
+      if (roto || vida[mundo] > vida_maxima[mundo] || se_cambia(mundo)) acabados[mundo] = -1;
     }
     return acabados;
   }

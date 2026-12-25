@@ -24,6 +24,20 @@ export function filas(f) {
 export const suma = (l) => l.reduce((a, b) => a + b, 0);
 export const media = (l) => suma(l) / l.length;
 export const mediana = (l) => [...l].sort((a, b) => a - b)[l.length >> 1];
+/**
+ * La prueba de los signos: de las veces que solo gana una, a y b, cuánto daría la casualidad un
+ * reparto así o más desigual. De 0 a 1.
+ */
+export function signos(a, b) {
+  const n = a + b;
+  let caben = 1; // de cuántas maneras se eligen i de n
+  let hasta = 0;
+  for (let i = 0; i <= Math.min(a, b); i++) {
+    hasta += caben;
+    caben *= (n - i) / (i + 1);
+  }
+  return Math.min(1, 2 * hasta * 0.5 ** n);
+}
 /** Una frase por juego de cifras, cuando varias solo se diferencian en ellas. */
 export const cada = (patron, listas, motivo) => listas.map((l) => [patron, l, motivo]);
 

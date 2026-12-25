@@ -1,6 +1,6 @@
 # La prueba del primer intento, paso a paso
 
-Las reglas están en [`../PROTOCOLO.md`](../PROTOCOLO.md); la red que se cerró, en [`../CIERRE.md`](../CIERRE.md), y lo que salió, en [`../LEEME.md`](../LEEME.md). Se hizo el 24 de diciembre de 2026 en cuatro núcleos, sin tarjeta gráfica. Estos programas se reescribieron después para que se puedan leer; dibujan y cuentan lo mismo que los de aquel día.
+Las reglas están en [`../PROTOCOLO.md`](../PROTOCOLO.md); la red que se cerró, en [`../CIERRE.md`](../CIERRE.md), y lo que salió, en [`../LEEME.md`](../LEEME.md). Se hizo el 24 de diciembre de 2026 en cuatro núcleos, sin tarjeta gráfica. Estos programas se reescribieron después para que se puedan leer; dibujan y cuentan lo mismo que los de aquel día. Con ellos se hizo también buena parte de [la prueba siguiente](../../variedad/programas/ORDENES.md), con otros datos.
 
 Todos leen lo que necesitan de la carpeta donde se lanzan y, si ahí no está, de los datos guardados (`resultados/primer-intento/`). Escriben siempre en la carpeta donde se lanzan. Lo mejor es una carpeta vacía:
 
@@ -24,7 +24,6 @@ python3 $P/examen.py                     # condicion-5.json, con las respuestas 
 A=$P/../a-ciegas
 for n in final flojas desarrollo; do python3 $P/cuenta.py $A/claves/$n.json $A/respuestas/$n.json $n.json; done
 python3 $P/contra_google.py cuenta       # contra-google/votos.json y contra-google/revisores.json
-python3 $P/pantallas.py                  # datos-google.js y datos-mejora.js, los de la página
 ```
 
 Y para ver que son los mismos. No dice nada si lo son:
@@ -36,7 +35,7 @@ for n in final flojas desarrollo; do cmp $n.json $A/votos/$n.json; done
 for n in votos revisores; do cmp contra-google/$n.json $P/../contra-google/$n.json; done
 ```
 
-Que `datos-google.js` y `datos-mejora.js` dicen lo mismo que los de `web/` lo mira `pruebas/primer-intento.test.mjs`: pueden ir escritos en otro orden.
+Los datos que enseña la página ya no son los de esta prueba: los hace [`pantallas.py`](../../variedad/programas/pantallas.py), con los de la siguiente.
 
 ## Que el juez vuelva a mirar los dibujos
 
@@ -66,7 +65,7 @@ python3 $P/prueba.py compara             # cuántos son iguales, punto por punto
 
 ## Repetir la prueba entera
 
-`prueba.sh` da todos los pasos seguidos: dibuja, google, juez, examen, variedad, intentos y descartados. También uno a uno, con su nombre. Para otra red, `NUEVA=otra.js $P/prueba.sh`. Un `pesos.js` se saca de un `pesos-completos.bin` con `dibujo/fuente/motor/exporta.py`; los de la página se redondearon con un fichero que no se incluye, `calib.pt`, y sin él no salen iguales. **Estos comienzos ya están gastados**: para decidir algo sobre otra red hacen falta otros.
+`prueba.sh` da todos los pasos seguidos: dibuja, google, juez, examen, variedad, intentos y descartados. También uno a uno, con su nombre. Para otra red, `NUEVA=otra.js $P/prueba.sh`. Un `pesos.js` se saca de un `pesos-completos.bin` con `dibujo/fuente/motor/exporta.py`; los que se guardan aquí se redondearon con un fichero que no se incluye, `calib.pt`, y sin él no salen iguales. **Estos comienzos ya están gastados**: para decidir algo sobre otra red hacen falta otros.
 
 | Qué hay que tener | Para qué | De dónde |
 |---|---|---|
@@ -126,7 +125,7 @@ gunzip -c $P/../comienzos.json.gz > comienzos.json
 python3 $S/vistos.py                     # vistos.json
 ```
 
-**6. Lo que se midió después, para la página.** No es de la prueba ni decide nada.
+**6. Lo que se midió después, para la página de entonces.** No es de la prueba ni decide nada.
 
 ```
 $P/prueba.sh intentos descartados        # intentos.json y descartados-0.json a descartados-3.json

@@ -1,6 +1,7 @@
 [
  {
   "que": "La de la página",
+  "letras": "ercl",
   "neurona": 60,
   "sin": {
    "umbral": {
@@ -27,7 +28,36 @@
   }
  },
  {
+  "que": "La de la página",
+  "letras": "ERCL",
+  "neurona": 60,
+  "sin": {
+   "umbral": {
+    "parecido": 0.0,
+    "peor": 0.0,
+    "se_leen": 1,
+    "en_blanco": 243,
+    "de": 256
+   },
+   "umbral_y_luz": {
+    "parecido": 0.7932,
+    "peor": 0.7463,
+    "se_leen": 255,
+    "en_blanco": 0,
+    "de": 256
+   },
+   "entera": {
+    "parecido": 0.7897,
+    "peor": 0.75,
+    "se_leen": 255,
+    "en_blanco": 0,
+    "de": 256
+   }
+  }
+ },
+ {
   "que": "Otra, desde cero",
+  "letras": "ERCL",
   "neurona": 93,
   "sin": {
    "umbral": {
@@ -55,6 +85,7 @@
  },
  {
   "que": "Otra más, desde cero",
+  "letras": "ERCL",
   "neurona": 49,
   "sin": {
    "umbral": {

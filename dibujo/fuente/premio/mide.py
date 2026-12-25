@@ -5,7 +5,8 @@
 Lee juezb.pt y t-<nombre>-0.json a -3.json, los dibujos que deja termina.sh, el de
 resultados/primer-intento/programas. De los de un intento (n1), los de la búsqueda de 48 (n48) y los
 de la persona, imprime la media de:
-    nota        la del maestro m4, en desviaciones: 0 es lo normal de la red de antes de practicar
+    nota        la del maestro m4, en desviaciones. 0 es la media de los dibujos con los que se
+                practicó la noche anterior; la segunda red, con un intento, saca +0,6
     reconoce    qué probabilidad da la red de antes a la cosa pedida, releyendo el dibujo sin saberla
     foto        en cuántos la adivina el segundo juez de fotos
     premio      el de la práctica

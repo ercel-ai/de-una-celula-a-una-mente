@@ -1,6 +1,6 @@
 // Las frases del cuaderno: lo que se dice de cada entrenamiento, contra su curva. Aquí las curvas
-// se dan por buenas: las compara con los registros documentos.test.mjs. De los 152 entrenamientos
-// rehace enteros 145; de tres no quedaron los minutos, de otros tres, cuándo acabaron, y a la curva
+// se dan por buenas: las compara con los registros documentos.test.mjs. De los 218 entrenamientos
+// rehace enteros 211; de tres no quedaron los minutos, de otros tres, cuándo acabaron, y a la curva
 // de otro le falta una medida. La hora a la que empezó cada uno no se comprueba en ningún sitio.
 import fs from 'node:fs';
 import { datos, ruta, texto } from '../comun.mjs';
@@ -18,6 +18,7 @@ import {
   repetidas,
 } from './escribe.mjs';
 import { CASO, DISENO, json, media, mediana, REGISTROS, suma } from './medidas.mjs';
+import { caen, caenRegla, RECETA, SALIDAS } from './presa.mjs';
 
 const { entrenamientos } = datos('cuaderno', 'web/datos-cuaderno.js');
 /** Lo que dice la curva de un entrenamiento, y los minutos que duró. */
@@ -36,6 +37,8 @@ const de = (cual) => {
     ultima: extracto.at(-1),
   };
 };
+/** Los minutos que duró, en horas y redondeados a la media. */
+const mediaHora = (cual) => Math.round(de(cual).dura / 30) / 2;
 const conCinco = (cual) => 100 * de(cual).ultima.match(/ 5:([\d.]+)/)[1];
 // el error de las formas recién sembradas, en las mil últimas vueltas de un registro
 const alFinal = (f) =>
@@ -113,6 +116,17 @@ const [cazaba, hundida] = ['decide.a', 'decide.h'].map(de);
 const loMejor = Math.max(...cazaba.y.slice(1)); // la primera medida es de muy pocas partidas
 const seLeOlvida = cazaba.x.at(-1) - cuando(cazaba, (v) => v === loMejor);
 const seHunde = cuando(hundida, (v) => v === hundida.peor);
+
+// ---------- el suelo roto y la presa ----------
+const orden = (f) => texto(`cuerpo/entrenamiento/terreno/ordenes/lanza_${f}.sh`);
+/** Lo que se le pide a un entrenamiento, o lo que se le pide si nadie dice otra cosa. */
+const opcion = (f, cual) => +orden(f).match(new RegExp(` -${cual} (?:\\$\\{\\w+:-)?([\\d.]+)`))[1];
+/** A cuántas copia: cada una va en una opción que empieza igual. */
+const maestras = (f) => orden(f).match(/ -maestro\w? /g).length;
+// los mundos con cuerpos de varios centros: si no hay ninguno, todos tienen uno solo
+const centros = (f) => (opcion(f, 'varios') === 0 ? 1 : NaN);
+const EN_LAS_REGLAS = 'está contado en cuerpo/entrenamiento/terreno/ANTES_DE_MEDIR.md';
+const EN_LA_ORDEN = 'lo dice su orden, en cuerpo/entrenamiento/terreno/ordenes/';
 
 export default [
   // la que escribe
@@ -362,7 +376,13 @@ export default [
   ['Contra PyTorch ya afinado, # veces más deprisa.', [mediana(propio) / mediana(aMano)]],
   ['A los # minutos se para: hacía falta la máquina.', [de('dibujo.prueba-192').dura]],
   ['Aprende de # que valoraron revisores de IA. La sustituye la siguiente.', [valorados(1)]],
-  ['La que pone nota, con # valorados.', [delMaestro5]],
+  // dos dicen lo mismo con otra cifra: van por el orden del cuaderno
+  ...entrenamientos
+    .filter((e) => ['maestro-2', 'maestro-5'].includes(e.id))
+    .map((e) => [
+      'La que pone nota, con # valorados.',
+      [e.id === 'maestro-2' ? valorados(2) : delMaestro5],
+    ]),
   ['Puntuó los # de dibujos con los que aprende la de la obra.', [coleccion]],
   [
     'La red mayor, desde cero, sabiendo qué dibujos son buenos. Valen sus primeros # minutos.',
@@ -379,7 +399,10 @@ export default [
     'Practicar con premio: termina # veces cada comienzo y aprende de lo que sale mejor y peor.',
     [INTENTOS_CON_PREMIO],
   ],
-  ['Un fallo del programa la rompió en # minutos.', [de('dibujo.premio-1').dura]],
+  [
+    'Un fallo del programa la rompió en # minutos; no quedó apuntado cuál.',
+    [de('dibujo.premio-1').dura],
+  ],
   [
     'En # minutos, sus primeros intentos ya se entienden mucho más.',
     [de('dibujo.premio-2').entero],
@@ -389,7 +412,6 @@ export default [
     'Otra hora igual, parada a los # minutos: la red que pone nota no distinguía una bicicleta buena de una mala.',
     [de('dibujo.premio-5').dura],
   ],
-  ['La que pone nota, con # valorados.', [valorados(2)]],
   [
     'La misma, repasando # veces las bicicletas.',
     [6],
@@ -413,11 +435,23 @@ export default [
   ],
   ['Otros # minutos de bicicletas.', [de('dibujo.solo-bicis-2').dura]],
   ['Ya salen con # ruedas, cuadro, manillar y sillín.', [2], REGISTROS],
-  ['La última: practica con las # cosas a la vez.', [256], CASO],
+  ['Practica con las # cosas a la vez.', [256], CASO],
   [
-    'La de la obra es # de esta y # de la # práctica con premio.',
-    [DE_LA_ULTIMA, 1 - DE_LA_ULTIMA, 4],
+    '# de esta y uno de la # fueron la de la obra hasta que se le pidió no repetirse.',
+    [DE_LA_ULTIMA, 4],
   ],
+  [
+    'Empieza en la media de # redes: la que entonces estaba en la obra y la que se repetía menos.',
+    [2],
+    CASO,
+  ],
+  ['# hora con premio por no repetirse.', [mediaHora('dibujo.variedad-2')]],
+  [
+    'Casi # hora más, mezclada otra vez con la que se repetía menos.',
+    [de('dibujo.variedad-3').dura / 60],
+  ],
+  ['En las bicicletas, el premio por variar cuenta el #.', [2], CASO],
+  ['La última: # hora con más premio por no repetirse.', [mediaHora('dibujo.variedad-4')]],
 
   // la que caza
   ['# intento de seguir.', [INTENTOS.indexOf('j.log') + 1]],
@@ -516,5 +550,76 @@ export default [
   [
     'Con el terreno, por # vez: otra vez las #, y más deprisa que la de la obra.',
     [laVez(con[2]), con[2].con.gana],
+  ],
+
+  // el suelo roto
+  ['Solo terreno roto y # solo centro, para ver hasta dónde llega.', [centros('e1')]],
+  [
+    '# sola pasada por lo vivido y más mundos nuevos: el cambio que la desatasca.',
+    [opcion('e5', 'ep')],
+  ],
+  ['# sola red para todo, copiando a la fórmula en terreno roto. Se queda corta.', [1], CASO],
+  ['Sola, con más premio por levantar el pie, hasta # centímetros.', [100 * opcion('f2', 'alto')]],
+  [
+    'Con ojos: cada trozo ve # alturas del suelo.',
+    [null],
+    'el programa de ese ensayo no se guardó, y en su registro no está',
+  ],
+  ['Cada pata ve los # sitios donde puede pisar.', [12], EN_LAS_REGLAS],
+  ['# miradas por pata.', [12], EN_LAS_REGLAS],
+  ['# sola red copia a #. Aprende a medias.', [1, maestras('h1')]],
+  [
+    'Con el premio corregido y perdiendo patas la # de las veces.',
+    [Math.round(10 * opcion('s4', 'pierde') * (7 / 8)) / 10],
+    'la orden pide 55 de cada 100, pero uno de cada ocho cuerpos nace con tres patas y no pierde ninguna: son 48',
+  ],
+  [
+    '# solo centro y todo a la vez: terreno roto, llano, colinas y volcada. Peor en todo.',
+    [centros('s5')],
+  ],
+  [
+    '# sola red copia a # en # minutos. Era la prueba.',
+    [1, maestras('h2'), de('cuerpo.terreno-h2').dura],
+  ],
+  ['Practica perder #, # o más patas. A saltos.', [1, 2], CASO],
+  ['# de cada # veces que pierde patas, se queda en #.', [2, 3, 3], EN_LAS_REGLAS],
+  [
+    'La especialista en # patas: # de cada # veces, las que le quedan son vecinas.',
+    [3, 1, 1 / opcion('s10', 'juntas')],
+    EN_LA_ORDEN,
+  ],
+  ['# sola red copia a las # que hay.', [1, maestras('h3')]],
+  ['Copia otra vez a las # y ya no deja de mirarlas del todo.', [maestras('h5')]],
+  [
+    'Arrastrar el pie cuesta el #.',
+    [Math.round(opcion('h7', 'arrastra') / opcion('h6', 'arrastra'))],
+    'en su orden pasa de 0,15 a 0,35',
+  ],
+  ['Volver a copiar a las # la empeora.', [maestras('h8')]],
+  [
+    'Lleva # cuerpos, pero cruza peor.',
+    [6],
+    'hasta de seis centros. Las medidas de h9, hechas mientras se desarrollaba, no se guardaron',
+  ],
+  ['No llega: # sola red para todo no ha salido.', [1], CASO],
+  ['# maestras, según el suelo.', [2], EN_LAS_REGLAS],
+  [
+    '# maestras, según sus patas: entera, la que cruzaba grietas; si le falta alguna, la especialista.',
+    [maestras('s11')],
+  ],
+
+  // la presa entrenada aparte
+  [
+    'A los # minutos no se escapaba más que la de siempre: se tira y se cambia cómo practica.',
+    [de('decide.presa-1').dura],
+  ],
+  ['Otra vez, con otra receta: # de cada # partidas, contra la misma red pensando #.', RECETA],
+  [
+    'Aprende: la red la caza en # de #; a la de siempre, en #.',
+    [caen.deLaRed, SALIDAS, caen.siempre],
+  ],
+  [
+    'La misma receta contra nuestra mejor regla, que la caza en # de #; a la de siempre, en #.',
+    [caenRegla.deLaRegla, SALIDAS, caenRegla.siempre],
   ],
 ];

@@ -1,6 +1,6 @@
 # Registros de la práctica con premio
 
-De la tarde del 24 de diciembre de 2026. Qué es el premio, las órdenes y qué salió de cada tanda, en [`dibujo/fuente/premio/`](../../fuente/premio/LEEME.md). La prueba final, en [`resultados/primer-intento/`](../../../resultados/primer-intento/LEEME.md). Todo en la misma máquina que lo de la noche anterior: cuatro núcleos de servidor, sin tarjeta gráfica.
+De la tarde del 24 de diciembre de 2026. De aquí salió [la tercera red](../tercera-red/LEEME.md), que estuvo en la obra hasta la mañana siguiente. La de ahora practicó además por no repetirse: sus registros están en [`../variedad/`](../variedad/LEEME.md). Qué es el premio, las órdenes y qué salió de cada tanda, en [`dibujo/fuente/premio/`](../../fuente/premio/LEEME.md). La prueba final, en [`resultados/primer-intento/`](../../../resultados/primer-intento/LEEME.md). Todo en la misma máquina que lo de la noche anterior: cuatro núcleos de servidor, sin tarjeta gráfica.
 
 ## Los entrenamientos (`entrenamiento/`)
 
@@ -9,7 +9,7 @@ Son lo que escribió cada programa, con dos cambios: la ruta de un fichero en `1
 | fichero | acaba | minutos | qué es | qué fue de él |
 |---|---|---|---|---|
 | `10-juez-de-fotos-2.log` | 16:53 | 22 | el segundo juez de fotos | da parte del premio |
-| `11-premio-1.log` | 16:58 | 5,2 | la primera tanda, desde la segunda red | tirada: un fallo del programa la rompió |
+| `11-premio-1.log` | 16:58 | 5,2 | la primera tanda, desde la segunda red | tirada: un fallo del programa la rompió. No quedó apuntado cuál |
 | `12-premio-2.log` | 17:20 | 20,6 | la misma, con el fallo arreglado | en la obra |
 | `13-premio-3.log` | 17:37 | 13,5 | con pasos más grandes | tirada |
 | `14-premio-4.log` | 18:37 | 60,1 | con pasos más pequeños | en la obra: es un cuarto de la media |
@@ -30,14 +30,14 @@ Cómo se leen los de la práctica, además de lo que ya se explica en [`registro
 - Cada `vuelta` es un grupo nuevo de finales, 16 por comienzo: 4.000 comienzos, o 500 en las de solo bicicletas. `premio` es su media, y `reparto`, cuánto se llevan entre sí los de un mismo comienzo.
 - `nota`, `reconoce` y `foto` son las tres partes del premio, de media. `foto` es la probabilidad que da el segundo juez a la cosa pedida, no cuántos acierta.
 - `añade`: cuántos puntos pone la red. `distintos`: cuánto cambian entre sí las fotos de los 16; 0 sería siempre el mismo dibujo.
-- `frenado`: en qué parte de las decisiones actuó el freno desde la vuelta anterior. En cada punto hay tres: qué hace la pluma, la x y la y.
+- `frenado`: en qué parte de las decisiones actuó el freno desde la vuelta anterior. En cada punto hay tres: qué hace la pluma, la x y la y. El de premio-1 es el único que no lo lleva: aquel programa no lo escribía.
 - `dib`, los dibujos vistos, y el último número de `FIN VAL`: aquí son solo los de personas. Los finales suyos no se cuentan, al revés que en las prácticas de la noche.
 - `de la persona`: cuántos de los finales eran los de quien empezó el dibujo. No cuentan como suyos.
 - `figuras 40000, de más 70`: los comienzos hechos a regla y cuántos números hay en la lista de cosas que se practican de más.
 
 `comprobar-premio.txt`, en esta carpeta, es de después: las derivadas de la práctica con premio, contra PyTorch, con los pesos de la tercera red (25 de diciembre). Lo escribe [`comprobar_premio.py`](../../fuente/entrenador/comprobar_premio.py), que tarda unos siete minutos en un núcleo.
 
-`memoria.txt` es del mismo día: cuántos dibujos por segundo hacen la red de ahora y la segunda, con memoria y sin ella, alternadas en la misma máquina, que no es la de los entrenamientos (Intel Xeon a 2,8 GHz, sin AMX).
+`memoria.txt` es del mismo día: cuántos dibujos por segundo hacen la tercera red y la segunda, con memoria y sin ella, alternadas en la misma máquina, que no es la de los entrenamientos (Intel Xeon a 2,8 GHz, sin AMX). La que pone `pesos.js`, sin carpeta, es la tercera, que era entonces la de la página. Con la cuarta no se ha medido: lo que cuesta cada uno de sus dibujos está en [`../variedad/cuesta-dibujar.txt`](../variedad/cuesta-dibujar.txt).
 
 ## Las valoraciones (`valoraciones/`)
 

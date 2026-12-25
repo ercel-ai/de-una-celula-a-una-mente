@@ -1,0 +1,24 @@
+    20  426.01M   29k/s kl 0.0046 lr 0.00250 v 0.2210 sat 0.085 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.011 alt -nan dif 1.00 min 0.6
+       premio por trozo unido: llano 0.0000, roto 0.0400
+       dureza a la que llega: bloques 0.72 grietas 0.35 piedras 0.72 todo 0.35 hondas 0.29 | perdiendo patas: 0.60 0.28 0.61 0.28 0.22
+    40  427.00M   23k/s kl 0.0049 lr 0.00250 v 0.2366 sat 0.084 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.010 alt -nan dif 1.00 min 1.3
+       premio por trozo unido: llano 0.0000, roto 0.0391
+       dureza a la que llega: bloques 0.73 grietas 0.37 piedras 0.72 todo 0.35 hondas 0.28 | perdiendo patas: 0.62 0.30 0.61 0.29 0.23
+    60  427.98M   28k/s kl 0.0031 lr 0.00250 v 0.2296 sat 0.075 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.011 alt -nan dif 1.00 min 1.9
+       premio por trozo unido: llano 0.0000, roto 0.0396
+       dureza a la que llega: bloques 0.73 grietas 0.39 piedras 0.72 todo 0.37 hondas 0.30 | perdiendo patas: 0.63 0.31 0.63 0.30 0.24
+    80  428.96M   32k/s kl 0.0049 lr 0.00250 v 0.2391 sat 0.092 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.010 alt -nan dif 1.00 min 2.4
+       premio por trozo unido: llano 0.0000, roto 0.0394
+       dureza a la que llega: bloques 0.74 grietas 0.39 piedras 0.74 todo 0.38 hondas 0.29 | perdiendo patas: 0.65 0.31 0.63 0.30 0.23
+   100  429.94M   30k/s kl 0.0042 lr 0.00250 v 0.2084 sat 0.108 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.010 alt -nan dif 1.00 min 2.9
+       premio por trozo unido: llano 0.0000, roto 0.0376
+       dureza a la que llega: bloques 0.75 grietas 0.38 piedras 0.76 todo 0.36 hondas 0.28 | perdiendo patas: 0.65 0.31 0.63 0.30 0.22
+   120  430.93M   31k/s kl 0.0039 lr 0.00250 v 0.2163 sat 0.081 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 3.4
+       premio por trozo unido: llano 0.0000, roto 0.0368
+       dureza a la que llega: bloques 0.77 grietas 0.40 piedras 0.75 todo 0.36 hondas 0.28 | perdiendo patas: 0.65 0.31 0.65 0.30 0.22
+   140  431.91M   23k/s kl 0.0048 lr 0.00250 v 0.2292 sat 0.072 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 4.2
+       premio por trozo unido: llano 0.0000, roto 0.0353
+       dureza a la que llega: bloques 0.77 grietas 0.40 piedras 0.76 todo 0.37 hondas 0.30 | perdiendo patas: 0.68 0.31 0.65 0.29 0.23
+   160  432.89M   26k/s kl 0.0288 lr 0.00179 v 0.1942 sat 0.053 s 0.17 0.17 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 4.8
+       premio por trozo unido: llano 0.0000, roto 0.0227
+       dureza a la que llega: bloques 0.79 grietas 0.40 piedras 0.79 todo 0.37 hondas 0.29 | perdiendo patas: 0.68 0.30 0.66 0.28 0.23

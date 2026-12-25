@@ -22,6 +22,7 @@ import {
   media,
   mediana,
   redondea,
+  signos,
   suma,
 } from './medidas.mjs';
 
@@ -150,18 +151,24 @@ const conDescartes =
 // ---------- el mundo grande ----------
 const grande = cazaGrande('x');
 const [redG, reglaG] = [grande[GRANDE.red], grande[GRANDE.regla]];
-const solaG = grande['g:r/qg.bin:0'];
+const [solaG, unPasoG] = [0, 1].map((futuros) => grande[`g:r/qg.bin:${futuros}`]);
 const caza = (x) => x > 0 && x <= 600; // dos minutos
 // lo que tarda la red en las dos salidas de la película, con la pantalla de pie y tumbada
 const deLaPelicula = Object.values(json(`${DIR}/grande/peli.json`)).flat();
 const topeDeEscena = 25;
 if (deLaPelicula.some(({ t }) => t * TURNO >= topeDeEscena))
   throw new Error(`una salida de la película pasa de ${topeDeEscena} segundos`);
-const juntas = { red: 0, regla: 0, dos: 0, ninguna: 0 };
-redG.turnos.forEach((x, i) => {
-  const [a, b] = [caza(x), caza(reglaG.turnos[i])];
-  juntas[a ? (b ? 'dos' : 'red') : b ? 'regla' : 'ninguna']++;
-});
+/** En las mismas salidas: cuántas caza solo la red, cuántas solo la regla, las dos y ninguna. */
+const enLasMismas = (red, regla) => {
+  const cuantas = { red: 0, regla: 0, dos: 0, ninguna: 0 };
+  red.turnos.forEach((x, i) => {
+    const [a, b] = [caza(x), caza(regla.turnos[i])];
+    cuantas[a ? (b ? 'dos' : 'red') : b ? 'regla' : 'ninguna']++;
+  });
+  return cuantas;
+};
+const juntas = enLasMismas(redG, reglaG);
+const cien = ({ gana, de }) => (100 * gana) / de;
 const [otraPresa, sinRed] = ['g:r/d-20.bin:400', 'mano:400:.15:0'].map((p) => cazaGrande('y', p));
 // los ajustes de la mejor regla que han pasado por el examen, y los que se probaron para elegirlo
 const ajustes = Object.entries(grande)
@@ -171,6 +178,17 @@ const ajustes = Object.entries(grande)
 const probados = Object.keys(cazaGrande('afina-801')).length;
 const JUGADAS = GRANDE.regla.split(':')[3]; // las que compara
 const tamanos = [26, 34, 42].map((n) => cazaGrande(`z-${n}`));
+/** Quién gana en un tamaño, con el tope que se escribió para el examen: grande/criterio.txt. */
+const ganaEn = (t) => {
+  const { red, regla } = enLasMismas(t[GRANDE.red], t[GRANDE.regla]);
+  if (signos(red, regla) > 0.01) return 'puede ser azar';
+  return red > regla ? 'la red' : 'la regla';
+};
+/** Qué parte de los futuros de cada jugada llega hasta la presa, y hasta la jugada siguiente. */
+const hastaDonde = filas(`${DIR}/grande/medidas/hasta-donde.csv.gz`);
+const enElMayor = [GRANDE.regla, GRANDE.red].map((quien) =>
+  ganaEn(tamanos[2]) === 'la regla' ? tamanos[2][quien].gana : NaN,
+);
 const sitiosG = [1, 2, 3].flatMap((i) =>
   filas(`${DIR}/grande/medidas/x-42430${i}.csv`).map((f) => f.sitios),
 );
@@ -356,11 +374,11 @@ export default [
     [redG.gana, redG.de, reglaG.gana],
   ],
   ['Sin imaginar, caza # de #. Imaginando, #.', [solaG.gana, solaG.de, redG.gana]],
+  ['Mirando # solo paso, la red caza #. Imaginando, #.', [1, unPasoG.gana, redG.gana]],
   ['Llevas # segundos.', [null], AHORA],
   ['# futuros imaginados. Llévale la contraria.', [null], AHORA],
   ['Ahí has perdido # segundos. ${.decide-queda}', [null], AHORA],
   ['Ella sigue pensando: # futuros imaginados.', [null], AHORA],
-  ['Lo calculó en el segundo #.', [null], AHORA],
   ['Lo aprendió sola, en # partidas.', [null], AHORA],
   ['Te ha cazado en # segundos. Es tu mejor huida.', [null], AHORA],
   ['Te ha cazado en # segundos. Tu mejor huida: #.', [null, null], AHORA],
@@ -385,8 +403,10 @@ export default [
   ['Cogida en # segundos. Y sin imaginar nada.', [null], AHORA],
   ['Solo imagina # futuros antes de moverse. Es más fácil escapar.', [null], AHORA],
   ['Has aguantado # segundos. Toca y prueba otra vez.', [null], AHORA],
+  ['Lo calculó en el segundo #. Toca y prueba otra vez.', [null], AHORA],
   ['# segundos y no te ha cogido. Toca y prueba otra vez.', [null], AHORA],
   ['dentro de ${sg} segundos', [], AHORA],
+  ['te da ${es(numV)} s más', [], AHORA],
   ['ahora cree que aquí, en ${s} s', [], AHORA],
   ['Partidas que ha jugado: ${.decide-o1}', [], DATOS],
   ['Futuros por decisión: ${.decide-o2}', [], AHORA],
@@ -713,8 +733,19 @@ export default [
   ],
   ['La presa la mueve la misma red, imaginando # futuros por paso.', [400], CASO],
   [
-    'La red imagina # futuros por jugada; la regla mira qué puede contestar la presa y con qué le responderían ellas.',
-    [FUTUROS],
+    'La red imagina # futuros por jugada, más anchos que hondos: en # partidas aparte, # de cada 100 llegan a mover a la presa y #, a la jugada siguiente de las #.',
+    [
+      FUTUROS,
+      new Set(hastaDonde.map((j) => j.semilla)).size,
+      100 * media(hastaDonde.map((j) => j.llegan_a_la_presa)),
+      100 * media(hastaDonde.map((j) => j.llegan_a_la_siguiente)),
+      KG,
+    ],
+  ],
+  [
+    'Mirando # solo paso, prueba las jugadas de las # cambiándolas de # en # y se queda con la que mejor valora; sin imaginar, cada una hace la que prefiere.',
+    [1, KG, 2, 2],
+    'es cómo juega el programa del examen: medirg.cpp, con u2',
   ],
   [
     'En # salidas solo caza la red; en #, solo la regla; en #, las #, y en #, #.',
@@ -744,7 +775,6 @@ export default [
   ['La red, mirando # solo paso', [1], CASO],
   ['Desde cero, jugando contra sí misma: unas # partidas.', [practicoG]],
   ['La misma red mueve a las # y a la presa.', [KG]],
-  ['En # minutos se le escapan # de #.', [2, redG.de - redG.gana, redG.de]],
   [
     'Cuanto mayor es el mundo, más se le escapa: de # partidas caza # en mundos de # por # casillas, # en los de # por # y # en los de # por #.',
     [
@@ -762,9 +792,27 @@ export default [
   ],
   [
     'La regla, #, # y #: en los más grandes gana ella, y en los otros # la diferencia puede ser azar.',
-    [...tamanos.map((t) => t[GRANDE.regla].gana), 2],
+    [
+      ...tamanos.map((t) => t[GRANDE.regla].gana),
+      tamanos.filter((t) => ganaEn(t) === 'puede ser azar').length,
+    ],
   ],
   ['Sin imaginar, la red sola caza # de #.', [solaG.gana, solaG.de]],
+
+  // el marcador
+  ...['todavía', 'aún'].map((cuanto) => [
+    `En uno ${cuanto} mayor gana la regla: # a #, de # partidas.`,
+    [...enElMayor, tamanos[2][GRANDE.regla].de],
+  ]),
+  [
+    '«Caza»: en el mundo pequeño, la mejor regla gana # partidas de # y la red, #.',
+    [Math.max(...MIRA), red.de, red.gana],
+  ],
+  [
+    'Caza. Atrapa en el mundo grande | # # de # | # # de #, nuestra mejor regla a mano',
+    [cien(redG), redG.gana, redG.de, cien(reglaG), reglaG.gana, reglaG.de],
+  ],
+
   [
     'La red se ha entrenado # sola vez: no sabemos cuánto cambiaría al repetirlo.',
     [1],

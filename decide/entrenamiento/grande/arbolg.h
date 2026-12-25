@@ -76,6 +76,14 @@ struct ArbolG {
   float escala(float media) const {
     return reloj.ancha > 0 ? reloj.ancha * raiz(turnos_de_valor(media) + 1) : reloj.escala;
   }
+  // De ellas, no buscar la jugada que más les conviene: prever la que suelen hacer. Los futuros se
+  // reparten entre las suyas según lo que la red cree probable, valgan lo que valgan. Se probó con
+  // las presas de presa/, y se escapaban menos
+#ifdef __wasm__
+  static constexpr bool preve = false;  // la página no la usa
+#else
+  bool preve = false;
+#endif
   const HistoriaG* historia = nullptr;  // situaciones ya vistas; nullptr, se admiten repetidas
   NodoG a[MAX_NODOS];                   // la raíz es a[0]; los hijos de un nodo van seguidos
   // [evaluación][cuerpo][jugada]: probabilidades. Si mueve la presa, solo el cuerpo 0
@@ -272,6 +280,17 @@ struct ArbolG {
     float a_turnos = 1 / (media * escala(media) * (1 - reloj.gam));  // de valor a turnos / escala
     float mayor = -1e30f;
     int mejor = 0;
+    if (preve && ellas) {
+      for (int i = 0; i < x.n_hijos; i++) {
+        const NodoG& y = a[x.h0 + i];
+        float puntos = y.prob / (1 + y.n);
+        if (puntos > mayor) {
+          mayor = puntos;
+          mejor = i;
+        }
+      }
+      return x.h0 + mejor;
+    }
     for (int i = 0; i < x.n_hijos; i++) {
       const NodoG& y = a[x.h0 + i];
       float puntos = -.3f;  // si no se ha mirado

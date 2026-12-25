@@ -1,6 +1,6 @@
 # La prueba a ciegas de «La que dibuja»
 
-La segunda red contra la primera, preparada por quien no la entrenó. La de ahora es la segunda después de practicar con premio, y tiene su propia prueba: [`resultados/primer-intento/`](../primer-intento/LEEME.md). Las condiciones se escribieron antes de que la red existiera ([`PROTOCOLO.md`](PROTOCOLO.md)) y los 32 comienzos estuvieron cifrados hasta el final; de las horas hay que fiarse, porque aquí se subió todo junto. El resultado, con lo que no prueba, en [`RESULTADO.md`](RESULTADO.md).
+La segunda red contra la primera, preparada por quien no la entrenó. Las dos que vinieron después practicaron con premio y tienen su propia prueba: la tercera, en [`resultados/primer-intento/`](../primer-intento/LEEME.md), y la de ahora, la cuarta, en [`resultados/variedad/`](../variedad/LEEME.md). Las condiciones se escribieron antes de que la red existiera ([`PROTOCOLO.md`](PROTOCOLO.md)) y los 32 comienzos estuvieron cifrados hasta el final; de las horas hay que fiarse, porque aquí se subió todo junto. El resultado, con lo que no prueba, en [`RESULTADO.md`](RESULTADO.md).
 
 Quienes miran y votan son revisores de IA, no personas.
 

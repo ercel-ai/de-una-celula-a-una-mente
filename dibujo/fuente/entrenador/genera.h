@@ -59,6 +59,7 @@ struct Generador {
   static constexpr int MAX_RAMAS = 128;  // a la vez
   static constexpr int NOTA_PEDIDA = 1;  // siempre se le pide un dibujo de los buenos
   static constexpr float MIN_P = .02f;   // fuera lo que no llega al 2 % de lo más probable
+  float min_p = MIN_P;                   // el corte que se usa; premio.h lo cambia con --mp
   static constexpr int FIN = 2;          // lo que dice la pluma al acabar
   struct Rama {
     int cual;     // qué final está haciendo
@@ -102,15 +103,15 @@ struct Generador {
   }
 
   // ===== elegir =====
-  // Sortea una de n opciones, con n múltiplo de 16: quita las que no llegan a MIN_P de la más
+  // Sortea una de n opciones, con n múltiplo de 16: quita las que no llegan a min_p de la más
   // probable, a temperatura 1, y luego aplica la temperatura. En log_prob deja lo probable que era
   // la elegida con esa temperatura y sin quitar ninguna, que es como cuenta la pérdida
-  static int elige(const float* logits, int n, float inv_temperatura, Azar& azar, float& log_prob) {
+  int elige(const float* logits, int n, float inv_temperatura, Azar& azar, float& log_prob) const {
     alignas(64) float pesos[256];
     v16 maximo = repite16(-1e30f);
     for (int i = 0; i < n; i += 16) maximo = _mm512_max_ps(maximo, lee16(logits + i));
     maximo = repite16(_mm512_reduce_max_ps(maximo));
-    const v16 corte = repite16(logf(MIN_P));
+    const v16 corte = repite16(logf(min_p));
     v16 suma = cero16(), suma_todas = cero16();
     for (int i = 0; i < n; i += 16) {
       v16 resta = _mm512_sub_ps(lee16(logits + i), maximo);

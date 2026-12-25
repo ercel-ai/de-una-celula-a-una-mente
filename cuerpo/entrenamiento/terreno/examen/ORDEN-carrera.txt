@@ -1,0 +1,14 @@
+Escrito el 25-12-2026 a las 05:26:20 UTC, antes de medir.
+
+La carrera de la película cambia en la versión 36: ella cambia de red en llano, 1,5 segundos antes; al romperse el suelo se queda quieta en su sitio mientras pierde dos patas (a los 2 y a los 3 segundos); a los 3,8 sale a su lado, a 2,4 metros y a la misma altura, la fórmula, con el mismo cuerpo y las mismas tres patas, y corren las dos. Al llegar, ella se queda en su raya; la fórmula sigue con la misma orden.
+Los tiempos y la separación se eligieron mirando unas 700 carreras de prueba con otros sorteos (90000 a 92031). Con esas, la salida anterior daba parecido: ella llegaba en unas 88 de cada 100.
+
+El examen, una sola vez: 384 carreras con sorteos nuevos (300000 a 300383), con el obrero de la página tal cual.
+  LADO=2.4 ANTES=45 node repite.mjs web graba.json 384 - 300000 1 1.9 "" carreras.json   (en ocho trozos de 48)
+Qué se cuenta: cuántas veces llega cada una a 6 metros en 15 segundos. Si no llega a ponerse de pie antes de empezar, no hay carrera y se dice.
+Qué se enseñará: esos dos porcentajes, redondeados, salgan como salgan.
+
+Huellas (sha256):
+97a68dad925821f0be8bfe666d674d0c12a204a5941ed984662623c1dbdd550d  repite.mjs
+d199848cb0570de94a24ff2a82a7a9f1efe8abe911d2f4014f84a55161774de1  graba.json
+f27599dd5f1408291f3737a1b3dc8598a5cdb14d1d8c5e30b29683b42fc25f93  web/cuerpo.js

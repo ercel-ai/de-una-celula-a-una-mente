@@ -1,6 +1,7 @@
 // docs/resultados/la-que-anda.md
 import { datos } from '../../pruebas/comun.mjs';
 import { corta, decisiones, dos, es, fallos, json, lista, tabla } from './comun.mjs';
+import { porSueloRoto, sueloRoto } from './suelo-roto.mjs';
 
 const cuerpo = datos('cuerpo');
 const CONTROLES = 'cuerpo/entrenamiento/controles';
@@ -326,7 +327,7 @@ const [desmontada] = cuerpo.examen.montaje;
 export const anda5 = { velocidad: andaDe5.valor, casos: andaDe5.casos, desmontada };
 export default {
   titulo: 'La que anda, medida entera',
-  resumen: `Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a ${dos(relevoConAzar.sorteados_5.media)} metros por segundo, y ella, a ${dos(andaDe5.valor)}. Ellas tienen un reloj común y más pistas. De ${sorteados.de} cuerpos sorteados, la red anda en ${sorteados.red}, y ellas, en ${sorteados.formulaConAzar}.`,
+  resumen: `Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a ${dos(relevoConAzar.sorteados_5.media)} metros por segundo, y ella, a ${dos(andaDe5.valor)}. Ellas tienen un reloj común y más pistas. De ${sorteados.de} cuerpos sorteados, la red anda en ${sorteados.red}, y ellas, en ${sorteados.formulaConAzar}. Donde sí se nota es en suelo roto con tres patas: en la carrera de la película llega ${sueloRoto.carrera.red} de ${sueloRoto.carrera.casos} veces, y una fórmula con reflejos, ${sueloRoto.carrera.formula}.`,
   cuerpo: [
     '![Un punto por cuerpo](../figuras/anda.svg)',
     ...examen,
@@ -336,6 +337,7 @@ export default {
     ...quienSeLevanta,
     ...volverAMontarse,
     ...otrosCuerpos,
+    ...porSueloRoto,
     ...fallos(cuerpo),
   ],
 };

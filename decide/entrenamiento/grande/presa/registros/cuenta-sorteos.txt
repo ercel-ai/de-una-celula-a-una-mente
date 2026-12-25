@@ -1,0 +1,9 @@
+red/siempre frente a red/N: por sorteos, 15 y 0, p 6.1e-05
+regla/siempre frente a regla/R: por sorteos, 16 y 2, p 0.0013
+red/N frente a regla/R: por sorteos, 16 y 2, p 0.0013
+red/siempre frente a red/R: por sorteos, 4 y 3, p 1
+regla/siempre frente a regla/N: por sorteos, 12 y 4, p 0.077
+red/N frente a regla/N: por sorteos, 13 y 7, p 0.26
+regla/N frente a regla/R: por sorteos, 12 y 4, p 0.077
+red/R frente a regla/R: por sorteos, 19 y 0, p 3.8e-06
+red/siempre frente a regla/siempre: por sorteos, 15 y 1, p 0.00052

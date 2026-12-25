@@ -10,6 +10,7 @@ import {
   fallos,
   json,
   lista,
+  signos,
   tabla,
 } from './comun.mjs';
 
@@ -136,6 +137,100 @@ const porTamano = [
   ['42 por 26', cazaGrande('z-42')],
 ].map(([casillas, t]) => ({ casillas, red: t[GRANDE.red], regla: t[GRANDE.regla] }));
 const cazada = (turnos) => turnos > 0 && turnos <= 600;
+// Dos presas que practicaron solo para escaparse: una, de la red; otra, de la regla. En estos
+// ficheros la red de la página se llama por su nombre
+const DE_LA_PRESA = 'decide/entrenamiento/grande/presa';
+const contraLasQueEscapan = Object.fromEntries(
+  ['red', 'regla'].map((n) => {
+    const t = cazaGrande('p-', `g:presa-${n}.bin:400`, `${DE_LA_PRESA}/medidas`);
+    return [n, { red: t['g:final-pagina.bin:1200'], regla: t[GRANDE.regla] }];
+  }),
+);
+const cuales = (x) => x.turnos.map((v) => +cazada(v));
+/** El criterio de este examen se escribió antes: por encima de uno de cada cien, es un empate. */
+const LIMITE_PRESA = 0.01;
+const presasQueEscapan = (() => {
+  const { red: deLaRed, regla: deLaRegla } = contraLasQueEscapan;
+  const compara = (que, a, b, mas) => {
+    const { solaUna, solaOtra, p } = signos(cuales(a), cuales(b));
+    return [que, a.gana, b.gana, solaUna, solaOtra, p > LIMITE_PRESA ? 'empate' : mas];
+  };
+  const deLas = (x) => `${x.gana} de ${x.de}`;
+  const deMenos = (antes, ahora) => antes.gana - ahora.gana;
+  return [
+    '### Contra una presa que solo practicó escaparse',
+    'A la presa de este mundo la mueve la misma red que caza, y nadie había intentado de verdad ganarle. Lo pidieron tres jueces de IA. Se entrenaron dos presas, cada una contra unas cazadoras que no cambian: una, contra la red; otra, contra nuestra mejor regla. La misma receta para las dos y las mismas 240 salidas, con el criterio escrito antes.',
+    tabla(
+      [
+        'Quién caza, en dos minutos',
+        'A la presa de siempre',
+        'A la que practicó contra la red',
+        'A la que practicó contra la regla',
+      ],
+      [
+        ['La red', deLas(red), deLas(deLaRed.red), deLas(deLaRegla.red)],
+        ['La mejor regla', deLas(regla), deLas(deLaRed.regla), deLas(deLaRegla.regla)],
+      ],
+    ),
+    'Salida a salida, con la prueba de los signos. El criterio dice que por encima de p = 0,01 es un empate:',
+    tabla(
+      [
+        'Se comparan',
+        'Caza la primera',
+        'La segunda',
+        'Solo la primera',
+        'Solo la segunda',
+        'Qué sale',
+      ],
+      [
+        compara(
+          'La red contra la presa de siempre, y contra la suya',
+          red,
+          deLaRed.red,
+          'la suya se escapa más',
+        ),
+        compara(
+          'La regla contra la presa de siempre, y contra la suya',
+          regla,
+          deLaRegla.regla,
+          'la suya se escapa más',
+        ),
+        compara(
+          'La red contra la suya, y la regla contra la suya',
+          deLaRed.red,
+          deLaRegla.regla,
+          'la red caza más',
+        ),
+        compara(
+          'Las dos contra la presa que practicó con la red',
+          deLaRed.red,
+          deLaRed.regla,
+          'la red caza más',
+        ),
+        compara(
+          'Las dos contra la presa que practicó con la regla',
+          deLaRegla.red,
+          deLaRegla.regla,
+          'la red caza más',
+        ),
+        compara(
+          'La red contra la presa de siempre, y contra la que practicó con la regla',
+          red,
+          deLaRegla.red,
+          'la nueva se escapa más',
+        ),
+      ],
+    ),
+    lista([
+      `La red pierde ${deMenos(red, deLaRed.red)} cazas y la regla ${deMenos(regla, deLaRegla.regla)}. Cada una contra la presa que la estudió, la red sigue por delante. Pero contra la que estudió a la red, las dos empatan.`,
+      'No son presas perfectas. Es un entrenamiento de cada una, de hora y media, y puede que con más práctica se escaparan más. Parten de los pesos de la presa de siempre, que se crio jugando contra esta misma red.',
+      'Un primer intento, con otra receta, no aprendía nada en 20 minutos y se tiró.',
+      'La red no ha vuelto a practicar contra la presa nueva: no sabemos si aprendería a cazarla.',
+      'La idea no es nuestra: entrenar a un rival contra una red que no cambia es de [Gleave y otros (2020)](https://arxiv.org/abs/1905.10615), y contra programas de go, de [Wang, Gleave y otros (2023)](https://arxiv.org/abs/2211.00241).',
+    ]),
+    `Los programas, el criterio y las partidas, en [\`${DE_LA_PRESA}/\`](../../${DE_LA_PRESA}/LEEME.md).`,
+  ];
+})();
 /** Cuántas caza un ajuste de la regla en los dos sorteos con los que se afinó, juntos. */
 const enLasDos = (tanda, ajuste) =>
   ['801', '660001'].reduce((s, sorteo) => s + cazaGrande(`${tanda}-${sorteo}`)[ajuste].gana, 0);
@@ -193,6 +288,7 @@ const enElGrande = (() => {
       porTamano.map((t) => [t.casillas, deLas(t.red), deLas(t.regla)]),
     ),
     'Cuanto mayor es el mundo, más se le escapa. En los de 26 por 16 y de 34 por 20 la diferencia puede ser azar: es un empate. En el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).',
+    ...presasQueEscapan,
   ];
 })();
 
@@ -207,9 +303,14 @@ const elAnillo = (() => {
   const alDecir = (presa, seg) => dice[presa].find((x) => x.dice === seg);
   const dos = alFaltar(pelicula, 2);
   const dicho = alDecir('pelicula', 2);
+  // desde aquí, cuando el anillo dice cuánto falta, la mayoría de las veces falta más
+  const seRetrasa = dice.perfecta.find((d) => d.falta_mas > d.turnos / 2).dice;
+  const porTramos = (dato) => enumera(perfecta.tramos.map((x) => entero(x[dato] / x.de)));
+  const [enUna, enDos] = [0.2, 0.4].map((seg) => alFaltar(perfecta, seg));
+  const seEquivoca = (seg) => es(alFaltar(perfecta, seg).anillo_tiempo_90, 1);
   return [
     '## Cuánto acierta el anillo',
-    'En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las 480 salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir.',
+    'En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las 480 salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir, aunque se subió a la vez que los resultados.',
     tabla(
       [
         'Segundos',
@@ -229,7 +330,9 @@ const elAnillo = (() => {
         ];
       }),
     ),
-    `Es contra la presa perfecta, que a esa velocidad se le escapó en ${perfecta.partidas - perfecta.cazadas} partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo, y a veces falta más. Esa columna se añadió después de medir.`,
+    `Es contra la presa perfecta, que a esa velocidad se le escapó en ${perfecta.partidas - perfecta.cazadas} partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo: desde ${seRetrasa} segundos, la mayoría de las veces falta más. Cuando dice cinco, la mitad de las veces faltan más de ${es(alDecir('perfecta', 5).faltaban_mediana)}. Esa columna se añadió después de medir.`,
+    `Antes de medir escribimos que lo separaríamos por tramos: menos de 1 segundo, de 1 a 2, y así hasta más de 8. La tabla es otra cosa: lo que pasa justo a esos segundos. Por tramos, que se contaron después, el anillo acierta el ${porTramos('pegado')} % de las veces, y «donde está ahora», el ${porTramos('ingenuo')} %. En las dos últimas jugadas de la presa gana decir «donde está ahora»: a ${es(enUna.seg)} segundos, ${cien(enUna.ingenuo, enUna.de)} contra ${cien(enUna.pegado, enUna.de)}; a ${es(enDos.seg)}, ${cien(enDos.ingenuo, enDos.de)} contra ${cien(enDos.pegado, enDos.de)}.`,
+    `Los segundos que dice el anillo también fallan. A dos de la caza, nueve de cada diez veces se equivoca en ${seEquivoca(2)} como mucho; a cinco, en ${seEquivoca(5)}, y a ocho, en ${seEquivoca(8)}.`,
     `De lejos falla más de lo que acierta, y por eso lo rehace en cada jugada. Contra la presa de la película, que mueve la misma red, dos segundos antes acierta el ${cien(dos.pegado, dos.de)}, y cuando dice que faltan dos, el ${cien(dicho.acierta, dicho.turnos)}. Programas y partidas, en [\`${DIR}/\`](../../${DIR}/LEEME.md).`,
   ];
 })();
@@ -262,10 +365,13 @@ export const caza = {
   sola: decide.cuadro.casos.find((c) => c.red === 'entrenada' && !c.paso && !c.futuros),
   grande: deLasDos({ red, regla }),
   elMayor: deLasDos(porTamano.at(-1)),
+  // cada una contra la presa que practicó para escaparse de ella
+  presas: deLasDos({ red: contraLasQueEscapan.red.red, regla: contraLasQueEscapan.regla.regla }),
+  limitePresas: LIMITE_PRESA,
 };
 export default {
   titulo: 'La que caza, medida entera',
-  resumen: `Contra una presa perfecta, el doble de rápida, gana ${caza.red.gana} de ${caza.red.de}. Una buena regla escrita a mano se le acerca, con ${caza.regla.gana}, y otra más lista, con ${caza.lista.gana}; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: ${red.gana} de ${red.de}, y nuestra mejor regla, ${regla.gana}.`,
+  resumen: `Contra una presa perfecta, el doble de rápida, gana ${caza.red.gana} de ${caza.red.de}. Una buena regla escrita a mano se le acerca, con ${caza.regla.gana}, y otra más lista, con ${caza.lista.gana}; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: ${red.gana} de ${red.de}, y nuestra mejor regla, ${regla.gana}. Contra una presa entrenada solo para escaparse de ella baja a ${contraLasQueEscapan.red.red.gana}, y ahí empata con esa regla, ${contraLasQueEscapan.red.regla.gana}.`,
   cuerpo: [
     '![Partidas ganadas según los futuros](../figuras/futuros.svg)',
     ...examen,

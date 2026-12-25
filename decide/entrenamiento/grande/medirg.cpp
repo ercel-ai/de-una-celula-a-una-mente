@@ -31,6 +31,9 @@
 //   directas
 //       sin red: cada una va por el camino más corto a por la presa
 // Solo presas:
+//   p:pesos.bin:futuros
+//       lo mismo que g:, pero en su búsqueda no espera de ellas la jugada que más les conviene:
+//       prevé la que suelen hacer (preve, en arbolg.h)
 //   exacta
 //       juega con la solución exacta de ../exacto2.h. Hay que compilar con -DEXACTA y usar tres
 //       cazadoras, VEL=2 y mundos de menos de 256 sitios
@@ -41,6 +44,8 @@
 //             salida.csv.mundos.json
 //   TOTAL     la regla sin mirar la respuesta prueba todas las combinaciones de jugadas, como hace
 //             siempre con tres cazadoras; si no, de dos en dos hasta que ninguna pareja mejora
+//   LENTA     la regla que mira la respuesta cuenta con AManoG y no con rapida.h. Salen las mismas
+//             partidas y tarda varias veces más: es para comprobarlo
 //   JUNTAS    para j:, cuántas jugadas de todas compara (8)
 //   RAIZ      para j:, cuántas al empezar (32)
 //   ACTIVAS   cuántas cazadoras piensan (todas)
@@ -76,6 +81,7 @@ struct Config {
   int futuros = 0;
   bool medio = false;      // m:
   bool conjuntas = false;  // j:
+  bool preve = false;      // p:
   bool mano = false, regla = false, exacta = false;
   int uno = 0;  // 1, u1:; 2, u2:
   AManoG valor;
@@ -104,9 +110,11 @@ static vector<Config> lee_configs(const char* lista) {
     } else if (config.nombre == "exacta")
       config.exacta = true;
     else if (!config.nombre.rfind("g:", 0) || !config.nombre.rfind("j:", 0) ||
-             !config.nombre.rfind("m:", 0) || !config.nombre.rfind("u", 0)) {
+             !config.nombre.rfind("m:", 0) || !config.nombre.rfind("p:", 0) ||
+             !config.nombre.rfind("u", 0)) {
       config.conjuntas = nombre[0] == 'j';
       config.medio = nombre[0] == 'm';
+      config.preve = nombre[0] == 'p';
       if (nombre[0] == 'u') {
         config.uno = nombre[1] - '0';
         string resto = config.nombre.substr(2), con_g = "g" + move(resto);
@@ -189,6 +197,10 @@ int main(int argc, char** argv) {
     reparto(*mundos[i], repartos[i]);
     suma_sitios += mundos[i]->N;
   }
+  // y con un bit por celda, para la regla que mira la respuesta. Los que no caben, sin ellos
+  const bool con_bits = MapaBits::cabe(ancho, alto) && !getenv("LENTA");
+  vector<MapaBits> bits(con_bits ? n_mundos : 0);
+  for (size_t i = 0; i < bits.size(); i++) bits[i].prepara(*mundos[i]);
 #ifdef EXACTA
   vector<unique_ptr<Mundo>> pequenos;  // los mismos mundos, como los quiere exacto2.h
   vector<unique_ptr<Exacto>> exactas;
@@ -258,6 +270,7 @@ int main(int argc, char** argv) {
       };
       arbol->reloj = config.medio ? MEDIO : config.red_grande || config.mano ? LARGO : CORTO;
       arbol->conjuntas = config.conjuntas;
+      arbol->preve = config.preve;
       arbol->reinicia(s);
       for (int i = 0; i < config.futuros; i++)
         if (arbol->simula(m, evaluador) < 0) break;
@@ -268,8 +281,8 @@ int main(int argc, char** argv) {
     auto mueve_cazadoras = [&](EstadoG& s) {
       // ---- la regla, mirando la respuesta de la presa ----
       if (config_caza.regla && config_caza.cuantas_mira) {
-        caza_mirando(config_caza.valor, m, n_cazadoras, s, hilo->historia,
-                     config_caza.cuantas_mira);
+        const Regla regla{config_caza.valor, con_bits ? &bits[numero_mundo] : nullptr};
+        caza_mirando(regla, m, n_cazadoras, s, hilo->historia, config_caza.cuantas_mira);
         return;
       }
       // ---- la regla a un solo paso: la jugada que mejor deja las cosas, sin repetir situación.

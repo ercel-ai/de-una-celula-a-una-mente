@@ -27,21 +27,26 @@ export const decima = (x) => Math.round(x * 10) / 10;
 export const json = (f) => JSON.parse(texto(f));
 
 /**
- * Quién gana, caso a caso, con la prueba de los signos: de los casos en que a una le va mejor que a
- * la otra, cuántos son de cada una. Es un empate si repartidos a cara o cruz saldría una diferencia
- * así, o mayor, más de una vez de cada veinte.
+ * La prueba de los signos, caso a caso: en cuántos le va mejor solo a la primera, en cuántos solo a
+ * la segunda y, si se repartieran a cara o cruz, cuántas veces de cada una saldría una diferencia
+ * así o mayor.
  */
-export function ganador(nuestra, suya, rival) {
+export function signos(una, otra) {
   const mejor = (a, b) => a.filter((x, i) => x > b[i]).length;
-  const [ella, el] = [mejor(nuestra, suya), mejor(suya, nuestra)];
-  const n = ella + el;
+  const [solaUna, solaOtra] = [mejor(una, otra), mejor(otra, una)];
+  const n = solaUna + solaOtra;
   let [hasta, caso] = [0, 0.5 ** n];
-  for (let i = 0; i <= Math.min(ella, el); i++) {
+  for (let i = 0; i <= Math.min(solaUna, solaOtra); i++) {
     hasta += caso;
     caso *= (n - i) / (i + 1);
   }
-  if (2 * hasta > 0.05) return 'empate';
-  return ella > el ? 'la red' : rival;
+  return { solaUna, solaOtra, p: Math.min(1, 2 * hasta) };
+}
+/** Quién gana, con esa prueba. Es un empate si saldría así más de una vez de cada veinte. */
+export function ganador(nuestra, suya, rival, limite = 0.05) {
+  const { solaUna, solaOtra, p } = signos(nuestra, suya);
+  if (p > limite) return 'empate';
+  return solaUna > solaOtra ? 'la red' : rival;
 }
 
 const cuantosDecimales = (x) => (typeof x === 'number' ? (es(x).split(',')[1] ?? '').length : 0);

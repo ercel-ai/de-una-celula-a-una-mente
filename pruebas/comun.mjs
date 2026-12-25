@@ -34,7 +34,8 @@ export const constante = (fichero, nombre) =>
 /** Lee un datos.js y devuelve window.DATOS[pieza]. */
 export const datos = (pieza, fichero = `${pieza}/datos.js`) => {
   const w = {};
-  vm.runInNewContext(texto(fichero), { window: w });
+  w.window = w; // lo que cuelga de window se puede leer sin decir window
+  vm.runInNewContext(texto(fichero), w);
   return w.DATOS[pieza] ?? Object.values(w.DATOS)[0];
 };
 
@@ -125,8 +126,11 @@ export function partidas(dir) {
  * El examen de la que caza en mundos que no podemos resolver, contado desde las partidas de
  * grande/medidas/. Dos minutos son 600 turnos. «tanda»: por dónde empiezan los ficheros, x, y o z-26.
  */
-export function cazaGrande(tanda, presa = 'g:r/qg.bin:400') {
-  const dir = 'decide/entrenamiento/grande/medidas';
+export function cazaGrande(
+  tanda,
+  presa = 'g:r/qg.bin:400',
+  dir = 'decide/entrenamiento/grande/medidas',
+) {
   const t = {};
   for (const f of fs
     .readdirSync(ruta(dir))

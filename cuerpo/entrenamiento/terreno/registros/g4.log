@@ -1,0 +1,16 @@
+    20  267.74M   45k/s kl 0.0035 lr 0.00150 v 0.1094 sat 0.016 s 0.17 0.17 | patas 1:0.02 2:0.02 3:0.14 4:0.81 5:1.15 6:1.23 | centros 2:0.00 3:0.00 4:0.00 suelta 0.002 alt 0.071 dif 1.00 min 0.4
+       dureza a la que llega: bloques 0.27 grietas 0.26 piedras 0.28 todo 0.26 hondas 0.20
+    40  268.73M   57k/s kl 0.0053 lr 0.00150 v 0.1089 sat 0.025 s 0.17 0.17 | patas 1:-0.08 2:0.01 3:0.12 4:0.62 5:0.94 6:0.89 | centros 2:0.00 3:0.00 4:0.00 suelta 0.003 alt 0.047 dif 1.00 min 0.7
+       dureza a la que llega: bloques 0.30 grietas 0.26 piedras 0.29 todo 0.26 hondas 0.20
+    60  269.71M   65k/s kl 0.0027 lr 0.00150 v 0.1088 sat 0.032 s 0.17 0.17 | patas 1:-0.00 2:0.02 3:0.10 4:0.55 5:0.74 6:0.75 | centros 2:0.00 3:0.00 4:0.00 suelta 0.002 alt 0.046 dif 1.00 min 0.9
+       dureza a la que llega: bloques 0.31 grietas 0.25 piedras 0.29 todo 0.25 hondas 0.17
+    80  270.69M   67k/s kl 0.0034 lr 0.00150 v 0.0773 sat 0.036 s 0.17 0.17 | patas 1:-0.01 2:-0.02 3:0.06 4:0.33 5:0.58 6:0.66 | centros 2:0.00 3:0.00 4:0.00 suelta 0.000 alt 0.042 dif 1.00 min 1.2
+       dureza a la que llega: bloques 0.31 grietas 0.24 piedras 0.32 todo 0.24 hondas 0.16
+   100  271.68M   69k/s kl 0.0022 lr 0.00150 v 0.0590 sat 0.050 s 0.17 0.17 | patas 1:0.01 2:0.01 3:0.04 4:0.13 5:0.23 6:0.30 | centros 2:0.00 3:0.00 4:0.00 suelta 0.001 alt 0.045 dif 1.00 min 1.4
+       dureza a la que llega: bloques 0.32 grietas 0.20 piedras 0.31 todo 0.21 hondas 0.13
+   120  272.66M   61k/s kl 0.0034 lr 0.00150 v 0.0658 sat 0.071 s 0.17 0.17 | patas 1:-0.00 2:0.00 3:0.03 4:0.10 5:0.16 6:0.31 | centros 2:0.00 3:0.00 4:0.00 suelta 0.001 alt 0.039 dif 1.00 min 1.7
+       dureza a la que llega: bloques 0.32 grietas 0.18 piedras 0.30 todo 0.19 hondas 0.11
+   140  273.64M   63k/s kl 0.0026 lr 0.00150 v 0.0737 sat 0.073 s 0.17 0.17 | patas 1:-0.01 2:-0.00 3:0.03 4:0.18 5:0.20 6:0.34 | centros 2:0.00 3:0.00 4:0.00 suelta 0.002 alt 0.044 dif 1.00 min 1.9
+       dureza a la que llega: bloques 0.33 grietas 0.17 piedras 0.32 todo 0.18 hondas 0.10
+   160  274.62M   57k/s kl 0.0030 lr 0.00150 v 0.0873 sat 0.064 s 0.17 0.17 | patas 1:-0.01 2:0.02 3:0.06 4:0.19 5:0.30 6:0.37 | centros 2:0.00 3:0.00 4:0.00 suelta 0.001 alt 0.051 dif 1.00 min 2.2
+       dureza a la que llega: bloques 0.34 grietas 0.16 piedras 0.34 todo 0.17 hondas 0.09

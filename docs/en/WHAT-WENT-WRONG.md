@@ -88,7 +88,7 @@ Weights, logs and exams: `resultados/desde-cero/anda-1/`, `anda-2/` and `anda-3/
 
 Tidying up the walker's code uncovered a bug that had been there from the start. The physics checks whether any creature has ended up with an impossible number (NaN) and, if so, sets it aside. But to run faster it was compiled with an option, `-ffast-math`, that lets the compiler assume such numbers do not exist, and it removed the check. Putting one in on purpose, 10,803 of the 10,805 numbers being trained ended up broken without a single warning. With `-fno-finite-math-only`, none, and it takes just as long.
 
-It did not affect the network on the page: its weights contain none, and a single one would have broken almost all of them. The writer was already compiled with that option. The two trainers of the hunter had the same bug, and we took longer to see it: another session found it while checking this document. It is fixed now, and their weights contain none either.
+It did not affect the network on the page: its weights contain none, and a single one would have broken almost all of them. The writer was already compiled with that option. The three trainers of the hunter had the same bug, and we took longer to see it: other sessions found it while checking this repository. It is fixed now, and their weights contain none either.
 
 In the code: `cuerpo/entrenamiento/mundo.h` (`acaba`) and `entrena_todo.sh`.
 
@@ -106,11 +106,41 @@ We wrote down what would count as success and trained again. Bodies of up to thr
 
 Not everything worked either. When tipped over, the new network gets up 342 times out of 384, and the usual one, 361. We had written that to replace it, it had to reach 175 out of 192, which here is 350. That is why it is kept apart. The criterion, the six runs and their measurements are in [`cuerpo/entrenamiento/libre/cadena/`](../../cuerpo/entrenamiento/libre/cadena/LEEME.md) (in Spanish).
 
+## Running at the start counted as knowing how to walk on three
+
+For the broken ground, what would be measured was written beforehand, and even so it had to be corrected three times while practising on other grounds. It is all there, with the time.
+
+- **The reward paid more for moving a little than for arriving.** It was corrected that same afternoon.
+- **The metres were counted from the start.** By the time its legs came off it had already covered a good part of the way, so running before was rewarded, not walking on three. Now the clock and the metres start when the last one comes off. As the formula had been scored with the old count, its two sets for missing legs were searched again. Even so, the ones that crossed most on other grounds were those of the old search, and those are the ones that took the exam.
+- **The formula had faults, and they were ours.** Its sideways step pointed the wrong way, and belly up it moved its legs by their number and not by their order. Other sessions, reviewing as adversaries, found them, and they were fixed in its favour.
+- **Copying the formula took three-legged walking away.** It learned from it to get across cracks, but on three legs it went from crossing 159 out of 384 to crossing 8. It got it back by practising. We did not see this on the day: it came out when the saved networks were examined again for this repository.
+- **A comment swallowed part of the reward.** In the program, three lines ended up inside a comment, and loose legs were rewarded as if they were still attached. That was not seen either until it was rewritten, and we do not know whether it was there in every run.
+
+Practising on three legs made the network forget the cracks: with all its legs it crossed 18 out of 192, and the formula, 80. It was given two of its own earlier versions as guides, one for when it is whole and another for when a leg is missing. They are not split by ground, because it does not know which one it is until it steps on it. It went back to 83.
+
+And in choosing, a rule of our own was skipped. The network that stayed fails one of the three written conditions: 17 bodies fewer in the second question, when the limit was 10. (With the weights not rounded it is one: that is how little that count says.) That is why the exam also measured the other one. Either of them wins the second question. The first, with the other one, would have gone to the formula, 24 to 2, and with the one chosen it is a tie, 24 to 11 ([the figures](results/the-walker.md#over-broken-ground)).
+
+All of it, in [`cuerpo/entrenamiento/terreno/`](../../cuerpo/entrenamiento/terreno/LEEME.md) (in Spanish).
+
+## A single network for everything did not work out
+
+Twelve training runs tried to get one network to cross broken ground, carry bodies with several centres and still get up. The one that came closest does all three worse. In the race of the film, on development draws, it reached the finish 56 times out of 80, and the one on the page, 86 out of 96. With six centres in a row it walked in 37 bodies out of 48; the one that practised only that, in 190 out of 192. That is why the walker carries several versions of the same network.
+
 ## Out of its world it collapsed
 
-The network that catches 479 of 480 learned in worlds of about 150 squares. Taken to larger ones, with more hunters, it collapsed: against itself it caught the prey in 2 games of 16, and the hand-written rule, in 16 of 16. It had not learned to hunt, but to hunt there.
+The network that catches 479 of 480 learned in worlds of about 150 cells. Taken to larger ones, with more hunters, it collapsed: against itself it caught the prey in 2 games of 16, and the hand-written rule, in 16 of 16. It had not learned to hunt, but to hunt there.
 
 Another one was trained from scratch, and the first, 24 minutes long, learned to escape better than to hunt: 1 of 16. It really learned when it was given 32 measurements of the whole and searched deeply on only one move out of three. Once it beat our rule, before boasting we looked for a better rule, one that looks at how the prey will answer. Against the same prey it caught 143 of 240, and the earlier one, 99. That was not enough either: an AI jury saw that we had not tuned it as hard as our own. Comparing 256 moves instead of 16, and with another weight, it catches 173. We searched twice, separately and in other worlds, and the same setting came out. That is the one we quote. The five runs and what each one gave, in [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
+
+## Nobody had really tried to beat it
+
+In the large world, the prey was moved by the same network that chases it. Three AI judges pointed it out: that way nobody knows whether someone who only wanted to escape would find its weak spot. A prey was trained just for that, and it found it: out of 240, the network catches 177 instead of 211. The same happened to the rule with its own, 132 instead of 173.
+
+The first recipe did not work. The prey imagined what the hunters would do, and they always thought in depth: in 20 minutes it learned nothing. What worked was looking for the worst that could happen to it and letting the hunters think a quarter as much in eight out of every ten games, because that way more games fit.
+
+And not everything that came out suits us. Against the prey that studied the network, the network and the rule tie. The network has not practised again against it.
+
+In [`decide/entrenamiento/grande/presa/`](../../decide/entrenamiento/grande/presa/LEEME.md) (in Spanish).
 
 ## The lead over PyTorch was half of what we said
 
@@ -144,19 +174,27 @@ Logs: `dibujo/registros/noche/juez/`.
 
 The second network chose well and drew so-so: on the first try 65 out of 100 of its drawings were recognised. To fix that it practised for a reward. It finished each beginning 16 times, other networks scored the 16, and it learned to repeat the best ones and to avoid the worst.
 
-A bug in the program broke the first run within five minutes: the average mark fell from 1.8 to 0.6. With the bug fixed, cars and dragons got better, but bicycles did not. A network chasing a reward finds whatever raises the reward, and that is not always drawing better. It gave the bicycles an empty box in the middle, which was neither handlebars nor a saddle, and the scoring network gave it a good mark. With that trick closed off, some came out with three sets of handlebars.
+A bug in the program broke the first run within five minutes, and nobody wrote down which one: the average mark fell from 1.8 to 0.6. With the bug fixed, cars and dragons got better, but bicycles did not. A network chasing a reward finds whatever raises the reward, and that is not always drawing better. It gave the bicycles an empty box in the middle, which was neither handlebars nor a saddle, and the scoring network gave it a good mark. With that trick closed off, some came out with three sets of handlebars.
 
-Both were caught by looking at the drawings, not at the figures: the marks and the reward were going up. We stopped, AI reviewers marked 512 bicycles each time, with the trick among them, and the scoring network learned from those marks before going on. Four of the nine runs were thrown away. Now the picture judge recognises 36 bicycles out of 40 on the first try, and before, 17.
+Both were caught by looking at the drawings, not at the figures: the marks and the reward were going up. We stopped, AI reviewers marked 512 bicycles each time, with the trick among them, and the scoring network learned from those marks before going on. Four of the nine runs were thrown away. Afterwards the picture judge recognised 36 bicycles out of 40 on the first try, and before, 17.
 
-There is still a price. Nothing in the reward asks for variety, and the endings of one beginning look more alike than before. And we have not looked for more tricks in other things.
+There was a price, told in the next section. And we have not looked for more tricks in other things.
 
 Logs: `dibujo/registros/premio/`. The programs: `dibujo/fuente/premio/`.
 
+## It was understood better and always drew the same thing
+
+Nothing in the reward asked for variety. The network that came out of practising for it, the third, was understood much better, and if asked for twelve bicycles it made twelve that were almost the same. We knew, and it was written in small print. An AI jury asked for twelve bicycles, saw that they were the same and listed it among the faults.
+
+Fixing it took four runs. Practising a little more with a looser hand made it vary more and be understood less: it was thrown away. Starting from half of its numbers and half of those of the second network, with a reward for variety, the variety came back in almost everything except the bicycles, which were new and all the same as each other. It went on with the reward for variety counting double for them, and then it was mixed with the third once more. That wins back almost two thirds of what was lost on the first try, and a third when choosing out of 48. It is not completely fixed.
+
+Raw data: `dibujo/registros/variedad/` and `resultados/variedad/`.
+
 ## The judge said we beat Google
 
-With the current network, on the first try, the picture judge recognised 84 out of 100 drawings of ours and 76 of those by sketch-rnn, Google's network. The reviewers who choose between two drawings said the same. One version of the piece went as far as saying that it won on the first try too.
+With the third network, on the first try, the picture judge recognised 84 out of 100 drawings of ours and 76 of those by sketch-rnn, Google's network. The reviewers who choose between two drawings said the same. One version of the piece went as far as saying that it won on the first try too.
 
-But the network had practised for the reward of another picture judge, which learned from the same collection of drawings, and with the marks of reviewers like those. So we put a different question to new reviewers: what do you see here, without telling them whose it was or what it was meant to be. They get 77 out of 100 of ours right and 75 of theirs. It is a tie, and that is what we say. Choosing out of 48 it does win, this way too: 82 to 71.
+But the network had practised for the reward of another picture judge, which learned from the same collection of drawings, and with the marks of reviewers like those. The pictures used for the reward also had the same line thickness as the exam's, and the protocol asked for a different one. So we put a different question to new reviewers: what do you see here, without telling them whose it was or what it was meant to be. They get 77 out of 100 of ours right and 75 of theirs. It is a tie, and that is what we say. Choosing out of 48 it does win, this way too: 82 to 71. The same happens with the fourth network: the judge says 89 to 76, and the reviewers who say what they see, 79 to 75, another tie.
 
 We do not know whether the edge that judge gives comes from the reward. It also gives extra to the previous network, which did not practise with it, and to people's drawings.
 

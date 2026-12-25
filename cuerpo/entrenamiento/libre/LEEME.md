@@ -57,10 +57,10 @@ Todas, 100 de 100.
 
 ## Repetirlo
 
-El motor es el de la página (`../cuerpo.h`, `../mundo.h`, `../red.h`) llevado a un árbol de piezas: hasta seis centros y doce patas, cada una de su tamaño, del revés o colgada de otra. En él se puede decir qué centro ve la luz: es lo que hizo falta para [`cadena/`](cadena/LEEME.md), donde está la red que mueve en la página a los cuerpos de varios centros. Todo lo de arriba es de la red de siempre, y se mide con `antes.wasm`, el mismo motor sin las dos señales que se le añadieron.
+El motor es el de la página (`../cuerpo.h`, `../mundo.h`, `../red.h`) llevado a un árbol de piezas: hasta seis centros y doce patas, cada una de su tamaño, del revés o colgada de otra. En él se puede decir qué centro ve la luz: es lo que hizo falta para [`cadena/`](cadena/LEEME.md), donde está la red que mueve en la página a los cuerpos de varios centros. También lleva los suelos rotos y la fórmula que corre por ellos, que están en [`../terreno/`](../terreno/LEEME.md). Todo lo de arriba es de la red de siempre, y se mide con `antes.wasm`, el mismo motor sin las dos señales que se le añadieron y sin suelo roto.
 
 ```
-bash compila.sh                                  # libre.wasm, el de la página; antes.wasm, el de estas medidas, y formula-con-azar.wasm; con clang 18.1.3 salen idénticos
+bash compila.sh                                  # los cuatro motores de abajo; con clang 18.1.3 salen idénticos
 node mide.mjs todas 192 20261224 raros.json      # todas las clases, unos cuatro minutos; sale idéntico
 node mide.mjs todas 192 777 otro-sorteo.json     # con otro sorteo
 node mide.mjs pocas 192 20261224 pocas-patas.json    # de dos a seis patas, un minuto
@@ -76,7 +76,8 @@ bash cuentas/cuenta.sh                           # cuántas multiplicaciones hac
 ```
 
 - `cuerpos.js`: cómo se reparten las patas, cómo se sortean los cuerpos y el examen. Es el mismo que corre en la página.
+- `libre.wasm`: el motor de la página. `antes.wasm`: el de estas medidas. `formula-con-azar.wasm`: el mismo, con azar en los gestos de la fórmula. `sin-terreno.wasm`: el de la página hasta la versión 34, cuando aún no había suelo roto y el relieve se guardaba en 128 × 128 casillas y no en 256 × 256.
 - `comun.mjs`: lo que comparten los programas que miden, abrir el motor y pasar el examen.
 - `raros.json` y `otro-sorteo.json`: cada sorteo, cuerpo a cuerpo. Los `.txt`, su resumen. `pocas-patas.json`, las que sí practicó. En `montaje/`, las pruebas de desmontar.
 - `mano.h`: la fórmula, llevada a varios centros.
-- `obrero.js`: el que mueve a la criatura en la página, con el cambio de cuerpo en marcha. `obr.mjs` lo lanza fuera de ella; con `RED=cadena/nueva.bin` delante, `montaje.mjs` y `revuelve.mjs` van como la página: esa red y un solo centro que ve la luz.
+- `obrero.js`: el que mueve a la criatura en la página, con el cambio de cuerpo en marcha. `obr.mjs` lo lanza fuera de ella; con `RED=cadena/nueva.bin` delante, `montaje.mjs` y `revuelve.mjs` van como la página: esa red y un solo centro que ve la luz. Lo hacen con `sin-terreno.wasm`, porque este `obrero.js` es de antes del suelo roto. El de ahora está en la página, y `../terreno/examen/repite.mjs` lo saca de ella.

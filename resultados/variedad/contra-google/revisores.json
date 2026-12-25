@@ -1,0 +1,89 @@
+{
+ "votos por pareja": [
+  3
+ ],
+ "notas por dibujo": [
+  2
+ ],
+ "parejas 48": {
+  "parejas": 188,
+  "nuestra": 476,
+  "suya": 87,
+  "igual": 1,
+  "parte": 84.5,
+  "margen": [
+   79.2,
+   89.4
+  ],
+  "mayoria": [
+   158,
+   30,
+   0
+  ]
+ },
+ "parejas 1": {
+  "parejas": 94,
+  "nuestra": 185,
+  "suya": 97,
+  "igual": 0,
+  "parte": 65.6,
+  "margen": [
+   56.4,
+   74.8
+  ],
+  "mayoria": [
+   62,
+   32,
+   0
+  ]
+ },
+ "parejas 48 contra 1": {
+  "parejas": 94,
+  "nuestra": 225,
+  "suya": 57,
+  "igual": 0,
+  "parte": 79.8,
+  "margen": [
+   72.0,
+   87.2
+  ],
+  "mayoria": [
+   75,
+   19,
+   0
+  ]
+ },
+ "notas": {
+  "nuestra48": {
+   "notas": 188,
+   "media": 2.3,
+   "flojos": 12.8,
+   "rotos": 0.0
+  },
+  "suya48": {
+   "notas": 188,
+   "media": 1.38,
+   "flojos": 59.6,
+   "rotos": 9.6
+  },
+  "nuestra1": {
+   "notas": 188,
+   "media": 1.97,
+   "flojos": 26.1,
+   "rotos": 3.7
+  },
+  "suya1": {
+   "notas": 188,
+   "media": 1.46,
+   "flojos": 52.1,
+   "rotos": 12.8
+  },
+  "persona": {
+   "notas": 188,
+   "media": 1.39,
+   "flojos": 59.0,
+   "rotos": 6.4
+  }
+ },
+ "coinciden": 94.7
+}

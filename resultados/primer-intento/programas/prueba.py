@@ -10,8 +10,9 @@
     python3 prueba.py compara [red]    de lo que dejaron termina.sh, cuántos dibujos son iguales,
                                        punto por punto, que los guardados con los resultados
 
-En estos ficheros, «ahora» es la red que había en la página el día de la prueba, «nueva» la que
-salió de practicar con premio, y «google», sketch-rnn.
+En estos ficheros, «ahora» es la red que había en la página el día de la prueba, la segunda; «nueva»,
+la que salió de practicar con premio, la tercera, y «google», sketch-rnn. La de la página es hoy otra,
+la cuarta (resultados/variedad/).
 
 terminados.json.gz: {"prueba": [...], "flojas": [...]}. De cada comienzo, además de i, c, f, es y n,
 que son como en comienzos.json:

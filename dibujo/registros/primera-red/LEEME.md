@@ -13,13 +13,13 @@ Un transformer de 6 capas y 192 de ancho, 2.570.827 números. Desde cero, 78 min
 
 Lo que acierta cada una a la primera con los 25.600 dibujos del examen:
 
-| parte del dibujo | la primera red | la segunda | la de ahora |
-|---|---|---|---|
-| 15 % | 19,4 % | 20,0 % | 20,2 % |
-| 25 % | 30,6 % | 31,2 % | 31,5 % |
-| 50 % | 54,5 % | 55,7 % | 55,9 % |
-| 75 % | 74,2 % | 75,8 % | 76,2 % |
-| 100 % | 80,8 % | 82,2 % | 82,9 % |
+| parte del dibujo | la primera red | la segunda | la tercera | la de ahora, la cuarta |
+|---|---|---|---|---|
+| 15 % | 19,4 % | 20,0 % | 20,2 % | 20,0 % |
+| 25 % | 30,6 % | 31,2 % | 31,5 % | 31,7 % |
+| 50 % | 54,5 % | 55,7 % | 55,9 % | 55,8 % |
+| 75 % | 74,2 % | 75,8 % | 76,2 % | 75,8 % |
+| 100 % | 80,8 % | 82,2 % | 82,9 % | 82,1 % |
 
 Para repetir ese examen con esta red hay que darle su motor, porque el de `fuente/motor` es de otro tamaño y con estos pesos contesta mal sin avisar. Un minuto con cuatro núcleos, desde una carpeta vacía:
 

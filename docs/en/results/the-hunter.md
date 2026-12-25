@@ -2,7 +2,7 @@
 
 <!-- Written by herramientas/ingles.mjs from the Spanish version. Do not edit by hand. -->
 
-Against a perfect prey, twice as fast, it wins 479 of 480. A good hand-written rule comes close, with 464, and a smarter one, with 476; without imagining futures before it moves, the network falls below both. Another network, in a larger world we cannot solve, has a wider lead: 211 of 240, against 173 for our best rule.
+Against a perfect prey, twice as fast, it wins 479 of 480. A good hand-written rule comes close, with 464, and a smarter one, with 476; without imagining futures before it moves, the network falls below both. Another network, in a larger world we cannot solve, has a wider lead: 211 of 240, against 173 for our best rule. Against a prey trained only to escape from it, it drops to 177, and there it ties with that rule, 157.
 
 - [The exam](#the-exam)
 - [How many futures it imagines](#how-many-futures-it-imagines)
@@ -13,6 +13,7 @@ Against a perfect prey, twice as fast, it wins 479 of 480. A good hand-written r
 - [What happens when each decision is removed](#what-happens-when-each-decision-is-removed)
 - [How often the ring is right](#how-often-the-ring-is-right)
 - [In a world we cannot solve](#in-a-world-we-cannot-solve)
+  - [Against a prey that only practised escaping](#against-a-prey-that-only-practised-escaping)
 - [Where it fails](#where-it-fails)
 
 All four, in short, in [Results](../RESULTS.md).
@@ -132,9 +133,9 @@ To know whether it plays well, the whole game was solved in every world of the e
 
 ## How often the ring is right
 
-In the film, a ring marks the spot where most of the futures it imagines end in a catch. It was noted down right before each move of the prey, with the engine on the page at the speed of the film, from the 480 starts of the exam. It is right if the catch happens on that square or on one next to it. The criterion was written down before measuring.
+In the film, a ring marks the spot where most of the futures it imagines end in a catch. It was noted down right before each move of the prey, with the engine on the page at the speed of the film, from the 480 starts of the exam. It is right if the catch happens on that cell or on one next to it. The criterion was written down before measuring, although it was uploaded together with the results.
 
-| Seconds | With that much time really left, it is right | The exact square | Saying "where it is now" | When the ring says that much is left, it is right |
+| Seconds | With that much time really left, it is right | The exact cell | Saying "where it is now" | When the ring says that much is left, it is right |
 |---|---|---|---|---|
 | 1 | 81% | 24% | 52% | 79% |
 | 2 | 69% | 22% | 14% | 58% |
@@ -145,13 +146,17 @@ In the film, a ring marks the spot where most of the futures it imagines end in 
 | 7 | 22% | 7% | 1% | 16% |
 | 8 | 19% | 6% | 2% | 16% |
 
-This is against the perfect prey, which at that speed got away in 3 games. "With that much time really left" looks backwards, from the catch. "When the ring says that much is left" is what someone watching sees: they only know what the ring says, and sometimes there is more time left. That column was added after measuring.
+This is against the perfect prey, which at that speed got away in 3 games. "With that much time really left" looks backwards, from the catch. "When the ring says that much is left" is what someone watching sees, who only knows what the ring says: from 3 seconds on, most of the time there is more time left. When it says five, half of the time more than 7.6 are left. That column was added after measuring.
+
+Before measuring we wrote that we would split it into intervals: less than 1 second, from 1 to 2, and so on up to more than 8. The table is something else: what happens at exactly those seconds. By intervals, which were counted afterwards, the ring is right 87, 77, 63, 50, 40, 33, 27, 20 and 13% of the time, and "where it is now", 85, 32, 9, 6, 6, 3, 2, 1 and 1%. In the last two moves of the prey, saying "where it is now" wins: at 0.2 seconds, 100% against 95%; at 0.4, 91% against 85%.
+
+The seconds the ring gives are also off. Two seconds before the catch, nine times out of ten it is wrong by 0.4 at most; five seconds before, by 2.0, and eight seconds before, by 4.0.
 
 From afar it is wrong more often than right, and that is why it is redone at every move. Against the prey of the film, moved by the same network, two seconds before it is right 71% of the time, and when it says two are left, 65%. Programs and games, in [`decide/entrenamiento/anillo/`](../../../decide/entrenamiento/anillo/LEEME.md).
 
 ## In a world we cannot solve
 
-- This is another network, trained from scratch for this: six hunters against a prey three times as fast, in worlds of 30 by 18 squares. Storing the answer to every position, as in the exam above, would take thousands of trillions of them.
+- This is another network, trained from scratch for this: six hunters against a prey three times as fast, in worlds of 30 by 18 cells. Storing the answer to every position, as in the exam above, would take thousands of trillions of them.
 - There is no perfect prey here: the same network moves it, imagining 400 futures.
 - There are 240 games in 60 new worlds, with the same starts for everyone and a two-minute limit.
 - The criterion was written beforehand and the exam was run once. Repeated later on another machine, the games of the network and of the two rules that look at how the prey will answer last the same turns.
@@ -188,6 +193,34 @@ From afar it is wrong more often than right, and that is why it is redone at eve
 | 42 by 26 | 1 of 32 | 9 of 32 |
 
 The larger the world, the more often the prey escapes it. In the 26 by 16 and 34 by 20 worlds the difference could be chance: it is a tie. In the largest one the rule wins. Without imagining it catches almost none. The network has been trained only once, and we do not know how many of the ones that escape could have been caught. The programs, the games one by one and what was tried before, in [`decide/entrenamiento/grande/`](../../../decide/entrenamiento/grande/LEEME.md).
+
+### Against a prey that only practised escaping
+
+The prey of this world is moved by the same network that hunts, and nobody had really tried to beat it. Three AI judges asked for it. Two preys were trained, each against hunters that do not change: one, against the network; the other, against our best rule. The same recipe for both and the same 240 starts, with the criterion written beforehand.
+
+| Who hunts, in two minutes | The usual prey | The one that practised against the network | The one that practised against the rule |
+|---|---|---|---|
+| The network | 211 of 240 | 177 of 240 | 210 of 240 |
+| The best rule | 173 of 240 | 157 of 240 | 132 of 240 |
+
+Start by start, with the sign test. The criterion says that above p = 0.01 it is a tie:
+
+| Compared | The first catches | The second | Only the first | Only the second | What comes out |
+|---|---|---|---|---|---|
+| The network against the usual prey, and against its own | 211 | 177 | 40 | 6 | its own escapes more |
+| The rule against the usual prey, and against its own | 173 | 132 | 67 | 26 | its own escapes more |
+| The network against its own, and the rule against its own | 177 | 132 | 64 | 19 | the network catches more |
+| Both against the prey that practised with the network | 177 | 157 | 50 | 30 | tie |
+| Both against the prey that practised with the rule | 210 | 132 | 84 | 6 | the network catches more |
+| The network against the usual prey, and against the one that practised with the rule | 211 | 210 | 10 | 9 | tie |
+
+- The network loses 34 catches and the rule 41. Each against the prey that studied it, the network is still ahead. But against the one that studied the network, the two tie.
+- They are not perfect preys. It is one training of each, an hour and a half long, and with more practice they might escape more. They start from the weights of the usual prey, which grew up playing against this same network.
+- A first attempt, with another recipe, was learning nothing after 20 minutes and was thrown away.
+- The network has not practised again against the new prey: we do not know whether it would learn to catch it.
+- The idea is not ours: training a rival against a network that does not change is from [Gleave et al. (2020)](https://arxiv.org/abs/1905.10615), and against Go programs, from [Wang, Gleave et al. (2023)](https://arxiv.org/abs/2211.00241).
+
+The programs, the criterion and the games, in [`decide/entrenamiento/grande/presa/`](../../../decide/entrenamiento/grande/presa/LEEME.md).
 
 ## Where it fails
 

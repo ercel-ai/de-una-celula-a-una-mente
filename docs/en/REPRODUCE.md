@@ -22,7 +22,7 @@ On Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 1. The code in this repository is the code running on the page: all five engines (the walker and the hunter have two each) and the letters' in-browser exam, rebuilt, come out **the same byte for byte**.
 2. The weights on the page are the ones that came out of training.
-3. The hand-written gradients of three of the trainers are right, compared with finite differences. The drawer's needs a CPU with AMX: it was compared with PyTorch separately and does not pass our strictest check (see [LIMITS.md](LIMITS.md)).
+3. The hand-written gradients of three of the trainers are right, compared with finite differences. The drawer's needs a CPU with AMX: it was compared with PyTorch separately and does not pass our strictest check (see [LIMITS.md](LIMITS.md)). What is worked out again here is the sum that goes from the rewards to the merit of each ending.
 4. The networks can still do their job: four small exams, and one game in the large world, which has to last the same turns as the saved one. And the writer goes blank without one of its numbers, 6,204, and still writes with another 3,095 switched off.
 5. The walker's training, started again from scratch on one thread, goes in its first seconds through the same weights saved that day.
 6. The program that grows the letters on the graphics card computes what the network computes, compared cell by cell in a browser (if Playwright is there).
@@ -49,6 +49,12 @@ node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_
 controles/montarse/examina.sh pata   # putting itself back together with a formula, no network
 node libre/mide.mjs todas 192 20261224 raros.json && cmp raros.json libre/raros.json   # bodies it never practised; identical
 node libre/cadena/final.mjs 20261224 final.json && cmp final.json libre/cadena/medidas/final.json   # with a single centre that sees the light (half an hour); identical
+
+# Over broken ground, the network against the formula: the whole exam (about 40 minutes of processor time) and the 384 races of the film (about four minutes)
+cd cuerpo/entrenamiento/terreno/examen
+node examen.mjs otra-vez.json 20261224 192 red:ex_red.bin:.05:1.9 muda:ex_red.bin:.05:1.9 red:pub.bin:.15:1 regla:ex_regla.txt antes red:ex_s10.bin:.05:1.9 -- 0,1,2,3,4 .2,.4,.6,.8,1 0,1,2,3
+gunzip -c final.json.gz | cmp - otra-vez.json                              # identical
+node repite.mjs otra-carrera.json && cmp otra-carrera.json carrera.json    # identical
 
 # The hunter: 480 games against the perfect prey (about 8 minutes)
 cd decide/entrenamiento
@@ -78,9 +84,10 @@ for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.c
 # The drawer: 25,600 drawings (around a minute on four cores)
 mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
-for i in 0 1 2 3; do cmp ex$i.json ../resultados/primer-intento/examen/ex$i.json; done   # says nothing: they are identical
+for i in 0 1 2 3; do cmp ex$i.json ../resultados/variedad/examen/ex$i.json; done   # says nothing: they are identical
 
-# The test that decided the change of network: the counts, the votes and the margins, from what is stored. With --juez numpy, the picture judge looks at every drawing again (needs numpy and a C compiler)
+# The test that decided the change to the third network: the picture judge looks at every drawing again and gives the hits and their margins (needs numpy and, with --juez, a C compiler).
+# A doubtful one or two change: 887 where it was 886. Without --juez it counts what is stored and comes out the same. The reviewers' votes are counted with the commands in resultados/primer-intento/programas/ORDENES.md
 python3 ../resultados/primer-intento/programas/prueba.py --juez numpy
 
 # How many drawings by the second network that same judge recognises, whichever way one is chosen (half a minute)
@@ -115,6 +122,6 @@ cd entrenamiento/nuevared && tren/corre.sh && junta/corre.sh && ./todo.sh   # an
 
 The third network of the ablation, with long memory and no damage, goes on from where the first two part: `./corre_m.sh` writes `m.bin`.
 
-**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh e256x6 256 6`; the first network's trainer, with `192 6`) and train the second network: 3 hours and 27 minutes in three stages, with another network that gives marks in between. `motor/exporta.py` rounds the weights for the page. The commands, one by one and with their seeds, are in [`dibujo/fuente/noche/LEEME.md`](../../dibujo/fuente/noche/LEEME.md). The 39,552 drawings with the reviewers' marks are in `dibujo/registros/noche/valoraciones.json.gz`, so there is no need to ask for them again. The current network comes from the second one, after two and a half more hours of practising for a reward: the commands, and what cannot be repeated from here, are in [`dibujo/fuente/premio/LEEME.md`](../../dibujo/fuente/premio/LEEME.md). Of the network that gives the marks, that night's last version is included (`noche/m4.bin`, and `noche/puntua.py` to try it in a minute). The earlier ones have to be trained again, and so do the ones that gave the marks at the end of the practice for a reward.
+**The drawer.** Inside `dibujo/fuente/`: download the scribbles (`datos/baja.sh`, about 13 GB), prepare them (`datos/prep.py`), convert them to the trainer's format (`entrenador/a_bin.py`), compile (`entrenador/compila.sh e256x6 256 6`; the first network's trainer, with `192 6`) and train the second network: 3 hours and 27 minutes in three stages, with another network that gives marks in between. `motor/exporta.py` rounds the weights for the page. The commands, one by one and with their seeds, are in [`dibujo/fuente/noche/LEEME.md`](../../dibujo/fuente/noche/LEEME.md). The 39,552 drawings with the reviewers' marks are in `dibujo/registros/noche/valoraciones.json.gz`, so there is no need to ask for them again. The third network comes from the second one, after two and a half more hours of practising for a reward: the commands, and what cannot be repeated from here, are in [`dibujo/fuente/premio/LEEME.md`](../../dibujo/fuente/premio/LEEME.md). The current one comes from mixing the two and practising for two more hours, with a reward for not repeating itself as well: in [`dibujo/fuente/variedad/LEEME.md`](../../dibujo/fuente/variedad/LEEME.md). Of the network that gives the marks, that night's last version is included (`noche/m4.bin`, and `noche/puntua.py` to try it in a minute). The earlier ones have to be trained again, and so do the ones that gave the marks at the end of the practice for a reward.
 
-The test that decided the change of network can be repeated in full, except for the votes, with the commands in [`resultados/primer-intento/`](../../resultados/primer-intento/programas/ORDENES.md). The blind test of the second network against the first can be counted again, and drawn again, with the commands in [`resultados/a-ciegas/`](../../resultados/a-ciegas/LEEME.md). The exams of the two earlier networks also come out the same: [`dibujo/registros/primera-red/`](../../dibujo/registros/primera-red/LEEME.md), with its own engine, and [`dibujo/registros/segunda-red/`](../../dibujo/registros/segunda-red/LEEME.md).
+The test that decided the change to the current network can be repeated in full, except for the votes, with the commands in [`resultados/variedad/`](../../resultados/variedad/programas/ORDENES.md), and that of the third, with those in [`resultados/primer-intento/`](../../resultados/primer-intento/programas/ORDENES.md). The blind test of the second network against the first can be counted again, and drawn again, with the commands in [`resultados/a-ciegas/`](../../resultados/a-ciegas/LEEME.md). The exams of the first two networks also come out the same: [`dibujo/registros/primera-red/`](../../dibujo/registros/primera-red/LEEME.md), with its own engine, and [`dibujo/registros/segunda-red/`](../../dibujo/registros/segunda-red/LEEME.md).

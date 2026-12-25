@@ -10,6 +10,20 @@
   "fijo_mediana": 2.0,
   "tabla": [
    {
+    "seg": 0.2,
+    "de": 477,
+    "sin_anillo": 0,
+    "exacto": 140,
+    "pegado": 455,
+    "dos": 477,
+    "ingenuo": 477,
+    "ingenuo_dos": 477,
+    "tiempo_mediana": 0.2,
+    "tiempo_90": 0.2,
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
+   },
+   {
     "seg": 0.4,
     "de": 477,
     "sin_anillo": 0,
@@ -20,7 +34,8 @@
     "ingenuo_dos": 477,
     "tiempo_mediana": 0.2,
     "tiempo_90": 0.21,
-    "anillo_tiempo_mediana": 0.0
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
    },
    {
     "seg": 1,
@@ -33,7 +48,8 @@
     "ingenuo_dos": 397,
     "tiempo_mediana": 0.23,
     "tiempo_90": 0.4,
-    "anillo_tiempo_mediana": 0.0
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
    },
    {
     "seg": 2,
@@ -46,7 +62,8 @@
     "ingenuo_dos": 151,
     "tiempo_mediana": 0.45,
     "tiempo_90": 0.93,
-    "anillo_tiempo_mediana": 0.0
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.4
    },
    {
     "seg": 3,
@@ -59,7 +76,8 @@
     "ingenuo_dos": 72,
     "tiempo_mediana": 0.48,
     "tiempo_90": 1.03,
-    "anillo_tiempo_mediana": 0.4
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 0.8
    },
    {
     "seg": 4,
@@ -72,7 +90,8 @@
     "ingenuo_dos": 63,
     "tiempo_mediana": 0.43,
     "tiempo_90": 1.06,
-    "anillo_tiempo_mediana": 0.4
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 1.6
    },
    {
     "seg": 5,
@@ -85,7 +104,8 @@
     "ingenuo_dos": 43,
     "tiempo_mediana": 0.5,
     "tiempo_90": 1.12,
-    "anillo_tiempo_mediana": 0.8
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.0
    },
    {
     "seg": 6,
@@ -98,7 +118,8 @@
     "ingenuo_dos": 23,
     "tiempo_mediana": 0.54,
     "tiempo_90": 1.38,
-    "anillo_tiempo_mediana": 1.2
+    "anillo_tiempo_mediana": 1.2,
+    "anillo_tiempo_90": 2.8
    },
    {
     "seg": 7,
@@ -111,7 +132,8 @@
     "ingenuo_dos": 14,
     "tiempo_mediana": 0.8,
     "tiempo_90": 1.98,
-    "anillo_tiempo_mediana": 1.2
+    "anillo_tiempo_mediana": 1.2,
+    "anillo_tiempo_90": 3.2
    },
    {
     "seg": 8,
@@ -124,7 +146,8 @@
     "ingenuo_dos": 15,
     "tiempo_mediana": 1.41,
     "tiempo_90": 2.9,
-    "anillo_tiempo_mediana": 2.0
+    "anillo_tiempo_mediana": 2.0,
+    "anillo_tiempo_90": 4.0
    },
    {
     "seg": 9,
@@ -137,7 +160,8 @@
     "ingenuo_dos": 4,
     "tiempo_mediana": 2.13,
     "tiempo_90": 3.7,
-    "anillo_tiempo_mediana": 2.4
+    "anillo_tiempo_mediana": 2.4,
+    "anillo_tiempo_90": 4.8
    },
    {
     "seg": 10,
@@ -150,7 +174,8 @@
     "ingenuo_dos": 10,
     "tiempo_mediana": 2.87,
     "tiempo_90": 4.62,
-    "anillo_tiempo_mediana": 3.2
+    "anillo_tiempo_mediana": 3.2,
+    "anillo_tiempo_90": 6.0
    },
    {
     "seg": 12,
@@ -163,7 +188,8 @@
     "ingenuo_dos": 7,
     "tiempo_mediana": 5.09,
     "tiempo_90": 6.74,
-    "anillo_tiempo_mediana": 5.6
+    "anillo_tiempo_mediana": 5.6,
+    "anillo_tiempo_90": 8.4
    },
    {
     "seg": 15,
@@ -176,7 +202,136 @@
     "ingenuo_dos": 1,
     "tiempo_mediana": 8.22,
     "tiempo_90": 9.69,
-    "anillo_tiempo_mediana": 8.8
+    "anillo_tiempo_mediana": 8.8,
+    "anillo_tiempo_90": 10.8
+   }
+  ],
+  "tramos": [
+   {
+    "desde": 0,
+    "de": 1908,
+    "sin_anillo": 0,
+    "exacto": 495,
+    "pegado": 1660,
+    "dos": 1870,
+    "ingenuo": 1625,
+    "ingenuo_dos": 1865,
+    "tiempo_mediana": 0.2,
+    "tiempo_90": 0.24,
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
+   },
+   {
+    "desde": 1,
+    "de": 2385,
+    "sin_anillo": 0,
+    "exacto": 576,
+    "pegado": 1846,
+    "dos": 2173,
+    "ingenuo": 770,
+    "ingenuo_dos": 1418,
+    "tiempo_mediana": 0.29,
+    "tiempo_90": 0.68,
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.4
+   },
+   {
+    "desde": 2,
+    "de": 2385,
+    "sin_anillo": 1,
+    "exacto": 475,
+    "pegado": 1504,
+    "dos": 1868,
+    "ingenuo": 222,
+    "ingenuo_dos": 532,
+    "tiempo_mediana": 0.48,
+    "tiempo_90": 1.02,
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 0.8
+   },
+   {
+    "desde": 3,
+    "de": 2385,
+    "sin_anillo": 2,
+    "exacto": 400,
+    "pegado": 1199,
+    "dos": 1527,
+    "ingenuo": 142,
+    "ingenuo_dos": 335,
+    "tiempo_mediana": 0.46,
+    "tiempo_90": 1.04,
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 1.2
+   },
+   {
+    "desde": 4,
+    "de": 2385,
+    "sin_anillo": 5,
+    "exacto": 330,
+    "pegado": 953,
+    "dos": 1242,
+    "ingenuo": 145,
+    "ingenuo_dos": 292,
+    "tiempo_mediana": 0.47,
+    "tiempo_90": 1.11,
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.0
+   },
+   {
+    "desde": 5,
+    "de": 2385,
+    "sin_anillo": 7,
+    "exacto": 257,
+    "pegado": 783,
+    "dos": 1027,
+    "ingenuo": 83,
+    "ingenuo_dos": 186,
+    "tiempo_mediana": 0.51,
+    "tiempo_90": 1.22,
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.4
+   },
+   {
+    "desde": 6,
+    "de": 2379,
+    "sin_anillo": 12,
+    "exacto": 219,
+    "pegado": 633,
+    "dos": 857,
+    "ingenuo": 53,
+    "ingenuo_dos": 99,
+    "tiempo_mediana": 0.61,
+    "tiempo_90": 1.61,
+    "anillo_tiempo_mediana": 1.2,
+    "anillo_tiempo_90": 2.8
+   },
+   {
+    "desde": 7,
+    "de": 2353,
+    "sin_anillo": 7,
+    "exacto": 145,
+    "pegado": 474,
+    "dos": 621,
+    "ingenuo": 32,
+    "ingenuo_dos": 63,
+    "tiempo_mediana": 1.05,
+    "tiempo_90": 2.35,
+    "anillo_tiempo_mediana": 1.6,
+    "anillo_tiempo_90": 3.6
+   },
+   {
+    "desde": 8,
+    "de": 15354,
+    "sin_anillo": 138,
+    "exacto": 628,
+    "pegado": 1945,
+    "dos": 2704,
+    "ingenuo": 171,
+    "ingenuo_dos": 389,
+    "tiempo_mediana": 5.45,
+    "tiempo_90": 19.56,
+    "anillo_tiempo_mediana": 6.0,
+    "anillo_tiempo_90": 20.0
    }
   ]
  },
@@ -191,6 +346,20 @@
   "fijo_mediana": 2.3,
   "tabla": [
    {
+    "seg": 0.2,
+    "de": 480,
+    "sin_anillo": 0,
+    "exacto": 412,
+    "pegado": 480,
+    "dos": 480,
+    "ingenuo": 480,
+    "ingenuo_dos": 480,
+    "tiempo_mediana": 0.2,
+    "tiempo_90": 0.21,
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
+   },
+   {
     "seg": 0.4,
     "de": 480,
     "sin_anillo": 0,
@@ -201,7 +370,8 @@
     "ingenuo_dos": 480,
     "tiempo_mediana": 0.2,
     "tiempo_90": 0.21,
-    "anillo_tiempo_mediana": 0.0
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
    },
    {
     "seg": 1,
@@ -214,7 +384,8 @@
     "ingenuo_dos": 429,
     "tiempo_mediana": 0.27,
     "tiempo_90": 0.51,
-    "anillo_tiempo_mediana": 0.0
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
    },
    {
     "seg": 2,
@@ -227,7 +398,8 @@
     "ingenuo_dos": 206,
     "tiempo_mediana": 0.5,
     "tiempo_90": 1.0,
-    "anillo_tiempo_mediana": 0.0
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.4
    },
    {
     "seg": 3,
@@ -240,7 +412,8 @@
     "ingenuo_dos": 150,
     "tiempo_mediana": 0.63,
     "tiempo_90": 1.35,
-    "anillo_tiempo_mediana": 0.4
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 0.8
    },
    {
     "seg": 4,
@@ -253,7 +426,8 @@
     "ingenuo_dos": 76,
     "tiempo_mediana": 0.67,
     "tiempo_90": 1.43,
-    "anillo_tiempo_mediana": 0.4
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 1.2
    },
    {
     "seg": 5,
@@ -266,7 +440,8 @@
     "ingenuo_dos": 56,
     "tiempo_mediana": 0.7,
     "tiempo_90": 1.49,
-    "anillo_tiempo_mediana": 0.8
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.0
    },
    {
     "seg": 6,
@@ -279,7 +454,8 @@
     "ingenuo_dos": 38,
     "tiempo_mediana": 0.62,
     "tiempo_90": 1.5,
-    "anillo_tiempo_mediana": 0.8
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.4
    },
    {
     "seg": 7,
@@ -292,7 +468,8 @@
     "ingenuo_dos": 15,
     "tiempo_mediana": 0.62,
     "tiempo_90": 1.68,
-    "anillo_tiempo_mediana": 0.8
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.4
    },
    {
     "seg": 8,
@@ -305,7 +482,8 @@
     "ingenuo_dos": 14,
     "tiempo_mediana": 0.73,
     "tiempo_90": 1.93,
-    "anillo_tiempo_mediana": 1.2
+    "anillo_tiempo_mediana": 1.2,
+    "anillo_tiempo_90": 2.8
    },
    {
     "seg": 9,
@@ -318,7 +496,8 @@
     "ingenuo_dos": 8,
     "tiempo_mediana": 1.18,
     "tiempo_90": 2.82,
-    "anillo_tiempo_mediana": 1.6
+    "anillo_tiempo_mediana": 1.6,
+    "anillo_tiempo_90": 3.6
    },
    {
     "seg": 10,
@@ -331,7 +510,8 @@
     "ingenuo_dos": 5,
     "tiempo_mediana": 2.03,
     "tiempo_90": 4.09,
-    "anillo_tiempo_mediana": 2.4
+    "anillo_tiempo_mediana": 2.4,
+    "anillo_tiempo_90": 5.2
    },
    {
     "seg": 12,
@@ -344,7 +524,8 @@
     "ingenuo_dos": 0,
     "tiempo_mediana": 4.06,
     "tiempo_90": 6.36,
-    "anillo_tiempo_mediana": 4.4
+    "anillo_tiempo_mediana": 4.4,
+    "anillo_tiempo_90": 8.0
    },
    {
     "seg": 15,
@@ -357,7 +538,136 @@
     "ingenuo_dos": 0,
     "tiempo_mediana": 7.83,
     "tiempo_90": 9.81,
-    "anillo_tiempo_mediana": 8.4
+    "anillo_tiempo_mediana": 8.4,
+    "anillo_tiempo_90": 10.4
+   }
+  ],
+  "tramos": [
+   {
+    "desde": 0,
+    "de": 1920,
+    "sin_anillo": 0,
+    "exacto": 1458,
+    "pegado": 1782,
+    "dos": 1889,
+    "ingenuo": 1570,
+    "ingenuo_dos": 1867,
+    "tiempo_mediana": 0.2,
+    "tiempo_90": 0.26,
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.0
+   },
+   {
+    "desde": 1,
+    "de": 2400,
+    "sin_anillo": 0,
+    "exacto": 1400,
+    "pegado": 1933,
+    "dos": 2211,
+    "ingenuo": 934,
+    "ingenuo_dos": 1674,
+    "tiempo_mediana": 0.36,
+    "tiempo_90": 0.77,
+    "anillo_tiempo_mediana": 0.0,
+    "anillo_tiempo_90": 0.4
+   },
+   {
+    "desde": 2,
+    "de": 2400,
+    "sin_anillo": 0,
+    "exacto": 996,
+    "pegado": 1562,
+    "dos": 1918,
+    "ingenuo": 449,
+    "ingenuo_dos": 921,
+    "tiempo_mediana": 0.56,
+    "tiempo_90": 1.12,
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 0.8
+   },
+   {
+    "desde": 3,
+    "de": 2400,
+    "sin_anillo": 0,
+    "exacto": 731,
+    "pegado": 1242,
+    "dos": 1601,
+    "ingenuo": 218,
+    "ingenuo_dos": 547,
+    "tiempo_mediana": 0.65,
+    "tiempo_90": 1.36,
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 1.2
+   },
+   {
+    "desde": 4,
+    "de": 2400,
+    "sin_anillo": 1,
+    "exacto": 616,
+    "pegado": 1051,
+    "dos": 1411,
+    "ingenuo": 151,
+    "ingenuo_dos": 355,
+    "tiempo_mediana": 0.69,
+    "tiempo_90": 1.46,
+    "anillo_tiempo_mediana": 0.4,
+    "anillo_tiempo_90": 1.6
+   },
+   {
+    "desde": 5,
+    "de": 2400,
+    "sin_anillo": 2,
+    "exacto": 512,
+    "pegado": 854,
+    "dos": 1130,
+    "ingenuo": 106,
+    "ingenuo_dos": 215,
+    "tiempo_mediana": 0.66,
+    "tiempo_90": 1.49,
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.0
+   },
+   {
+    "desde": 6,
+    "de": 2349,
+    "sin_anillo": 1,
+    "exacto": 362,
+    "pegado": 633,
+    "dos": 875,
+    "ingenuo": 73,
+    "ingenuo_dos": 136,
+    "tiempo_mediana": 0.59,
+    "tiempo_90": 1.54,
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.4
+   },
+   {
+    "desde": 7,
+    "de": 2131,
+    "sin_anillo": 9,
+    "exacto": 315,
+    "pegado": 512,
+    "dos": 666,
+    "ingenuo": 25,
+    "ingenuo_dos": 76,
+    "tiempo_mediana": 0.64,
+    "tiempo_90": 1.75,
+    "anillo_tiempo_mediana": 0.8,
+    "anillo_tiempo_90": 2.4
+   },
+   {
+    "desde": 8,
+    "de": 5014,
+    "sin_anillo": 32,
+    "exacto": 495,
+    "pegado": 823,
+    "dos": 1104,
+    "ingenuo": 68,
+    "ingenuo_dos": 150,
+    "tiempo_mediana": 1.89,
+    "tiempo_90": 7.16,
+    "anillo_tiempo_mediana": 2.4,
+    "anillo_tiempo_90": 8.0
    }
   ]
  }

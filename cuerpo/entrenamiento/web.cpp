@@ -4,7 +4,13 @@
 // La página llama a las funciones marcadas con EXPORTA. En sus parámetros, 'lote' dice qué Mundo
 // y 'criatura', cuál de las W que lleva. Las piezas se numeran como en cuerpo.h.
 // En los bucles, l es el lote, k la criatura (o el número de la memoria), b la pieza e i la pata.
+//
+// Con CON_TERRENO sale el motor de la página de ahora, que lleva suelos rotos; sin él, el de antes.
+// Ver compila.sh.
 #include "mundo.h"
+#ifdef CON_TERRENO
+#  include "terreno/terreno.h"
+#endif
 #define EXPORTA extern "C" __attribute__((visibility("default")))
 
 // ---------- lo que pondría la biblioteca de C, que aquí no está ----------
@@ -84,6 +90,41 @@ EXPORTA float* manos() {
   return (float*)dedos;
 }
 
+// ---------- el suelo roto (terreno/) ----------
+#ifdef CON_TERRENO
+// el suelo de todos, tal como lo nota un centro, y un lienzo donde se pinta el que viene
+static float suelo_de_bola[CASILLAS_SUELO * CASILLAS_SUELO];
+static float suelo_pintado[CASILLAS_SUELO * CASILLAS_SUELO];
+static int roto = 0;  // ¿van todos los lotes por suelo roto?
+EXPORTA int lados() {
+  return CASILLAS_SUELO;
+}
+EXPORTA float* lienzo() {
+  return suelo_pintado;
+}
+EXPORTA float* bola() {
+  return suelo_de_bola;
+}
+// pinta un suelo roto en el lienzo, y hace en él una plazoleta llana: ver terreno/terreno.h
+EXPORTA void pinta(int clase, float dureza, int semilla) {
+  pinta_terreno(suelo_pintado, clase, dureza, (uint64_t)(unsigned)semilla);
+}
+EXPORTA void alisa(float x, float y, float llano, float borde) {
+  allana(suelo_pintado, x, y, llano, borde);
+}
+// hay que llamarla cada vez que cambia el suelo de todos, si es de los rotos
+EXPORTA void engordaSuelo() {
+  engorda(alturas_suelo, suelo_de_bola);
+}
+EXPORTA void ponRoto(int si) {
+  roto = si;
+  for (auto& m : mundos) {
+    m.cuerpo.suelo_roto = si;
+    for (int k = 0; k < W; k++) m.cuerpo.alturas_de_bola[k] = si ? suelo_de_bola : nullptr;
+  }
+}
+#endif
+
 // ---------- los lotes ----------
 // Llena un lote de criaturas al azar. soltura, de 0 a 1: con qué frecuencia nacen sin alguna pata.
 // Devuelve cuántos lotes hay, o 0 si no cabe
@@ -96,7 +137,13 @@ EXPORTA int crea(int lote, int n_patas, int que_edad, int semilla, float soltura
   edad[lote] = que_edad;
   vistas[lote] = W;
   if (lote >= n_lotes) n_lotes = lote + 1;
+#ifdef CON_TERRENO
+  m.cuerpo.suelo_roto = roto;
+#endif
   for (int k = 0; k < W; k++) {
+#ifdef CON_TERRENO
+    m.cuerpo.alturas_de_bola[k] = roto ? suelo_de_bola : nullptr;
+#endif
     m.cuerpo.escala_suelo[k] = 1;
     m.cuerpo.roce[k] = .9f;
     m.cuerpo.gravedad[k] = 9.81f;
@@ -361,6 +408,7 @@ EN_LINEA void mueve(int l, Mundo& m, const vf (&pide)[PIEZAS][2]) {
   c.planos();
   float dt = DT / SUBPASOS;
   for (int s = 0; s < SUBPASOS; s++) {
+    c.repasa_planos(s);
     if (l == 0) agarra(dt);
     c.subpaso(dt, (s + 1.f) / SUBPASOS);
   }

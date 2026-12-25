@@ -1,0 +1,6 @@
+registros/segunda-red/pesos.js
+  puntos por dibujo 54.9 | millones de multiplicaciones por dibujo: con memoria 247, sin ella 9864, 40.0 veces | los mismos dibujos: sí
+registros/tercera-red/pesos.js
+  puntos por dibujo 33.4 | millones de multiplicaciones por dibujo: con memoria 150, sin ella 4319, 28.7 veces | los mismos dibujos: sí
+pesos.js (la cuarta)
+  puntos por dibujo 35.8 | millones de multiplicaciones por dibujo: con memoria 161, sin ella 4942, 30.7 veces | los mismos dibujos: sí

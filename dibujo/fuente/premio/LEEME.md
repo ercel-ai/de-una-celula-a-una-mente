@@ -1,6 +1,6 @@
 # La práctica con premio: programas y órdenes
 
-Cómo se pasó, la tarde del 24 de diciembre de 2026, de la segunda red a la de ahora. Es una red del mismo tamaño, 4.427.020 números en la página. No se le enseñaron dibujos nuevos: practicó. Cuánto mejoró y qué empeoró, en [`resultados/primer-intento/`](../../../resultados/primer-intento/LEEME.md). Los registros, en [`dibujo/registros/premio/`](../../registros/premio/LEEME.md).
+Cómo se pasó, la tarde del 24 de diciembre de 2026, de la segunda red a [la tercera](../../registros/tercera-red/LEEME.md). Es una red del mismo tamaño, 4.427.020 números en la página. No se le enseñaron dibujos nuevos: practicó. Cuánto mejoró y qué empeoró, en [`resultados/primer-intento/`](../../../resultados/primer-intento/LEEME.md). Los registros, en [`dibujo/registros/premio/`](../../registros/premio/LEEME.md). La de ahora, la cuarta, es esta después de practicar también [por no repetirse](../variedad/LEEME.md), con estos mismos programas.
 
 En cada vuelta la red termina 16 veces cada uno de 4.000 comienzos. Cada final recibe un premio, y ella aprende a repetir los que salen por encima de la media de sus 16 y a evitar los que salen por debajo, con un freno para no alejarse de golpe. Mientras, sigue viendo dibujos de personas: el 40 % de los lotes de premio-2 a premio-6, el 50 % en premio-7 y el 15 % en las de solo bicicletas. Es la receta de PPO y GRPO, y está escrita en [`fuente/entrenador/premio.h`](../entrenador/premio.h).
 
@@ -12,14 +12,23 @@ premio = (nota - 1,319) / 0,721 + 0,5 ln(reconoce + 0,05) + 0,5 ln(foto + 0,05)
 
 - **nota**: la que pone el maestro, una red que aprendió a puntuar de revisores de IA, no de personas. Al principio es `m4`, la de la noche anterior. Los dos números son la media y la desviación de lo que ponía a los dibujos con los que se practicó aquella noche.
 - **reconoce**: la segunda red vuelve a leer el dibujo acabado sin que se le diga qué era, y esta es la probabilidad que da a la cosa pedida. Siempre es la segunda, no la que está practicando.
-- **foto**: lo mismo, según un segundo juez que solo ve la foto (`juezb.py`). Acierta el 81,24 % de los 25.600 dibujos del examen. El juez que examina es otro y no da premios, pero aprendió de la misma colección de dibujos de personas: uno de cada diez de los de este lo vio también él.
+- **foto**: lo mismo, según un segundo juez que solo ve la foto (`juezb.py`). Acierta el 81,24 % de los 25.600 dibujos del examen. Las fotos del premio llevan el mismo grosor de trazo que las del examen. El juez que examina es otro y no da premios, pero aprendió de la misma colección de dibujos de personas: uno de cada diez de los de este salió también en su sorteo, y de los que este vio, él vio uno de cada veinte.
+
+Del premio sale el mérito, que es lo que empuja a repetir un final o a evitarlo:
+
+```
+mérito = (premio - media de los suyos) / (desviación de los suyos + 0,25), entre -2,5 y 2,5
+```
+
+- **El que no acaba** en 100 puntos no recibe el premio de arriba: se lleva uno menos que el peor de los que sí acabaron. Al empezar eran 7 de cada 100. Desde la segunda vuelta de premio-2, 2 de cada 1.000 como mucho.
+- **De los que quedan casi en la media**, con un mérito de 0,02 o menos en cualquiera de los dos sentidos, no se aprende.
 
 ## Qué hay
 
 | fichero | qué hace |
 |---|---|
 | `carpeta.sh` | prepara la carpeta donde se trabaja |
-| `juezb.py`, `sirve_fotos.py` | el segundo juez de fotos: se entrena, y se queda a la espera de que el entrenador le pregunte |
+| `juezb.py`, `sirve_fotos.py` | el segundo juez de fotos: se entrena, y se queda a la espera de que el entrenador le pregunte. Con la variable `FINALES`, `sirve_fotos.py` dice además cuánto se apartan unos finales de otros: es para [la práctica siguiente](../variedad/LEEME.md) |
 | `figuras.py`, `listas/` | los comienzos hechos a regla y qué cosas se practican de más en cada tanda |
 | `lanza.sh` | una tanda de práctica |
 | `mide.py`, `flojas_cosas.py`, `mira.py` | cómo va una red con los comienzos de desarrollo, qué cosas dibuja peor y una hoja para verlo |
@@ -64,7 +73,7 @@ $P/lanza.sh g4 corre/g2.bin 60 .0015 .6 $T --copia 5 --media .997 --meseta .35  
 $P/lanza.sh g5 corre/g4.bin 60 .0015 .6 $T --copia 5 --media .997 --meseta .35                  # premio-5, parada a mano
 ```
 
-La orden de premio-1 no quedó apuntada. Entre tanda y tanda se medía así:
+La orden de premio-1 no quedó apuntada, ni cuál fue el fallo que la rompió. Su registro es el único de los nueve sin la cuenta del freno (`frenado`), pero eso no dice que el fallo estuviera ahí. Entre tanda y tanda se medía así:
 
 ```
 Q=$P/../../../resultados/primer-intento/programas
@@ -114,7 +123,7 @@ $P/entrena_maestro_bicis.sh m7 m8 lab-b1.json lab-b2.json                       
 FIGURAS=solobici.bin $P/lanza.sh b2 corre/b1.bin 6 .0015 .85 $S --maestro2 m8     # solo-bicis-2
 ```
 
-`--maestro` pone nota a todo; `--maestro2` con `--cosa2 11`, solo a las bicicletas. Con `--guia 1`, uno de los 16 finales es el de la persona que empezó el dibujo, menos cuando se pide otra cosa, y solo cuenta si supera la media de los suyos. Con `--pmas 1`, los comienzos que no son figuras salen todos de la lista. Aun así, en las tandas de solo bicicletas dos de cada tres comienzos se practicaron como la bicicleta que eran; en los demás se pidió lo que a la red le parecían. Para mirar cómo iban:
+`--maestro` pone nota a todo; `--maestro2` con `--cosa2 11`, solo a las bicicletas. Con `--guia 1`, uno de los 16 finales es el de la persona que empezó el dibujo, menos cuando se pide otra cosa. No entra en la media ni en la desviación de los otros 15, y solo se aprende de él si supera esa media. Con `--pmas 1`, los comienzos que no son figuras salen todos de la lista. Aun así, en las tandas de solo bicicletas dos de cada tres comienzos se practicaron como la bicicleta que eran; en los demás se pidió lo que a la red le parecían. Para mirar cómo iban:
 
 ```
 node $P/uno16.js p-b1.js 11 x-b1.json ; python3 $P/nota_bicis.py m7 hoja.png x-b1.json
@@ -126,7 +135,7 @@ La primera ronda llevaba otra mezcla: 250 de la red de premio-6, 90 de la de pre
 
 ```
 $P/lanza.sh g7 corre/b2.bin 55 .0015 .5 $T --copia 5 --media .997 --meseta .4 --guia 1 --maestro2 m8 --cosa2 11      # premio-7
-python3 $P/media.py corre/g4.bin corre/g7.bin .75 corre/mg75.bin                  # la que se cerró: fuente/pesos-completos.bin
+python3 $P/media.py corre/g4.bin corre/g7.bin .75 corre/mg75.bin                  # la que se cerró: registros/tercera-red/pesos-completos.bin
 ```
 
 ## Qué salió de cada tanda
@@ -135,7 +144,7 @@ python3 $P/media.py corre/g4.bin corre/g7.bin .75 corre/mg75.bin                
 
 | tanda | desde | minutos | comienzos | finales suyos | nota | foto | qué pasó |
 |---|---|---|---|---|---|---|---|
-| premio-1 | la segunda red | 5,2 | 8.000 | 128.000 | 1,755 a 0,643 | 0,592 a 0,141 | un fallo del programa la rompió. Tirada |
+| premio-1 | la segunda red | 5,2 | 8.000 | 128.000 | 1,755 a 0,643 | 0,592 a 0,141 | un fallo del programa la rompió, no se apuntó cuál. Tirada |
 | premio-2 | la segunda red | 20,6 | 36.000 | 576.000 | 1,778 a 2,157 | 0,603 a 0,741 | sigue |
 | premio-3 | premio-2 | 13,5 | 24.000 | 384.000 | 2,163 a 2,183 | 0,744 a 0,733 | pasos demasiado grandes. Tirada |
 | premio-4 | premio-2 | 60,1 | 88.000 | 1.408.000 | 2,178 a 2,478 | 0,744 a 0,811 | arregla los coches y los dragones; las bicicletas, no |
@@ -145,7 +154,7 @@ python3 $P/media.py corre/g4.bin corre/g7.bin .75 corre/mg75.bin                
 | solo-bicis-2 | solo-bicis-1 | 6,3 | 6.500 | 99.685 | 2,228 a 2,842 | 0,851 a 0,881 | bicicletas enteras |
 | premio-7 | solo-bicis-2 | 55,7 | 56.000 | 859.033 | 2,371 a 2,514 | 0,778 a 0,811 | las 256 cosas a la vez |
 
-La red de ahora es la media de los pesos de premio-7, tres cuartos, y premio-4, un cuarto. En las cinco tandas de las que sale hay 148,8 minutos, 192.500 comienzos y 3.034.761 finales suyos. En cuatro de ellas la última vuelta se hizo cuando se acababa el tiempo, y no enseñó nada: practicó de verdad con 180.000 comienzos y 2.837.762 finales. Contando las cuatro tiradas son 187,5 minutos. En esos minutos va todo: terminar los dibujos, ponerles nota y aprender. Con las 3 h 27 min que se entrenó la segunda red, 5 h 56 min. `pruebas/premio.test.mjs` lo vuelve a sumar de los registros.
+La tercera red es la media de los pesos de premio-7, tres cuartos, y premio-4, un cuarto. En las cinco tandas de las que sale hay 148,8 minutos, 192.500 comienzos y 3.034.761 finales suyos. En cuatro de ellas la última vuelta se hizo cuando se acababa el tiempo, y no enseñó nada: practicó de verdad con 180.000 comienzos y 2.837.762 finales. Contando las cuatro tiradas son 187,5 minutos. En esos minutos va todo: terminar los dibujos, ponerles nota y aprender. Con las 3 h 27 min que se entrenó la segunda red, 5 h 56 min. `pruebas/premio.test.mjs` lo vuelve a sumar de los registros.
 
 Aparte están las redes que dan el premio: el juez de fotos, 22 minutos, y el maestro. De maestro-5 el registro dice 9,3 minutos. De maestro-6, bicis-1 y bicis-2 solo se guardaron las últimas líneas, sin tiempo; el cuaderno de la página les pone 4,3, 2,3 y 3,0.
 
@@ -156,7 +165,7 @@ Practicar con premio es buscar lo que sube el premio, y eso no siempre es dibuja
 - **La caja vacía.** En premio-6 las bicicletas empezaron a salir con una caja en medio, que no es ni manillar ni sillín, y el maestro les daba buena nota.
 - **Los tres manillares.** Tapado el primero, en solo-bicis-1 algunas llevaban tres.
 
-Los dos se taparon igual: se paró, se dieron a los revisores 512 bicicletas, unas cuantas con el truco dentro, y el maestro aprendió con esas notas antes de seguir. En el encargo ya se dice que una caja suelta no es un manillar. No consta que se buscaran otros trucos en las demás cosas. Uno que sí se ve en los registros: los 16 finales de cada comienzo se parecen cada vez más entre ellos (`distintos`, de 0,410 a 0,326). Nada en el premio pide variedad.
+Los dos se taparon igual: se paró, se dieron a los revisores 512 bicicletas, unas cuantas con el truco dentro, y el maestro aprendió con esas notas antes de seguir. En el encargo ya se dice que una caja suelta no es un manillar. No consta que se buscaran otros trucos en las demás cosas. Uno que sí se ve en los registros: los 16 finales de cada comienzo se parecen cada vez más entre ellos (`distintos`, de 0,410 a 0,326). Nada en este premio pide variedad. Se le pidió en [la práctica siguiente](../variedad/LEEME.md).
 
 ## Qué no se puede repetir desde aquí
 
@@ -173,8 +182,9 @@ Los programas se han vuelto a escribir para que se lean, y los que eran copias c
 - **Las mismas cifras**: `mide.py`, con 32 comienzos; `flojas_cosas.py`, con uno de cada cosa; `mezcla.py`, con `m4` entera, que es la primera de las cinco mezclas que prueba; y `sirve_fotos.py`, al que preguntó un entrenador de mentira.
 - **Los mismos pesos**: `juezb.py`, entrenado 40 pasos con cada uno.
 - **El entrenador** (`../entrenador/premio.h` y lo que usa), con un banco pequeño, un solo hilo y un juez de fotos de mentira. En una tirada de dos pasos, los pesos y el registro salen byte a byte. En otra de 32, compilados los dos como siempre, son idénticos hasta el paso 16; en el 17 un redondeo cambia y desde ahí se separan. Si se compilan sin `-ffast-math`, que deja al compilador cambiar el orden de las sumas, salen iguales los 32. Sin premio hace lo mismo que el de antes. Además, `comprobar_genera.py` compara lo que calcula al dibujar punto a punto con lo que calcula al leer el dibujo entero, y con el motor de la página.
+- **Del premio al mérito**: `pruebas/premio.test.mjs` inventa 48.000 finales, se los da a `premio.h` y rehace la cuenta aparte, con las reglas de [arriba](#el-premio) y con el final de la persona. No se separan ni en 0,00001. Se hizo después de entrenar.
 - **Las derivadas del premio**, que también están escritas a mano. `comprobar_premio.py` las compara con las que saca PyTorch de la definición de PPO, con números de 32 bits: 785 dibujos, con el mérito y la temperatura sorteados, y 63.680 decisiones, de las que el freno para 24.651. Se separan un 8 % como mucho, y PyTorch con números de 16 bits, como los nuestros, un 16 %. Quitando a propósito el signo del mérito, la temperatura, el freno o su tope, el programa se entera. Lo que salió, en [`registros/premio/comprobar-premio.txt`](../../registros/premio/comprobar-premio.txt). Se hizo después de entrenar.
-- **Con lo que se guardó**: `media.py` con premio-4 y premio-7 da `fuente/pesos-completos.bin`. El segundo juez acierta el 81,24 % del examen, como dice su registro. Con `dibuja.js` y la segunda red salen iguales sus 1.422 dibujos de la quinta tanda. La nota de `m8` a las 189 bicicletas apartadas tiene una correlación de 0,741 con la de los revisores, la de su registro. Era de 0,430 con `m4`. Que `mm` es mitad `m4` y mitad maestro-6 también se ve: quitándole la parte de `m4`, lo que queda da 0,818 en la quinta tanda, y el registro de maestro-6 dice 0,817.
+- **Con lo que se guardó**: `media.py` con premio-4 y premio-7 da `registros/tercera-red/pesos-completos.bin`. El segundo juez acierta el 81,24 % del examen, como dice su registro. Con `dibuja.js` y la segunda red salen iguales sus 1.422 dibujos de la quinta tanda. La nota de `m8` a las 189 bicicletas apartadas tiene una correlación de 0,741 con la de los revisores, la de su registro. Era de 0,430 con `m4`. Que `mm` es mitad `m4` y mitad maestro-6 también se ve: quitándole la parte de `m4`, lo que queda da 0,818 en la quinta tanda, y el registro de maestro-6 dice 0,817.
 
 Lo que no se ha podido comprobar:
 

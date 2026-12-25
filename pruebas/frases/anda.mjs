@@ -2,6 +2,7 @@
 // hacen desde ahí. Andar: medio metro por segundo o más, y de pie nueve de cada diez instantes.
 import { constante, datos, texto } from '../comun.mjs';
 import { AHORA, AJENO, cada, CASO, DATOS, DISENO, json, media, redondea } from './medidas.mjs';
+import { minutosDeMas } from './suelo-roto.mjs';
 
 const DIR = 'cuerpo/entrenamiento';
 const PARADO = 0.2; // metros por segundo
@@ -647,16 +648,16 @@ export default [
     ],
   ],
   [
-    'Aprendió | probando, # cuerpos a la vez. Sin ejemplos: con premios por avanzar, ir derecha y levantar los pies. Al final, imitándose a sí misma con menos pistas',
+    'Aprendió | probando, # cuerpos a la vez. Sin ejemplos de nadie: con premios por avanzar, ir derecha y levantar los pies, y al final imitándose a sí misma. La del suelo roto, por el camino, copió además a una fórmula, y siguió sola hasta pasarla en bloques y piedras',
     [CUERPOS],
   ],
   [
-    'Costó | # minutos con # a # núcleos, sin tarjeta gráfica; la de varios centros, # más. Pesa # kB',
-    [minutos, 2, nucleos, deMas, kb],
+    'Costó | # minutos con # a # núcleos, sin tarjeta gráfica; la de varios centros, # más, y la del suelo roto, otras # horas. Pesa # kB',
+    [minutos, 2, nucleos, deMas, minutosDeMas / 60, kb],
     'los núcleos que se usaron están en las órdenes de los registros',
   ],
   [
-    'Aprendió | probando, sin ejemplos: # cuerpos a la vez y premios por avanzar derecha',
+    'Aprendió | probando, sin ejemplos: # cuerpos a la vez. La del suelo roto, por el camino, copió a una fórmula',
     [CUERPOS],
   ],
   [
@@ -818,4 +819,9 @@ export default [
     [formulaMontada.bien, formulaMontada.mediana, entera.mediana],
   ],
   ['Se le da hecho hacia dónde está el cuerpo y un imán que engancha a # metro.', [0.5], DISENO],
+
+  // el marcador, lo que vale para las cuatro. Cada fila está con la IA que se examina
+  ['Cada luz es # de cada # veces que lo consigue.', [1, 100], DISENO],
+  ['Son # pruebas distintas: los números no se comparan entre filas.', [4], DISENO],
+  ['${f.n}, ${…}: ${j ? f.b : f.a} de cada 100', [], DATOS],
 ];

@@ -27,7 +27,13 @@ const segundaMedida = [
     `La que anda, ${otra.cuerpo.que}.`,
     [
       'La que dibuja.',
-      ...corta(otra.dibujo.que, 'Con la segunda red', 'Con memoria', 'De la primera red'),
+      ...corta(
+        otra.dibujo.que,
+        'Con la tercera red',
+        'Con la segunda red',
+        'Con memoria',
+        'De la primera red',
+      ),
     ],
   ]),
   `La que caza, ${futuros.que.toLowerCase()}:`,

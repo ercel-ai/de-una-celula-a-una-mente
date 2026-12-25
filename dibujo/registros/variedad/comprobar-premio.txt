@@ -1,0 +1,13 @@
+lote 0: 166 dibujos, 75 con mérito positivo | 16159 decisiones, 6465 frenadas (el nuestro, 6465), 2561 al tope | derivadas, diferencia con PyTorch de 32 bits: el nuestro 5.4e-02, PyTorch de 16 bits 1.1e-01
+   por grupos: entrada 4.8e-02 (5.7e-02), atención 3.2e-02 (4.8e-02), densas 3.4e-02 (6.3e-02), última norma 7.8e-02 (2.0e-01), pluma 2.7e-02 (2.7e-02), x 1.1e-02 (3.6e-02), y 2.0e-02 (6.2e-02), lo ya decidido 9.3e-02 (1.9e-01), nota 3.1e-03 (4.5e-03)
+   la peor, una a una: hp.bias 3.4e-01 (1.3e-01)
+lote 1: 255 dibujos, 109 con mérito positivo | 16257 decisiones, 5903 frenadas (el nuestro, 5908), 3110 al tope | derivadas, diferencia con PyTorch de 32 bits: el nuestro 7.3e-02, PyTorch de 16 bits 8.4e-02
+   por grupos: entrada 6.7e-02 (7.7e-02), atención 4.7e-02 (6.0e-02), densas 4.4e-02 (5.6e-02), última norma 1.4e-01 (1.3e-01), pluma 1.8e-02 (5.0e-02), x 1.3e-02 (4.7e-02), y 3.3e-02 (5.6e-02), lo ya decidido 9.5e-02 (1.1e-01), nota 3.0e-03 (3.8e-03)
+   la peor, una a una: nf.g 1.4e-01 (1.3e-01)
+lote 2: 239 dibujos, 104 con mérito positivo | 15374 decisiones, 5742 frenadas (el nuestro, 5744), 2939 al tope | derivadas, diferencia con PyTorch de 32 bits: el nuestro 6.4e-02, PyTorch de 16 bits 1.2e-01
+   por grupos: entrada 4.9e-02 (8.6e-02), atención 4.1e-02 (6.9e-02), densas 4.3e-02 (7.3e-02), última norma 9.5e-02 (2.0e-01), pluma 1.1e-02 (2.1e-02), x 1.3e-02 (3.6e-02), y 2.0e-02 (5.4e-02), lo ya decidido 8.7e-02 (1.6e-01), nota 3.1e-03 (3.8e-03)
+   la peor, una a una: nf.g 9.5e-02 (2.0e-01)
+lote 3: 125 dibujos, 69 con mérito positivo | 15890 decisiones, 6541 frenadas (el nuestro, 6540), 2401 al tope | derivadas, diferencia con PyTorch de 32 bits: el nuestro 7.3e-02, PyTorch de 16 bits 1.3e-01
+   por grupos: entrada 4.7e-02 (8.4e-02), atención 3.9e-02 (6.5e-02), densas 5.3e-02 (9.4e-02), última norma 9.6e-02 (1.9e-01), pluma 8.6e-03 (1.4e-02), x 1.2e-02 (1.6e-02), y 4.0e-02 (6.1e-02), lo ya decidido 9.1e-02 (1.7e-01), nota 4.2e-03 (5.8e-03)
+   la peor, una a una: nf.g 9.6e-02 (1.9e-01)
+no cuadra en 1 de 4 lotes

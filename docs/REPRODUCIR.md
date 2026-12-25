@@ -22,7 +22,7 @@ En Ubuntu 24.04: `sudo apt install g++ clang lld python3-numpy python3-pil pytho
 
 1. El código de este repositorio es el que corre en la página: los cinco motores (la que anda y la que caza llevan dos cada una) y el examen de las letras, recompilados, salen **iguales byte a byte**.
 2. Los pesos de la página son los que salieron de los entrenamientos.
-3. Las derivadas escritas a mano de tres de los entrenadores son correctas, comparadas con diferencias finitas. El de los dibujos necesita un procesador con AMX: se comparó aparte con PyTorch y no pasa la comprobación más estricta (ver [LIMITES.md](LIMITES.md)).
+3. Las derivadas escritas a mano de tres de los entrenadores son correctas, comparadas con diferencias finitas. El de los dibujos necesita un procesador con AMX: se comparó aparte con PyTorch y no pasa la comprobación más estricta (ver [LIMITES.md](LIMITES.md)). Lo que sí se rehace aquí es la cuenta que va de los premios al mérito de cada final.
 4. Las redes siguen sabiendo hacer lo suyo: cuatro exámenes en pequeño y una partida del mundo grande, que tiene que durar los mismos turnos que la guardada. Y la que escribe se queda en blanco sin uno de sus números, el 6.204, y sigue escribiendo con otros 3.095 apagados.
 5. El entrenamiento de la que anda, vuelto a lanzar desde cero con un solo hilo, pasa en los primeros segundos por los mismos pesos que se guardaron aquel día.
 6. El programa que hace crecer las letras en la tarjeta gráfica calcula lo mismo que la red, comparado célula a célula en un navegador (si está Playwright).
@@ -49,6 +49,12 @@ node datos.mjs salida.json examen && cmp salida.json registros/medidas_nuevas/d_
 controles/montarse/examina.sh pata   # volver a montarse con una fórmula, sin red
 node libre/mide.mjs todas 192 20261224 raros.json && cmp raros.json libre/raros.json   # cuerpos que nunca practicó; iguales
 node libre/cadena/final.mjs 20261224 final.json && cmp final.json libre/cadena/medidas/final.json   # con un solo centro que ve la luz (media hora); iguales
+
+# Por suelo roto, la red contra la fórmula: el examen entero (unos 40 minutos de procesador) y las 384 carreras de la película (unos cuatro minutos)
+cd cuerpo/entrenamiento/terreno/examen
+node examen.mjs otra-vez.json 20261224 192 red:ex_red.bin:.05:1.9 muda:ex_red.bin:.05:1.9 red:pub.bin:.15:1 regla:ex_regla.txt antes red:ex_s10.bin:.05:1.9 -- 0,1,2,3,4 .2,.4,.6,.8,1 0,1,2,3
+gunzip -c final.json.gz | cmp - otra-vez.json                              # iguales
+node repite.mjs otra-carrera.json && cmp otra-carrera.json carrera.json    # iguales
 
 # La que caza: 480 partidas contra la presa perfecta (unos 8 minutos)
 cd decide/entrenamiento
@@ -78,9 +84,10 @@ for s in 424201 424202 424203; do node examen_pagina.mjs $s > a-mano/pagina-$s.c
 # La que dibuja: 25.600 dibujos (alrededor de un minuto con cuatro núcleos)
 mkdir salida && cd salida
 for i in 0 1 2 3; do node ../dibujo/fuente/datos/respaldo/examen.js $i 4 & done; wait
-for i in 0 1 2 3; do cmp ex$i.json ../resultados/primer-intento/examen/ex$i.json; done   # no dice nada: son iguales
+for i in 0 1 2 3; do cmp ex$i.json ../resultados/variedad/examen/ex$i.json; done   # no dice nada: son iguales
 
-# La prueba con la que se cambió de red: las cuentas, los votos y los márgenes, desde lo guardado. Con --juez numpy, el juez de fotos vuelve a mirar cada dibujo (hacen falta numpy y un compilador de C)
+# La prueba con la que se cambió a la tercera red: el juez de fotos vuelve a mirar cada dibujo y salen los aciertos y sus márgenes (hace falta numpy y, con --juez, un compilador de C).
+# Cambia alguno dudoso: 887 donde eran 886. Sin --juez cuenta lo guardado y sale igual. Los votos de los revisores se cuentan con las órdenes de resultados/primer-intento/programas/ORDENES.md
 python3 ../resultados/primer-intento/programas/prueba.py --juez numpy
 
 # Cuántos dibujos de la segunda red reconoce ese mismo juez, elija como elija (medio minuto)
@@ -115,6 +122,6 @@ cd entrenamiento/nuevared && tren/corre.sh && junta/corre.sh && ./todo.sh   # y 
 
 La tercera red del ensayo, con memoria larga y sin averías, sigue desde donde se separan las dos primeras: `./corre_m.sh` escribe `m.bin`.
 
-**La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh e256x6 256 6`; el de la primera red, con `192 6`) y entrenar la segunda red: 3 horas y 27 minutos en tres etapas, con otra red que pone nota entre medias. `motor/exporta.py` redondea los pesos para la página. Las órdenes, una a una y con sus semillas, en [`dibujo/fuente/noche/LEEME.md`](../dibujo/fuente/noche/LEEME.md). Los 39.552 dibujos con las notas de los revisores están en `dibujo/registros/noche/valoraciones.json.gz`, así que no hay que volver a pedirlas. La de ahora sale de la segunda, practicando con premio dos horas y media más: las órdenes y lo que no se puede repetir desde aquí, en [`dibujo/fuente/premio/LEEME.md`](../dibujo/fuente/premio/LEEME.md). De la red que pone nota se incluye la última de aquella noche (`noche/m4.bin`, y `noche/puntua.py` para probarla en un minuto). Las de antes hay que volver a entrenarlas, y también las que pusieron nota al final de la práctica con premio.
+**La que dibuja.** Dentro de `dibujo/fuente/`: bajar los garabatos (`datos/baja.sh`, unos 13 GB), prepararlos (`datos/prep.py`), pasarlos al formato del entrenador (`entrenador/a_bin.py`), compilar (`entrenador/compila.sh e256x6 256 6`; el de la primera red, con `192 6`) y entrenar la segunda red: 3 horas y 27 minutos en tres etapas, con otra red que pone nota entre medias. `motor/exporta.py` redondea los pesos para la página. Las órdenes, una a una y con sus semillas, en [`dibujo/fuente/noche/LEEME.md`](../dibujo/fuente/noche/LEEME.md). Los 39.552 dibujos con las notas de los revisores están en `dibujo/registros/noche/valoraciones.json.gz`, así que no hay que volver a pedirlas. La tercera sale de la segunda, practicando con premio dos horas y media más: las órdenes y lo que no se puede repetir desde aquí, en [`dibujo/fuente/premio/LEEME.md`](../dibujo/fuente/premio/LEEME.md). La de ahora sale de mezclar las dos y practicar otras dos horas, con premio también por no repetirse: en [`dibujo/fuente/variedad/LEEME.md`](../dibujo/fuente/variedad/LEEME.md). De la red que pone nota se incluye la última de aquella noche (`noche/m4.bin`, y `noche/puntua.py` para probarla en un minuto). Las de antes hay que volver a entrenarlas, y también las que pusieron nota al final de la práctica con premio.
 
-La prueba con la que se cambió de red se repite entera, menos los votos, con las órdenes de [`resultados/primer-intento/`](../resultados/primer-intento/programas/ORDENES.md). La prueba a ciegas de la segunda red contra la primera se cuenta otra vez, y se dibuja otra vez, con las órdenes de [`resultados/a-ciegas/`](../resultados/a-ciegas/LEEME.md). Los exámenes de las dos redes de antes también salen iguales: [`dibujo/registros/primera-red/`](../dibujo/registros/primera-red/LEEME.md), con su propio motor, y [`dibujo/registros/segunda-red/`](../dibujo/registros/segunda-red/LEEME.md).
+La prueba con la que se cambió a la red de ahora se repite entera, menos los votos, con las órdenes de [`resultados/variedad/`](../resultados/variedad/programas/ORDENES.md), y la de la tercera, con las de [`resultados/primer-intento/`](../resultados/primer-intento/programas/ORDENES.md). La prueba a ciegas de la segunda red contra la primera se cuenta otra vez, y se dibuja otra vez, con las órdenes de [`resultados/a-ciegas/`](../resultados/a-ciegas/LEEME.md). Los exámenes de las dos primeras redes también salen iguales: [`dibujo/registros/primera-red/`](../dibujo/registros/primera-red/LEEME.md), con su propio motor, y [`dibujo/registros/segunda-red/`](../dibujo/registros/segunda-red/LEEME.md).

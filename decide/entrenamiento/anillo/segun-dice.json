@@ -4,55 +4,64 @@
    "dice": 0,
    "turnos": 957,
    "acierta": 859,
-   "faltaban_mediana": 0.4
+   "faltaban_mediana": 0.4,
+   "falta_mas": 3
   },
   {
    "dice": 1,
    "turnos": 2466,
    "acierta": 1948,
-   "faltaban_mediana": 1.0
+   "faltaban_mediana": 1.0,
+   "falta_mas": 169
   },
   {
    "dice": 2,
    "turnos": 3150,
    "acierta": 1824,
-   "faltaban_mediana": 2.2
+   "faltaban_mediana": 2.2,
+   "falta_mas": 1352
   },
   {
    "dice": 3,
    "turnos": 3779,
    "acierta": 1539,
-   "faltaban_mediana": 3.6
+   "faltaban_mediana": 3.6,
+   "falta_mas": 2397
   },
   {
    "dice": 4,
    "turnos": 4492,
    "acierta": 1210,
-   "faltaban_mediana": 5.6
+   "faltaban_mediana": 5.6,
+   "falta_mas": 3432
   },
   {
    "dice": 5,
    "turnos": 5159,
    "acierta": 1187,
-   "faltaban_mediana": 7.6
+   "faltaban_mediana": 7.6,
+   "falta_mas": 4298
   },
   {
    "dice": 6,
    "turnos": 4933,
    "acierta": 901,
-   "faltaban_mediana": 9.2
+   "faltaban_mediana": 9.2,
+   "falta_mas": 4188
   },
   {
    "dice": 7,
    "turnos": 4053,
    "acierta": 668,
-   "faltaban_mediana": 10.2
+   "faltaban_mediana": 10.2,
+   "falta_mas": 3441
   },
   {
    "dice": 8,
    "turnos": 2585,
    "acierta": 408,
-   "faltaban_mediana": 11.0
+   "faltaban_mediana": 11.0,
+   "falta_mas": 2126
   }
  ],
  "pelicula": [
@@ -60,55 +69,64 @@
    "dice": 0,
    "turnos": 962,
    "acierta": 929,
-   "faltaban_mediana": 0.4
+   "faltaban_mediana": 0.4,
+   "falta_mas": 2
   },
   {
    "dice": 1,
    "turnos": 2332,
    "acierta": 1994,
-   "faltaban_mediana": 1.0
+   "faltaban_mediana": 1.0,
+   "falta_mas": 131
   },
   {
    "dice": 2,
    "turnos": 2526,
    "acierta": 1639,
-   "faltaban_mediana": 2.0
+   "faltaban_mediana": 2.0,
+   "falta_mas": 725
   },
   {
    "dice": 3,
    "turnos": 2879,
    "acierta": 1507,
-   "faltaban_mediana": 3.0
+   "faltaban_mediana": 3.0,
+   "falta_mas": 1190
   },
   {
    "dice": 4,
    "turnos": 2859,
    "acierta": 1176,
-   "faltaban_mediana": 4.2
+   "faltaban_mediana": 4.2,
+   "falta_mas": 1410
   },
   {
    "dice": 5,
    "turnos": 2915,
    "acierta": 1040,
-   "faltaban_mediana": 5.4
+   "faltaban_mediana": 5.4,
+   "falta_mas": 1631
   },
   {
    "dice": 6,
    "turnos": 2723,
    "acierta": 785,
-   "faltaban_mediana": 6.4
+   "faltaban_mediana": 6.4,
+   "falta_mas": 1560
   },
   {
    "dice": 7,
    "turnos": 2666,
    "acierta": 613,
-   "faltaban_mediana": 7.4
+   "faltaban_mediana": 7.4,
+   "falta_mas": 1506
   },
   {
    "dice": 8,
    "turnos": 1803,
    "acierta": 400,
-   "faltaban_mediana": 8.2
+   "faltaban_mediana": 8.2,
+   "falta_mas": 938
   }
  ]
 }

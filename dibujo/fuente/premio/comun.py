@@ -29,12 +29,12 @@ sys.modules["motor2"].__path__ = [str(FUENTE / "motor")]
 BICICLETA, COCHE, DRAGON = 11, 23, 154  # sus números entre las 256 cosas
 APRENDIDOS = 158  # los puntos de un dibujo que mira el maestro
 
-# De las notas que puso el maestro m4 a lo que hacía la red antes de practicar con premio
+# De las notas que puso el maestro m4 a los dibujos con los que se practicó la noche anterior
 MEDIA, DESVIACION = 1.319, 0.721
 
 
 def en_desviaciones(nota):
-    """La nota de un maestro, de 0 a 3, como entra en el premio: 0 es lo normal de antes."""
+    """La nota de un maestro, de 0 a 3, como entra en el premio: 0 es la media de aquellos."""
     return (nota - MEDIA) / DESVIACION
 
 

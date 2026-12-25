@@ -4,18 +4,27 @@ import { CASOS, seLevantan } from './anda.mjs';
 import { pagina, red as conLaRed } from './caza.mjs';
 import { acierta } from './dibuja.mjs';
 import { final } from './escribe.mjs';
-import { AHORA, AJENO, DATOS, DISENO, suma } from './medidas.mjs';
+import { AHORA, AJENO, DATOS, DISENO, REGISTROS, suma } from './medidas.mjs';
 
 // documentos.test.mjs comprueba que el cuaderno sale de los registros
-const { entrenamientos } = datos('cuaderno', 'web/datos-cuaderno.js');
+const { entrenamientos, horaCero } = datos('cuaderno', 'web/datos-cuaderno.js');
 const deLa = (ia) => entrenamientos.filter((e) => e.ia === ia).length;
 const tirados = entrenamientos.filter((e) => e.papel === 'tirado').length;
 const horasEnTotal = suma(entrenamientos.map((e) => e.dura)) / 60;
-// lo que va de la hora del primero a la del último
+// lo que va de la hora del primero a la del último, y qué días eran en España
 const conHora = entrenamientos.filter((e) => e.ini !== null);
-const horas =
-  (Math.max(...conHora.map((e) => e.fin)) - Math.min(...conHora.map((e) => e.ini))) / 60;
-const HORAS = 'el cuaderno va de la tarde de un día a la noche del siguiente';
+const [empieza, acaba] = [
+  Math.min(...conHora.map((e) => e.ini)),
+  Math.max(...conHora.map((e) => e.fin)),
+];
+const horas = (acaba - empieza) / 60;
+const [elPrimero, elUltimo] = [empieza, acaba].map((minuto) =>
+  new Date(Date.parse(horaCero) + 60000 * minuto).toLocaleDateString('es', {
+    timeZone: 'Europe/Madrid',
+  }),
+);
+const [[DIA], [HASTA, MES, ANNO]] = [elPrimero, elUltimo].map((d) => d.split('/').map(Number));
+if (MES !== 12) throw new Error('el último entrenamiento no es de diciembre');
 const enLaPagina = pagina['pagina:1200'];
 
 export default [
@@ -37,7 +46,7 @@ export default [
     'son nombres de ficheros',
   ],
   [
-    'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-#.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js datos-anillo.js respaldo.js escenas.js',
+    'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-#.js freno.js datos-freno.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js datos-anillo.js datos-presa.js respaldo.js escenas.js',
     [1],
     'son nombres de ficheros',
   ],
@@ -61,7 +70,6 @@ export default [
   ['${de}, ${l.indexOf(s) + 1} de ${n}', [], DATOS],
   ['Son # IA nuestras y sus exámenes.', [4], DISENO],
   ['Cada luz es una prueba superada; en la que dibuja, un dibujo hecho en # segundo.', [1], DISENO],
-  ['Son #', [3], DISENO],
   ['Los # exámenes', [4], DISENO],
   ['Partido en #', [9], DISENO],
 
@@ -100,5 +108,6 @@ export default [
     [2020],
     AJENO,
   ],
-  ['Programado con Claude Code en unas # horas.', [Math.round(horas / 10) * 10], HORAS],
+  // los días de los entrenamientos: los de los programas no están apuntados
+  ['Programado con Claude Code, del # al # de diciembre de #.', [DIA, HASTA, ANNO], REGISTROS],
 ];

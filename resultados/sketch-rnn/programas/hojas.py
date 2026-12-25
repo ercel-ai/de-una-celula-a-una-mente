@@ -1,7 +1,7 @@
 """Pinta las hojas que vieron los revisores, sin nada que diga quién dibujó cada cosa.
 
-    python3 hojas.py     deja ciego/p00.png, p01.png... con parejas, ciego/v00.png... con dibujos
-                         sueltos para ponerles nota, y las claves en claves/
+    python3 hojas.py [semilla]   deja ciego/p00.png, p01.png... con parejas, ciego/v00.png... con
+                                 dibujos sueltos para ponerles nota, y las claves en claves/
 
 En una pareja, las dos terminan el mismo comienzo; quién va a la izquierda se echa a suertes. Van
 mezcladas las de 48 contra 48, las de un intento y las de la nuestra con 48 contra un intento de la
@@ -39,6 +39,7 @@ FINALES = {
     "48 contra 1": {"nuestra": "nuestra48", "suya": "suya1"},
 }
 CON_NOTA = ("nuestra1", "nuestra48", "suya1", "suya48", "persona")
+SEMILLA = 2612  # la del reparto
 
 
 def al_doble(*medidas):
@@ -72,10 +73,10 @@ def hoja_de_parejas(parejas, primera, azar, fichero):
     return claves
 
 
-def main():
+def main(semilla=SEMILLA):
     terminados = lee_json("terminados.json")
     Path("ciego").mkdir(exist_ok=True)
-    azar = random.Random(2612)
+    azar = random.Random(semilla)
 
     # de cada cosa, los dos primeros comienzos con 48 y el primero con las otras dos comparaciones
     parejas = []
@@ -111,4 +112,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*(int(semilla) for semilla in sys.argv[1:]))

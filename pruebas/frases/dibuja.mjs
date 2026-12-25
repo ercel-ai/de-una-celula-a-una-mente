@@ -20,25 +20,31 @@ const cien = (l) => 100 * media(l.map(Number));
 // ---------- el examen: 25.600 dibujos ----------
 // de cada uno: número, cosa y, en cada corte, el puesto de la respuesta buena, lo que dijo y con
 // cuánta seguridad
-const PRUEBA = 'resultados/primer-intento'; // la que decidió la red de ahora
-const examen = [0, 1, 2, 3].flatMap((i) => json(`${PRUEBA}/examen/ex${i}.json`));
+const PRUEBA = 'resultados/primer-intento'; // la que decidió la tercera red
+const VARIA = 'resultados/variedad'; // la que decidió la cuarta, que es la de ahora
+const examen = [0, 1, 2, 3].flatMap((i) => json(`${VARIA}/examen/ex${i}.json`));
 const CORTES = [15, 25, 50, 75, 100];
 const COSAS = new Set(examen.map((x) => x[1])).size;
 export const acierta = (k, puestos = 1, l = examen) => cien(l.map((x) => x[2 + 3 * k] < puestos));
 const NOMBRES = datos('dibujo').nombres;
-/** Las tres cosas con las que más confunde una y cuántas veces, viéndola entera. */
-const confunde = (nombre) => {
-  const veces = new Map();
-  for (const x of examen)
-    if (NOMBRES[x[1]] === nombre && x[14] > 0) veces.set(x[15], (veces.get(x[15]) ?? 0) + 1);
-  return [...veces.values()].sort((a, b) => b - a).slice(0, 3);
-};
-const acertadas = (nombre) =>
-  acierta(
-    4,
-    1,
-    examen.filter((x) => NOMBRES[x[1]] === nombre),
+// si dos fallos empatan, los que nombra la página
+const VAN_ANTES = ['sándwich', 'sofá', 'mosquito', 'crucero', 'escalera'].reverse();
+/** De cada cosa, cuántas de cada 100 acierta viéndola entera, y las tres que más dice en su lugar. */
+const porCosa = [...Map.groupBy(examen, (x) => x[1])].map(([cosa, l]) => {
+  const falla = Map.groupBy(
+    l.filter((x) => x[14] > 0),
+    (x) => x[15],
   );
+  return {
+    cosa: NOMBRES[cosa],
+    acierta: acierta(4, 1, l),
+    confunde: [...falla]
+      .map(([otra, veces]) => [NOMBRES[otra], veces.length])
+      .sort((a, b) => b[1] - a[1] || VAN_ANTES.indexOf(b[0]) - VAN_ANTES.indexOf(a[0]))
+      .slice(0, 3),
+  };
+});
+const peores = porCosa.sort((a, b) => a.acierta - b.acierta).slice(0, 14);
 const rival = json(`${PRUEBA}/examen/rival.json`);
 const numeros = datos('dibujo').coste.numeros; // los cuenta numeros.test.mjs
 const kb = (4416768 * (6 / 8) + 24590 * 4) / 1000; // los que van a 6 bits y los que van a 32
@@ -66,18 +72,12 @@ const finalesSegunda = suma(
     (i) => +texto(`${DIR}/entrenamiento/practica-${i}-dibujos.log`).match(/(\d+) dibujos en/)[1],
   ),
 );
-// la práctica con premio: las cinco tandas de las que sale la red de ahora. De cada una, los
-// minutos, los comienzos (los de una vuelta son los de su orden), los finales suyos y los dibujos
-// de personas
+// la práctica con premio: las cinco tandas de las que sale la tercera red y las tres de la cuarta,
+// con premio también por no repetirse. De cada una, los minutos, los comienzos (los de una vuelta
+// son los de su orden), los finales suyos y los dibujos de personas
 const VECES = 16; // termina cada comienzo
-const premio = [
-  '12-premio-2',
-  '14-premio-4',
-  '20-solo-bicis-1',
-  '22-solo-bicis-2',
-  '23-premio-7',
-].map((f) => {
-  const t = texto(`dibujo/registros/premio/entrenamiento/${f}.log`);
+const tanda = (f) => {
+  const t = texto(`dibujo/registros/${f}.log`);
   // si la última vuelta se hizo cuando se acababa el tiempo, no enseñó nada y no se cuenta
   const pasos = +t.match(/^FIN VAL.* (\d+) \d+$/m)[1];
   const vueltas = [...t.matchAll(/(?:de la persona: (\d+) finales.*\n)?^vuelta \d+ paso (\d+) /gm)]
@@ -91,12 +91,23 @@ const premio = [
     finales: VECES * comienzos - suma(vueltas.map((v) => v.ajenos)),
     personas: +t.match(/^FIN VAL.* (\d+)$/m)[1],
   };
-});
-const enPremio = (que) => suma(premio.map((x) => x[que]));
-const minutos = minutosSegunda + enPremio('minutos');
-const finales = finalesSegunda + enPremio('finales');
-const dePersonas = vistosSegunda - imitados + enPremio('personas');
-const suyos = imitados + enPremio('finales');
+};
+const premio = [
+  '12-premio-2',
+  '14-premio-4',
+  '20-solo-bicis-1',
+  '22-solo-bicis-2',
+  '23-premio-7',
+].map((f) => tanda(`premio/entrenamiento/${f}`));
+const porVariar = ['25-variedad-2', '26-variedad-3', '27-variedad-4'].map((f) =>
+  tanda(`variedad/entrenamiento/${f}`),
+);
+const cuanto = (tandas) => ['comienzos', 'finales'].map((q) => suma(tandas.map((x) => x[q])));
+const enLasDos = (que) => suma([...premio, ...porVariar].map((x) => x[que]));
+const minutos = minutosSegunda + enLasDos('minutos');
+const finales = finalesSegunda + enLasDos('finales');
+const dePersonas = vistosSegunda - imitados + enLasDos('personas');
+const suyos = imitados + enLasDos('finales');
 const vistos = dePersonas + suyos;
 // lo que se tardó además: las cuatro redes que ponen nota, puntuar la colección y hacer la práctica
 const segundos = (f, r) =>
@@ -158,9 +169,10 @@ const separan = [
     /acierto ([\d.e-]+).*\n.*error relativo mediano: propio ([\d.e-]+)/g,
   ),
 ].map((m) => [+m[1], +m[2]]);
+// la red de ahora, que es la primera del registro; la otra es la segunda
 const memoria = ['con', 'sin'].map((q) =>
   mediana(
-    texto(`${DIR}/motor/memoria5.txt`)
+    texto('dibujo/registros/premio/memoria.txt')
       .match(new RegExp(`${q} dibujos/s ([\\d. ]+)`))[1]
       .trim()
       .split(' ')
@@ -189,18 +201,47 @@ const minutosPrimera =
 // ---------- terminar dibujos ----------
 const aciertos = json(`${PRUEBA}/aciertos.json`); // de cada dibujo, si el juez de fotos lo reconoce
 const TODAS = aciertos['las 256 cosas'];
+// lo mismo con los comienzos de la prueba de la cuarta red
+const deLaCuarta = json(`${VARIA}/aciertos.json`);
+const suyosDeAhora = deLaCuarta['las 256 cosas'];
 /** Cuántos de cada 100 reconoce el juez, de una red y unos intentos: «nueva1», «ahora48». */
-const R = Object.fromEntries(Object.entries(TODAS).map(([q, l]) => [q, cien(l)]));
-const EMPEZADOS = TODAS.i.length;
-const intentos = json(`${PRUEBA}/intentos.json`); // [cuántos reconoce, de cada 100]
+const R = Object.fromEntries(Object.entries(suyosDeAhora).map(([q, l]) => [q, cien(l)]));
+const EMPEZADOS = suyosDeAhora.i.length;
+const intentos = json(`${VARIA}/intentos.json`); // [cuántos reconoce, de cada 100]
 const conCuantosBasta = +['1', '4', '16', '32', '48'].find(
-  (n) => intentos[n][0] >= intentos[48][0],
+  (n) => intentos[48][1] - intentos[n][1] < 1, // a menos de un punto
 );
 const variedad = json(`${PRUEBA}/variedad.json`);
 // las cosas que al primer intento pierden dibujos, y cuántos
 const pierden = [...Map.groupBy(TODAS.i.keys(), (k) => Math.floor(TODAS.i[k] / 1000)).values()]
-  .map((l) => suma(l.map((k) => TODAS.ahora1[k] - TODAS.nueva1[k])))
+  .map((l) => suma(l.map((k) => TODAS.ahora1[k] - TODAS.nueva1[k]))) // la segunda y la tercera
   .filter((n) => n > 0);
+// de la prueba de la cuarta red: la variedad, y lo que dicen los revisores. Ahí la segunda red se
+// llama «antes»; la tercera, «ahora», y la cuarta, «nueva»
+const variedadAhora = json(`${VARIA}/variedad.json`);
+const [conUno, conMuchos] = ['un intento', 'entre 48'].map((q) => variedadAhora[q]);
+const recupera = ({ antes, ahora, nueva }) => (nueva - ahora) / (antes - ahora);
+const { 'las 256 cosas': en256, 'contra Google': contraGoogle } = json(`${VARIA}/nombres.json`);
+/** De cada 100, cuántos reconocen los revisores que solo dicen qué ven. */
+const ve = (tanda, q) => (100 * tanda.quienes[q].aciertos) / tanda.quienes[q].dibujos;
+/** De los comienzos que se vieron de las dos maneras: una, la otra, la diferencia y su margen. */
+const compara = (tanda, cual) => {
+  const { aciertos: bien, dibujos, diferencia } = tanda.diferencias[cual];
+  const [una, otra] = bien.map((x) => (100 * x) / dibujos);
+  return [una, otra, ...[una - otra, ...diferencia.slice(1)].map(Math.abs)];
+};
+const eligiendo = compara(en256, 'nueva48 menos nueva1');
+const suMejorModo = compara(contraGoogle, 'nueva48 menos google1');
+const suNota = compara(contraGoogle, 'google48 menos google1');
+const deMas = (q) => contraGoogle.quienes[q]['el juez pone de más'][0];
+const masVariada = json(`${VARIA}/a-ciegas/votos/variedad.json`).cuenta;
+const mejorTerminado = json(`${VARIA}/a-ciegas/votos/parejas.json`).cuenta;
+const vota = (q) => [mejorTerminado[q].A, mejorTerminado[q].B];
+const [laQueVaria, laQueSeRepetia] = vota('nueva1-ahora1');
+// las que al primer intento se entienden menos que con la segunda red, según el juez de fotos
+const pierdenDosVeces = json(`${VARIA}/juez.json`)['las 256 cosas']['cosa a cosa'][
+  'nueva1 menos antes1'
+].bajan;
 const deUnaCosa = ['bicicleta', 'coche', 'dragón'].flatMap((c) => [
   aciertos[c].i.length,
   suma(aciertos[c].nueva1),
@@ -214,10 +255,13 @@ const prefieren = (q) => {
 };
 const [prefieren1, prefieren48] = ['nueva1-ahora1', 'nueva48-ahora48'].map(prefieren);
 const parejas1 = parejasAntes.filter((p) => p.q === 'nueva1-ahora1').length;
-const condiciones = texto(`${PRUEBA}/PROTOCOLO.md`)
-  .split('## Cuándo se cambia')[1]
-  .split('\n## ')[0]
-  .match(/^\d+\. /gm).length;
+/** Las condiciones que puso el protocolo de una prueba, numeradas debajo de un título. */
+const cuantasCondiciones = (prueba, titulo) =>
+  texto(`${prueba}/PROTOCOLO.md`)
+    .split(titulo)[1]
+    .split('\n## ')[0]
+    .match(/^\d+\. /gm).length;
+const condiciones = cuantasCondiciones(PRUEBA, '## Cuándo se cambia');
 const revisoresDeAntes = parejasAntes[0].votos.length;
 const juezEnElExamen =
   100 * texto('dibujo/registros/juez/juez.log').match(/^FIN: .* acierta ([\d.]+)/m)[1];
@@ -256,41 +300,37 @@ const deTipo = (q) => reservados.filter((x) => x.tipo === q).length;
 
 // ---------- contra la de Google ----------
 const G = 'resultados/sketch-rnn';
-const C = `${PRUEBA}/contra-google`;
+const C = `${VARIA}/contra-google`;
 const [votos, revisores, vistosPorEllas] = ['votos', 'revisores', 'vistos'].map((f) =>
   json(`${C}/${f}.json`),
 );
 const REDES = Object.values(json(`${G}/elegidas.json`));
 const suyosEnTotal = suma(REDES.map((r) => r.numeros));
-const COMUNES = aciertos['las 94 comunes'];
+const COMUNES = deLaCuarta['las 94 comunes'];
 const CASOS = COMUNES.i.length;
 const G1 = Object.fromEntries(Object.entries(COMUNES).map(([q, l]) => [q, cien(l)]));
-const { diferencias } = json(`${PRUEBA}/juez.json`)['las 94 comunes'];
+const { diferencias } = json(`${VARIA}/juez.json`)['las 94 comunes'];
 /** Lo que reconoce la nuestra, la suya, la diferencia y su margen, sin el signo. */
 const fila = (nuestra, suya) => [
   G1[nuestra],
   G1[suya],
   ...[G1[nuestra] - G1[suya], ...diferencias[`${nuestra} menos ${suya}`].slice(1)].map(Math.abs),
 ];
-// lo mismo, según revisores que dicen qué ven: sus respuestas las cuenta nombres-a-ciegas.test.mjs
-const nombran = json(`${PRUEBA}/nombres-a-ciegas/cuenta.json`);
-const [unIntento, entre48, otroAzar] = ['un intento', 'entre 48', 'otro azar'].map(
-  (k) => nombran[k],
-);
-const ven = (prueba, q) => (100 * prueba.quienes[q].aciertos) / prueba.quienes[q].dibujos;
-const filaVen = (prueba, nuestra = 'nueva') => [
-  ven(prueba, nuestra),
-  ven(prueba, 'google'),
-  ...prueba.diferencias[`${nuestra} menos google`].map(Math.abs),
-];
-/** Lo que dan el juez o los revisores de los mismos dibujos nuestros, con un intento y con 48. */
-const enLasMismas = (que) => [unIntento, entre48].map((p) => p.quienes.nueva[que]);
-const deMas = (p) => ['nueva', 'google'].map((q) => p.quienes[q]['el juez pone de más'][0]);
+// la segunda red eligiendo por las dos, en los comienzos de la primera comparación
+const COMO_LA_PAGINA = 'la nota y si lo reconoce, como la página';
+const deCien = ([bien], de) => (100 * bien) / de;
+const eligeLaDeAntes = (() => {
+  const { casos, reconoce } = json(`${G}/quien_elige.json`);
+  return ['suya', 'nuestra'].map((red) => deCien(reconoce[COMO_LA_PAGINA][red], casos));
+})();
+// lo que decían de la tercera red y de la segunda: lo cuenta nombres-a-ciegas.test.mjs
+const otroAzar = json(`${PRUEBA}/nombres-a-ciegas/cuenta.json`)['otro azar'];
 /** Los votos a la nuestra, a la suya, qué parte son los nuestros y su margen. */
 const pareja = (q) => {
   const l = votos.parejas.filter((p) => p.q === q).flatMap((p) => p.votos);
   const [a, b] = [1, -1].map((v) => l.filter((x) => x === v).length);
-  return [a, b, (100 * a) / l.length, ...revisores[`parejas ${q}`].margen];
+  const parte = (a + (l.length - a - b) / 2) / l.length; // un empate, medio voto a cada una
+  return [a, b, 100 * parte, ...revisores[`parejas ${q}`].margen];
 };
 const [de1, de48, contra1] = ['1', '48', '48 contra 1'].map(pareja);
 const revisoresDeCadaPareja = votos.parejas[0].votos.length;
@@ -300,7 +340,7 @@ const nota = (q) => {
   return [media(l), cien(l.map((x) => x < 2))];
 };
 // los que publicó Google para entrenarla: igual que cuenta.py, que dice por qué esos dos límites
-const publicados = Object.values(json(`${PRUEBA}/terminados.json.gz`).prueba).filter((t) => {
+const publicados = Object.values(json(`${VARIA}/terminados.json.gz`).prueba).filter((t) => {
   const [distancia, parte] = vistosPorEllas.r[t.i] ?? [Infinity];
   return distancia < 1.5 && parte === 'train' && suma([...t.b, ...t.persona].map((p) => p[2])) >= 3;
 }).length;
@@ -377,9 +417,8 @@ export default [
     DISENO,
   ],
   [
-    'Medido con la segunda red, en un núcleo de servidor a # GHz y con el mismo motor que usa esta página, # dibujos a la vez.',
-    [2.1, 24],
-    'la máquina, en dibujo/registros/lscpu.txt, y cómo se midió, en dibujo/registros/ORDENES.md',
+    'Medido con la red de ahora, en un núcleo de servidor y con el mismo motor que usa esta página, # dibujos a la vez.',
+    [+texto('dibujo/fuente/datos/respaldo/mide_memoria.js').match(/C\.abre\(fichero, (\d+)\)/)[1]],
   ],
   [
     'Se le da el primer # de cada # de # dibujos que no ha visto, # de cada cosa, y se le dice qué tiene que ser.',
@@ -396,8 +435,12 @@ export default [
     [R.persona],
   ],
   [
-    'Con la red anterior, estos mismos comienzos daban # al primer intento y # con #.',
+    'Con la red anterior, la que más se repetía, estos mismos comienzos daban # al primer intento y # con #.',
     [R.ahora1, R.ahora48, 48],
+  ],
+  [
+    'Revisores de IA que solo dicen qué ven, a ciegas y en los mismos # comienzos, reconocen # de cada 100 con un intento y # con #: la diferencia cabe en el margen.',
+    [en256.diferencias['nueva48 menos nueva1'].dibujos, eligiendo[1], eligiendo[0], 48],
   ],
   [
     'La página empieza # dibujos de su idea favorita en un ordenador con # núcleos o más, y # en los demás y en los móviles.',
@@ -446,7 +489,7 @@ export default [
     DISENO,
   ],
   [
-    'En las # últimas tandas, si quien empezó el dibujo lo acabó mejor que esa media, aprende también de su final.',
+    'En las # últimas tandas de aquella práctica, si quien empezó el dibujo lo acabó mejor que esa media, aprende también de su final.',
     [premio.filter((x) => x.ajenos).length],
   ],
   [
@@ -459,17 +502,17 @@ export default [
     DISENO,
   ],
   [
-    'A ciegas, revisores de IA eligen la nueva # veces de # al primer intento y # de # entre #.',
+    'A ciegas, revisores de IA eligen la que practicó # veces de # al primer intento y # de # entre #.',
     [...prefieren1, ...prefieren48, 48],
   ],
-  ['Con #, el juez pasa de # a #.', [48, R.ahora48, R.nueva48]],
+  ['Con #, el juez pasa de # a #.', [48, cien(TODAS.ahora48), cien(TODAS.nueva48)]],
   [
-    '# revisores que solo dicen qué ven, a ciegas y en # cosas, reconocen al primer intento # de cada 100 de la nueva y # de la anterior.',
-    [otroAzar.revisores, REDES.length, ven(otroAzar, 'nueva'), ven(otroAzar, 'anterior')],
+    '# revisores que solo dicen qué ven, a ciegas y en # cosas, reconocen al primer intento # de cada 100 de la que practicó y # de la anterior.',
+    [otroAzar.revisores, REDES.length, ...['nueva', 'anterior'].map((q) => ve(otroAzar, q))],
   ],
   [
     'Practicó # h # min más: # comienzos y # de finales suyos.',
-    [...enHoras(enPremio('minutos')), enPremio('comienzos'), enPremio('finales')],
+    [...enHoras(suma(premio.map((x) => x.minutos))), ...cuanto(premio)],
   ],
   [
     'Por el camino encontró # trucos: una caja vacía en medio de la bicicleta le daba buena nota y, después, # manillares.',
@@ -482,14 +525,99 @@ export default [
     [quinta + suma(deBicis), valorados + quinta + suma(deBicis)],
   ],
   [
-    'De # bicicletas, el juez reconoce ahora # al primer intento, antes #; de # coches, #, antes #; de # dragones, #, antes #.',
+    'De # bicicletas, el juez pasó a reconocer # al primer intento, antes #; de # coches, #, antes #; de # dragones, #, antes #.',
     deUnaCosa,
   ],
   [
-    'La diferencia media entre # intentos del mismo comienzo baja de # a #, y entre # dibujos de personas, que no parten del mismo comienzo, es #.',
+    'La diferencia media entre # intentos del mismo comienzo bajó de # a #, y entre # dibujos de personas, que no parten del mismo comienzo, es #.',
     [16, variedad.ahora[0], variedad.nueva[0], 16, variedad.personas[0]],
   ],
-  ['Y # de las # cosas pierden un dibujo de #.', [pierden.length, COSAS, EMPEZADOS / COSAS]],
+  ['Y # de las # cosas perdieron un dibujo de #.', [pierden.length, COSAS, TODAS.i.length / COSAS]],
+
+  // la práctica con premio también por no repetirse
+  [
+    'De los # finales de cada comienzo, cada uno cobra además por lo distinto que es de los otros #, según la foto y según lo que ve en ella la red que da el premio, pero solo en la medida en que se entiende.',
+    [VECES, VECES - 1],
+    DISENO,
+  ],
+  [
+    'Las # condiciones para cambiar de red se escribieron antes de entrenar, con comienzos que nadie había usado, y la red se cerró antes de abrirlos.',
+    [cuantasCondiciones(VARIA, '## Cuándo se cambia')],
+  ],
+  [
+    'Con un intento recupera el # % de la variedad perdida: antes de practicar con premio era #.',
+    [100 * recupera(conUno.media), conUno.media.antes],
+  ],
+  ['# cosas quedan más variadas y #, menos.', [conUno.cosas_que.suben, conUno.cosas_que.bajan]],
+  [
+    '# revisores de IA, a ciegas, ven más variados los dibujos de la de ahora en # de # votos.',
+    [masVariada.revisores, masVariada.nueva, masVariada.nueva + masVariada.ahora],
+  ],
+  [
+    'Y se entiende igual: # revisores que solo dicen qué ven reconocen al primer intento # de cada 100, y # con la que se repetía; eligiendo entre #, # y #.',
+    [
+      en256.revisores,
+      ve(en256, 'nueva1'),
+      ve(en256, 'ahora1'),
+      48,
+      ve(en256, 'nueva48'),
+      ve(en256, 'ahora48'),
+    ],
+  ],
+  ['Las # veces es un empate.', [2], CASO],
+  [
+    'Lo que cuesta: si se les pregunta cuál está mejor terminado al primer intento, prefieren la que se repetía # veces de #; eligiendo entre #, como en esta página, empatan, # a #.',
+    [laQueSeRepetia, laQueSeRepetia + laQueVaria, 48, ...vota('nueva48-ahora48')],
+  ],
+  [
+    'Y lo que se ve aquí varía menos: al quedarse con # de # elige lo más típico, y la diferencia solo sube de # a #.',
+    [1, 48, conMuchos.media.ahora, conMuchos.media.nueva],
+  ],
+  [
+    'Practicó # minutos más, en # tandas: # comienzos y # de finales suyos.',
+    [suma(porVariar.map((x) => x.minutos)), porVariar.length, ...cuanto(porVariar)],
+  ],
+  [
+    'Sigue variando menos que las personas (#, sin partir del mismo comienzo), y hay cosas que le siguen saliendo casi iguales: el ojo, el cuchillo o el micrófono.',
+    [variedadAhora.personas[0]],
+  ],
+  ['de diferencia entre sus intentos (#, el mismo dibujo; #, nada en común)', [0, 1], DISENO],
+  ['El mismo comienzo, # veces, con # solo intento.', [12, 1], DISENO],
+  ['El mismo comienzo, # veces, con # solo intento.', [6, 1], DISENO],
+  ['# veces lo mismo', [12], DISENO],
+  [
+    'Diferencia entre # intentos: ${num(d.v[0], 2)} la que se repetía, ${num(d.v[1], 2)} la de ahora.',
+    [VECES],
+    DATOS,
+  ],
+  [
+    'De #, el mismo dibujo, a #, nada en común: de # a # de media en # cosas; dibujos de personas, sin partir del mismo comienzo, #.',
+    [0, 1, conUno.media.ahora, conUno.media.nueva, COSAS, variedadAhora.personas[0]],
+  ],
+  [
+    'De #, el mismo dibujo, a #, nada en común: de # a #; eligiendo entre #, solo de # a #.',
+    [
+      0,
+      1,
+      conUno.media.ahora,
+      conUno.media.nueva,
+      48,
+      conMuchos.media.ahora,
+      conMuchos.media.nueva,
+    ],
+  ],
+  [
+    'Eligiendo entre # varía menos, y ahí ha subido poco: de # a #.',
+    [48, conMuchos.media.ahora, conMuchos.media.nueva],
+  ],
+  [
+    'Se entiende igual: # y # de cada 100 con un intento, # y # entre #.',
+    [...['ahora1', 'nueva1', 'ahora48', 'nueva48'].map((q) => ve(en256, q)), 48],
+  ],
+  [
+    'Con un intento, revisores de IA prefieren por poco la que se repetía, # veces de #.',
+    [laQueSeRepetia, laQueSeRepetia + laQueVaria],
+  ],
   [
     'Mediana de # vueltas alternas, de uno en uno, en una máquina virtual compartida y con los mismos # dibujos: el programa propio, entre # y #; PyTorch, entre # y #.',
     [3, LOTES, Math.min(...propio), Math.max(...propio), Math.min(...aMano), Math.max(...aMano)],
@@ -523,20 +651,10 @@ export default [
   ['# % del dibujo | # % | # %', [CORTES[2], acierta(2), acierta(2, 3)]],
   ['# % del dibujo | # % | # %', [CORTES[3], acierta(3), acierta(3, 3)]],
   ['# % del dibujo | # % | # %', [CORTES[4], acierta(4), acierta(4, 3)]],
-  ['osito (#), tigre (#), cerdo (#)', [...confunde('oso')]],
-  ['chaqueta (#), camiseta (#), sofá (#)', [...confunde('jersey')]],
-  ['guitarra (#), violonchelo (#), chanclas (#)', [...confunde('violín')]],
-  ['cama (#), mesa (#), piano (#)', [...confunde('banco')]],
-  ['galleta (#), mochila (#), cara (#)', [...confunde('patata')]],
-  ['dragón (#), mosquito (#), abeja (#)', [...confunde('ratón')]],
-  ['tigre (#), conejo (#), caballo (#)', [...confunde('perro')]],
-  ['tostadora (#), abeja (#), sándwich (#)', [...confunde('pan')]],
-  ['calendario (#), microondas (#), sobre (#)', [...confunde('almohada')]],
-  ['loro (#), pato (#), avión (#)', [...confunde('pájaro')]],
-  ['plátano (#), galleta (#), reloj (#)', [...confunde('luna')]],
-  ['escalera (#), faro (#), puerta (#)', [...confunde('rascacielos')]],
-  ['calendario (#), microondas (#), tostadora (#)', [...confunde('maleta')]],
-  ['bicicleta (#), tractor (#), monopatín (#)', [...confunde('moto')]],
+  ...peores.map(({ confunde }) => [
+    confunde.map(([otra]) => `${otra} (#)`).join(', '),
+    confunde.map(([, veces]) => veces),
+  ]),
   [
     'Vio # de dibujos, sacados al azar de una colección de # con # cosas, y practicó # de veces con dibujos suyos. No tiene # guardado.',
     [dePersonas, coleccion, COSAS, suyos, 0],
@@ -555,7 +673,7 @@ export default [
     DISENO,
   ],
   ['# % de dibujos que reconoce otra IA', [R.nueva1]],
-  ['# % de dibujos que reconoce otra IA', [R.ahora1]],
+  ['# % de dibujos que reconoce otra IA', [cien(TODAS.ahora1)]],
   [
     'Revisores de IA, no personas, pusieron nota a # dibujos, en # tandas.',
     [valorados, 4],
@@ -572,8 +690,11 @@ export default [
   ['el nuestro: #', [mediana(propio)]],
   ['Con el dibujo entero falla # de cada 100.', [100 - acierta(4)]],
   [
-    'Lo que peor reconoce, con el dibujo entero: oso (# de #), patata (# de #), violín (# de #).',
-    [acertadas('oso'), 100, acertadas('patata'), 100, acertadas('violín'), 100],
+    `Lo que peor reconoce, con el dibujo entero: ${peores
+      .slice(0, 3)
+      .map((x) => `${x.cosa} (# de #)`)
+      .join(', ')}.`,
+    peores.slice(0, 3).flatMap((x) => [x.acierta, 100]),
   ],
   [
     '# horas y # minutos de entrenamiento con # núcleos de procesador y sin tarjeta gráfica. # números, # kB.',
@@ -626,10 +747,20 @@ export default [
     'Con el dibujo entero, otra red que solo ve la foto acierta #; ella, #.',
     [juezEnElExamen, acierta(4)],
   ],
-  ['A la primera se entendían # de cada 100. Ahora, #.', [R.ahora1, R.nueva1]],
   [
-    'Practicó con premio: terminaba # veces el mismo comienzo, otras redes ponían nota y aprendía de lo mejor y de lo peor. Aquí, # solo intento.',
-    [VECES, 1],
+    'A la primera se entendían # de cada 100. Ahora, #.',
+    [ve(en256, 'antes1'), ve(en256, 'nueva1')],
+  ],
+  ['Lo dicen revisores de IA que ponen nombre a ciegas, entre # cosas.', [COSAS]],
+  ['Lo dicen revisores de IA, a ciegas, entre # cosas.', [COSAS]],
+  [
+    'Practicó con premio: terminaba # veces el mismo comienzo, otras redes ponían nota y aprendía de lo mejor y de lo peor.',
+    [VECES],
+    DISENO,
+  ],
+  [
+    'Terminaba # veces cada comienzo, otras redes ponían nota y aprendía de lo mejor y lo peor.',
+    [VECES],
     DISENO,
   ],
   ['Los # revisores eligen', [revisoresDeAntes]],
@@ -638,44 +769,39 @@ export default [
   ['Se ven # de los # comienzos de la prueba, sacados a suerte.', [32, parejas1], DISENO],
   [
     'Revisores de IA, del mismo tipo que los que la guiaron y sin saber cuál es cuál, eligen la de ahora # veces de #.',
-    prefieren1,
+    [vota('nueva1-antes1')[0], suma(vota('nueva1-antes1'))],
+  ],
+  ['Un juez de fotos, otra IA que pone notas más altas, dice de # a #.', [R.antes1, R.nueva1]],
+  ['Un juez de fotos, que pone notas más altas, dice de # a #. Se repetía.', [R.antes1, R.nueva1]],
+  [
+    'Lo que costó: # cosas de # se entienden menos y, sobre todo, se repetía.',
+    [pierdenDosVeces, COSAS],
   ],
   [
-    'Lo de entenderse lo dice un juez de fotos, otra IA, con # comienzos apartados antes.',
-    [EMPEZADOS],
+    'Con premio también por variar, ha recuperado casi # de lo perdido con un intento, y # eligiendo entre #.',
+    [2 / 3, 1 / 3, 48],
+    `son ${Math.round(100 * recupera(conUno.media))} y ${Math.round(100 * recupera(conMuchos.media))} de cada 100`,
   ],
   [
-    'Otros revisores, poniendo nombres a ciegas en # cosas, dicen de # a #.',
-    [REDES.length, ven(otroAzar, 'anterior'), ven(otroAzar, 'nueva')],
-  ],
-  [
-    'Lo que empeora: dibuja menos variado, y # cosas de # pierden un dibujo de #.',
-    [pierden.length, COSAS, EMPEZADOS / COSAS],
-  ],
-  [
-    'Lo de entenderse lo dice un juez de fotos, otra IA; revisores de IA, poniendo nombres a ciegas en # cosas, dicen de # a #.',
-    [REDES.length, ven(otroAzar, 'anterior'), ven(otroAzar, 'nueva')],
+    'Con premio también por variar, ha recuperado casi # de lo perdido con un intento, y # entre #.',
+    [2 / 3, 1 / 3, 48],
+    `son ${Math.round(100 * recupera(conUno.media))} y ${Math.round(100 * recupera(conMuchos.media))} de cada 100`,
   ],
 
   // contra la de Google
   ['Elige entre #', [48], DISENO],
-  ['Con un intento, empata con la de Google. Eligiendo entre #, gana.', [48], DISENO],
   [
     'sketch-rnn, de Google, también termina dibujos: son # redes, una por cosa, y # de números.',
     [REDES.length, suyosEnTotal],
   ],
-  ['La nuestra es # sola, de #.', [1, numeros / 1e6]],
-  ['La nuestra, # sola de #.', [1, numeros / 1e6]],
-  [
-    'Antes de practicar con premio, con un intento perdía: # a #.',
-    [ven(otroAzar, 'anterior'), ven(otroAzar, 'google')],
-  ],
-  ['Sin practicar con premio perdía: # a #.', [ven(otroAzar, 'anterior'), ven(otroAzar, 'google')]],
-  ['sketch-rnn son # redes, una por cosa, y # de números.', [REDES.length, suyosEnTotal]],
+  ['La nuestra es # sola, de #. Con un intento, empatan.', [1, numeros / 1e6]],
+  ['Con #, gana porque sabe cuál vale.', [48], DISENO],
+  ['Gana porque sabe elegir: si elige por las #, empatan.', [2], CASO],
+  ['La suya son # de números; la nuestra, #.', [suyosEnTotal, numeros / 1e6]],
   ['Otras #, a suerte', [8], DISENO],
   ['Otras #', [4], DISENO],
-  ['sketch-rnn, de Google: se entienden # de cada 100', [ven(unIntento, 'google')]],
-  ['La nuestra: se entienden # de cada 100', [ven(unIntento, 'nueva')]],
+  ['sketch-rnn, de Google: se entienden # de cada 100', [ve(contraGoogle, 'google1')]],
+  ['La nuestra: se entienden # de cada 100', [ve(contraGoogle, 'nueva1')]],
   ['De # revisores de IA, ${…}.', [revisoresDeCadaPareja]],
   ['los # prefieren la suya', [revisoresDeCadaPareja]],
   ['# prefieren la nuestra', [2], DISENO],
@@ -686,7 +812,7 @@ export default [
     [G1.nueva1, G1.google1, G1.nueva48, G1.google48, 2017],
   ],
   [
-    'Un juez de fotos nos pone mejor, # a #, pero se parece al que daba el premio.',
+    'Un juez de fotos nos pone mejor, con un intento # a #, pero se parece al del premio.',
     [G1.nueva1, G1.google1],
   ],
   ['Sacados a suerte de #.', [CASOS]],
@@ -695,29 +821,81 @@ export default [
     [REDES.length, 2, CASOS],
   ],
   ['Se enseña la primera # del trazo y se dice qué es.', [1 / 4], CASO],
-  ['Un intento | # | # | +# entre −# y +#', filaVen(unIntento)],
-  ['Un intento, otros dibujos | # | # | −# entre −# y +#', filaVen(otroAzar)],
-  ['La nuestra de antes, un intento | # | # | −# entre −# y −#', filaVen(otroAzar, 'anterior')],
-  ['Eligiendo entre # | # | # | +# entre +# y +#', [48, ...filaVen(entre48)]],
+  ['Un intento | # | # | +# entre −# y +#', compara(contraGoogle, 'nueva1 menos google1')],
   [
-    '# revisores de IA, # en la prueba de # y # en cada # de las otras #, vieron los dibujos mezclados, sin saber de quién era cada uno, y dijeron qué era cada cosa entre las #.',
-    [
-      suma([unIntento, entre48, otroAzar].map((p) => p.revisores)),
-      entre48.revisores,
-      48,
-      unIntento.revisores,
-      1,
-      2,
-      COSAS,
-    ],
+    'Eligiendo entre #, cada una con su nota | # | # | +# entre +# y +#',
+    [48, ...compara(contraGoogle, 'nueva48 menos google48')],
   ],
   [
-    'Son # dibujos de cada red en la primera fila y # en las demás.',
-    [unIntento.quienes.nueva.dibujos, entre48.quienes.nueva.dibujos],
+    'Eligiendo entre #, la nuestra en las # | # | # | +# entre −# y +#',
+    [48, 2, ...compara(contraGoogle, 'nuestros48 menos suyos48')],
+  ],
+  [
+    'La nuestra antes de practicar con premio, un intento | # | # | −# entre −# y −#',
+    compara(contraGoogle, 'antes1 menos google1'),
+  ],
+  [
+    '# revisores de IA vieron los dibujos mezclados, sin saber de quién era cada uno, y dijeron qué era cada cosa entre las #.',
+    [contraGoogle.revisores, COSAS],
+  ],
+  [
+    'No se les preguntó cuál preferían, y # vio # finales del mismo comienzo.',
+    [0, 2],
+    'lo comprueba variedad.test.mjs',
+  ],
+  [
+    'Son # dibujos de cada red en la primera fila y en la #, y # en las otras #.',
+    [contraGoogle.quienes.nueva1.dibujos, 3, contraGoogle.quienes.nueva48.dibujos, 2],
+  ],
+  [
+    'Elegir con su propia nota no la mejora: en los # comienzos que se miraron de las # formas, de # pasa a # (−#; entre −# y +#).',
+    [
+      contraGoogle.diferencias['google48 menos google1'].dibujos,
+      2,
+      suNota[1],
+      suNota[0],
+      ...suNota.slice(2),
+    ],
+  ],
+  ['Así que lo mejor suyo es # solo intento.', [1], CASO],
+  [
+    'La nuestra, eligiendo entre #, también gana a ese: # a #, +#, entre +# y +#.',
+    // el margen sale de un sorteo: el de arriba, en nuestra cuenta, es 16,2
+    [48, ...suMejorModo.slice(0, 4), 16],
+  ],
+  ['La # fila dice de dónde sale la ventaja.', [3], CASO],
+  [
+    'Si es la nuestra la que elige entre los # de sketch-rnn, los suyos suben a #, y las # se entienden igual.',
+    [48, compara(contraGoogle, 'suyos48 menos google48')[0], 2],
+  ],
+  ['La diferencia es saber cuál de los # vale.', [48], DISENO],
+  [
+    'Hay # cosas que nos pueden ayudar: nuestra red no puede leer los dibujos de Google muy largos, y los descarta; y aprendió a puntuar con los suyos.',
+    [2],
+    DISENO,
+  ],
+  [
+    'El juez de fotos sí nos da ahí ventaja, # a #: +#, entre +# y +#.',
+    fila('nuestros48', 'suyos48'),
+  ],
+  [
+    'Pero en esos dibujos nos pone # puntos de más, y a la de Google, #.',
+    [deMas('nuestros48'), deMas('suyos48')],
+  ],
+  [
+    'Con una red nuestra de antes, eligiendo también ella por las #, ganaban los dibujos de Google, # a # según ese juez.',
+    [2, ...eligeLaDeAntes],
+  ],
+  [
+    'No se nota: con un intento, a ciegas, se entienden # de cada 100 de esos y # de los demás.',
+    ['los que había visto', 'los demás'].map((q) => {
+      const [bien, de] = contraGoogle['sketch-rnn, un intento'][q];
+      return (100 * bien) / de;
+    }),
   ],
   [
     'Con un intento, es un empate. Terminados por personas, entienden #.',
-    [ven(otroAzar, 'persona')],
+    [ve(contraGoogle, 'persona')],
   ],
   ['Un intento | # | # | +# entre +# y +#', fila('nueva1', 'google1')],
   [
@@ -731,7 +909,7 @@ export default [
   ],
   [
     'En los mismos dibujos y con un intento, # puntos más que los revisores de arriba, y a la de Google, #. Con #, # y #.',
-    [...deMas(unIntento), 48, ...deMas(entre48)],
+    [deMas('nueva1'), deMas('google1'), 48, deMas('nueva48'), deMas('google48')],
   ],
   ['Las # cosas nos ayudan.', [2], DISENO],
   ['Si lo que va entre los # márgenes incluye el #, es un empate.', [2, 0], DISENO],
@@ -758,9 +936,37 @@ export default [
   ['sketch-rnn es de # (Ha y Eck).', [2017], AJENO],
   ['# contra #', [48, 1], DISENO],
 
+  // en el marcador, contra quién se ha medido cada una
+  ['Dibuja y elige entre #.', [48], DISENO],
+  ['Contra la de Google de #', [2017], AJENO],
+  ['# a #. Gana porque elige', [ve(contraGoogle, 'nueva1'), ve(contraGoogle, 'google1')]],
+  [
+    'Según revisores de IA. Con un intento, empatan: # a #.',
+    [ve(contraGoogle, 'nueva1'), ve(contraGoogle, 'google1')],
+  ],
+  [
+    'Con # solo intento, empatan: # a #.',
+    [1, ve(contraGoogle, 'nueva1'), ve(contraGoogle, 'google1')],
+  ],
+  [
+    'Dibuja. Se entiende, eligiendo entre # | # # de # | # # de #, sketch-rnn, de Google, #',
+    [
+      48,
+      ...['nueva48', 'google48'].flatMap((q) => {
+        const { aciertos: bien, dibujos } = contraGoogle.quienes[q];
+        return [ve(contraGoogle, q), bien, dibujos];
+      }),
+      2017,
+    ],
+  ],
+  ['«Dibuja»: elegir entre # mejora a la nuestra y no a la de Google.', [48], DISENO],
+  [
+    'Contra # solo intento de la de Google, que es su mejor forma, la nuestra gana # a #.',
+    [1, suMejorModo[0], suMejorModo[1]],
+  ],
+
   // cómo aprendió
   ['La última columna es como trabaja aquí: empieza # y enseña el que cree mejor.', [48], DISENO],
-  ['elige entre #', [48], DISENO],
   ['# mill.', [momentos[5] / 1e6]],
   ['# mill.', [momentos[6] / 1e6]],
   ['# mill.', [vistos / 1e6]],
@@ -781,12 +987,13 @@ export default [
   ],
   ['En móviles y en ordenadores de pocos núcleos empieza #.', [32], DISENO],
   [
-    'Al primer intento se entienden # de cada 100; eligiendo entre #, #.',
+    'Al primer intento, el juez reconoce # de cada 100; eligiendo entre #, #.',
     [R.nueva1, 48, R.nueva48],
   ],
+  ['Nos pone de más: a ciegas son # y #.', [eligiendo[1], eligiendo[0]]],
   [
-    'Con la red anterior, eligiendo solo por la nota que se pone ella, se entendían #, y no #.',
-    soloPorSuNota,
+    'Con una red de antes, eligiendo solo por la nota que se ponía ella, reconocía #.',
+    [soloPorSuNota[0]],
   ],
   ['# dibujos empezados por personas.', [EMPEZADOS]],
   [
@@ -794,12 +1001,12 @@ export default [
     [R.persona],
   ],
   [
-    'Este juez se parece al que daba el premio y le pone de más: en # de las cosas dice # y #, con uno y con # intentos; revisores que ponen nombres a ciegas, # y #.',
-    [REDES.length, ...enLasMismas('juez'), 48, ...enLasMismas('reconocen')],
+    'Para revisores que ponen nombres a ciegas, en los mismos # comienzos, son # con un intento y # con #: elegir casi no suma.',
+    [en256.diferencias['nueva48 menos nueva1'].dibujos, eligiendo[1], eligiendo[0], 48],
   ],
   [
-    'Se parece al del premio y le pone de más: en # cosas, # y #; a ciegas, # y #.',
-    [REDES.length, ...enLasMismas('juez'), ...enLasMismas('reconocen')],
+    'Se parece al del premio y le pone de más: a ciegas son # y #, casi lo mismo.',
+    [eligiendo[1], eligiendo[0]],
   ],
   ['Escribimos un entrenador # veces más rápido que PyTorch.', [mediana(propio) / mediana(aMano)]],
   [

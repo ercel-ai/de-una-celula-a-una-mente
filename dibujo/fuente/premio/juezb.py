@@ -68,9 +68,13 @@ class JuezB(nn.Module):
         )
         self.o = nn.Sequential(nn.Dropout(0.15), nn.Linear(512, 256))
 
-    def forward(self, x):
+    def rasgos(self, x):
+        """Lo que ha visto en la foto, 512 números: de ahí sale lo que dice que es."""
         canales = self.t(x)
-        return self.o(torch.cat([canales.mean((2, 3)), canales.amax((2, 3))], 1))
+        return torch.cat([canales.mean((2, 3)), canales.amax((2, 3))], 1)
+
+    def forward(self, x):
+        return self.o(self.rasgos(x))
 
 
 def nuevo_juez():
@@ -98,6 +102,18 @@ def probabilidades(juez, fotos, por_tanda=1024):
         for i in range(0, len(fotos), por_tanda):
             salen.append(juez(en_red(fotos[i : i + por_tanda])).float().softmax(-1))
     return torch.cat(salen).numpy()
+
+
+def probabilidades_y_rasgos(juez, fotos, por_tanda=1024):
+    """Lo mismo y, además, los rasgos de cada foto, de una sola pasada."""
+    juez.eval()
+    probs, rasgos = [], []
+    with torch.no_grad(), torch.autocast("cpu", torch.bfloat16):
+        for i in range(0, len(fotos), por_tanda):
+            suyos = juez.rasgos(en_red(fotos[i : i + por_tanda]))
+            probs.append(juez.o(suyos).float().softmax(-1))
+            rasgos.append(suyos.float())
+    return torch.cat(probs).numpy(), torch.cat(rasgos)
 
 
 # ---------- entrenar ----------

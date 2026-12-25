@@ -1,0 +1,1 @@
+g:presa-red.bin:400 g:presa-regla.bin:400

@@ -2,9 +2,18 @@
 // 'cuantas_mira' que mejor dejan las cosas (los turnos de AManoG: terreno de la presa y lo lejos
 // que están); de cada una prueba a dónde puede ir la presa con sus pasos y la mejor contestación
 // de ellas, y elige la que menos deja en el peor caso. Sin red y sin árbol: con 16, unas
-// milésimas de segundo por jugada; con las 256 de la que mejor caza, más que la red.
+// milésimas de segundo por jugada; con las 256 de la que mejor caza, más que la red si cuenta con
+// AManoG y menos si cuenta con rapida.h.
 #pragma once
 #include "arbolg.h"
+// Con qué se cuentan los turnos. rapida.h da los mismos en menos tiempo. La página se queda con la
+// cuenta de siempre, y así su motor sale byte a byte como el publicado
+#ifdef __wasm__
+typedef AManoG Regla;
+#else
+#  include "rapida.h"
+typedef AManoRapida Regla;
+#endif
 struct Jugada {
   float turnos;  // los que quedan, según la regla
   EstadoG s;     // la situación en que deja
@@ -16,7 +25,7 @@ constexpr float COGIDA = -1000;  // turnos de una jugada que la caza
 // no hace falta saber cuánto. historia: descarta las situaciones que ya hayan salido; nullptr,
 // ninguna. lista: apunta las max_lista mejores que ha probado, sin repetir, de mejor a peor, y en
 // n_lista cuántas son; nullptr, no apunta
-static float mejor_jugada(const AManoG& regla, const MundoG& m, int n_cazadoras, const EstadoG& s,
+static float mejor_jugada(const Regla& regla, const MundoG& m, int n_cazadoras, const EstadoG& s,
                           int a_la_vez, const HistoriaG* historia, float basta, Jugada* lista,
                           int max_lista, int& n_lista) {
   float menos_turnos = 1e9f;
@@ -80,7 +89,7 @@ static float mejor_jugada(const AManoG& regla, const MundoG& m, int n_cazadoras,
 }
 // Lo peor que puede pasar tras una jugada de ellas: la presa va a donde más le conviene y ellas
 // contestan. En turnos, según la regla. Si llega a 'tope' ya no interesa, y deja de mirar
-static float peor_caso(const AManoG& regla, const MundoG& m, int n_cazadoras, const EstadoG& s,
+static float peor_caso(const Regla& regla, const MundoG& m, int n_cazadoras, const EstadoG& s,
                        float tope) {
   // a dónde puede ir la presa en VEL pasos, sin pasar por encima de ellas
   short destino[80];
@@ -130,7 +139,7 @@ static float peor_caso(const AManoG& regla, const MundoG& m, int n_cazadoras, co
 #  define TOPE_MIRA 256
 #endif
 // Mueve a las cazadoras de s, sin repetir situación. cuantas_mira: jugadas que compara
-static void caza_mirando(const AManoG& regla, const MundoG& m, int n_cazadoras, EstadoG& s,
+static void caza_mirando(const Regla& regla, const MundoG& m, int n_cazadoras, EstadoG& s,
                          const HistoriaG& historia, int cuantas_mira) {
   static thread_local Jugada lista[TOPE_MIRA];
   int n = 0;

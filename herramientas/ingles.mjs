@@ -12,6 +12,8 @@ import { ancla, ruta, sinSello, texto } from '../pruebas/comun.mjs';
 
 const frases = new Map(JSON.parse(texto('herramientas/ingles.json')));
 const NUMERO = /\d+(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
+// en una dirección de internet las cifras se quedan como están
+const O_ENLACE = new RegExp(`https?://[^\\s)]+|${NUMERO.source}`, 'g');
 export const inglesa = (n) => n.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.'));
 const faltan = new Set();
 const usadas = new Set();
@@ -25,7 +27,9 @@ function traduce(texto) {
       .replace(/ %/g, '%')
       .replace(/^\d{4,}$/, (n) => (+n).toLocaleString('en-US'));
   const cifras = [];
-  const clave = t.replace(NUMERO, (n) => (cifras.push(inglesa(n)), '#'));
+  const clave = t.replace(O_ENLACE, (n) =>
+    n.startsWith('http') ? n : (cifras.push(inglesa(n)), '#'),
+  );
   usadas.add(clave);
   const en = frases.get(clave);
   if (en === undefined) {

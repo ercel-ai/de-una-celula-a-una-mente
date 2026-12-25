@@ -88,7 +88,7 @@ Pesos, registros y exámenes: `resultados/desde-cero/anda-1/`, `anda-2/` y `anda
 
 Al ordenar el código de la que anda apareció un fallo que llevaba ahí desde el principio. La física comprueba si alguna criatura ha acabado con un número imposible (NaN) y, si es así, la aparta. Pero para ir más deprisa se compilaba con una opción, `-ffast-math`, que deja al compilador suponer que esos números no existen, y quitaba la comprobación. Metiendo uno a propósito, 10.803 de los 10.805 números que se entrenan quedaban rotos sin un solo aviso. Con `-fno-finite-math-only`, ninguno, y tarda lo mismo.
 
-No afectó a la red de la página: sus pesos no tienen ninguno, y uno solo los habría roto casi todos. La que escribe ya se compilaba con esa opción. Los dos entrenadores de la que caza tenían el mismo fallo, y tardamos más en verlo: lo encontró otra sesión repasando este documento. Ya está corregido, y sus pesos tampoco tienen ninguno.
+No afectó a la red de la página: sus pesos no tienen ninguno, y uno solo los habría roto casi todos. La que escribe ya se compilaba con esa opción. Los tres entrenadores de la que caza tenían el mismo fallo, y tardamos más en verlo: lo encontraron otras sesiones repasando este repositorio. Ya está corregido, y sus pesos tampoco tienen ninguno.
 
 En el código: `cuerpo/entrenamiento/mundo.h` (`acaba`) y `entrena_todo.sh`.
 
@@ -106,11 +106,41 @@ Escribimos qué contaría como éxito y volvimos a entrenar. Con cuerpos de hast
 
 Tampoco salió todo. Si se la vuelca, la red nueva se levanta 342 veces de 384, y la de siempre, 361. Habíamos escrito que para sustituirla tenía que llegar a 175 de 192, que aquí son 350. Por eso va aparte. El criterio, las seis tandas y sus medidas, en [`cuerpo/entrenamiento/libre/cadena/`](../cuerpo/entrenamiento/libre/cadena/LEEME.md).
 
+## Correr al principio contaba como saber andar en tres
+
+Para el suelo roto se escribió antes qué se iba a medir, y aun así hubo que corregirlo tres veces mientras se practicaba en otros terrenos. Está todo con su hora.
+
+- **El premio pagaba más por moverse poco que por llegar.** Se corrigió esa misma tarde.
+- **Los metros se contaban desde la salida.** Al soltarle las patas ya llevaba buena parte del camino hecho, así que se premiaba correr antes, no andar en tres. Ahora el reloj y los metros empiezan cuando se suelta la última. Como a la fórmula se la había puntuado con la cuenta vieja, se volvieron a buscar sus dos juegos para cuando faltan patas. Aun así, los que más cruzaban en otros terrenos eran los de la búsqueda vieja, y son los que se examinaron.
+- **La fórmula tenía fallos, y eran nuestros.** Daba el paso de lado mal orientado, y panza arriba movía las patas por su número y no por su orden. Los encontraron otras sesiones que revisaban a la contra, y se arreglaron a su favor.
+- **Copiar a la fórmula le quitó las tres patas.** Aprendió de ella a pasar las grietas, pero en tres patas pasó de cruzar 159 de 384 a cruzar 8. Lo recuperó practicándolo. Esto no lo vimos aquel día: salió al examinar otra vez las redes guardadas para este repositorio.
+- **Un comentario se comió parte del premio.** En el programa, tres líneas quedaron dentro de un comentario, y a las patas sueltas se las premiaba como si siguieran montadas. Tampoco se vio hasta reescribirlo, y no sabemos si estaba en todas las tandas.
+
+Practicando con tres patas, a la red se le olvidaron las grietas: con todas las patas cruzaba 18 de 192, y la fórmula, 80. Se le pusieron de guía dos de sus versiones anteriores, una para cuando está entera y otra para cuando le falta alguna pata. No se reparten por el suelo, porque ella no sabe cuál es hasta que lo pisa. Volvió a 83.
+
+Y al elegir se saltó una regla propia. La red que se quedó falla una de las tres condiciones escritas: 17 cuerpos menos en la segunda pregunta, cuando el tope eran 10. (Con los pesos sin redondear es uno: tan poco dice esa cuenta.) Por eso el examen midió también a la otra. La segunda pregunta la ganaban las dos. La primera, con la otra, la habría ganado la fórmula, 24 a 2, y con la elegida es un empate, 24 a 11 ([las cifras](resultados/la-que-anda.md#por-suelo-roto)).
+
+Todo, en [`cuerpo/entrenamiento/terreno/`](../cuerpo/entrenamiento/terreno/LEEME.md).
+
+## Una sola red para todo no salió
+
+Doce entrenamientos intentaron que una misma red cruzara el suelo roto, llevara cuerpos de varios centros y siguiera levantándose. La que más cerca se quedó hace las tres cosas peor. En la carrera de la película, con sorteos de prueba, llegaba a la meta 56 veces de 80, y la que lleva la página, 86 de 96. Con seis centros en fila andaba en 37 cuerpos de 48; la que practicó solo eso, en 190 de 192. Por eso la que anda lleva varias versiones de la misma red.
+
 ## Fuera de su mundo se hundía
 
 La red que caza 479 de 480 aprendió en mundos de unas 150 casillas. Al llevarla a otros mayores, con más cazadoras, se hundió: contra sí misma cazaba 2 partidas de 16, y la regla escrita a mano, 16 de 16. No había aprendido a cazar, sino a cazar ahí.
 
 Se entrenó otra desde cero, y la primera, de 24 minutos, aprendió a huir mejor que a cazar: 1 de 16. Aprendió de verdad al darle 32 medidas del conjunto y buscar a fondo solo en una de cada tres jugadas. Cuando ya ganaba a nuestra regla, antes de presumir buscamos una regla mejor, que mira qué contestará la presa. Contra la misma presa cazaba 143 de 240, y la de antes, 99. Tampoco bastó: un jurado de IA vio que no la habíamos afinado como a lo nuestro. Comparando 256 jugadas en vez de 16, y con otro peso, caza 173. Se buscó dos veces por separado, en otros mundos, y salió el mismo ajuste. Es la que se cita. Las cinco tandas y lo que dio cada una, en [`decide/entrenamiento/grande/`](../decide/entrenamiento/grande/LEEME.md).
+
+## Nadie había intentado ganarle de verdad
+
+En el mundo grande, a la presa la movía la misma red que la persigue. Lo señalaron tres jueces de IA: así no se sabe si alguien que solo quisiera escaparse le encontraría el punto flaco. Se entrenó a una presa solo para eso, y lo encontró: de 240, la red caza 177 en vez de 211. A la regla le pasó lo mismo con la suya, 132 en vez de 173.
+
+La primera receta no sirvió. La presa imaginaba lo que harían las cazadoras, y ellas pensaban siempre a fondo: en 20 minutos no aprendió nada. Funcionó buscar lo peor que le podía pasar y dejar a las cazadoras pensar la cuarta parte en ocho de cada diez partidas, porque así caben más partidas.
+
+Y no todo lo que salió nos conviene. Contra la presa que estudió a la red, la red y la regla empatan. La red no ha vuelto a practicar contra ella.
+
+En [`decide/entrenamiento/grande/presa/`](../decide/entrenamiento/grande/presa/LEEME.md).
 
 ## La ventaja sobre PyTorch era la mitad
 
@@ -144,19 +174,27 @@ Registros: `dibujo/registros/noche/juez/`.
 
 La segunda red elegía bien y dibujaba regular: a la primera se le reconocían 65 de cada 100 dibujos. Para arreglarlo practicó con premio. Terminaba 16 veces cada comienzo, otras redes puntuaban los 16, y ella aprendía a repetir los mejores y a evitar los peores.
 
-La primera tanda la rompió en cinco minutos un fallo del programa: la nota media cayó de 1,8 a 0,6. Con el fallo arreglado, los coches y los dragones mejoraron, pero las bicicletas no. Una red que busca premio encuentra lo que sube el premio, y eso no siempre es dibujar mejor. Le puso a las bicicletas una caja vacía en medio, ni manillar ni sillín, y la red que puntúa le daba buena nota. Tapado ese truco, algunas salieron con tres manillares.
+La primera tanda la rompió en cinco minutos un fallo del programa, y no quedó apuntado cuál: la nota media cayó de 1,8 a 0,6. Con el fallo arreglado, los coches y los dragones mejoraron, pero las bicicletas no. Una red que busca premio encuentra lo que sube el premio, y eso no siempre es dibujar mejor. Le puso a las bicicletas una caja vacía en medio, ni manillar ni sillín, y la red que puntúa le daba buena nota. Tapado ese truco, algunas salieron con tres manillares.
 
-Los dos se vieron mirando los dibujos, no las cifras: la nota y el premio subían. Se paró, revisores de IA pusieron nota a 512 bicicletas cada vez, con el truco dentro, y la que puntúa aprendió de esas notas antes de seguir. De nueve tandas se tiraron cuatro. Ahora el juez de fotos reconoce 36 bicicletas de 40 al primer intento, y antes, 17.
+Los dos se vieron mirando los dibujos, no las cifras: la nota y el premio subían. Se paró, revisores de IA pusieron nota a 512 bicicletas cada vez, con el truco dentro, y la que puntúa aprendió de esas notas antes de seguir. De nueve tandas se tiraron cuatro. Después, el juez de fotos reconocía 36 bicicletas de 40 al primer intento, y antes, 17.
 
-Queda un precio. Nada en el premio pide variedad, y los finales de un mismo comienzo se parecen más que antes. Y no hemos buscado si hay más trucos en otras cosas.
+Quedó un precio, que se cuenta en el apartado siguiente. Y no hemos buscado si hay más trucos en otras cosas.
 
 Registros: `dibujo/registros/premio/`. Los programas: `dibujo/fuente/premio/`.
 
+## Se entendía mejor y dibujaba siempre lo mismo
+
+Nada en el premio pedía variedad. La red que salió de practicar con él, la tercera, se entendía mucho mejor, y si se le pedían doce bicicletas, hacía doce casi iguales. Lo sabíamos, y estaba escrito en letra pequeña. Un jurado de IA pidió doce bicicletas, las vio iguales y lo apuntó entre los fallos.
+
+Arreglarlo costó cuatro tandas. Practicar un poco más dejándola suelta la hizo variar más y entenderse menos: se tiró. Partiendo de la mitad de sus números y la mitad de los de la segunda red, con premio por variar, volvió la variedad en casi todo menos en las bicicletas, que eran nuevas y todas iguales entre sí. Se siguió con el premio por variar contando el doble en ellas, y luego se mezcló otra vez con la tercera. Así recupera casi dos tercios de lo perdido al primer intento, y un tercio eligiendo entre 48. No está arreglado del todo.
+
+En bruto: `dibujo/registros/variedad/` y `resultados/variedad/`.
+
 ## El juez decía que ganábamos a Google
 
-Con la red de ahora, al primer intento, el juez de fotos reconocía 84 de cada 100 dibujos nuestros y 76 de los de sketch-rnn, la red de Google. Los revisores que eligen entre dos dibujos decían lo mismo. En una versión de la obra se llegó a poner que ganaba también a la primera.
+Con la tercera red, al primer intento, el juez de fotos reconocía 84 de cada 100 dibujos nuestros y 76 de los de sketch-rnn, la red de Google. Los revisores que eligen entre dos dibujos decían lo mismo. En una versión de la obra se llegó a poner que ganaba también a la primera.
 
-Pero la red había practicado con el premio de otro juez de fotos, que aprendió de la misma colección de dibujos, y con las notas de revisores como esos. Así que se hizo otra pregunta, a revisores nuevos: qué ves aquí, sin decirles de quién era ni qué tenía que ser. Aciertan 77 de cada 100 nuestros y 75 de los suyos. Es un empate, y es lo que se dice. Eligiendo entre 48 sí gana, también así: 82 a 71.
+Pero la red había practicado con el premio de otro juez de fotos, que aprendió de la misma colección de dibujos, y con las notas de revisores como esos. Además, las fotos con las que se premiaba llevaban el mismo grosor de trazo que las del examen, y el protocolo pedía otro. Así que se hizo otra pregunta, a revisores nuevos: qué ves aquí, sin decirles de quién era ni qué tenía que ser. Aciertan 77 de cada 100 nuestros y 75 de los suyos. Es un empate, y es lo que se dice. Eligiendo entre 48 sí gana, también así: 82 a 71. Con la cuarta red pasa lo mismo: el juez dice 89 a 76, y los revisores que dicen qué ven, 79 a 75, otro empate.
 
 No sabemos si la ventaja que da ese juez viene del premio. También le pone de más a la red anterior, que no practicó con él, y a los dibujos de las personas.
 
@@ -186,7 +224,7 @@ Registros: `entrenamiento/registros/intento-fallido/` y `entrenamiento/examen/or
 
 ## Practicar de vieja no la hizo durar más
 
-La letra crecía hasta un parecido medio de 0,91. Herida, en cien pasos volvía hasta 0,79, no del todo, y luego se iba deformando: a los 2.000 pasos estaba en 0,64. Sin herirla también bajaba, hasta 0,72. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos. Tres se dejaron porque el error al practicar no bajaba, y solo el que llegó más lejos pasó el examen. Crece peor, 0,84 en vez de 0,91. Herida, a los 1.000 pasos se lee algo más, 265 veces de 288 contra 253, pero a los 2.000 ya no, y se parece menos, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
+La letra crecía hasta un parecido medio de 0,91. Herida, en cien pasos volvía hasta 0,79, no del todo, y luego se iba deformando: a los 2.000 pasos estaba en 0,64. Sin herirla también bajaba, hasta 0,72. Al practicar casi nunca llega a esa edad, así que se probó a hacerla practicar con letras mucho más viejas, de hasta 2.600 pasos. Cuatro intentos. Tres se dejaron porque el error al practicar no bajaba, y solo se examinó el que llegó más lejos. Crece peor, 0,84 en vez de 0,91. Herida, a los 1.000 pasos se lee algo más, 265 veces de 288 contra 253, pero a los 2.000 ya no, y se parece menos, 0,61. Se tiraron los cuatro. Puede que la red sea pequeña para las dos cosas; no lo hemos comprobado con una mayor.
 
 Lo que funcionó no lo aprende la red: es una regla escrita a mano. A los 90 pasos de nacer, o de que su luz dé un salto, la célula se duerme y deja de cambiar. En el examen, con otras heridas, a los 1.900 pasos la letra sigue en 0,80. Se dice siempre que es una regla. Y también tuvo su intento fallido: que la red practicara durmiéndose, con las letras de antes, no daba más que ponerle la regla sin practicar.
 

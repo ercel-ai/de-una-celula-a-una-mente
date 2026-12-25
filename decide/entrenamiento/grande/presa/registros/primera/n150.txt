@@ -1,0 +1,2 @@
+30x18 sitios 394 K 6 vel 3 | 125 s, 41.4 ms por jugada
+  g:final-pagina.bin:1200      | p:r/N-150.bin:400 29/32 41.7s | g:r/N-150.bin:400 27/32 45.6s

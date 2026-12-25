@@ -3,17 +3,22 @@
 Todos leen lo que necesitan de la carpeta donde se lanzan y, si ahí no está, de los datos guardados
 con los resultados (resultados/primer-intento/). Escriben siempre en la carpeta donde se lanzan.
 
+DATOS (variable de entorno): la carpeta de resultados de otra prueba con los mismos ficheros. Así los
+usa resultados/variedad/.
+
 Los que ya estaban hechos para la comparación con sketch-rnn no se repiten: se usan los de
 resultados/sketch-rnn/programas/. Un dibujo es una lista de puntos [x, y, empieza]; `empieza` es 1
 si el lápiz llega a ese punto levantado.
 """
 
+import os
 import sys
 from pathlib import Path
 
-DATOS = Path(__file__).absolute().parents[1]  # resultados/primer-intento
+PRIMER_INTENTO = Path(__file__).absolute().parents[1]  # resultados/primer-intento
+DATOS = Path(os.environ.get("DATOS", PRIMER_INTENTO)).absolute()
 CON_GOOGLE = DATOS / "contra-google"
-DE_SKETCH = DATOS.parent / "sketch-rnn" / "programas"
+DE_SKETCH = PRIMER_INTENTO.parent / "sketch-rnn" / "programas"
 # delante de los de aquí: rival.py busca su cuenta.py, que se llama como el nuestro
 sys.path.insert(0, str(DE_SKETCH))
 

@@ -2,7 +2,7 @@
 // cada comienzo, les pone su nota y mira si los reconoce, como hace con los suyos. Y hace 48 suyos
 // sin abandonar ninguno a medias, para que se pueda elegir entre ellos con la regla de sketch-rnn.
 //
-// node quien_elige.js parte de salida.json
+// node quien_elige.js parte de salida.json [pesos.js]
 //   lee comienzos.json y suyos.json, que deja `quien_elige.py prepara`. Hace un comienzo de cada
 //   `de`, desde el número `parte`. De cada uno: i; suyos y nuestros, sus 48 finales. De cada final:
 //   nota    la que se pone la red al levantar el lápiz. Es -8 si no lo da por acabado o no le cabe
@@ -12,8 +12,13 @@
 //   y en los nuestros, además, p, los puntos que añade; logp, la suma de los logaritmos de la
 //   probabilidad de cada paso, y fin, si levantó el lápiz
 //
-// node quien_elige.js comprueba
+// node quien_elige.js comprueba [pesos.js]
 //   que leer un final ya hecho da la misma nota que cuando lo dibujó
+//
+// pesos.js: la red. Si no se dice, la segunda, que es la que había entonces. Con la tercera se usa
+// en
+// ../con-la-tercera-red/ y en ../../primer-intento/mismo-elector/, y con la cuarta, en
+// ../../variedad/
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -25,10 +30,12 @@ const comun = require(path.join(DIBUJO, 'fuente', 'datos', 'respaldo', 'comun.js
 const INTENTOS = 48;
 const CABEN = 159; // puntos que lee la red, contando el comienzo
 const [SIN_ACABAR, SIN_ANADIR] = [-8, -9];
-const { m: motor } = comun.abre(
-  path.join(DIBUJO, 'registros', 'segunda-red', 'pesos.js'),
-  INTENTOS,
-);
+const ordenes = process.argv.slice(2);
+const comprueba = ordenes[0] === 'comprueba';
+const [parte, de, salida] = ordenes; // con `comprueba` no hacen falta
+const pesos =
+  ordenes[comprueba ? 1 : 3] ?? path.join(DIBUJO, 'registros', 'segunda-red', 'pesos.js');
+const { m: motor } = comun.abre(pesos, INTENTOS);
 
 function leeJson(nombre) {
   const rutas = ['.', DATOS].flatMap((d) => [path.join(d, nombre), path.join(d, `${nombre}.gz`)]);
@@ -127,9 +134,8 @@ function unComienzo(caso, suyos) {
   };
 }
 
-const [parte, de, salida] = process.argv.slice(2);
 const casos = leeJson('terminados.json'); // aquí el comienzo ya va al tamaño de la página
-if (parte === 'comprueba') {
+if (comprueba) {
   let mayor = 0;
   for (const caso of casos.slice(0, 20)) {
     comun.lee(motor, caso.b);
@@ -142,7 +148,7 @@ if (parte === 'comprueba') {
   console.log(`la mayor diferencia entre las dos notas: ${mayor}`);
   if (mayor) process.exit(1);
 } else {
-  if (!salida) throw Error('uso: node quien_elige.js parte de salida.json');
+  if (!salida) throw Error('uso: node quien_elige.js parte de salida.json [pesos.js]');
   const suyos = leeJson('suyos.json');
   const mios = casos.filter((_, orden) => orden % de === +parte);
   fs.writeFileSync(salida, JSON.stringify(mios.map((caso) => unComienzo(caso, suyos[caso.i]))));

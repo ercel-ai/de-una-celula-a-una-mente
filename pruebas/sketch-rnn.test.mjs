@@ -125,3 +125,79 @@ print(json.dumps([[int(x) for x in juez_np.reconoce(d, numpy.array(c))] for d, c
     });
   },
 );
+
+// ---------- la misma pregunta, con la tercera red ----------
+
+const TERCERA = `${DE}/con-la-tercera-red`;
+const deLaTercera = (f) => JSON.parse(zlib.gunzipSync(lee(`${TERCERA}/${f}.json.gz`)));
+const COMO_LA_PAGINA = 'la nota y si lo reconoce, como la página';
+
+test(
+  'sketch-rnn, con la tercera red: las cuentas y los márgenes salen iguales de lo guardado',
+  { skip: hay('python3', '-c', 'import numpy') ? false : 'hace falta numpy' },
+  () => {
+    const d = carpeta();
+    lanza('python3', ['-B', ruta(TERCERA, 'dibuja_o_elige.py')], { cwd: d });
+    assert.ok(fs.readFileSync(path.join(d, 'cuenta.json')).equals(lee(`${TERCERA}/cuenta.json`)));
+  },
+);
+
+test('sketch-rnn, con la tercera red: con las notas guardadas se eligen los mismos', () => {
+  const [casos, notas] = [deLaTercera('casos'), deLaTercera('notas')];
+  const total = ([nota, ve]) => (nota > -8 ? nota + 0.8 * Math.log(ve + 0.05) : nota);
+  // cuántos puntos tiene cada uno de los 48 con cada manera. Los que no se miran, ninguno
+  const maneras = {
+    'el de mejor nota': (finales) => finales.map(([nota]) => nota),
+    [COMO_LA_PAGINA]: (finales) => {
+      const octava = finales.map(([nota]) => nota).toSorted((a, b) => b - a)[7];
+      return finales.map((final) => (final[0] >= octava ? total(final) : -Infinity));
+    },
+    'el que mejor reconoce': (finales) => finales.map(([, ve]) => ve ?? -1),
+  };
+  for (const [grupo, { i, elige }] of Object.entries(casos)) {
+    assert.equal(i.length, +grupo);
+    for (const [manera, puntua] of Object.entries(maneras))
+      for (const red of ['nuestra', 'suya'])
+        for (const [n, finales] of notas[grupo][red].entries()) {
+          // se guardan con cinco decimales: algunos quedan iguales, y vale cualquiera de ellos
+          const puntos = puntua(finales);
+          const elegido = elige[manera][red].elegidos[n];
+          assert.equal(puntos[elegido], Math.max(...puntos), `${grupo}, ${manera}, ${red}: ${n}`);
+        }
+  }
+});
+
+test('sketch-rnn, con la tercera red: la nota dice lo que hay en la cuenta', () => {
+  const cuenta = JSON.parse(texto(`${TERCERA}/cuenta.json`));
+  const nota = texto(`${TERCERA}/LEEME.md`);
+  const es = (x) => x.toFixed(1).replace('.', ',').replace('-', '−');
+  const filas = nota
+    .match(/^\| (?!-).* \|$/gm)
+    .map((f) => f.replaceAll('**', '').split('|'))
+    .map((f) => f.slice(1, -1).map((c) => c.trim()));
+  const fila = (empieza) => filas.find((f) => f[0].toLowerCase().startsWith(empieza)).slice(1);
+  const grupos = [cuenta['752'], cuenta['368']];
+  for (const manera of [
+    'nadie: uno cualquiera',
+    'el más probable: media por punto',
+    'el de mejor nota',
+    COMO_LA_PAGINA,
+    'el que mejor reconoce',
+  ]) {
+    const debe = grupos.flatMap(({ elige }) => [elige[manera].nuestra, elige[manera].suya]);
+    assert.deepEqual(
+      fila(manera),
+      debe.map(([, cien]) => es(cien)),
+      manera,
+    );
+  }
+  assert.deepEqual(
+    fila('la página entera'),
+    grupos.flatMap(({ reconoce }) => [es(reconoce['la página entera'][1]), '']),
+  );
+  // la que mandaba: un empate
+  const [media, desde, hasta] =
+    cuenta['752'].diferencias['los de Google elegidos por la nuestra menos la página entera'];
+  assert.ok(desde < 0 && hasta > 0);
+  assert.ok(nota.includes(`${es(media)} (${es(desde)} a ${es(hasta)}), un empate`));
+});

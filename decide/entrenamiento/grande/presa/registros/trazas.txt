@@ -1,0 +1,7 @@
+30x18 sitios 397 K 6 vel 3 | 160 s, 17.3 ms por jugada
+  regla:.6:8:256               | g:final-pagina.bin:400 65/80 56.9s
+30x18 sitios 396 K 6 vel 3 | 157 s, 13.4 ms por jugada
+  regla:.6:8:256               | g:final-pagina.bin:400 53/80 52.2s
+30x18 sitios 388 K 6 vel 3 | 173 s, 19.4 ms por jugada
+  regla:.6:8:256               | g:final-pagina.bin:400 55/80 44.5s
+FIN

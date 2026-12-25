@@ -538,6 +538,499 @@
       html: '<p class="baja" aria-hidden="true">Baja<i></i></p>',
     });
 
+    // ================= el freno: un solo número, movido con el dedo, y la letra que nace con él
+    // =================
+    {
+      const Q = DT.crece?.freno;
+      if (Q && window.FRENO && typeof RED !== 'undefined') {
+        const GR = Q.u.map((_, k) => media(Q.celulas[k].map((c, j) => c / Q.formas[j]))),
+          BA = Q.u.reduce((a, u) => (Math.abs(u + 0.889) < Math.abs(a + 0.889) ? u : a)),
+          v2 = (x) =>
+            x
+              .toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              .replace('-', '−'),
+          fijo = matchMedia('(prefers-reduced-motion:reduce)').matches,
+          F0 = 2,
+          F1 = 38,
+          C0 = 4,
+          C1 = 36,
+          NC = 1600,
+          mal = (k) => Q.blanco[k].reduce((a, b) => a + b, 0);
+        const red = (l) => {
+          const P = LAS(V.pesos()),
+            i = [...RED.letras].indexOf(l),
+            k = (RED.usadas || [...Array(46).keys()]).indexOf(i),
+            NG = 49 * 128 + 16 * 128;
+          return FRENO(P.slice(0, NG), {
+            g: P.slice(NG + k * 128, NG + k * 128 + 128),
+            sem: RED.sem[i],
+          });
+        };
+        const BLF = [0.93, 0.97, 1],
+          pon0 = (st, v) => {
+            st.u = v;
+            st.quieto = 0;
+            st.pide = true;
+          },
+          GUION = [
+            [4.5, -2.6],
+            [9.5, -0.5],
+            [14.5, -0.2],
+            [19.5, -0.89],
+          ];
+        escena({
+          ia: 'crece',
+          id: 'freno',
+          t: 'Un solo número engorda o adelgaza su letra.',
+          p: ancha()
+            ? 'El 6.204 es el umbral de un freno: una neurona que le pone tope a la luz de su propia célula. Arrástralo. Más suelto, la letra engorda. Más apretado, adelgaza y se apaga. De sus 128 umbrales, subidos un punto, solo este la apaga entera.'
+            : 'El 6.204 le pone tope a la luz de cada célula. Más suelto, la letra engorda. Más apretado, adelgaza y se apaga.',
+          mandos: [
+            {
+              rango: 'El 6.204',
+              min: -3,
+              max: 0,
+              paso: 0.01,
+              valor: -0.89,
+              lee: (v) => `vale ${v2(v)}`,
+              pon: (v, st) => {
+                st.mano = true;
+                pon0(st, v);
+              },
+            },
+          ],
+          entra(st) {
+            st.L ??= 0;
+            st.E ??= red(Q.letras[st.L]);
+            st.mano = false;
+            st.ta = 0;
+            st.sem = (st.sem || 0) + 1;
+            st.u = -0.89;
+            st.E.pon(st.E.base);
+            st.E.siembra(st.sem);
+            st.ac = 0;
+            st.n = -1;
+            st.pide = false;
+            const r = this.mandos[0].b;
+            r.onpointerdown = r.onkeydown = () => {
+              st.mano = true;
+            };
+            r.value = -0.89;
+            r.parentNode.querySelector('output').textContent = `vale ${v2(-0.89)}`;
+          },
+          forma(z, st) {
+            const g = z.grande,
+              b = g && this.mandos[0].b?.getBoundingClientRect(),
+              al = b && b.width > 200 && b.right < innerWidth * 0.6,
+              Z = g
+                ? [
+                    Math.max(innerWidth * 0.5, al ? b.right + 36 : 0),
+                    104,
+                    innerWidth - 104,
+                    innerHeight - 132,
+                  ]
+                : [z.x0, z.y0, z.x0 + (z.x1 - z.x0) * 0.5, z.y1 - 22],
+              s = Math.min((Z[2] - Z[0]) / (C1 - C0), (Z[3] - Z[1]) / (F1 - F0)),
+              x0 = (Z[0] + Z[2] - s * (C1 - C0)) / 2,
+              y0 = g ? (Z[1] + Z[3] - s * (F1 - F0)) / 2 : Z[1];
+            st.s = s;
+            st.o = [x0, y0];
+            let i = 0;
+            for (let f = 0; f < 40; f++)
+              for (let c = 0; c < 40; c++)
+                pon(i++, x0 + (c - C0 + 0.5) * s, y0 + (f - F0 + 0.5) * s, 0.01, 'con', 0, 1);
+            const K = g
+              ? [
+                  z.x0 + 4,
+                  Math.max(z.y0 + 34, z.y1 - Math.min(210, z.y1 - z.y0 - 34)),
+                  innerWidth * 0.43,
+                  z.y1 - 26,
+                ]
+              : [z.x0 + (z.x1 - z.x0) * 0.56, z.y0 + 20, z.x1, z.y1 - 40];
+            if (al) {
+              K[0] = b.left + 14;
+              K[2] = b.right - 14;
+            }
+            st.K = K;
+            st.X = (u) => K[0] + ((u + 3) / 3) * (K[2] - K[0]);
+            st.Y = (v) => K[3] - (v / 1.6) * (K[3] - K[1]);
+            Q.u.forEach((u, k) =>
+              pon(i++, st.X(u), st.Y(GR[k]), g ? 5 : 3.4, 'hielo', 0.9, mal(k) > Q.n * 2 ? 0 : 1),
+            );
+            st.m = i;
+            pon(i++, st.X(st.u), st.Y(Math.min(1.6, st.gr ?? 1)), g ? 8 : 5.5, BLF);
+            return i;
+          },
+          vive(t, z, st, dt) {
+            const E = st.E,
+              M = R.M;
+            if (!E || !st.o) return;
+            if (!st.mano && !fijo) {
+              const a = st.ta;
+              st.ta += dt;
+              for (const [q, v] of GUION) if (a < q && st.ta >= q) st.va = [st.u, v, 0];
+              if (st.va) {
+                const w = st.va;
+                w[2] = Math.min(1, w[2] + dt / 0.9);
+                const e = w[2] * w[2] * (3 - 2 * w[2]),
+                  v = w[0] + (w[1] - w[0]) * e,
+                  r = this.mandos[0].b;
+                pon0(st, v);
+                r.value = v;
+                r.parentNode.querySelector('output').textContent = `vale ${v2(v)}`;
+                if (w[2] >= 1) st.va = null;
+              }
+            } else st.va = null;
+            st.quieto += dt;
+            if (st.pide && st.quieto > 0.14 && !st.va) {
+              st.pide = false;
+              E.pon(Math.abs(st.u + 0.89) < 0.006 ? E.base : st.u);
+              E.siembra(++st.sem);
+              st.ac = 0;
+            }
+            st.ac = Math.min(4, (st.ac || 0) + dt * (E.t < 90 ? 34 : 16));
+            const t0 = performance.now();
+            let hizo = false;
+            if (!fijo)
+              while (st.ac >= 1 && performance.now() - t0 < 9) {
+                st.ac--;
+                if (E.t < 700) {
+                  E.paso();
+                  hizo = true;
+                }
+              }
+            else {
+              while (E.t < 100 && performance.now() - t0 < 14) E.paso();
+              if (E.t < 100) {
+                st.n = -1;
+                return;
+              }
+              hizo = true;
+            }
+            let i = 0,
+              n = 0;
+            const s = st.s,
+              A = R.COLOR.con,
+              B = R.COLOR.hielo,
+              N = R.COLOR.brasa,
+              S = R.COLOR.sin;
+            const H1 = (st.H1 ??= new Float32Array(1600));
+            for (let f = 0; f < 40; f++)
+              for (let c = 0; c < 40; c++, i++) {
+                const q = (f + 1) * E.R + c + 1,
+                  l = E.x[q * 16],
+                  a = l < 0 ? 0 : l > 1 ? 1 : l,
+                  w = (H1[i] +=
+                    ((E.re[q] ? Math.min(1, E.h[q] / 0.15) : 0) - H1[i]) * (fijo ? 1 : 0.2)),
+                  k = Math.min(1, 0.25 + 0.6 * a);
+                if (l > 0.5) n++;
+                M.r[i] = s * (0.08 + 0.38 * a);
+                M.a[i] = a < 0.04 ? 0 : 0.2 + 0.8 * a;
+                M.R[i] = A[0] + (B[0] - A[0]) * k * 0.5;
+                M.G[i] = A[1] + (B[1] - A[1]) * k * 0.5;
+                M.B[i] = A[2] + (B[2] - A[2]) * k * 0.5;
+                if (w > 0.02) {
+                  M.R[i] += (S[0] - M.R[i]) * w;
+                  M.G[i] += (S[1] - M.G[i]) * w;
+                  M.B[i] += (S[2] - M.B[i]) * w;
+                }
+              }
+            if (E.t <= 100) st.gr = n / Q.formas[st.L];
+            M.x[st.m] = st.X(st.u);
+            M.y[st.m] = st.Y(Math.min(1.6, st.gr ?? 0));
+            if (n !== st.n && (hizo || st.n < 0)) {
+              st.n = n;
+              return true;
+            }
+          },
+          ejes(z, st) {
+            if (!st.K) return '';
+            const g = z.grande,
+              K = st.K,
+              x = st.X(BA),
+              yb = K[3] + (g ? 20 : 14),
+              cx = st.o[0] + (st.s * (C1 - C0)) / 2,
+              ab = st.o[1] + st.s * (40 - F0) - (g ? 8 : 2);
+            let o =
+              raya(K[0], K[3], K[2], K[3]) +
+              `<line class="b" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${(K[1] - 2).toFixed(1)}" y2="${K[3]}" stroke-dasharray="3 6"/>` +
+              txt(
+                x + (g ? 8 : -5),
+                K[1] + (g ? 10 : 6),
+                g ? 'donde lo dejó el entrenamiento' : 'así quedó',
+                { c: 'p', a: g ? 'start' : 'end' },
+              ) +
+              (g ? txt(K[0] - 9, st.Y(1) + 4, '1', { c: 'p', a: 'end' }) : '') +
+              txt(K[0], yb, g ? 'freno suelto' : 'suelto', { c: 'p' }) +
+              txt(K[2], yb, g ? 'freno apretado' : 'apretado', { c: 'p', a: 'end' }) +
+              txt(
+                K[0],
+                K[1] - (g ? 14 : 12),
+                g ? 'Lo gruesas que salen «e», «r», «c» y «l»' : 'Grosor',
+                { c: g ? '' : 'p' },
+              );
+            const E = st.E;
+            return (
+              o +
+              txt(
+                cx,
+                Math.min(ab + (g ? 26 : 12), z.y1 + (g ? 40 : 6)),
+                st.n > 0 || E.t < 30
+                  ? `${num(Math.max(0, st.n))} ${st.n === 1 ? 'célula encendida' : 'células encendidas'}`
+                  : 'Ninguna pasa de media luz',
+                { a: 'middle', c: g ? '' : 'p' },
+              )
+            );
+          },
+          dice(i, st) {
+            const E = st.E;
+            if (i < NC) {
+              const f = Math.floor(i / 40),
+                c = i % 40,
+                q = (f + 1) * E.R + c + 1,
+                l = E.x[q * 16];
+              return l > 0.1
+                ? `Su luz, <b>${v2(l)}</b>${!E.re[q] ? '<br>Dormida: ya no cambia' : E.h[q] > 0.005 ? `<br>Cuando le toca, el freno le quita ${v2(E.h[q] * -E.peso)}` : '<br>El freno, callado'}`
+                : '';
+            }
+            const k = i - NC;
+            if (k >= Q.u.length) return 'La tuya, ahora';
+            return `Si vale <b>${v2(Q.u[k])}</b><br>${mal(k) === Q.n * 4 ? 'ninguna pasa de media luz' : `sale con ${num(100 * GR[k])} de cada 100 células de su forma`}`;
+          },
+          puntero(x, y, st, tipo, z) {
+            if (tipo !== 'click' || !st.o) return;
+            const s = st.s;
+            if (
+              x > st.o[0] &&
+              x < st.o[0] + s * (C1 - C0) &&
+              y > st.o[1] &&
+              y < st.o[1] + s * (F1 - F0)
+            ) {
+              st.L = (st.L + 1) % Q.letras.length;
+              st.E = red(Q.letras[st.L]);
+              st.mano = true;
+              st.E.pon(Math.abs(st.u + 0.89) < 0.006 ? st.E.base : st.u);
+              st.E.siembra(++st.sem);
+              st.ac = 0;
+              st.n = -1;
+            }
+          },
+          pie: ancha()
+            ? `En naranja, las que están frenando, hasta que se duermen. Encendida es la que pasa de media luz. La letra crece ahora, en tu aparato; tócala y sale otra. Cada luz de la curva es la media de ${Q.n * 4} letras: donde más se parecen a su forma es donde lo dejó el entrenamiento.`
+            : 'En naranja, las que están frenando, hasta que se duermen. Crece ahora, en tu aparato. Tócala y sale otra.',
+          tabla: () =>
+            `<h3>Un número, el grosor y el parecido</h3><p>Solo se cambia el número 6.204. Cada letra nace de una célula, ${Q.n} veces por valor, y se mide a los 100 pasos. Encendida es la célula que pasa de media luz, 0,5. El grosor son sus células encendidas entre las de su forma. La luz es la media dentro de la forma, con ocho siembras más de cada letra.</p>${tabla(
+              ['El 6.204 vale', 'Grosor', 'Luz', 'Parecido', `Ninguna encendida, de ${Q.n * 4}`],
+              Q.u.map((u, k) => [
+                v2(u) + (u === BA ? '<br><small>el suyo</small>' : ''),
+                v2(GR[k]),
+                v2(Q.luz[k]),
+                v2(media(Q.parecido[k])),
+                mal(k),
+              ]),
+            )}<h4>Con las 36 formas</h4><p>${Q.treinta.n} veces cada una. En las 36 pasa lo mismo: al subir el número, la forma adelgaza.</p>${tabla(
+              ['El 6.204 vale', 'Grosor', `Sin encenderse, de ${36 * Q.treinta.n}`],
+              Q.treinta.u.map((u, k) => [v2(u), v2(Q.treinta.grosor[k]), Q.treinta.blanco[k]]),
+            )}<h4>Por qué</h4><p>El freno es una neurona que escucha, sobre todo, la luz de su propia célula. Cuando salta, se la resta, ${v2(0.8755)} por cada unidad que aprieta, y le cambia además los otros quince números. Su umbral hace de tope de luz: cuanto más negativo, más luz deja pasar antes de saltar, y el trazo engorda. Entre −0,40 y −0,30 el tope baja de la mitad: la silueta sigue ahí, tenue, pero casi ninguna célula pasa de media luz. La luz baja poco a poco; lo que cae deprisa es la cuenta de encendidas.</p><h4>¿Y los otros?</h4><p>Movimos los 128 umbrales, uno a uno. Otros 40 también engordan la letra un 25 % o más sin que deje de parecerse, y el 6.205 y el 6.244 también la adelgazan. Subiéndolos un punto, solo el 6.204 la apaga entera.</p>`,
+        });
+      }
+    }
+
+    // ================= el marcador: contra quién se midió cada una, quién gana y dónde pierde
+    // =================
+    {
+      const c = DT.crece?.cuatro,
+        g = DT.google?.nombres,
+        q = DT.decide?.grande,
+        cien = (a, b) => Math.round((100 * a) / b),
+        de = (l) => cien(l[0], l[1]),
+        // «Anda» sale de la misma casilla con la que se abre su pantalla: bloques, en tres patas
+        t = ((T) => {
+          const v = T?.clases.find((k) => k.id === 'bloques')?.u[
+              T.durezas.indexOf(T.principal)
+            ]?.[3],
+            n = (s) => s.match(/../g).filter((x) => parseInt(x, 36) - 648 >= T.meta / 0.05).length;
+          return v && { ella: n(v.red), otra: n(v.regla), n: T.casos, k: T.casillas };
+        })(DT.cuerpo?.terreno);
+      if (c && t && g && q?.filas) {
+        const F = [
+          {
+            n: 'Escribe',
+            que: 'Se la reconoce tras una herida',
+            a: cien(c[0].seLee, c[0].casos),
+            b: cien(c[2].seLee, c[2].casos),
+            c: [c[0].seLee, c[2].seLee, c[0].casos],
+            r: 'otra nuestra: solo creció',
+            rm: 'la que solo creció',
+            p: [
+              'Recién herida ya son 91: luego',
+              'se parece más. Y tras doce',
+              'heridas seguidas, son 32.',
+            ],
+            m: 'Se la reconoce tras una herida. Contra otra que solo creció',
+            pm: 'Recién herida ya son 91. Y tras doce seguidas, 32.',
+            va: 'rota',
+          },
+          {
+            n: 'Anda',
+            que: 'Cruza bloques en tres patas',
+            a: cien(t.ella, t.n),
+            b: cien(t.otra, t.n),
+            c: [t.ella, t.otra, t.n],
+            r: 'una fórmula con reflejos',
+            rm: 'una fórmula',
+            p: [
+              'En llano corre más una fórmula.',
+              `De ${t.k.red + t.k.regla + t.k.empate} casos en suelo roto, ella`,
+              `gana ${t.k.red}, pierde ${t.k.regla} y empatan ${t.k.empate}.`,
+            ],
+            m: 'Cruza bloques en tres patas. Contra una fórmula',
+            pm: `En llano corre más la otra. En roto, ${t.k.red} a ${t.k.regla} y ${t.k.empate} empates.`,
+            va: 'roto',
+          },
+          {
+            n: 'Dibuja',
+            que: 'Se entiende, eligiendo entre 48',
+            a: de(g.entre48.nuestra),
+            b: de(g.entre48.suya),
+            c: [g.entre48.nuestra[0], g.entre48.suya[0], g.entre48.suya[1]],
+            r: 'sketch-rnn, de Google, 2017',
+            rm: 'Google, 2017',
+            p: [
+              `Con un solo intento, empatan:`,
+              `${de(g.uno.nuestra)} a ${de(g.uno.suya)}. Gana porque elige`,
+              'mejor, no porque dibuje mejor.',
+            ],
+            m: 'Dibuja y elige entre 48. Contra la de Google de 2017',
+            pm: `Según revisores de IA. Con un intento, empatan: ${de(g.uno.nuestra)} a ${de(g.uno.suya)}.`,
+            va: 'google',
+          },
+          {
+            n: 'Caza',
+            que: 'Atrapa en el mundo grande',
+            a: cien(q.filas[0].gana, q.de),
+            b: cien(q.filas[1].gana, q.de),
+            c: [q.filas[0].gana, q.filas[1].gana, q.de],
+            r: 'nuestra mejor regla a mano',
+            rm: 'nuestra mejor regla',
+            p: [
+              'En el pequeño, una regla casi',
+              'la iguala. En uno aún mayor gana',
+              'la regla: 9 a 1, de 32 partidas.',
+            ],
+            m: 'Caza en el mundo grande. Contra nuestra mejor regla',
+            pm: 'En uno todavía mayor gana la regla: 9 a 1, de 32 partidas.',
+            va: 'grande',
+          },
+        ];
+        escena({
+          id: 'marcador',
+          techo: 0.2,
+          t: 'Contra quién se han medido. Y dónde pierden.',
+          p: ancha()
+            ? 'Cada una hace la prueba con un rival al lado. Cada luz es una de cada cien veces que lo consigue.'
+            : '',
+          ley: [
+            ['', 'la nuestra, de cada 100 veces'],
+            ['s', 'el rival'],
+          ],
+          // tres columnas si caben; si no (móvil, tableta de pie), la frase encima, las dos barras
+          // a lo ancho y el «pero» debajo
+          forma(z, st) {
+            const g = (st.g = z.grande && innerWidth >= 1000),
+              me = (st.me = z.grande && !g),
+              la = innerWidth < 1180 ? 168 : 250,
+              H = Math.min(
+                g ? (innerWidth >= 1600 ? 150 : 110) : me ? 168 : 100,
+                (z.y1 - z.y0 + (g ? 34 : me ? 20 : -4)) / F.length,
+              ),
+              x0 = z.x0 + (g ? Math.min(290, (z.x1 - z.x0) * 0.26) : 0),
+              an = g
+                ? Math.min(Math.max(430, innerWidth * 0.33), innerWidth - 90 - 236 - la - 26 - x0)
+                : z.x1 - z.x0 - (me ? 64 : 34),
+              hu = g ? Math.min(20, H * 0.2) : me ? 8 : H < 67 ? 3 : 6,
+              s = Math.min(an / 50, me ? (H - 66) / 4 : 99);
+            let i = 0;
+            st.f = [];
+            F.forEach((f, k) => {
+              const y = z.y0 + H * k + (g ? 14 : me ? 26 : 18);
+              st.f.push([y, H, x0, s * 50, s, hu, la]);
+              [f.a, f.b].forEach((v, j) => {
+                for (let q = 0; q < 100; q++) {
+                  const si = q < v;
+                  pon(
+                    i++,
+                    x0 + (Math.floor(q / 2) + 0.5) * s,
+                    y + j * (2 * s + hu) + ((q % 2) + 0.5) * s,
+                    s * (si ? 0.4 : 0.27),
+                    si ? (j ? 'sin' : 'con') : 'suave',
+                    si ? 1 : 0.34,
+                    si ? 1 : 0,
+                  );
+                }
+              });
+            });
+            return i;
+          },
+          ejes(z, st) {
+            const g = st.g,
+              me = st.me;
+            let o = '';
+            (st.f || []).forEach(([y, H, x0, an, s, hu, la], k) => {
+              const f = F[k],
+                y1 = y + s * 1.5,
+                y2 = y + 2 * s + hu + s * 1.5;
+              if (g) {
+                o +=
+                  txt(z.x0, y + 9, f.n, { c: 'g' }) +
+                  txt(z.x0, y + 32, f.que) +
+                  txt(x0 + an + 14, y1 + 7, f.a, { c: 'nu' }) +
+                  txt(x0 + an + 56, y1 + 4, 'la nuestra') +
+                  txt(x0 + an + 14, y2 + 4, f.b, { c: 'nr' }) +
+                  txt(x0 + an + (la < 200 ? 46 : 56), y2 + 2, la < 200 ? f.rm : f.r);
+                const xp = x0 + an + 26 + la;
+                if (!k) o += txt(xp, y - 20, 'Dónde pierde o empata', { c: 'g' });
+                f.p.forEach((l, q) => (o += txt(xp, y + 9 + q * 20, l)));
+              } else {
+                const c = me ? '' : 'p';
+                o +=
+                  txt(z.x0, y - (me ? 9 : 6), me && !f.m.startsWith(f.n) ? `${f.n}. ${f.m}` : f.m, {
+                    c,
+                  }) +
+                  txt(x0 + an + 10, y1 + (me ? 6 : 1), f.a, { c: me ? 'nu' : 'pu' }) +
+                  txt(x0 + an + 10, y2 + (me ? 4 : 1), f.b, { c: me ? 'nr' : 'pr' }) +
+                  txt(z.x0, y + 4 * s + hu + (me ? 21 : 12), f.pm, { c });
+              }
+            });
+            return o;
+          },
+          dice(i) {
+            const f = F[Math.floor(i / 200)],
+              j = Math.floor(i / 100) % 2;
+            return f
+              ? `${f.n}, ${j ? f.r : 'la nuestra'}: <b>${j ? f.b : f.a}</b> de cada 100`
+              : '';
+          },
+          puntero(x, y, st, tipo) {
+            if (tipo !== 'click') return;
+            const k = (st.f || []).findIndex((q) => y >= q[0] - 22 && y < q[0] - 22 + q[1]);
+            if (k >= 0) R.ve(F[k].va);
+          },
+          pie: ancha()
+            ? 'Toca una y verás su prueba. Son cuatro pruebas distintas: los números no se comparan entre filas. En «Escribe» no hay rival de fuera, es otra red nuestra. Los de «Dibuja» los dan revisores de IA que ponen nombre a ciegas.'
+            : 'Toca una y verás su prueba. En la que dibuja puntúan revisores de IA, a ciegas. En la que escribe no hay rival de fuera: es otra red nuestra.',
+          tabla: () =>
+            `<h3>Contra quién se han medido</h3>${tabla(
+              ['De cada 100 veces', 'La nuestra', 'El rival'],
+              F.map((f) => [
+                `${f.n}. ${f.que}<br><small>${f.p.join(' ')}</small>`,
+                `${f.a}<br><small>${num(f.c[0])} de ${num(f.c[2])}</small>`,
+                `${f.b}<br><small>${num(f.c[1])} de ${num(f.c[2])}, ${f.r}</small>`,
+              ]),
+            )}<p>«Escribe»: las dos llevan la regla de dormirse; la única diferencia es que la rival no practicó durar ni curarse. «Anda»: los bloques de su pantalla, de hasta 25 cm. En la carrera de la película, que es otra prueba y el suelo donde más gana, ella llega ${DT.cuerpo.terreno.cien?.[0]} y la fórmula, ${DT.cuerpo.terreno.cien?.[1]}. De los ${t.k.empate} casos en que empatan, en 21 no cruza nadie. «Dibuja»: elegir entre 48 mejora a la nuestra y no a la de Google. Contra un solo intento de la de Google, que es su mejor forma, la nuestra gana 85 a 74. «Caza»: en el mundo pequeño, la mejor regla gana 476 partidas de 480 y la red, 479.</p>`,
+        });
+      }
+    }
     // ================= el cuaderno: todos los entrenamientos, también los que no salieron
     // =================
     const CD = DT.cuaderno;
@@ -568,7 +1061,7 @@
         });
       escena({
         id: 'cuaderno',
-        t: `${CD.totales.total} intentos en 29 horas. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
+        t: `${CD.totales.total} intentos en 40 horas. ${CD.totales.porPapel.tirado.total} acabaron en la basura.`,
         p: 'Este es el cuaderno: cada curva es una red aprendiendo de verdad, o un tramo de ella. Toca una y verás qué probamos y su registro.',
         ley: [
           ['', 'llegó a la obra'],
@@ -1026,7 +1519,7 @@
                 [`Sin ${num(US)}`, O1.sin_sobrantes_ercl],
                 [`Sin el ${num(Q.uno + 1)}`, O1.sin_uno_ercl],
               ].map(([n, f]) => [n, v2(f.parecido), v2(f.peor), num(f.se_leen), num(f.en_blanco)]),
-            )}<p>Para «ercel» usa ${num(Q.cuantos)} de sus ${num(Q.cuantos + Q.deOtras)} números; los otros ${num(Q.deOtras)} son de otras letras, de signos y del símbolo. Los ${num(US)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. «Estropear» es dejar el parecido por debajo de 0,74; ahí se apagaron uno a uno, con cuatro sorteos por letra. Dos de esos ${Q.duelen}, el 2.024 y el 6.248, están también entre los ${num(US)}. Son de una misma neurona: quitar uno solo la estropea; con los dos fuera a la vez, y los demás, sigue escribiendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}. Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que solo diríamos «sin este número no escribe nada» si pasaba en 99 de cada 100. Pasó en 97, así que no lo decimos. Decimos que sin él no sale «ercel», que son ${O1.sin_uno_ercl.en_blanco} de ${O1.sin_uno_ercl.de}; eso lo acotamos después de ver el resultado.</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula. Cuando se enciende le resta luz y le cambia los otros quince números. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz, y lo que nace se apaga. Se fue haciendo poco a poco: en la vuelta 3.000, cuando aún escribía mal (0,64), quitarlo casi no cambiaba nada (0,62); en la 8.000 ya salían en blanco 22 de 32. Esto y las otras dos redes se midieron con E, R, C y L mayúsculas.</p><p>Quitando la neurona entera, con su freno, ninguna se queda en blanco, pero escribe mal: el parecido es 0,63 y se reconocen 206 de 256. Las otras dos redes, sin la suya, siguen escribiendo: 0,80 y 0,77.</p>${tabla(
+            )}<p>Para «ercel» usa ${num(Q.cuantos)} de sus ${num(Q.cuantos + Q.deOtras)} números; los otros ${num(Q.deOtras)} son de otras letras, de signos y del símbolo. Los ${num(US)} los buscamos quitándolos por tandas y quedándonos con la tanda si las cuatro letras seguían saliendo. «Estropear» es dejar el parecido por debajo de 0,74; ahí se apagaron uno a uno, con cuatro sorteos por letra. Dos de esos ${Q.duelen}, el 2.024 y el 6.248, están también entre los ${num(US)}. Son de una misma neurona: quitar uno solo la estropea; con los dos fuera a la vez, y los demás, sigue escribiendo. Apagando la misma cantidad al azar, ${O1.al_azar.sorteos} sorteos, el parecido se queda en ${v2(O1.al_azar.parecido)}: ninguno escribe.</p><h4>Ya se había visto</h4><p>Que un solo número tumbe una red entera se había contado en modelos de lenguaje: «The Super Weight in Large Language Models» (Apple, 2024, arXiv 2411.07191). Lo que añadimos es el porqué en este caso: qué neurona es, qué frena, en qué momento del entrenamiento apareció y que otras dos redes, desde cero, inventaron la suya.</p><h4>Con las 36 formas</h4><p>Con todos, se reconocen ${num(O1.entera_36.se_leen)} de ${num(O1.entera_36.de)}.  Sin el ${num(Q.uno + 1)}, ${num(O1.sin_uno_36.en_blanco)} se quedan en blanco y en las otras ${O1.sin_uno_36.de - O1.sin_uno_36.en_blanco} queda alguna célula suelta. Antes de medir escribimos que solo diríamos «sin este número no escribe nada» si pasaba en 99 de cada 100. Pasó en 97, así que no lo decimos. Decimos que sin él no sale «ercel», que son ${O1.sin_uno_ercl.en_blanco} de ${O1.sin_uno_ercl.de}; eso lo acotamos después de ver el resultado.</p><h4>El freno</h4><p>Ese número es el umbral de una de sus 128 neuronas. Lo que más escucha es la luz de su propia célula. Cuando se enciende le resta luz y le cambia los otros quince números. El umbral la calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz, y lo que nace se apaga. Se fue haciendo poco a poco: en la vuelta 3.000, cuando aún escribía mal (0,64), quitarlo casi no cambiaba nada (0,62); en la 8.000 ya salían en blanco 22 de 32. Esto y las otras dos redes se midieron con E, R, C y L mayúsculas.</p><p>Quitando la neurona entera, con su freno, ninguna se queda en blanco, pero escribe mal: el parecido es 0,63 y se reconocen 206 de 256. Las otras dos redes, sin la suya, siguen escribiendo: 0,80 y 0,77.</p>${tabla(
               [
                 'Red',
                 'Neurona',
@@ -1221,8 +1714,8 @@
         dd = (x) =>
           x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
         NO4 = {
-          nada: ['Solo practicó', 'crecer'],
-          cura: ['Practicó crecer', 'y curarse'],
+          nada: ['Solo crecer,', 'sin dormirse'],
+          cura: ['Crecer y curarse,', 'sin dormirse'],
           todo: ['Crecer, curarse', 'y dormirse'],
         },
         qu = (k) => Q4[{ todo: 0, cura: 1, 'nada-duerme': 2, nada: 3 }[k]];
@@ -1230,7 +1723,9 @@
         ia: 'crece',
         id: 'rota',
         t: 'Romperla le enseñó a curarse. Dormirse la hace durar.',
-        p: `La rompimos mientras aprendía: de cada 100 células arrancadas repone ${num(qu('todo').repuesto * 100)}. Pero con el tiempo se ensuciaba. Ahora, al acabar, cada célula se duerme. Las arrancadas lo notan solas y despiertan a sus vecinas.`,
+        p: !ancha()
+          ? `La rompimos mientras aprendía, y al acabar cada célula se duerme. Así se la reconoce ${num((100 * qu('todo').seLee) / qu('todo').casos)} de cada 100 veces tras una herida. A la que solo practicó crecer, aunque se duerma, ${num((100 * qu('nada-duerme').seLee) / qu('nada-duerme').casos)}.`
+          : `La rompimos mientras aprendía: de cada 100 células arrancadas repone ${num(qu('todo').repuesto * 100)}. Pero con el tiempo se ensuciaba. Ahora, al acabar, cada célula se duerme. Las arrancadas lo notan solas y despiertan a sus vecinas. Así se la reconoce ${num((100 * qu('todo').seLee) / qu('todo').casos)} de cada 100 veces; a la que solo practicó crecer, aunque también se duerma, ${num((100 * qu('nada-duerme').seLee) / qu('nada-duerme').casos)}.`,
         forma(z, st) {
           const f = V3.length,
             co = V3[0].pasos.length,
@@ -1272,7 +1767,14 @@
             s += z.grande
               ? txt(z.x0, y + st.s * 20 - 22, a, { c: 'g' }) +
                 txt(z.x0, y + st.s * 20 + 1, b, { c: 'g' }) +
-                txt(z.x0, y + st.s * 20 + 25, `al final, ${dd(q.parecido2000)}`)
+                txt(z.x0, y + st.s * 20 + 25, `al final, ${dd(q.parecido2000)}`) +
+                (st.H > 124
+                  ? txt(
+                      z.x0,
+                      y + st.s * 20 + 46,
+                      `se la reconoce ${num((100 * q.seLee) / q.casos)} de cada 100`,
+                    )
+                  : '')
               : txt(z.x0, y + 9, `${a} ${b}: al final, ${dd(q.parecido2000)}`, { c: 'n' });
           });
           return s;
@@ -1350,18 +1852,18 @@
           [
             'Aprendió',
             ancha()
-              ? `probando, ${esc(C.cifras[0].v)} cuerpos a la vez. Sin ejemplos: con premios por avanzar, ir derecha y levantar los pies. Al final, imitándose a sí misma con menos pistas`
-              : `probando, sin ejemplos: ${esc(C.cifras[0].v)} cuerpos a la vez y premios por avanzar derecha`,
+              ? `probando, ${esc(C.cifras[0].v)} cuerpos a la vez. Sin ejemplos de nadie: con premios por avanzar, ir derecha y levantar los pies, y al final imitándose a sí misma. La del suelo roto, por el camino, copió además a una fórmula, y siguió sola hasta pasarla en bloques y piedras`
+              : `probando, sin ejemplos: ${esc(C.cifras[0].v)} cuerpos a la vez. La del suelo roto, por el camino, copió a una fórmula`,
           ],
           [
             'Costó',
-            `${coste(C.coste)} con dos a cuatro núcleos, sin tarjeta gráfica; la de varios centros, 28 más. Pesa ${num(C.coste.kb)} kB`,
+            `${coste(C.coste)} con dos a cuatro núcleos, sin tarjeta gráfica; la de varios centros, 28 más, y la del suelo roto, otras 3 horas. Pesa ${num(C.coste.kb)} kB`,
           ],
           [
             'Le dimos hecho',
             ancha()
-              ? 'hacia dónde está la luz, que solo lo sabe el centro, una postura de reposo y un imán que engancha las patas'
-              : 'dónde está la luz, solo al centro; una postura de reposo y un imán que engancha las patas',
+              ? 'hacia dónde está la luz, que solo lo sabe el centro, una postura de reposo, un imán que engancha las patas y que sus piezas no choquen entre ellas'
+              : 'dónde está la luz, solo al centro; una postura de reposo, un imán para las patas y no chocar',
           ],
         ],
         col: (q, g) => {
@@ -1435,7 +1937,7 @@
           },
           ejes(z, st) {
             let s = '';
-            for (let m = 0; m <= 12; m += z.grande ? 1 : 2)
+            for (let m = 0; m <= 12; m += z.grande ? (z.x1 - z.x0 > 860 ? 1 : 3) : 2)
               s +=
                 raya(st.X(m), z.y0 + 6, st.X(m), z.y1 + 4) +
                 txt(st.X(m), z.y1 + 24, m ? `${m} m` : '0', { a: 'middle' });
@@ -1959,7 +2461,12 @@
             const D = (st.D ??= nuestros);
             st.bl = z.grande || fijo || D.t < 60;
             const L = z.grande
-                ? [innerWidth * 0.47, 100, innerWidth - 88, innerHeight - 100]
+                ? [
+                    innerWidth * 0.47,
+                    100,
+                    innerWidth - 88,
+                    innerWidth <= 1000 ? Math.min(innerHeight - 100, z.y1 + 16) : innerHeight - 100,
+                  ]
                 : [z.x0, z.y0, z.x1, z.y1],
               W = L[2] - L[0],
               H = L[3] - L[1],
@@ -2222,6 +2729,258 @@
                   ]),
               ) +
                 `<p>${esc(C.condicionesMontaje || '')} La distancia se mide desde el punto más cercano de la pata, sea la cadera o el pie.</p>`,
+            ),
+        });
+      }
+      // la red y la fórmula, por el mismo suelo roto
+      const TE = C.terreno;
+      if (TE) {
+        const lee = (TE.memo ??= (s) => {
+            const l = [];
+            for (let i = 0; i < s.length; i += 2) {
+              const v = parseInt(s.substr(i, 2), 36);
+              l.push([(v >= 648 ? v - 648 : v) * 0.05, v >= 648]);
+            }
+            return l;
+          }),
+          TQ = [
+            ['regla', 'La fórmula', 'sin'],
+            ['red', 'La red', 'con'],
+            ['ayer', 'La red de antes', 'suave'],
+          ],
+          cruza = (q) => q[1] && q[0] >= TE.meta,
+          cuantos = (l) => l.filter(cruza).length,
+          signos = (x, y) => {
+            let p = 0,
+              q = 0;
+            x.forEach((v, i) => {
+              const a = cruza(v),
+                b = cruza(y[i]);
+              if (a && !b) p++;
+              if (b && !a) q++;
+            });
+            const n = p + q;
+            let t = 1,
+              s = 1;
+            for (let i = 0; i < Math.min(p, q); i++) {
+              t *= (n - i) / (i + 1);
+              s += t;
+            }
+            return Math.abs(p - q) >= 20 && s * Math.pow(0.5, n - 1) < 0.05;
+          },
+          cel = (c, u, q, f) => lee(TE.clases[c].u[u][f ?? R.st?.f ?? 3][q]),
+          PA = ['Sin perder patas', 'Pierde una pata', 'Pierde dos patas', 'Se queda en tres'],
+          CON = ['', 'Con una pata menos, ', 'Con dos patas menos, ', 'En tres patas, '],
+          cm = (x) => num(Math.round(x * 100)),
+          QUE = [
+            (u) => `escalones de hasta ${cm(0.42 * u)} cm`,
+            (u) => `grietas de ${cm(0.12 + 0.42 * u)} cm`,
+            (u) =>
+              `piedras de hasta ${cm(0.44 * u)} cm${ancha() ? ', a veces unas sobre otras' : ', apiladas'}`,
+            (u) =>
+              `grietas de hasta ${cm(0.1 + 0.28 * u)} cm${ancha() ? `, y bloques y piedras de hasta ${cm(0.32 * u)}` : ' y bloques'}`,
+          ],
+          dur = (st) => TE.durezas[st.u],
+          // las dos preguntas que se escribieron antes de medir, con su regla
+          DUE = () => {
+            const quien = (d) =>
+                d.quien === 'red'
+                  ? 'Gana la red'
+                  : d.quien === 'regla'
+                    ? 'Gana la fórmula'
+                    : 'Sin ganador, por la regla de abajo',
+              fila = (t, d, q) => [`${t} (${num(d.de)} cuerpos)`, num(d.red), num(d.regla), q];
+            return `<h4>Las dos preguntas, escritas antes de medir</h4>${tabla(['Cuántos cruzan', 'La red', 'La fórmula', 'Resultado'], [fila('Todo a la vez, dureza 0,6, con todas las patas', TE.uno, quien(TE.uno)), fila('Bloques y piedras, dureza 0,6, en tres patas', TE.dos, quien(TE.dos)), fila('De esos, con las tres rodeando el cuerpo', TE.rodean, ''), fila('De esos, con las tres a un lado', TE.lado, '')])}<p>En tres patas, ${num(TE.dos.sola)} cuerpos los cruza solo la red, y ${num(TE.dos.solaOtra)}, solo la fórmula. Llegan a los 6 metros, aunque sea a rastras, ${num(TE.dos.llegaRed)} y ${num(TE.dos.llegaRegla)}.</p><p>${esc(TE.preguntas)}</p><h4>La carrera de la película</h4><p>${esc(TE.pelicula)}</p><h4>En llano</h4>${tabla(
+              ['Cruzan, de ' + TE.casos, 'La red', 'La fórmula', 'La red de antes'],
+              PA.map((p, f) => [p, ...TE.llano[f].map((v) => num(v))]),
+            )}`;
+          },
+          pone = (st) => {
+            const la = cel(st.c, st.u, 'regla', st.f),
+              lb = cel(st.c, st.u, 'red', st.f),
+              a = cuantos(la),
+              b = cuantos(lb),
+              n = TE.casos,
+              d = signos(la, lb) ? b - a : 0;
+            const con = CON[st.f],
+              may = (x) => (con ? con + x[0].toLowerCase() + x.slice(1) : x);
+            tit(
+              'roto',
+              !d
+                ? may(`Sin ganador claro: la fórmula cruza ${num(a)} de ${n}; la red, ${num(b)}.`)
+                : d > 0
+                  ? may(`La red cruza ${num(b)} de ${n}. La fórmula, ${a ? num(a) : 'ninguno'}.`)
+                  : may(`Aquí gana la fórmula: ${num(a)} de ${n}. La red, ${num(b)}.`),
+            );
+            const o = document.querySelector('#r-roto output');
+            if (o) o.textContent = QUE[st.c](dur(st));
+            const s = document.querySelector('#r-roto .rango span');
+            if (s) s.textContent = '';
+          };
+        const c0 = TE.clases.findIndex((q) => q.id === 'bloques'),
+          u0 = TE.durezas.indexOf(TE.principal);
+        escena({
+          ia: 'cuerpo',
+          id: 'roto',
+          t: 'Por suelo roto',
+          p: ancha() ? TE.texto : TE.texto_m,
+          mandos: [
+            {
+              boton: TE.clases[c0].nombre,
+              pon: (st, b) => {
+                st.c = (st.c + 1) % TE.clases.length;
+                b.textContent = TE.clases[st.c].nombre;
+                pone(st);
+                R.tE = 0.6;
+                R.forma(0.8);
+              },
+            },
+            {
+              boton: PA[3],
+              pon: (st, b) => {
+                st.f = ((st.f ?? 3) + 1) % 4;
+                b.textContent = PA[st.f];
+                pone(st);
+                R.tE = 0.6;
+                R.forma(0.8);
+              },
+            },
+            {
+              rango: 'Dureza',
+              min: 0,
+              max: TE.durezas.length - 1,
+              paso: 1,
+              valor: u0,
+              lee: (v) => QUE[R.st?.c ?? c0](TE.durezas[v]),
+              pon: (v, st) => {
+                st.u = v;
+                st.c ??= c0;
+                st.f ??= 3;
+                pone(st);
+                R.tE = 0.6;
+                R.forma(0.6);
+              },
+            },
+          ],
+          entra(st) {
+            st.c ??= c0;
+            st.f ??= 3;
+            st.u ??= u0;
+            pone(st);
+          },
+          forma(z, st) {
+            st.c ??= c0;
+            st.f ??= 3;
+            st.u ??= u0;
+            const NQ = (st.q = z.grande ? TQ : TQ.slice(0, 2)),
+              iz = z.grande ? 230 : 0,
+              hu = z.grande ? 14 : 24,
+              H = (z.y1 - z.y0) / NQ.length,
+              M = (st.M = 24);
+            st.X = (m) => z.x0 + iz + ((z.x1 - z.x0 - iz - 6) * m) / M;
+            st.e = (z.x1 - z.x0 - iz) / M;
+            st.H = H;
+            st.l = NQ.map((q) => cel(st.c, st.u, q[0], st.f));
+            st.y = NQ.map((_, b) => z.y0 + H * (b + 1) - Math.min(26, H * 0.24));
+            st.al = H - Math.min(26, H * 0.24) - hu - 6;
+            let i = 0;
+            NQ.forEach((q, b) =>
+              st.l[b].forEach((v, k) =>
+                pon(
+                  i++,
+                  st.X(0),
+                  st.y[b] - 5 - ((((k * 61) % TE.casos) + 0.5) / TE.casos) * st.al,
+                  z.grande ? 3 : 2.1,
+                  q[2],
+                  1,
+                  cruza(v) ? 1 : 0,
+                ),
+              ),
+            );
+            this.vive(R.tE, z, st);
+            return i;
+          },
+          vive(t, z, st) {
+            if (!st.l) return;
+            const s = lim((t - 1.5) / 6, 0, 1);
+            let i = 0;
+            for (const l of st.l) for (const v of l) R.M.x[i++] = st.X(lim(v[0] * s, 0, st.M));
+          },
+          ejes(z, st) {
+            if (!st.X) return '';
+            let s = '';
+            const NQ = st.q,
+              P = TE.clases[st.c].perfil[st.u],
+              n = P.length / 2,
+              al = st.e;
+            s +=
+              `<line class="b" x1="${st.X(TE.meta)}" x2="${st.X(TE.meta)}" y1="${z.y0 + (z.grande ? 16 : 2)}" y2="${z.y1}" stroke-dasharray="3 6"/>` +
+              (z.grande ? txt(st.X(TE.meta) + 7, z.y0 + 24, 'cruzado', { c: 'p' }) : '');
+            NQ.forEach((q, b) => {
+              const y = st.y[b];
+              let d = '';
+              for (let i = 0; i < n; i++)
+                d +=
+                  (i ? 'L' : 'M') +
+                  st.X((i / (n - 1)) * st.M).toFixed(1) +
+                  ' ' +
+                  (y - (parseInt(P.substr(i * 2, 2), 36) - 648) * 0.01 * al).toFixed(1);
+              s += `<path d="${d}" fill="none" stroke="rgba(129,214,243,.5)" stroke-width="1"/>`;
+              const k = cuantos(st.l[b]);
+              s += z.grande
+                ? txt(z.x0, y - st.al * 0.5 - 2, q[1], { c: 'g' }) +
+                  txt(z.x0, y - st.al * 0.5 + 20, `cruza ${num(k)} de ${TE.casos}`)
+                : txt(z.x0, y - st.al - 12, `${q[1]}: ${num(k)} de ${TE.casos}`);
+            });
+            for (let m = 0; m <= st.M; m += z.grande && z.x1 - z.x0 > 860 ? 2 : 6)
+              s += txt(
+                st.X(m),
+                z.y1 + 20,
+                m ? `${m} m${m === TE.meta && !z.grande ? ', cruza' : ''}` : '0',
+                { a: m === st.M ? 'end' : 'middle' },
+              );
+            return s;
+          },
+          dice(i, st) {
+            const b = Math.floor(i / TE.casos),
+              v = st.l?.[b]?.[i % TE.casos];
+            return v
+              ? `${TQ[b][1]}, cuerpo ${(i % TE.casos) + 1}<br><b>${num(v[0], 1)} m</b> en quince segundos${(st.f ?? 3) ? ' desde que pierde la última pata' : ''}${v[1] ? '' : ', y no siempre de pie'}`
+              : '';
+          },
+          pie: ancha() ? TE.pie : TE.pie_m,
+          tabla: () =>
+            ficha(
+              { ...C, aprendio: { ...C.aprendio, texto: TE.aprendio }, coste: TE.coste },
+              `<h4>${esc(TE.pregunta)}</h4><p>${esc(TE.condiciones)}</p>${DUE()}${TE.clases
+                .map((q, c) =>
+                  [0, 1, 2, 3]
+                    .map(
+                      (f) =>
+                        `<h4>${q.nombre}. ${PA[f]}</h4>${tabla(
+                          [
+                            'Cruzan, de ' + TE.casos,
+                            'La red',
+                            'La fórmula',
+                            'La red de antes',
+                            'La fórmula de antes',
+                            'La red, muda',
+                          ],
+                          TE.durezas.map((u, k) => {
+                            const v = q.u[k][f];
+                            return [
+                              QUE[c](u),
+                              ...['red', 'regla'].map((w) => num(cuantos(cel(c, k, w, f)))),
+                              num(cuantos(cel(c, k, 'ayer', f))),
+                              num(v.n.vieja),
+                              num(v.n.muda),
+                            ];
+                          }),
+                        )}`,
+                    )
+                    .join(''),
+                )
+                .join('')}${TE.notas.map((x) => `<p>${esc(x)}</p>`).join('')}`,
             ),
         });
       }
@@ -2677,8 +3436,10 @@
         escena({
           ia: 'dibujo',
           id: 'antes',
-          t: `A la primera se entendían ${num(MJ.juezAntes, 0)} de cada 100. Ahora, ${num(MJ.juezAhora, 0)}.`,
-          p: `Practicó con premio: terminaba 16 veces el mismo comienzo, otras redes ponían nota y aprendía de lo mejor y de lo peor. Aquí, un solo intento. En oscuro, lo que se le da; en color, lo que pone ella.`,
+          t: `A la primera se entendían ${num((100 * MJ.nombres.antes[0]) / MJ.nombres.antes[1])} de cada 100. Ahora, ${num((100 * MJ.nombres.ahora[0]) / MJ.nombres.ahora[1])}.`,
+          p: ancha()
+            ? `Lo dicen revisores de IA que ponen nombre a ciegas, entre 256 cosas. Practicó con premio: terminaba 16 veces el mismo comienzo, otras redes ponían nota y aprendía de lo mejor y de lo peor. En oscuro, lo que se le da; en color, lo que pone ella.`
+            : `Lo dicen revisores de IA, a ciegas, entre 256 cosas. Terminaba 16 veces cada comienzo, otras redes ponían nota y aprendía de lo mejor y lo peor. En color, lo que pone ella.`,
           mandos: [
             {
               quita: ['La red de ahora', 'La red de antes'],
@@ -2700,7 +3461,7 @@
           forma(z, st) {
             const g = z.grande,
               l = MJ.dibujos.slice(0, g ? cu : 8),
-              co = g ? 11 : 4,
+              co = g ? (z.x1 - z.x0 < 860 ? 8 : 11) : 4,
               W = (z.x1 - z.x0) / co,
               H = (z.y1 - z.y0 + (g ? 24 : 0)) / Math.ceil(l.length / co),
               ro = g ? 20 : 15,
@@ -2754,8 +3515,148 @@
               : '';
           },
           pie: ancha()
-            ? `Se ven ${cu} de los ${num(MJ.casos)} comienzos de la prueba, sacados a suerte. Revisores de IA, del mismo tipo que los que la guiaron y sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Lo de entenderse lo dice un juez de fotos, otra IA, con ${num(MJ.juezCasos)} comienzos apartados antes. Otros revisores, poniendo nombres a ciegas en 94 cosas, dicen de 48 a 76. Lo que empeora: dibuja menos variado, y ${MJ.bajan} cosas de ${MJ.cosas} pierden un dibujo de cuatro.`
-            : `Sacados a suerte. Lo de entenderse lo dice un juez de fotos, otra IA; revisores de IA, poniendo nombres a ciegas en 94 cosas, dicen de 48 a 76. Lo que empeora: dibuja menos variado.`,
+            ? `Se ven ${cu} de los ${num(MJ.casos)} comienzos de la prueba, sacados a suerte. Revisores de IA, del mismo tipo que los que la guiaron y sin saber cuál es cuál, eligen la de ahora ${num(MJ.votos[0])} veces de ${num(MJ.votos[1])}. Un juez de fotos, otra IA que pone notas más altas, dice de ${num(MJ.juezAntes, 0)} a ${num(MJ.juezAhora, 0)}. Lo que costó: ${MJ.bajan} cosas de ${MJ.cosas} se entienden menos y, sobre todo, se repetía. Con premio también por variar, ha recuperado casi dos tercios de lo perdido con un intento, y un tercio eligiendo entre 48.`
+            : `Sacados a suerte. Un juez de fotos, que pone notas más altas, dice de ${num(MJ.juezAntes, 0)} a ${num(MJ.juezAhora, 0)}. Se repetía. Con premio también por variar, ha recuperado casi dos tercios de lo perdido con un intento, y un tercio entre 48.`,
+          tabla: tabI,
+        });
+      }
+      // el mismo encargo doce veces: la que se repetía y la de ahora, que también cobra por variar
+      if (MJ?.repite?.length) {
+        const RP = MJ.repite,
+          cR = () => (ancha() ? 12 : 6),
+          fR = () => (ancha() && innerHeight >= 760 ? 4 : 3),
+          cambiaR = (st, v) => {
+            st.s = v;
+            R.forma();
+            const b = st.b;
+            if (b) {
+              b.setAttribute('aria-checked', !!v);
+              b.lastChild.textContent = v ? 'La que se repetía' : 'La red de ahora';
+            }
+          },
+          cienR = (l) => num((100 * l[0]) / l[1]),
+          VR = MJ.variedad,
+          luces = (T, n) => {
+            const S = [];
+            let L = 0;
+            for (const t of T) {
+              if (t.length < 4) {
+                S.push([t[0], t[1], t[0], t[1], 2]);
+                L += 2;
+                continue;
+              }
+              for (let q = 2; q < t.length; q += 2) {
+                const l = Math.max(0.5, Math.hypot(t[q] - t[q - 2], t[q + 1] - t[q - 1]));
+                S.push([t[q - 2], t[q - 1], t[q], t[q + 1], l]);
+                L += l;
+              }
+            }
+            const P = [];
+            let k = 0,
+              a = 0;
+            for (let i = 0; i < n; i++) {
+              const d = ((i + 0.5) * L) / n;
+              while (k < S.length - 1 && a + S[k][4] < d) a += S[k++][4];
+              const s = S[k],
+                u = lim((d - a) / s[4], 0, 1);
+              P.push([s[0] + (s[2] - s[0]) * u, s[1] + (s[3] - s[1]) * u]);
+            }
+            return P;
+          };
+        escena({
+          ia: 'dibujo',
+          id: 'repite',
+          t: 'Repetía casi el mismo dibujo. Ahora varía más.',
+          p: ancha()
+            ? 'El mismo comienzo, doce veces, con un solo intento. Al practicar con premio aprendió a repetir lo que funcionaba. Entonces le dimos premio también por no parecerse a sus otros intentos.'
+            : 'El mismo comienzo, seis veces, con un solo intento. Al practicar con premio, repetía lo que funcionaba. Ahora cobra también por no parecerse a sus otros intentos.',
+          mandos: [
+            {
+              quita: ['La red de ahora', 'La que se repetía'],
+              pon: (v, st) => {
+                st.mano = 1;
+                cambiaR(st, v ? 1 : 0);
+              },
+            },
+            {
+              boton: fR() === 4 ? 'Otras cuatro' : 'Otras tres',
+              pon: (st) => {
+                st.mano = 1;
+                st.k = ((st.k || 0) + fR()) % RP.length;
+                R.forma(1.1);
+              },
+            },
+          ],
+          entra(st) {
+            st.b = this.mandos[0].b;
+            st.q = this.mandos[1].b;
+            st.mano = 0;
+            st.k ??= 0;
+            cambiaR(st, 1);
+          },
+          vive(t, z, st) {
+            if (!st.mano && st.s && t > 3.8) cambiaR(st, 0);
+          },
+          forma(z, st) {
+            const g = z.grande,
+              n = fR(),
+              l = ((st.k ??= 0), Array.from({ length: n }, (_, i) => RP[(st.k + i) % RP.length])),
+              co = cR(),
+              iz = g ? 118 : 0,
+              W = (z.x1 - z.x0 - iz) / co,
+              H = (z.y1 - z.y0 + (g ? 20 : 0)) / n,
+              ro = g ? 0 : 15,
+              la = Math.min(W * 0.8, H - ro - (g ? 12 : 5)),
+              nb = g ? 34 : 26,
+              na = g ? 78 : 58,
+              r = g ? 1.4 : 1.1;
+            if (st.q) st.q.textContent = n === 4 ? 'Otras cuatro' : 'Otras tres';
+            st.s ??= 0;
+            st.n = nb + na;
+            st.co = co;
+            st.l = [];
+            let i = 0;
+            l.forEach((d, f) => {
+              const cy = z.y0 + H * f + (H + ro) / 2;
+              st.l.push([z.x0, g ? cy + 4 : z.y0 + H * f + 10, d]);
+              (st.s ? d.a : d.n).slice(0, co).forEach((T, k) => {
+                const xs = [],
+                  ys = [];
+                for (const q of [d.d, T])
+                  for (const t of q)
+                    for (let j = 0; j < t.length; j += 2) {
+                      xs.push(t[j]);
+                      ys.push(t[j + 1]);
+                    }
+                const x0 = Math.min(...xs),
+                  x1 = Math.max(...xs),
+                  y0 = Math.min(...ys),
+                  y1 = Math.max(...ys),
+                  e = la / Math.max(x1 - x0, y1 - y0, 1),
+                  cx = z.x0 + iz + W * (k + 0.5),
+                  X = (x) => cx + (x - (x0 + x1) / 2) * e,
+                  Y = (y) => cy + (y - (y0 + y1) / 2) * e;
+                for (const [x, y] of luces(d.d, nb)) pon(i++, X(x), Y(y), r, 'hielo');
+                for (const [x, y] of luces(T, na))
+                  pon(i++, X(x), Y(y), r * 1.1, st.s ? 'sin' : 'con');
+              });
+            });
+            return i;
+          },
+          ejes(z, st) {
+            return st.l
+              .map(([x, y, d]) => txt(x, y, esc(d.c), { c: z.grande ? '' : 'p' }))
+              .join('');
+          },
+          dice(i, st) {
+            const d = st.l[Math.floor(i / st.n / st.co)]?.[2];
+            return d
+              ? `${esc(d.c[0].toUpperCase() + d.c.slice(1))}. Diferencia entre 16 intentos: ${num(d.v[0], 2)} la que se repetía, <b>${num(d.v[1], 2)}</b> la de ahora.`
+              : '';
+          },
+          pie: ancha()
+            ? `La bicicleta la ponemos nosotros; las demás salen a suerte. De 0, el mismo dibujo, a 1, nada en común: de ${num(VR.repetia[0], 2)} a ${num(VR.nueva[0], 2)} de media en 256 cosas; dibujos de personas, sin partir del mismo comienzo, ${num(VR.personas[0], 2)}. Eligiendo entre 48 varía menos, y ahí ha subido poco: de ${num(MJ.variedad48.repetia, 2)} a ${num(MJ.variedad48.nueva, 2)}. Se entiende igual: ${cienR(MJ.nombres.repetia)} y ${cienR(MJ.nombres.ahora)} de cada 100 con un intento, ${cienR(MJ.nombres.repetia48)} y ${cienR(MJ.nombres.ahora48)} entre 48. Con un intento, revisores de IA prefieren por poco la que se repetía, ${num(MJ.gusta[0])} veces de ${num(MJ.gusta[1])}.`
+            : `De 0, el mismo dibujo, a 1, nada en común: de ${num(VR.repetia[0], 2)} a ${num(VR.nueva[0], 2)}; eligiendo entre 48, solo de ${num(MJ.variedad48.repetia, 2)} a ${num(MJ.variedad48.nueva, 2)}. Se entiende igual, pero con un intento revisores de IA prefieren por poco la que se repetía.`,
           tabla: tabI,
         });
       }
@@ -2768,7 +3669,7 @@
           NO = GO.nombres,
           de100 = (l) => num(Math.round((100 * l[0]) / l[1])),
           bajaG = () => ancha() && innerHeight < 760 && innerWidth >= 1100,
-          cuan = () => (bajaG() ? 3 : ancha() ? 8 : 4),
+          cuan = () => (bajaG() ? 3 : ancha() && innerWidth >= 1000 ? 8 : 4),
           mil = (x) => num(x / 1e6, x < 1e7 ? 1 : 0),
           ent = (j) => num(Math.round((100 * j[0]) / GO.casos)),
           LG = ancha()
@@ -2813,10 +3714,10 @@
         escena({
           ia: 'dibujo',
           id: 'google',
-          t: 'Con un intento, empata con la de Google. Eligiendo entre 48, gana.',
+          t: 'Dibujando, empata con la de Google. Eligiendo, gana.',
           p: ancha()
-            ? `sketch-rnn, de Google, también termina dibujos: son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra es una sola, de ${mil(GO.numerosNuestros)}. Antes de practicar con premio, con un intento perdía: ${de100(NO.antes.nuestra)} a ${de100(NO.antes.suya)}.`
-            : `sketch-rnn son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra, una sola de ${mil(GO.numerosNuestros)}. Sin practicar con premio perdía: ${de100(NO.antes.nuestra)} a ${de100(NO.antes.suya)}.`,
+            ? `sketch-rnn, de Google, también termina dibujos: son ${num(GO.redesSuyas)} redes, una por cosa, y ${mil(GO.numerosSuyos)} millones de números. La nuestra es una sola, de ${mil(GO.numerosNuestros)}. Con un intento, empatan. Con 48, gana porque sabe cuál vale. La de Google, eligiendo a su manera, no mejora; si la nuestra elige también por ella, vuelven a empatar.`
+            : `Lo dicen revisores de IA. La suya son ${mil(GO.numerosSuyos)} millones de números; la nuestra, ${mil(GO.numerosNuestros)}. Gana porque sabe elegir: si elige por las dos, empatan.`,
           mandos: [
             {
               quita: LG,
@@ -2925,7 +3826,7 @@
           },
           pie: ancha()
             ? `Sacados a suerte de ${num(GO.casos)} comienzos de personas. Cuántos se entienden lo dicen revisores de IA que les ponen nombre sin saber de quién son. Un juez de fotos nos pone mejor, ${ent(J.nuestra1)} a ${ent(J.suya1)} y ${ent(J.nuestra48)} a ${ent(J.suya48)}, pero aprendió de la misma colección de dibujos que el que daba el premio. sketch-rnn es de 2017.`
-            : `Sacados a suerte de ${num(GO.casos)}. Los nombran revisores de IA sin saber de quién son. Un juez de fotos nos pone mejor, ${ent(J.nuestra1)} a ${ent(J.suya1)}, pero se parece al que daba el premio.`,
+            : `Sacados a suerte de ${num(GO.casos)}. No saben de quién es cada uno. Un juez de fotos nos pone mejor, con un intento ${ent(J.nuestra1)} a ${ent(J.suya1)}, pero se parece al del premio.`,
           tabla() {
             const s = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), 1),
               D = GO.dif,
@@ -2943,20 +3844,20 @@
               ],
               N = GO.notas,
               no = (t, k) => [t, num(N[k].media, 2), num(N[k].flojos, 1) + ' %'];
-            return `<h3>Contra sketch-rnn, de Google</h3><p>Las ${num(GO.cosas)} cosas que tienen las dos, ${num(GO.casos)} dibujos de personas que la nuestra no había visto. Se enseña la primera cuarta parte del trazo y se dice qué es. Las reglas se escribieron antes de medir. De cada cosa se usó la red de Google que menos se equivocaba, con la temperatura y la forma de elegir que mejor le iban.</p><h4>A ciegas: qué es cada dibujo</h4>${tabla(
+            return `<h3>Contra sketch-rnn, de Google</h3><p>Las ${num(GO.cosas)} cosas que tienen las dos, ${num(GO.casos)} dibujos de personas que la nuestra no había visto. Se enseña la primera cuarta parte del trazo y se dice qué es. Las reglas se escribieron antes de medir. De cada cosa se usó la red de Google que menos se equivocaba, con la temperatura que mejor le iba y, de sus formas de elegir, la mejor.</p><h4>A ciegas: qué es cada dibujo</h4>${tabla(
               ['Se entienden, de cada 100', 'La nuestra', 'sketch-rnn', 'Diferencia'],
               [
                 ['Un intento', 'uno'],
-                ['Un intento, otros dibujos', 'otros'],
-                ['Eligiendo entre 48', 'entre48'],
-                ['La nuestra de antes, un intento', 'antes'],
+                ['Eligiendo entre 48, cada una con su nota', 'entre48'],
+                ['Eligiendo entre 48, la nuestra en las dos', 'mismo'],
+                ['La nuestra antes de practicar con premio, un intento', 'antes'],
               ].map(([t, k]) => [
                 t,
                 num((100 * NO[k].nuestra[0]) / NO[k].nuestra[1], 1),
                 num((100 * NO[k].suya[0]) / NO[k].suya[1], 1),
                 `${s(NO[k].dif[0])}<br><small>entre ${s(NO[k].dif[1])} y ${s(NO[k].dif[2])}</small>`,
               ]),
-            )}<p>Veinte revisores de IA, cuatro en la prueba de 48 y ocho en cada una de las otras dos, vieron los dibujos mezclados, sin saber de quién era cada uno, y dijeron qué era cada cosa entre las 256. No se les preguntó cuál preferían. Son ${num(NO.uno.nuestra[1])} dibujos de cada red en la primera fila y ${num(NO.entre48.nuestra[1])} en las demás. Con un intento, es un empate. Terminados por personas, entienden ${de100(NO.persona)}. Esta prueba la hicimos después que las otras, porque dudábamos del juez de fotos.</p><h4>Cuántos reconoce el juez de fotos, de cada 100</h4>${tabla(['', 'La nuestra', 'sketch-rnn', 'Diferencia'], [fila('Un intento', 'nuestra1', 'suya1', 'nuestra1 menos suya1'), fila('Un intento, la misma temperatura (0,62)', 'nuestra1', 'suya62', 'nuestra1 menos suya62'), fila('Eligiendo entre 48', 'nuestra48', 'suya48', 'nuestra48 menos suya48'), fila('La nuestra entre 48, la suya a un intento', 'nuestra48', 'suya1', 'nuestra48 menos suya1')])}<p>Si lo que va entre los dos márgenes incluye el cero, es un empate. Este juez aprendió de la misma colección de dibujos que el que daba el premio, y a la nuestra le pone de más. En los mismos dibujos y con un intento, 7 puntos más que los revisores de arriba, y a la de Google, 1. Con 48, 11 y 3. Terminados por la persona que los empezó, se reconocen ${num(J.persona[1], 1)}.</p><h4>A ciegas: cuál prefieren</h4>${tabla(['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra'], [v('Un intento', '1'), v('Eligiendo entre 48', '48'), v('La nuestra entre 48, la suya a un intento', '48 contra 1')])}<h4>A ciegas: nota de 0 a 3</h4>${tabla(['', 'Media', 'Flojos (0 o 1)'], [no('La nuestra, entre 48', 'nuestra48'), no('La nuestra, un intento', 'nuestra1'), no('sketch-rnn, un intento', 'suya1'), no('sketch-rnn, entre 48', 'suya48'), no('La persona', 'persona')])}<h4>Lo que hay que saber</h4><ul><li>Los revisores son IA, no personas, y la nuestra aprendió con notas de revisores parecidos: eso juega a su favor. El juez de fotos no la entrenó, pero se parece al que sí.</li><li>sketch-rnn elige por lo probable que ve cada dibujo, y así no mejora. La nuestra aprendió a ponerse nota, y además vuelve a mirar los ocho mejores para ver si los reconoce.</li><li>La nuestra practicó con premio, y la de Google no. Parte del premio lo daba otra red que mira la foto, distinta del juez pero que aprendió de la misma colección de dibujos, y otra parte, una que imita a revisores como los que votan aquí. Las dos cosas nos ayudan.</li><li>Al menos ${num(GO.vistosPorEllas)} de los ${num(GO.casos)} dibujos están en la parte de entrenar de los datos que Google publicó para ella. No se nota: con los demás acierta lo mismo.</li><li>sketch-rnn es de 2017 (Ha y Eck). Es la referencia pública de esta tarea, no lo último que hay.</li></ul>`;
+            )}<p>${num(NO.revisores)} revisores de IA vieron los dibujos mezclados, sin saber de quién era cada uno, y dijeron qué era cada cosa entre las 256. No se les preguntó cuál preferían, y ninguno vio dos finales del mismo comienzo. Son ${num(NO.uno.nuestra[1])} dibujos de cada red en la primera fila y en la tercera, y ${num(NO.entre48.nuestra[1])} en las otras dos. Con un intento, es un empate. Terminados por personas, entienden ${de100(NO.persona)}.</p><h4>¿Y contra lo mejor de sketch-rnn?</h4><p>Elegir con su propia nota no la mejora: en los 376 comienzos que se miraron de las dos formas, de 74,2 pasa a 70,5 (−3,7; entre −8,8 y +1,6). Así que lo mejor suyo es un solo intento. La nuestra, eligiendo entre 48, también gana a ese: 84,6 a 74,2, +10,4, entre +4,8 y +16,0.</p><h4>Y si elige la misma</h4><p>La tercera fila dice de dónde sale la ventaja. Si es la nuestra la que elige entre los 48 de sketch-rnn, los suyos suben a ${de100(NO.elige.nuestra)}, y las dos se entienden igual. La diferencia es saber cuál de los 48 vale. Hay dos cosas que nos pueden ayudar: nuestra red no puede leer los dibujos de Google muy largos, y los descarta; y aprendió a puntuar con los suyos. El juez de fotos sí nos da ahí ventaja, ${num(GO.mismo.juez[0][1], 1)} a ${num(GO.mismo.juez[1][1], 1)}: +${num(GO.mismo.dif[0], 1)}, entre +${num(GO.mismo.dif[1], 1)} y +${num(GO.mismo.dif[2], 1)}. Pero en esos dibujos nos pone 11 puntos de más, y a la de Google, 7. Con una red nuestra de antes, eligiendo también ella por las dos, ganaban los dibujos de Google, 90 a 81 según ese juez.</p><h4>Cuántos reconoce el juez de fotos, de cada 100</h4>${tabla(['', 'La nuestra', 'sketch-rnn', 'Diferencia'], [fila('Un intento', 'nuestra1', 'suya1', 'nuestra1 menos suya1'), fila('Un intento, la misma temperatura (0,62)', 'nuestra1', 'suya62', 'nuestra1 menos suya62'), fila('Eligiendo entre 48', 'nuestra48', 'suya48', 'nuestra48 menos suya48'), fila('La nuestra entre 48, la suya a un intento', 'nuestra48', 'suya1', 'nuestra48 menos suya1')])}<p>Si lo que va entre los dos márgenes incluye el cero, es un empate. Este juez aprendió de la misma colección de dibujos que el que daba el premio, y a la nuestra le pone de más. En los mismos dibujos y con un intento, 10 puntos más que los revisores de arriba, y a la de Google, 1. Con 48, 9 y 1. Terminados por la persona que los empezó, se reconocen ${num(J.persona[1], 1)}.</p><h4>A ciegas: cuál prefieren</h4>${tabla(['', 'Votos a la nuestra', 'A sketch-rnn', 'Parte de la nuestra'], [v('Un intento', '1'), v('Eligiendo entre 48', '48'), v('La nuestra entre 48, la suya a un intento', '48 contra 1')])}<h4>A ciegas: nota de 0 a 3</h4>${tabla(['', 'Media', 'Flojos (0 o 1)'], [no('La nuestra, entre 48', 'nuestra48'), no('La nuestra, un intento', 'nuestra1'), no('sketch-rnn, un intento', 'suya1'), no('sketch-rnn, entre 48', 'suya48'), no('La persona', 'persona')])}<h4>Lo que hay que saber</h4><ul><li>Los revisores son IA, no personas, y la nuestra aprendió con notas de revisores parecidos: eso juega a su favor. El juez de fotos no la entrenó, pero se parece al que sí.</li><li>sketch-rnn elige por lo probable que ve cada dibujo, y así no mejora. La nuestra aprendió a ponerse nota, y además vuelve a mirar los ocho mejores para ver si los reconoce.</li><li>La nuestra practicó con premio, y la de Google no. Parte del premio lo daba otra red que mira la foto, distinta del juez pero que aprendió de la misma colección de dibujos, y otra parte, una que imita a revisores como los que votan aquí. Las dos cosas nos ayudan.</li><li>Al menos ${num(GO.vistosPorEllas)} de los ${num(GO.casos)} dibujos están en la parte de entrenar de los datos que Google publicó para ella. No se nota: con un intento, a ciegas, se entienden 74 de cada 100 de esos y 77 de los demás.</li><li>sketch-rnn es de 2017 (Ha y Eck). Es la referencia pública de esta tarea, no lo último que hay.</li></ul>`;
           },
         });
       }
@@ -3071,7 +3972,7 @@
           ia: 'dibujo',
           id: 'juez',
           t: JU.descubrio ? 'Otra IA la examina. Nos encontró un fallo.' : 'Otra IA la examina.',
-          p: `Le decimos qué dibujar. Al primer intento se entienden ${num(JU.sin)} de cada 100; eligiendo entre 48, ${num(JU.con)}.${JU.descubrio ? ' Con la red anterior, eligiendo solo por la nota que se pone ella, se entendían 75, y no 82. Desde entonces los vuelve a mirar.' : ''}`,
+          p: `Le decimos qué dibujar. Al primer intento, el juez reconoce ${num(JU.sin)} de cada 100; eligiendo entre 48, ${num(JU.con)}.${ancha() ? ' Nos pone de más: a ciegas son 83 y 85.' : ''}${JU.descubrio ? ' Con una red de antes, eligiendo solo por la nota que se ponía ella, reconocía 75. Desde entonces los vuelve a mirar.' : ''}`,
           mandos: [
             {
               rango: 'Intentos',
@@ -3091,7 +3992,7 @@
             },
           ],
           cm: 0,
-          cifra: (st) => [num(jf[st.j ?? 0].valor), 'de cada 100 se entienden'],
+          cifra: (st) => [num(jf[st.j ?? 0].valor), 'de cada 100, según el juez'],
           entra(st) {
             st.mano = 0;
           },
@@ -3131,7 +4032,7 @@
             }
             return jn;
           },
-          pie: `${num(jn)} dibujos empezados por personas. Rellena, el juez reconoce lo que se pedía; se ve cuántos, no cuáles. Terminados por esas mismas personas, reconoce ${num(JU.personas)} de cada 100: ella hace lo más típico, que no es dibujar mejor. ${ancha() ? 'Este juez se parece al que daba el premio y le pone de más: en 94 de las cosas dice 84 y 93, con uno y con 48 intentos; revisores que ponen nombres a ciegas, 77 y 82.' : 'Se parece al del premio y le pone de más: en 94 cosas, 84 y 93; a ciegas, 77 y 82.'}`,
+          pie: `${num(jn)} dibujos empezados por personas. Rellena, el juez reconoce lo que se pedía; se ve cuántos, no cuáles. Terminados por esas mismas personas, reconoce ${num(JU.personas)} de cada 100: ella hace lo más típico, que no es dibujar mejor. ${ancha() ? 'Este juez se parece al que daba el premio y le pone de más. Para revisores que ponen nombres a ciegas, en los mismos 512 comienzos, son 83 con un intento y 85 con 48: elegir casi no suma.' : 'Se parece al del premio y le pone de más: a ciegas son 83 y 85, casi lo mismo.'}`,
           tabla: tabI,
         });
       }
@@ -3191,7 +4092,7 @@
               s +=
                 txt(st.x(0) - 10, st.y(v) + 5, v, { a: 'end' }) +
                 (v ? raya(st.x(0), st.y(v), z.x1, st.y(v)) : '');
-            for (const m of [60, 120, 180, 240, 300, 360])
+            for (const m of [60, 120, 180, 240, 300, 360, 420])
               if (m < I.coste.minutos && (z.grande || m % 120 === 0))
                 s += txt(st.x(m), st.y(0) + 20, m + ' min', { a: 'middle' });
             if (z.grande && c0.marcas)
@@ -4317,7 +5218,12 @@
             this.ci.style.visibility = ancha() && innerHeight < 620 ? 'hidden' : '';
             if (ancha()) this.ci.style.bottom = '';
             const L = ancha()
-                ? [innerWidth * 0.46, 96, innerWidth - 70, innerHeight - 120]
+                ? [
+                    Math.max(innerWidth * 0.46, 540),
+                    innerHeight < 620 ? 96 : 226,
+                    innerWidth - 70,
+                    innerHeight - 120,
+                  ]
                 : [z.x0, z.y0, z.x1, z.y1 - (m ? 44 : 0)],
               gira = L[2] - L[0] < L[3] - L[1],
               W = gira ? h : w,
@@ -4418,6 +5324,429 @@
           tabla: () =>
             `<h3>${esc(GD.pregunta)}</h3><p>${esc(GD.condiciones)}</p>${tabla(GD.cabeza, GD.tabla)}<h4>Con qué aprendió</h4><p>${esc(GD.aprendio)}</p><h4>Lo que falla</h4><ul>${GD.falla.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h4>Lo que costó</h4><p>${esc(GD.coste)}</p><h4>De quién es la idea de base</h4><ul>${Q.fuentes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`,
         });
+        // dos presas entrenadas aparte, cada una solo contra quien la persigue: las 240 partidas
+        // del examen, una luz cada una. Al tocar una se ve esa, tal como se jugó
+        const PR = Q.presa;
+        if (PR) {
+          const N = PR.de,
+            QS = ['red', 'regla'],
+            KS = ['siempre', 'suya'],
+            seg = (t) => (t ? `cazada en ${Math.floor(t / 5)} s` : 'se escapa'),
+            // cada montón, de abajo arriba: las que caza y, encima, las que se le escapan
+            LP = QS.map((q, k) => ({
+              q,
+              n: k ? 'Nuestra mejor regla' : 'Nuestra red',
+              nm: k ? 'La regla' : 'La red',
+              o: KS.map((_, s) => {
+                const a = PR[q][KS[s]],
+                  b = PR[q][KS[1 - s]],
+                  v = (i) => (a[i] ? 0 : 2) + (b[i] ? 0 : 1);
+                return [...Array(N).keys()].sort((i, j) => v(i) - v(j) || i - j);
+              }),
+              g: KS.map((s) => PR[q][s].filter(Boolean).length),
+            })),
+            // las que cazaba y ya no, en el orden del examen: por ahí empieza el botón
+            LS = [...Array(N).keys()].filter((i) => PR.red.siempre[i] && !PR.red.suya[i]),
+            // las partidas enteras pesan medio mega: llegan unos segundos después de abrir «Los
+            // datos». Cómo están escritas lo cuenta datospresa.py
+            LT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123',
+            D1 = [
+              [1, 0],
+              [1, -1],
+              [0, -1],
+              [-1, 0],
+              [0, 1],
+              [1, 1],
+            ],
+            D0 = [
+              [1, 0],
+              [0, -1],
+              [-1, -1],
+              [-1, 0],
+              [-1, 1],
+              [0, 1],
+            ],
+            lee = (x) => {
+              let e = Array.from({ length: K + 1 }, (_, k) => parseInt(x.substr(k * 2, 2), 36));
+              const l = [e],
+                s = [];
+              for (let i = 2 * (K + 1); i < x.length; i++) {
+                const c = LT.indexOf(x[i]);
+                c < 49 ? s.push((c / 7) | 0, c % 7) : s.push(c - 49);
+              }
+              const va = (c, d) => {
+                if (!d) return c;
+                const y = (c / w) | 0,
+                  [a, b] = (y & 1 ? D1 : D0)[d - 1];
+                return (y + b) * w + (c % w) + a;
+              };
+              for (let i = 0, k = 1; i < s.length; k++) {
+                e = e.slice();
+                if (k % 4 === 2) for (let u = 0; u < K; u++) e[u] = va(e[u], s[i++]);
+                else e[K] = va(e[K], s[i++]);
+                l.push(e);
+              }
+              return l;
+            },
+            trae = () =>
+              (PR.va ??= new Promise((si, no) => {
+                const s = document.createElement('script');
+                s.src = [...document.scripts]
+                  .find((x) => /escenas\.js/.test(x.src))
+                  .src.replace('escenas.js', 'datos-presa-partidas.js');
+                s.onload = () => (Q.presaPartidas ? si(Q.presaPartidas) : s.onerror());
+                s.onerror = () => {
+                  PR.va = null;
+                  no();
+                };
+                document.body.append(s);
+              })),
+            TX = AN
+              ? PR.texto
+              : ancha()
+                ? PR.textoMovil.replace(' Toca una luz.', '')
+                : PR.textoMovil,
+            yo = () => R.ESC.find((q) => q.id === 'presa'),
+            jp = (st) => st.V.J[st.s ? 1 : 0],
+            TP = (st) => {
+              if (!st.V) return PR.titulo;
+              const j = jp(st),
+                q = QS[st.V.q];
+              return j.caza ? `Con la ${q}, cazada en ${j.s} s.` : `A la ${q} se le escapa.`;
+            },
+            XP = (st) => {
+              if (!st.V) return TX;
+              const p = `Partida ${st.V.p + 1} de ${N}`;
+              return st.V.sola
+                ? `${p}: la misma salida con las dos presas. ${fijo ? 'Solo se ve cómo acaba.' : 'Cuando acaba con una, empieza con la otra.'}`
+                : `${p}, una de las ${LS.length} que la red cazaba y ya no. ${fijo ? 'Solo se ve cómo acaba.' : 'Se ve con las dos presas y se pasa a la siguiente.'}`;
+            },
+            dilo = (st) => {
+              const o = yo(),
+                [q, b] = o.mandos,
+                f = o.el?.querySelector('.pie>span'),
+                l = o.el?.querySelector('.ley'),
+                x = o.el?.querySelector('.txt>p');
+              tit('presa', TP(st));
+              if (x) {
+                x.textContent = XP(st);
+                x.hidden = !!st.V && mo();
+                x.style.maxWidth = st.V && ancha() ? '27em' : '';
+              }
+              if (f) f.style.visibility = st.V ? 'hidden' : '';
+              if (l) l.hidden = !st.V;
+              q.b.setAttribute('aria-checked', !!st.s);
+              q.b.lastChild.textContent = q.quita[st.s ? 1 : 0];
+              b.b.textContent = st.V ? 'Ver todas' : st.pide ? 'Cargando…' : b.boton;
+            },
+            // la partida p de quien caza q, con las dos presas
+            ve = (st, q, p, sola) => {
+              const c = (st.pide = {});
+              dilo(st);
+              trae().then(
+                (T) => {
+                  if (st.pide !== c) return;
+                  st.pide = null;
+                  if (!sola) st.n = (LS.indexOf(p) + 1) % LS.length;
+                  const M = mundo(
+                    [...T.mundos[p >> 2]]
+                      .map((x) => parseInt(x, 16).toString(2).padStart(4, '0'))
+                      .join('')
+                      .slice(0, w * h),
+                  );
+                  st.V = {
+                    q,
+                    p,
+                    sola,
+                    M,
+                    vistas: 0,
+                    espera: 1.3,
+                    J: KS.map((k) => ({
+                      caza: !!PR[QS[q]][k][p],
+                      s: Math.floor((PR[QS[q]][k][p] || 600) / 5),
+                      g: lee(T[QS[q]][k][p]),
+                    })),
+                  };
+                  st.q = 0;
+                  st.a = -1;
+                  st.seg = -1;
+                  dilo(st);
+                  R.forma(1.1);
+                },
+                () => {
+                  if (st.pide === c) {
+                    st.pide = null;
+                    dilo(st);
+                    tit('presa', 'No han llegado las partidas. Prueba otra vez.');
+                  }
+                },
+              );
+            },
+            deja = (st) => {
+              st.pide = st.V = null;
+              st.q = 0;
+              st.a = -1;
+            };
+          // al girar el móvil en mitad de una partida, el párrafo sale o se quita
+          addEventListener('resize', () => {
+            const s = yo()?.st;
+            if (s?.V) dilo(s);
+          });
+          escena({
+            ia: 'decide',
+            id: 'presa',
+            t: PR.titulo,
+            p: TX,
+            cb: 0,
+            cm: 1,
+            ley: bajo
+              ? [
+                  ['', 'cazadoras'],
+                  ['s', 'presa'],
+                  ['t', 'puede huir'],
+                ]
+              : [
+                  ['', 'las seis cazadoras'],
+                  ['s', 'la presa'],
+                  ['t', 'donde aún puede huir'],
+                ],
+            cifra: (st) =>
+              st.V
+                ? [
+                    `${st.seg < 0 ? 0 : st.seg} s`,
+                    ancha()
+                      ? st.fin
+                        ? jp(st).caza
+                          ? 'cazada'
+                          : 'y sigue suelta'
+                        : 'a cuatro veces su velocidad'
+                      : '',
+                  ]
+                : ['\u00a0', ''],
+            mandos: [
+              {
+                quita: ancha()
+                  ? ['La presa de siempre', 'La presa nueva']
+                  : ['La de siempre', 'La nueva'],
+                pon(v, st) {
+                  st.s = v;
+                  st.q = 0;
+                  st.a = -1;
+                  st.seg = -1;
+                  if (st.V) st.V.vistas = 0;
+                  dilo(st);
+                  R.tE = 1;
+                  R.forma();
+                },
+              },
+              {
+                boton: ancha() ? 'Ver una partida' : 'Ver una',
+                pon(st) {
+                  if (st.V) {
+                    deja(st);
+                    dilo(st);
+                    R.forma(1.1);
+                  } else if (!st.pide) ve(st, 0, LS[st.n || 0]);
+                },
+              },
+            ],
+            monta(a, st) {
+              a.querySelector('h2').style.minHeight = '2em';
+              a.querySelector('.ley').hidden = true;
+              setTimeout(() => trae().catch(() => {}), 3000);
+            },
+            sal(st) {
+              deja(st);
+              st.s = false;
+              dilo(st);
+            },
+            toca(i, st) {
+              if (st.V) return;
+              const x = this.cual(i, st);
+              if (x) {
+                document.getElementById('r-dice').hidden = true;
+                ve(st, x[0], x[1], true);
+              }
+            },
+            cual(i, st) {
+              for (let k = 1; k >= 0; k--) {
+                const d = st.d?.[k];
+                if (d && i >= d.i) {
+                  const p = LP[k].o[st.s ? 1 : 0][i - d.i];
+                  return p == null ? null : [k, p];
+                }
+              }
+            },
+            forma(z, st) {
+              trae().catch(() => {});
+              this.ci.style.visibility = st.V && !(ancha() && innerHeight < 620) ? '' : 'hidden';
+              // dos montones, uno por cazadora: en azul, las que caza
+              if (!st.V) {
+                const g = z.grande,
+                  W = (z.x1 - z.x0) / 2,
+                  al = z.y1 - z.y0 - (g ? 76 : 58);
+                st.d = LP.map((d, k) => {
+                  const an = Math.min(W * (g ? 0.82 : 0.9), g ? 540 : 210),
+                    x = z.x0 + W * k,
+                    c = Math.max(10, Math.round(Math.sqrt((N * an) / (al * 0.96)))),
+                    s = Math.min(an / c, al / Math.ceil(N / c)),
+                    y = z.y0 + al,
+                    v = d.g[st.s ? 1 : 0];
+                  for (let j = 0; j < N; j++) {
+                    const si = j < v;
+                    pon(
+                      k * N + j,
+                      x + ((j % c) + 0.5) * s,
+                      y - (Math.floor(j / c) + 0.5) * s,
+                      s * (si ? 0.41 : 0.33),
+                      si ? 'con' : 'sin',
+                      1,
+                      si ? 1 : 0,
+                    );
+                  }
+                  return { x, y, W, i: k * N };
+                });
+                return 2 * N;
+              }
+              const m = mo(),
+                { cas, ns } = st.V.M,
+                L = ancha()
+                  ? [
+                      Math.max(innerWidth * 0.46, 540),
+                      innerHeight < 620 ? 96 : 226,
+                      innerWidth - 70,
+                      innerHeight - 120,
+                    ]
+                  : [z.x0, z.y0, z.x1, z.y1 - (m ? 44 : 0)],
+                gira = L[2] - L[0] < L[3] - L[1],
+                W = gira ? h : w,
+                s = gira
+                  ? Math.min((L[2] - L[0]) / (h * 0.87 + 0.3), (L[3] - L[1]) / (w + 0.5))
+                  : Math.min((L[2] - L[0]) / (w + 0.5), (L[3] - L[1]) / (h * 0.87 + 0.3)),
+                an = gira ? h * 0.87 * s : (w + 0.5) * s,
+                al = gira ? (w + 0.5) * s : h * 0.87 * s,
+                ox = (L[0] + L[2] - an) / 2 + s * 0.5,
+                oy = (L[1] + L[3] - al) / 2 + s * 0.5;
+              this.ci.firstChild.style.fontSize = m ? '34px' : '';
+              if (ancha()) this.ci.style.bottom = '';
+              st.d = null;
+              st.P = (c) => {
+                const u = (c % w) + (Math.floor(c / w) % 2) * 0.5,
+                  v = Math.floor(c / w) * 0.87;
+                return gira ? [ox + v * s, oy + u * s] : [ox + u * s, oy + v * s];
+              };
+              st.e = s;
+              st.a = -1;
+              cas.forEach((c, i) => {
+                const q = st.P(c);
+                pon(i, q[0], q[1], s * 0.42, 'suave', 0.2, 0);
+              });
+              this.vive(R.tE, z, st, 0);
+              return ns + (K + 1) * (co + 1);
+            },
+            vive(t, z, st, dt = 0) {
+              const V = st.V;
+              if (!V || !st.P || st.d) return;
+              const j = jp(st),
+                g = j.g,
+                { cas, ns } = V.M,
+                u1 = g.length - 1;
+              if (!fijo && V.espera > 0) {
+                V.espera -= dt;
+                dt = 0;
+              }
+              st.q = fijo ? u1 : Math.min((st.q || 0) + dt * RIT, 1e9);
+              // al acabar, la misma salida con la otra presa; y, si nadie ha elegido partida, la
+              // siguiente
+              if (!fijo && st.q > u1 + RIT * 2.5) {
+                st.s = !st.s;
+                st.q = 0;
+                st.a = -1;
+                st.seg = -1;
+                if (++V.vistas > 1 && !V.sola) ve(st, 0, LS[st.n]);
+                dilo(st);
+                return true;
+              }
+              const q = st.q,
+                fin = q >= u1,
+                sg = fin ? j.s : Math.min(j.s, Math.floor(q * 0.15 + 1e-6)),
+                cam = sg !== st.seg || fin !== st.fin;
+              st.seg = sg;
+              st.fin = fin;
+              const a = Math.min(u1, Math.floor(q)),
+                k = Math.min(1, q - a),
+                b = Math.min(u1, a + 1),
+                ya = j.caza && a === u1;
+              if (a !== st.a) {
+                st.a = a;
+                const l = libre(V.M, g, a);
+                for (let i = 0; i < ns; i++) {
+                  const p = st.P(cas[i]);
+                  pon(
+                    i,
+                    p[0],
+                    p[1],
+                    st.e * (l[i] < 0 ? 0.34 : 0.44),
+                    l[i] < 0 ? 'suave' : 'tuya',
+                    l[i] < 0 ? 0.16 : 0.55 - 0.004 * l[i],
+                    0,
+                  );
+                }
+              }
+              for (let u = 0; u <= K; u++)
+                for (let c = 0; c <= co; c++) {
+                  let P;
+                  if (!c) {
+                    const A = st.P(g[a][u]),
+                      B = st.P(g[b][u]);
+                    P = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
+                  } else P = st.P(g[Math.max(0, a - c * 2)][u]);
+                  pon(
+                    ns + u * (co + 1) + c,
+                    P[0],
+                    P[1],
+                    c ? st.e * (0.3 - 0.03 * c) : st.e * (u < K ? 0.85 : 0.75),
+                    u < K ? 'con' : 'sin',
+                    c ? Math.max(0, 0.6 - c * 0.08) : u === K && ya ? 0 : 1,
+                  );
+                }
+              return cam;
+            },
+            dice(i, st) {
+              const x = !st.V && this.cual(i, st);
+              if (!x) return '';
+              const [k, p] = x,
+                d = PR[QS[k]];
+              return `Partida ${p + 1}, con la ${QS[k]}<br>La presa de siempre, <b>${seg(d.siempre[p])}</b><br>La que practicó contra la ${QS[k]}, <b>${seg(d.suya[p])}</b><br>Toca para verla`;
+            },
+            ejes(z, st) {
+              if (st.V)
+                return mo()
+                  ? txt(z.x0, z.y1 - 22, `Partida ${st.V.p + 1} de ${N}`) +
+                      (st.V.sola
+                        ? ''
+                        : txt(z.x0, z.y1 - 5, `Una de las ${LS.length} que cazaba y ya no`))
+                  : '';
+              return (st.d || [])
+                .map(({ x, y, W }, k) => {
+                  const g = LP[k].g,
+                    s = st.s ? 1 : 0;
+                  return (
+                    txt(x, y + (z.grande ? 34 : 22), z.grande ? LP[k].n : LP[k].nm, { c: 'g' }) +
+                    txt(
+                      x,
+                      y + (z.grande ? 60 : 41),
+                      `${W > 230 ? 'Caza ' : ''}${g[s]} de ${N}${s ? `; antes, ${g[0]}` : ''}`,
+                    )
+                  );
+                })
+                .join('');
+            },
+            pie: ancha() ? PR.pie : PR.pieMovil,
+            tabla: () =>
+              `<h3>${esc(PR.pregunta)}</h3><p>${esc(PR.condiciones)}</p>${tabla(PR.cabeza, PR.tabla)}${PR.parrafos.map(([h, p]) => `<h4>${esc(h)}</h4><p>${esc(p)}</p>`).join('')}<h4>De quién es la idea de base</h4><ul>${PR.fuentes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`,
+          });
+        }
       }
       viva(
         'decide',
@@ -4578,7 +5907,7 @@
         a.querySelector('.ideas').addEventListener('click', () =>
           R.panel({
             tabla: () =>
-              `<h3>De quién son las ideas de base</h3><ul>${f.map((x) => `<li>${esc(x)}</li>`).join('')}<li>Autómatas celulares neuronales: Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020).</li></ul><p>El entrenamiento, los programas, los exámenes y la obra son de Ercel.</p><p>Programado con Claude Code en unas 30 horas.</p>`,
+              `<h3>De quién son las ideas de base</h3><ul>${f.map((x) => `<li>${esc(x)}</li>`).join('')}<li>Autómatas celulares neuronales: Mordvintsev y otros, «Growing Neural Cellular Automata» (Distill, 2020).</li></ul><p>El entrenamiento, los programas, los exámenes y la obra son de Ercel.</p><p>Programado con Claude Code, del 23 al 25 de diciembre de 2026.</p>`,
           }),
         );
       },
@@ -4588,11 +5917,14 @@
       forma(z, st) {
         const d = O.placas,
           n = 1300,
-          r = ancha()
-            ? Math.min(innerWidth * 0.27, innerHeight * 0.4)
-            : Math.max(0, Math.min((z.x1 - z.x0) * 0.39, (z.y1 + 26 - z.y0) * 0.48)),
-          cx = ancha() ? innerWidth * 0.72 : (z.x0 + z.x1) / 2,
-          cy = ancha() ? innerHeight * 0.52 : z.y1 + 20 - r,
+          pie = ancha() && innerWidth <= 1000 && innerHeight > innerWidth,
+          r = pie
+            ? Math.max(40, Math.min(innerWidth * 0.25, (z.y1 - z.y0) * 0.47))
+            : ancha()
+              ? Math.min(innerWidth * 0.27, innerHeight * 0.4)
+              : Math.max(0, Math.min((z.x1 - z.x0) * 0.39, (z.y1 + 26 - z.y0) * 0.48)),
+          cx = pie ? innerWidth * 0.48 : ancha() ? innerWidth * 0.72 : (z.x0 + z.x1) / 2,
+          cy = pie ? (z.y0 + z.y1) / 2 : ancha() ? innerHeight * 0.52 : z.y1 + 20 - r,
           l = st.l || [],
           hay = l.length;
         st.az ??= rejillaAzar(n);
@@ -4617,7 +5949,8 @@
     // capítulo, plegado detrás
     const OR = [
         ['inicio', 'cuaderno'],
-        ['rota', 'vivo-crece', 'hecha-crece', 'uno', 'aprende-letra', 'placas'],
+        ['marcador'],
+        ['rota', 'vivo-crece', 'hecha-crece', 'uno', 'freno', 'aprende-letra', 'placas'],
         [
           'cuerpos',
           'rearma',
@@ -4625,6 +5958,7 @@
           'hecha-cuerpo',
           'aprende-andar',
           'marcha',
+          'roto',
           'carrera',
           'falla-andar',
         ],
@@ -4632,6 +5966,7 @@
           'google',
           'adivina',
           'antes',
+          'repite',
           'vivo-dibujo',
           'hecha-dibujo',
           'aprende-dibujo',
@@ -4641,6 +5976,7 @@
         ],
         [
           'grande',
+          'presa',
           'regla',
           'vivo-decide',
           'hecha-decide',
@@ -4654,17 +5990,22 @@
       ],
       NOM = {
         inicio: 'Los cuatro exámenes',
+        marcador: 'Los rivales',
         cuaderno: 'El cuaderno',
         placas: 'Partido en nueve',
         uno: 'Lo que puede perder',
+        freno: 'El freno, en la mano',
         marcha: 'Contra una fórmula',
+        roto: 'Por suelo roto',
         carrera: 'Por qué la rehicimos',
         'falla-andar': 'Dónde falla',
+        presa: 'Una presa a medida',
         regla: 'Contra una regla',
         cuerpos: 'Cuerpos sorteados',
         rearma: 'Se vuelve a montar',
         adivina: 'Adivina tú',
         antes: 'Antes y ahora',
+        repite: 'Doce veces lo mismo',
         google: 'Contra la de Google',
         entrenador: 'El programa que la entrena',
         pared: 'Su examen',

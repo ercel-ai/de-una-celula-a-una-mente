@@ -1,0 +1,15 @@
+red    contra N        366 de 480; en un minuto 304; 41 s si la caza
+red    contra R        141 de 160; en un minuto 130; 35 s si la caza
+red    contra siempre  403 de 480; en un minuto 338; 40 s si la caza
+regla  contra N        340 de 480; en un minuto 232; 49 s si la caza
+regla  contra R        289 de 480; en un minuto 195; 52 s si la caza
+regla  contra siempre  356 de 480; en un minuto 219; 53 s si la caza
+red/siempre frente a red/N, 480 salidas: solo la primera 48, solo la segunda 11, p 1.2e-06; por mundos, 24 y 4, p 0.00018
+regla/siempre frente a regla/R, 480 salidas: solo la primera 107, solo la segunda 40, p 3e-08; por mundos, 55 y 14, p 6.9e-07
+red/N frente a regla/R, 480 salidas: solo la primera 99, solo la segunda 22, p 7.4e-13; por mundos, 60 y 13, p 2.3e-08
+red/siempre frente a red/R, 160 salidas: solo la primera 8, solo la segunda 8, p 1 EMPATE; por mundos, 4 y 3, p 1
+regla/siempre frente a regla/N, 480 salidas: solo la primera 72, solo la segunda 56, p 0.18 EMPATE; por mundos, 40 y 29, p 0.23
+red/N frente a regla/N, 480 salidas: solo la primera 77, solo la segunda 51, p 0.027 EMPATE; por mundos, 42 y 22, p 0.017
+regla/N frente a regla/R, 480 salidas: solo la primera 102, solo la segunda 51, p 4.6e-05; por mundos, 54 y 21, p 0.00018
+red/R frente a regla/R, 160 salidas: solo la primera 46, solo la segunda 2, p 8.4e-12; por mundos, 24 y 1, p 1.5e-06
+red/siempre frente a regla/siempre, 480 salidas: solo la primera 79, solo la segunda 32, p 9.5e-06; por mundos, 50 y 12, p 1.2e-06

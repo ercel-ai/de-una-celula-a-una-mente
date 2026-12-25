@@ -88,6 +88,16 @@
     -35.6,
     -21.0
    ]
+  },
+  "contra sketch-rnn a un intento, en los mismos comienzos": {
+   "aciertos": 274,
+   "dibujos": 376,
+   "reconocen": 72.9,
+   "diferencia": [
+    2.9,
+    -3.5,
+    9.3
+   ]
   }
  },
  "un intento": {
@@ -176,6 +186,38 @@
     4.8,
     17.0
    ]
+  },
+  "contra sketch-rnn a un intento, en los mismos comienzos": {
+   "aciertos": 288,
+   "dibujos": 376,
+   "reconocen": 76.6,
+   "diferencia": [
+    5.1,
+    -0.3,
+    10.6
+   ]
+  },
+  "menos con un intento, en los mismos comienzos": {
+   "nueva": {
+    "aciertos": 292,
+    "dibujos": 376,
+    "reconocen": 77.7,
+    "diferencia": [
+     4.0,
+     0.5,
+     7.4
+    ]
+   },
+   "google": {
+    "aciertos": 288,
+    "dibujos": 376,
+    "reconocen": 76.6,
+    "diferencia": [
+     -5.9,
+     -11.2,
+     -0.5
+    ]
+   }
   }
  }
 }

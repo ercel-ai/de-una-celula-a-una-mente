@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Añade al cuaderno de entrenamientos de la obra (web/datos-cuaderno.js) los que lista
-// herramientas/cuaderno.json, leyendo cada curva de su registro, y vuelve a sumar los totales.
+// Pone en el cuaderno de entrenamientos de la obra (web/datos-cuaderno.js) los que lista
+// herramientas/cuaderno.json, leyendo cada curva de su registro, y vuelve a sumar los totales. Si
+// la obra ya trae uno, se queda en su sitio y, si aquí no se sabe a qué hora empezó, con la hora de
+// allí.
 //   node herramientas/cuaderno.mjs [salida]
 // El fichero guardado está además pasado por Prettier (100 columnas, comillas simples): los datos
 // son los mismos.
@@ -118,11 +120,15 @@ for (const { ia, id, ...cambio } of corrige) {
     cambio,
   );
 }
-const ids = new Set(nuevos.map((e) => `${e.ia}/${e.id}`));
-const todos = [
-  ...C.entrenamientos.filter((e) => !ids.has(`${e.ia}/${e.id}`)),
-  ...nuevos.map(entrada),
-];
+const clave = (e) => `${e.ia}/${e.id}`;
+const hechos = new Map(nuevos.map((e) => [clave(e), entrada(e)]));
+const enSuSitio = C.entrenamientos.map((e) => {
+  const nuevo = hechos.get(clave(e));
+  if (!nuevo) return e;
+  hechos.delete(clave(e));
+  return nuevo.ini === null ? { ...nuevo, ini: e.ini, fin: e.fin } : nuevo;
+});
+const todos = [...enSuSitio, ...hechos.values()];
 C.entrenamientos = ['crece', 'cuerpo', 'dibujo', 'decide'].flatMap((ia) =>
   todos.filter((e) => e.ia === ia),
 );
@@ -144,7 +150,20 @@ for (const ia of Object.keys(C.totales.porIA)) {
   for (const p of papeles) C.totales.porIA[ia][p] = l.filter((e) => e.papel === p).length;
 }
 for (const p of papeles) C.totales.porPapel[p] = { total: de(p).length, minutos: suma(de(p)) };
-C.texto = `${C.totales.total} entrenamientos, del 23 al 24 de diciembre. ${de('obra').length} llegaron a la obra, ${de('control').length} se hicieron para comparar y ${de('tirado').length} se tiraron.`;
+
+// del día en que empezó el primero al día en que acabó el último, en España
+const dia = (minuto) =>
+  new Date(Date.parse(C.horaCero) + 6e4 * minuto).toLocaleDateString('es-ES', {
+    timeZone: 'Europe/Madrid',
+    day: 'numeric',
+    month: 'long',
+  });
+const conHora = C.entrenamientos.filter((e) => e.ini !== null);
+const primero = dia(Math.min(...conHora.map((e) => e.ini)));
+const ultimo = dia(Math.max(...conHora.map((e) => e.fin)));
+const [, mes] = ultimo.split(' de ');
+const dias = `del ${primero.replace(` de ${mes}`, '')} al ${ultimo}`;
+C.texto = `${C.totales.total} entrenamientos, ${dias}. ${de('obra').length} llegaron a la obra, ${de('control').length} se hicieron para comparar y ${de('tirado').length} se tiraron.`;
 
 const salida = process.argv[2] ?? ruta('web/datos-cuaderno.js');
 fs.writeFileSync(

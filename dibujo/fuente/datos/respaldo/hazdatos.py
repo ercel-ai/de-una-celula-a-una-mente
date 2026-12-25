@@ -5,11 +5,11 @@
 Solo pone cifras que salen de los registros y de las pruebas; lo que aún no está medido no aparece.
 Lee, donde se lance: junta.npz, de junta.py; muestra.json, de saca.py; m240.json, de muestra.js; los
 registros del entrenamiento (tren.py), y, si están, d_memoria.json, d_juez.json, rival.json,
-aprende.json y descartados.json, de hazde.py; d_practica.json, d_premio.json, e intentos.json. Deja
-datos.js allí.
+aprende.json y descartados.json, de hazde.py; d_practica.json, d_premio.json y d_variedad.json, e
+intentos.json. Deja datos.js allí.
 
-Es el que escribió los datos de la segunda red. Los de la tercera, la de ahora, son esos con sus
-cifras cambiadas a mano. Unos y otros se cuentan otra vez en pruebas/dibujo.test.mjs.
+Es el que escribió los datos de la segunda red. Los de la tercera y los de la cuarta, la de ahora,
+son esos con sus cifras cambiadas a mano. Unos y otros se cuentan otra vez en pruebas/dibujo.test.mjs.
 """
 
 import json
@@ -201,7 +201,7 @@ en_cpp = dict(
     "idénticas: se separan un 2 % de mediana.",
 )
 decisiones = [en_cpp]
-for sitio, cual in enumerate(("memoria", "juez", "practica", "premio")):
+for sitio, cual in enumerate(("memoria", "juez", "practica", "premio", "variedad")):
     medida = lee_si_esta(f"d_{cual}.json")
     if medida:
         decisiones.insert(sitio, medida)

@@ -1,6 +1,6 @@
 # Lo que se lanzó, tal cual (24-dic-2026, horas UTC)
 
-Todo desde `entrenamiento/grande/`, con `r/` como carpeta de pesos. Aquí los pesos están en `pesos/`. Compilado siempre con `g++ -O3 -march=native -ffast-math -fopenmp -std=c++20`.
+Todo desde `entrenamiento/grande/`, con `r/` como carpeta de pesos. Aquí los pesos están en `pesos/`. Compilado siempre con `g++ -O3 -march=native -ffast-math -fopenmp -std=c++20`. `desde-cero.sh` añade `-fno-finite-math-only`, que entonces no se usó.
 
 `./entrenag salida minutos entrada futuros ritmo`. Lo que no aparece en la orden va con su valor de serie: PLENA 1/3, PPOL 2,5, SIMF 192, PASOSV 20, NM 900, MEJ 1, JUNTAS 0, y si no hay SOLOK, los tamaños los ajusta el programa. `CERO=1` coge los pesos medios de la entrada y pone a cero los pasos y las inercias del optimizador; las partidas se siguen sumando.
 
@@ -48,5 +48,3 @@ Seis minutos desde cero para ver si aprendía algo. Su registro (`prueba-tirada.
 | `medidas/tope-801.csv` y `tope-660001.csv` (18:35 a 18:58, después del examen) | `afina.sh`, las dos últimas, con hasta 1.024 jugadas |
 | `medidas/x-otras-*.csv` (hacia las 16:20) y `repetido-afinada-*.csv` (hacia las 17:00), de esa otra sesión | por cada semilla del examen: `VEL=3 ./medirg SALIDA.csv 20 4 SEMILLA 30 18 6 600 regla:.1:8:16,regla:1:8:64 g:r/qg.bin:400`, y lo mismo con `regla:.6:8:256` |
 | `medidas/x-afinada-*`, `y-afinada-*`, `z-*-afinada` y `afinada.txt` (desde las 17:19) | la segunda mitad de `examen.sh`, sin trazas |
-
-En los `.sh`, `medirg7` es `medirg.cpp` compilado y `entrenag5`, `entrenag.cpp`.

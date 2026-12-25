@@ -12,6 +12,7 @@
 // En los bucles: t, el tic; b, la pieza; k, el mundo del lote o el número de la memoria; x, cuál
 // de los dos ángulos; c, el centro; i, el lote o el peso. q: 0, las piezas sueltas; 1, las unidas
 // al centro.
+#define SIN_TERRENO  // se entrenó antes de que hubiera suelo roto: ver ../cuerpo.h
 #include "mundo.h"
 #include <stdio.h>
 #include <stdlib.h>

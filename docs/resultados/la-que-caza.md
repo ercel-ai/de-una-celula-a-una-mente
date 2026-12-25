@@ -2,7 +2,7 @@
 
 <!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
 
-Contra una presa perfecta, el doble de rápida, gana 479 de 480. Una buena regla escrita a mano se le acerca, con 464, y otra más lista, con 476; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: 211 de 240, y nuestra mejor regla, 173.
+Contra una presa perfecta, el doble de rápida, gana 479 de 480. Una buena regla escrita a mano se le acerca, con 464, y otra más lista, con 476; sin imaginar futuros antes de moverse, la red se queda por debajo de las dos. Otra red, en un mundo mayor que no podemos resolver, saca más ventaja: 211 de 240, y nuestra mejor regla, 173. Contra una presa entrenada solo para escaparse de ella baja a 177, y ahí empata con esa regla, 157.
 
 - [El examen](#el-examen)
 - [Cuántos futuros imagina](#cuántos-futuros-imagina)
@@ -13,6 +13,7 @@ Contra una presa perfecta, el doble de rápida, gana 479 de 480. Una buena regla
 - [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
 - [Cuánto acierta el anillo](#cuánto-acierta-el-anillo)
 - [En un mundo que no podemos resolver](#en-un-mundo-que-no-podemos-resolver)
+  - [Contra una presa que solo practicó escaparse](#contra-una-presa-que-solo-practicó-escaparse)
 - [Dónde falla](#dónde-falla)
 
 Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
@@ -132,7 +133,7 @@ Para saber si juega bien se ha resuelto el juego entero en cada mundo del examen
 
 ## Cuánto acierta el anillo
 
-En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las 480 salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir.
+En la película, un anillo marca el sitio donde más de los futuros que imagina acaban en caza. Se apuntó justo antes de cada movimiento de la presa, con el motor de la página a la velocidad de la película, en las 480 salidas del examen. Acierta si la caza en esa casilla o en una pegada. El criterio se escribió antes de medir, aunque se subió a la vez que los resultados.
 
 | Segundos | Cuando de verdad faltaban, acierta | La casilla exacta | Diciendo «donde está ahora» | Cuando el anillo dice que faltan, acierta |
 |---|---|---|---|---|
@@ -145,7 +146,11 @@ En la película, un anillo marca el sitio donde más de los futuros que imagina 
 | 7 | 22 % | 7 % | 1 % | 16 % |
 | 8 | 19 % | 6 % | 2 % | 16 % |
 
-Es contra la presa perfecta, que a esa velocidad se le escapó en 3 partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo, y a veces falta más. Esa columna se añadió después de medir.
+Es contra la presa perfecta, que a esa velocidad se le escapó en 3 partidas. «Cuando de verdad faltaban» mira hacia atrás, desde la caza. «Cuando el anillo dice que faltan» es lo que ve quien está mirando, que solo sabe lo que dice el anillo: desde 3 segundos, la mayoría de las veces falta más. Cuando dice cinco, la mitad de las veces faltan más de 7,6. Esa columna se añadió después de medir.
+
+Antes de medir escribimos que lo separaríamos por tramos: menos de 1 segundo, de 1 a 2, y así hasta más de 8. La tabla es otra cosa: lo que pasa justo a esos segundos. Por tramos, que se contaron después, el anillo acierta el 87, 77, 63, 50, 40, 33, 27, 20 y 13 % de las veces, y «donde está ahora», el 85, 32, 9, 6, 6, 3, 2, 1 y 1 %. En las dos últimas jugadas de la presa gana decir «donde está ahora»: a 0,2 segundos, 100 % contra 95 %; a 0,4, 91 % contra 85 %.
+
+Los segundos que dice el anillo también fallan. A dos de la caza, nueve de cada diez veces se equivoca en 0,4 como mucho; a cinco, en 2,0, y a ocho, en 4,0.
 
 De lejos falla más de lo que acierta, y por eso lo rehace en cada jugada. Contra la presa de la película, que mueve la misma red, dos segundos antes acierta el 71 %, y cuando dice que faltan dos, el 65 %. Programas y partidas, en [`decide/entrenamiento/anillo/`](../../decide/entrenamiento/anillo/LEEME.md).
 
@@ -188,6 +193,34 @@ De lejos falla más de lo que acierta, y por eso lo rehace en cada jugada. Contr
 | 42 por 26 | 1 de 32 | 9 de 32 |
 
 Cuanto mayor es el mundo, más se le escapa. En los de 26 por 16 y de 34 por 20 la diferencia puede ser azar: es un empate. En el mayor gana la regla. Sin imaginar no caza casi ninguna. La red se ha entrenado una sola vez, y no sabemos cuántas de las que se escapan se podían cazar. Los programas, las partidas una a una y lo que se probó antes, en [`decide/entrenamiento/grande/`](../../decide/entrenamiento/grande/LEEME.md).
+
+### Contra una presa que solo practicó escaparse
+
+A la presa de este mundo la mueve la misma red que caza, y nadie había intentado de verdad ganarle. Lo pidieron tres jueces de IA. Se entrenaron dos presas, cada una contra unas cazadoras que no cambian: una, contra la red; otra, contra nuestra mejor regla. La misma receta para las dos y las mismas 240 salidas, con el criterio escrito antes.
+
+| Quién caza, en dos minutos | A la presa de siempre | A la que practicó contra la red | A la que practicó contra la regla |
+|---|---|---|---|
+| La red | 211 de 240 | 177 de 240 | 210 de 240 |
+| La mejor regla | 173 de 240 | 157 de 240 | 132 de 240 |
+
+Salida a salida, con la prueba de los signos. El criterio dice que por encima de p = 0,01 es un empate:
+
+| Se comparan | Caza la primera | La segunda | Solo la primera | Solo la segunda | Qué sale |
+|---|---|---|---|---|---|
+| La red contra la presa de siempre, y contra la suya | 211 | 177 | 40 | 6 | la suya se escapa más |
+| La regla contra la presa de siempre, y contra la suya | 173 | 132 | 67 | 26 | la suya se escapa más |
+| La red contra la suya, y la regla contra la suya | 177 | 132 | 64 | 19 | la red caza más |
+| Las dos contra la presa que practicó con la red | 177 | 157 | 50 | 30 | empate |
+| Las dos contra la presa que practicó con la regla | 210 | 132 | 84 | 6 | la red caza más |
+| La red contra la presa de siempre, y contra la que practicó con la regla | 211 | 210 | 10 | 9 | empate |
+
+- La red pierde 34 cazas y la regla 41. Cada una contra la presa que la estudió, la red sigue por delante. Pero contra la que estudió a la red, las dos empatan.
+- No son presas perfectas. Es un entrenamiento de cada una, de hora y media, y puede que con más práctica se escaparan más. Parten de los pesos de la presa de siempre, que se crio jugando contra esta misma red.
+- Un primer intento, con otra receta, no aprendía nada en 20 minutos y se tiró.
+- La red no ha vuelto a practicar contra la presa nueva: no sabemos si aprendería a cazarla.
+- La idea no es nuestra: entrenar a un rival contra una red que no cambia es de [Gleave y otros (2020)](https://arxiv.org/abs/1905.10615), y contra programas de go, de [Wang, Gleave y otros (2023)](https://arxiv.org/abs/2211.00241).
+
+Los programas, el criterio y las partidas, en [`decide/entrenamiento/grande/presa/`](../../decide/entrenamiento/grande/presa/LEEME.md).
 
 ## Dónde falla
 

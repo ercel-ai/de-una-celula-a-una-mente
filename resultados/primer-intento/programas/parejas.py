@@ -45,6 +45,7 @@ def abre(final):
             caso[campo]["p"] if isinstance(caso[campo], dict) else caso[campo],
         )
         for caso in casos
+        if campo in caso
     }
 
 

@@ -218,6 +218,7 @@
     const DE_PAPEL = new Set([
       'adivina',
       'antes',
+      'repite',
       'google',
       'hecha-dibujo',
       'aprende-dibujo',
@@ -310,7 +311,7 @@
         p,
         x0: p + (s.margen ?? 0),
         x1: W - (ancha() ? 84 : p),
-        y0: Math.max(al + (ancha() ? 30 : 22), H * (ancha() ? 0.34 : 0.36)),
+        y0: Math.max(al + (ancha() ? 30 : 22), H * (ancha() ? 0.34 : (s.techo ?? 0.36))),
         y1: suelo(s, H),
         grande: ancha(),
       };

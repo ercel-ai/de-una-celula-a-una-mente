@@ -1,0 +1,28 @@
+    20  338.52M   24k/s kl 0.0138 lr 0.00179 v 0.1625 sat 0.004 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta -0.005 alt -nan dif 1.00 min 0.7
+       dureza a la que llega: bloques 0.45 grietas 0.40 piedras 0.45 todo 0.39 hondas 0.38 | pisadas en hoyo 0.241, con pista 0.161
+    40  339.51M   22k/s kl 0.0142 lr 0.00153 v 0.1447 sat 0.012 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 1.4
+       dureza a la que llega: bloques 0.45 grietas 0.38 piedras 0.45 todo 0.37 hondas 0.35 | pisadas en hoyo 0.256, con pista 0.181
+    60  340.49M   24k/s kl 0.0068 lr 0.00250 v 0.1320 sat 0.020 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.004 alt -nan dif 1.00 min 2.1
+       dureza a la que llega: bloques 0.46 grietas 0.37 piedras 0.46 todo 0.34 hondas 0.33 | pisadas en hoyo 0.254, con pista 0.193
+    80  341.47M   23k/s kl 0.0150 lr 0.00250 v 0.1314 sat 0.035 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.006 alt -nan dif 1.00 min 2.8
+       dureza a la que llega: bloques 0.48 grietas 0.36 piedras 0.47 todo 0.35 hondas 0.32 | pisadas en hoyo 0.258, con pista 0.196
+   100  342.45M   22k/s kl 0.0035 lr 0.00184 v 0.0922 sat 0.028 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.003 alt -nan dif 1.00 min 3.6
+       dureza a la que llega: bloques 0.49 grietas 0.35 piedras 0.47 todo 0.35 hondas 0.30 | pisadas en hoyo 0.243, con pista 0.210
+   120  343.44M   22k/s kl 0.0068 lr 0.00250 v 0.0819 sat 0.018 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.009 alt -nan dif 1.00 min 4.3
+       dureza a la que llega: bloques 0.46 grietas 0.32 piedras 0.45 todo 0.31 hondas 0.27 | pisadas en hoyo 0.220, con pista 0.195
+   140  344.42M   37k/s kl 0.0226 lr 0.00179 v 0.1105 sat 0.028 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.004 alt -nan dif 1.00 min 4.8
+       dureza a la que llega: bloques 0.48 grietas 0.32 piedras 0.44 todo 0.31 hondas 0.25 | pisadas en hoyo 0.220, con pista 0.193
+   160  345.40M   50k/s kl 0.0344 lr 0.00179 v 0.0723 sat 0.023 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 5.1
+       dureza a la que llega: bloques 0.50 grietas 0.32 piedras 0.48 todo 0.32 hondas 0.25 | pisadas en hoyo 0.209, con pista 0.194
+   180  346.39M   49k/s kl 0.0104 lr 0.00184 v 0.0389 sat 0.011 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 5.4
+       dureza a la que llega: bloques 0.46 grietas 0.29 piedras 0.45 todo 0.30 hondas 0.22 | pisadas en hoyo 0.183, con pista 0.193
+   200  347.37M   48k/s kl 0.0219 lr 0.00153 v 0.0351 sat 0.010 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.007 alt -nan dif 1.00 min 5.8
+       dureza a la que llega: bloques 0.41 grietas 0.26 piedras 0.40 todo 0.27 hondas 0.17 | pisadas en hoyo 0.174, con pista 0.184
+   220  348.35M   49k/s kl 0.0062 lr 0.00200 v 0.0311 sat 0.019 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.008 alt -nan dif 1.00 min 6.1
+       dureza a la que llega: bloques 0.40 grietas 0.23 piedras 0.39 todo 0.27 hondas 0.15 | pisadas en hoyo 0.175, con pista 0.187
+   240  349.34M   48k/s kl 0.0116 lr 0.00176 v 0.0331 sat 0.026 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.006 alt -nan dif 1.00 min 6.4
+       dureza a la que llega: bloques 0.38 grietas 0.22 piedras 0.36 todo 0.25 hondas 0.13 | pisadas en hoyo 0.163, con pista 0.177
+   260  350.32M   51k/s kl 0.0146 lr 0.00194 v 0.0267 sat 0.028 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.006 alt -nan dif 1.00 min 6.8
+       dureza a la que llega: bloques 0.37 grietas 0.21 piedras 0.36 todo 0.23 hondas 0.10 | pisadas en hoyo 0.145, con pista 0.174
+   280  351.30M   24k/s kl 0.0033 lr 0.00211 v 0.0204 sat 0.021 s 0.11 0.11 | patas 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 | centros 2:0.00 3:0.00 4:0.00 suelta 0.008 alt -nan dif 1.00 min 7.4
+       dureza a la que llega: bloques 0.37 grietas 0.19 piedras 0.36 todo 0.24 hondas 0.09 | pisadas en hoyo 0.139, con pista 0.168

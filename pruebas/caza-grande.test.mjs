@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import {
   avx512,
   b64,
+  carpeta,
   cazaGrande,
   compila,
   constante,
@@ -19,6 +20,7 @@ import {
   ruta,
   texto,
 } from './comun.mjs';
+import { filas, media, mediana } from './frases/medidas.mjs';
 
 const DIR = 'decide/entrenamiento/grande';
 const PROGRAMA = ['-fopenmp', '-std=c++20'];
@@ -171,4 +173,75 @@ test('caza grande: los dos sorteos con los que se afinó la regla eligen el mism
     ['801', '660001'].reduce((s, sorteo) => s + cazaGrande(`${tanda}-${sorteo}`)[ajuste].gana, 0);
   for (const mas of ['regla:.6:8:512', 'regla:.6:8:1024'])
     assert.ok(suma('tope', mas) < suma('afina', GRANDE.regla), mas);
+});
+
+// ---------- hasta dónde llega lo que imagina ----------
+const jugadas = filas(`${DIR}/medidas/hasta-donde.csv.gz`);
+const PARTES = {
+  'Llegan a mover a la presa': 'llegan_a_la_presa',
+  'Llegan a la jugada siguiente de las seis': 'llegan_a_la_siguiente',
+};
+/** El margen del 95 % de una media de jugadas, sorteando partidas enteras. */
+function margen(partidas) {
+  let estado = 20261225;
+  const azar = (n) => {
+    estado = (Math.imul(estado, 1103515245) + 12345) >>> 0;
+    return Math.floor((estado / 2 ** 32) * n);
+  };
+  const medias = Array.from({ length: 4000 }, () =>
+    media(partidas.flatMap(() => partidas[azar(partidas.length)])),
+  ).sort((a, b) => a - b);
+  return [medias[100], medias[3899]];
+}
+
+test('caza grande: hasta dónde llega lo que imagina, contado desde sus 2.011 jugadas', () => {
+  const nota = texto(`${DIR}/LEEME.md`);
+  const dice = (frase) => assert.ok(nota.includes(frase), `falta en el LEEME: ${frase}`);
+  const partidas = [...Map.groupBy(jugadas, (j) => j.semilla).values()];
+  assert.deepEqual([jugadas.length, partidas.length], [2011, 24]);
+  assert.deepEqual([jugadas[0].semilla, jugadas.at(-1).semilla], [7001, 7024]);
+  // se le escapa en la que llega a los dos minutos, que son 600 pasos de la presa
+  assert.equal(partidas.filter((suyas) => suyas.at(-1).paso < 597).length, 23);
+  dice('La red caza en 23. En cada una de sus 2.011 jugadas');
+
+  const es = (x) => (100 * x).toFixed(1).replace('.', ',');
+  for (const [que, columna] of Object.entries(PARTES)) {
+    const porPartidas = partidas.map((suyas) => suyas.map((j) => j[columna]));
+    const todas = porPartidas.flat();
+    const [, , cifra, entre, laMediana, dePartidas] = nota
+      .match(new RegExp(`^\\| ${que} \\|.*$`, 'm'))[0]
+      .split('|')
+      .map((x, i) => (i < 2 ? '' : x.trim()));
+    assert.deepEqual(
+      [cifra, laMediana, dePartidas],
+      [media(todas), mediana(todas), media(porPartidas.map(media))].map(es),
+      que,
+    );
+    // el margen se sortea aquí con otro azar: no tiene por qué salir clavado
+    const escrito = entre.match(/[\d,]+/g).map((x) => +x.replace(',', '.'));
+    margen(porPartidas).forEach((x, i) =>
+      assert.ok(Math.abs(100 * x - escrito[i]) < 1, `${que}: ${es(x)} y ${escrito[i]}`),
+    );
+  }
+  const cortas = jugadas.filter((j) => j.llegan_a_la_siguiente < 0.05).length;
+  dice(`En ${Math.round((100 * cortas) / jugadas.length)} de cada 100 jugadas, menos de 5`);
+  const lejos = jugadas.map((j) => j.mas_lejos);
+  assert.deepEqual([mediana(lejos), Math.max(...lejos)], [4, 21]);
+});
+
+test('caza grande: una partida de las 24, imaginada otra vez, llega igual de lejos', () => {
+  const sale = path.join(carpeta(), 'una.csv');
+  const laMasCorta = 7012;
+  lanza('node', [
+    ruta(DIR, 'hasta_donde.mjs'),
+    ruta('web/decide-grande.js'),
+    sale,
+    '1',
+    `${laMasCorta}`,
+  ]);
+  const [, ...otraVez] = fs.readFileSync(sale, 'utf8').trim().split('\n');
+  assert.deepEqual(
+    otraVez.map((fila) => fila.split(',').map(Number)),
+    jugadas.filter((j) => j.semilla === laMasCorta).map((j) => Object.values(j)),
+  );
 });

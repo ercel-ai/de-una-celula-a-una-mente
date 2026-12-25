@@ -1,0 +1,9 @@
+30x18 sitios 394 K 6 vel 3 | 519 s, 41.4 ms por jugada
+  g:final-pagina.bin:1200      | g:final-pagina.bin:400 28/32 52.4s | g:r/N-300.bin:400 27/32 45.9s | g:r/N-600.bin:400 24/32 43.2s | g:r/N-900.bin:400 23/32 48.9s | g:r/N-1500.bin:400 23/32 47.3s | g:r/N-2100.bin:400 21/32 37.4s | g:r/N-3000.bin:400 20/32 42.8s
+30x18 sitios 394 K 6 vel 3 | 313 s, 9.5 ms por jugada
+  regla:.6:8:256               | g:final-pagina.bin:400 26/32 46.9s | g:r/R-300.bin:400 18/32 39.0s | g:r/R-600.bin:400 23/32 60.2s | g:r/R-900.bin:400 23/32 66.4s | g:r/R-1500.bin:400 20/32 54.8s | g:r/R-2100.bin:400 16/32 53.9s | g:r/R-3000.bin:400 18/32 53.3s
+30x18 sitios 380 K 6 vel 3 | 281 s, 30.5 ms por jugada
+  g:final-pagina.bin:1200      | g:final-pagina.bin:400 31/32 40.1s | g:r/N-300.bin:400 31/32 41.0s | g:r/N-600.bin:400 31/32 43.3s | g:r/N-900.bin:400 28/32 44.7s | g:r/N-1500.bin:400 28/32 34.8s | g:r/N-2100.bin:400 32/32 49.8s | g:r/N-3000.bin:400 27/32 44.7s
+30x18 sitios 380 K 6 vel 3 | 363 s, 11.1 ms por jugada
+  regla:.6:8:256               | g:final-pagina.bin:400 29/32 46.3s | g:r/R-300.bin:400 25/32 45.8s | g:r/R-600.bin:400 28/32 62.0s | g:r/R-900.bin:400 24/32 50.8s | g:r/R-1500.bin:400 21/32 50.8s | g:r/R-2100.bin:400 23/32 48.0s | g:r/R-3000.bin:400 21/32 62.5s
+FIN

@@ -1,0 +1,34 @@
+Fri Dec 25 00:48:21 UTC 2026
+== cómo imagina cada una
+30x18 sitios 400 K 6 vel 3 | 175 s, 28.2 ms por jugada
+  g:final-pagina.bin:1200      | g:presa-red.bin:400 48/64 47.6s | p:presa-red.bin:400 55/64 34.6s
+30x18 sitios 400 K 6 vel 3 | 185 s, 9.8 ms por jugada
+  regla:.6:8:256               | g:presa-regla.bin:400 31/64 50.9s | p:presa-regla.bin:400 42/64 62.3s
+elegidas: g:presa-red.bin:400 g:presa-regla.bin:400
+Fri Dec 25 00:54:21 UTC 2026
+== examen
+30x18 sitios 397 K 6 vel 3 | 418 s, 17.5 ms por jugada
+  g:final-pagina.bin:1200      | g:presa-red.bin:400 60/80 46.6s | g:presa-regla.bin:400 71/80 41.6s
+  regla:.6:8:256               | g:presa-red.bin:400 58/80 48.1s | g:presa-regla.bin:400 43/80 53.8s
+30x18 sitios 396 K 6 vel 3 | 402 s, 15.2 ms por jugada
+  g:final-pagina.bin:1200      | g:presa-red.bin:400 61/80 46.0s | g:presa-regla.bin:400 73/80 39.8s
+  regla:.6:8:256               | g:presa-red.bin:400 48/80 56.6s | g:presa-regla.bin:400 42/80 58.6s
+30x18 sitios 388 K 6 vel 3 | 386 s, 15.9 ms por jugada
+  g:final-pagina.bin:1200      | g:presa-red.bin:400 56/80 43.0s | g:presa-regla.bin:400 66/80 36.6s
+  regla:.6:8:256               | g:presa-red.bin:400 51/80 48.5s | g:presa-regla.bin:400 47/80 54.1s
+Fri Dec 25 01:14:27 UTC 2026
+red    contra N        177 de 240; en un minuto 138; 45 s si la caza
+red    contra R        210 de 240; en un minuto 176; 39 s si la caza
+red    contra siempre  211 de 240; en un minuto 174; 44 s si la caza
+regla  contra N        157 de 240; en un minuto 104; 51 s si la caza
+regla  contra R        132 de 240; en un minuto 80; 55 s si la caza
+regla  contra siempre  173 de 240; en un minuto 112; 51 s si la caza
+red/siempre frente a red/N, 240 salidas: solo la primera 40, solo la segunda 6, p 3.1e-07
+regla/siempre frente a regla/R, 240 salidas: solo la primera 67, solo la segunda 26, p 2.5e-05
+red/N frente a regla/R, 240 salidas: solo la primera 64, solo la segunda 19, p 7.4e-07
+red/siempre frente a red/R, 240 salidas: solo la primera 10, solo la segunda 9, p 1 EMPATE
+regla/siempre frente a regla/N, 240 salidas: solo la primera 45, solo la segunda 29, p 0.081 EMPATE
+red/N frente a regla/N, 240 salidas: solo la primera 50, solo la segunda 30, p 0.033 EMPATE
+red/R frente a regla/R, 240 salidas: solo la primera 84, solo la segunda 6, p 1.1e-18
+red/siempre frente a regla/siempre, 240 salidas: solo la primera 52, solo la segunda 14, p 2.8e-06
+FIN

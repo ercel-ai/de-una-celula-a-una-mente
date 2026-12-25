@@ -46,43 +46,62 @@ test('la que escribe: 8.320 números comunes y 128 por cada forma, los mismos qu
   assert.ok(escalones(w, flotantes(lee(`entrenamiento/${LETRAS}`), w.length), red.bloques) <= 0.7);
 });
 
-test('la que dibuja: 4.427.020 números, los del entrenamiento redondeados a 6 bits', () => {
-  const red = constante('dibujo/pesos.js', 'RED_DIBUJO');
-  const pagina = red.pesos();
-  // El fichero del entrenador: «DIBP», cuatro cuentas, cuántas matrices y, de cada una, su nombre y
-  // sus números.
-  const b = lee('dibujo/fuente/pesos-completos.bin');
+/** Las matrices que guarda el entrenador de La que dibuja, con la marca de «bueno» ya sumada. */
+function delEntrenador(fichero) {
+  // «DIBP», cuatro cuentas, cuántas matrices y, de cada una, su nombre y sus números
+  const b = lee(fichero);
   assert.equal(b.toString('latin1', 0, 4), 'DIBP');
-  const entrenados = {};
+  const matrices = {};
   let o = 40;
   for (let k = b.readInt32LE(36); k > 0; k--) {
     const [largo, filas, columnas] = [0, 4, 8].map((x) => b.readInt32LE(o + x));
     const nombre = b.toString('latin1', o + 12, o + 12 + largo);
     o += 12 + largo;
-    entrenados[nombre] = flotantes(b.subarray(o), filas * columnas);
+    matrices[nombre] = flotantes(b.subarray(o), filas * columnas);
     o += 4 * filas * columnas;
   }
   assert.equal(o, b.length);
   // Al entrenar, cada dibujo lleva una marca: ninguna, bueno, regular o flojo. La página siempre
   // pide uno bueno, así que la marca va ya sumada a la de cada cosa.
-  const marcas = entrenados['eq.weight'];
+  const marcas = matrices['eq.weight'];
   assert.equal(marcas.length, 4 * 256);
-  delete entrenados['eq.weight'];
-  entrenados['ec.weight'] = entrenados['ec.weight'].map((x, i) => x + marcas[256 + (i % 256)]);
-  let numeros = 0;
-  for (const [nombre, v] of Object.entries(entrenados)) {
-    const w = pagina[nombre];
-    assert.equal(w.length, v.length, nombre);
-    numeros += v.length;
-    // Al redondear se corrigen unos números con otros, así que se compara la matriz entera: su
-    // coseno.
-    let [vw, vv, ww] = [0, 0, 0];
-    for (let i = 0; i < v.length; i++) ((vw += v[i] * w[i]), (vv += v[i] ** 2), (ww += w[i] ** 2));
-    // La que sale peor es ry, 0,9899; todas las demás pasan de 0,997.
-    assert.ok(
-      vw / Math.sqrt(vv * ww) > (nombre === 'ry.weight' ? 0.985 : 0.997),
-      `${nombre}: coseno ${vw / Math.sqrt(vv * ww)}`,
-    );
-  }
-  assert.equal(numeros, 4427020);
-});
+  delete matrices['eq.weight'];
+  matrices['ec.weight'] = matrices['ec.weight'].map((x, i) => x + marcas[256 + (i % 256)]);
+  return matrices;
+}
+
+for (const [cual, pesos, completos] of [
+  ['la de ahora', 'dibujo/pesos.js', 'dibujo/fuente/pesos-completos.bin'],
+  ...['tercera', 'segunda'].map((antes) => {
+    const carpeta = `dibujo/registros/${antes}-red`;
+    return [`la ${antes} red`, `${carpeta}/pesos.js`, `${carpeta}/pesos-completos.bin`];
+  }),
+])
+  test(`la que dibuja, ${cual}: 4.427.020 números, los del entrenamiento redondeados a 6 bits`, () => {
+    const red = constante(pesos, 'RED_DIBUJO');
+    const pagina = red.pesos();
+    const redondeadas = new Set(red.datos.qm.map(([nombre]) => nombre));
+    let numeros = 0;
+    for (const [nombre, v] of Object.entries(delEntrenador(completos))) {
+      const w = pagina[nombre];
+      assert.equal(w.length, v.length, nombre);
+      numeros += v.length;
+      // Los sesgos y las matrices diminutas van sin redondear: tienen que ser los mismos números.
+      if (!redondeadas.has(nombre)) {
+        assert.ok(
+          v.every((x, i) => x === w[i]),
+          nombre,
+        );
+        continue;
+      }
+      // Al redondear se corrigen unos números con otros, así que se compara la matriz entera: su
+      // coseno.
+      let [vw, vv, ww] = [0, 0, 0];
+      for (let i = 0; i < v.length; i++)
+        ((vw += v[i] * w[i]), (vv += v[i] ** 2), (ww += w[i] ** 2));
+      const coseno = vw / Math.sqrt(vv * ww);
+      // La que sale peor es ry, entre 0,989 y 0,991 según la red; todas las demás pasan de 0,997.
+      assert.ok(coseno > (nombre === 'ry.weight' ? 0.985 : 0.997), `${nombre}: coseno ${coseno}`);
+    }
+    assert.equal(numeros, 4427020);
+  });

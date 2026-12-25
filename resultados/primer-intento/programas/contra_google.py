@@ -7,14 +7,16 @@ sus dibujos y los revisores.
                                         que estar en grandes/, m2/ y v3/ (ver ORDENES.md). Deja
                                         prueba_1, prueba_62, prueba_48, flojas_1 y flojas_48.pkl.
                                         cosas: solo esas, como bicycle,ant
-    python3 contra_google.py hojas      pinta las hojas a ciegas, en ciego/, y deja las claves en
-                                        claves/. También terminados.json, con otros nombres
+    python3 contra_google.py hojas [semilla]
+                                        pinta las hojas a ciegas, en ciego/, y deja las claves en
+                                        claves/. También terminados.json, con otros nombres. Sin
+                                        semilla, la de la comparación anterior
     python3 contra_google.py cuenta     cuenta los votos y las notas: votos.json y revisores.json. Y
                                         dice cuántos dibujos había visto sketch-rnn
 
 `hojas` y `cuenta` escriben en contra-google/, en la carpeta donde se lanzan.
 
-Aquellos programas llaman «nuestra» a la red de la página y «suya» a sketch-rnn. Aquí «nuestra» es la
+Aquellos programas llaman «nuestra» a «La que dibuja» y «suya» a sketch-rnn. Aquí «nuestra» es la
 nueva. A los 752 comienzos de las 94 cosas que tienen las dos se les cambian los nombres.
 """
 
@@ -22,7 +24,7 @@ import os
 import sys
 from pathlib import Path
 
-from rutas import CON_GOOGLE, DATOS, DE_SKETCH, comun, guarda_json, importa, lee_json
+from rutas import CON_GOOGLE, DE_SKETCH, comun, guarda_json, importa, lee_json
 
 NOMBRES = {
     "nueva1": "nuestra1",
@@ -40,7 +42,7 @@ TANDAS = (
     ("flojas", 48, 0.4, "flojas_48"),
     ("prueba", 48, 0.4, "prueba_48"),
 )
-REDES = DATOS.parent / "sketch-rnn" / "elegidas.json"
+REDES = DE_SKETCH.parent / "elegidas.json"
 
 
 def dibuja(solo=None):
@@ -74,10 +76,10 @@ def en_su_carpeta():
     comun.DATOS = CON_GOOGLE  # respuestas.json, claves/ y vistos.json
 
 
-def hojas(dibujos):
+def hojas(dibujos, *semilla):
     en_su_carpeta()
     guarda_json("terminados.json", dibujos)  # de ahí los leen las hojas
-    importa(DE_SKETCH / "hojas.py").main()
+    importa(DE_SKETCH / "hojas.py").main(*(int(numero) for numero in semilla))
 
 
 def cuenta(dibujos, aciertos):
@@ -92,8 +94,8 @@ def cuenta(dibujos, aciertos):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["dibuja"] and len(sys.argv) < 4:
         dibuja(*sys.argv[2:])
-    elif sys.argv[1:] == ["hojas"]:
-        hojas(los_752()[0])
+    elif sys.argv[1:2] == ["hojas"] and len(sys.argv) < 4:
+        hojas(los_752()[0], *sys.argv[2:])
     elif sys.argv[1:] == ["cuenta"]:
         cuenta(*los_752())
     else:

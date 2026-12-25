@@ -1,0 +1,30 @@
+    20  338.52M   58k/s kl 0.0047 lr 0.00150 v 0.1031 sat 0.036 s 0.17 0.17 | patas 1:0.02 2:-0.01 3:0.13 4:0.69 5:0.91 6:0.95 | centros 2:0.00 3:0.00 4:0.00 suelta 0.033 alt 0.064 dif 1.00 min 0.3
+       imita 0.29, a la fórmula 0.00: error sueltas 0.0765 de 0.6526 (n 98302), unidas 0.0964 de 0.2107 (n 270636)
+       a la fórmula le falla 0.000 de lo que mueve; mirando, 0.000; a la especialista, 0.000
+       memoria de los centros: error 0.73314
+       dureza a la que llega: bloques 0.26 grietas 0.25 piedras 0.26 todo 0.24 hondas 0.19 | perdiendo patas: 0.23 0.17 0.22 0.17 0.15
+    40  339.51M   68k/s kl 0.0041 lr 0.00150 v 0.1111 sat 0.045 s 0.17 0.17 | patas 1:-0.00 2:0.01 3:0.10 4:0.35 5:0.45 6:0.45 | centros 2:0.00 3:0.00 4:0.00 suelta 0.121 alt 0.050 dif 1.00 min 0.5
+       imita 0.29, a la fórmula 0.00: error sueltas 0.0576 de 0.6964 (n 98452), unidas 0.0725 de 0.2365 (n 270986)
+       a la fórmula le falla 0.000 de lo que mueve; mirando, 0.000; a la especialista, 0.000
+       memoria de los centros: error 0.73311
+       dureza a la que llega: bloques 0.27 grietas 0.20 piedras 0.28 todo 0.20 hondas 0.17 | perdiendo patas: 0.24 0.18 0.24 0.19 0.14
+    60  340.49M   72k/s kl 0.0038 lr 0.00150 v 0.0977 sat 0.046 s 0.17 0.17 | patas 1:0.02 2:-0.00 3:0.06 4:0.20 5:0.29 6:0.37 | centros 2:0.00 3:0.00 4:0.00 suelta 0.161 alt 0.053 dif 1.00 min 0.8
+       imita 0.29, a la fórmula 0.00: error sueltas 0.0457 de 0.7071 (n 94974), unidas 0.0641 de 0.2573 (n 276288)
+       a la fórmula le falla 0.000 de lo que mueve; mirando, 0.000; a la especialista, 0.000
+       memoria de los centros: error 0.72684
+       dureza a la que llega: bloques 0.27 grietas 0.18 piedras 0.26 todo 0.20 hondas 0.15 | perdiendo patas: 0.22 0.14 0.22 0.16 0.12
+    80  341.47M   74k/s kl 0.0038 lr 0.00150 v 0.1275 sat 0.046 s 0.17 0.17 | patas 1:0.02 2:0.03 3:0.07 4:0.23 5:0.31 6:0.33 | centros 2:0.00 3:0.00 4:0.00 suelta 0.224 alt 0.059 dif 1.00 min 1.0
+       imita 0.29, a la fórmula 0.00: error sueltas 0.0397 de 0.7000 (n 104330), unidas 0.0638 de 0.2459 (n 262116)
+       a la fórmula le falla 0.000 de lo que mueve; mirando, 0.000; a la especialista, 0.000
+       memoria de los centros: error 0.70944
+       dureza a la que llega: bloques 0.26 grietas 0.17 piedras 0.26 todo 0.16 hondas 0.14 | perdiendo patas: 0.22 0.13 0.20 0.15 0.13
+   100  342.45M   73k/s kl 0.0038 lr 0.00150 v 0.1186 sat 0.062 s 0.17 0.17 | patas 1:0.02 2:-0.00 3:0.06 4:0.28 5:0.37 6:0.54 | centros 2:0.00 3:0.00 4:0.00 suelta 0.268 alt 0.057 dif 1.00 min 1.2
+       imita 0.29, a la fórmula 0.00: error sueltas 0.0363 de 0.7320 (n 98852), unidas 0.0673 de 0.2565 (n 270706)
+       a la fórmula le falla 0.000 de lo que mueve; mirando, 0.000; a la especialista, 0.000
+       memoria de los centros: error 0.69649
+       dureza a la que llega: bloques 0.28 grietas 0.16 piedras 0.26 todo 0.17 hondas 0.13 | perdiendo patas: 0.20 0.12 0.20 0.14 0.14
+   120  343.44M   73k/s kl 0.0023 lr 0.00150 v 0.1278 sat 0.054 s 0.17 0.17 | patas 1:0.01 2:0.04 3:0.09 4:0.29 5:0.37 6:0.45 | centros 2:0.00 3:0.00 4:0.00 suelta 0.301 alt 0.064 dif 1.00 min 1.4
+       imita 0.29, a la fórmula 0.00: error sueltas 0.0342 de 0.7183 (n 102714), unidas 0.0649 de 0.2666 (n 264458)
+       a la fórmula le falla 0.000 de lo que mueve; mirando, 0.000; a la especialista, 0.000
+       memoria de los centros: error 0.70281
+       dureza a la que llega: bloques 0.28 grietas 0.15 piedras 0.28 todo 0.16 hondas 0.13 | perdiendo patas: 0.21 0.12 0.22 0.11 0.13

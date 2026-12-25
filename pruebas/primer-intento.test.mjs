@@ -1,19 +1,22 @@
-// La prueba que decidió cambiar la red de «La que dibuja»: los comienzos y las redes son los que se
-// cerraron, las cuentas publicadas salen de lo guardado caso a caso, y las dos redes vuelven a
-// dibujar lo mismo.
+// La prueba que decidió cambiar la segunda red de «La que dibuja» por la tercera: los comienzos y
+// las redes son los que se cerraron, las cuentas publicadas salen de lo guardado caso a caso, y las
+// dos redes vuelven a dibujar lo mismo.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { test } from 'node:test';
-import vm from 'node:vm';
 import zlib from 'node:zlib';
 import { carpeta, hay, lanza, lee, ruta, texto } from './comun.mjs';
 
 const DE = 'resultados/primer-intento';
 const PROGRAMAS = `${DE}/programas`;
-const RED = { nueva: 'dibujo/pesos.js', ahora: 'dibujo/registros/segunda-red/pesos.js' };
+// en estos ficheros «nueva» es la tercera red, y «ahora», la segunda
+const RED = {
+  nueva: 'dibujo/registros/tercera-red/pesos.js',
+  ahora: 'dibujo/registros/segunda-red/pesos.js',
+};
 const LAS_256 = 'las 256 cosas';
 const LAS_94 = 'las 94 comunes';
 
@@ -34,9 +37,9 @@ const cosaDe = (i) => Math.floor(i / 1000);
 test('primer intento: los comienzos y las dos redes son los de las reglas y el cierre', () => {
   const [reglas, cierre] = ['PROTOCOLO', 'CIERRE'].map((f) => texto(`${DE}/${f}.md`));
   assert.ok(reglas.includes(huella(abierto('comienzos'))), 'los comienzos');
-  const pesos = (carpeta) => huella(lee(`dibujo/${carpeta}/pesos-completos.bin`));
-  assert.ok(reglas.includes(pesos('registros/segunda-red')), 'la red de antes');
-  assert.ok(cierre.includes(pesos('fuente')), 'la red cerrada, que es la de la página');
+  const pesos = (red) => huella(lee(`dibujo/registros/${red}/pesos-completos.bin`));
+  assert.ok(reglas.includes(pesos('segunda-red')), 'la red de antes');
+  assert.ok(cierre.includes(pesos('tercera-red')), 'la red cerrada');
 
   const comienzos = comprimido('comienzos');
   const cuantos = Object.fromEntries(Object.entries(comienzos).map(([g, l]) => [g, l.length]));
@@ -162,19 +165,6 @@ test(
     }
     cuenta('contra_google.py', 'cuenta');
     for (const f of ['contra-google/votos.json', 'contra-google/revisores.json']) igual(f, f);
-    // y lo que enseña la página
-    cuenta('pantallas.py');
-    const datos = (fichero) => {
-      const pagina = { window: {} };
-      vm.runInNewContext(fichero, pagina);
-      return JSON.parse(JSON.stringify(pagina.window.DATOS));
-    };
-    for (const fichero of ['datos-google.js', 'datos-mejora.js'])
-      assert.deepEqual(
-        datos(fs.readFileSync(path.join(d, fichero), 'utf8')),
-        datos(texto(`web/${fichero}`)),
-        fichero,
-      );
   },
 );
 
@@ -421,9 +411,11 @@ test('primer intento: las tablas del LEEME dicen lo que hay en los datos', () =>
   // y de la prueba de los nombres
   const nombres = de('nombres-a-ciegas/cuenta');
   const [uno, entre48] = [nombres['un intento'], nombres['entre 48']];
+  const suMejorModo = entre48['contra sketch-rnn a un intento, en los mismos comienzos'];
   for (const trozo of [
     `${es(uno.quienes.nueva.reconocen)} de cada 100 de la nueva y ${es(uno.quienes.google.reconocen)} de sketch-rnn: ${conMargen(uno.diferencias['nueva menos google'])}`,
     `Eligiendo entre 48, ${es(entre48.quienes.nueva.reconocen)} y ${es(entre48.quienes.google.reconocen)}`,
+    `en los mismos comienzos, ${es(entre48.quienes.nueva.reconocen)} y ${es(suMejorModo.reconocen)}: ${conMargen(suMejorModo.diferencia)}, un empate.`,
   ])
     cita(trozo);
 });

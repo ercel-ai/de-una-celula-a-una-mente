@@ -1,0 +1,302 @@
+{
+ "752": {
+  "casos": 752,
+  "cosas": 94,
+  "elige": {
+   "nadie: uno cualquiera": {
+    "nuestra": [
+     649,
+     86.3
+    ],
+    "suya": [
+     556,
+     73.9
+    ]
+   },
+   "el de mejor nota": {
+    "nuestra": [
+     664,
+     88.3
+    ],
+    "suya": [
+     653,
+     86.8
+    ]
+   },
+   "la nota y si lo reconoce, como la página": {
+    "nuestra": [
+     701,
+     93.2
+    ],
+    "suya": [
+     676,
+     89.9
+    ]
+   },
+   "el que mejor reconoce": {
+    "nuestra": [
+     719,
+     95.6
+    ],
+    "suya": [
+     683,
+     90.8
+    ]
+   },
+   "el más probable: suma": {
+    "nuestra": [
+     613,
+     81.5
+    ]
+   },
+   "el más probable: media por punto": {
+    "nuestra": [
+     648,
+     86.2
+    ],
+    "suya": [
+     560,
+     74.5
+    ]
+   },
+   "el más probable: suma entre raíz": {
+    "nuestra": [
+     642,
+     85.4
+    ]
+   }
+  },
+  "reconoce": {
+   "los de Google elegidos por la nuestra": [
+    676,
+    89.9
+   ],
+   "la página entera": [
+    670,
+    89.1
+   ],
+   "los 48 nuestros sin abandonar ninguno": [
+    701,
+    93.2
+   ],
+   "los de Google elegidos por ella": [
+    560,
+    74.5
+   ],
+   "un intento de Google, su mejor modo": [
+    581,
+    77.3
+   ],
+   "un intento de la nuestra": [
+    630,
+    83.8
+   ],
+   "la persona que lo empezó": [
+    590,
+    78.5
+   ]
+  },
+  "diferencias": {
+   "los de Google elegidos por la nuestra menos la página entera": [
+    0.8,
+    -3.2,
+    4.5
+   ],
+   "los de Google elegidos por la nuestra menos los 48 nuestros sin abandonar ninguno": [
+    -3.3,
+    -7.0,
+    0.0
+   ],
+   "los de Google elegidos por la nuestra menos los de Google elegidos por ella": [
+    15.4,
+    11.6,
+    19.4
+   ],
+   "los de Google elegidos por la nuestra menos un intento de Google, su mejor modo": [
+    12.6,
+    8.5,
+    16.9
+   ],
+   "la página entera menos los de Google elegidos por ella": [
+    14.6,
+    10.4,
+    19.1
+   ],
+   "la página entera menos un intento de Google, su mejor modo": [
+    11.8,
+    7.6,
+    16.1
+   ],
+   "un intento de la nuestra menos un intento de Google, su mejor modo": [
+    6.5,
+    2.4,
+    10.9
+   ]
+  },
+  "los_48": {
+   "de media": {
+    "nuestra": 86.0,
+    "suya": 74.6
+   },
+   "de media, la nuestra menos la suya": [
+    11.4,
+    8.9,
+    14.1
+   ],
+   "alguno": {
+    "nuestra": 99.9,
+    "suya": 99.9
+   }
+  }
+ },
+ "368": {
+  "casos": 368,
+  "cosas": 46,
+  "elige": {
+   "nadie: uno cualquiera": {
+    "nuestra": [
+     317,
+     86.1
+    ],
+    "suya": [
+     277,
+     75.3
+    ]
+   },
+   "el de mejor nota": {
+    "nuestra": [
+     324,
+     88.0
+    ],
+    "suya": [
+     316,
+     85.9
+    ]
+   },
+   "la nota y si lo reconoce, como la página": {
+    "nuestra": [
+     340,
+     92.4
+    ],
+    "suya": [
+     330,
+     89.7
+    ]
+   },
+   "el que mejor reconoce": {
+    "nuestra": [
+     351,
+     95.4
+    ],
+    "suya": [
+     333,
+     90.5
+    ]
+   },
+   "el más probable: suma": {
+    "nuestra": [
+     299,
+     81.2
+    ]
+   },
+   "el más probable: media por punto": {
+    "nuestra": [
+     324,
+     88.0
+    ],
+    "suya": [
+     264,
+     71.7
+    ]
+   },
+   "el más probable: suma entre raíz": {
+    "nuestra": [
+     319,
+     86.7
+    ]
+   }
+  },
+  "reconoce": {
+   "los de Google elegidos por la nuestra": [
+    330,
+    89.7
+   ],
+   "la página entera": [
+    345,
+    93.8
+   ],
+   "los 48 nuestros sin abandonar ninguno": [
+    340,
+    92.4
+   ],
+   "los de Google elegidos por ella": [
+    265,
+    72.0
+   ],
+   "un intento de Google, su mejor modo": [
+    275,
+    74.7
+   ],
+   "un intento de la nuestra": [
+    308,
+    83.7
+   ],
+   "la persona que lo empezó": [
+    294,
+    79.9
+   ]
+  },
+  "diferencias": {
+   "los de Google elegidos por la nuestra menos la página entera": [
+    -4.1,
+    -9.5,
+    1.4
+   ],
+   "los de Google elegidos por la nuestra menos los 48 nuestros sin abandonar ninguno": [
+    -2.7,
+    -8.2,
+    2.4
+   ],
+   "los de Google elegidos por la nuestra menos los de Google elegidos por ella": [
+    17.7,
+    12.5,
+    23.4
+   ],
+   "los de Google elegidos por la nuestra menos un intento de Google, su mejor modo": [
+    14.9,
+    9.5,
+    20.7
+   ],
+   "la página entera menos los de Google elegidos por ella": [
+    21.7,
+    15.2,
+    28.5
+   ],
+   "la página entera menos un intento de Google, su mejor modo": [
+    19.0,
+    11.1,
+    27.2
+   ],
+   "un intento de la nuestra menos un intento de Google, su mejor modo": [
+    9.0,
+    1.1,
+    16.8
+   ]
+  },
+  "los_48": {
+   "de media": {
+    "nuestra": 85.7,
+    "suya": 73.9
+   },
+   "de media, la nuestra menos la suya": [
+    11.8,
+    6.7,
+    17.1
+   ],
+   "alguno": {
+    "nuestra": 99.7,
+    "suya": 99.7
+   }
+  }
+ }
+}

@@ -30,6 +30,8 @@ DIFERENCIAS = {
     "un intento": (("nueva", "google"),),
     "entre 48": (("nueva", "google"),),
 }
+CONTRA_UN_INTENTO = "contra sketch-rnn a un intento, en los mismos comienzos"
+LO_QUE_SUMA_ELEGIR = "menos con un intento, en los mismos comienzos"
 
 
 def por_ciento(aciertos, dibujos):
@@ -69,10 +71,38 @@ def lo_que_dijo_el_juez(tanda):
     }
 
 
-def cuenta(tanda, comienzos, vistas, juez):
+def sortea_cosas(comienzos):
+    """De qué cosa es cada comienzo, cuáles son las cosas y cuáles salen en cada sorteo."""
     cosa_de = {comienzo["i"]: comienzo["es"] for comienzo in comienzos}
     cosas = sorted(set(cosa_de.values()))
     sorteos = np.random.default_rng(SEMILLA).integers(0, len(cosas), (SORTEOS, len(cosas)))
+    return cosa_de, cosas, sorteos
+
+
+def contra_un_intento(comienzos, vistas, de_un_intento, quien_ahora="nueva", quien_antes="google"):
+    """Los dibujos de `quien_ahora` en una tanda contra los que hizo `quien_antes` a un intento, en los
+    mismos comienzos. Salen de otra tanda: los miraron otros revisores. Sin decir quiénes, la nueva
+    contra el mejor modo de sketch-rnn."""
+    cosa_de, cosas, sorteos = sortea_cosas(comienzos)
+    antes = {i: dice == cosa_de[i] for i, quien, dice, _ in de_un_intento if quien == quien_antes}
+    # por cada cosa, los que se reconocen de uno y de otro y cuántos comienzos son
+    por_cosa = np.zeros((len(cosas), 3))
+    for i, quien, dice, _ in vistas:
+        if quien == quien_ahora:
+            por_cosa[cosas.index(cosa_de[i])] += (dice == cosa_de[i], antes[i], 1)
+    nuestros, suyos, dibujos = por_cosa.sum(0)
+    elegidas = por_cosa[sorteos].sum(1)
+    diferencias = 100 * (elegidas[:, 0] - elegidas[:, 1]) / elegidas[:, 2]
+    return dict(
+        aciertos=int(suyos),
+        dibujos=int(dibujos),
+        reconocen=por_ciento(suyos, dibujos),
+        diferencia=[por_ciento(nuestros - suyos, dibujos), *margen(diferencias)],
+    )
+
+
+def cuenta(tanda, comienzos, vistas, juez):
+    cosa_de, cosas, sorteos = sortea_cosas(comienzos)
     quienes, sorteado = {}, {}
     for quien in TANDAS[tanda].finales:
         # por cada cosa, los que reconocen los revisores, los que reconoce el juez y cuántos son
@@ -118,14 +148,23 @@ def cuenta(tanda, comienzos, vistas, juez):
 def main():
     comienzos = los_752()
     claves, respuestas = lee("claves.json"), lee("respuestas.json")
+    todas = {tanda: list(casillas(tanda, claves, respuestas)) for tanda in TANDAS}
     salida = {}
-    for tanda in TANDAS:
-        vistas = list(casillas(tanda, claves, respuestas))
+    for tanda, vistas in todas.items():
         if tanda != "otro azar":
             juez = lo_que_dijo_el_juez(tanda)
         else:
             juez = mira_el_juez(tanda, comienzos) if "--juez" in sys.argv else None
         salida[tanda] = cuenta(tanda, comienzos, vistas, juez)
+        if tanda != "un intento":
+            salida[tanda][CONTRA_UN_INTENTO] = contra_un_intento(
+                comienzos, vistas, todas["un intento"]
+            )
+        if tanda == "entre 48":
+            salida[tanda][LO_QUE_SUMA_ELEGIR] = {
+                quien: contra_un_intento(comienzos, vistas, todas["un intento"], quien, quien)
+                for quien in ("nueva", "google")
+            }
         if juez is None:
             for quien, antes in lee("cuenta.json")[tanda]["quienes"].items():
                 for dato in ("juez", "el juez pone de más"):
@@ -137,6 +176,10 @@ def main():
             print(f"  {quien}: {x['aciertos']} de {x['dibujos']}, {x['reconocen']} {x['margen']}")
         for cual, valores in contada["diferencias"].items():
             print(f"  {cual}: {valores}")
+        if suyos := contada.get(CONTRA_UN_INTENTO):
+            print(f"  {CONTRA_UN_INTENTO}: {suyos['reconocen']} {suyos['diferencia']}")
+        for quien, suyos in contada.get(LO_QUE_SUMA_ELEGIR, {}).items():
+            print(f"  {quien} {LO_QUE_SUMA_ELEGIR}: {suyos['reconocen']} {suyos['diferencia']}")
 
 
 if __name__ == "__main__":

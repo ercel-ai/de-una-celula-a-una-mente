@@ -742,6 +742,10 @@ def escribe(salida):
         "(window.DATOS??={}).cuerpo="
         + json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
         + ";\n"
+        # el examen por suelo roto: lo resume terreno/examen/datos_terreno.mjs
+        "// el examen del terreno roto (cuerpo/terreno/)\nDATOS.cuerpo.terreno="
+        + open(os.path.join(AQUI, "terreno/examen/terreno.json"), encoding="utf8").read().strip()
+        + ";\n"
     )
     assert not re.search("[—–·]", texto)  # la página no los usa
     with open(salida, "w", encoding="utf8") as f:

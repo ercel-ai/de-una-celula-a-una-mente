@@ -94,6 +94,14 @@ test(
   },
 );
 
+test('la que caza: los programas del examen que comparte con otros se pueden compilar', () => {
+  // dice.cpp y zonas.cpp incluyen medir.cpp, y este usa la regla de grande/
+  for (const programa of ['medir.cpp', 'dice.cpp', 'zonas.cpp'])
+    lanza('g++', ['-march=native', '-fopenmp', '-std=c++20', '-w', '-fsyntax-only', programa], {
+      cwd: ruta('decide/entrenamiento'),
+    });
+});
+
 test('la que dibuja: 512 dibujos que no ha visto, con el motor y los pesos de la página', () => {
   const motor = texto('dibujo/fuente/motor/trabajador.js')
     .split('if(typeof postMessage')[0]

@@ -1,12 +1,15 @@
 // Lo que comparten los programas que dibujan: abrir una red, leer un comienzo y buscarle un final
 // como la página. Se usa con require; no se lanza. El motor y la búsqueda son los de
 // dibujo/fuente, sin tocar nada.
+//
+// DATOS (variable de entorno): la carpeta de resultados de otra prueba con los mismos ficheros.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const DATOS = path.join(__dirname, '..'); // resultados/primer-intento
-const RESPALDO = path.join(DATOS, '..', '..', 'dibujo', 'fuente', 'datos', 'respaldo');
+const DATOS = process.env.DATOS ?? path.join(__dirname, '..'); // resultados/primer-intento
+const REPOSITORIO = path.join(__dirname, '..', '..', '..');
+const RESPALDO = path.join(REPOSITORIO, 'dibujo', 'fuente', 'datos', 'respaldo');
 const C = require(path.join(RESPALDO, 'comun.js'));
 
 const RAMAS = 64; // dibujos que el motor puede llevar a la vez

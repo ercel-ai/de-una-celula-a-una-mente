@@ -82,3 +82,14 @@ entrenamiento/poda/apaga-*
 entrenamiento/poda/otro*.json
 entrenamiento/poda/otros.txt
 entrenamiento/poda/*.csv
+entrenamiento/poda/freno/otra/
+entrenamiento/poda/freno/otr[ao].json
+cuerpo/entrenamiento/cuerpo-terreno.wasm
+cuerpo/entrenamiento/terreno/entrena
+cuerpo/entrenamiento/terreno/busca_formula
+cuerpo/entrenamiento/terreno/examen/otra*.json
+cuerpo/entrenamiento/terreno/examen/otro*.json
+decide/entrenamiento/grande/presa/entrena-presa
+decide/entrenamiento/grande/presa/comprueba
+decide/entrenamiento/grande/presa/medirg
+entrenamiento/sueno/seguidas/seguidas

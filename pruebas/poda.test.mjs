@@ -15,6 +15,7 @@ const ERCL = [42, 43, 44, 45]; // el sitio de cada letra en la red
 const PRIMERA_PLACA = 46; // y el de las nueve del símbolo
 const PRIMER_SESGO = 6144;
 const SIGUE_ESCRIBIENDO = 0.74;
+const SE_RECONOCEN = 0.95;
 
 const examen = json(`${DIR}/examen.json`);
 const frenos = json(`${DIR}/frenos.json`);
@@ -118,22 +119,37 @@ test('poda: la página y la nota llevan el examen y los frenos medidos', () => {
     assert.ok(nota.includes(`| ${fila} | ${cifras} |`), `falta en la nota: ${fila}`);
   }
   for (const x of [
-    `se queda en ${es(examen.al_azar.parecido)}`,
+    `${examen.al_azar.sorteos} listas distintas`,
+    `${examen.al_azar.de / examen.al_azar.sorteos / ERCL.length} veces cada letra, el parecido se queda en ${es(examen.al_azar.parecido)}`,
     `${uno.duelen} bajan el parecido`,
     `${miles(examen.sin_uno_36.en_blanco)} de ${miles(examen.sin_uno_36.de)}`,
   ])
     assert.ok(nota.includes(x), `falta en la nota: ${x}`);
   // quitar solo el umbral es lo mismo en los dos exámenes, y quitar la neurona entera no la rompe
   assert.deepEqual(neuronas[0].sin.umbral, examen.sin_uno_ercl);
-  for (const [i, { que, neurona, sin }] of neuronas.entries()) {
-    assert.deepEqual([que, neurona], [frenos[i].que, frenos[i].neurona]);
+  for (const { que, letras, neurona, sin } of neuronas) {
+    assert.equal(neurona, frenos.find((x) => x.que === que).neurona);
+    const cuales = letras.replace(/(.)(.)(.)(.)/, '$1, $2, $3 y $4');
     const partes = Object.values(sin).map(
       (x) => `${es(x.parecido)}, se reconocen ${x.se_leen} de ${x.de}`,
     );
-    const fila = `| ${[que, neurona, ...partes].join(' | ')} |`;
+    const fila = `| ${[que, cuales, neurona, ...partes].join(' | ')} |`;
     assert.ok(nota.includes(fila), `falta en la nota: ${fila}`);
     assert.equal(sin.entera.en_blanco, 0);
+    // con las minúsculas no llega a lo que se pidió, y con las mayúsculas llegan todas
+    const { parecido, se_leen, de } = sin.entera;
+    const aunEscribe = parecido >= SIGUE_ESCRIBIENDO && se_leen >= SE_RECONOCEN * de;
+    assert.equal(aunEscribe, letras === 'ERCL', `${que}, ${letras}`);
   }
+  assert.deepEqual(
+    neuronas.map((x) => `${x.que}: ${x.letras}`),
+    [
+      'La de la página: ercl',
+      'La de la página: ERCL',
+      'Otra, desde cero: ERCL',
+      'Otra más, desde cero: ERCL',
+    ],
+  );
   for (const x of frenos) {
     const fila = [
       x.que,

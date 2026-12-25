@@ -1,0 +1,28 @@
+    20  182.22M   52k/s kl 0.0026 lr 0.00150 v 0.1294 sat 0.063 s 0.20 0.20 | patas 1:0.11 2:0.11 3:0.43 4:0.74 5:0.84 6:0.83 | centros 2:0.00 3:0.00 4:0.00 suelta 0.535 alt 0.146 dif 1.00 min 0.3
+       dureza a la que llega: bloques 0.30 grietas 0.19 piedras 0.29 todo 0.20
+    40  183.20M   52k/s kl 0.0028 lr 0.00150 v 0.1291 sat 0.081 s 0.20 0.20 | patas 1:0.05 2:0.10 3:0.39 4:0.65 5:0.71 6:0.74 | centros 2:0.00 3:0.00 4:0.00 suelta 0.464 alt 0.124 dif 1.00 min 0.6
+       dureza a la que llega: bloques 0.32 grietas 0.18 piedras 0.29 todo 0.20
+    60  184.18M   54k/s kl 0.0030 lr 0.00150 v 0.1263 sat 0.092 s 0.20 0.20 | patas 1:0.09 2:0.11 3:0.40 4:0.64 5:0.73 6:0.74 | centros 2:0.00 3:0.00 4:0.00 suelta 0.478 alt 0.120 dif 1.00 min 0.9
+       dureza a la que llega: bloques 0.33 grietas 0.18 piedras 0.32 todo 0.20
+    80  185.17M   53k/s kl 0.0032 lr 0.00150 v 0.1252 sat 0.113 s 0.20 0.20 | patas 1:0.08 2:0.14 3:0.38 4:0.62 5:0.69 6:0.69 | centros 2:0.00 3:0.00 4:0.00 suelta 0.487 alt 0.131 dif 1.00 min 1.2
+       dureza a la que llega: bloques 0.37 grietas 0.18 piedras 0.36 todo 0.20
+   100  186.15M   52k/s kl 0.0052 lr 0.00150 v 0.1398 sat 0.101 s 0.20 0.20 | patas 1:0.02 2:0.15 3:0.42 4:0.65 5:0.74 6:0.74 | centros 2:0.00 3:0.00 4:0.00 suelta 0.480 alt 0.130 dif 1.00 min 1.6
+       dureza a la que llega: bloques 0.37 grietas 0.18 piedras 0.37 todo 0.19
+   120  187.13M   51k/s kl 0.0018 lr 0.00150 v 0.1292 sat 0.093 s 0.20 0.20 | patas 1:-0.06 2:0.12 3:0.43 4:0.68 5:0.77 6:0.84 | centros 2:0.00 3:0.00 4:0.00 suelta 0.491 alt 0.131 dif 1.00 min 1.9
+       dureza a la que llega: bloques 0.40 grietas 0.19 piedras 0.39 todo 0.21
+   140  188.12M   51k/s kl 0.0028 lr 0.00150 v 0.1335 sat 0.087 s 0.20 0.20 | patas 1:0.05 2:0.08 3:0.41 4:0.65 5:0.73 6:0.87 | centros 2:0.00 3:0.00 4:0.00 suelta 0.497 alt 0.122 dif 1.00 min 2.2
+       dureza a la que llega: bloques 0.42 grietas 0.19 piedras 0.40 todo 0.22
+   160  189.10M   52k/s kl 0.0031 lr 0.00150 v 0.1298 sat 0.080 s 0.20 0.20 | patas 1:0.04 2:0.09 3:0.42 4:0.71 5:0.73 6:0.82 | centros 2:0.00 3:0.00 4:0.00 suelta 0.487 alt 0.130 dif 1.00 min 2.5
+       dureza a la que llega: bloques 0.45 grietas 0.19 piedras 0.42 todo 0.22
+   180  190.08M   51k/s kl 0.0031 lr 0.00150 v 0.1304 sat 0.074 s 0.20 0.20 | patas 1:0.09 2:0.12 3:0.36 4:0.53 5:0.66 6:0.69 | centros 2:0.00 3:0.00 4:0.00 suelta 0.464 alt 0.140 dif 1.00 min 2.8
+       dureza a la que llega: bloques 0.47 grietas 0.20 piedras 0.42 todo 0.22
+   200  191.07M   51k/s kl 0.0025 lr 0.00150 v 0.1310 sat 0.091 s 0.20 0.20 | patas 1:0.08 2:0.10 3:0.38 4:0.61 5:0.68 6:0.74 | centros 2:0.00 3:0.00 4:0.00 suelta 0.459 alt 0.141 dif 1.00 min 3.2
+       dureza a la que llega: bloques 0.48 grietas 0.19 piedras 0.46 todo 0.22
+   220  192.05M   51k/s kl 0.0030 lr 0.00150 v 0.1147 sat 0.113 s 0.20 0.20 | patas 1:0.10 2:0.13 3:0.36 4:0.68 5:0.83 6:0.84 | centros 2:0.00 3:0.00 4:0.00 suelta 0.461 alt 0.131 dif 1.00 min 3.5
+       dureza a la que llega: bloques 0.49 grietas 0.17 piedras 0.48 todo 0.20
+   240  193.03M   50k/s kl 0.0032 lr 0.00150 v 0.1177 sat 0.097 s 0.20 0.20 | patas 1:0.04 2:0.10 3:0.36 4:0.59 5:0.70 6:0.67 | centros 2:0.00 3:0.00 4:0.00 suelta 0.496 alt 0.134 dif 1.00 min 3.8
+       dureza a la que llega: bloques 0.50 grietas 0.15 piedras 0.48 todo 0.18
+   260  194.02M   43k/s kl 0.0064 lr 0.00150 v 0.1326 sat 0.104 s 0.20 0.20 | patas 1:0.11 2:0.13 3:0.42 4:0.56 5:0.61 6:0.70 | centros 2:0.00 3:0.00 4:0.00 suelta 0.447 alt 0.138 dif 1.00 min 4.2
+       dureza a la que llega: bloques 0.53 grietas 0.16 piedras 0.49 todo 0.18
+   280  195.00M   33k/s kl 0.0031 lr 0.00150 v 0.1265 sat 0.124 s 0.20 0.20 | patas 1:0.04 2:0.15 3:0.39 4:0.57 5:0.63 6:0.68 | centros 2:0.00 3:0.00 4:0.00 suelta 0.450 alt 0.144 dif 1.00 min 4.7
+       dureza a la que llega: bloques 0.52 grietas 0.17 piedras 0.55 todo 0.18

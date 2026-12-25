@@ -348,7 +348,7 @@ int main(int argc, char** argv) {
         // la regla de los mundos grandes
         auto mueve_mirando = [&](Estado& s) {
           EstadoG e = a_grande(s);
-          caza_mirando(config.regla_mira, *mundo_g, 3, e, *historia_g, config.mira);
+          caza_mirando(Regla{config.regla_mira, nullptr}, *mundo_g, 3, e, *historia_g, config.mira);
           for (int k = 0; k < 3; k++) s.cazadora[k] = e.cazadora[k];
         };
         // cada una, por el camino más corto a la presa; si hay varios, uno al azar

@@ -2,7 +2,7 @@
 
 <!-- Lo escribe herramientas/resultados.mjs. No editar a mano. -->
 
-Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a 0,95 metros por segundo, y ella, a 0,90. Ellas tienen un reloj común y más pistas. De 192 cuerpos sorteados, la red anda en 167, y ellas, en 183.
+Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas, se para. Pero para eso no hace falta una red: dos marchas escritas a mano que se turnan, con el mismo azar en los gestos, van a 0,95 metros por segundo, y ella, a 0,90. Ellas tienen un reloj común y más pistas. De 192 cuerpos sorteados, la red anda en 167, y ellas, en 183. Donde sí se nota es en suelo roto con tres patas: en la carrera de la película llega 349 de 384 veces, y una fórmula con reflejos, 95.
 
 - [El examen](#el-examen)
 - [Qué se quita y qué pasa](#qué-se-quita-y-qué-pasa)
@@ -18,6 +18,10 @@ Anda, se levanta y se vuelve a montar; si se le cortan los mensajes entre piezas
   - [Quién ve la luz, con varios centros](#quién-ve-la-luz-con-varios-centros)
   - [Con un centro y patas iguales](#con-un-centro-y-patas-iguales)
   - [Un ciempiés de seis centros unidos, con sus doce patas sueltas](#un-ciempiés-de-seis-centros-unidos-con-sus-doce-patas-sueltas)
+- [Por suelo roto](#por-suelo-roto)
+  - [Cómo se mide](#cómo-se-mide)
+  - [Qué sale](#qué-sale)
+  - [Lo que no demuestra](#lo-que-no-demuestra)
 - [Dónde falla](#dónde-falla)
 
 Las cuatro, en corto, en [Resultados](../RESULTADOS.md).
@@ -290,6 +294,66 @@ El mismo examen, con un centro y patas iguales. De tres a seis es lo que sí pra
 - La fórmula es la de antes, sin volver a ajustarla, con el mismo azar en los gestos, y la peor vez tarda 14,1. Sin ese azar, 9 de mediana y 16,7 la peor.
 
 Los programas y cada cuerpo, en [`cuerpo/entrenamiento/libre/`](../../cuerpo/entrenamiento/libre/LEEME.md).
+
+## Por suelo roto
+
+Bloques, grietas y piedras, y las patas que se le van soltando por el camino. Aquí la mueve otra versión de la misma red, que siguió practicando en estos suelos: primero sola, después copió a una fórmula y luego siguió sola otra vez. La rival es esa fórmula, con los números buscados otra vez.
+
+### Cómo se mide
+
+- Cruza quien avanza 6 metros en 15 segundos, de pie cuatro de cada cinco instantes. Si pierde patas, los metros y los segundos se cuentan desde que se suelta la última.
+- Son 192 cuerpos por casilla, de cuatro, cinco y seis patas, cada uno en un terreno que nadie ha pisado. Los mismos cuerpos, terrenos y patas para las dos.
+- Ninguna ve lo que tiene delante. Las dos notan a qué altura está el suelo bajo cada extremo y si lo tocan.
+- La fórmula lleva un reloj común, el rumbo en cada pata y reflejos: levanta más si tropieza, tantea si no encuentra suelo y espera a que el pie apoye. Son tres juegos de 45 números, según las patas que le queden, los mejores de cinco búsquedas en estos mismos suelos.
+- Los suelos y lo que cuenta como ganar se escribieron antes, y se fueron precisando sin haber medido con la semilla del examen. La segunda pregunta se añadió tras mirar otros terrenos. Todo, con su hora, en [`ANTES_DE_MEDIR.md`](../../cuerpo/entrenamiento/terreno/ANTES_DE_MEDIR.md). El examen se pasó una vez.
+
+### Qué sale
+
+![Cuántos cruzan según lo rotos que estén los suelos](../figuras/suelo-roto.svg)
+
+| Qué se mide | Casos | La red | La fórmula | Solo la red | Solo la fórmula | Gana |
+|---|---|---|---|---|---|---|
+| La carrera de la película: las dos en tres patas que rodean el cuerpo, por bloques de hasta 34 cm | 384 | 349 | 95 | 262 | 8 | la red |
+| Primera pregunta: todo a la vez, dureza 0,6, con todas las patas | 192 | 11 | 24 | 7 | 20 | empate |
+| Segunda: bloques y piedras, dureza 0,6, hasta quedarse en tres patas | 384 | 197 | 131 | 100 | 34 | la red |
+| De esos, si las tres rodean el cuerpo | 180 | 158 | 94 | 75 | 11 | la red |
+| De esos, si quedan todas a un lado | 204 | 39 | 37 | 25 | 23 | empate |
+
+- La carrera no es un promedio: es en el suelo donde más se separan y en tres patas que rodean el cuerpo. La fórmula corre con las patas donde la red las ha vuelto a poner, y así llega menos veces que recién montada: 10 de 60 y 23 de 60, con otras semillas y antes del examen. De esa prueba solo queda el apunte.
+- Las dos salen quietas, una al lado de la otra y ya con tres patas. Hasta la versión 35 de la página echaban a andar mientras las perdían, y la fórmula salía de más atrás: llegaban 169 y 28 de 192.
+- Dos fórmulas buscadas solo para esa carrera llegan poco más que la de siempre: 109 y 103 de 384, y la de siempre, 95. Las buscó quien juzga el proyecto, no quien entrenó la red.
+- En la primera pregunta, la regla escrita pedía cruzar 20 más. Son 13, y a favor de la fórmula: por esa regla es un empate, y con la prueba de los signos sola ganaría la fórmula.
+- En la segunda, contando también a quien llega a los 6 metros a rastras, 214 y 169.
+- De las 80 casillas de abajo gana la red en 30 y la fórmula en 1: todo a la vez, dureza 0,4, perdiendo una pata, 30 contra 6. En las otras 49 empatan. Ganar ahí es cruzar 20 más y que no pueda ser azar.
+
+Cuántos cruzan de 192, la red y la fórmula, según la dureza del suelo:
+
+| Suelo | Patas | 0,2 | 0,4 | 0,6 | 0,8 | 1 |
+|---|---|---|---|---|---|---|
+| Bloques | Con todas | 192 y 185 | 192 y 181 | 192 y 187 | 186 y 169 | 170 y 145 |
+| Bloques | Pierde una | 174 y 163 | 167 y 149 | 170 y 146 | 145 y 120 | 114 y 89 |
+| Bloques | Pierde dos | 146 y 130 | 131 y 115 | 135 y 102 | 104 y 67 | 63 y 33 |
+| Bloques | Se queda en tres | 117 y 97 | 105 y 78 | 104 y 69 | 75 y 28 | 38 y 5 |
+| Grietas | Con todas | 185 y 180 | 86 y 85 | 0 y 0 | 0 y 0 | 0 y 0 |
+| Grietas | Pierde una | 153 y 122 | 1 y 8 | 0 y 0 | 0 y 0 | 0 y 0 |
+| Grietas | Pierde dos | 97 y 61 | 1 y 1 | 0 y 0 | 0 y 0 | 0 y 0 |
+| Grietas | Se queda en tres | 69 y 24 | 2 y 0 | 0 y 0 | 0 y 0 | 0 y 0 |
+| Piedras | Con todas | 192 y 189 | 192 y 187 | 191 y 177 | 181 y 167 | 146 y 137 |
+| Piedras | Pierde una | 177 y 162 | 166 y 156 | 158 y 142 | 148 y 120 | 103 y 76 |
+| Piedras | Pierde dos | 147 y 123 | 130 y 110 | 122 y 82 | 97 y 73 | 72 y 35 |
+| Piedras | Se queda en tres | 117 y 91 | 104 y 81 | 93 y 62 | 73 y 32 | 49 y 16 |
+| Todo a la vez | Con todas | 191 y 183 | 133 y 131 | 11 y 24 | 2 y 3 | 1 y 2 |
+| Todo a la vez | Pierde una | 153 y 127 | 6 y 30 | 0 y 0 | 0 y 0 | 0 y 0 |
+| Todo a la vez | Pierde dos | 112 y 67 | 2 y 3 | 0 y 0 | 0 y 0 | 0 y 0 |
+| Todo a la vez | Se queda en tres | 73 y 29 | 2 y 0 | 0 y 0 | 0 y 0 | 0 y 0 |
+
+### Lo que no demuestra
+
+- Que una fórmula no pueda con el suelo roto. Con todas las patas van casi iguales, y con grietas de 37 centímetros o más no puede ninguna de las dos. La ventaja de la red está en bloques y piedras, y crece cuantas menos patas quedan.
+- Que una sola red lo haga todo. En doce entrenamientos que lo intentaron, ninguna llegó: la que mejor cruzaba andaba peor con varios centros y se levantaba menos. Por eso «La que anda» lleva varias versiones de la misma red. La de siempre, en estos suelos, con todas las patas y dureza 0,6, cruza 122 de 192 en bloques y 129 en piedras; la nueva, 192 y 191.
+- Que se eligiera siguiendo las reglas al pie de la letra. Había dos candidatas, y la que va en la página incumple una de las tres condiciones que se habían escrito para quedársela: en otros terrenos cruzaba 17 cuerpos menos que la otra en la segunda pregunta, y el tope era 10. Se eligió porque la otra se perdía en las grietas: con dureza 0,4 cruza 12, y la fórmula, 85. El examen midió a las dos. Con la otra, la segunda pregunta saldría igual, 201. La primera, no: la habría ganado la fórmula, 24 a 2, y con la elegida es un empate.
+
+En llano cruzan 192 de 192 la red y 188 la fórmula. Con los mensajes entre piezas cortados, la red cruza en llano 0. Los programas, cada cuerpo y los entrenamientos, en [`cuerpo/entrenamiento/terreno/`](../../cuerpo/entrenamiento/terreno/LEEME.md).
 
 ## Dónde falla
 

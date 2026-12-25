@@ -22,6 +22,7 @@ struct Final {
   uint8_t acabado;             // 1 si la red dijo que había acabado; 0 si se quedó sin sitio
   float nota, reconoce, foto;  // del maestro, de la red que lo relee y del juez de fotos
   float merito;                // de -2,5 a 2,5, comparado con los demás finales de su comienzo
+  float se_aleja;              // de la red de referencia, si la hay: ver Practica::cuanto_se_aleja
   float xy[MAX_FICHAS_FINAL][2];
   float log_prob[MAX_FICHAS_FINAL][3];  // de cada punto que puso la red: pluma, x, y
   uint8_t salto[MAX_FICHAS_FINAL];

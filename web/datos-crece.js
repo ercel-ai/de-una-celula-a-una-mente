@@ -947,6 +947,9 @@
         t: 'No se cura del todo. Tras la herida el parecido medio vuelve a 0,80, no al 0,91 de recién crecida, y solo 725 de 2.304 llegan a 0,90. Lo que no repone antes de dormirse se queda así.',
       },
       {
+        t: 'Cada herida deja cicatriz, y las cicatrices se suman. Con heridas seguidas como la del examen, el parecido medio va de 0,91 a 0,80 tras una, 0,67 tras tres, 0,56 tras cinco y 0,29 tras doce. Se reconocen 94, 87, 75 y 32 de cada 100. En la obra, cuando la palabra ya no se parece a la recién escrita, se dice y se vuelve a sembrar.',
+      },
+      {
         t: 'Que dure no lo ha aprendido ella: hace falta la regla de dormirse, escrita a mano. Sin la regla, a los 1.900 pasos de la herida baja a 0,65; sin tocarla, a 0,73. Y la regla sola no basta: con ella, la que solo practicó crecer acaba en 0,45: casi siempre se duerme, pero ya estropeada, y 313 de 2.304 veces aún se movía al final. Se intentó cuatro veces que aprendiera a durar sin la regla, y no salió.',
       },
       {
@@ -980,6 +983,7 @@
     },
     fuentes: [
       'Autómatas celulares neuronales, con su memoria larga y sus averías: Mordvintsev, Randazzo, Niklasson y Levin, «Growing Neural Cellular Automata», Distill, 2020. https://distill.pub/2020/growing-ca/',
+      'Que un solo número tumbe una red: «The Super Weight in Large Language Models», Apple, 2024. https://arxiv.org/abs/2411.07191',
       'Las mayúsculas y los signos: tipografía Archivo, de Omnibus-Type, con licencia SIL Open Font License.',
       'El símbolo y las letras e, r, c, l: el logotipo oficial de Ercel.',
       'Los datos: registros c.log, s.log y p.log, y examen.cpp, que corre el mismo núcleo que el examen de esta página.',

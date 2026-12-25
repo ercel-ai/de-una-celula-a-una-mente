@@ -5,6 +5,13 @@
 // (valora) y la derivada de las dos, escrita a mano (aprende).
 #pragma once
 #include "cuerpo.h"
+// El crítico que puntúa en el entrenamiento del suelo roto ve además el suelo que hay delante, en
+// nueve sitios. La red, no
+#if defined(__wasm__) || defined(SIN_TERRENO)
+#  define SENT_CRITICO_ 16
+#else
+#  define SENT_CRITICO_ 25
+#endif
 enum {
   SENT = 32,             // sentidos de cada pieza: la lista está en mundo.h
   MEM = 24,              // números de su memoria
@@ -12,8 +19,8 @@ enum {
   H1 = 48,               // neuronas de la primera capa
   H2 = 48,               // y de la segunda
   SAL = MEM + 2,         // lo que sale: la memoria que propone y los dos ángulos que pide
-  SENT_CRITICO = 16,     // lo que ve además el crítico: la lista está en mundo.h
-  H_CRITICO = 32         // neuronas de su única capa oculta
+  SENT_CRITICO = SENT_CRITICO_,  // lo que ve además el crítico: la lista está en mundo.h
+  H_CRITICO = 32                 // neuronas de su única capa oculta
 };
 // Todos los números que se aprenden. Las matrices van [lo que entra][lo que sale].
 // Para andar bastan los N_PESOS_ACTOR primeros, hasta 'ritmo': son los que viajan al navegador

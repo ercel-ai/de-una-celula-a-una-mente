@@ -1,6 +1,6 @@
 # «La que dibuja» contra sketch-rnn, la red de Google
 
-> Se midió con la segunda red, la que había en la página hasta la tarde del 24 de diciembre ([`dibujo/registros/segunda-red/`](../../dibujo/registros/segunda-red/LEEME.md)). «La nuestra» es siempre esa. La de ahora se midió después con otros comienzos: con un intento empata con la de Google, y eligiendo entre 48 gana ([`resultados/primer-intento/`](../primer-intento/LEEME.md#contra-sketch-rnn-la-red-de-google)).
+> Se midió con la segunda red, la que había en la página hasta la noche del 24 de diciembre ([`dibujo/registros/segunda-red/`](../../dibujo/registros/segunda-red/LEEME.md)). «La nuestra» es siempre esa. Las dos siguientes se midieron con otros comienzos: la tercera, en [`resultados/primer-intento/`](../primer-intento/LEEME.md#contra-sketch-rnn-la-red-de-google), y la cuarta, que es la de ahora, en [`resultados/variedad/`](../variedad/LEEME.md#contra-sketch-rnn-la-red-de-google). Con las dos sale lo mismo: con un intento empatan con la de Google, según revisores que dicen qué ven, y eligiendo entre 48 ganan, por elegir mejor.
 
 sketch-rnn (Ha y Eck, 2017) es la red pública de referencia para terminar dibujos. Google publicó los pesos: una red por cosa. Las reglas de la comparación se escribieron antes de terminar un solo dibujo con ella: [`PROTOCOLO.md`](PROTOCOLO.md). Cada cambio lleva su hora y es anterior a la prueba.
 
@@ -53,7 +53,7 @@ Las casillas vacías no se midieron: la cuenta de sketch-rnn se fijó antes de l
 - La misma forma de elegir sube a las dos: 26 puntos a la nuestra y 16 a la suya. La regla de la suya, a ninguna.
 - O sea, la victoria «eligiendo entre 48» no es del trazo. Es de la nota y, sobre todo, de releer: solo con la nota nos quedaríamos en 69,0, por debajo de los 74,5 de la suya.
 - Los 48 de sketch-rnn se dibujaron a 0,4 de temperatura y su intento suelto, a 0,1: lo que mejor le iba en cada caso. Por eso uno cualquiera de los 48 da 73,9, y el intento suelto, 77,3.
-- El juez mide si se reconoce, así que esta tabla premia a quien elige por eso. No se ha pasado a ciegas por los revisores.
+- El juez mide si se reconoce, así que esta tabla premia a quien elige por eso. No se ha pasado a ciegas por los revisores. Con la tercera red y con la de ahora, sí: [`mismo-elector/`](../primer-intento/mismo-elector/LEEME.md) y [`variedad/`](../variedad/LEEME.md#si-elige-la-nuestra-en-las-dos).
 - En la página la nuestra abandona a medias los que prometen menos. Aquí acaba los 48, y sale lo mismo: 81,0 y 80,3.
 
 ## Por qué sale así
@@ -87,6 +87,7 @@ Las casillas vacías no se midieron: la cuenta de sketch-rnn se fijó antes de l
 | `elegidas.json`, `ajustes.json`, `aj_*.json` | qué red y qué tamaño se usó en cada cosa, y la temperatura |
 | `quien_elige.json`, `quien_elige_casos.json.gz` | el control de quién dibuja y quién elige, y caso a caso |
 | `quien_elige_finales.json.gz` | los dibujos que elige la nuestra entre los 48 de cada red, para volver a pasarlos por el juez |
+| [`con-la-tercera-red/`](con-la-tercera-red/LEEME.md) | la misma pregunta, quién dibuja y quién elige, con la tercera red |
 | `vistos.json` | cuáles de los dibujos están en los datos con los que aprendió |
 | `otra-vez/` | el segundo programa y lo que dio |
 | `programas/` | con qué se hizo; las órdenes, en [`programas/ORDENES.md`](programas/ORDENES.md) |

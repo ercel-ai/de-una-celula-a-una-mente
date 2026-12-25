@@ -14,7 +14,7 @@ set -e
 programas=$(cd "$(dirname "$0")" && pwd)
 dibujo=$(cd "$programas/../../../dibujo" && pwd)
 respaldo=$dibujo/fuente/datos/respaldo
-nueva=${NUEVA:-$dibujo/pesos.js}
+nueva=${NUEVA:-$dibujo/registros/tercera-red/pesos.js}
 ahora=${AHORA:-$dibujo/registros/segunda-red/pesos.js}
 
 # Lanza cuatro procesos a la vez; en la orden, % es el número de cada uno, de 0 a 3

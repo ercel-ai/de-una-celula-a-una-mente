@@ -19,6 +19,8 @@ Con la red de la página se pedía 0,79 con herida, 0,90 sin ella y reconocer 2.
 
 La regla sola no basta. La que solo practicó crecer tarda en dormirse, porque su luz sigue dando saltos, y mientras se estropea. Al final, 313 de 2.304 veces aún se movía.
 
+Todo esto es con una sola herida. Con varias seguidas se acumulan: [`seguidas/`](seguidas/LEEME.md).
+
 ### La regla de antes, que avisaba
 
 Hasta la versión 26, a las células de la herida se les avisaba desde el programa, y una célula pasaba 120 pasos despierta. Con esa regla la red de la página se quedaba en 2.161 reconocidas, 746 a 0,90 y 0,80 de parecido: es un empate, y lo que se gana es que ya no hay que avisarlas. A la que solo practicó crecer le iba mejor avisada: 1.674 y 0,54. Las medidas de antes están en `avisadas/`, y lo que se pedía entonces, en `oficial/ANTES_DE_MEDIR.md`.

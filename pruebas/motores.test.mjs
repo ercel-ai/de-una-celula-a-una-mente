@@ -21,32 +21,44 @@ const sinZig =
     : `hace falta «pip install ziglang==0.17.1» (${zig ? 'hay ' + zig : 'no está instalado'})`;
 
 // Copia una carpeta, lanza su compila.sh, o el de una de dentro, y devuelve lo que ha salido
-function recompila(dir, salidas, dentro = '', guion = 'compila.sh') {
+function recompila(dir, salidas, { dentro = '', orden = ['compila.sh'] } = {}) {
   const t = path.join(carpeta(), 'f');
   fs.cpSync(ruta(dir), t, { recursive: true, filter: (f) => !/registros|\.bin$|medidas/.test(f) });
   fs.mkdirSync(path.join(t, 'web'), { recursive: true });
-  lanza('bash', [guion], { cwd: path.join(t, dentro) });
+  lanza('bash', orden, { cwd: path.join(t, dentro) });
   return salidas.map((s) => fs.readFileSync(path.join(t, dentro, s)));
 }
 
-test('la que anda: cuerpo.wasm sale idéntico', { skip: sinClang }, () => {
-  const publicado = b64(
-    texto('cuerpo/fuentes/motor.js').match(/MOTOR_CUERPO\s*=\s*["'`]([^"'`]+)/)[1],
-  );
-  assert.deepEqual(recompila('cuerpo/entrenamiento', ['cuerpo.wasm']), [publicado]);
-});
+/** El motor de la que anda que lleva un fichero de la página. */
+const motorDe = (fichero, cual = 'MOTOR_CUERPO') => {
+  const [, detras] = texto(fichero).split(new RegExp(`${cual}\\s*=\\s*`));
+  return b64(detras.match(/^["'`]([^"'`]+)/)[1]);
+};
 
 test(
-  'la que anda, con cuerpos de cualquier forma: los tres motores salen idénticos, y uno es el de la obra',
+  'la que anda: el motor de su escena suelta y el de la obra salen idénticos',
   { skip: sinClang },
   () => {
-    const motores = ['libre.wasm', 'antes.wasm', 'formula-con-azar.wasm'];
-    const salen = recompila('cuerpo/entrenamiento', motores, 'libre');
+    const [deAntes] = recompila('cuerpo/entrenamiento', ['cuerpo.wasm']);
+    assert.ok(deAntes.equals(lee('cuerpo/entrenamiento/cuerpo.wasm')), 'cuerpo.wasm');
+    assert.ok(deAntes.equals(motorDe('cuerpo/fuentes/motor.js')), 'el de la escena suelta');
+    // desde la obra 35, el de la obra admite suelos rotos
+    const orden = ['compila.sh', 'terreno'];
+    const [deAhora] = recompila('cuerpo/entrenamiento', ['cuerpo-terreno.wasm'], { orden });
+    assert.ok(deAhora.equals(motorDe('web/cuerpo.js')), 'el de la obra');
+  },
+);
+
+test(
+  'la que anda, con cuerpos de cualquier forma: los cuatro motores salen idénticos, y uno es el de la obra',
+  { skip: sinClang },
+  () => {
+    const motores = ['libre', 'sin-terreno', 'antes', 'formula-con-azar'].map((m) => `${m}.wasm`);
+    const salen = recompila('cuerpo/entrenamiento', motores, { dentro: 'libre' });
     motores.forEach((m, i) =>
       assert.ok(salen[i].equals(lee(`cuerpo/entrenamiento/libre/${m}`)), m),
     );
-    const publicado = texto('web/cuerpo.js').match(/MOTOR_LIBRE\s*=\s*["'`]([^"'`]+)/)[1];
-    assert.ok(salen[0].equals(b64(publicado)), 'el de la obra');
+    assert.ok(salen[0].equals(motorDe('web/cuerpo.js', 'MOTOR_LIBRE')), 'el de la obra');
   },
 );
 
@@ -57,7 +69,8 @@ test('la que caza: motor.wasm sale idéntico', { skip: sinClang }, () => {
 
 test('la que caza en el mundo grande: webg.wasm sale idéntico', { skip: sinClang }, () => {
   const publicado = b64(constante('web/decide-grande.js', 'DECIDE_GRANDE').wasm);
-  const sale = recompila('decide/entrenamiento', ['webg.wasm'], 'grande', 'compilag.sh');
+  const orden = ['compilag.sh'];
+  const sale = recompila('decide/entrenamiento', ['webg.wasm'], { dentro: 'grande', orden });
   assert.deepEqual(sale, [publicado]);
 });
 
@@ -97,10 +110,11 @@ test('la obra (web/) lleva los mismos motores, los mismos pesos y los mismos dat
     pesos('dibujo/pesos.js') === pesos('web/pesos.js'),
     'los pesos de la que dibuja no son los de web/',
   );
-  const motor = (f) => texto(f).match(/MOTOR_CUERPO\s*=\s*["'`]([^"'`]+)/)[1];
+  // La escena suelta de la que anda se quedó con el motor de antes del suelo roto y la obra lleva
+  // el de ahora. Los dos salen de las mismas fuentes: es la primera prueba
   assert.ok(
-    motor('cuerpo/cuerpo.js') === motor('web/cuerpo.js'),
-    'el motor de la que anda no es el de web/',
+    motorDe('cuerpo/cuerpo.js').equals(motorDe('cuerpo/fuentes/motor.js')),
+    'el motor de cuerpo/cuerpo.js no es el de cuerpo/fuentes/motor.js',
   );
   const plano = (d) => JSON.parse(JSON.stringify(d)); // cada fichero se lee en su propio contexto
   const deSi = (f) => plano(constante(f, 'RED_DIBUJO').info);

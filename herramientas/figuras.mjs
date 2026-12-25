@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { cazaGrande, datos, GRANDE, repetidas, ruta, sinSello, texto } from '../pruebas/comun.mjs';
+import { porDureza } from './resultados/suelo-roto.mjs';
 
 const FONDO = '#0a0423';
 const TINTA = '#eaf4ff';
@@ -404,6 +405,47 @@ const letras = datos('entrenamiento', 'web/datos-crece.js');
     'A qué velocidad anda en cada situación',
     `Cada punto es un cuerpo (${f[0].casos} por fila). La raya es la media.`,
     o,
+  );
+}
+
+// ---- suelo-roto: la red y la fórmula, según la dureza y las patas ----
+{
+  const panel = (patas, titulo, x0) => {
+    const d = porDureza(patas);
+    const x = d.map((q) => q.dureza);
+    const casos = d[0].casos;
+    return (
+      t(x0, 110, `${titulo}: ${casos} cuerpos en cada punto`, { c: TINTA, w: 600 }) +
+      ejes({
+        x0,
+        y0: 150,
+        w: 320,
+        h: 190,
+        xmax: 1,
+        ymax: 100,
+        ejex: 'dureza del suelo',
+        ejey: 'de cada 100, cuántos cruzan',
+        marcasY: [0, 25, 50, 75, 100],
+        marcasX: x,
+        final: (v) => es(Math.round(v)),
+        series: [
+          { x, y: d.map((q) => q.formula), c: BRASA, puntos: true },
+          { x, y: d.map((q) => q.red), c: AZUL, puntos: true },
+        ],
+      })
+    );
+  };
+  F['suelo-roto'] = hoja(
+    920,
+    400,
+    'Por bloques y piedras: con todas las patas van cerca; en tres, la red saca ventaja',
+    'La red y la mejor fórmula encontrada, con los mismos cuerpos en los mismos suelos. En grietas de 37 cm o más no cruza ninguna.',
+    clave(28, 88, [
+      [AZUL, 'la red'],
+      [BRASA, 'la fórmula'],
+    ]) +
+      panel('0', 'Con todas las patas', 70) +
+      panel('3', 'Hasta quedarse en tres patas', 520),
   );
 }
 

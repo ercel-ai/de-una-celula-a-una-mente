@@ -27,7 +27,7 @@
   },
   "sin": {
    "parecido": 0.3166,
-   "peor": 0.1658,
+   "peor": 0.1657,
    "se_leen": 8,
    "en_blanco": 0,
    "de": 256
@@ -71,13 +71,13 @@
   "vuelta": 5000,
   "con": {
    "parecido": 0.7387,
-   "peor": 0.5709,
+   "peor": 0.5707,
    "se_leen": 201,
    "en_blanco": 0,
    "de": 256
   },
   "sin": {
-   "parecido": 0.6106,
+   "parecido": 0.6107,
    "peor": 0.477,
    "se_leen": 202,
    "en_blanco": 0,
@@ -97,7 +97,7 @@
    "parecido": 0.0029,
    "peor": 0.0001,
    "se_leen": 1,
-   "en_blanco": 164,
+   "en_blanco": 163,
    "de": 256
   }
  },
@@ -121,7 +121,7 @@
  {
   "vuelta": 30000,
   "con": {
-   "parecido": 0.8766,
+   "parecido": 0.8765,
    "peor": 0.7803,
    "se_leen": 254,
    "en_blanco": 0,

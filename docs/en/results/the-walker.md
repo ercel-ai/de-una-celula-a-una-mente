@@ -2,7 +2,7 @@
 
 <!-- Written by herramientas/ingles.mjs from the Spanish version. Do not edit by hand. -->
 
-It walks, gets up and puts itself back together; if the messages between its parts are cut, it stops. But none of that needs a network: two hand-written gaits that take turns, with the same action noise, go at 0.95 metres per second, and the network, at 0.90. The gaits have a shared clock and are told more. Out of 192 bodies drawn at random, the network walks in 167, and the gaits, in 183.
+It walks, gets up and puts itself back together; if the messages between its pieces are cut, it stops. But that does not need a network: two hand-written gaits that take turns, with the same randomness in their movements, go at 0.95 metres per second, and it goes at 0.90. They have a shared clock and more hints. Out of 192 randomly drawn bodies, the network walks in 167, and they walk in 183. Where it does show is on broken ground with three legs: in the race of the film it arrives 349 out of 384 times, and a formula with reflexes, 95.
 
 - [The exam](#the-exam)
 - [What happens when each decision is removed](#what-happens-when-each-decision-is-removed)
@@ -18,6 +18,10 @@ It walks, gets up and puts itself back together; if the messages between its par
   - [Who sees the light, with several centres](#who-sees-the-light-with-several-centres)
   - [With one centre and equal legs](#with-one-centre-and-equal-legs)
   - [A centipede of six joined centres, with its twelve legs detached](#a-centipede-of-six-joined-centres-with-its-twelve-legs-detached)
+- [Over broken ground](#over-broken-ground)
+  - [How it is measured](#how-it-is-measured)
+  - [What comes out](#what-comes-out)
+  - [What it does not show](#what-it-does-not-show)
 - [Where it fails](#where-it-fails)
 
 All four, in short, in [Results](../RESULTS.md).
@@ -290,6 +294,66 @@ The same exam, with one centre and equal legs. Three to six is what it did pract
 - The formula is the earlier one, without tuning it again, with the same action noise, and the worst time takes 14.1. Without that noise, a median of 9 and 16.7 for the worst.
 
 The programs and each body are in [`cuerpo/entrenamiento/libre/`](../../../cuerpo/entrenamiento/libre/LEEME.md).
+
+## Over broken ground
+
+Blocks, cracks and stones, and the legs that come off along the way. Here it is moved by another version of the same network, which kept practising on these grounds: alone at first, then copying a formula, and then alone again. The rival is that formula, with its numbers searched again.
+
+### How it is measured
+
+- To cross is to advance 6 metres in 15 seconds, upright four out of every five instants. If it loses legs, the metres and the seconds are counted from the moment the last one comes off.
+- There are 192 bodies per cell, with four, five and six legs, each on ground that nobody has stepped on. The same bodies, grounds and legs for both.
+- Neither sees what lies ahead. Both sense how high the ground is under each end and whether they touch it.
+- The formula has a shared clock, the heading in every leg, and reflexes: it lifts higher if it trips, feels around if it finds no ground, and waits for the foot to land. It has three sets of 45 numbers, depending on the legs it has left, the best of five searches on these same grounds.
+- The grounds and what counts as winning were written beforehand, and were refined without having measured with the seed of the test. The second question was added after looking at other grounds. All of it, with its times, in [`ANTES_DE_MEDIR.md`](../../../cuerpo/entrenamiento/terreno/ANTES_DE_MEDIR.md) (in Spanish). The test was run once.
+
+### What comes out
+
+![How many cross, by how broken the ground is](../figures/suelo-roto.svg)
+
+| What is measured | Cases | The network | The formula | Only the network | Only the formula | Wins |
+|---|---|---|---|---|---|---|
+| The race in the film: both on three legs that surround the body, over blocks of up to 34 cm | 384 | 349 | 95 | 262 | 8 | the network |
+| First question: everything at once, hardness 0.6, with all its legs | 192 | 11 | 24 | 7 | 20 | tie |
+| Second: blocks and stones, hardness 0.6, until only three legs are left | 384 | 197 | 131 | 100 | 34 | the network |
+| Of those, if the three surround the body | 180 | 158 | 94 | 75 | 11 | the network |
+| Of those, if all are left on one side | 204 | 39 | 37 | 25 | 23 | tie |
+
+- The race is not an average: it is on the ground where they differ most and on three legs that surround the body. The formula runs with its legs where the network has put them back, and that way it gets there less often than when freshly assembled: 10 out of 60 and 23 out of 60, with other seeds and before the exam. Only the note is left of that test.
+- Both start still, side by side and already on three legs. Up to version 35 of the page they set off while the legs were coming off, and the formula started from further back: they got there 169 and 28 times out of 192.
+- Two formulas tuned just for that race get there only a little more often than the usual one: 109 and 103 out of 384, and the usual one, 95. They were tuned by the session that judges the project, not by the one that trained the network.
+- In the first question, the written rule asked to cross 20 more. There are 13, and in favour of the formula: by that rule it is a tie, and by the sign test alone the formula would win.
+- In the second, also counting those that reach 6 metres dragging themselves, 214 and 169.
+- Of the 80 cells below, the network wins 30 and the formula 1: everything at once, hardness 0.4, losing one leg, 30 against 6. In the other 49 they tie. Winning there means crossing 20 more, and that it cannot be chance.
+
+How many cross out of 192, the network and the formula, by the hardness of the ground:
+
+| Ground | Legs | 0.2 | 0.4 | 0.6 | 0.8 | 1 |
+|---|---|---|---|---|---|---|
+| Blocks | With all | 192 and 185 | 192 and 181 | 192 and 187 | 186 and 169 | 170 and 145 |
+| Blocks | Loses one | 174 and 163 | 167 and 149 | 170 and 146 | 145 and 120 | 114 and 89 |
+| Blocks | Loses two | 146 and 130 | 131 and 115 | 135 and 102 | 104 and 67 | 63 and 33 |
+| Blocks | Left with three | 117 and 97 | 105 and 78 | 104 and 69 | 75 and 28 | 38 and 5 |
+| Cracks | With all | 185 and 180 | 86 and 85 | 0 and 0 | 0 and 0 | 0 and 0 |
+| Cracks | Loses one | 153 and 122 | 1 and 8 | 0 and 0 | 0 and 0 | 0 and 0 |
+| Cracks | Loses two | 97 and 61 | 1 and 1 | 0 and 0 | 0 and 0 | 0 and 0 |
+| Cracks | Left with three | 69 and 24 | 2 and 0 | 0 and 0 | 0 and 0 | 0 and 0 |
+| Stones | With all | 192 and 189 | 192 and 187 | 191 and 177 | 181 and 167 | 146 and 137 |
+| Stones | Loses one | 177 and 162 | 166 and 156 | 158 and 142 | 148 and 120 | 103 and 76 |
+| Stones | Loses two | 147 and 123 | 130 and 110 | 122 and 82 | 97 and 73 | 72 and 35 |
+| Stones | Left with three | 117 and 91 | 104 and 81 | 93 and 62 | 73 and 32 | 49 and 16 |
+| Everything at once | With all | 191 and 183 | 133 and 131 | 11 and 24 | 2 and 3 | 1 and 2 |
+| Everything at once | Loses one | 153 and 127 | 6 and 30 | 0 and 0 | 0 and 0 | 0 and 0 |
+| Everything at once | Loses two | 112 and 67 | 2 and 3 | 0 and 0 | 0 and 0 | 0 and 0 |
+| Everything at once | Left with three | 73 and 29 | 2 and 0 | 0 and 0 | 0 and 0 | 0 and 0 |
+
+### What it does not show
+
+- That a formula cannot cope with broken ground. With all its legs they do almost the same, and with cracks of 37 centimetres or more neither makes it. The network's advantage is on blocks and stones, and it grows the fewer legs are left.
+- That a single network does everything. In twelve trainings that tried, none got there: the one that crossed best walked worse with several centres and got up less often. That is why the walker carries several versions of the same network. The usual one, on these grounds, with all its legs and hardness 0.6, crosses 122 of 192 on blocks and 129 on stones; the new one, 192 and 191.
+- That it was chosen by following the rules to the letter. There were two candidates, and the one on the page fails one of the three conditions that had been written for keeping it: on other grounds it crossed 17 bodies fewer than the other in the second question, and the limit was 10. It was chosen because the other got lost in the cracks: with hardness 0.4 it crosses 12, and the formula, 85. The test measured both. With the other one, the second question would come out the same, 201. The first would not: the formula would have won it, 24 to 2, and with the one chosen it is a tie.
+
+On flat ground the network crosses 192 of 192 and the formula 188. With the messages between pieces cut, the network crosses 0 on flat ground. The programs, every body and the trainings, in [`cuerpo/entrenamiento/terreno/`](../../../cuerpo/entrenamiento/terreno/LEEME.md).
 
 ## Where it fails
 

@@ -8,13 +8,15 @@ import { datos, hay, lanza, lee, ruta, texto } from './comun.mjs';
 
 const D = datos('dibujo');
 const DE = 'dibujo/registros/noche'; // la segunda red
-const PRUEBA = 'resultados/primer-intento'; // la de ahora
+const DE_LA_TERCERA = 'resultados/primer-intento';
+const PRUEBA = 'resultados/variedad'; // la de ahora, la cuarta
 const json = (f) => JSON.parse(texto(f));
 const pct = (n, de) => Math.round((1000 * n) / de) / 10;
 const cortes = [0, 1, 2, 3, 4];
 // De cada dibujo: número, clase y, en cada corte, el puesto de la respuesta buena, lo que dijo y
 // con cuánta seguridad
-const respuestas = (f) => [0, 1, 2, 3].flatMap((i) => json(`${PRUEBA}/examen/${f}${i}.json`));
+const respuestas = (f, de = PRUEBA) =>
+  [0, 1, 2, 3].flatMap((i) => json(`${de}/examen/${f}${i}.json`));
 const acierta = (r, k, puestos) => pct(r.filter((x) => x[2 + 3 * k] < puestos).length, r.length);
 const igual = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b);
 
@@ -40,6 +42,41 @@ test('la que dibuja: los aciertos del examen salen de las respuestas guardadas',
   igual(
     D.examen.rival.filas.map((f) => f.red),
     cortes.map((k) => acierta(mismos, k, 1)),
+  );
+  // y los dos resúmenes, enteros, son los de la página
+  for (const resumen of ['descartados', 'rival'])
+    igual(D.examen[resumen], json(`${PRUEBA}/examen/${resumen}.json`));
+});
+
+test('la que dibuja: lo que se dice del examen de cada red sale de sus respuestas', () => {
+  const r = respuestas('ex').sort((a, b) => a[0] - b[0]);
+  const tercera = respuestas('ex', DE_LA_TERCERA).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(
+    r.map((x) => x.slice(0, 2)),
+    tercera.map((x) => x.slice(0, 2)),
+  ); // los mismos dibujos
+  const conComa = (n) => n.toFixed(1).replace('.', ',');
+  const partes = [15, 25, 50, 75, 100];
+  const [documento, primera] = ['LEEME.md', 'registros/primera-red/LEEME.md'].map((f) =>
+    texto(`dibujo/${f}`),
+  );
+  const condicion = json(`${PRUEBA}/examen/condicion-5.json`);
+  for (const [k, parte] of partes.entries()) {
+    const [ahora, antes] = [r, tercera].map((x) => acierta(x, k, 1));
+    const tres = acierta(r, k, 3);
+    assert.ok(documento.includes(`| ${parte} % | ${conComa(ahora)} % | ${conComa(tres)} % |`));
+    assert.ok(primera.includes(` | ${conComa(antes)} % | ${conComa(ahora)} % |\n`), `${parte} %`);
+    const { nueva, ahora: laTercera, diferencia } = condicion[`con el ${parte} %`]['a la primera'];
+    assert.deepEqual([nueva, laTercera], [ahora, antes]);
+    // la condición que se escribió antes de entrenar: no bajar más de un punto en ninguno
+    assert.ok(diferencia[0] > -1, `${parte} %: ${diferencia}`);
+  }
+  // con el dibujo entero, la cuarta acierta menos que la tercera: el margen queda a un lado
+  const [baja, desde, hasta] = condicion['con el 100 %']['a la primera'].diferencia;
+  assert.ok(desde < 0 && hasta < 0);
+  const enPalabras = [-baja, -hasta, -desde].map(conComa);
+  assert.ok(
+    documento.includes(`${enPalabras[0]} puntos menos (de ${enPalabras[1]} a ${enPalabras[2]})`),
   );
 });
 
@@ -80,24 +117,52 @@ test(
 );
 
 test('la que dibuja: la memoria, el juez de fotos y las notas salen de sus registros', () => {
-  const [memoria, nota, bueno, premio] = D.decisiones;
-  const mediana = (que) =>
-    +texto(`${DE}/motor/memoria5.txt`).match(new RegExp(`${que} dibujos/s.*?mediana ([\\d.]+)`))[1];
-  assert.deepEqual([memoria.con, memoria.sin], [Math.round(mediana('con')), mediana('sin')]);
-  // esa es la segunda red. La de ahora y la segunda, por turnos y en otra máquina
-  const medianas = [
-    ...texto('dibujo/registros/premio/memoria.txt').matchAll(
-      /^(\S+) dibujos\/s.*?mediana ([\d.]+)/gm,
-    ),
-  ].map(([, que, cuantos]) => (que === 'con' ? Math.round(cuantos) : +cuantos));
-  const { con, sin, segunda_con, segunda_sin } = json(`resultados/segunda-medida.json`).dibujo
-    .memoria;
-  assert.deepEqual([con, sin, segunda_con, segunda_sin], medianas);
+  const [memoria, nota, bueno, premio, variedad] = D.decisiones;
+  // de cada tanda, dibujos por segundo y miles de millones de multiplicaciones por segundo
+  const medidas = (fichero) =>
+    [
+      ...texto(fichero).matchAll(/^(?:con|sin) dibujos\/s ([\d. ]+) mediana .* mediana ([\d.]+)/gm),
+    ].map(([, tandas, multiplica]) => [
+      tandas
+        .split(' ')
+        .map(Number)
+        .sort((a, b) => a - b)[2],
+      +multiplica,
+    ]);
+  // la tercera red y la segunda, por turnos y en la misma máquina. La página lleva la tercera: con
+  // la de ahora no se ha medido el tiempo, solo lo que cuesta cada dibujo
+  const [con, sin, segundaCon, segundaSin] = medidas('dibujo/registros/premio/memoria.txt');
+  assert.deepEqual([memoria.con, memoria.sin], [Math.round(con[0]), sin[0]]);
+  const { multiplicaciones, porDibujo } = memoria;
+  assert.deepEqual([multiplicaciones.con, multiplicaciones.sin], [con[1], sin[1]]);
+  const dosCifras = (x) => +x.toPrecision(2);
+  assert.deepEqual(
+    [porDibujo.con, porDibujo.sin],
+    [con, sin].map(([dibujos, multiplica]) => dosCifras((1000 * multiplica) / dibujos)),
+  );
+  const medianas = [Math.round(con[0]), sin[0], Math.round(segundaCon[0]), segundaSin[0]];
+  const aparte = json('resultados/segunda-medida.json').dibujo.memoria;
+  assert.deepEqual([aparte.con, aparte.sin, aparte.segunda_con, aparte.segunda_sin], medianas);
   const coma = medianas.map((x) => String(x).replace('.', ','));
+  const demuestra = texto('docs/QUE-DEMUESTRA.md');
+  assert.ok(demuestra.includes(`hace ${coma[0]} dibujos por segundo en un solo núcleo`));
+  assert.ok(demuestra.includes(`Sin guardar lo que ya ha leído, ${coma[1]}.`));
   assert.ok(
-    texto('docs/QUE-DEMUESTRA.md').includes(
-      `en otra máquina, ${coma[0]} y ${coma[1]}, donde la segunda hace ${coma[2]} y ${coma[3]}.`,
+    demuestra.includes(
+      `La segunda red, en la misma máquina, hacía ${coma[2]} y ${coma[3]}: sus dibujos eran más largos.`,
     ),
+  );
+  // la que se midió la noche de la segunda red, en la máquina de los entrenamientos
+  const [nocheCon, nocheSin] = medidas(`${DE}/motor/memoria5.txt`).map(([dibujos]) => dibujos);
+  const ordenes = texto('dibujo/registros/ORDENES.md');
+  const deLaNoche = [Math.round(nocheCon), String(nocheSin).replace('.', ',')];
+  assert.ok(
+    ordenes.includes(
+      `mediana de ${deLaNoche[0]} dibujos por segundo con ella y ${deLaNoche[1]} sin ella`,
+    ),
+  );
+  assert.ok(
+    ordenes.includes(`Los ${deLaNoche[0]} y ${deLaNoche[1]} de más arriba son de la segunda`),
   );
   const intentos = json(`${PRUEBA}/intentos.json`);
   igual(
@@ -111,8 +176,18 @@ test('la que dibuja: la memoria, el juez de fotos y las notas salen de sus regis
     ['nueva48', 'nueva1', 'persona'].map(deCada100),
   );
   assert.equal(nota.descubrio.antes, intentos.sola[1]);
-  assert.deepEqual([premio.con, premio.sin], ['nueva1', 'ahora1'].map(deCada100));
-  assert.ok(diferencias['nueva1 menos ahora1'][1] > 5); // la condición que se escribió antes
+  // practicar con premio llevó de la segunda red a la tercera
+  const alPracticar = json(`${DE_LA_TERCERA}/juez.json`)['las 256 cosas'];
+  assert.deepEqual(
+    [premio.con, premio.sin],
+    ['nueva1', 'ahora1'].map((quien) => alPracticar.reconoce[quien][1]),
+  );
+  assert.ok(alPracticar.diferencias['nueva1 menos ahora1'][1] > 5); // la condición escrita antes
+  // y hacerlo también por no repetirse, de la tercera a la de ahora
+  const { media, recupera } = json(`${PRUEBA}/variedad.json`)['un intento'];
+  assert.deepEqual([variedad.con, variedad.sin], [media.nueva, media.ahora]);
+  assert.ok(recupera[0] > 50 && media.nueva >= (media.antes + media.ahora) / 2);
+  assert.ok(diferencias['nueva48 menos ahora48'][1] > -3);
   const [, viejos, nuevos] = texto('resultados/a-ciegas/resultado/resultado.txt').match(
     /todos: .*flojos (\d+)% -> (\d+)%/,
   );

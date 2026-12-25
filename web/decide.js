@@ -384,7 +384,7 @@
           if (!mano) m.empieza();
           const sims = mano ? 0 : m.piensa(ella ? d.f : d.q),
             valor = mano ? 0 : m.valor(),
-            n = ella && sims ? m.calculaflujo(0.004) : 0,
+            n = ella && sims ? m.calculaflujo(0.002) : 0,
             fl = n ? v(Uint8Array, m.tramos(), n * 12).slice() : null,
             fin = mano ? m.regla(0.6, 256) : ella ? m.mueveellas() : m.muevepresa(-1);
           sale(
@@ -861,7 +861,7 @@ onmessage=async e=>{try{await motor.recibe(e.data)}catch(x){postMessage({t:'roto
       u = F[F.length - 1];
     return `<h2>Aprendió a cazar jugando contra sí misma</h2>
 <p>En el mundo pequeño, una sola red neuronal mueve los tres cuerpos azules y también imagina lo que harás tú. Son 48.800 números. Empezaron al azar y nadie le ha enseñado una sola jugada: ha disputado ${es(u.partidas)} partidas contra sí misma, en mundos distintos: 34 minutos en cuatro núcleos y sin tarjeta gráfica.</p>
-<p>La IA corre entera en tu aparato. No hay un servidor que piense por ella ni nada grabado.</p>
+<p>La IA corre entera en tu aparato. No hay un servidor que piense por ella, y sus jugadas se calculan ahora. Lo único grabado es la partida de la regla en el mundo grande.</p>
 <h3>Qué estás viendo</h3>
 <p>El tejido es el mundo. Donde brilla más de lo que brilla tu sitio, la red cree que aguantarías más.</p>
 <p>En la película, la luz la mueve la misma red. En el examen no: ahí la presa juega perfecto.</p>
@@ -921,12 +921,15 @@ ${
 <p data-de="regla2">En dos minutos no la coge.<br>Elegimos una salida en la que falla.</p>
 <p data-de="red1">Misma salida, ahora otra red.<br>Ella mueve a la presa las dos veces.</p>
 <p data-de="red2">${GRANDE ? `La red caza <b>${GRANDE.gana}</b> de ${GRANDE.de}.<br>La regla, <b>${GRANDE.regla}</b>.` : ''}</p>
+<p data-de="ramas">Cada rama, un paso que piensa:<br>suyo o de la presa.</p>
+<p data-de="red3">${GRANDE ? `Mirando un solo paso, la red<br>caza <b>36</b>. Imaginando, <b>${GRANDE.gana}</b>.` : ''}</p>
 <p data-de="grande2">No podemos calcularlo entero:<br>son miles de billones de casos.</p>
 <p data-de="grande3">${GRANDE ? `La red también mueve la presa.<br>Caza <b>${GRANDE.gana}</b> de ${GRANDE.de}; nuestra regla, <b>${GRANDE.regla}</b>.` : ''}</p>
 <p data-de="grande4">${GRANDE ? `Sin imaginar, caza <b>1</b> de ${GRANDE.de}.<br>Imaginando, <b>${GRANDE.gana}</b>.` : ''}</p>
 <p data-de="ahora">Ahora huye tú.<br>¿Cuántos segundos aguantas?</p>
 <p data-de="llevas">Llevas <b class="decide-b decide-llevas">0</b> segundo<i style="font-style:normal">s</i>.<br><i class="decide-esp" style="font-style:normal">La IA te espera en el anillo.</i></p>
 <p data-de="otra">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
+<p data-de="otrasab">Has aguantado <b class="decide-b decide-dur">0</b> segundos.<br>Lo calculó en el segundo <b class="decide-sab">0</b>. ${matchMedia('(pointer:coarse)').matches ? 'Toca' : 'Haz clic'} y prueba otra vez.</p>
 <p data-de="futuros"><b class="decide-tot">0</b> futuros imaginados.<br>A trazos, lo que ya solo supone.</p>
 <p data-de="mente">Corres el doble que ella.<br>Para cogerte tiene que adelantarse.</p>
 <p data-de="preve">El anillo: donde cree que la cogerá.<br>Cuanto más cerrado, más suele acertar.</p>
@@ -2399,7 +2402,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           }
           if (turno === 2) {
             turno = 3;
-            fr = 'otra';
+            fr = s && sabia > 0 ? 'otrasab' : 'otra';
           }
           if (!auto || !acto) di(fr, 9);
           boton();
@@ -2820,6 +2823,7 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
         vel = parado ? 3.2 : 1.7;
       } else if (!parado) orbita = { y: cam.yaw, i: 0, a: 0, t: 0 };
       if (gran) {
+        o.zs = 0.26;
         vel = gran.t < 3 ? 1.9 : 3;
         o.yaw =
           0.05 * Math.sin(T * 0.17) -
@@ -3391,7 +3395,8 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       }
       const suma = 1 - Math.exp(-dt * 9),
         fl = (T * 1.3) % 1,
-        horiz = Math.min(cam.vista * 1.6, 60);
+        horiz = Math.min(cam.vista * 1.6, 60),
+        GX = gran ? 1.9 : 1;
       for (const [c, o] of VIVAS) {
         o.v += (o.m - o.v) * suma;
         const v = acto ? 0 : o.v * vela;
@@ -3421,12 +3426,23 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
           x1,
           y1,
           0.4 + altura(a1),
-          0.045 + 0.1 * p,
-          (0.03 + 0.62 * p) * q0,
+          (0.045 + 0.1 * p) * GX,
+          (0.03 + 0.62 * p) * q0 * GX,
           e ? 1 : 0.2,
           e ? 0.38 : 0.6,
           e ? 0.14 : 1,
         );
+        if (gran && v > 0.02 && !(o.de === o.a))
+          pon(
+            x1,
+            y1,
+            0.4 + altura(a1),
+            0.1 + 0.3 * p,
+            0.98,
+            e ? 0.95 : 0,
+            (0.35 + 1.5 * p) * q0,
+            (o.a * 0.137) % 1,
+          );
         if (v > 0.09) {
           for (let b = 0; b < 2; b++) {
             const q = (b + fl) / 2,
@@ -3783,7 +3799,9 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
               ? 'ya'
               : acto === 5
                 ? (ahora - tCon < 9 ? 'la coge en ' : 'en ') + es(numV) + ' s'
-                : es(numV) + ' s',
+                : turno === 2
+                  ? `te da ${es(numV)} s más`
+                  : es(numV) + ' s',
           );
       }
       {
@@ -3969,6 +3987,12 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
             espera <= 0 &&
             ((q) => q[0] > 14 && q[0] < CW - 14)(pro(anillo.x, anillo.y, 0.2)) &&
             !parado &&
+            !(
+              CW <= 700 &&
+              acto === 5 &&
+              ahora - tCon < 9.6 &&
+              eNum.classList.contains('decide-si')
+            ) &&
             (acto === 5 || (!lento && partidas < 3 && ahora < 40)) &&
             Math.hypot(anillo.x - visP[0], anillo.y - visP[1]) > (acto === 5 ? 3.5 : 1.7),
           3,
@@ -4371,10 +4395,27 @@ ${'<span class="decide-eti" aria-hidden="true"></span>'.repeat(3)}<span class="d
       ahora = o.ahora;
       if (o.caza) o.tCaza += dt;
       if (o.dos) {
-        if (o.t > (calmado ? 6 : 4.4) && ((o.caza && o.tCaza > 0.9) || o.t > 13)) {
-          di(fut ? 'red2' : 'grande4', 1e9);
+        const f0 = !!fut;
+        if (o.tr && o.fu !== f0) o.tr = f0 ? 0 : Math.min(o.tr, 1.4);
+        if (o.fu !== f0) {
+          if (o.fu !== undefined) o.tc = o.t;
+          o.fu = f0;
+        } // si se apaga o se enciende la imaginación a mitad, la frase cambia con ella y da tiempo a leerla
+        if (o.t > 4.2 && !o.caza && !o.tr) {
+          if (fut) {
+            o.ram = true;
+            di('ramas', 1e9);
+          } else if (o.ram) di('grande4', 1e9);
+        }
+        if (
+          o.t > (calmado ? 6 : 4.4) &&
+          ((o.caza && o.tCaza > 0.9) || o.t > 13) &&
+          o.t - (o.tc ?? -9) > 2.8
+        ) {
+          const f3 = calmado ? 5 : 3.6;
+          di(fut ? ((o.tr || 0) > f3 ? 'red3' : 'red2') : 'grande4', 1e9);
           o.tr = (o.tr || 0) + dt;
-          if (o.tr > (calmado ? 7 : 5.2) && $('.decide-dentro').hidden) salG();
+          if (o.tr > (fut ? 2 * f3 + 0.2 : calmado ? 7 : 5.2) && $('.decide-dentro').hidden) salG();
         }
         return;
       }

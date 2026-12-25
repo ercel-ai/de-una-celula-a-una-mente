@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  abre,
   cifras,
   compara,
   cuenta,
@@ -13,6 +14,8 @@ import {
   registro,
 } from '../herramientas/frases.mjs';
 import { texto } from './comun.mjs';
+import * as presa from './frases/presa.mjs';
+import { CASILLAS, CASOS, FILAS } from './frases/suelo-roto.mjs';
 
 const enWeb = (f) => texto(`web/${f}`);
 const apuntadas = await registro();
@@ -24,6 +27,99 @@ test('las frases de la página dicen lo que hay en las medidas', (t) => {
   if (hoy.pendientes.length) t.diagnostic('frases que se sabe que no cuadran:');
   for (const l of cuentaPendientes(hoy.pendientes).split('\n')) t.diagnostic(l);
   assert.ok(!hoy.mal.length && !hoy.nuevas.length && !hoy.sobran.length, `\n${cuenta(hoy)}`);
+});
+
+// Las dos pantallas nuevas cambian de frase con cada mando y con cada luz. Se tocan todos y todas.
+test('por suelo roto: las 80 casillas y sus luces son las del examen', () => {
+  const TITULOS = {
+    Empate: (x) => `Sin ganador claro: la fórmula cruza ${x.regla} de ${CASOS}; la red, ${x.red}.`,
+    'Gana la red': (x) => `La red cruza ${x.red} de ${CASOS}. La fórmula, ${x.regla || 'ninguno'}.`,
+    'Gana la fórmula': (x) => `Aquí gana la fórmula: ${x.regla} de ${CASOS}. La red, ${x.red}.`,
+  };
+  assert.equal(CASILLAS.length, 80);
+  for (const [k, pantalla] of [
+    [1440, 900],
+    [390, 844],
+  ].entries()) {
+    const { escena, estado, z, DATOS, dicho } = abre('roto', pantalla);
+    const { clases, meta } = DATOS.cuerpo.terreno;
+    for (const x of CASILLAS) {
+      const cual = `${x.clase}, dureza ${x.dureza}, caso ${x.patas}`;
+      Object.assign(estado, { c: x.c, f: x.patas, u: x.u });
+      const textos = dicho(() => escena.entra(estado));
+      assert.ok(textos.includes(TITULOS[x.quien](x)), `${cual}: ${textos.join(' / ')}`);
+      const [patron, centimetros] = FILAS[x.clase].at(k) ?? FILAS[x.clase][0];
+      const cm = centimetros(x.dureza).map(Math.round);
+      const suelo = patron.replace(/#/g, () => cm.shift());
+      assert.ok(textos.includes(suelo), `${cual}: no dice «${suelo}»`);
+      if (k) continue;
+
+      // las luces: base 36, de dos en dos cifras, en pasos de cinco centímetros; de 648 en
+      // adelante, de pie. No caben más de 32,35 metros: los que llegan más lejos se quedan ahí
+      const enLaPagina = clases[x.c].u[x.u][x.patas];
+      assert.deepEqual({ ...enLaPagina.n }, x.soloCuantos, cual);
+      escena.forma(z, estado);
+      for (const [b, quien] of ['regla', 'red', 'ayer'].entries())
+        for (const [i, cuerpo] of x.luces[quien].entries()) {
+          const v = parseInt(enLaPagina[quien].slice(2 * i, 2 * i + 2), 36);
+          const metros = 0.05 * (v % 648);
+          const cruza = v >= 648 && metros >= meta;
+          const suyo = `${cual}: ${quien}, cuerpo ${i + 1}`;
+          assert.ok(Math.abs(Math.min(cuerpo.x, 0.05 * 647) - metros) < 0.051, suyo);
+          assert.equal(cruza, !!cuerpo.cruza, suyo);
+          if (i % 16) continue;
+          const [dice] = dicho(() => escena.dice(b * CASOS + i, estado)).slice(-1);
+          const sale = metros.toLocaleString('es', { maximumFractionDigits: 1 });
+          assert.ok(dice.includes(`cuerpo ${i + 1}<br><b>${sale} m</b>`), `${suyo}: ${dice}`);
+          assert.equal(dice.includes('y no siempre de pie'), cuerpo.pie < 0.8, `${suyo}: ${dice}`);
+        }
+    }
+  }
+});
+
+test('la presa entrenada aparte: las 960 partidas y la tabla son las del examen', () => {
+  const { escena, estado, z, DATOS, dicho } = abre('presa');
+  const D = DATOS.decide.presa;
+  const { red, regla, salidas, cazada, caza, TURNOS } = presa;
+  const enLaPagina = {
+    red: { siempre: red.siempre, suya: red.deLaRed },
+    regla: { siempre: regla.siempre, suya: regla.deLaRegla },
+  };
+  for (const [quien, presas] of Object.entries(enLaPagina))
+    for (const [cual, partidas] of Object.entries(presas))
+      assert.deepEqual(
+        [...D[quien][cual]],
+        salidas.map((s) => (cazada(partidas.get(s)) ? partidas.get(s) : 0)),
+        `${quien}, ${cual}`,
+      );
+  const fila = (m, limite) =>
+    ['siempre', 'deLaRed', 'deLaRegla'].map((p) => `${caza(m[p], limite)}`);
+  assert.deepEqual(
+    [...D.tabla].map(([, ...cifras]) => [...cifras]),
+    [fila(red), fila(regla), fila(red, TURNOS.minuto), fila(regla, TURNOS.minuto)],
+  );
+
+  // qué dice cada luz: dos montones, el de la red y el de la regla, con las cazadas debajo
+  const como = (turnos) => (cazada(turnos) ? `cazada en ${Math.floor(turnos / 5)} s` : 'se escapa');
+  for (const conLaNueva of [false, true]) {
+    estado.s = conLaNueva;
+    escena.forma(z, estado);
+    const vistas = new Set();
+    for (let i = 0; i < 2 * salidas.length; i++) {
+      const dice = dicho(() => escena.dice(i, estado)).at(-1);
+      const [, p, quien] = dice.match(/^Partida ([\d.]+), con la (red|regla)<br>/);
+      vistas.add(`${quien} ${p}`);
+      const [siempre, suya] = Object.values(enLaPagina[quien]).map((m) => m.get(salidas[p - 1]));
+      assert.equal(
+        dice.replace(/<[^>]*>/g, ' '),
+        `Partida ${p}, con la ${quien} La presa de siempre,  ${como(siempre)}  La que practicó contra la ${quien},  ${como(suya)}  Toca para verla`,
+      );
+      const deEsa = i % salidas.length;
+      const cazadas = caza(enLaPagina[quien][conLaNueva ? 'suya' : 'siempre']);
+      assert.equal(cazada(conLaNueva ? suya : siempre), deEsa < cazadas, dice);
+    }
+    assert.equal(vistas.size, 2 * salidas.length);
+  }
 });
 
 test('las cifras se entienden en número y en letra', () => {
@@ -69,6 +165,8 @@ test('una cifra cambiada en la página, un dato cambiado y una frase de más o d
     (f) =>
       f.fichero === programa &&
       f.cifras.length === 1 &&
+      // las que terminan: un rótulo partido en renglones no se puede quitar de una vez
+      /[.?!]$/.test(f.frase) &&
       enWeb(programa).split(f.frase).length === 2 &&
       f.frase.split(f.cifras[0].pone).length === 2 &&
       todas.filter((x) => x.patron === f.patron).length === 1 &&

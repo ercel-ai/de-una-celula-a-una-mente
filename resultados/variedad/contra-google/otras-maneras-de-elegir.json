@@ -1,0 +1,57 @@
+{
+ "casos": 752,
+ "reconoce": {
+  "uno cualquiera | dibuja nuestra": [
+   662,
+   88.0
+  ],
+  "uno cualquiera | dibuja suya": [
+   546,
+   72.6
+  ],
+  "la nota | dibuja nuestra": [
+   688,
+   91.5
+  ],
+  "la nota | dibuja suya": [
+   649,
+   86.3
+  ],
+  "la nota y si lo reconoce, como la página | dibuja nuestra": [
+   714,
+   94.9
+  ],
+  "la nota y si lo reconoce, como la página | dibuja suya": [
+   673,
+   89.5
+  ],
+  "el que mejor reconoce | dibuja nuestra": [
+   728,
+   96.8
+  ],
+  "el que mejor reconoce | dibuja suya": [
+   670,
+   89.1
+  ],
+  "su regla | dibuja suya": [
+   555,
+   73.8
+  ],
+  "la página (abandona los flojos) | dibuja nuestra": [
+   704,
+   93.6
+  ]
+ },
+ "diferencias": {
+  "mismo elector: los nuestros menos los suyos": [
+   5.5,
+   2.7,
+   8.4
+  ],
+  "los suyos con nuestro elector menos los suyos con su regla": [
+   15.7,
+   12.0,
+   19.4
+  ]
+ }
+}

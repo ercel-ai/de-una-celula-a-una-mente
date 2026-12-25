@@ -26,9 +26,10 @@ Done on 23 December 2026, from 18:25 to 20:40 (UTC), on four Xeon cores at 2.8 G
 - The hunter, without the rule against repeating a situation: 125 of 160 instead of 149. 200 futures, the same 10 worlds and the same perfect prey with and without the rule.
 - The walker, 192 bodies per case, with the engine rebuilt from source: the whole exam file comes out identical byte for byte.
 - The drawer.
-  - With the current network and from this repository, on 24 December: the 6,080 drawings of the test that decided the change come out identical, point by point, and the exam of 25,600 gives the same figures.
+  - With the current network and from this repository, on 25 December: its 3,040 drawings from the test that decided the change come out identical, point by point, and the exam of 25,600 gives the same figures.
+  - With the third network, on 24 December, the same goes for the 6,080 drawings of the previous test, which are its own and the second's.
   - With the second network, also on 24 December, the exam gives the four files identical byte by byte, and the two networks of the blind test draw the same 256 endings again.
-  - With its memory, the current network makes 165 drawings per second here, and without it, 6.1. The second one, 97 and 2.8.
+  - With its memory, the third network makes 165 drawings per second here, and without it, 6.1. The second one, 97 and 2.8.
   - For the first network, the exam of 5,120 was repeated from Google's data downloaded again, and so was the one of 25,600: identical too.
 
 The hunter, how many futures it imagines before moving. 10 new worlds (seed 2026), 16 games in each:

@@ -1,8 +1,8 @@
-// Las frases del final de la obra y de su pantalla: qué números de «La que escribe» se pueden
-// apagar. Salen de entrenamiento/poda/.
+// Las frases del final de la obra y de sus dos pantallas: qué números de «La que escribe» se pueden
+// apagar, y qué pasa al mover el 6.204. Salen de entrenamiento/poda/.
 import { texto } from '../comun.mjs';
 import { FORMAS, GENES } from './escribe.mjs';
-import { CASO, DATOS, filas, json, media, suma } from './medidas.mjs';
+import { AHORA, AJENO, CASO, DATOS, filas, json, media, noCuadra, suma } from './medidas.mjs';
 
 const DIR = 'entrenamiento/poda';
 const examen = json(`${DIR}/examen.json`);
@@ -50,9 +50,145 @@ const antes = enLaVuelta(ANTES);
 // los dibujos de cada letra con los que se apagaron los números de uno en uno
 const sorteosUnoAUno = +texto(`${DIR}/LEEME.md`).match(/--veces (\d+) --semilla 7 --uno-a-uno/)[1];
 
-const [sinLaNeurona, ...sinLaSuya] = json(`${DIR}/neurona.json`).map((red) => red.sin.entera);
+// la de la página, con las letras de «ercel», y las repetidas, que no aprendieron las minúsculas
+const neuronas = json(`${DIR}/neurona.json`);
+const sinLaNeurona = neuronas.find((red) => red.letras === 'ercl').sin.entera;
+const sinLaSuya = neuronas
+  .filter((red) => red.que.endsWith('desde cero'))
+  .map((red) => red.sin.entera);
+
+// ---------- el 6.204, movido con el dedo: lo que midió la obra ----------
+const { cuatro, todas } = json(`${DIR}/freno/obra.json`);
+/** Con cada valor del número: las células encendidas, lo que la página llama grosor, y lo demás. */
+const conCadaValor = ({ valores, letras }) => {
+  const suyas = Object.values(letras);
+  return valores.map((valor, k) => ({
+    valor,
+    celulas: media(suyas.map((letra) => letra.celulas[k])),
+    grosor: media(suyas.map((letra) => letra.celulas[k] / letra.molde)),
+    parecido: media(suyas.map((letra) => letra.parecido?.[k])),
+    enBlanco: suma(suyas.map((letra) => letra.en_blanco[k])),
+  }));
+};
+const deErcl = conCadaValor(cuatro);
+const deTodas = conCadaValor(todas);
+const EL_SUYO = -0.889;
+const cuantas = ({ letras, veces }) => veces * Object.keys(letras).length;
+// la luz media dentro de la forma, esté encendida o no, con los mismos 20 valores y otras siembras
+const deLuz = json(`${DIR}/freno/luz.json`);
+if (`${deLuz.valores}` !== `${cuatro.valores}`) throw new Error('la luz es de otros valores');
+const luces = deLuz.valores.map((_, k) => media(Object.values(deLuz.letras).map((l) => l[k])));
+// en cuántas formas quedan menos células cada vez que se sube el número, hasta que no queda ninguna
+const adelgazan = Object.values(todas.letras).filter(({ celulas }) =>
+  celulas.every((quedan, k) => !k || quedan < celulas[k - 1] || !celulas[k - 1]),
+).length;
+// entre los dos valores de los que dice la página que casi ninguna pasa de media luz
+const [DESDE, HASTA] = [-0.4, -0.3];
+const enCon = (cuanto) => deErcl.find(({ valor }) => valor === cuanto);
+const masSeParecen = deErcl.reduce((a, b) => (b.parecido > a.parecido ? b : a));
+const enMedio = deErcl.find(({ valor }) => valor > DESDE && valor < HASTA);
+
+// ---------- los 128 umbrales, uno a uno ----------
+const PARECERSE = 0.6; // por debajo, la letra deja de parecerse: el corte con el que se contó
+const [ENGORDA, ADELGAZA] = [1.25, 0.9];
+/** De cada umbral y cada cantidad que se le suma, la media de las cuatro letras. */
+const movidos = [
+  ...Map.groupBy(
+    filas(`${DIR}/freno/umbrales.csv.gz`),
+    (x) => `${x.tanda} ${x.numero} ${x.sumado}`,
+  ),
+].map(([, letras]) => ({
+  tanda: letras[0].tanda,
+  numero: letras[0].numero,
+  grosor: media(letras.map((x) => x.grosor)),
+  parecido: media(letras.map((x) => x.parecido)),
+}));
+const cuales = (si) => [...new Set(movidos.filter(si).map((x) => x.numero))].sort((a, b) => a - b);
+const UMBRALES = cuales(() => true).length;
+const barrido = ({ tanda, numero, parecido }) =>
+  tanda === 'barrido' && numero !== peor.numero && parecido >= PARECERSE;
+const engordan = cuales((x) => barrido(x) && x.grosor >= ENGORDA);
+const tambienAdelgazan = cuales((x) => barrido(x) && x.grosor <= ADELGAZA).filter((n) =>
+  engordan.includes(n),
+);
+const [seApaga, ...otrosQueSeApagan] = cuales((x) => x.tanda === 'un punto' && x.grosor === 0);
+const soloEste = seApaga === peor.numero && !otrosQueSeApagan.length;
 
 export default [
+  // el 6.204, movido con el dedo
+  ['# solo número engorda o adelgaza su letra.', [1], CASO],
+  [
+    'El # es el umbral de un freno: una neurona que le pone tope a la luz de su propia célula. Arrástralo.',
+    [peor.numero],
+  ],
+  ['De sus # umbrales, subidos un punto, solo este la apaga entera.', [soloEste ? UMBRALES : NaN]],
+  ['El # le pone tope a la luz de cada célula.', [peor.numero]],
+  ['vale ${v2(v)}', [], AHORA],
+  ['vale ${v2(-0.89)}', [], 'es lo que vale en la red, y así empieza el mando'],
+  ['Su luz, ${v2(l)}${…}', [], AHORA],
+  ['Cuando le toca, el freno le quita ${v2(E.h[q] * -E.peso)}', [], AHORA],
+  ['Si vale ${v2(Q.u[k])} ${…}', [], DATOS],
+  ['# pasa de media luz', [0], AHORA],
+  ['# pasa de media luz', [0], CASO],
+  ['sale con ${num(100 * GR[k])} de cada 100 células de su forma', [], DATOS],
+  [
+    'Cada luz de la curva es la media de # letras: donde más se parecen a su forma es donde lo dejó el entrenamiento.',
+    [masSeParecen.valor === EL_SUYO ? cuantas(cuatro) : NaN],
+  ],
+  ['Solo se cambia el número #.', [peor.numero]],
+  [
+    'Cada letra nace de una célula, # veces por valor, y se mide a los # pasos.',
+    [cuatro.veces, +texto(`${DIR}/freno/letra.mjs`).match(/PASOS = (\d+)/)[1]],
+  ],
+  ['Encendida es la célula que pasa de media luz, #.', [0.5], CASO],
+  ['La luz es la media dentro de la forma, con # siembras más de cada letra.', [deLuz.veces]],
+  ['El # vale | Grosor | Luz | Parecido | # encendida, de #', [peor.numero, 0, cuantas(cuatro)]],
+  // el último valor es el cero, que no lleva signo
+  ...deErcl
+    .filter(({ valor }) => valor < 0)
+    .map(({ valor, grosor, parecido, enBlanco }, k) => [
+      `−#${valor === EL_SUYO ? ' el suyo' : ''} | # | # | # | #`,
+      [-valor, grosor, luces[k], parecido, enBlanco],
+    ]),
+  ['# veces cada una.', [todas.veces]],
+  ['En las # pasa lo mismo: al subir el número, la forma adelgaza.', [adelgazan]],
+  ['El # vale | Grosor | Sin encenderse, de #', [peor.numero, cuantas(todas)]],
+  ...deTodas
+    .filter(({ valor }) => valor < 0)
+    .map(({ valor, grosor, enBlanco }) => ['−# | # | #', [-valor, grosor, enBlanco]]),
+  [
+    'Cuando salta, se la resta, # por cada unidad que aprieta, y le cambia además los otros # números.',
+    [-frenos[0].quita, CANALES - 1],
+  ],
+  [
+    'Entre −# y −# el tope baja de la #: la silueta sigue ahí, tenue, pero casi # célula pasa de media luz.',
+    [-DESDE, -HASTA, 0.5, noCuadra(0, 100 * enMedio.grosor)],
+    `con el 6.204 a −0,35 pasan de media luz esas células, por cada 100 de la forma. A −0,40 son ${Math.round(100 * enCon(DESDE).grosor)} y a −0,30, ${Math.round(100 * enCon(HASTA).grosor)}: «casi ninguna» solo vale al final`,
+  ],
+  ['Movimos los # umbrales, uno a uno.', [UMBRALES]],
+  // la cuenta sale, pero con la media de las cuatro letras: en casi todos, alguna es una mancha. Lo
+  // cuenta freno/LEEME.md
+  [
+    'Otros # también engordan la letra un # % o más sin que deje de parecerse, y el # y el # también la adelgazan.',
+    [engordan.length, 100 * (ENGORDA - 1), ...tambienAdelgazan],
+  ],
+  ['Subiéndolos un punto, solo el # la apaga entera.', [soloEste ? seApaga : NaN]],
+  [
+    'Que # solo número tumbe una red: «The Super Weight in Large Language Models», Apple, #.',
+    [1, 2024],
+    AJENO,
+  ],
+  [
+    'Que # solo número tumbe una red entera se había contado en modelos de lenguaje: «The Super Weight in Large Language Models» (Apple, #, arXiv #).',
+    [1, 2024, '2411.07191'],
+    AJENO,
+  ],
+  [
+    'Lo que añadimos es el porqué en este caso: qué neurona es, qué frena, en qué momento del entrenamiento apareció y que otras # redes, desde cero, inventaron la suya.',
+    [otrasDesdeCero.length],
+  ],
+
+  // lo que puede perder y lo que no
   [
     'Quitando la neurona entera, con su freno, # se queda en blanco, pero escribe mal: el parecido es # y se reconocen # de #.',
     [sinLaNeurona.en_blanco, sinLaNeurona.parecido, sinLaNeurona.se_leen, sinLaNeurona.de],

@@ -7,7 +7,12 @@
 // Una pieza se nombra por su número en el Arbol (cuerpo.h); un centro y una pata, por su orden.
 // En los bucles, l es el lote, k la criatura (o el número de la memoria), b la pieza, e el extremo
 // y s el tramo.
+//
+// Con SIN_TERRENO sale el motor de antes del suelo roto: ver compila.sh.
 #include "mano.h"
+#ifndef SIN_TERRENO
+#  include "../terreno/regla.h"
+#endif
 #define EXPORTA extern "C" __attribute__((visibility("default")))
 
 // ---------- lo que pondría la biblioteca de C, que aquí no está ----------
@@ -126,10 +131,75 @@ EXPORTA void apaga(int pieza, int si) {
   apagada[pieza] = si;
 }
 
+// ---------- el suelo roto y la fórmula que corre por él (../terreno/) ----------
+#ifndef SIN_TERRENO
+constexpr int CASILLAS2 = CASILLAS_SUELO * CASILLAS_SUELO, SITIOS_PROPIOS = 16;
+// El suelo de todos, tal como lo nota un centro; un lienzo donde se pinta el que viene; y para el
+// examen, suelos que son de una sola criatura, cada uno con el suyo para los centros
+static float suelo_de_bola[CASILLAS2], suelo_pintado[CASILLAS2];
+static float suelo_propio[SITIOS_PROPIOS][2][CASILLAS2];
+// de cada lote: si va por suelo roto, y quién mueve a cada criatura (ver ponRegla)
+static int roto[MAX_LOTES], con_regla[MAX_LOTES];
+static EstadoR estado_regla[MAX_LOTES];
+static float numeros_regla[NREG * JUEGOS], numeros_de_antes[NREG];
+
+EXPORTA int lados() {
+  return CASILLAS_SUELO;
+}
+EXPORTA float* lienzo() {
+  return suelo_pintado;
+}
+EXPORTA float* bola() {
+  return suelo_de_bola;
+}
+// 0, los de la fórmula con reflejos: tres juegos; 1, los de la marcha de antes
+EXPORTA float* numerosRegla(int de_antes) {
+  return de_antes ? numeros_de_antes : numeros_regla;
+}
+EXPORTA int nregla() {
+  return NREG * JUEGOS;
+}
+// pinta un suelo roto en el lienzo, y hace en él una plazoleta llana: ver ../terreno/terreno.h
+EXPORTA void pinta(int clase, float dureza, int semilla) {
+  pinta_terreno(suelo_pintado, clase, dureza, (uint64_t)(unsigned)semilla);
+}
+EXPORTA void alisa(float x, float y, float llano, float borde) {
+  allana(suelo_pintado, x, y, llano, borde);
+}
+// hay que llamarla cada vez que cambia el suelo de todos, si hay algún lote en suelo roto
+EXPORTA void engordaSuelo() {
+  engorda(alturas_suelo, suelo_de_bola);
+}
+EXPORTA void ponRoto(int lote, int si) {
+  roto[lote] = si;
+  mundos[lote].cuerpo.suelo_roto = si;
+  for (int k = 0; k < W; k++) mundos[lote].cuerpo.alturas_de_bola[k] = si ? suelo_de_bola : nullptr;
+}
+// lo que hay en el lienzo pasa a ser el suelo de una criatura, y solo de ella
+EXPORTA void ponSitio(int lote, int criatura, int sitio) {
+  memcpy(suelo_propio[sitio][0], suelo_pintado, sizeof suelo_pintado);
+  engorda(suelo_pintado, suelo_propio[sitio][1]);
+  mundos[lote].cuerpo.alturas_suelo[criatura] = suelo_propio[sitio][0];
+  mundos[lote].cuerpo.alturas_de_bola[criatura] = suelo_propio[sitio][1];
+}
+// quién mueve a una criatura: 0, la red; 1, la fórmula con reflejos; 2, la marcha de antes
+EXPORTA void ponRegla(int lote, int criatura, int quien) {
+  int bits = 2 * criatura;  // dos bits de con_regla cada una
+  con_regla[lote] = (con_regla[lote] & ~(3 << bits)) | (quien << bits);
+  estado_regla[lote].nace(criatura);
+}
+static int quien_mueve(int lote, int criatura) {
+  return con_regla[lote] >> 2 * criatura & 3;
+}
+#endif
+
 // ---------- montar ----------
 // Un cuerpo se monta así: vacia; centro y pata, por cada uno que tenga; ponCentro, ponPata y mide,
 // con las medidas de cada criatura; pesa, y coloca
 EXPORTA void vacia(int lote, int semilla) {
+#ifndef SIN_TERRENO
+  regla_de_antes(numeros_de_antes);
+#endif
   suelos.relieves.x[0].alturas = alturas_suelo;
   mando = {0, 0, 0, 0};
   Mundo& m = mundos[lote];
@@ -142,10 +212,16 @@ EXPORTA void vacia(int lote, int semilla) {
   vistas[lote] = W;
   for (int k = 0; k < W; k++) {
     m.cuerpo.alturas_suelo[k] = alturas_suelo;
+#ifndef SIN_TERRENO  // si el lote era de suelo roto, lo sigue siendo
+    m.cuerpo.alturas_de_bola[k] = roto[lote] ? suelo_de_bola : nullptr;
+#endif
     m.cuerpo.escala_suelo[k] = 1;
     m.cuerpo.roce[k] = .9f;
     m.cuerpo.gravedad[k] = 9.81f;
   }
+#ifndef SIN_TERRENO
+  m.cuerpo.suelo_roto = roto[lote];
+#endif
   for (int parte = 0; parte <= PATAS; parte++)
     for (int k = 0; k < W; k++) pon(m.meta[parte], k, 1, 0, 0);
   for (int k = 0; k < W; k++) m.centro_que_ve[k] = -1;
@@ -313,9 +389,6 @@ EXPORTA void brota(int que_pata, float angulo_y, float angulo_z) {
     pon(c.vel[c.arbol.cadera[que_pata] + s], 0, c.vel[sujeta].x[0], c.vel[sujeta].y[0],
         c.vel[sujeta].z[0]);
 }
-static inline float limita(float x, float menor, float mayor) {
-  return x < menor ? menor : x > mayor ? mayor : x;
-}
 // y un centro nuevo
 EXPORTA void brotaCentro(int que_centro) {
   Cuerpo& c = mundos[0].cuerpo;
@@ -458,6 +531,30 @@ EN_LINEA void dibuja(const Cuerpo& c, int k, int b, float* o) {
   o[6] = c.orientacion[b].w[k];
   o[7] = c.unida[b][k] + 2.f * (c.apoyo[b][0][k] > 2.f);
 }
+#ifndef SIN_TERRENO
+// Lo que pide la fórmula, para las criaturas que mueve ella en vez de la red. Se calcula para las
+// cuatro, en una copia de lo que recuerda, y se queda solo lo de las suyas
+static EstadoR copia_estado;
+EN_LINEA void mueve_la_formula(const Mundo& m, int l, int n, EstadoR& estado) {
+  for (int quien = 1; quien < 4; quien++) {
+    int alguna = 0;
+    for (int k = 0; k < W; k++) alguna |= quien_mueve(l, k) == quien;
+    if (!alguna) continue;
+    vf pide_ella[PIEZAS][2];
+    memset(pide_ella, 0, sizeof pide_ella);
+    estado = estado_regla[l];
+    const bool con_reflejos = quien == 1;
+    regla(m, con_reflejos ? numeros_regla : numeros_de_antes, estado, pide_ella, false,
+          con_reflejos);
+    for (int k = 0; k < W; k++)
+      if (quien_mueve(l, k) == quien) {
+        for (int b = 0; b < n; b++)
+          for (int x = 0; x < 2; x++) pide[b][x][k] = pide_ella[b][x][k];
+        estado_regla[l].trae(estado, k);
+      }
+  }
+}
+#endif
 // una decisión de todas las criaturas de los lotes desde..hasta-1: treinta por segundo
 EXPORTA void tic(int desde, int hasta) {
   for (int l = desde; l < hasta; l++) {
@@ -491,6 +588,9 @@ EXPORTA void tic(int desde, int hasta) {
           for (int k = 0; k < W; k++) pide[b][x][k] += .15f * m.azar.normal();
 #endif
     }
+#ifndef SIN_TERRENO
+    if (con_regla[l]) mueve_la_formula(m, l, n, copia_estado);
+#endif
 
     // ---------- moverse: lo mismo que Cuerpo::tic, pero en el primer lote tiran además los dedos,
     // ---------- y las uniones recién hechas van apretando poco a poco
@@ -498,6 +598,7 @@ EXPORTA void tic(int desde, int hasta) {
     c.planos();
     float dt = DT / SUBPASOS;
     for (int s = 0; s < SUBPASOS; s++) {
+      c.repasa_planos(s);
       if (l == 0) agarra(dt);
       c.subpaso(dt, (s + 1.f) / SUBPASOS);
     }

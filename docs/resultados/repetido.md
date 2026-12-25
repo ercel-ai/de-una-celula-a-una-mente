@@ -26,9 +26,10 @@ Hecha el 23 de diciembre de 2026, de 18:25 a 20:40 (hora universal), en cuatro n
 - La que caza, sin la regla de no repetir situación: 125 de 160 en vez de 149. 200 futuros, mismos 10 mundos y misma presa perfecta con y sin la regla.
 - La que anda, 192 cuerpos por caso, con el motor recompilado desde el código: el fichero del examen entero sale igual byte a byte.
 - La que dibuja.
-  - Con la red de ahora y desde este repositorio, el 24 de diciembre: los 6.080 dibujos de la prueba que decidió el cambio salen iguales punto por punto, y el examen de 25.600 da las mismas cifras.
+  - Con la red de ahora y desde este repositorio, el 25 de diciembre: sus 3.040 dibujos de la prueba que decidió el cambio salen iguales punto por punto, y el examen de 25.600 da las mismas cifras.
+  - Con la tercera red, el 24 de diciembre, también, con los 6.080 dibujos de la prueba anterior, que son suyos y de la segunda.
   - Con la segunda red, también el 24 de diciembre, el examen da los cuatro ficheros iguales byte a byte, y las dos redes de la prueba a ciegas dibujan otra vez los mismos 256 finales.
-  - Con memoria, la red de ahora hace aquí 165 dibujos por segundo, y sin ella, 6,1. La segunda, 97 y 2,8.
+  - Con memoria, la tercera red hace aquí 165 dibujos por segundo, y sin ella, 6,1. La segunda, 97 y 2,8.
   - De la primera red se repitieron el examen de 5.120, desde los datos de Google descargados de nuevo, y el de 25.600: también iguales.
 
 La que caza, cuántos futuros imagina antes de moverse. 10 mundos nuevos (semilla 2026), 16 partidas en cada uno:

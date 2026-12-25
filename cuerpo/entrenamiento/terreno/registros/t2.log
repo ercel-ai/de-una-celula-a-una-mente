@@ -1,0 +1,16 @@
+    20  134.91M   21k/s kl 0.0095 lr 0.00300 v 0.1338 sat 0.042 s 0.20 0.20 | patas 1:0.31 2:0.23 3:0.52 4:0.75 5:0.80 6:0.84 | centros 2:0.60 3:0.57 4:0.53 suelta 0.610 alt 0.210 dif 1.00 min 0.7
+       imita 0.15: error sueltas 0.0052 de 0.7685 (n 209108), unidas 0.0043 de 0.2257 (n 985472)
+       memoria de los centros: error 0.01642
+       dureza a la que llega: bloques 0.24 grietas 0.16 piedras 0.24 todo 0.16
+    40  135.77M   21k/s kl 0.0070 lr 0.00300 v 0.1342 sat 0.048 s 0.20 0.20 | patas 1:0.40 2:0.25 3:0.45 4:0.58 5:0.68 6:0.73 | centros 2:0.54 3:0.48 4:0.49 suelta 0.541 alt 0.196 dif 1.00 min 1.4
+       imita 0.15: error sueltas 0.0060 de 0.7714 (n 210684), unidas 0.0046 de 0.2315 (n 981236)
+       memoria de los centros: error 0.01571
+       dureza a la que llega: bloques 0.25 grietas 0.15 piedras 0.25 todo 0.15
+    60  136.63M   21k/s kl 0.0060 lr 0.00300 v 0.1238 sat 0.035 s 0.20 0.20 | patas 1:0.34 2:0.20 3:0.43 4:0.60 5:0.71 6:0.73 | centros 2:0.42 3:0.48 4:0.45 suelta 0.530 alt 0.184 dif 1.00 min 2.1
+       imita 0.15: error sueltas 0.0054 de 0.7636 (n 221628), unidas 0.0037 de 0.1914 (n 961280)
+       memoria de los centros: error 0.01370
+       dureza a la que llega: bloques 0.26 grietas 0.13 piedras 0.25 todo 0.14
+    80  137.49M   20k/s kl 0.0071 lr 0.00300 v 0.1288 sat 0.040 s 0.20 0.20 | patas 1:0.31 2:0.22 3:0.47 4:0.62 5:0.66 6:0.69 | centros 2:0.47 3:0.45 4:0.50 suelta 0.512 alt 0.190 dif 1.00 min 2.8
+       imita 0.15: error sueltas 0.0049 de 0.7608 (n 220572), unidas 0.0043 de 0.2178 (n 964800)
+       memoria de los centros: error 0.01785
+       dureza a la que llega: bloques 0.27 grietas 0.13 piedras 0.27 todo 0.14

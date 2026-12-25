@@ -62,13 +62,13 @@ def reparte(nombre, comienzos):
     return repartidos
 
 
-def pinta(puntos):
+def pinta(puntos, lado=LADO, margen=MARGEN):
     """Un dibujo, centrado y al tamaño de la casilla."""
     xs, ys = [p[0] for p in puntos], [p[1] for p in puntos]
     ancho, alto = max(xs) - min(xs), max(ys) - min(ys)
-    escala = (LADO - 2 * MARGEN) / max(ancho, alto, 1)
-    margen_x, margen_y = (LADO - ancho * escala) / 2, (LADO - alto * escala) / 2
-    imagen = Image.new("L", (LADO * ESCALA, LADO * ESCALA), 255)
+    escala = (lado - 2 * margen) / max(ancho, alto, 1)
+    margen_x, margen_y = (lado - ancho * escala) / 2, (lado - alto * escala) / 2
+    imagen = Image.new("L", (lado * ESCALA, lado * ESCALA), 255)
     pincel = ImageDraw.Draw(imagen)
     grueso = int(GRUESO * ESCALA)
     anterior = None
@@ -82,7 +82,7 @@ def pinta(puntos):
             redondo = [c - grueso / 2 for c in punto] + [c + grueso / 2 for c in punto]
             pincel.ellipse(redondo, fill=TINTA)
         anterior = punto
-    return imagen.resize((LADO, LADO), Image.LANCZOS)
+    return imagen.resize((lado, lado), Image.LANCZOS)
 
 
 def hoja(dibujos, primera, fichero):

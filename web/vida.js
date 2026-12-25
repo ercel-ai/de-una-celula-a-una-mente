@@ -742,7 +742,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
         rejilla();
       }
     };
+    let cria = 0;
     const nacen = () => {
+      cria++;
       ponReloj(0);
       desde = -1;
       tanda++;
@@ -1398,7 +1400,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       raiz.classList.remove('pista');
     };
     const escribe = (t, tal) => {
-      leccion = null;
+      otraVez = leccion = null;
       vuelve = false;
       raiz.classList.remove('pista');
       if (t === VERSO) return verso();
@@ -1434,22 +1436,94 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       return siembra(palabra, 2, ritmo);
     };
     // de las células que había o hay en el sitio de la herida, cuántas están en las dos fotos
-    const parecido = () => {
-      if (!foto || !mapa || foto.length !== mapa.length) return 1;
-      let y = 0,
-        o = 0;
-      for (let j = Math.max(0, (zona[1] - 2) | 0); j < Math.min(A, zona[3] + 3); j++)
-        for (let i = Math.max(0, (zona[0] - 2) | 0); i < Math.min(W, zona[2] + 3); i++) {
-          const k = (j * W + i) * 4,
-            a = foto[k] > 25,
-            b = mapa[k] > 25;
-          if (a && b) y++;
-          if (a || b) o++;
+    const VE = 112,
+      peor = (y, o, y2, o2, m = 0) => Math.min(o ? y / o : 1, o2 ? y2 / o2 - m : 1),
+      parecido = () => {
+        if (!foto || !mapa || foto.length !== mapa.length) return 1;
+        let y = 0,
+          o = 0,
+          y2 = 0,
+          o2 = 0;
+        for (let j = Math.max(0, (zona[1] - 2) | 0); j < Math.min(A, zona[3] + 3); j++)
+          for (let i = Math.max(0, (zona[0] - 2) | 0); i < Math.min(W, zona[2] + 3); i++) {
+            const k = (j * W + i) * 4,
+              a = foto[k] > 25,
+              b = mapa[k] > 25,
+              c = foto[k] > VE,
+              d = mapa[k] > VE;
+            if (a && b) y++;
+            if (a || b) o++;
+            if (c && d) y2++;
+            if (c || d) o2++;
+          }
+        return (VIDA.rehecho = peor(y, o, y2, o2));
+      };
+    // y cada letra, contra la recién escrita: cada herida deja cicatriz, y muchas seguidas la
+    // deshacen. Manda la letra peor la foto de la recién escrita se hace sola, al acabar de crecer
+    // y antes de que nadie la toque; vale para esa siembra y ninguna otra
+    let recien = null,
+      gasto = 0,
+      deTanda = -1,
+      rota = -1,
+      verde = -1,
+      otraVez = null;
+    const queda = () => {
+        if (verde === cria) return 0.6;
+        if (!recien || deTanda !== cria || !mapa || recien.length !== mapa.length) return 1;
+        const n = letras1.length,
+          y = new Uint32Array(n),
+          o = new Uint32Array(n),
+          y2 = new Uint32Array(n),
+          o2 = new Uint32Array(n);
+        for (let k = 0, i = 0; k < mapa.length; k += 4, i++) {
+          const a = recien[k] > 25,
+            b = mapa[k] > 25,
+            c = recien[k] > VE,
+            e = mapa[k] > VE;
+          if (!a && !b) continue;
+          const X = i % W,
+            Y = (i - X) / W;
+          let m = 0,
+            d = 1e9;
+          for (let j = 0; j < n; j++) {
+            const q = (letras1[j][0] - X) ** 2 + (letras1[j][1] - Y) ** 2;
+            if (q < d) {
+              d = q;
+              m = j;
+            }
+          }
+          o[m]++;
+          if (a && b) y[m]++;
+          if (c || e) o2[m]++;
+          if (c && e) y2[m]++;
         }
-      return (VIDA.rehecho = o ? y / o : 1);
-    };
+        let p = 1;
+        for (let j = 0; j < n; j++) if (o[j]) p = Math.min(p, peor(y[j], o[j], y2[j], o2[j], 0.06));
+        VIDA.quedas = [...y].map((v, j) => [v / o[j], y2[j] / o2[j]]);
+        return (VIDA.queda = p);
+      },
+      // volver a sembrar sin que nadie haya escrito nada: al acabar no se dice «tu palabra»
+      siembraOtra = (t, f) => {
+        escribe(t);
+        otraVez = f;
+      };
     const guion = (dt) => {
       tModo += dt;
+      if (cola || leccion || sinEs || mutados || modo !== 'vivo') ((recien = null), (gasto = 0));
+      else if (
+        rota !== cria &&
+        deTanda !== cria &&
+        !herido &&
+        mapa &&
+        paso > ultima + 140 &&
+        palabra !== DUO &&
+        palabra !== VERSO
+      )
+        ((recien = mapa.slice()), (deTanda = cria));
+      if (gasto > 0 && !herido && (gasto -= dt) <= 0) {
+        gasto = 0;
+        if (modo === 'vivo' && !cola && palabra !== VERSO) siembraOtra(palabra, 'otra');
+      }
       if (modo === 'una') {
         if (tModo > DUR.una) {
           modo = 'vuelo';
@@ -1492,12 +1566,23 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           tarda += 0.12;
         }
         if (herido <= 0) {
-          const f = mutados ? 'mutante' : p < 0.7 ? 'parte' : p < 0.88 ? 'casi' : 'curada';
+          const g = mutados || palabra === DUO || palabra === VERSO ? 1 : queda(),
+            f = mutados
+              ? 'mutante'
+              : p < 0.7 || g < 0.68
+                ? 'parte'
+                : p < 0.88 || g < 0.8
+                  ? 'casi'
+                  : 'curada';
           if (palabra === DUO) fase('duo2');
           else if (f !== 'curada' || !VIDA.callada) fase(f);
           raiz.classList.add('lista');
           herido = 0;
           curado = true;
+          if (!raton.peli && !VIDA.callada && g < 0.55) {
+            fase('gastada');
+            gasto = 2.6;
+          }
         }
       }
       if (cola) {
@@ -1572,7 +1657,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
         fase('dormidas');
       if (cierra && paso > ultima + 48) {
         cierra = 0;
-        if (!sinEs) fase(mutados ? 'mutante' : vuelve ? 'con' : 'palabra');
+        if (!sinEs) fase(mutados ? 'mutante' : vuelve ? 'con' : otraVez || 'palabra');
+        otraVez = null;
       }
     };
     const ritmo = () =>
@@ -1733,7 +1819,13 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
             if (!VIDA.callada && palabra !== DUO && (!raton.peli || raiz.dataset.fase === 'rompe'))
               fase('hueco');
             sonar.herida();
+            gasto = 0;
             foto = mapa && mapa.slice();
+            if (rota !== cria && deTanda !== cria) {
+              if (paso > ultima + 60) ((recien = foto), (deTanda = cria));
+              else if (!sinEs && !leccion) verde = cria;
+            }
+            rota = cria;
             zona = [W, A, 0, 0];
             tarda = 0;
           }
@@ -2417,6 +2509,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
             paso = 0;
             this.resto = 0;
             this.sabe = false;
+            this.pura = !this.n;
             this.vez++;
             for (const e of est) {
               gl.bindFramebuffer(gl.FRAMEBUFFER, e.f);
@@ -2444,6 +2537,21 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
               gl.clear(gl.COLOR_BUFFER_BIT);
               return { t, f };
             });
+            if (this.s) {
+              gl.deleteTexture(this.s.t);
+              gl.deleteFramebuffer(this.s.f);
+              this.s = null;
+            }
+            // la palabra entera, para dibujar su contorno: al principio, la guardada para medir; en
+            // cuanto crece una con todos los números, esa
+            {
+              const d = new Float32Array(W * A * 4);
+              for (let i = 0; i < W * A; i++)
+                d[i * 4] = [0, 1, -1, W, -W].every((k) => SANA[i + k]) ? 1 : 0;
+              const t = tex(W, A, gl.RGBA16F, gl.RGBA, gl.FLOAT, d);
+              this.s = { t, f: fbo(t) };
+            }
+            this.hay = false;
             this.siembra();
           },
           anda(dt) {
@@ -2462,8 +2570,23 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
             gl.bindFramebuffer(gl.FRAMEBUFFER, this.t[1].f);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             this.t.reverse();
+            if (!this.hay && this.pura && !this.n && paso >= 88) this.foto();
+          },
+          foto() {
+            this.hay = true;
+            const g = this.s;
+            gl.disable(gl.BLEND);
+            gl.viewport(0, 0, W, A);
+            gl.useProgram(pMez.p);
+            liga(pMez, 'x0', 0, this.t[0].t);
+            liga(pMez, 'a', 1, this.t[0].t);
+            gl.uniform1f(pMez.u.k, 1);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, g.f);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
           },
           apaga(l) {
+            if (this.pura && !this.n && paso >= 88 && this.t) this.foto();
+            this.pura = false;
             for (const i of l) {
               if (i < NP) {
                 const [a, j] = cual(i);
@@ -2484,6 +2607,9 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
           },
           get tela() {
             return this.t?.[0].t;
+          },
+          get entera() {
+            return this.hay ? this.s?.t : null;
           },
           get paso() {
             return paso;
@@ -2553,11 +2679,21 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
     document.querySelectorAll('#voz p').forEach(palabras);
     window.VIDA = {
       soloLetras() {
-        if (((vertical && (palabra === MARCA || palabra === VERSO)) || palabra === DUO) && !leccion)
-          escribe(NOMBRE);
+        if (ROT && dims && dims[0] === ROT.w && dims[1] === ROT.h && !leccion) {
+          mini?.devuelve();
+          siembraOtra(vertical ? NOMBRE : MARCA, 'nombre');
+        } else if (
+          ((vertical && (palabra === MARCA || palabra === VERSO)) || palabra === DUO) &&
+          !leccion
+        )
+          siembraOtra(NOMBRE, 'nombre');
       },
       conMarca() {
-        if ((palabra === NOMBRE || palabra === DUO) && !leccion) escribe(MARCA);
+        const m = ROT && dims && dims[0] === ROT.w && dims[1] === ROT.h;
+        if ((palabra === NOMBRE || palabra === DUO || m) && !leccion) {
+          if (m) mini?.devuelve();
+          siembraOtra(MARCA, 'nombre');
+        }
       },
       vueltasIguales: () =>
         (sinEs || vuelve) && !cola && modo === 'vivo' && palabra !== VERSO ? paso : 0,
@@ -2594,6 +2730,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
       enVerso: () => palabra === VERSO || cola === VERSO,
       sigueVerso: () => modo === 'vuelo',
       creciendo: () => !!cola || paso < ultima + 50,
+      resiembra: () => gasto > 0 || !!otraVez,
       duermen: () =>
         duerme && desde >= 0 && paso > desde + 2 && corte < -1 && !cola && modo !== 'una',
       reposan: () => duerme && corte < -1 && !cola && paso > brote + 80 && vecindad < vivas * 0.08,
@@ -2664,7 +2801,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),t=textureSize(x0,0);float v=0.;uint p
         lupa.z = lupa.a = 1;
         palabra = MARCA;
         cola = null;
-        herido = 0;
+        herido = gasto = 0;
+        recien = otraVez = null;
         curado = escrito = false;
         for (const e of est) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, e.f);

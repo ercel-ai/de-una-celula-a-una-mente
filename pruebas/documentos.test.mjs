@@ -438,17 +438,122 @@ function registroDe({ ia, id, registro, extracto }) {
     : t.slice(Math.max(0, t.lastIndexOf('sigo desde')));
 }
 
-// De los otros 121, 114 se rehacen enteros. A maestro-5 le falta en el cuaderno la tercera de sus
+// Los del suelo roto, los de la presa entrenada aparte y los de no repetirse se leen de otra
+// manera.
+// Cada función devuelve la curva, `x` e `y`, lo que duró y las líneas que cita el cuaderno.
+
+/** Las líneas que cita: la primera, la última y dos de en medio. Si son tres o menos, todas. */
+const citadas = (l) =>
+  l.length > 3
+    ? [l[0], l[Math.floor(l.length / 3)], l[Math.floor((2 * l.length) / 3)], l.at(-1)]
+    : l;
+
+/**
+ * Del suelo roto: el minuto va en una línea y, más abajo, la dureza de los bloques que cruza. Los que
+ * se lanzaron en dos veces tienen dos registros, y el cuaderno nombra el segundo. Cuánto tardó en
+ * empezar el segundo no está en ellos: se saca de las horas que da el cuaderno.
+ */
+function delSueloRoto({ ini, fin, registro, extracto }) {
+  const dir = 'cuerpo/entrenamiento/terreno/registros';
+  const suyos = fs
+    .readdirSync(ruta(dir))
+    .map((f) => [f, texto(`${dir}/${f}`)])
+    .filter(([f, t]) => f === registro || extracto.some((l) => t.includes(l)))
+    .sort(([f]) => (f === registro ? 1 : -1))
+    .map(([, t]) => ({
+      lineas: [...t.matchAll(/^ *\d+ +[\d.]+M.* min +([\d.]+)$/gm)],
+      durezas: [...t.matchAll(/dureza a la que llega: bloques ([\d.]+)/g)],
+    }));
+  assert.ok(suyos.length === 1 || suyos.length === 2, `${registro}: ${suyos.length} registros`);
+  const x = [];
+  const y = [];
+  let dura = 0;
+  for (const [i, { lineas, durezas }] of suyos.entries()) {
+    const minutos = lineas.map((l) => +l[1]);
+    const empieza = i ? fin - ini - minutos.at(-1) : 0;
+    for (const [k, [, dureza]] of durezas.entries()) {
+      x.push(empieza + minutos[k]);
+      y.push(Math.round(100 * dureza));
+    }
+    dura += minutos.at(-1);
+  }
+  return { x, y, dura, extracto: citadas(suyos.flatMap(({ lineas }) => lineas.map(([l]) => l))) };
+}
+
+/**
+ * De la presa: en cuántas partidas de cada 100 se escapa. Las líneas van de tres en tres, o en los
+ * grupos que hagan falta para que no pasen de 38, y no cuentan las primeras 204.800 jugadas: hasta
+ * ahí solo pueden haber acabado las partidas en las que la cazan.
+ */
+function deLaPresa({ registro }) {
+  const lineas = [
+    ...texto(
+      `decide/entrenamiento/grande/presa/registros/${registro.replace('presa/', '')}`,
+    ).matchAll(/^([\d.]+)m paso .* jug (\d+)k .*la cazan (\d+)\/(\d+).*$/gm),
+  ];
+  const filas = lineas.map((l) => l.slice(1).map(Number));
+  const cuentan = filas.filter((f, i) => i && filas[i - 1][1] >= 204.8 && f[3]);
+  const junta = Math.floor(cuentan.length / 38) + 1;
+  const x = [];
+  const y = [];
+  for (let i = 0; i < cuentan.length; i += junta) {
+    const grupo = cuentan.slice(i, i + junta);
+    const suma = (k) => grupo.reduce((s, f) => s + f[k], 0);
+    x.push(grupo.at(-1)[0]);
+    y.push(+(100 - (100 * suma(2)) / suma(3)).toFixed(1));
+  }
+  return { x, y, dura: filas.at(-1)[0], extracto: citadas(lineas.map(([l]) => l)) };
+}
+
+/**
+ * De la práctica con premio por no repetirse: cuánto se distinguen los finales de cada vuelta, en el
+ * minuto que dice la línea anterior. La primera se hace antes de aprender nada: es el minuto cero.
+ */
+function deLaVariedad({ registro }) {
+  const t = texto(`dibujo/registros/variedad/entrenamiento/${registro}`);
+  const lineas = [...t.matchAll(/^(?:([\d.]+)m paso|vuelta .* distintos ([\d.]+)).*$/gm)];
+  const x = [];
+  const y = [];
+  let minuto = 0;
+  for (const [, m, distintos] of lineas)
+    if (m) minuto = +m;
+    else {
+      x.push(minuto);
+      y.push(+(100 * distintos).toFixed(1));
+    }
+  const vueltas = lineas.filter(([, m]) => !m).map(([l]) => l);
+  const extracto = citadas([...vueltas, t.match(/^FIN VAL.*$/m)[0]]);
+  return { x, y, dura: t.match(/fichas en ([\d.]+) s/)[1] / 60, extracto };
+}
+const APARTE = [
+  [/dureza de los bloques/, delSueloRoto, 58],
+  [/en cuántas se escapa/, deLaPresa, 4],
+  [/cuánto se diferencian entre sí/, deLaVariedad, 4],
+];
+
+// De los otros 187, 180 se rehacen enteros. A maestro-5 le falta en el cuaderno la tercera de sus
 // cinco medidas. De maestro-6, bicis-1 y bicis-2 no se guardaron los minutos: se comparan solo los
 // valores. De ritmo-torch, fotos-2 y grande-0 no se guardó cuándo acabaron: su duración solo se
 // acota. La hora a la que empezó cada uno no está en los registros y no se comprueba.
-test('el cuaderno: las curvas de los otros 121 entrenamientos son las de sus registros', () => {
+test('el cuaderno: las curvas de los otros 187 entrenamientos son las de sus registros', () => {
   const { entrenamientos } = datos('cuaderno', 'web/datos-cuaderno.js');
   const otros = entrenamientos.filter((e) => !NUEVOS.some((n) => n.ia === e.ia && n.id === e.id));
-  assert.equal(otros.length, 121);
+  assert.equal(otros.length, 187);
   const sinMinutos = [];
+  const cuantos = APARTE.map(() => 0);
   for (const e of otros) {
     const cual = `${e.ia}, ${e.id}`;
+    const aparte = APARTE.findIndex(([mide]) => mide.test(e.mide));
+    if (aparte >= 0) {
+      cuantos[aparte]++;
+      const { x, y, dura, extracto } = APARTE[aparte][1](e);
+      assert.deepEqual([...e.y], y, cual);
+      assert.equal(e.x.length, x.length, cual);
+      x.forEach((m, i) => assert.ok(Math.abs(m - e.x[i]) < 0.06, `${cual}: ${e.x[i]} y ${m}`));
+      assert.ok(Math.abs(e.dura - dura) < 0.06, `${cual}: ${e.dura} y ${dura}`);
+      assert.deepEqual([...e.extracto], extracto, cual);
+      continue;
+    }
     const t = registroDe(e);
     const [, linea, decimales] = CURVAS.find(([mide]) => mide.test(e.mide));
     // las hay repetidas
@@ -475,6 +580,10 @@ test('el cuaderno: las curvas de los otros 121 entrenamientos son las de sus reg
     assert.ok(sinFinal ? deMas > 0 && deMas < 1 : Math.abs(deMas) < 0.06, `${cual}: ${e.dura}`);
   }
   assert.deepEqual(sinMinutos, ['maestro-6', 'bicis-1', 'bicis-2']);
+  assert.deepEqual(
+    cuantos,
+    APARTE.map(([, , n]) => n),
+  );
 });
 
 test('la que dibuja: lo que LIMITES dice de las seis derivadas sale de las medidas', () => {

@@ -272,6 +272,19 @@
 .cuerpo-dentro[hidden] {
   display: none;
 }
+.cuerpo-corre .cuerpo-mandos,
+.cuerpo-corre .cuerpo-arriba {
+  display: none;
+}
+.cuerpo-voz {
+  transition: opacity 0.25s;
+}
+.cuerpo-voz.cuerpo-calla {
+  opacity: 0;
+}
+.cuerpo-corre.cuerpo::before {
+  opacity: 0.4;
+}
 .cuerpo-abierto .cuerpo-mandos,
 .cuerpo-abierto .cuerpo-arriba {
   opacity: 0;

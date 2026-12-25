@@ -1,0 +1,32 @@
+dibujos 20208529 20208529
+números 4428044
+figuras 40000, de más 80
+  reparto dentro del grupo: calidad 0.839 variedad 0.520 referencia 0.000 | rasgos 0.319 | se aleja 0.0
+  de la persona: 2634 finales, 1097 mejores que los suyos
+vuelta 1 paso 0 | premio 2.376 reparto 1.189 | nota 2.274 reconoce 0.783 foto 0.736 | añade 35.2 sin acabar 0.000 distintos 0.393 | frenado 0.000 | hacer 26.7 s puntuar 32.2 fotos 15.0
+1.2m paso 1 dib 0k 3/s fich/s 145 lr 0.01 | 6.658 2.342 0.204 3.329 3.124 0.449 nota 0.084
+2.2m paso 277 dib 35k 261/s fich/s 22809 lr 1.00 | 6.582 2.388 0.203 3.297 3.083 0.435 nota 0.128
+  reparto dentro del grupo: calidad 0.777 variedad 0.495 referencia 0.000 | rasgos 0.304 | se aleja 0.0
+  de la persona: 2665 finales, 1048 mejores que los suyos
+vuelta 2 paso 386 | premio 2.468 reparto 1.100 | nota 2.294 reconoce 0.791 foto 0.757 | añade 35.3 sin acabar 0.000 distintos 0.391 | frenado 0.035 | hacer 25.3 s puntuar 30.9 fotos 13.6
+3.8m paso 387 dib 49k 213/s fich/s 18814 lr 1.00 | 6.578 2.404 0.201 3.296 3.081 0.432 nota 0.130
+4.8m paso 623 dib 77k 268/s fich/s 23986 lr 1.00 | 6.592 2.400 0.201 3.301 3.089 0.431 nota 0.129
+   VAL ciego 6.5863 clase 2.020 acierta 0.507 | dicho 6.5808 
+  reparto dentro del grupo: calidad 0.783 variedad 0.499 referencia 0.000 | rasgos 0.302 | se aleja 0.0
+  de la persona: 2649 finales, 990 mejores que los suyos
+vuelta 3 paso 763 | premio 2.497 reparto 1.111 | nota 2.298 reconoce 0.797 foto 0.758 | añade 35.3 sin acabar 0.001 distintos 0.392 | frenado 0.052 | hacer 38.4 s puntuar 34.1 fotos 21.7
+7.2m paso 764 dib 96k 223/s fich/s 19568 lr 1.00 | 6.606 2.407 0.203 3.306 3.097 0.432 nota 0.125
+8.2m paso 930 dib 116k 236/s fich/s 20920 lr 1.00 | 6.588 2.405 0.201 3.300 3.087 0.429 nota 0.124
+9.2m paso 1095 dib 138k 250/s fich/s 21950 lr 1.00 | 6.608 2.425 0.202 3.309 3.097 0.428 nota 0.126
+  reparto dentro del grupo: calidad 0.746 variedad 0.489 referencia 0.000 | rasgos 0.300 | se aleja 0.0
+  de la persona: 2650 finales, 971 mejores que los suyos
+vuelta 4 paso 1142 | premio 2.499 reparto 1.068 | nota 2.289 reconoce 0.796 foto 0.761 | añade 35.9 sin acabar 0.001 distintos 0.394 | frenado 0.051 | hacer 39.1 s puntuar 32.1 fotos 20.1
+11.0m paso 1143 dib 144k 218/s fich/s 19132 lr 0.78 | 6.606 2.418 0.201 3.310 3.096 0.428 nota 0.127
+   VAL ciego 6.5867 clase 2.018 acierta 0.504 | dicho 6.5771 
+12.0m paso 1304 dib 164k 227/s fich/s 20028 lr 0.62 | 6.584 2.408 0.199 3.300 3.084 0.433 nota 0.125
+13.0m paso 1463 dib 184k 235/s fich/s 20744 lr 0.46 | 6.568 2.382 0.199 3.295 3.074 0.437 nota 0.120
+  reparto dentro del grupo: calidad 0.710 variedad 0.474 referencia 0.000 | rasgos 0.290 | se aleja 0.0
+  de la persona: 2623 finales, 999 mejores que los suyos
+vuelta 5 paso 1532 | premio 2.611 reparto 1.019 | nota 2.324 reconoce 0.812 foto 0.777 | añade 36.4 sin acabar 0.001 distintos 0.392 | frenado 0.037 | hacer 60.8 s puntuar 82.2 fotos 51.3
+FIN VAL ciego 6.5821 clase 2.001 acierta 0.509 | dicho 6.5757 1532 192352
+fases (s): generar 0.8, red 416.9, espera 49.1, suma 4.6, optimizador 26.1, espera 0.5 | 16994601 fichas en 1025.5 s

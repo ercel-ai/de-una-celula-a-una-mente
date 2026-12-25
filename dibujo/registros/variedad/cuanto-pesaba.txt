@@ -1,0 +1,21 @@
+Cuánto pesaba el premio por variar en cada tanda. Es de después, del repositorio: las órdenes no se guardaron.
+
+Se repitió la primera vuelta de cada tanda con su red de partida, sin aprender nada: 128 comienzos al azar y 16
+finales de cada uno, con los mismos maestros y los mismos jueces. A cada final se le calcula el premio de la
+calidad, que es el de la práctica con premio, y lo que se aparta de los otros en la foto y en los rasgos, por la
+probabilidad del juez de fotos. La calidad se corrige con las medias de la nota, reconoce y foto que dice el
+registro. Lo que le falta para llegar al premio del registro es lo de variar.
+
+El peso es el que lo cuadra, suponiendo que la foto y los rasgos pesan lo mismo. Sale de dos maneras: por la
+media del premio y por cuánto se llevan entre sí los finales de un comienzo en la parte de variar. Con la
+variedad de las bicicletas al doble en variedad-3. Entre paréntesis, el margen del 95 %, sorteando los comienzos.
+
+tanda       premio del  lo de    peso, por la       peso, por lo que
+            registro    variar   media              se llevan
+variedad-1  2,376       1,45     3,1 (3,0 a 3,3)    3,2 (2,9 a 3,6)
+variedad-2  1,614       0,96     2,2 (2,1 a 2,4)    2,3 (2,1 a 2,6)
+variedad-3  2,189       1,30     2,7 (2,6 a 2,9)    2,7 (2,4 a 3,1)
+variedad-4  3,152       1,86     4,1 (3,9 a 4,3)    3,9 (3,5 a 4,4)
+
+Lo que no se puede separar es cuánto iba a la foto y cuánto a los rasgos: con todo en los rasgos, el registro
+sale casi igual.

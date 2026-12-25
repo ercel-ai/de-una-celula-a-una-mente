@@ -30,7 +30,8 @@ def cuando_dice(partidas, segundos):
         dice=segundos,
         turnos=len(turnos),
         acierta=sum(bool(turno["caza"]) and turno["dista"] <= 1 for turno in turnos),
-        faltaban_mediana=round(statistics.median(faltaban), 1),
+        faltaban_mediana=round(statistics.median(faltaban), 1),  # de las que la caza
+        falta_mas=sum(not turno["caza"] or turno["caza"] > turno["cuando"] for turno in turnos),
     )
 
 

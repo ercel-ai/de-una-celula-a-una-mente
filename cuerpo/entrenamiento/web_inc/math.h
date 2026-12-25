@@ -21,3 +21,6 @@ static inline float fminf(float a, float b) {
 static inline float fmaxf(float a, float b) {
   return a > b ? a : b;
 }
+static inline float floorf(float x) {
+  return __builtin_floorf(x);
+}

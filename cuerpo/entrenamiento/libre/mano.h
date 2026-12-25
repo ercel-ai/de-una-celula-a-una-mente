@@ -9,6 +9,10 @@
 constexpr int NPAR = 18;  // los números que definen una marcha: lo que hace cada uno se ve abajo
 #include "../controles/marcha-18/relevo.h"
 
+static inline float limita(float x, float menor, float mayor) {
+  return x < menor ? menor : x > mayor ? mayor : x;
+}
+
 // ---------- el rumbo, cuando solo lo ve un centro ----------
 // Lo que cree cada centro de un lote, por criatura: hacia dónde hay que ir, en sus propios ejes, y
 // a cuántos centros está del que lo ve. El que no sabe nada está a SIN_NOTICIAS

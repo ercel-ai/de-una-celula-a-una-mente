@@ -1,0 +1,18 @@
+El examen jugado otra vez con los programas de esta carpeta, el 25-dic-2026 de 03:49 a 05:49 UTC, en una
+máquina ocupada con otras cosas. Procesador: Intel Xeon a 2,8 GHz; para g++, -march=native es cascadelake.
+El examen se jugó en otro más nuevo, que no se apuntó.
+
+bash examen.sh, solo los p-*.csv, comparados casilla a casilla con las trazas del examen:
+424301  320 partidas, 320 iguales
+424302  320 partidas, 320 iguales
+424303  320 partidas, 319 iguales
+
+La que no es igual. En el examen, y aquí:
+424303,0,342,3,g:final-pagina.bin:1200,g:presa-red.bin:400,100
+424303,0,342,3,g:final-pagina.bin:1200,g:presa-red.bin:400,112
+Van iguales 98 movimientos y ahí una cazadora elige otra casilla. No es el azar: aquí sale siempre 112,
+también con el programa del día del examen, con lo justo cambiado para que compile en esta máquina. Compilando con -mtune=sapphirerapids sale 100, y las 16
+partidas de ese mundo son las del examen, casilla a casilla. Con las opciones de icelake-server y znver4,
+o con -mprefer-vector-width=512, sale 112.
+
+Con las 960, cuentapresa.py da lo mismo que registros/cuenta.txt.

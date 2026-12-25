@@ -57,11 +57,10 @@ def abre_cosa(cosa):
     return dibujo
 
 
-def aparta():
-    """Lo que se guarda en comienzos.json."""
+def aparta(semilla, gastados):
+    """Lo que se guarda en comienzos.json. `gastados`: por cada cosa, los puestos que no valen."""
     de_google = {cosa.numero: cosa.fichero for cosa in cosas_comunes()}
-    del_examen = puestos_del_examen()
-    azar = np.random.default_rng(SEMILLA)
+    azar = np.random.default_rng(semilla)
     comienzos = {"desarrollo": [], "prueba": [], "flojas": []}
     for cosa, nombre in enumerate(nombres):
         cuantos = {
@@ -71,7 +70,7 @@ def aparta():
         }
         dibujo = abre_cosa(cosa)
         sorteados = [int(puesto) for puesto in azar.permutation(RESERVADOS)]
-        quedan = iter([puesto for puesto in sorteados if puesto not in del_examen[cosa]])
+        quedan = iter([puesto for puesto in sorteados if puesto not in gastados[cosa]])
         for grupo, total in cuantos.items():
             elegidos = 0
             while elegidos < total:
@@ -95,7 +94,7 @@ def aparta():
 
 
 if __name__ == "__main__":
-    comienzos = aparta()
+    comienzos = aparta(SEMILLA, puestos_del_examen())
     with open("comienzos.json", "w", encoding="utf8") as fichero:
         json.dump(comienzos, fichero, ensure_ascii=False)
     print({grupo: len(lista) for grupo, lista in comienzos.items()})

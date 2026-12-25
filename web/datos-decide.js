@@ -10,7 +10,7 @@
     solo: 52,
     pregunta: '¿Quién caza más en un mundo que no podemos resolver?',
     condiciones:
-      '240 partidas en 60 mundos nuevos de 30 por 18 casillas, con entre 342 y 466 sitios. La misma salida para todas y dos minutos de límite; en el otro examen es uno, pero su mayor mundo tiene 151 sitios. La presa la mueve la misma red, imaginando 400 futuros por paso. No es perfecta: aquí no hay solución exacta con la que comparar. La red imagina 1.200 futuros por jugada; la regla mira qué puede contestar la presa y con qué le responderían ellas. En 52 salidas solo caza la red; en 14, solo la regla; en 159, las dos, y en 15, ninguna. Si la presa la mueve una red anterior: la red, 235 de 240; la regla, 208. Si la mueve un programa que busca sin red: la red, 240 de 240; la regla, 240. La regla se afinó después del examen, en dos búsquedas con catorce ajustes cada una y partidas de otros sorteos. Por este han pasado cuatro ajustes, que cazan 141, 143, 165 y 173. Los finales de ajedrez de hasta siete piezas son 427.650.028.316.940 posiciones, según los recuentos de Kirill Kryukov. Está medido con un programa aparte, con los mismos números que lleva esta página.',
+      '240 partidas en 60 mundos nuevos de 30 por 18 casillas, con entre 342 y 466 sitios. La misma salida para todas y dos minutos de límite; en el otro examen es uno, pero su mayor mundo tiene 151 sitios. La presa la mueve la misma red, imaginando 400 futuros por paso. No es perfecta: aquí no hay solución exacta con la que comparar. La red imagina 1.200 futuros por jugada, más anchos que hondos: en 24 partidas aparte, 72 de cada 100 llegan a mover a la presa y 32, a la jugada siguiente de las seis. Mirando un solo paso, prueba las jugadas de las seis cambiándolas de dos en dos y se queda con la que mejor valora; sin imaginar, cada una hace la que prefiere. La regla mira qué puede contestar la presa y con qué le responderían ellas. En 52 salidas solo caza la red; en 14, solo la regla; en 159, las dos, y en 15, ninguna. Si la presa la mueve una red anterior: la red, 235 de 240; la regla, 208. Si la mueve un programa que busca sin red: la red, 240 de 240; la regla, 240. La regla se afinó después del examen, en dos búsquedas con catorce ajustes cada una y partidas de otros sorteos. Por este han pasado cuatro ajustes, que cazan 141, 143, 165 y 173. Los finales de ajedrez de hasta siete piezas son 427.650.028.316.940 posiciones, según los recuentos de Kirill Kryukov. Está medido con un programa aparte, con los mismos números que lleva esta página.',
     filas: [{ gana: 211 }, { gana: 173 }],
     cabeza: ['Quién caza', 'En dos minutos', 'En uno', 'Segundos, si la caza'],
     tabla: [
@@ -30,7 +30,7 @@
     aprendio:
       'Desde cero, jugando contra sí misma: unas 83.000 partidas. La misma red mueve a las seis y a la presa. Empezó en mundos pequeños y acabó en los de este tamaño. Le damos ya calculado qué sitios alcanza antes la presa, por dónde se le puede escapar y lo lejos que está cada una.',
     falla: [
-      'En dos minutos se le escapan 29 de 240.',
+      'En dos minutos se le escapan 29 de 240; 63 si la presa se entrena aparte, solo contra la red.',
       'Cuanto mayor es el mundo, más se le escapa: de 32 partidas caza 32 en mundos de 26 por 16 casillas, 17 en los de 34 por 20 y 1 en los de 42 por 26. La regla, 29, 15 y 9: en los más grandes gana ella, y en los otros dos la diferencia puede ser azar.',
       'Sin imaginar, la red sola caza 1 de 240.',
       'La red se ha entrenado una sola vez: no sabemos cuánto cambiaría al repetirlo.',

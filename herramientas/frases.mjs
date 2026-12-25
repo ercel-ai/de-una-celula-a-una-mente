@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Las frases con cifras que puede leer quien visita web/, y si dicen lo que hay en las medidas.
-//   node herramientas/frases.mjs            qué frases son nuevas, cuáles sobran y cuáles no cuadran
+// node herramientas/frases.mjs qué frases son nuevas, cuáles sobran y cuáles no cuadran
 //   node herramientas/frases.mjs --todas    todas las frases con cifra, con su fichero y su línea
 //   node herramientas/frases.mjs --cambia   cambia en el registro las frases que solo han cambiado
 //                                           de palabras: mismas cuentas y las cifras cuadran
@@ -203,9 +203,12 @@ function ejecuta(lee, [ancho, alto], textos, rotulos) {
       f();
     } catch {}
   };
-  for (const { ley } of window.RESPALDO?.ESC ?? []) for (const [, x] of ley ?? []) rotulos.add(x);
-  const z = { W: ancho, H: alto, p: 28, x0: 28, x1: ancho - 84, y0: 260, y1: alto - 100 };
-  z.grande = ancho > 700;
+  for (const s of window.RESPALDO?.ESC ?? []) {
+    for (const [, x] of s.ley ?? []) rotulos.add(x);
+    // el título, el párrafo y el pie, que pueden venir de los datos sin pasar por una plantilla
+    for (const x of [s.t, s.p, s.pie]) if (typeof x === 'string') rotulos.add(x);
+  }
+  const z = sitio(ancho, alto);
   for (const s of window.RESPALDO?.ESC ?? []) {
     const st = (s.st = {});
     s.el = s.ci = nada();
@@ -230,6 +233,29 @@ function ejecuta(lee, [ancho, alto], textos, rotulos) {
   return window;
 }
 const enEs = (x) => x.toLocaleString('es-ES', { useGrouping: 'always' });
+/** El hueco donde se pinta la figura de una pantalla. */
+function sitio(ancho, alto) {
+  const z = { W: ancho, H: alto, p: 28, x0: 28, x1: ancho - 84, y0: 260, y1: alto - 100 };
+  z.grande = ancho > 700;
+  return z;
+}
+
+/**
+ * Una pantalla de «Los datos», abierta sin pantalla para tocarla desde una prueba: la escena, su
+ * estado, el hueco donde se pinta, los datos y «dicho», que devuelve los textos que salen al hacer
+ * algo.
+ */
+export function abre(id, [ancho, alto] = PANTALLAS[0]) {
+  const window = ejecuta(deLaCarpeta, [ancho, alto], new Map(), new Set());
+  const escena = window.RESPALDO.ESC.find((s) => s.id === id);
+  const dicho = (hace) => {
+    const textos = [];
+    window.__da = (_, texto) => (textos.push(texto), texto);
+    hace();
+    return textos;
+  };
+  return { escena, estado: escena.st, z: sitio(ancho, alto), DATOS: window.DATOS, dicho };
+}
 
 // ---------- de un texto con marcas a frases ----------
 const EN_LINEA = 'b|i|em|strong|span|small|a|u|sub|sup';
@@ -456,8 +482,11 @@ const escrito = (t, { ini, fin, huecos = [] }) => {
     .replace(/\\(.)/g, '$1');
 };
 
-/** Más textos distintos que estos no son una frase, son una lista: cuenta lo que está escrito. */
-const VARIOS = 8;
+/**
+ * Más textos distintos que estos no son una frase, son una lista: cuenta lo que está escrito. Diez
+ * son las cinco durezas del suelo roto en los dos anchos de pantalla.
+ */
+const VARIOS = 10;
 /** Huecos que solo dan nombres de cosas. */
 const NOMBRES = /\$\{(?:[nN]ombre\(|esc\(|ES\[|N\(|NOMBRE|O\.NOMBRE)[^}]*\}?|\$\{…\}/g;
 
@@ -602,6 +631,7 @@ export function compara(frases, registro) {
   const iguales = Map.groupBy(frases, (f) => f.patron);
   const nuevas = [];
   const mal = [];
+  const pendientes = [];
   for (const f of frases) {
     let suyas = porPatron.get(f.patron);
     // Si solo se diferencian en la cifra y hay una entrada por frase, van en el orden de la página,
@@ -635,18 +665,14 @@ export function compara(frases, registro) {
     });
     const buenas = suyas.filter((_, i) => !pegas[i].length);
     for (const r of buenas) usadas.add(r);
+    const sabida = buenas.find((r) => r.salen.some((x) => x?.noCuadra !== undefined));
+    if (sabida) pendientes.push({ ...f, registro: sabida });
     if (!buenas.length) {
       const mejor = pegas.reduce((a, b) => (b.length < a.length ? b : a));
       mal.push({ ...f, pegas: mejor, registro: suyas[pegas.indexOf(mejor)] });
       for (const r of suyas) usadas.add(r);
     }
   }
-  const pendientes = frases.flatMap((f) => {
-    const registro = porPatron
-      .get(f.patron)
-      ?.find((r) => r.salen.some((x) => x?.noCuadra !== undefined));
-    return registro ? [{ ...f, registro }] : [];
-  });
   return { nuevas, mal, pendientes, sobran: registro.filter((r) => !usadas.has(r)) };
 }
 

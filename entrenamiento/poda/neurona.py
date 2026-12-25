@@ -5,6 +5,9 @@
 Con las reglas del examen, semilla 1 y 64 veces cada letra, en la red de la página y en las dos que
 se entrenaron otra vez desde cero. De la neurona de cada freno (frenos.json) se apaga solo el umbral,
 el umbral y lo que escucha de la luz, o todo. Se midió después del examen, para entenderlo.
+
+Las repetidas no aprendieron las letras de la marca y se miden con E, R, C y L. Para compararlas, la
+de la página se mide también con esas, además de con las suyas.
 """
 
 import json
@@ -14,7 +17,13 @@ from comun import AQUI, CAMBIA, ENTRADAS, ESCUCHA, OCULTAS, UMBRALES, Apaga, gen
 from frenos import REDES
 from mira import CANALES, LETRAS
 
-LAS_DE_LA_PAGINA = 3  # las tres primeras de frenos.json
+# cada red, con su nombre en frenos.json, y las letras que escribe
+SE_MIDEN = [
+    ("La de la página", "ercl"),
+    ("La de la página", "ERCL"),
+    ("Otra, desde cero", "ERCL"),
+    ("Otra más, desde cero", "ERCL"),
+]
 
 
 def numeros_de(neurona, formas):
@@ -32,14 +41,16 @@ def numeros_de(neurona, formas):
 
 def main():
     frenos = json.loads((AQUI / "frenos.json").read_text(encoding="utf8"))
+    neurona_de = {freno["que"]: freno["neurona"] for freno in frenos}
     salen = []
-    for freno in frenos[:LAS_DE_LA_PAGINA]:
-        red, letras = REDES[freno["que"]]
+    for que, letras in SE_MIDEN:
+        red, _ = REDES[que]
+        neurona = neurona_de[que]
+        partes = numeros_de(neurona - 1, [LETRAS.index(letra) for letra in letras])
         apaga = Apaga(red, formas=letras)
-        partes = numeros_de(freno["neurona"] - 1, [LETRAS.index(letra) for letra in letras])
         sin = {parte: apaga.resumen(numeros) for parte, numeros in partes.items()}
         apaga.acaba()
-        salen.append(dict(que=freno["que"], neurona=freno["neurona"], sin=sin))
+        salen.append(dict(que=que, letras=letras, neurona=neurona, sin=sin))
         print(salen[-1], flush=True)
     salida = sys.argv[1] if len(sys.argv) > 1 else AQUI / "neurona.json"
     with open(salida, "w", encoding="utf8") as fichero:

@@ -1,17 +1,19 @@
 """La quinta condición del protocolo: que adivinar no empeore. El examen de 25.600 dibujos enteros,
 cien de cada cosa, con la red nueva y con la de antes.
 
-    python3 examen.py      deja condicion-5.json y lo escribe en pantalla
+    python3 examen.py [carpeta]      deja condicion-5.json y lo escribe en pantalla
 
 Lo de la nueva son ex0.json a ex3.json, que deja dibujo/fuente/datos/respaldo/examen.js: de la
-carpeta donde se lanza o, si no están, los guardados en examen/. Lo de la de antes está en
-dibujo/registros/noche/examen/. Las dos vieron los mismos dibujos.
+carpeta donde se lanza o, si no están, los guardados en examen/. Lo de la de antes está en la carpeta
+que se diga o, si no, en dibujo/registros/noche/examen/, lo de la segunda red. Las dos vieron los
+mismos dibujos.
 
 condicion-5.json: por cada parte del dibujo que se ve, cuántos aciertan a la primera la nueva y la de
 antes, de cada 100, y la diferencia con su margen del 95 %; y lo mismo entre las tres primeras.
 """
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +22,7 @@ from prueba import SEMILLA, media_y_margen
 from rutas import DATOS, DIBUJO
 
 PARTES = (15, 25, 50, 75, 100)  # de cada 100 puntos del dibujo
-DE_ANTES = DIBUJO / "registros" / "noche" / "examen"
+DE_LA_SEGUNDA = DIBUJO / "registros" / "noche" / "examen"
 
 
 def busca_parte(parte):
@@ -53,7 +55,8 @@ def compara(nueva, ahora, cosa_de, azar):
 
 if __name__ == "__main__":
     cosa_de, nueva = lee_puestos([busca_parte(parte) for parte in range(4)])
-    cosa_de_antes, ahora = lee_puestos([DE_ANTES / f"ex{parte}.json" for parte in range(4)])
+    de_antes = Path(sys.argv[1]) if len(sys.argv) > 1 else DE_LA_SEGUNDA
+    cosa_de_antes, ahora = lee_puestos([de_antes / f"ex{parte}.json" for parte in range(4)])
     assert (cosa_de == cosa_de_antes).all()
     sorteo = np.random.default_rng(SEMILLA)
     cuentas = dict(casos=len(cosa_de))

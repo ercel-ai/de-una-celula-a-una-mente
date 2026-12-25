@@ -13,7 +13,7 @@
         document.body.append(s);
       }),
     datos =
-      'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-uno.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js datos-anillo.js respaldo.js escenas.js'.split(
+      'dibujo-examen.js objetivos.js escribe-examen.js datos-cuaderno.js datos-crece.js datos-crece-formas.js datos-placas.js datos-uno.js freno.js datos-freno.js datos-cuerpo.js datos-dibujo.js datos-mejora.js datos-google.js datos-decide.js datos-anillo.js datos-presa.js respaldo.js escenas.js'.split(
         ' ',
       );
   const obra = Promise.all(

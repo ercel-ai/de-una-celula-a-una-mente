@@ -16,12 +16,19 @@
 #  define PATAS_ 6
 #  define CENTROS_ 1
 #endif
+// Con SIN_TERRENO sale el motor de antes del suelo roto, con el que se midió casi todo lo de esta
+// carpeta: el suelo tiene la mitad de casillas por lado y lo que hace falta para romperlo no está
+#ifdef SIN_TERRENO
+#  define CASILLAS_ 128
+#else
+#  define CASILLAS_ 256
+#endif
 enum {
   PATAS = PATAS_,
   CENTROS = CENTROS_,
   SEG = 3,                         // tramos de cada pata
   PIEZAS = CENTROS + PATAS * SEG,  // las que caben: los centros y todos los tramos
-  CASILLAS_SUELO = 128             // el suelo es una cuadrícula de este lado, que se repite
+  CASILLAS_SUELO = CASILLAS_       // el suelo es una cuadrícula de este lado, que se repite
 };
 // El árbol del cuerpo: qué piezas tiene y cuál sujeta a cada una. Van numeradas en orden: la que
 // sujeta, siempre antes que la sujetada. La 0 es el primer centro
@@ -153,12 +160,27 @@ struct Cuerpo {
   vf angulo_y[PIEZAS], angulo_z[PIEZAS], esfuerzo[PIEZAS];
   vf apoyo[PIEZAS][2], altura_extremo[PIEZAS][2];
   const float* alturas_suelo[W];  // suelo de cada mundo
-  vf escala_suelo;                // y por cuánto se multiplican sus alturas
+#ifndef SIN_TERRENO
+  // el mismo suelo tal como lo nota un centro: es una bola, y por una grieta más estrecha que ella
+  // no se cuela (ver engorda, en ../terreno/terreno.h). Si es nulo, vale el otro
+  const float* alturas_de_bola[W];
+#endif
+  vf escala_suelo;  // y por cuánto se multiplican sus alturas
+#ifndef SIN_TERRENO
+  bool suelo_roto = false;  // el suelo se vuelve a mirar cada dos subpasos: ver repasa_planos
+#endif
 
   int n_piezas() const { return arbol.n_piezas; }
 
+  // el mapa de alturas de un mundo. bola: el que nota un centro
+  METODO_EN_LINEA const float* mapa_suelo(int mundo, bool bola) const {
+#ifndef SIN_TERRENO
+    if (bola && alturas_de_bola[mundo]) return alturas_de_bola[mundo];
+#endif
+    return alturas_suelo[mundo];
+  }
   // altura del suelo en la vertical de un punto, y hacia dónde mira ahí su superficie
-  void mide_suelo(Vec3 punto, vf& altura, Vec3& normal_suelo) const {
+  void mide_suelo(Vec3 punto, vf& altura, Vec3& normal_suelo, bool bola = false) const {
     float casillas_por_metro = CASILLAS_SUELO / LADO_SUELO;
     vf fx = (punto.x + F(LADO_SUELO * .5f)) * casillas_por_metro;
     vf fy = (punto.y + F(LADO_SUELO * .5f)) * casillas_por_metro;
@@ -171,7 +193,7 @@ struct Cuerpo {
     // alturas de sus cuatro esquinas: h10, la de la columna siguiente; h01, la de la fila siguiente
     vf h00, h10, h01, h11;
     for (int k = 0; k < W; k++) {
-      const float* alturas = alturas_suelo[k];
+      const float* alturas = mapa_suelo(k, bola);
       int i = columna[k], j = fila[k];
       int i1 = (i + 1) & (CASILLAS_SUELO - 1), j1 = (j + 1) & (CASILLAS_SUELO - 1);
       h00[k] = alturas[j * CASILLAS_SUELO + i];
@@ -193,36 +215,53 @@ struct Cuerpo {
     return eje[pieza] * (extremo ? -medio_largo[pieza] : medio_largo[pieza]);
   }
 
-  // plano tangente del suelo bajo cada extremo, una vez por decisión. Pone además a cero el apoyo
-  // y el esfuerzo, que se van sumando en cada subpaso
-  void planos() {
+  // Plano tangente del suelo bajo cada extremo. La primera vez de cada decisión pone además a cero
+  // el apoyo y el esfuerzo, que se van sumando en cada subpaso
+  METODO_EN_LINEA void mira_planos(bool otra_vez) {
     for (int pieza = 0; pieza < n_piezas(); pieza++) {
       eje[pieza] = gira(orientacion[pieza], vec3(F(1), F(0), F(0)));
       for (int extremo = 0; extremo < n_extremos(pieza); extremo++) {
+        // el extremo de dentro solo hace falta si la pieza está suelta
+        if (extremo && otra_vez && !alguno(unida[pieza] < F(.5f))) continue;
         Vec3 punta = pos[pieza] + hasta_extremo(pieza, extremo);
         vf altura;
         Vec3 n;
-        mide_suelo(punta, altura, n);
+        mide_suelo(punta, altura, n, !nivel(pieza));
         normal[pieza][extremo] = n;
         distancia_plano[pieza][extremo] = n.x * punta.x + n.y * punta.y + n.z * altura;
         vf inv_norma = F(1) / raiz(n.z * n.z + n.x * n.x);
         Vec3 tangente{n.z * inv_norma, F(0), -n.x * inv_norma};
         tangente1[pieza][extremo] = tangente;
         tangente2[pieza][extremo] = prod_vectorial(n, tangente);
-        apoyo[pieza][extremo] = F(0);
+        if (!otra_vez) apoyo[pieza][extremo] = F(0);
       }
     }
-    for (int pieza = 0; pieza < n_piezas(); pieza++) esfuerzo[pieza] = F(0);
+    if (!otra_vez)
+      for (int pieza = 0; pieza < n_piezas(); pieza++) esfuerzo[pieza] = F(0);
+  }
+  // planos y planos_alt no se renombran: el .wasm lleva dentro los nombres de las funciones y lo que
+  // reciben, y así sale igual que el que se midió
+#ifdef SIN_TERRENO
+  void planos() { mira_planos(false); }
+#else
+  void planos(bool otra_vez = false) { mira_planos(otra_vez); }
+#endif
+  // En suelo liso o de colinas basta con mirar el plano una vez por decisión. En suelo roto, a un
+  // palmo ya es otro: se vuelve a mirar cada dos subpasos. s: por qué subpaso va
+  METODO_EN_LINEA void repasa_planos(int s) {
+#ifndef SIN_TERRENO
+    if (suelo_roto && s && s % 2 == 0) planos(true);
+#endif
   }
 
   // a cuántos metros del suelo está cada extremo, medidos en perpendicular a él
-  void mide_alturas() {
+  void planos_alt() {
     for (int pieza = 0; pieza < n_piezas(); pieza++)
       for (int extremo = 0; extremo < n_extremos(pieza); extremo++) {
         Vec3 punta = pos[pieza] + hasta_extremo(pieza, extremo);
         vf altura;
         Vec3 n;
-        mide_suelo(punta, altura, n);
+        mide_suelo(punta, altura, n, !nivel(pieza));
         altura_extremo[pieza][extremo] = (punta.z - altura) * n.z - radio[pieza];
       }
   }
@@ -582,7 +621,10 @@ struct Cuerpo {
   void tic(int subpasos, float dt) {
     planos();
     float dt_subpaso = dt / subpasos;
-    for (int s = 0; s < subpasos; s++) subpaso(dt_subpaso, (s + 1.f) / subpasos);
+    for (int s = 0; s < subpasos; s++) {
+      repasa_planos(s);
+      subpaso(dt_subpaso, (s + 1.f) / subpasos);
+    }
     for (int pieza = 1; pieza < n_piezas(); pieza++) {
       objetivo_previo_y[pieza] = objetivo_y[pieza];
       objetivo_previo_z[pieza] = objetivo_z[pieza];

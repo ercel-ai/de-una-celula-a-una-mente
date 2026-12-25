@@ -2,7 +2,9 @@
 
 La red son 14.080 números. En «ercel» intervienen 8.832: los 8.320 comunes y los 128 de cada una de sus cuatro letras distintas. Aquí se apagan, que es ponerlos a cero, y se mira si las letras siguen saliendo a los 100 pasos. Se ve al final de la obra y en «Los datos», en la pantalla «Lo que puede perder» de «La que escribe».
 
-Qué se diría y con qué resultado se escribió antes del examen: [`ANTES_DE_MEDIR.md`](ANTES_DE_MEDIR.md).
+Qué se diría y con qué resultado se escribió antes del examen: [`ANTES_DE_MEDIR.md`](ANTES_DE_MEDIR.md). La nota se subió junto con los resultados: de la hora que lleva hay que fiarse.
+
+Que quitar un solo número pueda dejar sin escribir a una red ya se había visto en modelos de lenguaje: [Yu y otros, *The Super Weight in Large Language Models*](https://arxiv.org/abs/2411.07191) (2024). Lo que hay aquí es para qué sirve ese número en esta red, cuándo empezó a hacer falta y que otras dos, entrenadas desde cero, acabaron con uno parecido.
 
 ## Lo que sale (`examen.json`)
 
@@ -14,7 +16,7 @@ La e, la r, la c y la l, 64 veces cada una, con sorteos distintos de los que sir
 | Sin los 3.095 de `sobran.txt` | 0,81 | 0,68 | 256 | 0 |
 | Sin el 6.204 | 0,00 | 0,00 | 0 | 256 |
 
-- **Sobran muchos, pero no cualquiera.** Eligiéndolos al azar, tantos en cada parte de la red como en la lista, 64 veces, el parecido se queda en 0,13 y no escribe con ninguna. Los otros 5.248 números de la red, de otras letras, de los signos y de las nueve placas del símbolo, en «ercel» no hacen nada y no se cuentan.
+- **Sobran muchos, pero no cualquiera.** Eligiéndolos al azar, 64 listas distintas, tantos en cada parte de la red como en la de `sobran.txt` y 16 veces cada letra, el parecido se queda en 0,13 y no escribe con ninguna. Los otros 5.248 números de la red, de otras letras, de los signos y de las nueve placas del símbolo, en «ercel» no hacen nada y no se cuentan.
 - **Uno solo la deja en blanco.** De los 8.832, apagados de uno en uno, 32 bajan el parecido de 0,74 (`uno-a-uno.csv.gz`). El que más, el 6.204, contando desde uno. Dos de los 32, el 2.024 y el 6.248, están también entre los que sobran: son una entrada y el sesgo de la neurona 104. Quitar solo su sesgo la deja suelta y se reconocen 72 letras de 256; la lista apaga la neurona entera, y entonces da casi igual.
 - **De «ercel», no de todas.** Con las 36 formas, sin ese número se quedan en blanco 2.240 de 2.304, un 97 %. Habíamos escrito que hacía falta un 99 % para decir que sin él no escribe nada, y no se cumple: en las otras 64, repartidas entre diez mayúsculas, queda alguna célula suelta. Que lo diríamos solo de «ercel» se decidió después de ver el resultado.
 
@@ -31,15 +33,18 @@ No estaba en la nota de antes de medir: se hizo para entenderlo.
 
 El sesgo de la neurona 60 (−0,89), que hace de umbral: en la página lo llamamos así. Se suma a lo que le llega, junto con otro −0,2 que pone cada letra, y la neurona solo actúa si el total pasa de cero. Lo que más escucha es la luz de su propia célula, el primero de sus 16 números (+1,12), y cuando actúa se la quita (−0,88) y le cambia los otros quince: es un freno. Con el sesgo, calla hasta que la célula está casi encendida del todo. Sin él frena en cuanto la célula tiene un poco de luz (0,2 de 1): casi ninguna llega a verse, y las que se ven se apagan.
 
-O sea que no es que ahí esté lo que la red sabe. Quitando la neurona entera, con su sesgo y todo, ninguna letra queda en blanco. Salen peores, y en la red de la página no llegan a lo que nos pusimos para decir que aún escribe, 0,74 y 95 de cada 100; en las otras dos, sí (`neurona.py`, 64 veces cada letra, medido después del examen):
+Qué pasa si en vez de apagarlo se le ponen otros valores, de −3 a 0, está en [`freno/`](freno/LEEME.md).
 
-| Red | Neurona | Sin el sesgo | Sin el sesgo ni lo que escucha de la luz | Sin la neurona entera |
-|---|---|---|---|---|
-| La de la página | 60 | 0,00, se reconocen 0 de 256 | 0,65, se reconocen 222 de 256 | 0,63, se reconocen 206 de 256 |
-| Otra, desde cero | 93 | 0,00, se reconocen 2 de 256 | 0,83, se reconocen 251 de 256 | 0,80, se reconocen 253 de 256 |
-| Otra más, desde cero | 49 | 0,00, se reconocen 0 de 256 | 0,28, se reconocen 28 de 256 | 0,77, se reconocen 248 de 256 |
+O sea que no es que ahí esté lo que la red sabe. Quitando la neurona entera, con su sesgo y todo, ninguna letra queda en blanco. Salen peores, y la e, la r, la c y la l no llegan a lo que nos pusimos para decir que aún escribe, 0,74 y 95 de cada 100. Con E, R, C y L sí llega. También llegan las otras dos redes, que no aprendieron las minúsculas y solo se miden con esas. Lo que cambia son las letras, no la red. Lo mide `neurona.py`, 64 veces cada letra, y se hizo después del examen. La segunda fila se añadió más tarde: sin ella parecía cosa de la red.
 
-`frenos.py` apaga uno a uno los 128 sesgos de cada red y se queda con el que más baja el parecido, con ocho veces cada letra (`frenos.json`):
+| Red | Letras | Neurona | Sin el sesgo | Sin el sesgo ni lo que escucha de la luz | Sin la neurona entera |
+|---|---|---|---|---|---|
+| La de la página | e, r, c y l | 60 | 0,00, se reconocen 0 de 256 | 0,65, se reconocen 222 de 256 | 0,63, se reconocen 206 de 256 |
+| La de la página | E, R, C y L | 60 | 0,00, se reconocen 1 de 256 | 0,79, se reconocen 255 de 256 | 0,79, se reconocen 255 de 256 |
+| Otra, desde cero | E, R, C y L | 93 | 0,00, se reconocen 2 de 256 | 0,83, se reconocen 251 de 256 | 0,80, se reconocen 253 de 256 |
+| Otra más, desde cero | E, R, C y L | 49 | 0,00, se reconocen 0 de 256 | 0,28, se reconocen 28 de 256 | 0,77, se reconocen 248 de 256 |
+
+`frenos.py` apaga uno a uno los 128 sesgos de cada red y se queda con el que más baja el parecido, con ocho veces cada letra (`frenos.json`). La de la página y la que solo practicó crecer escriben e, r, c y l; las demás, E, R, C y L:
 
 | Red | Neurona | Escucha la luz | Le cambia la luz | Sesgo | Sin él, en blanco | Parecido entera | Sin él | Sin el segundo que más lo baja |
 |---|---|---|---|---|---|---|---|---|
@@ -68,7 +73,7 @@ Le empezó a hacer falta poco a poco. Mientras aprendía, en la vuelta 5.000 pod
 | 1.400 | 0,43 | 0,42 | 0 de 256 |
 | 3.000 | 0,65 | 0,62 | 0 de 256 |
 | 5.000 | 0,74 | 0,61 | 0 de 256 |
-| 8.000 | 0,78 | 0,00 | 164 de 256 |
+| 8.000 | 0,78 | 0,00 | 163 de 256 |
 | 17.000 | 0,86 | 0,00 | 236 de 256 |
 | 30.000 | 0,88 | 0,00 | 244 de 256 |
 
@@ -91,7 +96,7 @@ export MAQUINA=sapphirerapids   # si tu procesador lo entiende; si no, quítalo
 python3 examina.py otro.json && cmp otro.json examen.json   # dos minutos con cuatro núcleos
 python3 frenos.py otro.json && cmp otro.json frenos.json    # unos ocho minutos
 python3 neurona.py otro.json && cmp otro.json neurona.json  # medio minuto
-python3 poco_a_poco.py otro.json && cmp otro.json poco-a-poco.json   # dos minutos; se pasó con -march=native
+python3 poco_a_poco.py otro.json && cmp otro.json poco-a-poco.json   # dos minutos
 python3 despues.py otro.json && cmp otro.json despues.json  # un minuto
 python3 poda.py otros.txt       # otra búsqueda de los que sobran. Dos minutos
 

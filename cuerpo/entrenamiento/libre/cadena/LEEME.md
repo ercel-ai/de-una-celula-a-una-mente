@@ -16,7 +16,7 @@ Dos cosas que se apartan de lo escrito antes de empezar: se practicó también c
 La red nueva no puede sustituir a la de la página: volcada se levanta 342 de 384, y la de siempre, 361 (hacían falta 350). Por eso va aparte.
 
 ## Rehacer y medir
-    (cd .. && bash compila.sh)                                     # los tres motores de medir
+    (cd .. && bash compila.sh)                                     # los motores de medir
     node final.mjs 20261224 final.json                             # la tabla entera; con CLASES y COLS se reparte
     node sonda.mjs nueva.bin 900000 cree.json                      # qué cree cada centro y cuánto tarda en enterarse
     RED=nueva.bin node ../montaje.mjs prueba=arma clase=largo casos=100 ayuda=0 despues=1 sigue=1    # el ciempiés, desmontado

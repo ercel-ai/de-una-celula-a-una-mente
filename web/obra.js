@@ -140,8 +140,8 @@
         }`,
       `
         in vec2 v;
-        uniform sampler2D s;
-        uniform float luz;
+        uniform sampler2D s, ent;
+        uniform float luz, con;
         out vec4 o;
         float az(vec2 p) {
           return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -151,11 +151,17 @@
           vec2 g = v * vec2(T);
           ivec2 c = ivec2(floor(g));
           vec3 col = vec3(0);
-          float w = length(vec2(dFdx(g.x), dFdy(g.y)));
+          float w = length(vec2(dFdx(g.x), dFdy(g.y))), F = 0.;
+          vec2 b = fract(g) - .5;
           for (int j = -1; j < 2; j++)
             for (int i = -1; i < 2; i++) {
               ivec2 q = c + ivec2(i, j);
               if (q.x < 0 || q.y < 0 || q.x >= T.x || q.y >= T.y) continue;
+              if (con > 0.) {
+                vec2 p = vec2(i, j),
+                     k = mix(.5 * (.5 + b * p) * (.5 + b * p), .75 - b * b, equal(p, vec2(0)));
+                F += k.x * k.y * smoothstep(.2, .8, texelFetch(ent, q, 0).r);
+              }
               vec4 e = texelFetch(s, q, 0);
               float a = clamp(e.r, 0., 1.3), h = az(vec2(q) + .5),
                     r = .68 * smoothstep(.10, .85, a) * (.86 + .28 * h);
@@ -171,6 +177,11 @@
               float dif = .25 + .9 * max(0., dot(n, normalize(vec3(-.45, .75, .62))));
               col = max(col, (k * dif * 1.5 + vec3(.16, .48, 1.) * pow(1. - z, 2.6) * .3) * m);
             }
+          // con línea, el contorno de la palabra que sale con todos los números
+          if (con > 0.) {
+            float d = abs(F - .57) / max(1e-4, length(vec2(dFdx(F), dFdy(F))));
+            col += vec3(.62, .86, 1.) * con * (1. - smoothstep(.7, 1.7, d)) * step(.02, F);
+          }
           o = vec4(col * luz, 0);
         }`,
     );
@@ -736,7 +747,7 @@
         this.fase = this.hechos = this.prueba = 0;
         this.uno = null;
         this.lupa = this.pide = this.freno = this.nace = this.enLupa = false;
-        this.espera = 0;
+        this.espera = this.con = 0;
       },
       // el nombre de cada red, a sus pies. Desde lejos, las tres pequeñas no caben y llevan uno
       // para todas
@@ -809,12 +820,14 @@
         const e = $('fin-voz'),
           l = [
             this.prueba === 1 ? 'a ver qué escribe.' : '',
-            this.fase ? 'aún escribe.' : 'aún escribe. Apágale más.',
+            this.fase ? 'aún escribe, aunque peor.' : 'aún escribe. Apágale más.',
             'ya escribe mal.',
             'se le olvida escribir.',
           ][this.olvida || 0],
-          n = num(this.sin);
-        if (!e.dataset.sin) {
+          n = num(this.sin),
+          de = !!this.fase;
+        if (!e.dataset.sin || this.deEsos !== de) {
+          this.deEsos = de;
           this.dice(
             'Sin <b><span class="cu">' +
               n +
@@ -936,7 +949,7 @@
             : this.paso
               ? 2.7
               : V.mini
-                ? 20.2
+                ? 22.8
                 : 6.2
           : this.paso === n
             ? 5
@@ -1043,6 +1056,7 @@
         if (!this.paso && V.mini) this.escribe(dt);
         this.rotula();
         this.ponLupa();
+        this.ponLinea();
         if (!V.mudo) this.pinta();
       },
       pinta() {
@@ -1207,31 +1221,31 @@
       // células; 3, vuelven todos; 4, se apaga el que no puede faltar
       guion() {
         const t = this.dt;
-        if (!this.fase && t > 2.9) {
+        if (!this.fase && t > 3.4) {
           this.fase = 1;
           this.ya = 0;
         }
         if (this.fase === 1) {
           const l = SOBRAN,
-            h = Math.ceil(l.length * Math.min(1, (t - 2.9) / 1.2));
+            h = Math.ceil(l.length * Math.min(1, (t - 3.4) / 1.2));
           while (this.ya < h) this.cola.add(l[this.ya++]);
           if (h === l.length) {
             this.fase = 2;
             this.nace = true;
           }
         } else if (this.fase === 2) {
-          if (!this.olvida && !this.nace && V.mini.paso >= 56) {
+          if (!this.olvida && !this.nace && V.mini.paso >= 80) {
             this.olvida = 1;
             this.texto();
           }
-          if (t > 7.6) {
+          if (t > 10.2) {
             this.fase = 3;
             this.enciende();
             V.mini.siembra();
             this.pide = this.lupa = true;
             this.texto();
           }
-        } else if (this.fase === 3 && t > 10.3) {
+        } else if (this.fase === 3 && t > 12.9) {
           this.fase = 4;
           this.apagaUno();
         }
@@ -1304,6 +1318,40 @@
           this.texto();
         }
         V.mini.anda(dt);
+        // la línea: mientras se compara, y con el que no puede faltar, hasta que la palabra vuelve
+        // a llenarla
+        {
+          const s =
+            V.mini.entera &&
+            (this.uno !== null
+              ? this.uno > 1.5
+              : this.off.size
+                ? !!this.olvida
+                : this.freno && V.mini.paso < 76)
+              ? 1
+              : 0;
+          this.con = Math.max(0, Math.min(1, (this.con || 0) + (s ? dt / 0.5 : -dt / 0.6)));
+        }
+      },
+      ponLinea() {
+        let e = this.elCon;
+        const ve = !this.paso && this.con > 0.4;
+        if (!e) {
+          if (!ve) return;
+          e = this.elCon = document.createElement('p');
+          e.id = 'fin-con';
+          e.setAttribute('aria-hidden', 'true');
+          e.textContent = 'En línea, como sale con todos';
+          $('fin-voz').after(e);
+        }
+        e.classList.toggle('ve', ve);
+        if (ve) {
+          const a = innerWidth / innerHeight,
+            v = a < 0.8,
+            W = v ? 0.9 : 0.44,
+            H = (W * a * 40) / 94;
+          e.style.transform = `translate(${(((1 + (v ? 0 : -0.47) - W * 0.925) * innerWidth) / 2).toFixed(1)}px,${(((1 - (v ? 0.6 : 0.1) - H * 0.5) * innerHeight) / 2).toFixed(1)}px) translateY(-100%)`;
+        }
       },
       pintaMini() {
         if (!V.mini || this.paso || this.t < 0.05) return;
@@ -1316,7 +1364,9 @@
         gl.useProgram(pMini.p);
         gl.uniform4f(pMini.u.caja, v ? 0 : -0.47, v ? 0.6 : 0.1, W, H);
         gl.uniform1f(pMini.u.luz, luz);
+        gl.uniform1f(pMini.u.con, V.mini.entera ? this.con || 0 : 0);
         liga(pMini, 's', 0, V.mini.tela);
+        liga(pMini, 'ent', 1, V.mini.entera || V.mini.tela);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       },
       // en el símbolo ya cultivado, el dedo arranca células de verdad: la red las rehace y los
@@ -1538,7 +1588,7 @@
             if (this.t > A + 0.8) this.hecho = 1;
           }
         } else if (this.hecho === 1) {
-          if (V.curando()) this.t = Math.min(this.t, A + 4.4);
+          if (V.curando() || V.resiembra()) this.t = Math.min(this.t, A + 4.4);
           if (this.t > B && !V.aprendiendo()) {
             if (V.haySin() && !V.quitado()) V.duo();
             else this.t = F;
@@ -1732,6 +1782,7 @@
     const ve = async (n, corte) => {
       if (yendo || (n === act && !corte)) return;
       yendo = true;
+      if (act === 'final' && n !== 'final' && V.mini?.n) fin.enciende();
       solo = crece.solo = fin.solo = !quieto && !fijo;
       const de = act,
         desde = secs[de];
@@ -2211,6 +2262,7 @@
         yendo = false;
         if (n === 'crece') {
           V.turno = null;
+          V.conMarca();
           crece.arranca({ solo: false, alAcabar: pasa });
           solo = fin.solo = false;
           return;
@@ -2227,6 +2279,9 @@
       if (pequeno) for (const m of [...montadas.keys()]) if (!q.includes(m)) suelta1(m);
     };
     window.OBRA = {
+      abre() {
+        if (V.mini?.n) fin.enciende();
+      },
       alivia,
       quitale,
       quitada,

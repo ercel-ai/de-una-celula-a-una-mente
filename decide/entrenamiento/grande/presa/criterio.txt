@@ -1,0 +1,26 @@
+Escrito el 24-dic-2026 a las 22:42 UTC, antes de entrenar a las presas y antes de medir nada con ellas.
+
+Qué se entrena
+- Dos presas, cada una contra unas cazadoras que no cambian: la presa N, contra nuestra red (final-pagina.bin, 1.200 futuros), y la presa R, contra nuestra mejor regla (regla:.6:8:256). Las cazadoras, las mismas del examen y con toda su fuerza.
+- La misma receta para las dos: parten de los mismos pesos (final-pagina.bin, los de la presa de siempre), con la misma semilla (1), 1.500.000 jugadas de práctica cada una y los mismos pasos de aprender, en mundos de 30x18 al azar. Si hay que cambiar algo de la receta, se cambia para las dos, se empieza otra vez y se cuenta.
+- La red de cada presa que se examina: la última, con los números redondeados como los lleva la página (cuantiza.py). No se elige entre fotos.
+- Al jugar, la presa imagina 400 futuros por paso, como la de siempre. Puede hacerlo de dos maneras: buscando lo que más les conviene a ellas (g:, como la de siempre) o previendo lo que suelen hacer (p:). Cada presa usa aquella con la que más se escape de las suyas en la semilla 775001 (32 mundos, 2 partidas); si empatan, p:.
+
+El examen
+- El de siempre: semillas 424301, 424302 y 424303, 20 mundos cada una y 4 partidas por mundo, 30x18, seis cazadoras, presa el triple de rápida, dos minutos. Una sola pasada. Las presas nuevas no han visto esas semillas ni al practicar ni al elegir nada. Las cifras contra la presa de siempre ya estaban medidas: la red, 211; la regla, 173.
+- Lo que se cuenta: cuántas de 240 caza la red a la presa N, y cuántas la regla a la presa R. Las dos cruzadas (la red a la presa R, la regla a la presa N) se miden y se cuentan también.
+- Comparaciones, en las mismas salidas y con la prueba de los signos; si p > 0,01, se dice que empatan:
+  1. La presa N, ¿se escapa de la red más que la presa de siempre? 2. La presa R, ¿se escapa de la regla más que la de siempre? 3. Cada una contra la presa que aprendió a escaparse de ella, ¿caza más la red que la regla?
+- Se cuenta salga lo que salga, también si las presas nuevas no aprenden nada o si la red se hunde y la regla no.
+- Semillas de prueba, que no son del examen: 775001 (elegir cómo imagina), 775002 y 775003 (ver si aprenden mientras practican). Con la 775002, la presa de siempre, antes de entrenar: la red caza 28 de 32 y la regla 26.
+
+Cambio de receta, 24-dic-2026, 23:08 UTC, antes de haber tocado el examen y para las dos presas por igual
+- A los 20 minutos (217.000 y 385.000 jugadas) ninguna se escapaba más que la presa de siempre: contra la red, 29 o 27 cazadas de 32 (la de siempre, 28; semilla 775002); contra la regla, 29, 31, 30 y 30 de 32 (la de siempre, 29; semilla 775003). Se tiran las dos y se empieza otra vez desde final-pagina.bin.
+- Qué cambia. 1: en su árbol, la presa ya no prevé lo que harán ellas; busca lo que más les conviene, empezando por lo que cree que harán. Previendo aguantaba menos contra la red (de media, 59 turnos menos que la de siempre). 2: el 80 % de las partidas las juega contra las mismas cazadoras pensando la cuarta parte (300 futuros en vez de 1.200; 64 jugadas en vez de 256), y el 20 % final, contra las de verdad. Así caben más jugadas. 3: busca con menos futuros al practicar (128 y 32, en vez de 256 y 96; a fondo una de cada tres veces) y duda menos (temperatura 0,25 en vez de 0,35).
+- Práctica: 3.000.000 de jugadas cada una, en vez de 1.500.000. Lo demás no cambia: ni el examen, ni las semillas, ni cómo se elige g: o p:, ni que se examina la última.
+
+Añadido el 25-dic-2026, 00:39 UTC, con la presa N ya entrenada y antes de empezar el examen
+- Qué salida se enseña jugada en la pantalla, para no escoger la más vistosa: la primera, en el orden del examen (semilla, mundo, partida), en la que la red caza a la presa de siempre y se le escapa la presa N; si la N no se escapa más que la de siempre, la primera en la que caza a las dos. Y en la pantalla se dice cuál es.
+
+Añadido el 25-dic-2026, 01:15 UTC, después del examen y sin cambiar nada de él
+- Para saber si la práctica se quedó corta: las fotos de cada presa a 0,3, 0,6, 0,9, 1,5, 2,1 y 3 millones de jugadas, contra la suya, en las dos semillas de prueba (775002 y 775003, 32 partidas cada una). No sirve para elegir: la examinada ya es la última.

@@ -1,0 +1,680 @@
+{
+ "las 256 cosas": {
+  "revisores": 19,
+  "quienes": {
+   "ahora1": {
+    "aciertos": 822,
+    "dibujos": 1024,
+    "reconocen": 80.3,
+    "margen": [
+     77.1,
+     83.4
+    ],
+    "viendolo_claro": 71.2,
+    "juez": 85.4,
+    "el juez pone de más": [
+     5.1,
+     2.1,
+     8.1
+    ]
+   },
+   "ahora48": {
+    "aciertos": 444,
+    "dibujos": 512,
+    "reconocen": 86.7,
+    "margen": [
+     83.2,
+     90.0
+    ],
+    "viendolo_claro": 79.5,
+    "juez": 91.4,
+    "el juez pone de más": [
+     4.7,
+     1.4,
+     8.0
+    ]
+   },
+   "antes1": {
+    "aciertos": 304,
+    "dibujos": 512,
+    "reconocen": 59.4,
+    "margen": [
+     54.7,
+     63.9
+    ],
+    "viendolo_claro": 48.8,
+    "juez": 62.5,
+    "el juez pone de más": [
+     3.1,
+     -0.8,
+     7.0
+    ]
+   },
+   "nueva1": {
+    "aciertos": 837,
+    "dibujos": 1024,
+    "reconocen": 81.7,
+    "margen": [
+     78.6,
+     84.8
+    ],
+    "viendolo_claro": 71.2,
+    "juez": 87.8,
+    "el juez pone de más": [
+     6.1,
+     3.4,
+     8.9
+    ]
+   },
+   "nueva48": {
+    "aciertos": 437,
+    "dibujos": 512,
+    "reconocen": 85.4,
+    "margen": [
+     81.6,
+     88.9
+    ],
+    "viendolo_claro": 77.0,
+    "juez": 94.1,
+    "el juez pone de más": [
+     8.8,
+     5.3,
+     12.5
+    ]
+   }
+  },
+  "diferencias": {
+   "nueva1 menos ahora1": {
+    "dibujos": 1024,
+    "aciertos": [
+     837,
+     822
+    ],
+    "reconocen": [
+     81.7,
+     80.3
+    ],
+    "diferencia": [
+     1.5,
+     -0.9,
+     3.9
+    ]
+   },
+   "nueva1 menos antes1": {
+    "dibujos": 512,
+    "aciertos": [
+     411,
+     304
+    ],
+    "reconocen": [
+     80.3,
+     59.4
+    ],
+    "diferencia": [
+     20.9,
+     16.6,
+     25.2
+    ]
+   },
+   "ahora1 menos antes1": {
+    "dibujos": 512,
+    "aciertos": [
+     408,
+     304
+    ],
+    "reconocen": [
+     79.7,
+     59.4
+    ],
+    "diferencia": [
+     20.3,
+     16.0,
+     24.6
+    ]
+   },
+   "nueva48 menos ahora48": {
+    "dibujos": 512,
+    "aciertos": [
+     437,
+     444
+    ],
+    "reconocen": [
+     85.4,
+     86.7
+    ],
+    "diferencia": [
+     -1.4,
+     -4.9,
+     2.1
+    ]
+   },
+   "nueva48 menos nueva1": {
+    "dibujos": 512,
+    "aciertos": [
+     437,
+     426
+    ],
+    "reconocen": [
+     85.4,
+     83.2
+    ],
+    "diferencia": [
+     2.1,
+     -1.0,
+     5.3
+    ]
+   },
+   "ahora48 menos ahora1": {
+    "dibujos": 512,
+    "aciertos": [
+     444,
+     414
+    ],
+    "reconocen": [
+     86.7,
+     80.9
+    ],
+    "diferencia": [
+     5.9,
+     2.5,
+     9.2
+    ]
+   }
+  },
+  "cosa a cosa": {
+   "suben": 53,
+   "igual": 160,
+   "bajan": 43,
+   "ganan": {
+    "granero": 3,
+    "balón de fútbol": 3,
+    "puente": 2,
+    "pizza": 2,
+    "zapato": 2,
+    "mochila": 2,
+    "dragón": 2,
+    "escorpión": 2,
+    "tigre": 2,
+    "tostadora": 2
+   },
+   "pierden": {
+    "batería": -4,
+    "diamante": -2,
+    "estrella": -2,
+    "lámpara de araña": -2,
+    "collar": -2
+   }
+  },
+  "las 94 y las demás": {
+   "las 94": {
+    "nueva48": [
+     158,
+     188,
+     84.0
+    ],
+    "nueva1": [
+     307,
+     376,
+     81.6
+    ],
+    "antes1": [
+     99,
+     188,
+     52.7
+    ],
+    "ahora48": [
+     156,
+     188,
+     83.0
+    ],
+    "ahora1": [
+     283,
+     376,
+     75.3
+    ]
+   },
+   "las otras 162": {
+    "nueva48": [
+     279,
+     324,
+     86.1
+    ],
+    "nueva1": [
+     530,
+     648,
+     81.8
+    ],
+    "antes1": [
+     205,
+     324,
+     63.3
+    ],
+    "ahora48": [
+     288,
+     324,
+     88.9
+    ],
+    "ahora1": [
+     539,
+     648,
+     83.2
+    ]
+   }
+  }
+ },
+ "contra Google": {
+  "revisores": 24,
+  "quienes": {
+   "antes1": {
+    "aciertos": 190,
+    "dibujos": 376,
+    "reconocen": 50.5,
+    "margen": [
+     43.6,
+     57.4
+    ],
+    "viendolo_claro": 39.1,
+    "juez": 55.3,
+    "el juez pone de más": [
+     4.8,
+     -0.5,
+     10.1
+    ]
+   },
+   "google1": {
+    "aciertos": 566,
+    "dibujos": 752,
+    "reconocen": 75.3,
+    "margen": [
+     70.5,
+     79.9
+    ],
+    "viendolo_claro": 62.6,
+    "juez": 76.1,
+    "el juez pone de más": [
+     0.8,
+     -3.1,
+     4.5
+    ]
+   },
+   "google48": {
+    "aciertos": 265,
+    "dibujos": 376,
+    "reconocen": 70.5,
+    "margen": [
+     65.4,
+     75.5
+    ],
+    "viendolo_claro": 55.6,
+    "juez": 71.3,
+    "el juez pone de más": [
+     0.8,
+     -4.8,
+     6.1
+    ]
+   },
+   "nuestros48": {
+    "aciertos": 631,
+    "dibujos": 752,
+    "reconocen": 83.9,
+    "margen": [
+     79.0,
+     88.4
+    ],
+    "viendolo_claro": 75.7,
+    "juez": 94.9,
+    "el juez pone de más": [
+     11.0,
+     6.6,
+     15.8
+    ]
+   },
+   "nueva1": {
+    "aciertos": 595,
+    "dibujos": 752,
+    "reconocen": 79.1,
+    "margen": [
+     74.2,
+     83.6
+    ],
+    "viendolo_claro": 67.0,
+    "juez": 89.1,
+    "el juez pone de más": [
+     10.0,
+     6.0,
+     14.4
+    ]
+   },
+   "nueva48": {
+    "aciertos": 318,
+    "dibujos": 376,
+    "reconocen": 84.6,
+    "margen": [
+     79.8,
+     89.1
+    ],
+    "viendolo_claro": 72.9,
+    "juez": 93.9,
+    "el juez pone de más": [
+     9.3,
+     5.1,
+     13.8
+    ]
+   },
+   "persona": {
+    "aciertos": 281,
+    "dibujos": 376,
+    "reconocen": 74.7,
+    "margen": [
+     69.1,
+     79.8
+    ],
+    "viendolo_claro": 58.5,
+    "juez": 77.9,
+    "el juez pone de más": [
+     3.2,
+     -2.7,
+     9.3
+    ]
+   },
+   "suyos48": {
+    "aciertos": 620,
+    "dibujos": 752,
+    "reconocen": 82.4,
+    "margen": [
+     77.9,
+     86.7
+    ],
+    "viendolo_claro": 71.0,
+    "juez": 89.5,
+    "el juez pone de más": [
+     7.0,
+     3.6,
+     10.5
+    ]
+   }
+  },
+  "diferencias": {
+   "nueva1 menos google1": {
+    "dibujos": 752,
+    "aciertos": [
+     595,
+     566
+    ],
+    "reconocen": [
+     79.1,
+     75.3
+    ],
+    "diferencia": [
+     3.9,
+     -0.4,
+     8.0
+    ]
+   },
+   "nueva48 menos google48": {
+    "dibujos": 376,
+    "aciertos": [
+     318,
+     265
+    ],
+    "reconocen": [
+     84.6,
+     70.5
+    ],
+    "diferencia": [
+     14.1,
+     9.0,
+     19.1
+    ]
+   },
+   "nuestros48 menos suyos48": {
+    "dibujos": 752,
+    "aciertos": [
+     631,
+     620
+    ],
+    "reconocen": [
+     83.9,
+     82.4
+    ],
+    "diferencia": [
+     1.5,
+     -3.1,
+     5.9
+    ]
+   },
+   "nueva48 menos google1": {
+    "dibujos": 376,
+    "aciertos": [
+     318,
+     279
+    ],
+    "reconocen": [
+     84.6,
+     74.2
+    ],
+    "diferencia": [
+     10.4,
+     4.8,
+     16.2
+    ]
+   },
+   "nuestros48 menos google1": {
+    "dibujos": 752,
+    "aciertos": [
+     631,
+     566
+    ],
+    "reconocen": [
+     83.9,
+     75.3
+    ],
+    "diferencia": [
+     8.6,
+     4.5,
+     12.8
+    ]
+   },
+   "antes1 menos google1": {
+    "dibujos": 376,
+    "aciertos": [
+     190,
+     287
+    ],
+    "reconocen": [
+     50.5,
+     76.3
+    ],
+    "diferencia": [
+     -25.8,
+     -31.9,
+     -19.7
+    ]
+   },
+   "nueva48 menos nueva1": {
+    "dibujos": 376,
+    "aciertos": [
+     318,
+     292
+    ],
+    "reconocen": [
+     84.6,
+     77.7
+    ],
+    "diferencia": [
+     6.9,
+     2.9,
+     10.9
+    ]
+   },
+   "nuestros48 menos nueva1": {
+    "dibujos": 752,
+    "aciertos": [
+     631,
+     595
+    ],
+    "reconocen": [
+     83.9,
+     79.1
+    ],
+    "diferencia": [
+     4.8,
+     1.6,
+     8.0
+    ]
+   },
+   "google48 menos google1": {
+    "dibujos": 376,
+    "aciertos": [
+     265,
+     279
+    ],
+    "reconocen": [
+     70.5,
+     74.2
+    ],
+    "diferencia": [
+     -3.7,
+     -8.8,
+     1.6
+    ]
+   },
+   "suyos48 menos google1": {
+    "dibujos": 752,
+    "aciertos": [
+     620,
+     566
+    ],
+    "reconocen": [
+     82.4,
+     75.3
+    ],
+    "diferencia": [
+     7.2,
+     3.1,
+     11.3
+    ]
+   },
+   "suyos48 menos google48": {
+    "dibujos": 376,
+    "aciertos": [
+     309,
+     265
+    ],
+    "reconocen": [
+     82.2,
+     70.5
+    ],
+    "diferencia": [
+     11.7,
+     6.1,
+     17.3
+    ]
+   },
+   "nueva1 menos persona": {
+    "dibujos": 376,
+    "aciertos": [
+     303,
+     281
+    ],
+    "reconocen": [
+     80.6,
+     74.7
+    ],
+    "diferencia": [
+     5.9,
+     0.3,
+     11.2
+    ]
+   },
+   "google1 menos persona": {
+    "dibujos": 376,
+    "aciertos": [
+     287,
+     281
+    ],
+    "reconocen": [
+     76.3,
+     74.7
+    ],
+    "diferencia": [
+     1.6,
+     -4.3,
+     7.2
+    ]
+   }
+  },
+  "a favor de la nuestra, el juez": {
+   "nueva1 menos google1": [
+    9.2,
+    4.8,
+    14.1
+   ],
+   "nueva48 menos google48": [
+    8.5,
+    2.1,
+    14.9
+   ],
+   "nuestros48 menos suyos48": [
+    4.0,
+    -0.5,
+    8.6
+   ]
+  },
+  "sketch-rnn, un intento": {
+   "los que había visto": [
+    343,
+    462,
+    74.2
+   ],
+   "los demás": [
+    223,
+    290,
+    76.9
+   ]
+  }
+ },
+ "desarrollo": {
+  "revisores": 8,
+  "quienes": {
+   "ahora": {
+    "aciertos": 605,
+    "dibujos": 752,
+    "reconocen": 80.5,
+    "margen": [
+     76.9,
+     83.8
+    ],
+    "viendolo_claro": 71.3
+   },
+   "nueva": {
+    "aciertos": 617,
+    "dibujos": 752,
+    "reconocen": 82.0,
+    "margen": [
+     78.7,
+     85.3
+    ],
+    "viendolo_claro": 71.4
+   }
+  },
+  "diferencias": {
+   "nueva menos ahora": {
+    "dibujos": 752,
+    "aciertos": [
+     617,
+     605
+    ],
+    "reconocen": [
+     82.0,
+     80.5
+    ],
+    "diferencia": [
+     1.6,
+     -1.5,
+     4.8
+    ]
+   }
+  }
+ }
+}

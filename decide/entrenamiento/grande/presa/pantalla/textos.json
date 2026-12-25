@@ -1,0 +1,46 @@
+{
+ "titulo": "Entrenamos a una presa solo para escapar de la red.",
+ "texto": "A la presa de siempre la mueve la misma red que la persigue: de 240 partidas, la caza en 211. A la nueva, en 177. Otra se entrenó contra nuestra mejor regla escrita a mano, que baja de 173 a 132.",
+ "textoMovil": "La red cazaba 211 de 240; a esta presa, 177. Otra practicó contra nuestra mejor regla, que baja de 173 a 132. Toca una luz.",
+ "pie": "Cada luz es una partida. En azul, cazada antes de dos minutos. Toca una y la verás.",
+ "pieMovil": "Cada luz es una partida. En azul, cazada antes de dos minutos. A la presa de siempre la mueve la misma red.",
+ "pregunta": "¿Y si una presa se entrena solo contra la red?",
+ "condiciones": "Las mismas 240 salidas que en la pantalla anterior: 60 mundos de 30 por 18 casillas, seis cazadoras y dos minutos. Solo cambia la presa. A la de siempre la mueve la misma red que la persigue, y esas cifras ya estaban medidas. De las nuevas, una practicó solo contra la red y otra, solo contra nuestra mejor regla escrita a mano. Para ellas, el criterio se escribió antes de medir y el examen se pasó una sola vez.",
+ "cabeza": [
+  "Cazadas, de 240",
+  "Presa de siempre",
+  "Practicó contra la red",
+  "Practicó contra la regla"
+ ],
+ "tabla": [
+  "La red",
+  "La regla",
+  "La red, en un minuto",
+  "La regla, en un minuto"
+ ],
+ "parrafos": [
+  [
+   "Qué dice",
+   "Las dos presas aprendieron: la red caza a la suya en 34 partidas menos y la regla, en 41 menos. Cada una contra la presa que la estudió, la red sigue por delante: en 64 partidas solo caza la red y en 19, solo la regla. Contra una misma presa, depende de cuál: con la que practicó contra la regla gana la red, 210 a 132; con la que practicó contra la red, 177 a 157, por delante, pero empatan por la regla que habíamos escrito. Se repitió después con 480 salidas nuevas y salió lo mismo: 366 a 340. Allí la red cazó 403 a la de siempre. La que practicó contra la regla no se le escapa a la red más que la de siempre: 210 y 211. La que practicó contra la red quizá se le escape más a la regla, 157 en vez de 173, pero también puede ser azar."
+  ],
+  [
+   "Cómo practicaron",
+   "Las dos empezaron siendo la presa de siempre y practicaron con la misma receta: tres millones de jugadas cada una, contando las de las cazadoras; tres de cada cuatro son de la presa. Son unas 10.000 partidas contra la red y unas 9.000 contra la regla, en mundos al azar. Las cazadoras no aprendían nada mientras tanto. En ocho de cada diez partidas pensaban la cuarta parte, para que diera tiempo a jugar más; en el resto, lo mismo que en el examen. Una tardó hora y media; la otra, diez minutos más. Fueron a la vez, en cuatro núcleos. En el examen, las presas imaginan 400 futuros por paso, como la de siempre."
+  ],
+  [
+   "Lo que se tiró",
+   "Un primer intento de las dos se paró a los 20 minutos: no se escapaban más que la de siempre. Se cambió la forma de practicar, igual para las dos, y se empezó de nuevo."
+  ],
+  [
+   "Lo que no prueba",
+   "No son presas perfectas: hay un solo entrenamiento de cada una y puede que con más práctica se escapen más. La de siempre se crio huyendo de esta misma red, no de la regla, así que la que practicó contra la red salía con ventaja. Tampoco sabemos si la red aprendería a cazar a la presa nueva: no ha vuelto a practicar."
+  ],
+  [
+   "Las partidas",
+   "Las 960 están aquí enteras, tal como se jugaron en el examen: tocando una luz se ve la suya. El botón enseña, por orden, las 40 que la red cazaba con la presa de siempre y con la nueva ya no."
+  ]
+ ],
+ "fuentes": [
+  "Entrenar a un rival solo contra una red que no cambia, para buscarle el punto flaco: Gleave y otros, «Adversarial Policies: Attacking Deep Reinforcement Learning» (ICLR, 2020). Contra programas de go: Wang, Gleave y otros, «Adversarial Policies Beat Superhuman Go AIs» (ICML, 2023)."
+ ]
+}

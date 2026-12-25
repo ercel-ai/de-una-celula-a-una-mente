@@ -40,7 +40,8 @@ export async function obrero({ manada = 40, numero = 0, obreros = 1, semilla = 0
     cfg.base = 2;
     cfg.otra = edades.push(leeRed(otraRed)) - 1;
   }
-  const motorElla = ruta(otraRed ? 'libre.wasm' : 'antes.wasm');
+  // este obrero pinta el relieve en 128x128 casillas: el motor de ahora, de 256x256, no le vale
+  const motorElla = ruta(otraRed ? 'sin-terreno.wasm' : 'antes.wasm');
   await manda({
     q: 'crea',
     wasm: lee(ruta('../cuerpo.wasm')),

@@ -6,11 +6,14 @@ import path from 'node:path';
 import { test } from 'node:test';
 import zlib from 'node:zlib';
 import { carpeta, hay, lanza, ruta, texto } from './comun.mjs';
-import { json } from './frases/medidas.mjs';
+import { filas, json } from './frases/medidas.mjs';
 
 const DIR = 'decide/entrenamiento/anillo';
 const enDir = { cwd: ruta(DIR) };
 const plano = (x) => JSON.parse(JSON.stringify(x));
+const cien = (a, de) => Math.round((100 * a) / de);
+const es = (x) => x.toFixed(1).replace('.', ',');
+const enumera = (l) => `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`;
 
 test('el anillo: de las partidas salen los dos resultados y el fichero de la página', () => {
   const sale = carpeta();
@@ -33,7 +36,6 @@ test('el anillo: de las partidas salen los dos resultados y el fichero de la pá
 test('el anillo: la nota dice lo medido', () => {
   const { perfecta, pelicula } = json(`${DIR}/resultado.json`);
   const dice = json(`${DIR}/segun-dice.json`);
-  const cien = (a, de) => Math.round((100 * a) / de);
   const nota = texto(`${DIR}/LEEME.md`);
   const deCerca = (presa) => presa.tabla.filter((x) => x.seg >= 1 && x.seg <= 8);
   for (const x of deCerca(perfecta)) {
@@ -48,8 +50,72 @@ test('el anillo: la nota dice lo medido', () => {
     cierra.split(',').map(Number),
     dice.perfecta.map((d) => cien(d.acierta, d.turnos) / 100),
   );
-  const otras = deCerca(pelicula).map((x) => cien(x.pegado, x.de));
-  assert.ok(nota.includes(`${otras.slice(0, -1).join(', ')} y ${otras.at(-1)} %`));
+  for (const suyos of [deCerca(pelicula), pelicula.tramos])
+    assert.ok(nota.includes(`${enumera(suyos.map((x) => cien(x.pegado, x.de)))} %`));
+  // y desde tres segundos, la mayoría de las veces falta más de lo que dice
+  for (const d of dice.perfecta) assert.equal(d.falta_mas > d.turnos / 2, d.dice >= 3, d.dice);
+  const nueveDeDiez = [2, 5, 8].map((seg) => perfecta.tabla.find((x) => x.seg === seg));
+  const [a2, a5, a8] = nueveDeDiez.map((x) => es(x.anillo_tiempo_90));
+  assert.ok(nota.includes(`como mucho ${a2} segundos a dos, ${a5} a cinco y ${a8} a ocho`));
+});
+
+test('el anillo: los tramos que pedía la nota de antes de medir, contados aquí otra vez', () => {
+  const POR_SEGUNDO = 5;
+  const [ULTIMO, TURNO] = [8, 1 / POR_SEGUNDO];
+  const { perfecta, pelicula } = json(`${DIR}/resultado.json`);
+  const partidas = filas(`${DIR}/partidas.csv.gz`).filter((x) => x.caza);
+  const acierta = (x) => x.anillo >= 0 && x.dista <= 1;
+  const cuantos = (l, cumple) => l.filter(cumple).length;
+  const tramosDe = (presa, tramo) => {
+    const tramos = Array.from({ length: ULTIMO + 1 }, () => []);
+    for (const x of partidas)
+      if (x.presa === presa) tramos[Math.min(ULTIMO, tramo(x.caza - x.k))].push(x);
+    return tramos;
+  };
+  const suyo = (turnos) => Math.floor(turnos / POR_SEGUNDO); // el segundo justo, en el de arriba
+  for (const [presa, medida] of Object.entries({ perfecta, pelicula }))
+    assert.deepEqual(
+      medida.tramos.map(({ desde, de, pegado, exacto, ingenuo }) => [
+        desde,
+        de,
+        pegado,
+        exacto,
+        ingenuo,
+      ]),
+      tramosDe(presa, suyo).map((l, desde) => [
+        desde,
+        l.length,
+        cuantos(l, acierta),
+        cuantos(l, (x) => x.anillo >= 0 && x.dista === 0),
+        cuantos(l, (x) => x.lejos <= 1),
+      ]),
+      presa,
+    );
+  const nota = texto(`${DIR}/LEEME.md`);
+  const nombre = (desde) =>
+    ({ 0: 'Menos de 1', [ULTIMO]: `Más de ${ULTIMO}` })[desde] ?? `De ${desde} a ${desde + 1}`;
+  for (const x of perfecta.tramos) {
+    const aciertan = [x.pegado, x.exacto, x.ingenuo].map((a) => `${cien(a, x.de)} %`);
+    const tiempo = [x.anillo_tiempo_mediana, x.anillo_tiempo_90].map(es);
+    const turnos = x.de.toLocaleString('es-ES', { useGrouping: 'always' });
+    const fila = `| ${[nombre(x.desde), turnos, ...aciertan, ...tiempo].join(' | ')} |`;
+    assert.ok(nota.includes(fila), `falta: ${fila}`);
+  }
+  // con el segundo justo en el tramo de abajo, hasta tres puntos menos
+  const conElDeAbajo = tramosDe('perfecta', (turnos) => Math.ceil(turnos / POR_SEGUNDO) - 1);
+  for (const [i, l] of conElDeAbajo.entries()) {
+    const { pegado, de } = perfecta.tramos[i];
+    const baja = 100 * (pegado / de - cuantos(l, acierta) / l.length);
+    assert.ok(baja > 0 && baja < 3, `${nombre(i)}: ${baja}`);
+  }
+  // «donde está ahora» solo gana en las dos últimas jugadas de la presa
+  const contraLaPerfecta = partidas.filter((x) => x.presa === 'perfecta');
+  for (let turnos = 1; turnos <= ULTIMO * POR_SEGUNDO; turnos++) {
+    const l = contraLaPerfecta.filter((x) => x.caza - x.k === turnos);
+    const [anillo, ahora] = [cuantos(l, acierta), cuantos(l, (x) => x.lejos <= 1)];
+    assert.equal(ahora > anillo, turnos <= 2, `a ${turnos * TURNO} segundos: ${ahora} y ${anillo}`);
+    if (turnos === 1) assert.equal(ahora, l.length);
+  }
 });
 
 test(

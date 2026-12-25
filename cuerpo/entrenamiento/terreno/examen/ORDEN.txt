@@ -1,0 +1,21 @@
+Escrito el 25-12-2026 a las 01:50:50 UTC, antes de medir.
+
+El examen:
+  node examen.mjs final.json 20261224 192 red:ex_red.bin:.05:1.9 muda:ex_red.bin:.05:1.9 red:pub.bin:.15:1 regla:ex_regla.txt antes red:ex_s10.bin:.05:1.9 -- 0,1,2,3,4 .2,.4,.6,.8,1 0,1,2,3
+La carrera de la película, con la página ya montada (carpeta webp):
+  node repite.mjs webp graba.json 192 - 5000 1 '' '' carrera.json
+
+Huellas (sha256):
+  a5a6acac68e00e5db98cb0d446586315b3ba2a51cf61ec60429978ccce454aeb  examen.mjs
+  875d67550ef9764c513a43a3c289e78a7631ca146241b99d4ce7382f9222b83b  cuerpos.js
+  835d9a12cf6762d5ce5c0e13abe20e65eb5b7d5169659e97863a6ef4ce666184  ex_red.bin
+  93bb202629a5dc92bb3727e8409e6c6222640d2b2f28cbb4fb41411af420fc8c  ex_s10.bin
+  6d301f848291871200e34e75c42129cb71a4a5a6a57ee56b7dceb9767d4f097f  pub.bin
+  d13c77b0f322baf368b44f4ab9b8dcea770e218a0c92323177aa9b2945260ea5  ex_regla.txt
+  650de786b00907102403d3fd629436b4013e058c96510259cecccfae0c2e419b  libre.wasm
+  3afa6f10c04adc50791112e87b71d82b13f82743e3649755caf9233b14bd4e13  corre.h
+  4e80968ab1954d35ef067133d3396e4e1d955077e399982195aa92ae8758bb1b  regla.h
+  1a241c09e95762f757852af0d7be83b6f16ff9dbde824917d2bf942501faf5ff  terreno.h
+  a7b80a441f656d364e857d40e29b3c9beb8de6f10f3bfc75f8537c22a3d8e466  mundo.h
+  d51f52f762736cc00b7d39dcd87f5da26b383bb0ca09e33ec06b396be6a672ae  ../repite.mjs
+  29d20539ff037d6791d84ede0816f32bf9838254e1e4999b2fe2ef891e74608e  ../webp/cuerpo.js

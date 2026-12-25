@@ -375,7 +375,7 @@ struct Mundo {  // W mundos con el mismo número de patas
     // ---------- los sentidos ----------
     vf utiles = patas_utiles(n_patas);
     Vec3 arriba = gira(cuerpo.orientacion[0], vec3(F(0), F(0), F(1)));  // la espalda del centro
-    cuerpo.mide_alturas();
+    cuerpo.planos_alt();
     for (int pieza = 0; pieza < n; pieza++) {
       Cuaternion giro = cuerpo.orientacion[pieza];
       vf* s = sentidos[pieza];

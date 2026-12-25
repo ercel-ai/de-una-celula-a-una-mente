@@ -1,6 +1,6 @@
 # Registros de «La que dibuja»
 
-Del 23 y 24 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`lscpu.txt`), sin tarjeta gráfica. Primero, la segunda red, la de la noche. Después, la práctica con premio, de la que sale la de ahora. Al final, la primera red, de la que salen el entrenador, el motor y los exámenes. Los ficheros están copiados tal cual.
+Del 23 al 25 de diciembre de 2026, en un contenedor en la nube con 4 núcleos (`lscpu.txt`), sin tarjeta gráfica. Primero, la segunda red, la de la noche. Después, la práctica con premio, de la que sale la tercera, y la de no repetirse, de la que sale la de ahora. Al final, la primera red, de la que salen el entrenador, el motor y los exámenes. Los ficheros están copiados tal cual.
 
 ## La segunda red: la noche del 23 al 24 (`noche/`)
 
@@ -45,16 +45,40 @@ Las órdenes exactas, con sus semillas, están en `fuente/noche/LEEME.md`.
 
 ## Contra sketch-rnn, la red de Google
 
-La segunda red, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md), con sus programas y sus órdenes. La de ahora, en [`resultados/primer-intento/`](../../resultados/primer-intento/LEEME.md).
+La segunda red, en [`resultados/sketch-rnn/`](../../resultados/sketch-rnn/LEEME.md), con sus programas y sus órdenes. La tercera, en [`resultados/primer-intento/`](../../resultados/primer-intento/LEEME.md#contra-sketch-rnn-la-red-de-google). La de ahora, en [`resultados/variedad/`](../../resultados/variedad/LEEME.md#contra-sketch-rnn-la-red-de-google).
 
-# La de ahora: la práctica con premio (24 de diciembre, por la tarde)
+# La tercera red: la práctica con premio (24 de diciembre, por la tarde)
 
 Los entrenamientos, con lo que se tiró, las valoraciones nuevas y los encargos están en [`premio/`](premio/LEEME.md). Las órdenes, una a una, y qué salió de cada tanda, en [`fuente/premio/`](../fuente/premio/LEEME.md). La prueba con la que se decidió cambiar de red, con su examen, lo que reconoce el juez de fotos y los votos, en [`resultados/primer-intento/`](../../resultados/primer-intento/LEEME.md).
 
 - Adivinar, los mismos 25.600: a la primera, 20,2 %, 31,5 %, 55,9 %, 76,2 % y 82,9 %; entre tres, 37,9 %, 53,0 %, 77,7 %, 91,5 % y 94,9 %. Los que Google descartó, 7,4 %, 11,2 %, 19,8 %, 26,6 % y 28,1 %.
 - Terminar, según el juez de fotos, con 1.024 comienzos nuevos: 86,5 % al primer intento y 92,7 % eligiendo entre 48.
 - Las derivadas de la práctica con premio, contra PyTorch (`premio/comprobar-premio.txt`): se separan de las de 32 bits entre un 7 y un 8 %, y PyTorch con números de 16 bits, entre un 9 y un 16 %.
-- Memoria: la cifra que se cita, 144 y 3,9, es de la segunda red. La de ahora es del mismo tamaño y con el mismo motor, pero dibuja con menos puntos: 34 de media, y la segunda, 55. Medidas las dos alternadas en otra máquina el 25 de diciembre, la de ahora hace 165 dibujos por segundo con memoria y 6,1 sin ella, y la segunda, 97 y 2,8 (`premio/memoria.txt`; lo escribe `fuente/datos/respaldo/mide_memoria.js`).
+- Memoria: la cifra que se cita, 165 dibujos por segundo con ella y 6,1 sin ella, es de la tercera red, medida el 25 de diciembre, en otra máquina y alternada con la segunda, que hace ahí 97 y 2,8 (`premio/memoria.txt`; lo escribe `fuente/datos/respaldo/mide_memoria.js`). Son del mismo tamaño y con el mismo motor, pero la tercera dibuja con menos puntos: 33 de media, y la segunda, 55 (`variedad/cuesta-dibujar.txt`). Los 144 y 3,9 de más arriba son de la segunda, en la máquina de los entrenamientos.
+- Sus pesos, para repetirlo, en [`tercera-red/`](tercera-red/LEEME.md).
+
+# La de ahora, la cuarta: la práctica por no repetirse (25 de diciembre, de madrugada)
+
+Los entrenamientos, con lo que se tiró, y lo que se midió para elegir están en [`variedad/`](variedad/LEEME.md). Los pasos y qué salió de cada tanda, en [`fuente/variedad/`](../fuente/variedad/LEEME.md). **De estas tandas no se guardaron las órdenes exactas**: allí se dice qué se sabe y qué no. La prueba con la que se decidió cambiar de red, con su examen, los votos y lo que reconoce el juez de fotos, en [`resultados/variedad/`](../../resultados/variedad/LEEME.md).
+
+- Adivinar, los mismos 25.600: a la primera, 20,0 %, 31,7 %, 55,8 %, 75,8 % y 82,1 % con el 15, 25, 50, 75 y 100 % del dibujo; entre tres, 37,8 %, 53,0 %, 77,4 %, 91,3 % y 94,7 %. Con el dibujo entero, 0,8 puntos menos que la tercera (de 0,4 a 1,2).
+- Los que Google descartó, 5.120: 7,7 %, 11,1 %, 20,1 %, 26,2 % y 27,7 %.
+- Los 5.120 de la comparación con buscar el más parecido: 20,2 %, 32,6 %, 55,0 %, 76,0 % y 82,0 %.
+- Terminar, según el juez de fotos, con otros 1.024 comienzos nuevos: 87,8 % al primer intento, 93,1 % con 4, 92,4 % con 16, 92,8 % con 32, 93,7 % con 48 y 93,1 % con 64. Eligiendo solo por su nota, 90,9 % con 48.
+- Memoria: no se ha medido a cuántos dibujos por segundo va. Lo que cuesta cada uno, que no depende de la máquina, sí: 161 millones de multiplicaciones con la memoria y 4.942 sin ella, 31 veces más. Con la tercera, 150 y 4.319. La de ahora pone 36 puntos por dibujo, y la tercera, 33 (`variedad/cuesta-dibujar.txt`).
+- Las derivadas son las de la práctica con premio: el premio por variar entra solo en el mérito y no tiene derivada propia. Con los pesos de esta red, contra PyTorch: se separan de las de 32 bits entre un 5 y un 7 %, y PyTorch con números de 16 bits, entre un 8 y un 13 %. En uno de los cuatro lotes el programa dice que no cuadra, por tres números que ahí casi se anulan (`variedad/comprobar-premio.txt`; lo explica `fuente/entrenador/comprobar_premio.py`).
+
+El examen se pasó otra vez el 25 de diciembre en otra máquina, con los pesos y el motor de la página. Las cuentas coinciden con las que se guardaron el día de la prueba. Desde una carpeta vacía:
+
+```
+R=<carpeta del repositorio> ; D=$R/dibujo/fuente/datos/respaldo
+for i in 0 1 2 3; do node $D/examen.js $i 4 & done; wait                         # ex0.json a ex3.json. Un minuto
+for i in 0 1 2 3; do node $D/exdesc.js $i 4 $R/dibujo/registros/examen/descartados/desc.bin descartados-$i.json & done; wait
+python3 $D/junta.py > junta.txt                                                  # y junta.npz
+DATOS=$R/resultados/variedad python3 $R/resultados/primer-intento/programas/examen.py $R/resultados/primer-intento/examen   # condicion-5.json
+```
+
+`descartados.json` y `rival.json` los hace `hazde.py`, como se cuenta al final de [las órdenes de la prueba anterior](../../resultados/primer-intento/programas/ORDENES.md).
 
 # La primera red (23 de diciembre)
 

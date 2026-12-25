@@ -1,7 +1,8 @@
 """Compara con PyTorch las derivadas del entrenador cuando practica con premio: el mérito de cada final, que
 puede ser negativo, la temperatura con la que se hizo y el freno de PPO, con su tope. Lo demás de la derivada
-se comprueba en comprobar_noche.py, y de allí sale casi todo lo de aquí. Que premio.h ponga bien el mérito, la
-temperatura y lo apuntado se mira en comprobar_genera.py.
+se comprueba en comprobar_noche.py, y de allí sale casi todo lo de aquí. Que premio.h pase a los lotes el mérito
+de cada final, la temperatura y lo apuntado se mira en comprobar_genera.py. La cuenta que va de los premios al
+mérito, en pruebas/premio.test.mjs.
 
     python3 comprobar_premio.py [lotes] [cuántos] [pesos]
 
@@ -15,12 +16,17 @@ matriz a matriz. Los seis números sueltos de la atención solo entran en el tot
 redondeo cambia alguno más del doble, también en PyTorch de 16 bits. Sale con 1 si algo se separa más de TOPE
 o si el número de decisiones frenadas no es el mismo, salvo una de cada mil.
 
-Con los 4 lotes del examen y los pesos de ahora salen 785 dibujos, 357 de ellos con mérito positivo, y 63.680
-decisiones: 24.651 frenadas y 11.011 al tope. Las derivadas se separan de las de 32 bits un 8 % como mucho, y
-un 16 % en el peor grupo. A PyTorch con números de 16 bits, como los nuestros, le pasa más: 16 % y 23 %. Para
-ver si el programa se entera de un error, se rompió red.h a propósito. En el peor grupo de cada lote, las
-derivadas se separan por lo menos un 220 % sin el signo del mérito, un 36 % sin la temperatura, un 90 % sin
-el freno y un 26 % sin el tope.
+Con los 4 lotes del examen y los pesos de la tercera red (registros/tercera-red/) salen 785 dibujos, 357 de ellos
+con mérito positivo, y 63.680 decisiones: 24.651 frenadas y 11.011 al tope. Las derivadas se separan de las de 32
+bits un 8 % como mucho, y un 16 % en el peor grupo. A PyTorch con números de 16 bits, como los nuestros, le pasa
+más: 16 % y 23 %. Para ver si el programa se entera de un error, se rompió red.h a propósito. En el peor grupo de
+cada lote, las derivadas se separan por lo menos un 220 % sin el signo del mérito, un 36 % sin la temperatura, un
+90 % sin el freno y un 26 % sin el tope.
+
+Con los de la cuarta, que son los de ahora, las derivadas se separan un 7 % como mucho, y PyTorch de 16 bits, un
+13 %. Pero en uno de los cuatro lotes el programa dice que no cuadra: los tres sesgos de la pluma (hp.bias) se
+separan un 34 %. En ese lote casi se anulan, valen de 12 a 35 veces menos que en los otros tres, y lo que se
+separan, 0,0004, es del tamaño de lo que se separan en los demás. El límite se ha dejado como estaba.
 """
 
 import sys
@@ -154,11 +160,12 @@ def main():
             grupos, grupos16 = (por_grupos(g, de32) for g in (nuestras, de16))
             # una a una, para que una pequeña no se esconda en su grupo; sin los seis números sueltos de la
             # atención, que casi se anulan (comprobar_escalares.py). Escrito así, un NaN tampoco pasa
-            peor = max(
-                noche.separacion({n: nuestras[n]}, {n: g})
+            peor, cual = max(
+                (noche.separacion({n: nuestras[n]}, {n: g}), n)
                 for n, g in de32.items()
                 if g.numel() > 1 and g.any()
             )
+            peor16 = noche.separacion({cual: de16[cual]}, {cual: de32[cual]})
             mal += not (total <= TOPE and peor <= TOPE) or otras
             print(
                 f"lote {k}: {len(positivo)} dibujos, {positivo.sum()} con mérito positivo"
@@ -167,7 +174,8 @@ def main():
                 f" | derivadas, diferencia con PyTorch de 32 bits: el nuestro {total:.1e},"
                 f" PyTorch de 16 bits {total16:.1e}"
                 "\n   por grupos: "
-                + ", ".join(f"{g} {grupos[g]:.1e} ({grupos16[g]:.1e})" for g in GRUPOS),
+                + ", ".join(f"{g} {grupos[g]:.1e} ({grupos16[g]:.1e})" for g in GRUPOS)
+                + f"\n   la peor, una a una: {cual} {peor:.1e} ({peor16:.1e})",
                 flush=True,
             )
     if mal:
