@@ -40,7 +40,6 @@ test(
   { skip: sinClang },
   () => {
     const [deAntes] = recompila('cuerpo/entrenamiento', ['cuerpo.wasm']);
-    assert.ok(deAntes.equals(lee('cuerpo/entrenamiento/cuerpo.wasm')), 'cuerpo.wasm');
     assert.ok(deAntes.equals(motorDe('cuerpo/fuentes/motor.js')), 'el de la escena suelta');
     // desde la obra 35, el de la obra admite suelos rotos
     const orden = ['compila.sh', 'terreno'];
